@@ -34,9 +34,11 @@ VALIDATION = [
 ]
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in (["--live"], ["--live", "--strict"], ["--live", "--validation"]):
+    if sys.argv[1:] not in (["--live"], ["--live", "--strict"], ["--live", "--validation"], ["--live", "--conservative"]):
         raise SystemExit("Explicit --live required. Disposable lab only.")
-    if "--validation" in sys.argv:
+    if "--conservative" in sys.argv:
+        compare(VALIDATION, "conservative17.json", min_terms=2, strategies=[("HYBRID",0.65)])
+    elif "--validation" in sys.argv:
         compare(VALIDATION, "validation17.json", min_terms=2, strategies=[("HYBRID",0.4)])
     elif "--strict" in sys.argv:
         compare(HOLDOUT, "strict17.json", min_terms=2)

@@ -1,9 +1,14 @@
 """Personal-memory contract test. Requires a disposable deployment with model_fixture."""
 import concurrent.futures
+from functools import cache
+
 from memory_check import settings, template, turn, trace, forget
 from access_check import TAG, MEMBERS, scope, save, profile, rotate
-from resilience_check import app, model
+from resilience_check import app, model as register_model
+
 from smoke import request
+
+model = cache(register_model)
 
 
 def prepare():

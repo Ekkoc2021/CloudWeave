@@ -24,10 +24,13 @@ class CandidateStore {
 
     private static final String QUERY =
             """
-with scoped as materialized (
+with input as materialized (
+  select ?::vector as needle,to_tsquery('simple',?) as terms
+), scoped as materialized (
   select id,kb,document_key,locator,
-         1-(embedding <=> ?::vector) as similarity,ts_rank_cd(keywords,to_tsquery('simple',?)) as lexical
-    from cw_chunk
+         1-(embedding <=> input.needle) as similarity,
+         case when keywords @@ input.terms then ts_rank_cd(keywords,input.terms) else 0 end as lexical
+    from cw_chunk cross join input
    where project=? and active and jsonb_exists(?::jsonb,kb)
      and (? or jsonb_exists(?::jsonb,kb||'/'||document_key))
 ), ranks as (
@@ -56,6 +59,15 @@ select c.id,c.kb,c.document_key,c.title,c.locator,c.revision,c.content,
  row_number() over(order by b.score desc,b.kb,b.document_key,length(b.locator),b.locator,b.id) lr,0 vr
 from best b join cw_chunk c on c.id=b.id where b.score>0
 """;
+
+    // Vector scans check every row. Convert the ACL to a JSON object for indexed membership.
+    // Keyword queries use the smaller array payload after GIN narrows the candidate set.
+    private String documentScope(Actor actor) {
+        if (actor.fullLibrary()) return "{}";
+        var documents = new HashMap<String, Boolean>();
+        for (String path : actor.rights().documents()) documents.put(path, true);
+        return json.write(documents);
+    }
 
     List<Ranking.Hit> recall(
             Actor actor,
@@ -99,7 +111,7 @@ from best b join cw_chunk c on c.id=b.id where b.score>0
                 actor.project(),
                 json.write(bases),
                 actor.fullLibrary(),
-                json.write(actor.rights().documents()),
+                documentScope(actor),
                 p.minSimilarity(),
                 p.recallK(),
                 p.recallK());
