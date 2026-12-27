@@ -56,6 +56,7 @@ select m.*,r.context_sources,r.citations from cw_personal_memory m join cw_run r
 """
                                 + PersonalEntries.ACTIVE
                                 + """
+and (m.review_at is null or m.review_at>statement_timestamp())
 and exists(select 1 from jsonb_array_elements(?::jsonb) link where (link->>'memoryId')::uuid=m.id
 and (link->>'revision')::bigint=m.revision)
 ), docs as (
@@ -90,7 +91,8 @@ and cw_live_sources(r.project,r.context_sources||refs.items)
         var overlap = TermOverlap.query(question, settings.minTerms());
         var scores = new LinkedHashMap<Entry, Double>();
         for (var entry : entries) {
-            if (entry.conversation().equals(conversation)
+            if (entry.reviewRequired()
+                    || entry.conversation().equals(conversation)
                     || !MemoryGuard.eligible(entry.question())) continue;
             if (entry.kind() == Kind.PREFERENCE) {
                 if (settings.preferences()) scores.put(entry, 2d);

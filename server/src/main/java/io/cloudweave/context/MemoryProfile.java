@@ -29,7 +29,8 @@ public record MemoryProfile(
             @Min(32) @Max(512) int tokens,
             @Min(1) @Max(365) int days,
             boolean preferences,
-            @Min(1) @Max(8) Integer minTerms) {}
+            @Min(1) @Max(8) Integer minTerms,
+            @Min(1) @Max(364) Integer reviewDays) {}
 
     public enum Search {
         KEYWORD,
@@ -56,6 +57,9 @@ public record MemoryProfile(
     }
 
     public void check() {
+        if (personal != null
+                && personal.reviewDays() != null
+                && personal.reviewDays() >= personal.days()) throw Fault.invalid("复核周期须短于记忆有效期");
         if (personal != null && mode == Mode.SHADOW) throw Fault.invalid("个人记忆不能与远端影子试验同时启用");
         if (personal != null
                 && (personal.topK > personal.capacity

@@ -41,7 +41,20 @@ public class PersonalMemory {
             UUID sourceRun,
             UUID conversation,
             String question,
-            Instant expiresAt) {}
+            Instant expiresAt,
+            Instant reviewAt,
+            boolean reviewRequired) {}
+
+    public enum Decision {
+        PAUSE,
+        CONFIRM
+    }
+
+    public record Review(
+            @NotNull UUID id,
+            @Positive long expectedRevision,
+            @NotNull Decision decision,
+            @Size(max = 512) String question) {}
 
     record Page(boolean enabled, int capacity, boolean preferences, List<Entry> entries) {}
 
@@ -157,8 +170,8 @@ and cw_live_sources(project,citations) and cw_live_sources(project,context_sourc
         UUID id = UUID.randomUUID();
         db.update(
                 """
-insert into cw_personal_memory(id,project,client,actor,agent_key,release_id,slot,kind,revision,source_run,expires_at)
-values(?,?,?,?,?,?,?,?,?,?,?)
+insert into cw_personal_memory(id,project,client,actor,agent_key,release_id,slot,kind,revision,source_run,expires_at,review_at)
+values(?,?,?,?,?,?,?,?,?,?,?,statement_timestamp()+?::int*interval '1 day')
 """,
                 id,
                 a.project(),
@@ -170,10 +183,45 @@ values(?,?,?,?,?,?,?,?,?,?,?)
                 change.kind.name(),
                 change.expectedRevision + 1,
                 change.sourceRun,
-                expiry);
+                expiry,
+                policy.reviewDays());
         audit.record(a, "memory.confirmed", id.toString());
         return records.entries(a, agent, release.id()).stream()
                 .filter(e -> e.id.equals(id))
+                .findFirst()
+                .orElseThrow(Fault::missing);
+    }
+
+    @Transactional
+    public Entry review(Actor a, String agent, String slot, Review request) {
+        authorize(a);
+        Json.key(slot);
+        rules.lock(a.project());
+        identities.fresh(a);
+        var release = catalog.version(a, Json.key(agent), null);
+        var profile = plans.resolve(a, release.spec());
+        if (profile == null || profile.personal() == null) throw Fault.forbidden();
+        var entry =
+                records.entries(a, agent, release.id()).stream()
+                        .filter(row -> row.slot().equals(slot) && row.id().equals(request.id()))
+                        .findFirst()
+                        .orElseThrow(Fault::missing);
+        boolean confirm = request.decision() == Decision.CONFIRM;
+        if (entry.revision() != request.expectedRevision() || entry.reviewRequired() != confirm)
+            throw Fault.conflict("状态或修订号已变化，请重新读取");
+        if (confirm) {
+            if (entry.question() == null
+                    || !entry.question().equals(request.question())
+                    || !MemoryGuard.eligible(entry.question())) throw Fault.invalid("请重新核对可见的原话");
+            guard.check(a, entry.question(), null);
+        }
+        // A revision change prevents an expired response from becoming readable again.
+        if (!records.review(
+                a, agent, release.id(), entry, confirm, profile.personal().reviewDays()))
+            throw Fault.conflict("条目已过期或来源已变化");
+        audit.record(a, confirm ? "memory.reviewed" : "memory.paused", entry.id().toString());
+        return records.entries(a, agent, release.id()).stream()
+                .filter(row -> row.id().equals(entry.id()))
                 .findFirst()
                 .orElseThrow(Fault::missing);
     }
@@ -217,6 +265,15 @@ record PersonalMemoryApi(PersonalMemory personal) {
             @PathVariable String slot,
             @Valid @RequestBody PersonalMemory.Pin change) {
         return personal.pin(a, agent, slot, change);
+    }
+
+    @PostMapping("/v1/agents/{agent}/memories/{slot}/review")
+    PersonalMemory.Entry review(
+            @Caller Actor a,
+            @PathVariable String agent,
+            @PathVariable String slot,
+            @Valid @RequestBody PersonalMemory.Review request) {
+        return personal.review(a, agent, slot, request);
     }
 
     @DeleteMapping("/v1/memories/{id}")

@@ -28,9 +28,10 @@ and r.flow_id is null and r.status='completed' and r.forgotten_at is null and r.
 """;
     private static final String LIST =
             """
-            select m.id,m.slot,m.kind,m.revision,m.source_run,r.conversation_id,m.expires_at,
-            case when cw_live_sources(m.project,
-            """
+select m.id,m.slot,m.kind,m.revision,m.source_run,r.conversation_id,m.expires_at,m.review_at,
+coalesce(m.review_at<=statement_timestamp(),false) as review_required,
+case when cw_live_sources(m.project,
+"""
                     + DOCS
                     + """
                     ) then r.request->>'message' end as question
@@ -38,6 +39,37 @@ and r.flow_id is null and r.status='completed' and r.forgotten_at is null and r.
                     """
                     + ACTIVE
                     + " order by m.changed_at desc,m.id limit 64";
+
+    boolean review(
+            Actor a, String agent, UUID release, Entry entry, boolean confirm, Integer days) {
+        return db.update(
+                        """
+update cw_personal_memory m set revision=m.revision+1,changed_at=clock_timestamp(),
+    review_at=case when ? then statement_timestamp()+?::int*interval '1 day'
+                   else statement_timestamp() end
+from cw_run r where r.id=m.source_run and
+"""
+                                + ACTIVE
+                                + """
+and m.id=? and m.revision=? and coalesce(m.review_at<=statement_timestamp(),false)=?
+and (not ? or (r.request->>'message'=? and cw_live_sources(m.project,
+"""
+                                + DOCS
+                                + ")))",
+                        confirm,
+                        days,
+                        a.project(),
+                        a.client(),
+                        a.user(),
+                        agent,
+                        release,
+                        entry.id(),
+                        entry.revision(),
+                        confirm,
+                        confirm,
+                        entry.question())
+                == 1;
+    }
 
     List<Entry> entries(Actor a, String agent, UUID release) {
         return db.query(
@@ -51,7 +83,11 @@ and r.flow_id is null and r.status='completed' and r.forgotten_at is null and r.
                                 r.getObject("source_run", UUID.class),
                                 r.getObject("conversation_id", UUID.class),
                                 r.getString("question"),
-                                r.getTimestamp("expires_at").toInstant()),
+                                r.getTimestamp("expires_at").toInstant(),
+                                r.getTimestamp("review_at") == null
+                                        ? null
+                                        : r.getTimestamp("review_at").toInstant(),
+                                r.getBoolean("review_required")),
                 a.project(),
                 a.client(),
                 a.user(),
