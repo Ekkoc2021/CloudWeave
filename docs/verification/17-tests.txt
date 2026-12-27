@@ -1,0 +1,67 @@
+CloudWeave 第 17 阶段  |  自测与复现记录  |  2026-12-27
+
+环境与前置
+  Windows 本机 JDK 21、Maven 离线缓存、Python 3、Node.js 和本机 Chrome。Linux 小主机仅用于 Docker，隔离网络、临时 PostgreSQL 16 + pgvector。业务用双 JVM 8186 / 8187，共用功能库，压测用独立容器及前后对照库。演练身份与工单均为合成数据。
+  功能自测沿用 deploy/test-resilience.json，启用模型及 MCP 夹具、专用身份与工单地址。工单脚本需单独占用 18191。令牌、数据库口令、已授权真实模型密钥从运行时环境注入。不得把任何凭据写进文档、脚本、页面模板或 Git。
+  新部署先迁移 V16__personal_memory.sql。空库和已迁移库均已由 Flyway 验证。真实向量验证使用已有模型供应商配置，真实问答只用于合成业务准入。不要在生产库执行以下脚本。
+
+01  构建和单元测试   通过
+  CW_DB_TEST=true，CW_DB_URL 指向隔离库 cw17_build，执行 mvn -o -f server/pom.xml clean package。
+  目标项目最终 96 tests，0 failures，0 errors，0 skipped。包括确认回调在提交后唤醒、512 个待发提示上限、共同词数、短码、空词、旧配置、工单状态处理。规模测试另用 -Dtest=RetrievalScaleIT test，3 次各 1 项通过，不含在 96 项内。
+  调试时发现目录依赖环，在最终构建前分离只读 PersonalEntries 并复查两 JVM 启动。Spring 容器没有开启循环引用兼容开关。
+
+02  身份、记忆、资料撤回   通过
+  python scripts/personal_check.py
+  · 期限、容量、预算、词项下限、跨会话加影子模式冲突均被拒。共享凭据不能打开列表。另一成员不能用已知 runId 导入原话。
+  · 未同意、伪造文本、敏感词不能保存。重复 4 次并发确认仅 1 次成功。新对话看到本人标签，其他用户没有看到。原话未确认前不会自动转为长期记忆。
+  · 更新偏好后只召回新版，旧答案、后代答案、事件和上下文均不可读。若更正时用过旧偏好，更正来源运行也会变为不可读，其后重放先返回 404。初始断言预期 409，检查权限顺序后改为 404，并增加独立的有效来源，验证删除重建后旧 ID 加相同版本仍返回 409。
+  · 跨会话情景只在相关问题命中，容量耗尽拒绝新增。本人移除、清除源会话后召回消失。通过两个独立来源验证，撤销 alpha 文档时 beta 会话的依赖输出不可读，列表原话隐藏，不再召回。轮换密钥后旧凭证 401，新授权世代无法继承。
+  · 新增资料撤回场景首次复用同名模型时收到 409。测试改为单进程复用模型引用，重跑通过。另通过 personal_check.expiry(expire_one) 在专用容器仅将刚生成的条目到期时间调至数据库当前时间前一秒。清理前已不可见，旧输出拒读，新对话不再召回，同槽可再次使用。没有等待真实 365 天。
+  python scripts/access_check.py 和 python scripts/memory_check.py local
+  · 四角色、企业唯一性、项目分隔、委托收窄、45 个无权候选、并发和授权刷新、撤回来源、结构化压缩、整会话清除与 SSE 失效均通过。
+
+03  独立工单   通过
+  python scripts/order_check.py
+  · 启动独立进程，SQLite WAL 持久化。OPEN v7 经平台审批 HTTP 派单，接收方在事务提交后、发送响应前退出。父测试确认退出码，原库重启后平台查证 APPLIED。撤回后 OPEN v9，台账 COMPENSATED。下游日志仅 DISPATCH 和 UNDO 两笔。
+  · 另一张 v7 工单派单后业务接单到 v9。撤回请求保持 ACCEPTED v9，回执 UNDO_REJECTED，平台 MANUAL。人工再核对仍为 MANUAL。复核原因可追溯，普通管理成员 403，其他项目为空。
+  · 单独发 8 次相同派单、8 次相同撤回，得到一致回执。异对象复用键 409，旧工单版本 REJECTED，错误令牌 401。已核实业务效果幂等，未宣称网络只发送一次。
+  · 这是批准的独立参考系统。企业测试系统、实际用户认证及生产数据没有参与测试。
+
+04  模型、检索、流程和资源治理   通过
+  python scripts/retrieval_check.py
+    先授权再排名、跨库、版本、热缓存、双路降级、重排门槛、重建稳定性、异步解析失败保留旧版均通过。
+  python scripts/business_check.py history
+    关闭、词项、混合、向量失败回退各 4 组。同会话历史命中、预算、痕迹和擦除符合预期。
+  python scripts/workflow_check.py 和 python scripts/production_race.py
+    条件、并发、审批争用、取消、过期检查点、工具权限、预算与降级通过。另有 36 个父流程，12 取消，24 汇聚，分支无重复执行。
+  python scripts/governance_check.py 和 python scripts/admission_check.py
+    双副本 8 路并发、QPS/RPM、预算与价格、UTC 账实差额为 0，审批、动态 MCP 发现、Skill 预算、灰度路由、网关重放与摘流通过。
+  python scripts/resilience_check.py
+    首批前允许降级、发送后禁止重放、401、429、熔断、半开、检索失败、工具成功后禁止重放、超时取消通过。
+  python scripts/admission_live.py --live
+    真实模型混合检索、限定来源、正确代码和引用，审批后报告可见。资料撤回使来源、父流程和报告不可读。最终回归子调用 2 次，记录 264 token。
+  python scripts/business_live.py --live compare
+  python scripts/holdout_check.py --live，分别追加 --strict、--validation、--conservative
+    真实向量，5 题 3 组、12 题 6 组、12 题 2 组，共 111 个历史回忆样本。对应表格见 17-review.txt。断言治理与痕迹，检索命中和误取如实导出，不将误取作为连接故障重试。
+
+05  规模与稳定性   通过，保留不利结果
+  mvn -o -f server/pom.xml -Dtest=RetrievalScaleIT test
+    使用专用 cw17_build，注入 CW_DB_URL、CW_DB_PASSWORD 和可选的 CW_DB_USER。临时表仅存在于专属会话中。把 server/target/scale17.json 归档后再 clean。测试本身要求拒绝未授权候选，验证规则重排的最低命中水平。对比三轮 600 行的题号、题型、方式、命中名次、结果条数均完全一致。各轮原始数据在 17-retrieval.json 的 base、intermediate、final，算法差异见审查表。
+  双容器分别映射本机回环 18187/18188，CW_TEST_URL 取第一个服务地址，CW_SOAK=isolated。独立测试库，测试前配 cw.operator-project=line-a、测试身份、固定模型、工单和网关可用配置。脚本会临时修改路由和灰度，禁止联到其他环境。
+  python scripts/pressure_check.py out.json 4x16 b16x96 16x64 k8x64 16x64 b16x96 k8x64 b16x96 16x64
+    同规格依次测基线与变更，客户端每轮提交、读取对端 SSE、查询最终结果，校验终态唯一并校验答案。主交错实验两版各 624/624。另记录首轮、探针中止及无背压的 429，未计作主实验成功。
+  python scripts/endurance_check.py 900 endurance17.json
+    见 17-endurance.json。900 秒、7200/7200，720 次重放同运行，双副本启用通知。测试结束后恢复原路由并停止灰度。该次运行使用 247f5aa，最后数秒与隔离库检索基准可能共用宿主机。脚本后续增加运行指标权限前置断言，因此重测旧基线的主阶梯不依赖新指标。
+  CW_LOAD_PAIR=local，CW_TEST_URL=http://127.0.0.1:8186，CW_SOAK=isolated
+  python scripts/endurance_check.py 180 mixed17.json
+    见 17-mixed.json。最终包本机双 JVM 到远端 Docker PostgreSQL，8186 开启通知、8187 关闭。两端部署指定项目 OWNER 可读，其他项目 OWNER 及 VIEWER 均 403。180 秒共 1430/1430，144 次重放，P50/P95/P99 为 346/715/1054 ms。两个连接池零超时，开启方 23 次唤醒，关闭方 0。每客户端上轮结束才发下一次，所以总数小于理想的 1440。此处验证混合配置可用，跨机数据库、默认调度等条件有差异，不能从 122 与 715 的差异计算通知收益。
+
+06  前端与学习材料   通过
+  python scripts/personal_ui.py，node scripts/business_ui.cjs，python scripts/production_ui_check.py
+    Chrome 1366 与 390 宽度。模板保存重载、最低匹配词数、授权登录、确认原句、另开会话回忆、移除后不再回忆、补偿记录、旧模板、灰度与工作流编辑正常。未发现相关页面脚本异常或水平溢出。
+  node scripts/guide_check.cjs docs/guide.html
+    使用本机 Chrome 无头模式，离线手册 37 节、33 图，图中文字处于节点范围。第 29 节 5 种处置、8 道口述题。程序从 3 套检索样本复算名次与 P95，从压力记录复算吞吐和分位数，从长稳记录核对成功与重放次数。全页搜索、章节锚点、CSV 导出及移动端过滤通过。另从 11 章声明式 YAML 提取的 118 项与手册键集合一致，18 个 AgentSpec 字段、563 个链接与 52+25 道参考原题 ID 核验通过。
+    联调时修复了浏览器检查脚本重名变量。工作副本缺少部分旧 Markdown，最终在项目原始目录复验所有引用。
+
+07  验收边界
+  不包含真实企业工单上线、真实客户数据、企业级密钥托管、OpenViking 长期存储或跨地域故障恢复。模拟压力不能替代真实模型延迟、真实流量分布和企业容量核定。真实向量近似反例有误取，性能改善有 CPU 成本，详见 17-review.txt。

@@ -15,7 +15,8 @@ import admission_soak as soak
 from resilience_check import app, model
 from smoke import BASE, ADMIN
 
-ORIGINS = ("http://127.0.0.1:18187", "http://127.0.0.1:18188")
+PORTS = (8186, 8187) if os.getenv("CW_LOAD_PAIR") == "local" else (18187, 18188)
+ORIGINS = tuple("http://127.0.0.1:"+str(port) for port in PORTS)
 
 
 local = threading.local()
@@ -25,7 +26,7 @@ def send(origin, path, payload=None, idem=None):
     if not local.reuse:
         return soak.send(origin, path, payload, idem)
     if not hasattr(local, "pool"):
-        local.pool = [http.client.HTTPConnection("127.0.0.1", port,timeout=30) for port in (18187,18188)]
+        local.pool = [http.client.HTTPConnection("127.0.0.1", port,timeout=30) for port in PORTS]
     conn = local.pool[origin]
     headers = {"Authorization":"Bearer "+ADMIN, "Content-Type":"application/json"}
     if idem:

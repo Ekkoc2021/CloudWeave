@@ -289,3 +289,5 @@
 | 交付 | 保留现有单页手册与项目验收惯例 | 配置对照、口述题、流程图、故障演练、脚本、审查与 Git 提交 | 真实部署前另行评估数据授权、业务系统契约与跨机容灾 |
 
 参考 [OpenViking 概览](https://docs.openviking.ai/en/getting-started/overview) 和 [会话与记忆](https://docs.openviking.ai/en/features/memory-and-sessions)。不向影子端点提交持久化用户记录。用户已选择独立持久化工单端联调。
+
+本阶段已实现的配置和实测见 [第 17 阶段审查](verification/17-review.txt)、[逐项自测](verification/17-tests.txt) 与 [第 29 节面试推演](guide.html#scaleLab)。本次单独验证了两种副本配置共存。权限定界、降级和补偿状态不允许应用请求自行放开。后续生产线试点优先补齐真实工单适配、按业务盲标的误取评测和更长的饱和压测。

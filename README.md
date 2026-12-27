@@ -170,3 +170,10 @@ configuration_check 使用模拟模型，额外的缺凭证用例只在默认对
 2. 进入「业务助手」从专线、资费、值班交接或项目模板创建新草稿。复核模型、知识库与工具，发布后单独授予成员权限。在「访问权限」勾选单任务，锁定当前发布版本。在「记忆模板」可选窗口外词项或混合检索。在「业务助手」按库配置热区。
 3. 派单默认不可用。配置部署端点并完成[工单联调与回退](deploy/production/tickets.md)后，才可在负责人审批节点绑定派发。审批完成后到台账确认下游回执。
 4. [业务接口](docs/agent-runtime.openapi.json) · [面试案例](docs/guide.html#businessLab) · [审查与复测](docs/verification/16-business.txt) · [对比样本](docs/verification/16-samples.json)
+
+## 第 17 阶段 · 性能治理与跨会话记忆
+
+- [面试手册第 29 节](docs/guide.html#scaleLab) · [配置和性能审查](docs/verification/17-review.txt) · [自测与复现](docs/verification/17-tests.txt) · [独立工单服务与企业适配](integrations/orders/README.md)
+- 数据库升级至 V16，全部读取节点升级完毕后，再逐个应用启用跨会话记忆。模板的 personal 默认为空。选窗口或结构化模式，设置每人容量、每次取回条数、期限、预算、最低匹配词数和偏好开关。绑定并发布后，具名成员可在聊天页确认、同名更正或移除自己的原话。原始资料撤回或记忆到期会影响依赖它的回答。请先完成数据保留与模型外发评审。
+- [38 条 API 路径](docs/agent-runtime.openapi.json) 涵盖个人记忆、工单操作记录与实例运行指标。共享部署令牌和短期委托无权读写个人记忆。跨会话情景按词项匹配。同会话历史混合检索的词项和向量门槛分别生效。
+- 部署属性 `cw.worker-wake` 默认开启。`cw.events.notify-enabled` 默认关闭，启用需每实例独占一个 PostgreSQL 会话。保留轮询。限定 `cw.operator-project` 的 OWNER 查看实例指标。读取 [交错样本](docs/verification/17-performance.json)、[900 秒长稳](docs/verification/17-endurance.json) 和 [三轮检索评测](docs/verification/17-retrieval.json) 时，请区分模拟吞吐、合成排序与真实向量效果。

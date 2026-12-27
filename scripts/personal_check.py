@@ -126,6 +126,26 @@ def withdrawal():
     print("PASS document withdrawal masks entry, revokes dependent answer, excludes recall and fences rotated grant")
 
 
+def expiry(expire_one):
+    """Optional isolated lab hook. expire_one may backdate only the provided synthetic row."""
+    agent, token, _ = prepare()
+    base = "/v1/agents/"+agent+"/memories"
+    text = "偏好 CWM401"
+    first = turn(agent, text, token=token)
+    change = dict(question=text, sourceRun=first["runId"], expectedRevision=0,
+                  kind="PREFERENCE", confirm=True)
+    entry = request(base+"/expiry", change, "PUT", token=token)
+    answer = turn(agent, "MEMORY_READ", token=token)
+    assert answer["answer"] == "CWM401"
+    expire_one(entry["id"])
+    assert not request(base, token=token)["entries"]
+    trace(answer, token=token, status=404)
+    assert turn(agent, "MEMORY_READ", token=token)["answer"] == "NONE"
+    renewed = request(base+"/expiry", change, "PUT", token=token)
+    assert renewed["id"] != entry["id"]
+    print("PASS expired before cleanup, previous answer blocked, slot reusable")
+
+
 if __name__ == "__main__":
     check()
     withdrawal()

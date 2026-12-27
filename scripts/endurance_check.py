@@ -37,6 +37,11 @@ def main(duration, dest):
     local.reuse=True
     def snapshots():
         return [send(i,"/admin/instance/runtime") for i in (0,1)]
+    # Check authorization and both endpoints before making temporary routing changes.
+    from smoke import VIEWER, OTHER
+    for denied in (VIEWER, OTHER):
+        request("/admin/instance/runtime", token=denied, status=403)
+    snapshots()
     ref=model("ok")
     direct=app("steady",ref,None,timeoutSeconds=25)
     canary=app("canary",ref,None,timeoutSeconds=25)
