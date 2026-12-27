@@ -130,7 +130,18 @@ def main():
     request(hidden, token=token, status=404)
     request(green, token=OTHER, status=404)
     request(green, token=token)
-    result = finish(token, start(token, rag, "common red"))
+    # Force >40 higher lexical matches, enough to exhaust the entire keyword candidate window.
+    # The synthetic embedding provider rejects the query, leaving only the keyword branch.
+    line = ("INDEX_MARK common red extra " * 20).strip() + "\n"
+    chunks = 0
+    for n in range(3):
+        chunks += request("/admin/knowledge-bases/"+kb+"/documents/red"+str(n),
+                          dict(title="private", text=line*15, embeddingRef=vector), "PUT")["chunks"]
+    assert chunks > 40
+    unrestricted = finish(ADMIN, start(ADMIN, rag, "common red extra"))
+    assert unrestricted["citations"][0]["title"] == "private"
+    result = finish(token, start(token, rag, "common red extra"))
+    print("PASS before top-40: %d unauthorized candidates, owner=private, reader=green" % chunks)
     assert [c["title"] for c in result["citations"]] == ["green"]
     print("PASS shared KB filtered before rank, direct source and keyword fallback stay in scope")
     for bad in (scope([agent, rag]), scope([rag], [kb+"/red"]), scope([agent], [], ["lookup_ticket/WO-22"])):
