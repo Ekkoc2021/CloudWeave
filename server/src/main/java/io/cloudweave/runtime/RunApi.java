@@ -1,0 +1,76 @@
+package io.cloudweave.runtime;
+
+import io.cloudweave.identity.*;
+import io.cloudweave.common.Fault;
+import jakarta.validation.Valid;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.io.IOException;
+import java.time.Instant;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+
+@RestController
+public class RunApi {
+    private final RunStore store;
+    private final Worker worker;
+
+    RunApi(RunStore store,Worker worker) {
+        this.store=store;
+        this.worker=worker;
+    }
+
+    @PostMapping("/v1/agents/{key}/runs")
+    ResponseEntity<Run> create(@Caller Actor a, @PathVariable String key, @RequestHeader("Idempotency-Key") String idem,
+                               @Valid @RequestBody Run.Input input) {
+        var run=store.create(a,key,idem,input);
+        return ResponseEntity.accepted().location(URI.create("/v1/runs/"+run.runId())).body(run);
+    }
+
+    @GetMapping("/v1/runs/{id}")
+    Run get(@Caller Actor a,@PathVariable UUID id) { return store.require(a,id); }
+
+    @PostMapping("/v1/runs/{id}/cancel")
+    Run cancel(@Caller Actor a,@PathVariable UUID id) {
+        Run result=store.cancel(a,id);
+        if ("cancelled".equals(result.status())) worker.interrupt(id);
+        return result;
+    }
+
+    @GetMapping(value="/v1/runs/{id}/events",produces=MediaType.TEXT_EVENT_STREAM_VALUE)
+    ResponseEntity<StreamingResponseBody> stream(@Caller Actor a,@PathVariable UUID id,
+                           @RequestHeader(name="Last-Event-ID",defaultValue="0") int after) {
+        if (after<0) throw Fault.invalid("无效的事件序号");
+        if (store.require(a,id).terminal() && store.events(id,after).isEmpty()) return ResponseEntity.noContent().build();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).header("X-Accel-Buffering","no")
+                .contentType(MediaType.TEXT_EVENT_STREAM).body(out -> {
+            int cursor=after;
+            long ping=0;
+            var until=Instant.now().plusSeconds(105);
+            try {
+                while (Instant.now().isBefore(until)) {
+                    var current=store.require(a,id);
+                    var events=store.events(id,cursor);
+                    for (var e:events) {
+                        String block="id: "+e.seq()+"\nevent: "+e.kind()+"\ndata: "+e.data()+"\n\n";
+                        out.write(block.getBytes(StandardCharsets.UTF_8));
+                        cursor=e.seq();
+                    }
+                    if(System.currentTimeMillis()>=ping) {
+                        out.write(": keepalive\n\n".getBytes(StandardCharsets.UTF_8));
+                        ping=System.currentTimeMillis()+10000;
+                    }
+                    out.flush();
+                    if(current.terminal() && events.size()<100) return;
+                    if(events.size()<100) Thread.sleep(240);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (IOException ignored) {
+                // A subscriber may disappear while the independently persisted run continues.
+            }
+        });
+    }
+}

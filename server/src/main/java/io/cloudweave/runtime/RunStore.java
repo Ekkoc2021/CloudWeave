@@ -1,0 +1,146 @@
+package io.cloudweave.runtime;
+
+import io.cloudweave.catalog.Catalog;
+import io.cloudweave.common.*;
+import io.cloudweave.identity.Actor;
+import java.util.*;
+import java.sql.*;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class RunStore {
+    private final JdbcTemplate db;
+    private final Json json;
+    private final Catalog catalog;
+    private final int projectLimit;
+
+    RunStore(JdbcTemplate db, Json json, Catalog catalog, @Value("${cw.project-limit:12}") int projectLimit) {
+        this.db=db;
+        this.json=json;
+        this.catalog=catalog;
+        this.projectLimit=projectLimit;
+    }
+
+    // Serialise admission only. Never hold this lock during retrieval, streaming or model calls.
+    @Transactional
+    public Run create(Actor a, String key, String idem, Run.Input input) {
+        if (!idem.matches("[a-zA-Z0-9._-]{8,128}")) throw Fault.invalid("幂等键应为 8 至 128 个字符");
+        var published=catalog.version(a,key,null);
+        String request=json.write(input);
+        db.query("select pg_advisory_xact_lock(hashtextextended(?,0))", rs -> { }, "cw.project."+a.project());
+        var old=db.query("""
+            select *,request=?::jsonb as same_input from cw_run
+            where project=? and client=? and actor=? and agent_key=? and idem_key=?
+            """,(rs,n)->{
+                if (!rs.getBoolean("same_input")) throw Fault.conflict("同一幂等键不能改变请求内容");
+                return map(rs,n);
+            },request,a.project(),a.client(),a.user(),key,idem);
+        if (!old.isEmpty()) return require(a,old.getFirst().runId());
+
+        int active=db.queryForObject("select count(*) from cw_run where project=? and status in ('queued','running')",
+                Integer.class,a.project());
+        if (active>=projectLimit) throw new Fault(429,"RATE_LIMITED","项目并发达到上限");
+        UUID convo=input.conversationId();
+        if (convo==null) {
+            convo=UUID.randomUUID();
+            db.update("insert into cw_conversation(id,project,client,actor,agent_key) values (?,?,?,?,?)",
+                    convo,a.project(),a.client(),a.user(),key);
+        } else if (!Boolean.TRUE.equals(db.queryForObject("""
+            select exists(select 1 from cw_conversation where id=? and project=? and client=? and actor=? and agent_key=?)
+            """,Boolean.class,convo,a.project(),a.client(),a.user(),key))) throw Fault.missing();
+        UUID id=UUID.randomUUID();
+        int count=db.update("""
+            insert into cw_run(id,project,client,actor,agent_key,conversation_id,release_id,idem_key,request,status,due_at)
+            values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 second') on conflict do nothing
+            """,id,a.project(),a.client(),a.user(),key,convo,published.id(),idem,request,published.spec().timeoutSeconds());
+        if (count!=1) throw Fault.conflict("当前会话已有任务执行中");
+        return require(a,id);
+    }
+
+    public Run require(Actor a, UUID id) {
+        var run=db.query("select * from cw_run where id=? and project=? and client=? and actor=?",
+                this::map,id,a.project(),a.client(),a.user()).stream().findFirst().orElseThrow(Fault::missing);
+        catalog.version(a,run.agentKey(),run.releaseId());
+        return run;
+    }
+
+    private Run map(ResultSet rs,int n) throws SQLException {
+        var failure=rs.getString("error");
+        return new Run(rs.getObject("id",UUID.class),rs.getObject("conversation_id",UUID.class),
+                rs.getString("agent_key"),rs.getObject("release_id",UUID.class),rs.getString("status"),
+                rs.getTimestamp("created_at").toInstant(),rs.getString("answer"),
+                List.of(json.read(rs.getString("citations"),Run.Citation[].class)),
+                failure==null ? null : json.read(failure,Fault.Problem.class));
+    }
+
+    @Transactional
+    public Optional<Run.Task> claim() {
+        var next=db.query("""
+            update cw_run set status='running',started_at=clock_timestamp() where id=(
+               select id from cw_run where status='queued' and due_at>clock_timestamp()
+               order by created_at for update skip locked limit 1
+            ) returning *
+            """,(rs,n)->new Run.Task(map(rs,n),rs.getString("project"),rs.getString("client"),
+                rs.getString("actor"),json.read(rs.getString("request"),Run.Input.class),rs.getTimestamp("due_at").toInstant()))
+                .stream().findFirst();
+        next.ifPresent(task -> append(task.run().runId(),"run.started",Map.of()));
+        return next;
+    }
+
+    public List<Run.Event> events(UUID id,int after) {
+        return db.query("select seq,kind,data from cw_event where run_id=? and seq>? order by seq limit 100",
+                (rs,n)->new Run.Event(rs.getInt(1),rs.getString(2),rs.getString(3)),id,after);
+    }
+
+    private void append(UUID id,String kind,Map<String,?> values) {
+        int seq=db.queryForObject("update cw_run set seq=seq+1 where id=? returning seq",Integer.class,id);
+        Map<String,Object> data=new LinkedHashMap<>(values);
+        data.put("seq",seq);
+        data.put("runId",id);
+        data.put("type",kind);
+        db.update("insert into cw_event(run_id,seq,kind,data) values(?,?,?,?::jsonb)",id,seq,kind,json.write(data));
+    }
+
+    @Transactional
+    public void emit(UUID id,String kind,Map<String,?> data) {
+        if(db.queryForList("""
+            select id from cw_run where id=? and status='running' and due_at>clock_timestamp() for update
+            """,UUID.class,id).isEmpty()) throw new Fault(409,"RUN_STOPPED","执行已停止或超时");
+        append(id,kind,data);
+    }
+
+    @Transactional
+    public void complete(UUID id, String text,List<Run.Citation> citations) {
+        if (text==null || text.isBlank()) throw new Fault(502,"EMPTY_RESPONSE","没有收到有效回答");
+        if (db.update("""
+            update cw_run set status='completed',answer=?,citations=?::jsonb
+            where id=? and status='running' and due_at>clock_timestamp()
+            """,text,json.write(citations),id)==0) return;
+        for (var c:citations) append(id,"citation.added",Map.of("citation",c));
+        append(id,"run.completed",Map.of());
+    }
+
+    @Transactional
+    public void fail(UUID id, Fault.Problem problem) {
+        if (db.update("""
+            update cw_run set status='failed',error=?::jsonb where id=? and status in ('running','queued')
+            """,json.write(problem),id)==1) append(id,"run.failed",Map.of("error",problem));
+    }
+
+    public List<UUID> expired() {
+        return db.queryForList("""
+            select id from cw_run where status in ('queued','running') and due_at<=clock_timestamp() limit 50
+            """,UUID.class);
+    }
+
+    @Transactional
+    public Run cancel(Actor actor, UUID id) {
+        require(actor,id);
+        if(db.update("update cw_run set status='cancelled' where id=? and status in ('queued','running')",id)==1)
+            append(id,"run.cancelled",Map.of());
+        return require(actor,id);
+    }
+}
