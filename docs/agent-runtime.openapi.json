@@ -827,6 +827,142 @@
           }
         ]
       }
+    },
+    "/v1/runs/{runId}/context": {
+      "get": {
+        "operationId": "inspectContext",
+        "summary": "查看本轮上下文预算与影子对照",
+        "description": "使用运行详情相同的授权检查。已清除或失效的记录不可读。未生成诊断时只有 mode=OFF。",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "description": "由创建接口返回，读取时须再次鉴权",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "当前运行的历史上下文诊断",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryTrace"
+                },
+                "example": {
+                  "mode": "STRUCTURED",
+                  "profile": "handover@1",
+                  "scanned": 9,
+                  "excluded": 1,
+                  "recent": 1,
+                  "fields": 2,
+                  "beforeTokens": 753,
+                  "historyTokens": 118,
+                  "historyChars": 135,
+                  "pressure": "COMPACT",
+                  "compacted": true,
+                  "anchored": true,
+                  "shadow": "OFF",
+                  "shadowMs": 0,
+                  "elapsedMs": 96
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/conversations/{conversationId}/memory": {
+      "delete": {
+        "operationId": "forgetConversation",
+        "summary": "清除当前身份指定发布版本的会话内容",
+        "description": "仅限原会话授权主体。在途任务存在时返回 409。永久删除问答、快照与事件，保留幂等键和审计元数据。重复清除返回 erased=0，旧键不可再次提交。未确认的远端清理由后台重试。",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "releaseId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "已清除本地数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemoryErasure"
+                },
+                "example": {
+                  "erased": 4,
+                  "pendingCleanup": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1580,6 +1716,103 @@
             }
           }
         }
+      },
+      "MemoryTrace": {
+        "type": "object",
+        "description": "本轮冻结的记忆投影。仅包含数字与状态，未使用模板时不报告 token 估算。水位按回看窗口压缩前的历史估算。",
+        "properties": {
+          "mode": {
+            "enum": [
+              "OFF",
+              "LEGACY",
+              "WINDOW",
+              "STRUCTURED",
+              "SHADOW"
+            ]
+          },
+          "profile": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scanned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "excluded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recent": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fields": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "beforeTokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "historyTokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "historyChars": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pressure": {
+            "enum": [
+              "NORMAL",
+              "WARN",
+              "READY",
+              "COMPACT",
+              "LEGACY"
+            ]
+          },
+          "compacted": {
+            "type": "boolean"
+          },
+          "anchored": {
+            "type": "boolean"
+          },
+          "shadow": {
+            "type": "string",
+            "description": "OFF、EMPTY、MATCH、MISMATCH、TIMEOUT、AUTH、PROTOCOL、UNSAFE_CONFIG、UNAVAILABLE、BUDGET、CIRCUIT、DISABLED 或 CLEANUP_PENDING。任何影子结果均不会作为模型输入。"
+          },
+          "shadowMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "elapsedMs": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "MemoryErasure": {
+        "type": "object",
+        "description": "本次清除的运行数和待确认的远端清理数。远端清理不含厂商备份或已提取的长期记忆。",
+        "properties": {
+          "erased": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pendingCleanup": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "erased",
+          "pendingCleanup"
+        ]
       }
     },
     "responses": {

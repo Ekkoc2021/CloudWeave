@@ -2,10 +2,10 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–22 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–23 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
-- [应用 17 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
+- [应用 18 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
 - [运行 API](docs/agent-runtime.openapi.json) · [迭代顺序](docs/plan.md) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
 
@@ -64,6 +64,15 @@ java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
 3. 在应用的「配置与发布」选择知识库和检索策略版本，发布后验证实际回答。独立查询可向 `POST /v1/knowledge-bases/{name}/search` 提交 `{"query":"挂失怎么办","topK":3,"retrievalRef":"service@1"}`。不传版本时使用默认单库混合。重排故障回退由检索策略管理，应用的向量故障回退由容错策略管理。删除文档会清除全部片段版本并阻断直接引用这些片段的历史回放。
 4. [检索与面试练习](docs/guide.html#retrievalLab)可离线切换 20 道原题。[自测与审查](docs/verification/10-retrieval.txt)包含可复跑条件、对照指标和限制。[原始结果](docs/verification/10-samples.json)只包含合成资料与测试结果。所有测试使用隔离库，真实评测会消耗外部模型额度。
 
+## 第 11 阶段 · 上下文与记忆
+
+1. 先验证 Flyway V9。管理员打开「记忆模板」，选择完整问答窗口或结构化压缩。设置历史 token 预算与三级水位、回看轮数和天数、偏好和摘要额度、目标提醒间隔。回看天数只控制可见历史，不定时删除 SQL 数据。
+2. 在「配置与发布」选择 CHAT 或 COMPOSED，打开历史并绑定模板，例如 `handover@1`。保留轮数 ≤ 应用历史轮数 ≤ 模板回看轮数。历史字符上限仍生效。未绑定模板的旧应用继续使用按完整问答裁剪的 SQL 窗口。
+3. 在用户消息中分行标注「目标：」「决策：」「进度：」「资源：」「下一步：」「偏好：」。把原因与决策写在同一行。用新值更正，用「偏好：清除」移除摘要字段。最近问答仍可能出现旧值。需要彻底清除此发布版本的会话内容时使用对话页的删除按钮。
+4. 查看 `GET /v1/runs/{runId}/context`。用 `DELETE /v1/conversations/{conversationId}/memory?releaseId={releaseId}` 主动清除，仅限原授权身份。删除问答、来源和事件，保留运行元数据、幂等占位及审计。待确认的远端删除数见 pendingCleanup。企业合规擦除还需处理供应商、日志和备份。
+5. 影子对照默认关闭。仅在批准外发历史问答与摘要的隔离项目设置 `CW_VIKING_URL`、`CW_VIKING_KEY`、`CW_VIKING_PROJECTS`。一组配置仅允许一个项目，根地址仅接受 HTTPS 或 127.0.0.1 回环 HTTP。使用独立数据访问身份，禁止根密钥。要求服务明确返回 auto_commit_policy=null。先用合成资料验证 [OpenViking 会话 API](https://docs.openviking.ai/en/reference/api/sessions)。影子写入不会提交长期归档，远端结果不会进入模型。换租户或地址前清空待删任务。
+6. 复跑请使用 [第 11 阶段自测与审查](docs/verification/11-memory.txt) 的隔离配置。独立测试库与联调实例不能共享任务队列。参见 [单页手册第 23 节](docs/guide.html#memoryLab)、[合成对照](docs/verification/11-samples.json)和[真实模型样本](docs/verification/11-live.json)。
+
 ## 配置顺序
 
 1. 运维登记模型线路。默认的 `chat`、`embed` 来自上表。其他线路由部署端配置 `cw.inference.backends[]` 下的 `project`、`alias`、`kind`、`url`、`key`、`allowedModels`，按项目授权。真实凭证通过部署环境注入。不要开启测试用的回环 HTTP。
@@ -116,6 +125,6 @@ configuration_check 使用模拟模型，额外的缺凭证用例只在默认对
 
 ## 服务边界
 
-`server` 是 Spring Boot 模块化单体。catalog 管发布，identity 处理成员、企业令牌、委托和对象授权，runtime 负责任务与图，knowledge 负责索引和检索，tool 对接授权工具，context 提供记忆接口，model 隔离模型适配，registry 管版本化资源，resilience 管策略、熔断及尝试记录。web 提供原生页面。发布配置保存在 PostgreSQL，模型端点和 MCP 登记按部署配置。OpenViking 只预留接口。
+`server` 是 Spring Boot 模块化单体。catalog 管发布，identity 处理成员、企业令牌、委托和对象授权，runtime 负责任务与图，knowledge 负责索引和检索，tool 对接授权工具，context 提供记忆接口，model 隔离模型适配，registry 管版本化资源，resilience 管策略、熔断及尝试记录。web 提供原生页面。发布配置保存在 PostgreSQL，模型端点和 MCP 登记按部署配置。OpenViking 仅提供显式启用的临时会话影子对照。
 
 对外部署前核对 [手册中的上线清单](docs/guide.html#review)。企业身份源与工单归属尚待实接。未提供写操作审批、任意脚本执行、历史自动清理和多副本容灾保证。
