@@ -51,14 +51,14 @@
 
 #launchLab select,#launchLab input{max-width:100%;padding:7px 9px;border:1px solid #aacbc4;border-radius:7px;font:inherit;color:#234854;background:#fff}#launchLab button{margin:6px 0}#adBudget{overflow-wrap:anywhere}
 #scaleLab output{display:block;font-weight:600}
-#scaleLab select{max-width:100%;padding:7px;border:1px solid #88b7af;border-radius:6px}
+#pilotLab input,#pilotLab select,#scaleLab select{max-width:100%;padding:7px;border:1px solid #88b7af;border-radius:6px}
 #reveal17{border:none;border-radius:8px;background:#136259;color:white;font-weight:600;padding:9px 19px;cursor:pointer}
-#scaleLab tbody tr:nth-child(even){background:#f2f7f7}
+#pilotLab tbody tr:nth-child(even),#scaleLab tbody tr:nth-child(even){background:#f2f7f7}
 </style><style>
  #case16,#answer16{font:inherit;border-radius:9px;padding:7px 12px;max-width:100%}
  #case16{background:white;border:1px solid #85b7ac;color:#17433e}
  #answer16{background:#136259;color:#fff;border:0;cursor:pointer}
- #scaleLab svg,#businessLab svg{min-width:735px}
+ #pilotLab svg,#scaleLab svg,#businessLab svg{min-width:735px}
  #businessLab .bar16{display:inline-block;height:8px;background:#1c8a7b;border-radius:4px;margin-right:7px}
  #businessLab .note{overflow-wrap:anywhere}
  </style></head>
@@ -94,7 +94,7 @@
 <a href="#resilience"><span>18</span>容错策略中心</a>
 <a href="#measure"><span>19</span>验证与方案对照</a>
 <a href="#tenancy"><span>20</span>租户与授权推演</a>
-<a href="#capabilities"><span>21</span>MCP 与 Skill 推演</a><a href="#retrievalLab"><span>22</span>RAG 检索与评测</a><a href="#memoryLab"><span>23</span>会话记忆与压缩</a><a href="#opsLab"><span>24</span>资源、账单与链路</a><a href="#workflowLab"><span>25</span>多 Agent 与恢复</a><a href="#productionLab"><span>26</span>沙盒、灰度与恢复</a><a href="#launchLab"><span>27</span>生产准入与压测</a><a href="#businessLab"><span>28</span>派单与查证</a><a href="#scaleLab"><span>29</span>长期记忆与性能</a></nav><footer><button id="print">打印 / 存为 PDF ↗</button></footer></aside>
+<a href="#capabilities"><span>21</span>MCP 与 Skill 推演</a><a href="#retrievalLab"><span>22</span>RAG 检索与评测</a><a href="#memoryLab"><span>23</span>会话记忆与压缩</a><a href="#opsLab"><span>24</span>资源、账单与链路</a><a href="#workflowLab"><span>25</span>多 Agent 与恢复</a><a href="#productionLab"><span>26</span>沙盒、灰度与恢复</a><a href="#launchLab"><span>27</span>生产准入与压测</a><a href="#businessLab"><span>28</span>派单与查证</a><a href="#scaleLab"><span>29</span>长期记忆与性能</a><a href="#pilotLab"><span>30</span>生产线试点与盲评</a></nav><footer><button id="print">打印 / 存为 PDF ↗</button></footer></aside>
 <main><div class="paper"><header><svg viewBox="0 0 370 320" aria-hidden="true"><path d="M18 340 C 30 120, 320 260, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M29 340 C 30 126, 320 250, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M40 340 C 30 132, 320 240, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M51 340 C 30 138, 320 230, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M62 340 C 30 144, 320 220, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M73 340 C 30 150, 320 210, 310 -40" stroke="#d7ee8a" stroke-width="3" fill="none"/><path d="M84 340 C 30 156, 320 200, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M95 340 C 30 162, 320 190, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M106 340 C 30 168, 320 180, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M117 340 C 30 174, 320 170, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M128 340 C 30 180, 320 160, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M139 340 C 30 186, 320 150, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/></svg>
 <div class="label">CLOUDWEAVE &nbsp; / &nbsp; AGENT ENGINEERING</div>
 <h1>Agent 原理与面试实战</h1><p>从一张工单学会解释模型决策、检索、工具和容错。先推演，再读 Java 源码，最后用 77 道题练习回答和追问。</p>
@@ -1323,6 +1323,78 @@ f('costExercise').addEventListener('input',show);f('opsReset').onclick=()=>{t.va
 <details class="aclDrill"><summary><b>08</b>　业务补偿和数据库回滚有什么区别？</summary><p>派单已经提交，下游人员可能已接单。补偿是一笔需要重新授权的写操作。原动作、工单状态和版本都必须符合条件，已接单就转人工，保留原因和原回执。</p></details>
 <p><b>复习入口</b>　<a href="#memory">会话预算</a> · <a href="#businessLab">审批与发件箱</a> · <a href="verification/17-review.txt">审查与复现</a> · <a href="verification/17-retrieval.json">检索明细</a> · <a href="verification/17-performance.json">并发对照</a> · <a href="verification/17-endurance.json">长稳样本</a> · <a href="../integrations/orders/README.md">工单契约</a></p>
 </section>
+<section id="pilotLab">
+<div class="label">30 / 第 18 阶段 · 生产线试点</div>
+<h2>助手答对了，为什么还不能上线？</h2>
+<p>某条专线中断。值班员打开助手，先查排障手册，再核对工单。昨天的班组偏好今天还适用吗？如果手册没有当前型号，助手该不该返回一篇相似文档？如果有人说“提速了”，你怎么判断有没有浪费更多 CPU？</p>
+<div class="note"><b>一分钟面试回答</b>　先约定什么算完成。要能看到最终事件，还要读回对应结果。按成功请求分摊 CPU 时间，和错误率、吞吐、尾延迟一起看。检索既测有答案时找到证据的比例，也测无答案时乱给材料的比例。跨天记忆允许本人暂停，到期先停用。工单查询只显示允许的状态，查不清就保留未知。</div>
+<h3>01　同样完成一次请求，服务器做了多少工作？</h3>
+<figure><div class="figtitle"><b>图 30A</b>用一次成功回答串起负载与成本</div><div class="scroll"><svg viewBox="0 0 900 292" role="img" aria-label="用一次成功回答串起负载与成本"><defs><marker id="arrow18A" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#167869"/></marker></defs><rect x="8" y="8" width="884" height="131" rx="14" fill="#e3f5ec"/><text x="28" y="32" font-size="14" font-weight="bold" fill="#166659">上排　客户端验收路径</text><g transform="translate(24 44)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#166659"/><text x="94" y="29" fill="#166659" font-size="16" font-weight="bold" text-anchor="middle">提交一个问题</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">新幂等键 · 实例 A</text></g><path d="M214 79h23" stroke="#166659" stroke-width="2" marker-end="url(#arrow18A)"/><g transform="translate(244 44)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#166659"/><text x="94" y="29" fill="#166659" font-size="16" font-weight="bold" text-anchor="middle">跨实例读事件</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">实例 B 收到完成事件</text></g><path d="M434 79h23" stroke="#166659" stroke-width="2" marker-end="url(#arrow18A)"/><g transform="translate(464 44)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#166659"/><text x="94" y="29" fill="#166659" font-size="16" font-weight="bold" text-anchor="middle">读回最终结果</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">实例 A 核对状态与文本</text></g><path d="M654 79h23" stroke="#166659" stroke-width="2" marker-end="url(#arrow18A)"/><g transform="translate(684 44)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#166659"/><text x="94" y="29" fill="#166659" font-size="16" font-weight="bold" text-anchor="middle">计入成功分母</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">拒绝和失败另报</text></g><rect x="8" y="152" width="884" height="131" rx="14" fill="#edf1f8"/><text x="28" y="176" font-size="14" font-weight="bold" fill="#32567d">下排　相同窗口内的计量</text><g transform="translate(24 188)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#32567d"/><text x="94" y="29" fill="#32567d" font-size="16" font-weight="bold" text-anchor="middle">等量预热</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">预热单列 · 不并入测量</text></g><path d="M214 223h23" stroke="#32567d" stroke-width="2" marker-end="url(#arrow18A)"/><g transform="translate(244 188)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#32567d"/><text x="94" y="29" fill="#32567d" font-size="16" font-weight="bold" text-anchor="middle">取 CPU 增量</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">两台应用分别读累计值</text></g><path d="M434 223h23" stroke="#32567d" stroke-width="2" marker-end="url(#arrow18A)"/><g transform="translate(464 188)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#32567d"/><text x="94" y="29" fill="#32567d" font-size="16" font-weight="bold" text-anchor="middle">除以成功数</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">另算 PostgreSQL 用量</text></g><path d="M654 223h23" stroke="#32567d" stroke-width="2" marker-end="url(#arrow18A)"/><g transform="translate(684 188)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#32567d"/><text x="94" y="29" fill="#32567d" font-size="16" font-weight="bold" text-anchor="middle">复核业务结果</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">核对限流与 P95</text></g></svg></div></figure>
+<p><b>CPU 时间</b>是处理器实际花掉的时间，<b>响应时间</b>还包含等待网络、锁和模型的时间。两个请求可以一起等待。用“平均耗时 × 请求数”估算 CPU 成本容易算错。P95 的含义是按耗时从小到大排，至少 95% 的请求不超过这个值。</p>
+<div class="note"><b>自己算一次</b>　两个实例合计消耗 25 秒 CPU，发出 1000 次请求。<label>被拒绝的请求数 <input id="lost18" type="number" min="0" max="1000" step="1" value="0"></label><p id="cost18" aria-live="polite"></p></div>
+<p>一次事件追加原来需要分别检查状态、更新序号和写事件。现在一条带条件的 SQL 完成这几步。SSE 建连先查游标与终态，真正发送时再取页。发布版本的解析结果放入 256 个有界槽位，按版本与完整配置核对。授权、下线、预算和来源仍要实时检查。</p>
+<p>压测用固定回答替身。第 18 阶段运行时优化版双实例，以 12 个并发客户端连续运行 30 分钟。<strong id="success18">157773</strong> 次全部成功，平均每秒 87.65 次，P95 为 215 毫秒。数据库独立核对 631092 条事件，没有重复完成或序号缺口。</p>
+<div class="table scroll"><table><thead><tr><th>时间段</th><th>成功数</th><th>每秒完成</th><th>P95 毫秒</th><th>应用 CPU 毫秒/次</th></tr></thead><tbody><tr><td>前 10 分钟</td><td>54214</td><td>90.36</td><td>208</td><td>10.373</td></tr><tr><td>中间 10 分钟</td><td>52766</td><td>87.94</td><td>213</td><td>9.926</td></tr><tr><td>后 10 分钟</td><td>50793</td><td>84.64</td><td>229</td><td>9.948</td></tr></tbody></table></div>
+<p>前后两段应用 CPU 接近，但吞吐下降约 6.3%。数据库容器还服务同期测试，不能把差异直接归因于某个算法。先看锁等待、表增长、数据库执行计划，再用独占库重测。</p>
+<h4>把默认配置拆成两组看</h4>
+<div class="table scroll"><table id="cpu18"><thead><tr><th>各 1920 次，均成功</th><th>应用 CPU 毫秒/次</th><th>应用加数据库</th><th>8 路每秒</th><th>16 路背压每秒</th><th>整体 P95 毫秒</th></tr></thead><tbody>
+<tr><td>旧版复测</td><td>26.634</td><td>41.816</td><td>71.92</td><td>67.72</td><td>243.44</td></tr>
+<tr><td>最终包默认配置</td><td>25.148</td><td>37.779</td><td>61.14</td><td>76.09</td><td>221.10</td></tr>
+</tbody></table></div>
+<p>两组都先预热 1280 次。8 路复用指 8 个客户端持续复用连接。16 路背压指 16 个客户端共用 12 个在途名额，等待名额也计时。应用 CPU 下降 5.58%，合计下降 9.65%，整体吞吐接近。单看总数会漏掉 8 路变慢。另测秒汇总有 2 次 429，先保留默认策略。</p>
+<h3>02　滚动一分钟能用 60 个整数代替吗？</h3>
+<p>假设数据库时钟正好是 10:01:00.350，限额统计要求时间<b>严格大于</b> 10:00:00.350。只数 10:00:01 以后的整秒，会漏掉 00.351 到 00.999… 的记录。若把第 00 秒全部算入，又会多算早到的请求。</p>
+<div class="table scroll"><table><thead><tr><th>位置</th><th>如何计算</th><th>容易错在哪</th></tr></thead><tbody>
+<tr><td>10:00:00.350</td><td>不计入，左端开区间</td><td>使用大于等于会多算一条</td></tr>
+<tr><td>10:00:00.351 到下一秒前</td><td>从明细表精确求和</td><td>必须让索引同时使用上下界</td></tr>
+<tr><td>从 10:00:01.000 起</td><td>本事务可见的每秒汇总</td><td>当前秒也要算。预扣 500 后实际 70，原秒扣回 430</td></tr>
+<tr><td>最近一秒请求数</td><td>继续按明细查询</td><td>跨实例仍要同一项目串行准入</td></tr>
+</tbody></table></div>
+<p>部署级 <code>cw.quota-window</code> 默认 DIRECT。VERIFY 在一个快照内双算，发现差异返回 WINDOW_MISMATCH。SECOND 使用边界明细与秒汇总。三种模式都要维护派生计数。少量数据可能直接查询更快，换模式前要把写入、锁等待和冷启动都算进去。</p>
+<h3>03　检索第一名全对，为什么仍然会误导值班员？</h3>
+<figure><div class="figtitle"><b>图 30B</b>在本机把答案、顺序和评审身份分开</div><div class="scroll"><svg viewBox="0 0 900 292" role="img" aria-label="在本机把答案、顺序和评审身份分开"><defs><marker id="arrow18B" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#2c5d83"/></marker></defs><rect x="8" y="8" width="884" height="131" rx="14" fill="#e3f5ec"/><text x="28" y="32" font-size="14" font-weight="bold" fill="#166659">准备　先固定候选范围与评分规则</text><g transform="translate(24 44)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#166659"/><text x="94" y="29" fill="#166659" font-size="16" font-weight="bold" text-anchor="middle">封存问题与材料</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">每题只放获准的候选</text></g><path d="M214 79h23" stroke="#166659" stroke-width="2" marker-end="url(#arrow18B)"/><g transform="translate(244 44)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#166659"/><text x="94" y="29" fill="#166659" font-size="16" font-weight="bold" text-anchor="middle">隐藏方案和排名</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">打乱顺序 · 分配随机码</text></g><path d="M434 79h23" stroke="#166659" stroke-width="2" marker-end="url(#arrow18B)"/><g transform="translate(464 44)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#166659"/><text x="94" y="29" fill="#166659" font-size="16" font-weight="bold" text-anchor="middle">两人独立评分</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">0 无关 · 1 线索 · 2 证据</text></g><path d="M654 79h23" stroke="#166659" stroke-width="2" marker-end="url(#arrow18B)"/><g transform="translate(684 44)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#166659"/><text x="94" y="29" fill="#166659" font-size="16" font-weight="bold" text-anchor="middle">第三人处理分歧</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">只读冲突项 · 不看原分</text></g><rect x="8" y="152" width="884" height="131" rx="14" fill="#edf1f8"/><text x="28" y="176" font-size="14" font-weight="bold" fill="#32567d">结算　样本不足和误取都可能阻止试点</text><g transform="translate(24 188)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#32567d"/><text x="94" y="29" fill="#32567d" font-size="16" font-weight="bold" text-anchor="middle">同一份裁决</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">比较各方案前 K 名</text></g><path d="M214 223h23" stroke="#32567d" stroke-width="2" marker-end="url(#arrow18B)"/><g transform="translate(244 188)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#32567d"/><text x="94" y="29" fill="#32567d" font-size="16" font-weight="bold" text-anchor="middle">分开正题和负题</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">有证据 / 没有证据</text></g><path d="M434 223h23" stroke="#32567d" stroke-width="2" marker-end="url(#arrow18B)"/><g transform="translate(464 188)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#32567d"/><text x="94" y="29" fill="#32567d" font-size="16" font-weight="bold" text-anchor="middle">逐条生产线核对</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">召回、误取、最少样本</text></g><path d="M654 223h23" stroke="#32567d" stroke-width="2" marker-end="url(#arrow18B)"/><g transform="translate(684 188)"><rect width="188" height="72" rx="12" fill="#fff" stroke="#32567d"/><text x="94" y="29" fill="#32567d" font-size="16" font-weight="bold" text-anchor="middle">负责人判断</text><text x="94" y="53" fill="#384c5c" font-size="13" text-anchor="middle">保留失败样本并复测</text></g></svg></div></figure>
+<p>例如问“X7 型号重置后怎样恢复”，候选只有 X6 手册。型号接近可以给 1 分，足以直接回答才给 2 分。一道题没有任何 2 分证据，就归到无答案组。此时返回一篇文档也计一次误取。这里衡量检索输出，无法直接推断模型最终是否会编造回答。</p>
+<div class="table scroll"><table id="blind18"><thead><tr><th>合成演练 · K=3</th><th>首位命中</th><th>召回</th><th>MRR</th><th>nDCG</th><th>无答案误取 / 4</th></tr></thead><tbody>
+<tr><td>KEYWORD</td><td>0.5</td><td>0.5625</td><td>0.53125</td><td>0.53943</td><td>3</td></tr>
+<tr><td>VECTOR</td><td>1</td><td>1.0</td><td>1.0</td><td>1.0</td><td>2</td></tr>
+<tr><td>HYBRID</td><td>0.875</td><td>1.0</td><td>0.9375</td><td>0.95387</td><td>3</td></tr>
+<tr><td>RERANK</td><td>1</td><td>1.0</td><td>1.0</td><td>1.0</td><td>2</td></tr>
+<tr><td>OVERLAP</td><td>0.5</td><td>0.5625</td><td>0.53125</td><td>0.53943</td><td>3</td></tr>
+<tr><td>BM25</td><td>0.4375</td><td>0.5625</td><td>0.5</td><td>0.51637</td><td>3</td></tr>
+<tr><td>BM25_STRICT</td><td>0.4375</td><td>0.5625</td><td>0.5</td><td>0.51637</td><td>2</td></tr>
+</tbody></table></div>
+<p>前四行回放第 10 阶段保存的排序，后三行用本地中文二元词重新排序。16 道有答案题、4 道无答案题。每条线正负至少各 2 题，演示门槛为召回 ≥ 90%、误取 ≤ 25%。七种方法均未通过。两份模拟评分在 160 项里有 150 项一致，故意制造的 10 个分歧全部仲裁。扣除随机一致后的 Cohen κ 为 0.75505。</p>
+<details><summary>指标怎么解释给新人听？</summary><p>首位命中只看第一条能不能作为证据。召回先逐题算找到的证据占候选池中全部证据的比例，再取均值。MRR 取首条证据排名的倒数再平均，前三名未命中记零。nDCG 给证据更多分、靠后的材料打折，再除以理想排序的分值。指标只代表已标过的候选池，缺失的文档必须另做抽查。</p></details>
+<details><summary>本机盲评练习 · 不需要模型密钥</summary>
+<p>用受限的本地非同步目录。题单和评分文件仅留本机。下例只演示格式，无法用于准入。确保题单和正文已经脱敏，评审人有权查看全部候选。不得把题单交给远程模型、共用数据库、浏览器翻译服务或同步盘。</p>
+<pre>{"cases":[{"line":"line-a","id":"s1","question":"专线故障先看什么",
+"documents":{"d1":"先检查线路告警","d2":"话费查询步骤"}}]}</pre>
+<pre>python scripts/blind_eval.py prepare .blind-local/input.json .blind-local/r1 --local-terms 2
+python scripts/blind_eval.py reconcile .blind-local/r1 .blind-local/a-votes.json .blind-local/b-votes.json
+python scripts/blind_eval.py score .blind-local/r1 .blind-local/report.json --k 3 --min-recall 0.9 --max-false 0.25 --min-each 2</pre>
+<p>若已有获准的本机排序，每题再给 <code>"rankings":{"A":["d1"],"B":[]}</code>，去掉 <code>--local-terms 2</code>。同轮 2–8 个方案名称相同，每题 1–100 个候选，每包上限 32 MiB。业务线、题号和方案使用代号。</p>
+<p>两人轮流在这台电脑打开 127.0.0.1 的应用中心，进入本机盲评工作台，分别导入 a.json、b.json，下载完整评分并按命令里的名称保存。只有负责人可访问 private。若生成 arbitration.json，由第三人独立评分，最后一条命令追加 <code>--arbitration .blind-local/c-votes.json</code>。代号只防重复，独立身份和目录权限需要负责人落实。不同轮次用新目录。</p></details>
+<h3>04　偏好会变，工单状态也会变</h3>
+<div class="table scroll"><table><thead><tr><th>值班场景</th><th>产品动作</th><th>后端怎样执行</th></tr></thead><tbody>
+<tr><td>短期习惯可能过时</td><td>在记忆模板填入复核周期</td><td><code>personal.reviewDays</code> 可留空，填写时须为正整数且小于保留天数。发布并绑定新版本后生效。</td></tr>
+<tr><td>值班员换组</td><td>本人主动暂停，或到期自动停止取用</td><td>查历史和 SSE 时同步检查来源与复核时间，无需等定时清理。权限变化照常失效。</td></tr>
+<tr><td>本人确认偏好仍有效</td><td>在待复核条目核对原话</td><td>条目 ID 与版本一起比较。重新校验来源和输入，写入下一版本。多窗口操作只有一次能成功。</td></tr>
+<tr><td>核对企业工单</td><td>项目所有者查已获准的单号</td><td>只发 GET。固定项目、出口与单号。只投影单号、版本、状态。没有业务写入、撤销和自动补偿权限。</td></tr>
+</tbody></table></div>
+<p>例如小周 1 日 09:00 提问并确认，保留 7 天，每 2 天复核。3 日 09:00 起未经复核不能再使用。4 日 09:00 确认后，下次复核是 6 日 09:00。即使继续确认，8 日 09:00 也必须过期。消息来源撤回或授权失效会提前阻止读取。</p>
+<div class="note"><label for="case18">你是轮值负责人　</label><select id="case18"><option value="quota">明细与汇总不一致</option><option value="blind">召回满分，四道负题误取两道</option><option value="review">同一条记忆同时确认两次</option><option value="order">查询 A 单返回 B 单</option><option value="short">短连接耗时下降，CPU 却上升</option></select> <button type="button" id="reveal18">核对判断</button><p id="answer18" aria-live="polite">先说出你的处置和依据。</p></div>
+<h3>05　八道追问，先口述再展开</h3>
+<details class="aclDrill"><summary>1　为什么每秒处理得更多，单次成本却可能上升？</summary><p>增加线程可掩盖网络等待，也可能增加调度和重复计算。按相同预热、同一负载比较两台应用的 CPU 增量，分母用成功数，另报失败、限流和队列。</p></details>
+<details class="aclDrill"><summary>2　能缓存整份权限判断吗？</summary><p>只复用不可变发布内容的解析结果。授权、撤回和下线需要实时校验，缓存命中也不能跳过。</p></details>
+<details class="aclDrill"><summary>3　为什么不直接把一分钟换成 60 个桶？</summary><p>当前秒只过去一部分，起始秒也只需要其中一部分。整秒相加会错过边界，必须用相同快照回读起始秒。</p></details>
+<details class="aclDrill"><summary>4　两个人都给同一篇打 2 分，就代表正确吗？</summary><p>一致性反映评分者相互认可。若只提供一个系统找过的文档，池外还有证据，两个人仍可能一起高估召回。补充独立抽样和有迷惑性的负题。</p></details>
+<details class="aclDrill"><summary>5　为什么不让大模型每天重写用户偏好？</summary><p>自动改写可能把临时要求固化。先让本人确认原话，临时偏好缩短复核间隔，有变化就重新授权并记录修订号。</p></details>
+<details class="aclDrill"><summary>6　复核通过后旧回答能再看吗？</summary><p>不能。旧回答依赖旧修订号。新确认只允许未来使用，绝对到期日仍从原提问计算。</p></details>
+<details class="aclDrill"><summary>7　工单服务超时，如何告诉值班员？</summary><p>显示状态暂未确认，清除旧结果。记录查证分类，观察熔断状态。未经授权不能据此派单或撤销。</p></details>
+<details class="aclDrill"><summary>8　半小时没有错误能保证生产稳定吗？</summary><p>只能证明这组参数和替身负载在这个窗口内通过。仍需检查长期数据增长、冷启动、真实模型时延、授权流量、数据库维护周期和故障恢复。</p></details>
+<p>代码定位　<a href="../server/src/main/java/io/cloudweave/governance/QuotaWindows.java">滑动窗口</a> · <a href="../server/src/main/java/io/cloudweave/context/PersonalMemory.java">记忆复核</a> · <a href="../server/src/main/java/io/cloudweave/workflow/HttpTicketInquiry.java">工单读取</a> · <a href="../scripts/blind/metrics.py">盲评计分</a></p>
+<p>核对证据　<a href="verification/18-tests.txt">自测步骤</a> · <a href="verification/18-review.txt">专项审查</a> · <a href="verification/18-blind.json">盲评汇总</a> · <a href="verification/18-quota.json">限额对照</a> · <a href="verification/18-performance.json">CPU 与请求样本</a> · <a href="verification/18-saturation.json">逐分钟长压</a></p>
+</section>
 <footer>CloudWeave · 内部验证版 · 2026-12-27　/　正文与流程图可离线阅读，代码链接相对于仓库。</footer>
 </div></main>
 <script>
@@ -1339,6 +1411,24 @@ document.getElementById('reveal17').onclick=()=>{
 document.getElementById('case17').onchange=()=>{
  document.getElementById('result17').textContent='先说哪份数据有最终决定权。';
 };
+(()=>{
+  const pick=id=>document.getElementById(id+'18');
+  const explain={
+    quota:'503　VERIFY 拒绝本次请求。查明差异后切回 DIRECT，检查预扣、结算、边界和触发器。',
+    blind:'不通过　误取率 50%，超过演示上限。先补负样本，再独立调参和复测。',
+    review:'409　第一笔成功后版本已推进。另一笔重新读取，禁止自动重放确认。',
+    order:'502　单号不一致，不能展示。记为上游异常，避免把另一人的状态带给用户。',
+    short:'分开报告　先核对成功数、预热和限流，再测连接复用。延迟降低不能证明 CPU 同步降低。'
+  };
+  pick('case').onchange=()=>pick('answer').textContent='先说出你的处置和依据。';
+  pick('reveal').onclick=()=>pick('answer').textContent=explain[pick('case').value];
+  pick('lost').oninput=()=>{
+    const n=pick('lost').valueAsNumber;
+    pick('cost').textContent=!Number.isInteger(n)||n<0||n>1000?'请输入 0 到 1000 的整数。':
+      n===1000?'没有成功请求，无法计算。':'每次成功消耗 '+(25000/(1000-n)).toFixed(2)+' 毫秒 CPU。成功 '+(1000-n)+' 次。';
+  };
+  pick('lost').oninput();
+})();
 const sections=[...document.querySelectorAll('section')],links=[...document.querySelectorAll('nav a')];
 const side=document.querySelector('aside'),toggle=document.querySelector('#mobile button');
 function menu(open){side.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open))}

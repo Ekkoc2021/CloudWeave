@@ -58,3 +58,25 @@ PGUSER=cloudweave SOURCE_DB=cloudweave RESTORE_DB=cw14_restore_a sh /tmp/restore
 5. 真实事故需隔离旧写端、冻结业务、确认目标时间点和可容忍损失，在独立主机恢复经验证的备份与日志，重建角色权限和外部密钥，核对外部已发生的扣费和动作、审批状态、幂等记录及迁移版本。先只读核验，再切单一写端并观察。失败时保持写入冻结并由值班负责人选择新的可信恢复点。逻辑快照演练不能证明跨机切换、连续归档或 RPO/RTO，正式上线前记录实测数据和责任人。
 
 参考 [Docker 运行参数](https://docs.docker.com/engine/containers/run/)、[PostgreSQL 16 逻辑备份](https://www.postgresql.org/docs/16/app-pgdump.html) 与 [Spring Boot 健康端点](https://docs.spring.io/spring-boot/3.5/reference/actuator/endpoints.html)。
+
+## 5. 试点升级与限额核对
+
+先在独立环境验证备份恢复。V17 改动本人记忆及依赖可见性，V18 锁定准入和计量表并回填最近十分钟，再在同一事务启用增量计数。先排空在途业务与长事务，安排维护窗口并设置合适的数据库锁等待上限。升级全体读取端后再启用复核。旧版本可能不理解暂停状态，不可带着新模板和未处理的暂停记录直接降级。
+
+1. 首次运行保留 `CW_QUOTA_WINDOW=DIRECT`，对照明细，触发器仍维护派生数据。持续观察数据库写入、表膨胀、锁等待、连接超时、429、P95 与成功请求 CPU。清理器每实例每分钟尝试删除最多 5000 行超过 10 分钟的聚合数据，关注新增速度长期高于清理速度的情况。
+2. 在测试副本设置 `CW_QUOTA_WINDOW=VERIFY`，检查正常、扣减、删除和延迟结算。差异返回 503 WINDOW_MISMATCH。以下只读 SQL 可在同一快照复核一个项目，先用 psql 变量 project 指定获准项目。结果应全部相等。
+3. 确认冷启动与稳态都能获益后，小范围切换 `CW_QUOTA_WINDOW=SECOND`。仍使用准入锁、计费锁、原预算与每秒查询。不能给任意请求自行切换。发生差异或回退时将全部实例改回 DIRECT 并复核明细，保留现场，不可将汇总清零或删除原账。如果故障来自写触发器，切换读模式无法修复写入，应暂停接单并检修数据库。
+4. 禁止用复制、批量导入等方式绕过触发器。恢复前核对明细与汇总是否来自同一快照。迁移、修复或发生数据库时钟跳变后，先回到明细模式，确认窗口稳定和双算一致后再考虑试点。工单读取单独按 [只读配置](tickets.md) 启用。
+
+```sql
+with params as (
+  select :'project'::varchar as p, statement_timestamp()-interval '60 seconds' as cutoff
+)
+select cw_quota_window(p,'requests',cutoff) as rpm_aggregate,
+       (select count(*) from cw_admission where project=p and decision='ALLOW'
+          and created_at>cutoff) as rpm_detail,
+       cw_quota_window(p,'tokens',cutoff) as tpm_aggregate,
+       (select coalesce(sum(input_tokens::bigint+output_tokens),0)
+          from cw_usage where project=p and created_at>cutoff) as tpm_detail
+from params;
+```

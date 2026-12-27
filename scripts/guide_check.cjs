@@ -99,13 +99,13 @@ async function inspect(browser) {
   const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
   assert.deepEqual(documented.sort(),fields.sort());
   console.log('PASS AgentSpec fields',fields.length,'links',links.length);
-  assert.equal(await p.locator('section').count(),37);
+  assert.equal(await p.locator('section').count(),38);
   assert.equal(await p.locator('#tenancy .aclDrill').count(),6);
   for(const [key,label] of Object.entries({allow:'允许',same:'403',swap:'ACCESS_DENIED',doc:'403',scope:'404',revoke:'401'})){
     await p.locator('#aclCase').selectOption(key, {force:true});
     assert.ok((await p.textContent('#aclOutcome')).startsWith(label));
   }
-  assert.equal(await p.locator('figure').count(),33);
+  assert.equal(await p.locator('figure').count(),35);
   assert.equal(await p.locator('#capabilities .aclDrill').count(),6);
   for(const [scenario,last] of Object.entries({ok:'CW_PENDING',inline:'CW_PENDING',deny:'拒绝',drift:'CONFLICT',retire:'ACCESS_DENIED',drop:'MCP_UNAVAILABLE'})){
     await p.selectOption('#mcpCase',scenario);
@@ -362,10 +362,43 @@ async function inspect(browser) {
   console.log('PASS 4 load levels and 256 raw samples');
   console.log('PASS 6 admission scenarios, 8 interviews, atomic budget, soak samples and 5 windows',soak.samples.length);
   await checkCourse(p);
+  {
+    await p.click('nav [href="#pilotLab"]');
+    assert.equal(await p.locator('#pilotLab .aclDrill').count(),8);
+    await p.fill('#lost18','200');
+    assert.match(await p.textContent('#cost18'),/31\.25/);
+    await p.fill('#lost18','1000');
+    assert.match(await p.textContent('#cost18'),/无法计算/);
+    for(const [k,prefix] of Object.entries({quota:'503',blind:'不通过',review:'409',order:'502',short:'分开报告'})){
+      await p.selectOption('#case18',k);
+      await p.click('#reveal18');
+      assert.ok((await p.textContent('#answer18')).startsWith(prefix));
+    }
+    const blind=require('../docs/verification/18-blind.json');
+    const scores={...blind.replay.total,...blind.local.total};
+    const displayed=await p.locator('#blind18 tbody tr').evaluateAll(rows=>rows.map(r=>[...r.cells].map(c=>c.textContent)));
+    assert.equal(displayed.length,7);
+    for(const [method,...row] of displayed){
+      const expected=scores[method];
+      assert.deepEqual(row.map(Number),[expected.hit1,expected.recall,expected.mrr,expected.ndcg,expected.falseReturns]);
+      assert.equal(expected.decision,'FAIL');
+    }
+    const cpu=require('../docs/verification/18-performance.json').summary;
+    const cpuRows=await p.locator('#cpu18 tbody tr').evaluateAll(rows=>rows.map(r=>[...r.cells].slice(1).map(c=>Number(c.textContent))));
+    assert.deepEqual(cpuRows,[cpu.control.reuse,cpu.direct.reuse].map(m=>[m.appMs,m.combinedMs,m.connection.rps,m.bounded.rps,m.p95ms]));
+    const saturation=require('../docs/verification/18-saturation.json');
+    assert.equal(saturation.windows.length,30);
+    assert.equal(saturation.restored,true);
+    assert.equal(saturation.windows.reduce((a,w)=>a+w.success,0),saturation.summary.success);
+    assert.equal(saturation.summary.success,saturation.proof.runs);
+    assert.equal(saturation.proof.wrongTerminal,0);
+    assert.equal(+await p.textContent('#success18'),saturation.summary.success);
+    console.log('PASS local blind scores, 30 one-minute windows, pilot drills and cost calculator');
+  }
   await p.fill('#filter','OpenViking');
   const matches=await p.locator('section').evaluateAll(items=>items
     .filter(section=>section.textContent.toLowerCase().includes('openviking')).map(s=>'#'+s.id));
-  assert.ok(matches.length>0 && matches.length<37 && matches.includes('#memory'));
+  assert.ok(matches.length>0 && matches.length<38 && matches.includes('#memory'));
   assert.deepEqual(await p.locator('nav a:visible').evaluateAll(links=>links.map(a=>a.hash)),matches);
   await p.locator('nav [href="#memory"]').click();
   await p.fill('#filter','');
@@ -430,7 +463,7 @@ async function inspect(browser) {
    await p.locator('#'+id).scrollIntoViewIfNeeded();await fits();
   }
   assert.deepEqual(problems,[]);
-  console.log('PASS 37 sections, 33 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
+  console.log('PASS 38 sections, 35 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
 }
 
 async function main() {

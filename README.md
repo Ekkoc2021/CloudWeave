@@ -2,12 +2,19 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–27 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–30 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
 - [应用 18 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
 - [运行 API](docs/agent-runtime.openapi.json) · [迭代顺序](docs/plan.md) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
+
+## 第 18 阶段 · 受控试点
+
+- [生产线试点与盲评](docs/guide.html#pilotLab) · [验证记录](docs/verification/18-tests.txt) · [审查与回退](docs/verification/18-review.txt)
+- 先用合成数据运行 `python scripts/blind_check.py`。本机应用中心提供盲评包导入、断点保存和评分导出。正式问题、候选和标注仅存放在本机受控目录，禁止提交。
+- 个人记忆模板可设 `personal.reviewDays`。未复核即停止使用，复核不延长保留期。[只读工单试点](deploy/production/tickets.md) 默认关闭，独立于派单写操作。
+- 升级前安排 V17 / V18 迁移窗口。滚动限额 `CW_QUOTA_WINDOW` 默认 DIRECT。先在隔离环境校验 VERIFY，确认收益和一致性后再试 SECOND。不同模式均维护秒汇总。
 
 ## 本地启动
 
