@@ -65,11 +65,29 @@ class Client:
                 conn.close()
 
 
-def sample(client, key, n, slots):
+class StartBudget:
+    """Space admissions, never send a catch-up burst. Local to one synthetic sender."""
+
+    def __init__(self, rate):
+        self.interval = 1.0 / rate
+        self.lock = threading.Lock()
+        self.next = 0.0
+
+    def wait(self):
+        with self.lock:
+            delay = self.next - time.perf_counter()
+            if delay > 0:
+                time.sleep(delay)
+            self.next = time.perf_counter() + self.interval
+
+
+def sample(client, key, n, slots, budget):
     start = time.perf_counter()
     first = n % 2
     with slots:
         try:
+            if budget is not None:
+                budget.wait()
             idem = uuid.uuid4().hex
             run = client.send(first, "/v1/agents/"+key+"/runs",
                               {"message": "合成验收 测试专线 "+idem[:8]}, idem, 202)
@@ -92,12 +110,14 @@ def sample(client, key, n, slots):
 def probe(token, key, path, mode, count):
     if not key.startswith("transport-") or not 1 <= count <= 2048:
         raise ValueError("use a synthetic agent and a bounded request count")
-    clients = {"keep8": 8, "short16": 16, "bound16": 16, "short12": 12}[mode]
+    rates = {"pace45": 45, "pace80": 80}
+    budget = StartBudget(rates[mode]) if mode in rates else None
+    clients = {"pace45": 8, "pace80": 8, "keep8": 8, "short16": 16, "bound16": 16, "short12": 12}[mode]
     client = Client(path, token, not mode.startswith("short"))
     slots = threading.Semaphore(12 if mode == "bound16" else clients)
     with ThreadPoolExecutor(clients) as pool:
         start = time.perf_counter()
-        rows = list(pool.map(lambda n: sample(client, key, n, slots), range(count)))
+        rows = list(pool.map(lambda n: sample(client, key, n, slots, budget), range(count)))
         elapsed = time.perf_counter()-start
     good = [r for r in rows if r[1] == "ok"]
     p95 = [sorted(r[i] for r in good)[math.ceil(.95*len(good))-1] for i in (2,3,4,5)] if good else []
