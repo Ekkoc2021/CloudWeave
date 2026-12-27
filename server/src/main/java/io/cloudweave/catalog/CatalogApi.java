@@ -35,14 +35,16 @@ public class CatalogApi {
             @RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "") String cursor) {
         if (limit < 1 || limit > 100) throw Fault.invalid("每页允许 1 至 100 个应用");
-        var page =
-                catalog.visible(actor).stream()
-                        .filter(e -> e.agentKey().compareTo(cursor) > 0)
-                        .limit(limit + 1)
-                        .toList();
+        if (!cursor.isEmpty()) io.cloudweave.common.Json.key(cursor);
+        var page = catalog.visible(actor, cursor, limit + 1);
         if (page.size() <= limit) return Map.of("items", page);
         return Map.of(
                 "items", page.subList(0, limit), "nextCursor", page.get(limit - 1).agentKey());
+    }
+
+    @GetMapping("/admin/agents")
+    List<Catalog.Summary> drafts(@Caller Actor actor) {
+        return catalog.drafts(actor);
     }
 
     @PutMapping("/admin/agents/{key}")

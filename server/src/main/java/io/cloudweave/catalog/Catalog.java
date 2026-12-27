@@ -21,7 +21,23 @@ public class Catalog {
 
     public record Release(UUID id, long revision, Instant createdAt) {}
 
-    public record Entry(String agentKey, String name, String description) {}
+    public record Entry(
+            String agentKey,
+            String name,
+            String description,
+            AgentSpec.Mode mode,
+            List<String> inputNames) {}
+
+    public record Summary(String agentKey, String name, long revision) {}
+
+    public List<Summary> drafts(Actor actor) {
+        actor.manage();
+        return db.query(
+                "select agent_key,draft->>'name',revision from cw_agent where project=? order by"
+                        + " agent_key",
+                (r, n) -> new Summary(r.getString(1), r.getString(2), r.getLong(3)),
+                actor.project());
+    }
 
     public record Published(UUID id, AgentSpec spec) {}
 
@@ -41,13 +57,13 @@ public class Catalog {
                 expected == 0
                         ? db.update(
                                 "insert into cw_agent(project,agent_key,revision,draft)"
-                                    + " values(?,?,1,?::jsonb) on conflict do nothing",
+                                        + " values(?,?,1,?::jsonb) on conflict do nothing",
                                 actor.project(),
                                 key,
                                 json.write(spec))
                         : db.update(
                                 "update cw_agent set draft=?::jsonb,revision=revision+1 where"
-                                    + " project=? and agent_key=? and revision=?",
+                                        + " project=? and agent_key=? and revision=?",
                                 json.write(spec),
                                 actor.project(),
                                 key,
@@ -114,7 +130,7 @@ public class Catalog {
         actor.manage();
         return db.query(
                 "select id,revision,created_at from cw_release where project=? and agent_key=?"
-                    + " order by revision desc",
+                        + " order by revision desc",
                 (r, n) ->
                         new Release(
                                 r.getObject(1, UUID.class),
@@ -168,22 +184,31 @@ where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,
         return result;
     }
 
-    public List<Entry> visible(Actor actor) {
-        return db
-                .query(
-                        """
-select a.agent_key, r.spec->>'name',r.spec->>'description',r.spec->>'knowledgeBase'
-from cw_agent a join cw_release r on a.active_id=r.id where a.project=? order by a.agent_key
-""",
-                        (r, n) ->
-                                actor.canUse(r.getString(1))
-                                                && (r.getString(4) == null
-                                                        || actor.canRead(r.getString(4)))
-                                        ? new Entry(r.getString(1), r.getString(2), r.getString(3))
-                                        : null,
-                        actor.project())
-                .stream()
-                .filter(Objects::nonNull)
-                .toList();
+    // Filter before applying the page size. Use the same deterministic order for cursors and rows.
+    public List<Entry> visible(Actor actor, String cursor, int limit) {
+        return db.query(
+                """
+                select a.agent_key, r.spec->>'name', r.spec->>'description', r.spec->>'mode',
+                       coalesce(r.spec->'inputNames','[]'::jsonb)
+                  from cw_agent a join cw_release r on a.active_id=r.id
+                 where a.project=? and a.agent_key collate "C" > ?
+                   and (? or (jsonb_exists(?::jsonb,a.agent_key)
+                        and (r.spec->>'knowledgeBase' is null
+                             or jsonb_exists(?::jsonb,r.spec->>'knowledgeBase'))))
+                 order by a.agent_key collate "C" limit ?
+                """,
+                (r, n) ->
+                        new Entry(
+                                r.getString(1),
+                                r.getString(2),
+                                r.getString(3),
+                                AgentSpec.Mode.valueOf(r.getString(4)),
+                                List.of(json.read(r.getString(5), String[].class))),
+                actor.project(),
+                cursor,
+                actor.admin(),
+                json.write(actor.agents()),
+                json.write(actor.knowledge()),
+                limit);
     }
 }

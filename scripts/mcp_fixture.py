@@ -7,6 +7,12 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):
         pass
 
+    def do_GET(self):
+        # This fixture does not publish unsolicited server events.
+        self.send_response(405)
+        self.send_header("Allow","POST")
+        self.end_headers()
+
     def do_POST(self):
         data=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         method=data["method"]

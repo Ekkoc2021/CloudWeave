@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "企业 Agent 平台 · 业务调用 API 草案",
+    "title": "CloudWeave · 业务调用 API",
     "version": "0.1.0",
-    "description": "用于内部评审与前后端约定。示例数据为虚构。默认通过业务后端访问，按环境配置服务根地址。令牌由企业授权服务签发，对应客户端、授权主体和目标平台。状态与事件读取均重新鉴权。与平台管理 API 分开发布。"
+    "description": "业务后端使用项目服务身份调用。每个令牌绑定项目、客户端、主体和授权清单。管理接口单独维护。"
   },
   "tags": [
     {
@@ -29,7 +29,7 @@
           "Agent"
         ],
         "summary": "列出本调用方有权使用的已发布 Agent",
-        "description": "所需权限 agents:list。只返回授权目录，不泄露模型、提示词和内部工具定义。",
+        "description": "须具备应用访问权。只返回授权目录，不泄露模型、提示词和内部工具定义。",
         "parameters": [
           {
             "name": "cursor",
@@ -63,7 +63,11 @@
                     {
                       "agentKey": "line-a.work-order",
                       "name": "A 线工单助手",
-                      "description": "查询工单并引用处理手册"
+                      "description": "依据工单手册回答问题",
+                      "mode": "RAG",
+                      "inputNames": [
+                        "workOrderId"
+                      ]
                     }
                   ]
                 }
@@ -101,15 +105,16 @@
           "Run"
         ],
         "summary": "发起一轮对话或任务",
-        "description": "所需权限 agents:invoke，限定到具体 Agent。省略 conversationId 时创建新会话。同一环境、项目、客户端、用户及 Agent 范围内，24 小时内同键同内容返回原运行，同键不同内容返回 409。平台从可信令牌获取身份。",
+        "description": "须具备应用访问权。省略 conversationId 时创建新会话。同一环境、项目、客户端、用户及 Agent 范围内，运行记录保留期间同键同内容返回原运行，同键不同内容返回 409。平台从可信令牌获取身份。",
         "parameters": [
           {
             "name": "agentKey",
             "in": "path",
             "required": true,
-            "description": "环境内唯一的稳定标识，例如 line-a.work-order",
+            "description": "项目内唯一的稳定标识，例如 line-a.work-order",
             "schema": {
-              "$ref": "#/components/schemas/Id"
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
             }
           },
           {
@@ -151,10 +156,10 @@
                   "$ref": "#/components/schemas/Run"
                 },
                 "example": {
-                  "runId": "run_7h2",
-                  "conversationId": "conv_j4",
+                  "runId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2000",
+                  "conversationId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2001",
                   "agentKey": "line-a.work-order",
-                  "releaseId": "rel_8",
+                  "releaseId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2002",
                   "status": "queued",
                   "createdAt": "2026-11-06T08:30:00Z"
                 }
@@ -166,7 +171,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "example": "/v1/runs/run_7h2"
+                "example": "/v1/runs/4680dac9-a8ad-4bc6-803f-a21fa5ea2000"
               }
             }
           },
@@ -204,7 +209,7 @@
           "Run"
         ],
         "summary": "查询运行状态、最终答案和来源",
-        "description": "所需权限 agents:invoke。按原调用客户端、项目及主体校验归属和当前数据权限。终态为 completed、failed 或 cancelled。",
+        "description": "须具备应用访问权。按原调用客户端、项目及主体校验归属和当前数据权限。终态为 completed、failed 或 cancelled。",
         "parameters": [
           {
             "name": "runId",
@@ -212,7 +217,8 @@
             "required": true,
             "description": "由创建接口返回，读取时须再次鉴权",
             "schema": {
-              "$ref": "#/components/schemas/Id"
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -225,19 +231,19 @@
                   "$ref": "#/components/schemas/Run"
                 },
                 "example": {
-                  "runId": "run_7h2",
-                  "conversationId": "conv_j4",
+                  "runId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2000",
+                  "conversationId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2001",
                   "agentKey": "line-a.work-order",
-                  "releaseId": "rel_8",
+                  "releaseId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2002",
                   "status": "completed",
                   "createdAt": "2026-11-06T08:30:00Z",
-                  "answer": "请先补充现场记录。",
+                  "answer": "请先补充现场记录。[1]",
                   "citations": [
                     {
-                      "sourceId": "src_61",
+                      "sourceId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2003",
                       "title": "工单处理手册",
                       "locator": "第 3 节 · 补充材料",
-                      "indexVersion": "idx_9"
+                      "indexVersion": "v9"
                     }
                   ]
                 }
@@ -275,7 +281,7 @@
           "Run"
         ],
         "summary": "订阅 SSE 增量事件，支持断线续读",
-        "description": "所需权限 agents:invoke。无游标时从第一条事件起读取。有游标时只返回其后的事件，在终态事件后关闭连接。断线不触发取消。按 runId 和 seq 去重，心跳使用 SSE 注释。收到终态后读运行详情。响应已开始时业务失败通过 run.failed 表示。每帧 data 遵从 components.schemas.RunEvent。",
+        "description": "须具备应用访问权。无游标时从第一条事件起读取。有游标时只返回其后的事件，在终态事件后关闭连接。断线不触发取消。按 runId 和 seq 去重，心跳使用 SSE 注释。收到终态后读运行详情。响应已开始时业务失败通过 run.failed 表示。每帧 data 遵从 components.schemas.RunEvent。",
         "parameters": [
           {
             "name": "runId",
@@ -283,7 +289,8 @@
             "required": true,
             "description": "由创建接口返回，读取时须再次鉴权",
             "schema": {
-              "$ref": "#/components/schemas/Id"
+              "type": "string",
+              "format": "uuid"
             }
           },
           {
@@ -305,7 +312,7 @@
                 "schema": {
                   "type": "string"
                 },
-                "example": "id: 1\nevent: run.started\ndata: {\"runId\":\"run_7h2\",\"seq\":1,\"type\":\"run.started\"}\n\nid: 2\nevent: step.started\ndata: {\"runId\":\"run_7h2\",\"seq\":2,\"type\":\"step.started\",\"kind\":\"tool\"}\n\nid: 3\nevent: step.started\ndata: {\"runId\":\"run_7h2\",\"seq\":3,\"type\":\"step.started\",\"kind\":\"retrieval\"}\n\nid: 4\nevent: step.started\ndata: {\"runId\":\"run_7h2\",\"seq\":4,\"type\":\"step.started\",\"kind\":\"generation\"}\n\nid: 5\nevent: answer.delta\ndata: {\"runId\":\"run_7h2\",\"seq\":5,\"type\":\"answer.delta\",\"text\":\"请先补充现场记录。\"}\n\nid: 6\nevent: citation.added\ndata: {\"runId\":\"run_7h2\",\"seq\":6,\"type\":\"citation.added\",\"citation\":{\"sourceId\":\"src_61\",\"title\":\"工单处理手册\",\"locator\":\"第 3 节 · 补充材料\",\"indexVersion\":\"idx_9\"}}\n\nid: 7\nevent: run.completed\ndata: {\"runId\":\"run_7h2\",\"seq\":7,\"type\":\"run.completed\"}\n\n",
+                "example": "id: 1\nevent: run.started\ndata: {\"runId\":\"4680dac9-a8ad-4bc6-803f-a21fa5ea2000\",\"seq\":1,\"type\":\"run.started\"}\n\nid: 2\nevent: step.started\ndata: {\"runId\":\"4680dac9-a8ad-4bc6-803f-a21fa5ea2000\",\"seq\":2,\"type\":\"step.started\",\"kind\":\"retrieval\"}\n\nid: 3\nevent: step.started\ndata: {\"runId\":\"4680dac9-a8ad-4bc6-803f-a21fa5ea2000\",\"seq\":3,\"type\":\"step.started\",\"kind\":\"generation\"}\n\nid: 4\nevent: answer.delta\ndata: {\"runId\":\"4680dac9-a8ad-4bc6-803f-a21fa5ea2000\",\"seq\":4,\"type\":\"answer.delta\",\"text\":\"请先补充现场记录。[1]\"}\n\nid: 5\nevent: citation.added\ndata: {\"runId\":\"4680dac9-a8ad-4bc6-803f-a21fa5ea2000\",\"seq\":5,\"type\":\"citation.added\",\"citation\":{\"sourceId\":\"4680dac9-a8ad-4bc6-803f-a21fa5ea2003\",\"title\":\"工单处理手册\",\"locator\":\"第 3 节 · 补充材料\",\"indexVersion\":\"v9\"}}\n\nid: 6\nevent: run.completed\ndata: {\"runId\":\"4680dac9-a8ad-4bc6-803f-a21fa5ea2000\",\"seq\":6,\"type\":\"run.completed\"}\n\n",
                 "x-event-schema": {
                   "$ref": "#/components/schemas/RunEvent"
                 }
@@ -327,9 +334,6 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
-          "410": {
-            "$ref": "#/components/responses/Gone"
-          },
           "429": {
             "$ref": "#/components/responses/RateLimit"
           },
@@ -349,7 +353,7 @@
           "Run"
         ],
         "summary": "请求停止本次执行",
-        "description": "所需权限 agents:invoke。重复取消不产生新操作，终态保持不变。尽力中止在途请求，已发生的业务操作不会撤销。",
+        "description": "须具备应用访问权。重复取消不产生新操作，终态保持不变。尽力中止在途请求，已发生的业务操作不会撤销。",
         "parameters": [
           {
             "name": "runId",
@@ -357,24 +361,25 @@
             "required": true,
             "description": "由创建接口返回，读取时须再次鉴权",
             "schema": {
-              "$ref": "#/components/schemas/Id"
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "返回最新快照。cancelling 表示已受理，最终状态以运行详情为准。",
+            "description": "返回最新快照。已进入终态的任务保留原状态。",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Run"
                 },
                 "example": {
-                  "runId": "run_7h2",
-                  "conversationId": "conv_j4",
+                  "runId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2000",
+                  "conversationId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2001",
                   "agentKey": "line-a.work-order",
-                  "releaseId": "rel_8",
-                  "status": "cancelling",
+                  "releaseId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2002",
+                  "status": "cancelled",
                   "createdAt": "2026-11-06T08:30:00Z"
                 }
               }
@@ -411,7 +416,7 @@
           "Knowledge"
         ],
         "summary": "只检索已获授权的知识片段",
-        "description": "需独立的 knowledge:search 权限并限定知识库。按用户及项目过滤，未命中返回空数组。此操作不生成大模型答案。",
+        "description": "需对应知识库访问权。按用户及项目过滤，未命中返回空数组。此操作不生成大模型答案。",
         "parameters": [
           {
             "name": "kbKey",
@@ -419,7 +424,8 @@
             "required": true,
             "description": "知识库标识，例如 line-a.handbook",
             "schema": {
-              "$ref": "#/components/schemas/Id"
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
             }
           }
         ],
@@ -446,13 +452,13 @@
                   "$ref": "#/components/schemas/SearchPage"
                 },
                 "example": {
-                  "indexVersion": "idx_9",
+                  "indexVersion": "v9",
                   "items": [
                     {
-                      "sourceId": "src_61",
+                      "sourceId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2003",
                       "title": "工单处理手册",
                       "locator": "第 3 节 · 补充材料",
-                      "indexVersion": "idx_9",
+                      "indexVersion": "v9",
                       "excerpt": "现场记录缺失时，补充记录后重新提交审核。"
                     }
                   ]
@@ -491,7 +497,7 @@
           "Knowledge"
         ],
         "summary": "打开回答的引用片段",
-        "description": "需 sources:read 及当前文档读权限，sourceId 绑定原文版本与位置。来源被撤销或不可见时返回 404。",
+        "description": "需 对应知识库访问权及有效来源，sourceId 绑定原文版本与位置。来源被撤销或不可见时返回 404。",
         "parameters": [
           {
             "name": "sourceId",
@@ -499,7 +505,8 @@
             "required": true,
             "description": "回答或搜索结果返回的来源标识",
             "schema": {
-              "$ref": "#/components/schemas/Id"
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -512,10 +519,10 @@
                   "$ref": "#/components/schemas/Source"
                 },
                 "example": {
-                  "sourceId": "src_61",
+                  "sourceId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2003",
                   "title": "工单处理手册",
                   "locator": "第 3 节 · 补充材料",
-                  "indexVersion": "idx_9",
+                  "indexVersion": "v9",
                   "excerpt": "现场记录缺失时，补充记录后重新提交审核。"
                 }
               }
@@ -551,7 +558,7 @@
       "platformBearer": {
         "type": "http",
         "scheme": "bearer",
-        "description": "面向本平台的短期访问令牌。生产环境仅使用 HTTPS。"
+        "description": "由部署方配置的项目访问令牌。跨主机使用 HTTPS。"
       }
     },
     "schemas": {
@@ -574,6 +581,21 @@
           "description": {
             "type": "string",
             "description": "用途说明"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "CHAT",
+              "RAG",
+              "AGENT"
+            ]
+          },
+          "inputNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "发布版本已声明的参数名。工具会核对实参。"
           }
         },
         "required": [
@@ -612,18 +634,23 @@
             "pattern": "\\S"
           },
           "conversationId": {
-            "$ref": "#/components/schemas/Id"
+            "type": "string",
+            "format": "uuid"
           },
           "inputs": {
             "type": "object",
-            "description": "仅允许发布版本声明的业务参数。服务端按该 Agent 的输入约束校验，不能用来传递身份、授权、工具地址或模型配置。",
+            "description": "仅允许发布版本声明的业务参数。服务端按该 Agent 的输入约束校验，不能用来传递身份、授权、工具地址或模型配置。数字和布尔值会转换为字符串。",
             "maxProperties": 32,
             "additionalProperties": {
               "type": [
                 "string",
                 "number",
                 "boolean"
-              ]
+              ],
+              "maxLength": 512
+            },
+            "propertyNames": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
             }
           }
         },
@@ -635,7 +662,8 @@
         "type": "object",
         "properties": {
           "sourceId": {
-            "$ref": "#/components/schemas/Id"
+            "type": "string",
+            "format": "uuid"
           },
           "title": {
             "type": "string",
@@ -660,7 +688,8 @@
         "type": "object",
         "properties": {
           "sourceId": {
-            "$ref": "#/components/schemas/Id"
+            "type": "string",
+            "format": "uuid"
           },
           "title": {
             "type": "string",
@@ -716,23 +745,25 @@
         "type": "object",
         "properties": {
           "runId": {
-            "$ref": "#/components/schemas/Id"
+            "type": "string",
+            "format": "uuid"
           },
           "conversationId": {
-            "$ref": "#/components/schemas/Id"
+            "type": "string",
+            "format": "uuid"
           },
           "agentKey": {
             "$ref": "#/components/schemas/Id"
           },
           "releaseId": {
-            "$ref": "#/components/schemas/Id"
+            "type": "string",
+            "format": "uuid"
           },
           "status": {
             "type": "string",
             "enum": [
               "queued",
               "running",
-              "cancelling",
               "completed",
               "failed",
               "cancelled"
@@ -1094,22 +1125,6 @@
             "example": {
               "code": "CONFLICT",
               "message": "幂等键与请求不匹配，或会话中已有运行中的任务",
-              "traceId": "tr_b45",
-              "retryable": false
-            }
-          }
-        }
-      },
-      "Gone": {
-        "description": "事件超过保留期，请查询运行详情",
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/Problem"
-            },
-            "example": {
-              "code": "EVENTS_EXPIRED",
-              "message": "事件超过保留期，请查询运行详情",
               "traceId": "tr_b45",
               "retryable": false
             }

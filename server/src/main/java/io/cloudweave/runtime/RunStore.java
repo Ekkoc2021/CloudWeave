@@ -64,7 +64,7 @@ public class RunStore {
         int active =
                 db.queryForObject(
                         "select count(*) from cw_run where project=? and status in"
-                            + " ('queued','running')",
+                                + " ('queued','running')",
                         Integer.class,
                         a.project());
         if (active >= projectLimit) throw new Fault(429, "RATE_LIMITED", "项目并发达到上限");
@@ -73,7 +73,7 @@ public class RunStore {
             convo = UUID.randomUUID();
             db.update(
                     "insert into cw_conversation(id,project,client,actor,agent_key) values"
-                        + " (?,?,?,?,?)",
+                            + " (?,?,?,?,?)",
                     convo,
                     a.project(),
                     a.client(),
@@ -116,7 +116,7 @@ values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 secon
                 db
                         .query(
                                 "select * from cw_run where id=? and project=? and client=? and"
-                                    + " actor=?",
+                                        + " actor=?",
                                 this::map,
                                 id,
                                 a.project(),
@@ -171,7 +171,7 @@ update cw_run set status='running',started_at=clock_timestamp() where id=(
     public List<Run.Event> events(UUID id, int after) {
         return db.query(
                 "select seq,kind,data from cw_event where run_id=? and seq>? order by seq limit"
-                    + " 100",
+                        + " 100",
                 (rs, n) -> new Run.Event(rs.getInt(1), rs.getString(2), rs.getString(3)),
                 id,
                 after);
@@ -223,13 +223,23 @@ select id from cw_run where id=? and status='running' and due_at>clock_timestamp
 
     @Transactional
     public void fail(UUID id, Fault.Problem problem) {
-        if (db.update(
+        // Resolve timeout races under the same row lock used by completion and cancellation.
+        var late =
+                db.queryForList(
                         """
-update cw_run set status='failed',error=?::jsonb where id=? and status in ('running','queued')
-""",
-                        json.write(problem),
-                        id)
-                == 1) append(id, "run.failed", Map.of("error", problem));
+                        select due_at<=clock_timestamp() from cw_run
+                         where id=? and status in ('running','queued') for update
+                        """,
+                        Boolean.class,
+                        id);
+        if (late.isEmpty()) return;
+        if (late.getFirst() && !"TIMEOUT".equals(problem.code()))
+            problem = new Fault(504, "TIMEOUT", "运行超时").problem();
+        db.update(
+                "update cw_run set status='failed',error=?::jsonb where id=?",
+                json.write(problem),
+                id);
+        append(id, "run.failed", Map.of("error", problem));
     }
 
     public List<UUID> expired() {
@@ -245,7 +255,7 @@ select id from cw_run where status in ('queued','running') and due_at<=clock_tim
         require(actor, id);
         if (db.update(
                         "update cw_run set status='cancelled' where id=? and status in"
-                            + " ('queued','running')",
+                                + " ('queued','running')",
                         id)
                 == 1) append(id, "run.cancelled", Map.of());
         return require(actor, id);

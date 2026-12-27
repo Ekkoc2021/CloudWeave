@@ -40,6 +40,65 @@ class PlatformTest {
     @Autowired RunStore store;
     @Autowired ContextProvider memory;
     @Autowired MockMvc mvc;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate db;
+
+    @Test
+    void deadlineWinsOverLateProviderError() {
+        var a = setupAgent();
+        var run = store.create(a, key, "timeout-1", new Run.Input("deadline", null, null));
+        db.update(
+                "update cw_run set due_at=clock_timestamp()-interval '1 second' where id=?",
+                run.runId());
+        assertThat(store.expired()).contains(run.runId());
+        store.fail(run.runId(), new Fault(502, "EXECUTION_FAILED", "provider").problem());
+        store.fail(run.runId(), new Fault(502, "EXECUTION_FAILED", "late").problem());
+        assertThat(store.require(a, run.runId()).error().code()).isEqualTo("TIMEOUT");
+        assertThat(store.events(run.runId(), 0))
+                .extracting(Run.Event::kind)
+                .containsExactly("run.failed");
+    }
+
+    @Test
+    void eventStreamRejectsCrossProjectBeforeSendingBytes() throws Exception {
+        var a = setupAgent();
+        var run = store.create(a, key, "sse-test", new Run.Input("hello", null, null));
+        try {
+            mvc.perform(
+                            get("/v1/runs/{id}/events", run.runId())
+                                    .accept("text/event-stream")
+                                    .header(
+                                            "Authorization",
+                                            "Bearer test-placeholder-for-integration-00002"))
+                    .andExpect(status().isNotFound())
+                    .andExpect(jsonPath("$.code").value("NOT_FOUND"));
+        } finally {
+            store.cancel(a, run.runId());
+        }
+    }
+
+    @Test
+    void paginationFiltersBeforeLimit() {
+        var a = setupAgent();
+        for (String suffix : List.of(".b", "-a", "_c")) {
+            catalog.save(a, key + suffix, 0, catalog.draft(a, key).spec());
+            catalog.publish(a, key + suffix, 1);
+        }
+        var staff =
+                new Actor(
+                        a.project(),
+                        "viewer",
+                        "staff",
+                        false,
+                        Set.of(key + "-a", key + ".b", key + "_c"),
+                        Set.of());
+        var page = catalog.visible(staff, "", 2);
+        assertThat(page)
+                .extracting(Catalog.Entry::agentKey)
+                .containsExactly(key + "-a", key + ".b");
+        assertThat(catalog.visible(staff, page.getLast().agentKey(), 2))
+                .extracting(Catalog.Entry::agentKey)
+                .containsExactly(key + "_c");
+    }
 
     private Actor setupAgent() {
         var a = access.resolve("testa", "test", "user");

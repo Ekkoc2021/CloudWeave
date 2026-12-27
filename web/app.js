@@ -1,0 +1,318 @@
+'use strict';
+const el = id => document.getElementById(id);
+const value = id => el(id).value.trim();
+const text = (id, content) => { el(id).textContent = content; };
+const keyPattern = /^[a-z][a-z0-9._-]{0,63}$/;
+const key = id => {
+  if (!keyPattern.test(value(id))) throw Error('请用小写字母开头，标识只能包含小写英文、数字、点、横线或下划线，最多 64 位');
+  return value(id);
+};
+const make = (tag, label, style) => {
+  const node = document.createElement(tag);
+  if (label) node.textContent = label;
+  if (style) node.className = style;
+  return node;
+};
+let noticeTimer;
+function notify(message) {
+  text('notice', message);
+  el('notice').hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { el('notice').hidden = true; }, 5000);
+}
+function listen(node, event, fn) {
+  node.addEventListener(event, async e => {
+    e.preventDefault();
+    const button = e.submitter || (node.tagName === 'BUTTON' ? node : null);
+    if (button && button.disabled) return;
+    if (button) button.disabled = true;
+    try { await fn(e); } catch (error) { notify(error.message); }
+    finally { if (button) button.disabled = false; }
+  });
+}
+function action(label, fn, style) {
+  const item = make('button', label, style);
+  item.type = 'button';
+  listen(item, 'click', fn);
+  return item;
+}
+let token, me, current, conversation, running, revision;
+let apps = [];
+async function api(path, method = 'GET', payload, extra = {}, stream = false) {
+  const headers = {Authorization: 'Bearer ' + token, ...extra};
+  if (payload) headers['Content-Type'] = 'application/json';
+  const res = await fetch(path, {method, headers, body: JSON.stringify(payload),
+    cache: 'no-store', redirect: 'error'});
+  if (!res.ok) {
+    const problem = await res.json().catch(() => ({}));
+    throw Error((problem.message || '请求失败') + ' · ' + res.status +
+      (problem.traceId ? ' / ' + problem.traceId.slice(0,8) : ''));
+  }
+  if (res.status === 204) return null;
+  return stream ? res : res.json();
+}
+function show(id) {
+  document.querySelectorAll('main>section').forEach(section => { section.hidden = section.id !== id; });
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('selected', b.dataset.go === id));
+  window.scrollTo(0, 0);
+}
+async function refresh() {
+  let cursor = '';
+  const pages = [];
+  do {
+    const page = await api('/v1/agents?limit=100&cursor=' + encodeURIComponent(cursor));
+    pages.push(...page.items);
+    cursor = page.nextCursor;
+  } while (cursor);
+  apps = pages;
+}
+function drawCards() {
+  const cards = el('cards');
+  cards.replaceChildren();
+  const q = value('search').toLowerCase();
+  for (const app of apps.filter(a => (a.name+' '+a.agentKey).toLowerCase().includes(q))) {
+    const card = make('article', '', 'card');
+    const footer = make('div', '', 'row');
+    const link = make('a', '独立页面 ↗');
+    link.href = '/apps/' + app.agentKey;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    footer.append(link, action('开始对话', () => openApp(app), 'primary'));
+    if (me.admin) footer.append(action('编辑', () => edit(app.agentKey)));
+    card.append(make('small',app.mode+'  /  '+app.agentKey,'eyebrow'),make('h2',app.name),
+      make('p',app.description || '已发布'),footer);
+    cards.append(card);
+  }
+  if (!cards.children.length) cards.append(make('p', q ? '没有匹配的应用' :
+    me.admin ? '当前项目还没有应用。选择「创建应用」来发布第一版。' : '暂无可用应用，请联系项目管理员。'));
+}
+async function go(id) {
+  if (running) throw Error('请先停止运行或等待本轮结束');
+  if (id === 'edit') return edit();
+  if (id === 'home') {
+    await refresh();
+    el('search').value = '';
+    drawCards();
+  }
+  show(id);
+}
+document.querySelectorAll('[data-go]').forEach(b => listen(b,'click',() => go(b.dataset.go)));
+listen(el('search'),'input',drawCards);
+listen(el('login'),'submit',async () => {
+  token = value('token');
+  el('token').value = '';
+  try {
+    me = await api('/v1/me');
+    await go('home');
+  } catch (e) {
+    token = '';
+    throw e;
+  }
+  el('nav').hidden = el('account').hidden = false;
+  text('who', me.project+' / '+me.user);
+  text('project', me.project+'   /   '+(me.admin ? '项目管理' : '成员空间'));
+  document.querySelectorAll('.admin').forEach(b => { b.hidden = !me.admin; });
+  if (location.pathname.startsWith('/apps/')) {
+    const app = apps.find(a => '/apps/'+a.agentKey === location.pathname);
+    if (app) openApp(app); else notify('该应用尚未发布或当前身份无权使用');
+  }
+});
+listen(el('logout'),'click',() => { token = ''; location.replace('/'); });
+
+function switchMode() {
+  el('bindings').hidden = value('mode') !== 'AGENT';
+  el('retrieval').hidden = value('mode') !== 'RAG';
+  el('memory').hidden = value('mode') !== 'CHAT';
+}
+listen(el('mode'),'change',switchMode);
+listen(el('new'),'click',() => edit());
+async function edit(id) {
+  const path = '/admin/agents/'+id;
+  const [drafts, tools, draft, versions] = await Promise.all([
+    api('/admin/agents'),api('/admin/tools'),id && api(path),id && api(path+'/releases')]);
+  const form = el('settings');
+  form.reset();
+  revision = draft?.revision || 0;
+  text('draftTitle',id ? '编辑应用' : '新建应用');
+  text('revision',revision ? '草稿 v'+revision : '尚未保存');
+  el('key').value = id || '';
+  el('key').readOnly = !!id;
+  el('drafts').replaceChildren(...drafts.map(d => action(d.name+' · '+d.agentKey,() => edit(d.agentKey))));
+  if (draft) {
+    for (const field of ['name','description','mode','instructions','knowledgeBase','topK','skill',
+      'timeoutSeconds','historyTurns','inputNames']) el(field).value = draft.spec[field] ?? '';
+  }
+  el('tools').replaceChildren();
+  for (const name of tools) {
+    const label = make('label',name);
+    const check = make('input');
+    check.type = 'checkbox';
+    check.value = name;
+    check.checked = !!draft?.spec.tools.includes(name);
+    label.prepend(check);
+    el('tools').append(label);
+  }
+  switchMode();
+  el('history').replaceChildren();
+  if (versions?.length) el('history').append(make('h3','发布记录'));
+  for (const item of versions || []) {
+    const row = make('div','','row');
+    row.append(make('span','v'+item.revision+' · '+new Date(item.createdAt).toLocaleString()));
+    row.append(item.id === draft.activeId ? make('strong','线上版本') : action('切换至此版',async () => {
+      if (!confirm('确认切换线上版本？当前草稿会保留。')) return;
+      await api(path+'/rollback','POST',{releaseId:item.id});
+      await edit(id);
+      notify('已切换线上版本');
+    }));
+    el('history').append(row);
+  }
+  show('edit');
+}
+listen(el('settings'),'submit',async e => {
+  const id = key('key'), mode = value('mode');
+  const spec = {name:value('name'),description:value('description'),mode,instructions:value('instructions'),
+    skill:value('skill'),inputNames:value('inputNames').split(/[,，\s]+/).filter(Boolean),
+    knowledgeBase:mode==='RAG' ? key('knowledgeBase') : null,
+    tools:mode==='AGENT' ? [...el('tools').querySelectorAll(':checked')].map(box => box.value) : [],
+    topK:+value('topK'),historyTurns:+value('historyTurns'),timeoutSeconds:+value('timeoutSeconds')};
+  const path = '/admin/agents/'+id;
+  const draft = await api(path,'PUT',{expectedRevision:revision,spec});
+  revision = draft.revision;
+  el('key').readOnly = true;
+  text('revision','草稿 v'+revision);
+  if (e.submitter?.value === 'publish') {
+    try { await api(path+'/publish','POST',{revision}); }
+    catch (err) { throw Error('草稿已保存，发布失败。'+err.message); }
+    await go('home');
+    notify('已发布 '+spec.name+' v'+revision);
+  } else {
+    await edit(id);
+    notify('草稿已保存');
+  }
+});
+listen(el('ingest'),'submit',async () => {
+  const kb = key('kbKey');
+  const path = '/admin/knowledge-bases/'+kb+'/documents/'+key('docKey');
+  text('indexed','');
+  const doc = await api(path,'PUT',{title:value('docTitle'),text:value('docText')});
+  text('indexed','索引 v'+doc.revision+' · '+doc.chunks+' 个片段');
+  el('lookup').value = kb;
+});
+listen(el('retrieve'),'submit',async () => {
+  el('hits').replaceChildren();
+  const result = await api('/v1/knowledge-bases/'+key('lookup')+'/search','POST',{query:value('query'),topK:5});
+  el('hits').append(make('small',result.indexVersion+' · '+result.items.length+' 个命中片段'));
+  for (const item of result.items) el('hits').append(make('h3',item.title+' · '+item.locator),make('p',item.excerpt));
+});
+
+function openApp(app) {
+  current = app;
+  conversation = undefined;
+  text('agent',app.name);
+  text('address',app.mode+' / '+app.agentKey);
+  text('progress','');
+  el('thread').replaceChildren(make('p',app.description || '可以开始提问了。'));
+  el('compose').reset();
+  el('fields').replaceChildren();
+  for (const name of app.inputNames) {
+    const label = make('label',name);
+    const field = make('input');
+    field.maxLength = 512;
+    field.dataset.param = name;
+    label.append(field);
+    el('fields').append(label);
+  }
+  show('chat');
+}
+listen(el('fresh'),'click',() => openApp(current));
+listen(el('cancel'),'click',async () => {
+  await api('/v1/runs/'+running+'/cancel','POST');
+  text('progress','已请求停止');
+});
+async function viewSource(id) {
+  const source = await api('/v1/sources/'+id);
+  text('sourceTitle',source.title+' · '+source.locator+' · '+source.indexVersion);
+  text('excerpt',source.excerpt);
+  el('source').showModal();
+}
+function follow() {
+  window.scrollTo(0,document.body.scrollHeight);
+}
+async function receive(path, bubble) {
+  let seq = 0;
+  for (let attempt=0; attempt<3; attempt++) {
+    try {
+      const stream = await api(path+'/events','GET',undefined,{'Last-Event-ID':String(seq)},true);
+      if (stream) {
+        const reader = stream.body.pipeThrough(new TextDecoderStream()).getReader();
+        let pending = '';
+        while (true) {
+          const part = await reader.read();
+          if (part.done) break;
+          const blocks = (pending+part.value).split(/\r?\n\r?\n/);
+          pending = blocks.pop();
+          for (const block of blocks) {
+            const data = block.split(/\r?\n/).find(line => line.startsWith('data: '));
+            if (!data) continue;
+            const evt = JSON.parse(data.slice(6));
+            if (evt.seq <= seq) continue;
+            if (evt.seq !== seq+1) throw Error('事件序号中断');
+            seq = evt.seq;
+            if (evt.type === 'step.started') text('progress',({tool:'调用工具',retrieval:'检索资料',generation:'生成回答'})[evt.kind]);
+            if (evt.type === 'answer.delta') {
+              bubble.textContent += evt.text;
+              follow();
+            }
+          }
+        }
+      }
+    } catch (err) {
+      text('progress','正在恢复事件流');
+      await new Promise(resolve => setTimeout(resolve,600));
+    }
+    const snapshot = await api(path);
+    if (!['queued','running'].includes(snapshot.status)) return snapshot;
+  }
+  throw Error('事件流中断，请根据运行 ID 查询结果');
+}
+el('message').addEventListener('keydown',e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    if (!running) el('compose').requestSubmit(el('send'));
+  }
+});
+listen(el('compose'),'submit',async () => {
+  if (running || !value('message')) return;
+  const fields = [...el('fields').querySelectorAll('input')].filter(f => f.value.trim());
+  const inputs = Object.fromEntries(fields.map(f => [f.dataset.param,f.value.trim()]));
+  const body = {message:value('message'),conversationId:conversation,inputs};
+  el('fresh').disabled = el('message').disabled = true;
+  el('send').hidden = true;
+  running = 'starting';
+  text('progress','提交中…');
+  const bubble = make('div','','bubble');
+  try {
+    const run = await api('/v1/agents/'+current.agentKey+'/runs','POST',body,{'Idempotency-Key':crypto.randomUUID()});
+    running = run.runId;
+    el('cancel').hidden = false;
+    conversation = run.conversationId;
+    el('message').value = '';
+    el('thread').append(make('div',body.message,'bubble mine'),bubble);
+    follow();
+    const result = await receive('/v1/runs/'+running,bubble);
+    bubble.textContent = result.answer || result.error?.message || '已停止运行';
+    (result.citations || []).forEach((c,i) => {
+      bubble.append(make('br'),action('['+(i+1)+'] '+c.title+' · '+c.locator,() => viewSource(c.sourceId)));
+    });
+    text('progress',result.status+' · '+(result.error?.traceId || running));
+    follow();
+  } catch (e) {
+    bubble.textContent = '本轮未取得最终结果';
+    text('progress',running === 'starting' ? '提交未确认' : '运行 ID '+running);
+    throw e;
+  } finally {
+    running = null;
+    el('cancel').hidden = true;
+    el('fresh').disabled = el('send').hidden = el('message').disabled = false;
+  }
+});

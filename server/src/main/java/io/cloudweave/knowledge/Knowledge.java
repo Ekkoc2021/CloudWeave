@@ -57,7 +57,7 @@ public class Knowledge {
                 status -> {
                     db.update(
                             "insert into cw_kb(project,kb,model) values(?,?,?) on conflict do"
-                                + " nothing",
+                                    + " nothing",
                             project,
                             kb,
                             model);
@@ -74,7 +74,7 @@ update cw_kb set revision=revision+1 where project=? and kb=? and model=? return
                     long revision = revisions.getFirst();
                     db.update(
                             "update cw_chunk set active=false where project=? and kb=? and"
-                                + " document_key=? and active",
+                                    + " document_key=? and active",
                             project,
                             kb,
                             key);
@@ -159,7 +159,7 @@ values(?,?,?,?,?,?,?,?::vector,to_tsvector('simple',?),?)
                                 "v"
                                         + db.queryForObject(
                                                 "select revision from cw_kb where project=? and"
-                                                    + " kb=?",
+                                                        + " kb=?",
                                                 Long.class,
                                                 actor.project(),
                                                 kb);
@@ -178,7 +178,7 @@ values(?,?,?,?,?,?,?,?::vector,to_tsvector('simple',?),?)
         return db
                 .query(
                         "select kb,title,locator,revision,content from cw_chunk where project=? and"
-                            + " id=? and active",
+                                + " id=? and active",
                         (rs, i) -> {
                             if (!actor.canRead(rs.getString(1))) throw Fault.missing();
                             return new Source(

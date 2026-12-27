@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudWeave · 应用中心</title>
+<link rel="stylesheet" href="/app.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
+<rect width="40" height="40" rx="11" fill="#176754"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#e7ffce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
+<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button></nav>
+<div id="account" hidden><span id="who"></span><button id="logout" class="quiet">退出</button></div></header>
+<main>
+<section id="entry">
+<div class="intro"><p class="eyebrow">CLOUDWEAVE &nbsp; / &nbsp; 工作空间</p>
+<h1>业务助手，<br>从这里开始。</h1><p>进入所属项目，使用已发布的助手或管理应用。</p></div>
+<form id="login" class="panel">
+<h2>访问工作空间</h2>
+<label>项目访问令牌<input id="token" type="password" required autocomplete="off" spellcheck="false" placeholder="输入 CloudWeave 令牌"></label>
+<small>请使用项目管理员分配的令牌。刷新或退出即清除。<br>不要填写模型服务的 API Key。</small>
+<button class="primary">进入工作空间 →</button>
+</form>
+</section>
+<section id="home" hidden>
+<div class="row"><div><p class="eyebrow" id="project"></p><h1>应用中心</h1></div><button data-go="edit" class="primary admin">＋ 创建应用</button></div>
+<label class="search"><input id="search" type="search" placeholder="搜索应用名称或标识" aria-label="搜索应用"></label>
+<div id="cards"></div>
+</section>
+<section id="edit" hidden>
+<div class="row"><h1>配置与发布</h1><button id="new">＋ 新建</button></div>
+<div class="layout">
+<aside class="panel"><h3>项目草稿</h3><div id="drafts"></div></aside>
+<form id="settings" class="panel">
+<div class="row"><h2 id="draftTitle">新建应用</h2><small id="revision"></small></div>
+<div class="grid">
+<label>应用标识<input id="key" required pattern="[a-z][a-z0-9._\-]{0,63}" placeholder="assistant"></label>
+<label>应用名称<input id="name" required maxlength="80" placeholder="宽带办理助手"></label>
+</div>
+<label>用途简介<input id="description" maxlength="400" placeholder="用户会在应用中心看到这段说明"></label>
+<label>运行模板<select id="mode"><option value="CHAT">对话 · 多轮记忆</option><option value="RAG">知识问答 · 引用来源</option><option value="AGENT">工具助手 · 按需调用</option></select></label>
+<div class="grid" id="retrieval" hidden><label>知识库标识<input id="knowledgeBase" placeholder="manual"></label><label>最多引用片段<input id="topK" type="number" min="1" max="10" value="3" required></label></div>
+<div id="bindings" hidden><h3>授权工具</h3><div id="tools" class="row"></div><small>至少选择一项。外部工具的参数名必须在下方声明。</small></div>
+<label>系统指令<textarea id="instructions" rows="4" required maxlength="8000" placeholder="说明任务、证据和拒答条件"></textarea></label>
+<label>操作规范 · Skill<textarea id="skill" rows="2" maxlength="4000" placeholder="工具助手按需加载，其他模板随指令提供"></textarea></label>
+<label>业务参数名<input id="inputNames" placeholder="多个名称用逗号分隔，如 workOrderId"></label>
+<div class="grid"><label id="memory">历史问答轮数<input id="historyTurns" value="3" min="0" max="10" type="number" required></label><label>超时秒数<input id="timeoutSeconds" value="60" min="5" max="100" type="number" required></label></div>
+<div class="actions"><button type="submit">保存草稿</button><button type="submit" value="publish" class="primary">保存并发布</button></div>
+<div id="history"></div>
+</form>
+</div>
+</section>
+<section id="kb" hidden>
+<h1>知识库</h1><p>以知识库标识绑定应用。相同文档标识会替换原文，已有应用立即使用新版。</p>
+<div class="grid equal">
+<form id="ingest" class="panel"><h2>导入文本</h2>
+<label>知识库标识<input id="kbKey" required placeholder="manual"></label>
+<label>文档标识<input id="docKey" required placeholder="procedure"></label>
+<label>标题<input id="docTitle" maxlength="140" required></label>
+<label>正文<textarea id="docText" required rows="8" maxlength="16000" placeholder="最多 16,000 个字符。请勿输入敏感数据。"></textarea></label>
+<button class="primary">写入并建立索引</button><output id="indexed"></output></form>
+<form id="retrieve" class="panel"><h2>测试检索</h2>
+<label>知识库标识<input id="lookup" required placeholder="manual"></label>
+<label>检索内容<textarea id="query" required rows="3" maxlength="4000"></textarea></label>
+<button>查看命中片段</button><div id="hits"></div></form>
+</div>
+</section>
+<section id="chat" hidden>
+<div class="row"><div><p class="eyebrow" id="address"></p><h2 id="agent"></h2></div><button id="fresh">＋ 新对话</button></div>
+<div id="thread" aria-live="polite"></div>
+<form id="compose" class="panel">
+<div id="fields" class="grid"></div>
+<textarea id="message" required maxlength="16000" rows="3" placeholder="输入问题，Enter 发送，Shift + Enter 换行" aria-label="问题"></textarea>
+<div class="row"><small id="progress"></small><button type="button" id="cancel" hidden>停止运行</button><button id="send" class="primary">发送 ↑</button></div></form>
+</section>
+</main>
+<div id="notice" role="alert" hidden></div>
+<dialog id="source"><h2 id="sourceTitle"></h2><p id="excerpt"></p><form method="dialog"><button>关闭</button></form></dialog>
+</body></html>
