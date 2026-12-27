@@ -2,7 +2,7 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–23 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–24 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
 - [应用 18 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
@@ -72,6 +72,16 @@ java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
 4. 查看 `GET /v1/runs/{runId}/context`。用 `DELETE /v1/conversations/{conversationId}/memory?releaseId={releaseId}` 主动清除，仅限原授权身份。删除问答、来源和事件，保留运行元数据、幂等占位及审计。待确认的远端删除数见 pendingCleanup。企业合规擦除还需处理供应商、日志和备份。
 5. 影子对照默认关闭。仅在批准外发历史问答与摘要的隔离项目设置 `CW_VIKING_URL`、`CW_VIKING_KEY`、`CW_VIKING_PROJECTS`。一组配置仅允许一个项目，根地址仅接受 HTTPS 或 127.0.0.1 回环 HTTP。使用独立数据访问身份，禁止根密钥。要求服务明确返回 auto_commit_policy=null。先用合成资料验证 [OpenViking 会话 API](https://docs.openviking.ai/en/reference/api/sessions)。影子写入不会提交长期归档，远端结果不会进入模型。换租户或地址前清空待删任务。
 6. 复跑请使用 [第 11 阶段自测与审查](docs/verification/11-memory.txt) 的隔离配置。独立测试库与联调实例不能共享任务队列。参见 [单页手册第 23 节](docs/guide.html#memoryLab)、[合成对照](docs/verification/11-samples.json)和[真实模型样本](docs/verification/11-live.json)。
+
+## 第 12 阶段 · 资源与运营
+
+1. 先执行 Flyway 至 V11。所有副本必须共用同一 PostgreSQL 并配置一致的 `cw.cluster-limit`（默认 256）、`cw.project-limit`（默认 12）和模型允许列表。`cw.workers` 仅约束单实例任务执行，默认 6。升级期间避免新旧计量逻辑混跑。
+2. 所有者打开「资源与运营」，设置项目限额、费率、循环保护和报警阈值。管理员可查阅、核算和导出，无发布权限。沿用现有身份，不接受业务请求指定项目、价格或预算。规则对所有版本生效，旧智能体无需重新发布。QPS / RPM 统计成功接纳的运行与直接检索，含热缓存检索。建库、探测、向量与重排消耗推理额度。
+3. 先录入供应商别名与完整模型名，定价按元 / 百万 Token。API 使用整数纳元 / Token，例如页面 1.2 元对应 1200。重排键为 `rerank/qwen3.7-text-rerank`。日限额按分，UTC 日归属，0 表示关闭金额拦截。未定价调用此时金额记为零并告警。启用日限额后缺价拒绝。请在计费日开始前配置，历史不自动重算。模型费率只用于内部估算。
+4. 查询 `GET /admin/governance` 与 `GET /admin/governance/versions`。仅所有者可用 `PUT /admin/governance` 提交 expectedRevision、enabled=true 和完整 config。按旧版载入后保存为新版本。每次调用重新检查 TPM 和金额，在途预留保持原始费率。步骤保护在 Worker 领取时读取。静默阈值在提交时固化。
+5. 使用 `GET /admin/governance/overview?minutes=5`（5、15 或 60 分钟）、`GET /admin/governance/statement?day=2026-12-27` 和 `GET /admin/governance/metrics`。指标为需管理员身份的 Prometheus 文本，聚合采用 5 分钟窗口，不含项目和用户标签，采集目标应外加项目标识。需在外部配置抓取及通知。明细与计数器差额只检验内部账本。
+6. 用户可通过 `GET /v1/runs/{runId}/trace` 或对话页「查看运行链路」定位步骤。入口 429 应退避。已接纳的任务在终态区分 TPM_LIMIT、COST_LIMIT、PRICE_MISSING、FAILURE_LIMIT、IDLE_TIMEOUT、LOW_OUTPUT、LOW_PROGRESS。每日费用和 Token 预留会因估算误差产生偏差，缺失回执不自动退款。
+7. [第 24 节面试与预算练习](docs/guide.html#opsLab) · [复现与审查](docs/verification/12-governance.txt) · [双副本记录](docs/verification/12-samples.json) · [两路真实用量](docs/verification/12-live.json)
 
 ## 配置顺序
 

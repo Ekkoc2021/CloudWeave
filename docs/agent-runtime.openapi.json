@@ -108,7 +108,7 @@
           "Run"
         ],
         "summary": "发起一轮对话或任务",
-        "description": "须具备应用访问权。省略 conversationId 时创建新会话。同一环境、项目、客户端、用户及 Agent 范围内，运行记录保留期间同键同内容返回原运行，同键不同内容返回 409。平台从可信令牌获取身份。",
+        "description": "须具备应用访问权。省略 conversationId 时创建新会话。同一环境、项目、客户端、用户及 Agent 范围内，运行记录保留期间同键同内容返回原运行，同键不同内容返回 409。平台从可信令牌获取身份。 项目滚动 QPS、RPM 和在途限制共用。已接纳运行遇到 TPM_LIMIT、COST_LIMIT 或 PRICE_MISSING 时在终态报告。",
         "parameters": [
           {
             "name": "agentKey",
@@ -419,7 +419,7 @@
           "Knowledge"
         ],
         "summary": "只检索已获授权的知识片段",
-        "description": "按当前文档授权过滤后召回。委托身份不允许直接检索，返回 403。 retrievalRef 可指定当前项目已启用的检索策略版本。需要拥有主库与所有附加库的可读范围。直接检索不使用应用的向量异常降级策略。",
+        "description": "按当前文档授权过滤后召回。委托身份不允许直接检索，返回 403。 retrievalRef 可指定当前项目已启用的检索策略版本。需要拥有主库与所有附加库的可读范围。直接检索不使用应用的向量异常降级策略。 直接检索与运行共用入口速率和在途额度。超限返回 429，启用费用限额但缺少费率返回 409。",
         "parameters": [
           {
             "name": "kbKey",
@@ -951,6 +951,58 @@
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/runs/{runId}/trace": {
+      "get": {
+        "operationId": "inspectRunTrace",
+        "summary": "查看本人的运行链路",
+        "description": "按运行详情的项目、授权代次、本人、应用与证据范围复核。只展示步骤、尝试结果、耗时和用量。时间为毫秒，lock_us 为微秒。旧数据或尚未结束的步骤时间可为空。",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "description": "由创建接口返回，读取时须再次鉴权",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "脱敏运行链路",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunTrace"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "429": {
             "$ref": "#/components/responses/RateLimit"
@@ -1813,6 +1865,192 @@
           "erased",
           "pendingCleanup"
         ]
+      },
+      "RunTrace": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agent_key": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "finished_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "revision": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lock_us": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "queue_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "total_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "failure": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "seq": {
+                  "type": "integer"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "stage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pressure": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "created_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "stage_ms": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attempt": {
+                  "type": "integer"
+                },
+                "duration_ms": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "usage": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "revision": {
+                  "type": "integer"
+                },
+                "reserved_input": {
+                  "type": "integer"
+                },
+                "reserved_output": {
+                  "type": "integer"
+                },
+                "input_tokens": {
+                  "type": "integer"
+                },
+                "output_tokens": {
+                  "type": "integer"
+                },
+                "lock_us": {
+                  "type": "integer"
+                },
+                "elapsed_ms": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "origin": {
+                  "type": "string"
+                },
+                "decision": {
+                  "type": "string"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "basis": {
+                  "type": "string",
+                  "enum": [
+                    "RESERVED",
+                    "REPORTED",
+                    "ESTIMATED",
+                    "NONE"
+                  ]
+                },
+                "created_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "responses": {

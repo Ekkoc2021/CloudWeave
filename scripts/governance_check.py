@@ -77,6 +77,12 @@ def main():
         lazy = app("gov-latency",slow,None)
         run, tr = assert_run(primary, message="DO_NOT_EXPOSE_"+TAG)
         assert TAG not in str(tr.get("steps")) and "DO_NOT_EXPOSE_" not in str(tr)
+        # Admin probes use the same ledger even though they do not create runs.
+        probe="/admin/models/"+ok+"/probe"
+        assert request(probe,{})["status"]=="OK"
+        entries=statement()["entries"]
+        rows=[r for r in entries if r["origin"]=="PROBE" and r["revision"]==revision]
+        assert len(rows)==1 and rows[0]["basis"]=="REPORTED" and rows[0]["cost_nano"]==12000,rows
         bill=tr["usage"][0]
         assert (bill["input_tokens"],bill["output_tokens"],bill["basis"])==(3,3,"REPORTED"),bill
         request("/v1/runs/"+run["runId"]+"/trace",token=OTHER,status=404)
@@ -90,6 +96,7 @@ def main():
         _,tr=assert_run(fallback,"PRICE_MISSING")
         assert len(tr["usage"])==1
         config(q,tpm=1)
+        assert request(probe,{},status=429)["code"]=="TPM_LIMIT"
         _,tr=assert_run(primary,"TPM_LIMIT")
         assert tr["usage"][0]["basis"]=="NONE"
         assert request(BASE+"/overview")["alerts"]
