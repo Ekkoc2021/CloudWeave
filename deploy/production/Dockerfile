@@ -1,4 +1,4 @@
-# Build from the repository root after mvn clean package using an approved JRE 21 image digest.
+# Build from the repository root after mvn -f server/pom.xml clean package using an approved JRE 21 image digest.
 ARG CW_JRE_IMAGE
 FROM ${CW_JRE_IMAGE}
 WORKDIR /opt/cloudweave

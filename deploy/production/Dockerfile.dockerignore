@@ -1,0 +1,5 @@
+# The service image only needs the packaged application.
+**
+!server/
+!server/target/
+!server/target/cloudweave-server-*.jar

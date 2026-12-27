@@ -13,7 +13,7 @@
 
 ### 版本切换次序
 
-1. 在仓库根目录用 `mvn clean package` 生成唯一可执行 JAR。以已批准的 JRE 21 镜像运行 `docker build -f deploy/production/Dockerfile --build-arg CW_JRE_IMAGE="$JRE_DIGEST" -t "$BUILD_TAG" .`。构建上下文仅允许可信构建机访问，优先用只含 Dockerfile 和 JAR 的独立目录。发布后以镜像摘要替换模板占位符。
+1. 在仓库根目录用 `mvn -f server/pom.xml clean package` 生成唯一可执行 JAR。以已批准的 JRE 21 镜像运行 `docker build -f deploy/production/Dockerfile --build-arg CW_JRE_IMAGE="$JRE_DIGEST" -t "$BUILD_TAG" .`。随附 Dockerfile.dockerignore 限制构建上下文。使用支持专用忽略文件的构建器，确认只发送目标 JAR，或用独立构建目录。发布后以镜像摘要替换模板占位符。
 2. 冻结发布和新写入，排空旧消费者及定时触发，等待在途任务结束，备份数据库。迁移作业使用相同版本的 Flyway 与 server/src/main/resources/db/migration，检查校验和与最高成功版本 13。应用模板关闭启动迁移。运行帐号仅授予必要表、序列和函数权限。含新审批动作的流程不可交给旧代码。
 3. 在目标命名空间创建 cloudweave-runtime Secret，按 Spring 配置树属性名提供 spring.datasource.url、spring.datasource.username、spring.datasource.password、cw.clients、cw.model 等对应的**叶子属性**。列表可用独立受控 YAML 通过 Spring 配置导入。替换示例身份，核对所有副本配置一致。日志禁止打印令牌、原始输入、结果正文和模型请求头。数据库与备份均须加密、限权并按保留期清理。
 4. 补齐 Service、网络策略、网关限流、请求大小和 SSE 超时、跨故障域调度以及监控规则。先单副本完成探针和业务巡检，再开第二份。模板采用双副本、最多增一份、不可用数零、终止宽限 90 秒。每副本数据库池上限 14，扩容要计入额外副本和迁移预留。服务镜像滚动只适用于兼容版本。
