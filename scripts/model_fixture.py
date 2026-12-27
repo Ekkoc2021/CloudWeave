@@ -69,6 +69,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({},503)
         if model in ("auth","quota"):
             return self.reply({},401 if model=="auth" else 429)
+        if model == "no-tool" and "TICKET_CHECK" in str(body["messages"]):
+            if not any(msg["role"] == "tool" for msg in body["messages"]):
+                if "lookup_ticket" in str(body.get("tools", [])):
+                    obj = "WO-22" if "SWAP" in prompt else "WO-21"
+                    call = dict(id="lookup_cw", type="function", function=dict(
+                        name="lookup_ticket", arguments=json.dumps(dict(workOrderId=obj))))
+                    msg = dict(role="assistant", content="", tool_calls=[call])
+                    return self.reply(dict(id="ticket", model=model, object="chat.completion", created=12345,
+                                           choices=[dict(index=0, message=msg, finish_reason="tool_calls")]))
         if model == "no-tool" and "POST_TOOL" in str(body["messages"]):
             if any(msg["role"]=="tool" for msg in body["messages"]):
                 return self.reply({},503)

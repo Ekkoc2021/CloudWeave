@@ -2,7 +2,7 @@ package io.cloudweave.runtime;
 
 import io.cloudweave.catalog.Catalog;
 import io.cloudweave.common.Fault;
-import io.cloudweave.identity.Access;
+import io.cloudweave.identity.Identities;
 
 import jakarta.annotation.PreDestroy;
 
@@ -22,14 +22,14 @@ public class Worker {
     private final ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
     private final Semaphore capacity;
     private final GraphRunner runner;
-    private final Access access;
+    private final Identities access;
     private final RunStore store;
     private final Catalog catalog;
     private final boolean enabled;
 
     Worker(
             GraphRunner runner,
-            Access access,
+            Identities access,
             RunStore store,
             Catalog catalog,
             @Value("${cw.workers:6}") int workers,
@@ -63,10 +63,12 @@ public class Worker {
         UUID id = run.runId();
         threads.put(id, Thread.currentThread());
         try {
-            var actor = access.resolve(task.project(), task.client(), task.user());
+            var actor =
+                    access.resolve(task.project(), task.client(), task.user(), task.authUntil());
             var spec = catalog.version(actor, run.agentKey(), run.releaseId()).spec();
             var e = new Execution(task, actor, spec, (k, p) -> store.emit(id, k, p));
             runner.run(e);
+            access.fresh(actor);
             store.complete(id, e.answer, e.citations);
         } catch (Exception ex) {
             Thread.interrupted();

@@ -58,7 +58,7 @@ public class Catalog {
 
     @Transactional
     public Draft save(Actor actor, String key, long expected, AgentSpec spec) {
-        actor.manage();
+        actor.edit(key);
         Json.key(key);
         spec.check();
         int changed =
@@ -82,7 +82,7 @@ public class Catalog {
     }
 
     public Draft draft(Actor actor, String key) {
-        actor.manage();
+        actor.edit(key);
         return db
                 .query(
                         "select * from cw_agent where project=? and agent_key=?",

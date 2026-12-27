@@ -91,6 +91,8 @@ public class RunApi {
                                 }
                             } catch (InterruptedException e) {
                                 Thread.currentThread().interrupt();
+                            } catch (Fault revoked) { // Permissions changed while the response was
+                                // open. End the stream without replay.
                             } catch (IOException ignored) {
                                 // A subscriber may disappear while the independently persisted run
                                 // continues.

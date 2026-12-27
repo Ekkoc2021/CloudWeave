@@ -2,6 +2,7 @@ package io.cloudweave.knowledge;
 
 import io.cloudweave.common.*;
 import io.cloudweave.identity.Actor;
+import io.cloudweave.identity.Identities;
 import io.cloudweave.model.*;
 import io.cloudweave.runtime.Run;
 
@@ -29,6 +30,8 @@ public class Knowledge {
     private final JdbcTemplate db;
     private final TransactionTemplate tx;
     private final Audit audit;
+    private final Json json;
+    private final Identities identities;
     private final double threshold;
 
     Knowledge(
@@ -36,11 +39,15 @@ public class Knowledge {
             JdbcTemplate db,
             TransactionTemplate tx,
             Audit audit,
+            Json json,
+            Identities identities,
             @Value("${cw.semantic-threshold:0.48}") double threshold) {
         this.directory = directory;
         this.db = db;
         this.tx = tx;
         this.audit = audit;
+        this.json = json;
+        this.identities = identities;
         this.threshold = threshold;
     }
 
@@ -139,29 +146,31 @@ values(?,?,?,?,?,?,?,?::vector,to_tsvector('simple',?),?)
     // Scope precedes both candidate limits. Use ranks instead of comparing incomparable raw scores.
     private static final String SEARCH =
             """
-            with scoped as materialized (
-                select c.*, k.revision as kb_revision, 1-(embedding <=> ?::vector) as similarity,
-                       ts_rank_cd(keywords,to_tsquery('simple',?)) as lexical
-                from cw_chunk c join cw_kb k using(project,kb)
-                where c.project=? and c.kb=? and c.active and k.model=?
-            ), candidates as (
-                (select id, row_number() over(order by similarity desc,id) as position
-                 from scoped where similarity>=? order by similarity desc,id limit 40)
-                union all
-                (select id,row_number() over(order by lexical desc,id) as position
-                 from scoped where lexical>0 order by lexical desc,id limit 40)
-            ), ranked as (
-                select id,sum(1.0/(60+position)) as rrf from candidates group by id
-            )
-            select s.id,title,locator,revision,content,kb_revision
-            from scoped s join ranked using(id) order by rrf desc,s.id limit ?
-            """;
+           with scoped as materialized (
+               select c.*, k.revision as kb_revision, 1-(embedding <=> ?::vector) as similarity,
+                      ts_rank_cd(keywords,to_tsquery('simple',?)) as lexical
+               from cw_chunk c join cw_kb k using(project,kb)
+               where c.project=? and c.kb=? and c.active and k.model=?
+and (? or jsonb_exists(?::jsonb,c.kb||'/'||c.document_key))
+           ), candidates as (
+               (select id, row_number() over(order by similarity desc,id) as position
+                from scoped where similarity>=? order by similarity desc,id limit 40)
+               union all
+               (select id,row_number() over(order by lexical desc,id) as position
+                from scoped where lexical>0 order by lexical desc,id limit 40)
+           ), ranked as (
+               select id,sum(1.0/(60+position)) as rrf from candidates group by id
+           )
+           select s.id,title,locator,revision,content,kb_revision
+           from scoped s join ranked using(id) order by rrf desc,s.id limit ?
+""";
 
     public Page search(Actor actor, String kb, String query, int topK) {
         return search(actor, kb, query, topK, null);
     }
 
     Page search(Actor actor, String kb, String query, int topK, Runnable onKeywordFallback) {
+        identities.fresh(actor);
         var models = check(actor, kb);
         var terms = TextIndex.keywords(query).stream().limit(64).toList();
         String lexical = terms.isEmpty() ? "cwemptyquery" : String.join(" | ", terms);
@@ -174,6 +183,7 @@ values(?,?,?,?,?,?,?,?::vector,to_tsvector('simple',?),?)
             // A NULL query vector gives NULL similarity and excludes all semantic candidates.
             vector = null;
         }
+        identities.fresh(actor);
         return db.query(
                 SEARCH,
                 rs -> {
@@ -205,17 +215,37 @@ values(?,?,?,?,?,?,?,?::vector,to_tsvector('simple',?),?)
                 actor.project(),
                 kb,
                 models.embeddingModel(),
+                actor.fullLibrary(),
+                json.write(actor.rights().documents()),
                 threshold,
                 topK);
     }
 
+    public Source citedSource(Actor a, UUID id) {
+        if (a.channel() == io.cloudweave.identity.MemberProfile.Channel.DELEGATED
+                && !Boolean.TRUE.equals(
+                        db.queryForObject(
+                                """
+select exists(select 1 from cw_run where project=? and client=? and actor=? and status='completed'
+and citations @> jsonb_build_array(jsonb_build_object('sourceId',?::text)))
+""",
+                                Boolean.class,
+                                a.project(),
+                                a.client(),
+                                a.user(),
+                                id.toString()))) throw Fault.missing();
+        return source(a, id);
+    }
+
     public Source source(Actor actor, UUID id) {
+        identities.fresh(actor);
         return db
                 .query(
-                        "select kb,title,locator,revision,content from cw_chunk where project=? and"
-                                + " id=? and active",
+                        "select kb,title,locator,revision,content,document_key from cw_chunk where"
+                                + " project=? and id=? and active",
                         (rs, i) -> {
-                            if (!actor.canRead(rs.getString(1))) throw Fault.missing();
+                            if (!actor.canReadDocument(rs.getString(1), rs.getString(6)))
+                                throw Fault.missing();
                             return new Source(
                                     id.toString(),
                                     rs.getString(2),

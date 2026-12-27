@@ -14,7 +14,8 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 class Security {
     @Bean
-    SecurityFilterChain http(HttpSecurity http, Access access, ObjectMapper json) throws Exception {
+    SecurityFilterChain http(HttpSecurity http, Identities access, ObjectMapper json)
+            throws Exception {
         return http.csrf(c -> c.disable())
                 .sessionManagement(m -> m.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(
@@ -27,6 +28,7 @@ class Security {
                                                 "/app.css",
                                                 "/app.js",
                                                 "/centers.js",
+                                                "/permissions.js",
                                                 "/apps/*",
                                                 "/actuator/health")
                                         .permitAll()

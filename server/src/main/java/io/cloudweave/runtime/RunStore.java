@@ -4,6 +4,7 @@ import io.cloudweave.catalog.Catalog;
 import io.cloudweave.catalog.ToolInputContract;
 import io.cloudweave.common.*;
 import io.cloudweave.identity.Actor;
+import io.cloudweave.identity.Identities;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,6 +18,7 @@ import java.util.*;
 public class RunStore {
     private final JdbcTemplate db;
     private final Json json;
+    private final Identities identities;
     private final Catalog catalog;
     private final int projectLimit;
     private final ToolInputContract toolInputs;
@@ -24,10 +26,12 @@ public class RunStore {
     RunStore(
             JdbcTemplate db,
             Json json,
+            Identities identities,
             Catalog catalog,
             ToolInputContract toolInputs,
             @Value("${cw.project-limit:12}") int projectLimit) {
         this.db = db;
+        this.identities = identities;
         this.json = json;
         this.catalog = catalog;
         this.toolInputs = toolInputs;
@@ -44,6 +48,7 @@ public class RunStore {
                 "select pg_advisory_xact_lock(hashtextextended(?,0))",
                 rs -> {},
                 "cw.project." + a.project());
+        identities.fresh(a);
         var old =
                 db.query(
                         """
@@ -73,6 +78,14 @@ public class RunStore {
                         Integer.class,
                         a.project());
         if (active >= projectLimit) throw new Fault(429, "RATE_LIMITED", "项目并发达到上限");
+        if (a.maxInFlight() != Integer.MAX_VALUE
+                && db.queryForObject(
+                                "select count(*) from cw_run where project=? and actor=? and status"
+                                        + " in ('queued','running')",
+                                Integer.class,
+                                a.project(),
+                                a.user())
+                        >= a.maxInFlight()) throw new Fault(429, "RATE_LIMITED", "成员并发达到上限");
         UUID convo = input.conversationId();
         if (convo == null) {
             convo = UUID.randomUUID();
@@ -99,8 +112,8 @@ select exists(select 1 from cw_conversation where id=? and project=? and client=
         int count =
                 db.update(
                         """
-insert into cw_run(id,project,client,actor,agent_key,conversation_id,release_id,idem_key,request,status,due_at)
-values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 second') on conflict do nothing
+insert into cw_run(id,project,client,actor,agent_key,conversation_id,release_id,idem_key,request,status,due_at,auth_until)
+values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 second',?) on conflict do nothing
 """,
                         id,
                         a.project(),
@@ -111,12 +124,14 @@ values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 secon
                         published.id(),
                         idem,
                         request,
-                        published.spec().timeoutSeconds());
+                        published.spec().timeoutSeconds(),
+                        a.validUntil() == null ? null : Timestamp.from(a.validUntil()));
         if (count != 1) throw Fault.conflict("当前会话已有任务执行中");
         return require(a, id);
     }
 
     public Run require(Actor a, UUID id) {
+        identities.fresh(a);
         var run =
                 db
                         .query(
@@ -166,7 +181,11 @@ update cw_run set status='running',started_at=clock_timestamp() where id=(
                                                 rs.getString("client"),
                                                 rs.getString("actor"),
                                                 json.read(rs.getString("request"), Run.Input.class),
-                                                rs.getTimestamp("due_at").toInstant()))
+                                                rs.getTimestamp("due_at").toInstant(),
+                                                rs.getTimestamp("auth_until") == null
+                                                        ? null
+                                                        : rs.getTimestamp("auth_until")
+                                                                .toInstant()))
                         .stream()
                         .findFirst();
         next.ifPresent(task -> append(task.run().runId(), "run.started", Map.of()));

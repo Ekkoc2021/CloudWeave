@@ -3,6 +3,7 @@ package io.cloudweave.tool;
 import io.cloudweave.catalog.AgentSpec;
 import io.cloudweave.common.*;
 import io.cloudweave.identity.Actor;
+import io.cloudweave.identity.Identities;
 import io.cloudweave.model.*;
 import io.cloudweave.runtime.*;
 
@@ -12,7 +13,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 
 @Component
-public record AgentMode(ChatGateway models, ToolCatalog tools, Audit audit)
+public record AgentMode(ChatGateway models, ToolCatalog tools, Audit audit, Identities identities)
         implements ExecutionMode {
     public AgentSpec.Mode mode() {
         return AgentSpec.Mode.AGENT;
@@ -68,6 +69,7 @@ public record AgentMode(ChatGateway models, ToolCatalog tools, Audit audit)
                             .orElseThrow(Fault::forbidden);
             e.step("tool");
             audit.record(e.actor, "tool.requested", e.task.run().runId() + "/" + call.name());
+            identities.fresh(e.actor);
             var result = callback.call(call.arguments());
             audit.record(e.actor, "tool.returned", e.task.run().runId() + "/" + call.name());
             e.toolReturned(call.name());

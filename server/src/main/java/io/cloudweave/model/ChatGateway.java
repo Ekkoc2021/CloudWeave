@@ -3,6 +3,7 @@ package io.cloudweave.model;
 import io.cloudweave.catalog.*;
 import io.cloudweave.common.Fault;
 import io.cloudweave.identity.Actor;
+import io.cloudweave.identity.Identities;
 import io.cloudweave.registry.Registry;
 import io.cloudweave.resilience.*;
 import io.cloudweave.runtime.Execution;
@@ -21,15 +22,18 @@ import java.util.function.*;
 public class ChatGateway implements ReleaseCheck {
     private final ModelDirectory directory;
     private final Registry registry;
+    private final Identities identities;
     private final Attempts attempts;
     private final CircuitBreaker breaker;
 
     ChatGateway(
             ModelDirectory directory,
             Registry registry,
+            Identities identities,
             Attempts attempts,
             CircuitBreaker breaker) {
         this.directory = directory;
+        this.identities = identities;
         this.registry = registry;
         this.attempts = attempts;
         this.breaker = breaker;
@@ -48,6 +52,7 @@ public class ChatGateway implements ReleaseCheck {
     }
 
     public void recordKeywordFallback(Execution e) {
+        identities.fresh(e.actor);
         attempts.checkActive(e);
         attempts.record(e, "embedding", 0, "KEYWORD_ONLY", System.nanoTime());
     }
@@ -105,6 +110,7 @@ public class ChatGateway implements ReleaseCheck {
     private <T> T invoke(Execution e, Function<ModelPort, T> operation, AtomicBoolean emitted) {
         var policy = policy(e.actor, e.spec);
         if (policy == null) {
+            identities.fresh(e.actor);
             try {
                 return operation.apply(resolve(e.actor, e.spec, e.spec.modelRef()).client());
             } catch (RuntimeException failure) {
@@ -115,6 +121,7 @@ public class ChatGateway implements ReleaseCheck {
         for (String ref : route(e.spec, policy)) {
             if (e.hasToolResult() && !Objects.equals(e.lastModel(), ref)) continue;
             for (int i = 1; i <= policy.attempts(); i++) {
+                identities.fresh(e.actor);
                 attempts.checkActive(e);
                 var target = resolve(e.actor, e.spec, ref);
                 var key =

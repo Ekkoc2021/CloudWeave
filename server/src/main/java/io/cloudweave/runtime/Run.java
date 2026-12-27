@@ -36,7 +36,13 @@ public record Run(
     public record Citation(String sourceId, String title, String locator, String indexVersion) {}
 
     public record Task(
-            Run run, String project, String client, String user, Input input, Instant due) {}
+            Run run,
+            String project,
+            String client,
+            String user,
+            Input input,
+            Instant due,
+            Instant authUntil) {}
 
     public record Event(int seq, String kind, String data) {}
 }

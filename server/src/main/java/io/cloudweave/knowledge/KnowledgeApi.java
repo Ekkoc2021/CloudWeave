@@ -41,11 +41,13 @@ class KnowledgeApi {
     @PostMapping("/v1/knowledge-bases/{name}/search")
     Knowledge.Page search(
             @Caller Actor actor, @PathVariable String name, @Valid @RequestBody Query body) {
+        if (actor.channel() == MemberProfile.Channel.DELEGATED)
+            throw io.cloudweave.common.Fault.forbidden();
         return kb.search(actor, name, body.query(), body.topK() == null ? 5 : body.topK());
     }
 
     @GetMapping("/v1/sources/{id}")
     Knowledge.Source source(@Caller Actor actor, @PathVariable UUID id) {
-        return kb.source(actor, id);
+        return kb.citedSource(actor, id);
     }
 }

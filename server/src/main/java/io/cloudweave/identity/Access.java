@@ -31,7 +31,9 @@ public class Access {
     public Access(List<Client> clients) {
         for (Client c : clients) {
             if (c.token() == null || c.token().isBlank()) continue;
-            if (!c.token().matches("[A-Za-z0-9._~-]{32,192}"))
+            if (c.token().startsWith("cw8_")
+                    || c.client().matches("[md]\\..*")
+                    || !c.token().matches("[A-Za-z0-9._~-]{32,192}"))
                 throw new IllegalStateException("Invalid service token format");
             var actor =
                     new Actor(

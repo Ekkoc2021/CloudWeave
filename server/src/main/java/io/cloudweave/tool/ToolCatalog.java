@@ -3,7 +3,7 @@ package io.cloudweave.tool;
 import io.cloudweave.catalog.AgentSpec;
 import io.cloudweave.catalog.ToolInputContract;
 import io.cloudweave.common.*;
-import io.cloudweave.identity.Actor;
+import io.cloudweave.identity.*;
 import io.cloudweave.runtime.Execution;
 
 import org.springframework.ai.tool.ToolCallback;
@@ -17,7 +17,7 @@ import java.util.function.Function;
 
 @Component
 public class ToolCatalog implements ToolInputContract {
-    private static final String PARAMETER_VALUE = "[a-zA-Z0-9._-]{1,128}";
+
     private final McpSettings settings;
     private final Json json;
     private final ReadOnlyMcp remote;
@@ -69,8 +69,16 @@ public class ToolCatalog implements ToolInputContract {
         validate(actor, spec);
         for (String name : requiredInputs(actor, spec.requiredTools())) {
             String value = inputs == null ? null : inputs.get(name);
-            if (value == null || !value.matches(PARAMETER_VALUE))
+            if (!Rights.validValue(value))
                 throw Fault.invalid("必调工具参数 " + name + " 需填写 1–128 位字母、数字、点、横线或下划线");
+        }
+
+        if (spec.requiredTools().contains("current_date") && !actor.canCall("current_date", null))
+            throw Fault.forbidden();
+        for (var b : settings.tools()) {
+            if (b.project().equals(actor.project())
+                    && spec.requiredTools().contains(b.name())
+                    && !actor.canCall(b.name(), inputs.get(b.parameter()))) throw Fault.forbidden();
         }
     }
 
@@ -86,7 +94,7 @@ public class ToolCatalog implements ToolInputContract {
 
     public List<ToolCallback> bind(Execution e) {
         var result = new ArrayList<ToolCallback>();
-        if (e.spec.tools().contains("current_date"))
+        if (e.spec.tools().contains("current_date") && e.actor.canCall("current_date", null))
             result.add(
                     callback(
                             "current_date",
@@ -101,7 +109,10 @@ public class ToolCatalog implements ToolInputContract {
                             null,
                             ignore -> e.spec.skill()));
         for (var b : settings.tools()) {
-            if (!b.project().equals(e.actor.project()) || !e.spec.tools().contains(b.name()))
+            if (!b.project().equals(e.actor.project())
+                    || !e.spec.tools().contains(b.name())
+                    || e.task.input().inputs() == null
+                    || !e.actor.canCall(b.name(), e.task.input().inputs().get(b.parameter())))
                 continue;
             result.add(
                     callback(
@@ -110,7 +121,9 @@ public class ToolCatalog implements ToolInputContract {
                             b.parameter(),
                             supplied -> {
                                 var input = e.task.input().inputs();
-                                if (input == null || !supplied.equals(input.get(b.parameter())))
+                                if (input == null
+                                        || !supplied.equals(input.get(b.parameter()))
+                                        || !e.actor.canCall(b.name(), supplied))
                                     throw Fault.forbidden();
                                 return remote.execute(b, supplied);
                             }));
@@ -153,7 +166,7 @@ public class ToolCatalog implements ToolInputContract {
                             || node.size() != properties.size()
                             || (arg != null
                                     && (!node.path(arg).isTextual()
-                                            || !node.get(arg).asText().matches(PARAMETER_VALUE))))
+                                            || !Rights.validValue(node.get(arg).asText()))))
                         throw Fault.invalid("工具参数不匹配");
                     return handler.apply(arg == null ? "" : node.get(arg).asText());
                 } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
