@@ -119,6 +119,71 @@ class PlatformTest {
                 .andExpect(jsonPath("$[0].url").doesNotExist());
     }
 
+    @Autowired io.cloudweave.governance.Ledger ledger;
+    @Autowired io.cloudweave.governance.Operations operations;
+
+    @Test
+    void usageSettlementIsIdempotent() throws Exception {
+        String project = "test" + UUID.randomUUID().toString().substring(0, 8);
+        db.update(
+                "insert into cw_resource(project,kind,resource_key,revision,enabled)"
+                        + " values(?,'QUOTA','project',1,true)",
+                project);
+        var q =
+                new io.cloudweave.governance.Quota(
+                        5,
+                        50,
+                        2,
+                        100,
+                        2,
+                        true,
+                        5,
+                        3,
+                        2,
+                        1,
+                        0,
+                        80,
+                        2000,
+                        Map.of("svc/test", new io.cloudweave.governance.Quota.Rate(1000, 2000)));
+        db.update(
+                "insert into"
+                    + " cw_resource_version(project,kind,resource_key,revision,config,created_by)"
+                    + " values(?,'QUOTA','project',1,?::jsonb,'test')",
+                project,
+                new io.cloudweave.common.Json(new com.fasterxml.jackson.databind.ObjectMapper())
+                        .write(q));
+        var request =
+                new io.cloudweave.governance.Ledger.Request(
+                        project, null, "CHAT", "svc/test", 20, 80);
+        var start = new CountDownLatch(1);
+        var issued = new ArrayList<Future<io.cloudweave.governance.Ledger.Reservation>>();
+        try (var exec = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int i = 0; i < 8; i++)
+                issued.add(
+                        exec.submit(
+                                () -> {
+                                    start.await();
+                                    return ledger.reserve(request, null);
+                                }));
+            start.countDown();
+        }
+        var accepted = new ArrayList<io.cloudweave.governance.Ledger.Reservation>();
+        for (var f : issued) {
+            var r = f.get();
+            if (r.denial() == null) accepted.add(r);
+            else assertThat(r.denial()).isEqualTo("TPM_LIMIT");
+        }
+        assertThat(accepted).hasSize(1);
+        var ticket = accepted.getFirst();
+        assertThat(ticket.denial()).isNull();
+        assertThat(ledger.reserve(request, null).denial()).isEqualTo("TPM_LIMIT");
+        ledger.settle(ticket, 2, 5, true, true, 2);
+        ledger.settle(ticket, 9, 90, true, true, 18);
+        var day = operations.statement(project, ticket.day());
+        assertThat(day.get("ledgerNano")).isEqualTo(12000L);
+        assertThat(day.get("differenceNano")).isEqualTo(0L);
+    }
+
     @Autowired RunStore store;
     @Autowired io.cloudweave.resilience.CircuitBreaker breaker;
 
@@ -174,6 +239,37 @@ class PlatformTest {
     @Autowired org.springframework.jdbc.core.JdbcTemplate db;
 
     @Test
+    @org.springframework.transaction.annotation.Transactional
+    void elapsedSessionDeniesNewTurnButNotOriginalIdempotencyKey() {
+        var a = setupAgent();
+        var payload = new Run.Input("start", null, null);
+        var first = store.create(a, key, "session-first", payload);
+        store.cancel(a, first.runId());
+        var q =
+                new io.cloudweave.governance.Quota(
+                        100, 5000, 12, 5000000, 0, false, 10, 30, 0, 1, 0, 80, 10000, Map.of());
+        resources.save(
+                a,
+                io.cloudweave.registry.Registry.Kind.QUOTA,
+                "project",
+                new io.cloudweave.registry.Registry.Change<>(0, true, q),
+                io.cloudweave.governance.Quota.class);
+        db.update(
+                "update cw_run set finished_at=clock_timestamp()-interval '61 seconds' where id=?",
+                first.runId());
+        assertThat(store.create(a, key, "session-first", payload).runId()).isEqualTo(first.runId());
+        assertThatThrownBy(
+                        () ->
+                                store.create(
+                                        a,
+                                        key,
+                                        "session-second",
+                                        new Run.Input("next", first.conversationId(), null)))
+                .isInstanceOfSatisfying(
+                        Fault.class, f -> assertThat(f.code).isEqualTo("SESSION_EXPIRED"));
+    }
+
+    @Test
     void deadlineWinsOverLateProviderError() {
         var a = setupAgent();
         var run = store.create(a, key, "timeout-1", new Run.Input("deadline", null, null));
@@ -184,6 +280,9 @@ class PlatformTest {
         store.fail(run.runId(), new Fault(502, "EXECUTION_FAILED", "provider").problem());
         store.fail(run.runId(), new Fault(502, "EXECUTION_FAILED", "late").problem());
         assertThat(store.require(a, run.runId()).error().code()).isEqualTo("TIMEOUT");
+        assertThat(operations.trace(a.project(), run.runId()))
+                .containsKeys("steps", "usage", "attempts");
+        assertThat(operations.overview(a.project(), 5)).containsKeys("traffic", "alerts", "runs");
         assertThat(store.events(run.runId(), 0))
                 .extracting(Run.Event::kind)
                 .containsExactly("run.failed");
@@ -291,7 +390,7 @@ class PlatformTest {
         assertThat(
                         db.queryForObject(
                                 "select request='{}'::jsonb and answer is null and error is null"
-                                    + " and forgotten_at is not null from cw_run where id=?",
+                                        + " and forgotten_at is not null from cw_run where id=?",
                                 Boolean.class,
                                 run.runId()))
                 .isTrue();

@@ -3,10 +3,10 @@ package io.cloudweave.runtime;
 import io.cloudweave.catalog.Catalog;
 import io.cloudweave.catalog.ToolInputContract;
 import io.cloudweave.common.*;
+import io.cloudweave.governance.Admission;
 import io.cloudweave.identity.Actor;
 import io.cloudweave.identity.Identities;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +20,7 @@ public class RunStore {
     private final Json json;
     private final Identities identities;
     private final Catalog catalog;
-    private final int projectLimit;
+    private final Admission admission;
     private final ToolInputContract toolInputs;
 
     RunStore(
@@ -29,13 +29,13 @@ public class RunStore {
             Identities identities,
             Catalog catalog,
             ToolInputContract toolInputs,
-            @Value("${cw.project-limit:12}") int projectLimit) {
+            Admission admission) {
         this.db = db;
         this.identities = identities;
         this.json = json;
         this.catalog = catalog;
         this.toolInputs = toolInputs;
-        this.projectLimit = projectLimit;
+        this.admission = admission;
     }
 
     // Serialise admission only. Never hold this lock during retrieval, streaming or model calls.
@@ -44,10 +44,7 @@ public class RunStore {
         if (!idem.matches("[a-zA-Z0-9._-]{8,128}")) throw Fault.invalid("幂等键应为 8 至 128 个字符");
         var published = catalog.version(a, key, null);
         String request = json.write(input);
-        db.query(
-                "select pg_advisory_xact_lock(hashtextextended(?,0))",
-                rs -> {},
-                "cw.project." + a.project());
+        long wait = admission.lock(a);
         identities.fresh(a);
         var old =
                 db.query(
@@ -73,21 +70,6 @@ public class RunStore {
                 && !published.spec().inputNames().containsAll(input.inputs().keySet()))
             throw Fault.invalid("包含应用版本未声明的参数");
         toolInputs.validateInputs(a, published.spec(), input.inputs());
-        int active =
-                db.queryForObject(
-                        "select count(*) from cw_run where project=? and status in"
-                                + " ('queued','running')",
-                        Integer.class,
-                        a.project());
-        if (active >= projectLimit) throw new Fault(429, "RATE_LIMITED", "项目并发达到上限");
-        if (a.maxInFlight() != Integer.MAX_VALUE
-                && db.queryForObject(
-                                "select count(*) from cw_run where project=? and actor=? and status"
-                                        + " in ('queued','running')",
-                                Integer.class,
-                                a.project(),
-                                a.user())
-                        >= a.maxInFlight()) throw new Fault(429, "RATE_LIMITED", "成员并发达到上限");
         UUID convo = input.conversationId();
         if (convo == null) {
             convo = UUID.randomUUID();
@@ -111,11 +93,12 @@ select exists(select 1 from cw_conversation where id=? and project=? and client=
                         a.user(),
                         key))) throw Fault.missing();
         UUID id = UUID.randomUUID();
+        var rule = admission.admit(a, id, convo, false, wait);
         int count =
                 db.update(
                         """
-insert into cw_run(id,project,client,actor,agent_key,conversation_id,release_id,idem_key,request,status,due_at,auth_until)
-values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 second',?) on conflict do nothing
+insert into cw_run(id,project,client,actor,agent_key,conversation_id,release_id,idem_key,request,status,due_at,auth_until,idle_seconds)
+values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 second',?,?) on conflict do nothing
 """,
                         id,
                         a.project(),
@@ -127,7 +110,8 @@ values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 secon
                         idem,
                         request,
                         published.spec().timeoutSeconds(),
-                        a.validUntil() == null ? null : Timestamp.from(a.validUntil()));
+                        a.validUntil() == null ? null : Timestamp.from(a.validUntil()),
+                        rule.idleSeconds());
         if (count != 1) throw Fault.conflict("当前会话已有任务执行中");
         return require(a, id);
     }
@@ -173,7 +157,7 @@ values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 secon
                 db
                         .query(
                                 """
-update cw_run set status='running',started_at=clock_timestamp() where id=(
+update cw_run set status='running',progress_at=clock_timestamp(),started_at=clock_timestamp() where id=(
    select id from cw_run where status='queued' and due_at>clock_timestamp()
    order by created_at for update skip locked limit 1
 ) returning *
@@ -225,11 +209,13 @@ update cw_run set status='running',started_at=clock_timestamp() where id=(
     public void emit(UUID id, String kind, Map<String, ?> data) {
         if (db.queryForList(
                         """
-select id from cw_run where id=? and status='running' and due_at>clock_timestamp() for update
+select id from cw_run where id=? and status='running' and due_at>clock_timestamp() and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp()) for update
 """,
                         UUID.class,
                         id)
                 .isEmpty()) throw new Fault(409, "RUN_STOPPED", "执行已停止或超时");
+        if (kind.equals("answer.delta") || kind.equals("step.started"))
+            db.update("update cw_run set progress_at=clock_timestamp() where id=?", id);
         append(id, kind, data);
     }
 
@@ -239,8 +225,8 @@ select id from cw_run where id=? and status='running' and due_at>clock_timestamp
         var questions =
                 db.queryForList(
                         """
-update cw_run set status='completed',answer=?,citations=?::jsonb
-where id=? and status='running' and due_at>clock_timestamp() returning request->>'message'
+update cw_run set status='completed',finished_at=clock_timestamp(),answer=?,citations=?::jsonb
+where id=? and status='running' and due_at>clock_timestamp() and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp()) returning request->>'message'
 """,
                         String.class,
                         text,
@@ -258,21 +244,46 @@ where id=? and status='running' and due_at>clock_timestamp() returning request->
     public void fail(UUID id, Fault.Problem problem) {
         // Resolve timeout races under the same row lock used by completion and cancellation.
         var late =
-                db.queryForList(
+                db.query(
                         """
-                        select due_at<=clock_timestamp() from cw_run
-                         where id=? and status in ('running','queued') for update
-                        """,
-                        Boolean.class,
+select due_at<=clock_timestamp(), idle_seconds>0 and progress_at+idle_seconds*interval '1 second'<=clock_timestamp() from cw_run
+ where id=? and status in ('running','queued') for update
+""",
+                        (r, i) -> new boolean[] {r.getBoolean(1), r.getBoolean(2)},
                         id);
         if (late.isEmpty()) return;
-        if (late.getFirst() && !"TIMEOUT".equals(problem.code()))
+        if (late.getFirst()[1]) problem = new Fault(504, "IDLE_TIMEOUT", "运行长时间无进展").problem();
+        if (late.getFirst()[0] && !"TIMEOUT".equals(problem.code()))
             problem = new Fault(504, "TIMEOUT", "运行超时").problem();
         db.update(
-                "update cw_run set status='failed',error=?::jsonb where id=?",
+                "update cw_run set status='failed',finished_at=clock_timestamp(),error=?::jsonb"
+                        + " where id=?",
                 json.write(problem),
                 id);
         append(id, "run.failed", Map.of("error", problem));
+    }
+
+    @Transactional
+    public void expireIdle() {
+        var problem = new Fault(504, "IDLE_TIMEOUT", "运行长时间无进展").problem();
+        var ids =
+                db.queryForList(
+                        """
+update cw_run set status='failed',finished_at=clock_timestamp(),error=?::jsonb where id in (
+select id from cw_run where status='running' and idle_seconds>0 and due_at>clock_timestamp()
+and progress_at+idle_seconds*interval '1 second'<=clock_timestamp() limit 50 for update skip locked) returning id
+""",
+                        UUID.class,
+                        json.write(problem));
+        for (var id : ids) append(id, "run.failed", Map.of("error", problem));
+    }
+
+    public List<UUID> stopped(Set<UUID> ids) {
+        if (ids.isEmpty()) return List.of();
+        return db.queryForList(
+                "select id from cw_run where id=any(?) and status in ('failed','cancelled')",
+                UUID.class,
+                (Object) ids.toArray(UUID[]::new));
     }
 
     public List<UUID> expired() {
@@ -287,8 +298,8 @@ select id from cw_run where status in ('queued','running') and due_at<=clock_tim
     public Run cancel(Actor actor, UUID id) {
         require(actor, id);
         if (db.update(
-                        "update cw_run set status='cancelled' where id=? and status in"
-                                + " ('queued','running')",
+                        "update cw_run set status='cancelled',finished_at=clock_timestamp() where"
+                                + " id=? and status in ('queued','running')",
                         id)
                 == 1) append(id, "run.cancelled", Map.of());
         return require(actor, id);

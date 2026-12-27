@@ -35,7 +35,7 @@ public class Attempts {
         if (!Boolean.TRUE.equals(
                 db.queryForObject(
                         """
-select exists(select 1 from cw_run where id=? and status='running' and due_at>clock_timestamp() and cw_live_sources(project,context_sources))
+select exists(select 1 from cw_run where id=? and status='running' and due_at>clock_timestamp() and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp()) and cw_live_sources(project,context_sources))
 """,
                         Boolean.class,
                         e.task.run().runId()))) throw new Fault(409, "RUN_STOPPED", "运行已停止");

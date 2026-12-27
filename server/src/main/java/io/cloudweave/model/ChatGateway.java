@@ -2,6 +2,7 @@ package io.cloudweave.model;
 
 import io.cloudweave.catalog.*;
 import io.cloudweave.common.Fault;
+import io.cloudweave.governance.*;
 import io.cloudweave.identity.Actor;
 import io.cloudweave.identity.Identities;
 import io.cloudweave.registry.Registry;
@@ -28,6 +29,9 @@ public class ChatGateway implements ReleaseCheck {
     private final ToolInputContract capabilities;
     private final Attempts attempts;
     private final CircuitBreaker breaker;
+    private final InferenceMeter meter;
+    private static final ResiliencePolicy DIRECT =
+            new ResiliencePolicy("direct", 1, 20, 20, 0, 1, Set.of(), List.of(), false);
 
     ChatGateway(
             ModelDirectory directory,
@@ -37,7 +41,9 @@ public class ChatGateway implements ReleaseCheck {
             io.cloudweave.context.MemoryPlans memory,
             ToolInputContract capabilities,
             Attempts attempts,
-            CircuitBreaker breaker) {
+            CircuitBreaker breaker,
+            InferenceMeter meter) {
+        this.meter = meter;
         this.directory = directory;
         this.identities = identities;
         this.plans = plans;
@@ -101,14 +107,35 @@ public class ChatGateway implements ReleaseCheck {
         var emitted = new AtomicBoolean();
         return invoke(
                 e,
-                client ->
-                        client.stream(
-                                e.messages,
-                                text -> {
-                                    emitted.set(true);
-                                    delta.accept(text);
-                                }),
-                emitted);
+                client -> {
+                    var prefix = new StringBuilder();
+                    var answer =
+                            client.stream(
+                                    e.messages,
+                                    text -> {
+                                        if (emitted.get()) {
+                                            delta.accept(text);
+                                            return;
+                                        }
+                                        prefix.append(text);
+                                        String pending = prefix.toString().strip();
+                                        if (pending.codePointCount(0, pending.length())
+                                                >= e.minimum()) {
+                                            emitted.set(true);
+                                            delta.accept(prefix.toString());
+                                        }
+                                    });
+                    validateLength(e, answer);
+                    return answer;
+                },
+                emitted,
+                List.of());
+    }
+
+    private static void validateLength(Execution e, String text) {
+        String body = text == null ? "" : text.strip();
+        if (body.codePointCount(0, body.length()) < e.minimum())
+            throw new Fault(502, "LOW_OUTPUT", "模型输出少于项目要求");
     }
 
     public AssistantMessage decide(Execution e, List<ToolCallback> tools) {
@@ -119,24 +146,21 @@ public class ChatGateway implements ReleaseCheck {
                     if (!message.hasToolCalls()
                             && (message.getText() == null || message.getText().isBlank()))
                         throw new Fault(502, "EMPTY_RESPONSE", "模型未返回正文或工具请求");
+                    if (!message.hasToolCalls()) validateLength(e, message.getText());
                     return message;
                 },
-                new AtomicBoolean());
+                new AtomicBoolean(),
+                tools);
     }
 
-    private <T> T invoke(Execution e, Function<ModelPort, T> operation, AtomicBoolean emitted) {
-        var policy = policy(e.actor, e.spec);
-        if (policy == null) {
-            identities.fresh(e.actor);
-            plans.verify(e.actor, e.spec);
-            memory.resolve(e.actor, e.spec);
-            capabilities.verify(e.actor, e.task.run().agentKey(), e.spec);
-            try {
-                return operation.apply(resolve(e.actor, e.spec, e.spec.modelRef()).client());
-            } catch (RuntimeException failure) {
-                throw ProviderErrors.classify(failure).fault();
-            }
-        }
+    private <T> T invoke(
+            Execution e,
+            Function<ModelPort, T> operation,
+            AtomicBoolean emitted,
+            List<ToolCallback> tools) {
+        var policy = Optional.ofNullable(policy(e.actor, e.spec)).orElse(DIRECT);
+        int tokens = InferenceMeter.estimate(e.messages, tools);
+        Ledger.Reservation denied = null;
         Fault last = new Fault(503, "CIRCUIT_OPEN", "所有可用线路仍处于冷却期");
         for (String ref : route(e.spec, policy)) {
             if (e.hasToolResult() && !Objects.equals(e.lastModel(), ref)) continue;
@@ -160,9 +184,34 @@ public class ChatGateway implements ReleaseCheck {
                     break;
                 }
 
+                Ledger.Reservation ticket;
+                try {
+                    ticket =
+                            meter.book(
+                                    e.actor,
+                                    e.task.run().runId(),
+                                    "CHAT",
+                                    target.profile(),
+                                    tokens,
+                                    denied);
+                } catch (RuntimeException unavailable) {
+                    if (permit != null) breaker.abandon(permit);
+                    throw unavailable;
+                }
+                if (ticket.denial() != null) {
+                    if (permit != null) breaker.abandon(permit);
+                    last = InferenceMeter.rejection(ticket);
+                    attempts.record(e, ref, 0, ticket.denial(), start);
+                    if (!ticket.downgrade()
+                            || "PRICE_MISSING".equals(ticket.denial())
+                            || emitted.get()
+                            || e.hasToolResult()) throw last;
+                    if (denied == null) denied = ticket;
+                    break;
+                }
                 T result;
                 try {
-                    result = operation.apply(target.client());
+                    result = meter.call(ticket, target.client(), operation);
                 } catch (RuntimeException failure) {
                     interrupted(e, ref, i, permit, start);
                     var problem = ProviderErrors.classify(failure);
@@ -174,12 +223,14 @@ public class ChatGateway implements ReleaseCheck {
                     // Never replay a partly emitted answer or a tool-bearing exchange on another
                     // provider.
                     if (!recoverable || emitted.get() || e.hasToolResult()) throw last;
+                    e.failedAttempt();
                     if (i == policy.attempts() || !backoff(e, policy, i, problem.delayMs())) break;
                     continue;
                 }
                 interrupted(e, ref, i, permit, start);
                 if (permit != null) breaker.finish(permit, false, policy);
                 attempts.record(e, ref, i, "OK", start);
+                e.success();
                 e.rememberModel(ref);
                 return result;
             }

@@ -33,6 +33,7 @@ class RetrievalEngine {
     private final CandidateStore candidates;
     private final Reranker ranker;
     private final HotQueries cache;
+    private final io.cloudweave.governance.InferenceMeter meter;
     private final Identities identities;
 
     RetrievalEngine(
@@ -41,7 +42,9 @@ class RetrievalEngine {
             CandidateStore candidates,
             Reranker ranker,
             HotQueries cache,
-            Identities identities) {
+            Identities identities,
+            io.cloudweave.governance.InferenceMeter meter) {
+        this.meter = meter;
         this.knowledge = knowledge;
         this.plans = plans;
         this.candidates = candidates;
@@ -50,7 +53,7 @@ class RetrievalEngine {
         this.identities = identities;
     }
 
-    private record Scope(List<Index> indexes, ModelPort client) {}
+    private record Scope(List<Index> indexes, ModelDirectory.Target client) {}
 
     private Scope prepare(Actor a, List<String> bases, RetrievalProfile plan) {
         var indexes = knowledge.indexes(a, bases);
@@ -76,7 +79,8 @@ class RetrievalEngine {
             String query,
             int topK,
             boolean keywordFallback,
-            Consumer<String> onFallback) {
+            Consumer<String> onFallback,
+            UUID runId) {
         long start = System.nanoTime();
         identities.fresh(actor);
         var p = plans.resolve(actor, ref, base, topK);
@@ -110,7 +114,8 @@ class RetrievalEngine {
         String vector = null;
         if (scope.client() != null) {
             try {
-                vector = Arrays.toString(scope.client().embed(query));
+                vector =
+                        Arrays.toString(meter.embed(actor, runId, "SEARCH", scope.client(), query));
             } catch (Fault ex) {
                 if (!keywordFallback || !"EMBEDDING_FAILED".equals(ex.code)) throw ex;
                 lexical = true;
@@ -127,11 +132,16 @@ class RetrievalEngine {
             ensureCurrent(actor, key, base);
             calls++;
             try {
+                var docs = pool.stream().map(s -> s.title() + "\n" + s.excerpt()).toList();
                 var result =
-                        ranker.rank(
-                                actor.project(),
+                        meter.rank(
+                                actor,
+                                runId,
+                                ranker.modelKey(),
                                 query,
-                                pool.stream().map(s -> s.title() + "\n" + s.excerpt()).toList());
+                                docs,
+                                () -> ranker.rank(actor.project(), query, docs),
+                                Reranker.Result::tokens);
                 tokens = result.tokens();
                 sorted = Ranking.reorder(pool, result, p.minRerank());
             } catch (Fault ex) {

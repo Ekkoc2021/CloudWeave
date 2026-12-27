@@ -26,18 +26,21 @@ public class Worker {
     private final RunStore store;
     private final Catalog catalog;
     private final boolean enabled;
+    private final io.cloudweave.governance.ProjectRules rules;
 
     Worker(
             GraphRunner runner,
             Identities access,
             RunStore store,
             Catalog catalog,
+            io.cloudweave.governance.ProjectRules rules,
             @Value("${cw.workers:6}") int workers,
             @Value("${cw.worker-enabled:true}") boolean enabled) {
         this.runner = runner;
         this.access = access;
         this.store = store;
         this.catalog = catalog;
+        this.rules = rules;
         this.enabled = enabled;
         this.capacity = new Semaphore(workers);
     }
@@ -67,6 +70,7 @@ public class Worker {
                     access.resolve(task.project(), task.client(), task.user(), task.authUntil());
             var spec = catalog.version(actor, run.agentKey(), run.releaseId()).spec();
             var e = new Execution(task, actor, spec, (k, p) -> store.emit(id, k, p));
+            e.configure(rules.current(actor.project()).config());
             runner.run(e);
             access.fresh(actor);
             catalog.version(actor, run.agentKey(), run.releaseId());
@@ -97,6 +101,8 @@ public class Worker {
     @Scheduled(fixedDelay = 1000)
     public void expire() {
         if (!enabled) return;
+        store.expireIdle();
+        store.stopped(threads.keySet()).forEach(this::interrupt);
         for (var id : store.expired()) {
             store.fail(id, new Fault(504, "TIMEOUT", "运行超时").problem());
             interrupt(id);

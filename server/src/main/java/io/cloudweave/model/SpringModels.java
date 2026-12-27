@@ -27,11 +27,31 @@ class SpringModels implements ModelPort {
     }
 
     private final ModelProfile profile;
+    private final java.util.function.BiConsumer<Integer, Integer> receipt;
+
+    private SpringModels(
+            SpringModels source, java.util.function.BiConsumer<Integer, Integer> receipt) {
+        this.profile = source.profile;
+        this.chat = source.chat;
+        this.vectors = source.vectors;
+        this.receipt = receipt;
+    }
+
+    public ModelPort observed(java.util.function.BiConsumer<Integer, Integer> usage) {
+        return new SpringModels(this, usage);
+    }
+
+    private void report(org.springframework.ai.chat.model.ChatResponse result) {
+        var usage = result.getMetadata().getUsage();
+        if (usage != null) receipt.accept(usage.getPromptTokens(), usage.getCompletionTokens());
+    }
+
     private final OpenAiChatModel chat;
     private final OpenAiEmbeddingModel vectors;
 
     SpringModels(ModelProfile profile, String url, String key) {
         this.profile = profile;
+        this.receipt = (a, b) -> {};
         RetryTemplate once = RetryTemplate.builder().maxAttempts(1).build();
         boolean configured = key != null && !key.isBlank();
         chat =
@@ -86,15 +106,17 @@ class SpringModels implements ModelPort {
     @Override
     public String stream(List<Message> messages, Consumer<String> delta) {
         if (!profile.streaming()) {
-            var reply =
-                    chat().call(new Prompt(messages, options().build())).getResult().getOutput();
+            var result = chat().call(new Prompt(messages, options().build()));
+            report(result);
+            var reply = result.getResult().getOutput();
             if (reply.getText() == null || reply.getText().isBlank())
                 throw new Fault(502, "EMPTY_RESPONSE", "无有效正文");
             delta.accept(reply.getText());
             return reply.getText();
         }
         StringBuilder answer = new StringBuilder();
-        chat().stream(new Prompt(messages, options().build()))
+        chat().stream(new Prompt(messages, options().streamUsage(true).build()))
+                .doOnNext(this::report)
                 .mapNotNull(r -> r.getResult() == null ? null : r.getResult().getOutput().getText())
                 .filter(s -> !s.isEmpty())
                 .bufferTimeout(20, Duration.ofMillis(180), true)
@@ -118,14 +140,22 @@ class SpringModels implements ModelPort {
         if (profile.model().startsWith("deepseek-v4"))
             spec.extraBody(Map.of("thinking", Map.of("type", "disabled")));
         var request = new Prompt(messages, spec.build());
-        return chat().call(request).getResult().getOutput();
+        var response = chat().call(request);
+        report(response);
+        return response.getResult().getOutput();
     }
 
     @Override
     public float[] embed(String input) {
         if (vectors == null) throw new Fault(503, "EMBED_NOT_CONFIGURED", "未配置向量模型");
         try {
-            float[] result = vectors.embed(input);
+            var response =
+                    vectors.call(
+                            new org.springframework.ai.embedding.EmbeddingRequest(
+                                    List.of(input), null));
+            var usage = response.getMetadata().getUsage();
+            if (usage != null) receipt.accept(usage.getPromptTokens(), 0);
+            float[] result = response.getResult().getOutput();
             if (result.length != 1024)
                 throw new IllegalStateException("Embedding dimension mismatch");
             return result;

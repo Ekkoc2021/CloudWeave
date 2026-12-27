@@ -36,6 +36,7 @@ public class Knowledge {
     private final Json json;
     private final Identities identities;
     private final HotQueries cache;
+    private final io.cloudweave.governance.InferenceMeter meter;
 
     Knowledge(
             ModelDirectory directory,
@@ -44,7 +45,9 @@ public class Knowledge {
             Audit audit,
             Json json,
             Identities identities,
-            HotQueries cache) {
+            HotQueries cache,
+            io.cloudweave.governance.InferenceMeter meter) {
+        this.meter = meter;
         this.directory = directory;
         this.db = db;
         this.tx = tx;
@@ -94,7 +97,8 @@ public class Knowledge {
                 && !Objects.equals(existing.getFirst().embeddingRef(), embeddingRef))
             throw Fault.conflict("知识库已锁定向量模型版本，切换请新建库");
         String ref = existing.isEmpty() ? embeddingRef : existing.getFirst().embeddingRef();
-        var models = directory.target(actor, ref, ModelProfile.Kind.EMBEDDING).client();
+        var target = directory.target(actor, ref, ModelProfile.Kind.EMBEDDING);
+        var models = target.client();
         String model = models.embeddingModel();
         // Do not hold a JDBC connection while waiting on external inference.
         var vectors = new ArrayList<String>();
@@ -107,7 +111,7 @@ public class Knowledge {
                                             + " state='PROCESSING' and deadline>clock_timestamp())",
                                     Boolean.class,
                                     job))) throw Fault.conflict("解析任务已过期");
-            vectors.add(Arrays.toString(models.embed(part)));
+            vectors.add(Arrays.toString(meter.embed(actor, null, "INDEX", target, part)));
         }
         var indexed =
                 tx.execute(
@@ -209,9 +213,10 @@ values(?,?,?,?,?,?,?,?::vector,to_tsvector('simple',?),?)
         return rows;
     }
 
-    ModelPort model(Actor a, Index index) {
-        var model = directory.target(a, index.embeddingRef(), ModelProfile.Kind.EMBEDDING).client();
-        if (!model.embeddingModel().equals(index.model())) throw Fault.conflict("向量模型与索引不匹配");
+    ModelDirectory.Target model(Actor a, Index index) {
+        var model = directory.target(a, index.embeddingRef(), ModelProfile.Kind.EMBEDDING);
+        if (!model.client().embeddingModel().equals(index.model()))
+            throw Fault.conflict("向量模型与索引不匹配");
         return model;
     }
 

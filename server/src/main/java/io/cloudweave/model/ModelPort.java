@@ -14,4 +14,9 @@ public interface ModelPort {
     float[] embed(String input);
 
     String embeddingModel();
+
+    /** A fresh observer for this attempt only. Providers without usage keep the estimate. */
+    default ModelPort observed(java.util.function.BiConsumer<Integer, Integer> usage) {
+        return this;
+    }
 }

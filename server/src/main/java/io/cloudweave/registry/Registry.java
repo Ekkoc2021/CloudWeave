@@ -21,7 +21,8 @@ public class Registry {
         POLICY,
         SKILL,
         RETRIEVAL,
-        MEMORY
+        MEMORY,
+        QUOTA
     }
 
     public record Change<T>(

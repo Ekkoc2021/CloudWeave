@@ -84,7 +84,11 @@ final class ProviderErrors {
         for (var cause = error; cause != null; cause = cause.getCause()) {
             if (cause instanceof Fault fault)
                 return new Problem(
-                        "EMPTY_RESPONSE".equals(fault.code) ? Failure.EMPTY : null, 0, fault);
+                        ("EMPTY_RESPONSE".equals(fault.code) || "LOW_OUTPUT".equals(fault.code))
+                                ? Failure.EMPTY
+                                : null,
+                        0,
+                        fault);
             if (cause instanceof Status s) {
                 if (s.code == 429) return temporary(Failure.RATE_LIMIT, s.retryAfter);
                 if (s.code == 408 || s.code == 504) return temporary(Failure.TIMEOUT, s.retryAfter);

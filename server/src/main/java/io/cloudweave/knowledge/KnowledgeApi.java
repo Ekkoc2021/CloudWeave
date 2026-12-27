@@ -14,7 +14,11 @@ class KnowledgeApi {
     private final Knowledge kb;
     private final RetrievalEngine engine;
 
-    KnowledgeApi(Knowledge kb, RetrievalEngine engine) {
+    private final io.cloudweave.governance.Admission admission;
+
+    KnowledgeApi(
+            Knowledge kb, RetrievalEngine engine, io.cloudweave.governance.Admission admission) {
+        this.admission = admission;
         this.engine = engine;
         this.kb = kb;
     }
@@ -58,14 +62,27 @@ class KnowledgeApi {
             @Caller Actor actor, @PathVariable String name, @Valid @RequestBody Query body) {
         if (actor.channel() == MemberProfile.Channel.DELEGATED)
             throw io.cloudweave.common.Fault.forbidden();
-        return engine.search(
-                actor,
-                name,
-                body.retrievalRef(),
-                body.query(),
-                body.topK() == null ? 5 : body.topK(),
-                false,
-                ignored -> {});
+        if (!actor.canRead(name)) throw io.cloudweave.common.Fault.missing();
+        UUID lease;
+        try {
+            lease = admission.search(actor);
+        } catch (io.cloudweave.common.Fault f) {
+            admission.denied(actor, "SEARCH", f);
+            throw f;
+        }
+        try {
+            return engine.search(
+                    actor,
+                    name,
+                    body.retrievalRef(),
+                    body.query(),
+                    body.topK() == null ? 5 : body.topK(),
+                    false,
+                    ignored -> {},
+                    null);
+        } finally {
+            admission.release(lease);
+        }
     }
 
     @GetMapping("/v1/sources/{id}")

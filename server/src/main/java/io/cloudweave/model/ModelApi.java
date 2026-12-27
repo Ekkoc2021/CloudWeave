@@ -18,8 +18,14 @@ class ModelApi {
     private final ModelDirectory directory;
     private final Registry registry;
     private final Audit audit;
+    private final io.cloudweave.governance.InferenceMeter meter;
 
-    ModelApi(ModelDirectory directory, Registry registry, Audit audit) {
+    ModelApi(
+            ModelDirectory directory,
+            Registry registry,
+            Audit audit,
+            io.cloudweave.governance.InferenceMeter meter) {
+        this.meter = meter;
         this.directory = directory;
         this.registry = registry;
         this.audit = audit;
@@ -57,8 +63,23 @@ class ModelApi {
         long start = System.nanoTime();
         try {
             boolean embedding = profile.kind() == ModelProfile.Kind.EMBEDDING;
-            if (embedding) client.embed("CloudWeave test");
-            else client.stream(List.of(new UserMessage("Reply with OK.")), ignored -> {});
+            var target = directory.target(actor, ref, profile.kind());
+            if (embedding) meter.embed(actor, null, "PROBE", target, "CloudWeave test");
+            else {
+                var prompt =
+                        List.<org.springframework.ai.chat.messages.Message>of(
+                                new UserMessage("Reply with OK."));
+                meter.call(
+                        meter.book(
+                                actor,
+                                null,
+                                "PROBE",
+                                profile,
+                                io.cloudweave.governance.InferenceMeter.estimate(prompt, List.of()),
+                                null),
+                        client,
+                        c -> c.stream(prompt, ignored -> {}));
+            }
             return new Probe(
                     "OK",
                     TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start),

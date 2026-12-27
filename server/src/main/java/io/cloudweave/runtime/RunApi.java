@@ -20,7 +20,10 @@ public class RunApi {
     private final RunStore store;
     private final Worker worker;
 
-    RunApi(RunStore store, Worker worker) {
+    private final io.cloudweave.governance.Admission admission;
+
+    RunApi(RunStore store, Worker worker, io.cloudweave.governance.Admission admission) {
+        this.admission = admission;
         this.store = store;
         this.worker = worker;
     }
@@ -31,7 +34,13 @@ public class RunApi {
             @PathVariable String key,
             @RequestHeader("Idempotency-Key") String idem,
             @Valid @RequestBody Run.Input input) {
-        var run = store.create(a, key, idem, input);
+        Run run;
+        try {
+            run = store.create(a, key, idem, input);
+        } catch (io.cloudweave.common.Fault f) {
+            admission.denied(a, "RUN", f);
+            throw f;
+        }
         return ResponseEntity.accepted().location(URI.create("/v1/runs/" + run.runId())).body(run);
     }
 

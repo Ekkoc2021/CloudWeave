@@ -38,7 +38,8 @@ public record RagMode(
                         question,
                         e.spec.topK(),
                         models.keywordFallback(e),
-                        reason -> models.recordRetrievalFallback(e, reason));
+                        reason -> models.recordRetrievalFallback(e, reason),
+                        e.task.run().runId());
         var items =
                 EvidenceLayout.place(
                         page.items(),

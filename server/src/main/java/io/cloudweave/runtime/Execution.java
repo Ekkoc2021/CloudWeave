@@ -59,6 +59,25 @@ public final class Execution {
 
     private final BiConsumer<String, Map<String, ?>> events;
     private int attempts;
+    private io.cloudweave.governance.Quota quota = io.cloudweave.governance.Quota.defaults();
+    private int consecutiveFailures;
+
+    void configure(io.cloudweave.governance.Quota q) {
+        quota = q;
+    }
+
+    public int minimum() {
+        return quota.minAnswerChars();
+    }
+
+    public void success() {
+        consecutiveFailures = 0;
+    }
+
+    public void failedAttempt() {
+        if (++consecutiveFailures >= quota.consecutiveFailLimit())
+            throw new Fault(422, "FAILURE_LIMIT", "连续调用失败达到上限");
+    }
 
     Execution(
             Run.Task task, Actor actor, AgentSpec spec, BiConsumer<String, Map<String, ?>> events) {
@@ -75,8 +94,32 @@ public final class Execution {
 
     public void step(String kind) {
         checkActive();
-        if (++attempts > 10) throw new Fault(422, "BUDGET_LIMIT", "步骤超出预算");
-        events.accept("step.started", Map.of("kind", kind));
+        if (++attempts > quota.maxSteps()) throw new Fault(422, "BUDGET_LIMIT", "步骤超出预算");
+        int percent = attempts * 100 / quota.maxSteps();
+        events.accept(
+                "step.started",
+                Map.of(
+                        "kind",
+                        kind,
+                        "step",
+                        attempts,
+                        "limit",
+                        quota.maxSteps(),
+                        "pressure",
+                        percent >= 90 ? "FINAL" : percent >= 70 ? "WARN" : "NORMAL"));
+        if (percent >= 70
+                && kind.equals("generation")
+                && !messages.isEmpty()
+                && messages.getFirst() instanceof SystemMessage system)
+            messages.set(
+                    0,
+                    new SystemMessage(
+                            system.getText()
+                                    + "\n当前为第 "
+                                    + attempts
+                                    + " 步，上限 "
+                                    + quota.maxSteps()
+                                    + " 步，请尽快收束，仍须满足工具及证据要求。"));
     }
 
     public void delta(String text) {
