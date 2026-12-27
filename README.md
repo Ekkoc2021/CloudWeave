@@ -2,12 +2,19 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–30 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–31 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
 - [应用 18 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
 - [运行 API](docs/agent-runtime.openapi.json) · [迭代顺序](docs/plan.md) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
+
+## 第 19 阶段 · 请求成本与证据判断
+
+- [面试推演与回放](docs/guide.html#evidenceLab) · [自测与复现](docs/verification/19-tests.txt) · [专项审查](docs/verification/19-review.txt) · [开关和回退](deploy/production/runbook.md)
+- [Java 17 调用方示例](integrations/traffic/README.md) 提供进程内在途上限、排队截止时间和无突发的发送预算，支持复用 JDK HttpClient。
+- 检索策略可以要求正文满足标识、同义词组、主题范围和词项覆盖。旧版本默认关闭。新版本先在试点助手核对无答案误取和漏召回，再按生产线推广。
+- JDK 21 打包后执行 `python scripts/evidence_eval.py`，直接运行 Java 证据校验器。执行 `python scripts/transport_report.py` 和 `python scripts/saturation_report.py` 可离线核算性能记录。三项均不需要模型或工单凭据。
 
 ## 第 18 阶段 · 受控试点
 

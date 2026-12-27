@@ -1,0 +1,66 @@
+CloudWeave 第 19 阶段  |  自测、复现与证据索引  |  2026-12-27
+
+01  环境与范围
+    基线 a53731f。第 18 阶段记录了短连接 CPU 增加 2.67%、复用有单轮下探至 48.13 次/秒、向量与重排各 2/4 负题返回材料。本次重新构建基线并同场对照，历史绝对值不充当本次对照。
+    本机 Windows、JDK 21、Maven 离线依赖、Python、Node 和无头 Chrome。Linux 主机只运行本阶段 Docker 实验。专用 cw19-test 网络，cw19-pg 使用 PostgreSQL 16 与 pgvector、pg_stat_statements，CPU 上限 1.6 核、内存 950 MiB。应用两台各限 1.1 核和 820 MiB，每台 4 个执行位，队列轮询 80 ms，开启跨实例通知。模型替身固定返回 OK [1]。压力数据没有真实业务内容。
+    每组使用独立空库。应用之间不共享身份缓存。基线和各候选顺次启动，宿主机与数据库容器共用，无法排除时间、宿主调度、数据库缓存及动态编译的影响。长压期间不复用此数据库容器做其他测试。
+    不读取真实题单，未连接企业工单系统。打包、数据与导出目录均不提交访问令牌、数据库口令、HTTP 鉴权头或原始运行编号。所有结果仅用于本次受控工程验证。
+
+02  应用构建
+    c0432f4 制定计划，1a88ec8 修改运行读取、领单、通知和回放，1e8932c 增加检索策略与页面，a113785 完成小流预检和 CHAT 调度。这是本次压测的最后一次应用代码变更。其后修改评测、文档和复现工具，未替换压测应用。
+    使用临时数据库与 CW_DB_TEST=true，mvn -o -f server/pom.xml clean package。最终包 107 项，失败 0，错误 0，跳过 0。无新数据库迁移。ChatDispatchTest 验证图与直接路径产生相同提示、事件和单次模型调用，并在模型调用前响应截止时间。EventFramesTest 校验帧字节和大小边界。EvidenceGateTest 校验规范化、完整标识、多条件、词项边界与正文范围。
+    JAR SHA-256  679944273399c03f9b5ce7be9b6f9f72d7ec67d9a3d1080d302534bf2483ad06
+    Docker 本地镜像 ID  sha256:0be164b0503534c5ea2f166f23fcb5347eed39f08f915c77a9181f1f1ca8edf8
+    用固定本地 JRE 21 摘要、生产 Dockerfile 和已打包 JAR 构建。构建关闭联网。镜像 ID 为本机内容标识，不是已推送的注册表摘要。
+
+03  检索回放    通过，保留误取
+    python scripts/evidence_eval.py
+    先打包。脚本使用临时目录编译 scripts/EvidenceReplay.java，加载 server/target/classes 的生产 EvidenceGate、EvidencePolicy、TextIndex。逐个核对候选原因、顺序、正负题和第 18 阶段评分器输出。不依赖网络。--record 用于显式刷新合成结果，普通执行只验证。校验不比较受调度影响的用时。
+    19-evidence.json 含原文、标准文档、候选、拒绝原因、各线指标和 200 次计时。历史 20 道 × 4 路取 10-samples.json，保留原始排名，不模拟榜外回填。新增 24 道和迁移 10 道各经词项重叠、BM25、至少两项共现的 BM25。共 182 组排名 × 6 种配置。用例含全角、相邻编号、跨业务、时间字段、口语改写及多文档。不是独立盲标，没有把同一道题的多种排序计作独立题。
+    预热 160 轮，每轮轮换配置执行顺序。一次计时覆盖全批 182 组的构造问题条件、正文检查和结果列表，单批总耗时除以 182 后取分位。P95 微秒/题组分别为关闭 0.134、仅标识 1.767、覆盖率 6.862、主题与标识 2.491、增加事实字段 2.919、严格 4.998。关闭项含回放工具开销。数值不包含向量、网络、SQL、重排或聊天推理。费用和端到端延迟需另测。
+    复现时 Windows 子进程曾因默认编码导致中文条件校验失败。改为显式 UTF-8 后，重新生成并再次独立读取核对。
+
+04  连接、调度与 JVM    完成六组，拒绝单列
+    每组先准备隔离镜像和空库。脚本用的两个回环转发端口为 18187 / 18188，对应两个容器的 8186。在专用实验环境注入 CW_ADMIN_TOKEN、CW_SECOND_TOKEN、CW_USER_TOKEN、CW_TEST_URL、CW_SOAK=isolated。CW_TEST_URL 指向 http://127.0.0.1:18187。禁止将驱动指向共享或业务环境。
+    Docker 实际执行经 SSH 传入临时驱动。仓库提供等价 Docker CLI 驱动 scripts/transport_lab.py 供复现。指定预先配置的实验 Docker context 和可信的本地 Python 镜像 CW_LAB_PYTHON，先启动命名为 cw19-a、cw19-b、cw19-pg 的测试服务及各自回环替身。脚本不负责建库、转发、生成身份或部署。保留输出到单独空目录。每组切换之前先停旧副本，核对没有其他测试。
+    python scripts/transport_lab.py matrix before
+    python scripts/transport_lab.py original before
+    依次替换 before 为 final、off、release、c1、hot。off 只执行 matrix。文件名 final 为实验时中间标签，汇总已经明确改称 trial。hot 完成之后依次执行以下命令。
+    python scripts/transport_lab.py paced hot
+    python scripts/transport_lab.py original clean
+    python scripts/transport_report.py --assemble <采样目录>
+    python scripts/transport_report.py
+    最后一条从已提交的 19-performance.json 复算全部结果。--assemble 只用于本批实验归档，镜像信息及提交号锁定本次构建。若再次测新构建，先记录实际镜像和修订，不要沿用旧元数据。
+    每次任务从一端创建，到另一端跟随事件，再回原端取回同一任务的答案。transport_probe 还核对序号连续和唯一终态。预热 512 + 384 + 512 + 384。Docker 内网交替 5 轮复用 8 路与短连 12 路，每轮各 320 次。第 1、3、5 轮增加 16 路复用、在途限 12。再经本机转发交替 3 轮复用 8 路与短连 16 路，每轮各 192 次。16 路短连刻意超过 12 的并发限额。临时速率上限 300/s、15000/min，结束按修订号恢复。
+    原客户端 pressure_check 按 16x96 六轮短连接、k8x256 四轮复用，恢复 100/s 和 3000/min。使用原有 urllib 短连接路径，与显式 close 的 http.client 内网组分开报告。预热和中间暂停均会影响结果。短连接和复用各单独测容器累计 CPU，包含组内等待和采样间隙，客户端耗时只按真实请求阶段统计。
+    补充治理验证按 8 路无等待与每秒最多 80 次，次序交错各四轮 × 320。上限 100/s、15000/min。恢复 3000/min 后等待 61 秒，再按 45/s 三轮 × 240。最后重测原客户端六轮短连接。所有配额写入使用期望修订号，并核对恢复后的配置。
+    共 54480 次提交，53070 成功，1410 次拒绝，全部为 HTTP 429。包括超并发、每秒额度和上轮分钟额度残留。逐请求样本含失败，不用剔除失败后的子集重新测 CPU。场景、阶段和拒绝原因详见同目录专项审查与原始记录。
+
+05  40 分钟配额饱和与独立查证    通过
+    新建空库 cw19_soak，最终镜像 a113785。JAVA_TOOL_OPTIONS=-XX:CompileThresholdScaling=0.25，cw.quota-window=DIRECT，通知开启，relay-ms=8，inline-limit=16，linear-chat=true。300 QPS，15000 RPM，12 并发。2026-12-27 22:33:15 开始，含首分钟冷启动，运行 2400.159 秒。
+    客户端复现使用 python scripts/saturation_check.py --seconds 2400 --clients 12 --output <新文件>，需要前述回环转发、测试凭据、隔离标记、空项目和初始修订 0。它持续跨节点执行受理、SSE 和同编号结果回读。内置每分钟直方图与实例指标，在 finally 中用本次写入返回的修订恢复原配置。
+    本次额外使用临时 Docker 采集驱动调用 saturation_check.run(2400, 12, output, collect, expected_revision=0)。纯客户端命令不包含以下外部统计。collect 在每个窗口边界读取 a、b、pg 的 /sys/fs/cgroup/cpu.stat、memory.current、memory.stat、memory.events，以及 pg_database_size、pg_stat_database 和排队运行数。采样请求时间包含在后续窗口中。每 60 秒累计完成耗时取整到毫秒的直方图，最后等已在途任务返回，合并直方图后按最近秩计算 P50/P95/P99。
+    客户端 209024/209024 成功，每秒 87.09，P50 / P95 / P99 为 126 / 216 / 276 毫秒，恢复原配额。库内独立查验 209024 任务，836096 个事件，0 错误状态、0 错答案、0 缺失、0 终态异常、0 积压、0 死锁。停服务后在相同库执行 psql -X -v ON_ERROR_STOP=1 -f scripts/saturation_proof.sql，按全库范围复核，计数与锁分位一致。库大小 606206999 字节。末次负载采样 tempBytes=0，后续全库聚合与排序查证期间再读为 158584320，不归入负载采样。
+    python scripts/saturation_report.py 会复算 19-saturation.json，核对分钟直方图与全程直方图、窗口时长、终态审计、恢复状态、OOM kill 和每段 CPU。另用上阶段数据验证可复算 157773 次成功，分别修改测试副本的事件缺口、错答、队列、错误终态字段均触发失败。修改连接样本的一条成功状态后 transport_report 也会拒绝不一致计数。
+
+06  最终 JAR 功能复测    11 组全部通过
+    本机启动 model_fixture.py、mcp_fixture.py、8186 和 8187 两个同包实例。连接专用 cw19_check 库，使用 deploy/test-resilience.json、VERIFY 模式和本机重排替身 18194。仅用合成测试身份和模拟资料。按下表顺序执行 scripts 下对应文件，Python 文件用 python，浏览器文件用 node。涉及两实例的检查等待两台都就绪。
+    evidence_check.py         通过。非法配置拒绝。四种模式区分 X7 与 X70，语音及资费的同义词，未触发必需主题拒绝。验证第三次热点命中、重排降级与仅字词回退，空证据不调用聊天模型。对终态小流核对直返标志、顺序、末事件续传和 204。
+    retrieval_ui_check.cjs    通过。文件预览、队列切片、策略保存与回填、阈值校验、热查、发布、删除与 390px。
+    resilience_check.py       通过。首批数据前故障转移、401 终止、429 预算、空答、熔断与半开。工具成功或已发增量后不重放。验证取消与超时终态。
+    governance_check.py       通过。ACL、配置冲突、价格、敏感信息隔离、费用降级、TPM、缺价拦截、告警、异常结算、8 并发跨副本配额与 UTC 对账差异 0。
+    access_check.py           通过。四角色、项目隔离、委托收窄，45 条无权资料不挤占有权候选，降级仍校验范围。令牌轮换后 SSE 在本次观测 249 毫秒内关闭。父级撤销、旧会话和事件访问、版本竞争、审计隔离。
+    drift_check.py            通过。复核栅栏、所有者、4 路竞争、保留期、禁止复活与来源抹除。
+    workflow_check.py         通过。条件路由、有序汇聚、人工复核、4 路恢复、擦除、拒绝与取消竞争、扇出并发、子任务隔离、检查点过期、审批人 MCP 授权和预算降级。
+    production_race.py        通过。36 个父流程，12 个取消、24 个汇聚，无分支重复或遗漏。
+    personal_check.py         通过。本人确认、跨会话、并发新增、修改与撤回、旧版本、容量、删除重建与资料撤销对后续回答、上下文和事件的影响。
+    retrieval_check.py        通过。策略乐观锁、跨库排序前授权、缓存、双降级、来源撤回、历史事件、解析失败、重建排序稳定、嵌入失败保留旧版本、重复任务与并发写入。
+    admission_check.py        通过。网关优先级、幂等和排空，跨库原子预算与 8 路竞争，MCP 发现、合同漂移、唯一审批、内联与发布技能预算、故障后不重放及半开恢复。
+    检索替身用于协议、控制流和拒答校验，不提供对真实向量或重排模型的新质量结论。
+
+07  Java 调用示例与教学手册
+    JDK 21 javac --release 17 编译 integrations/traffic 两个文件，java 运行 SubmissionBudgetCheck。第二次 90 个回环 HTTP 请求用时 2141 毫秒，峰值 5，使用 7 个本地客户端端口。非法速率、队列满、重复释放、分钟限额、截止时间、线程中断与归还许可通过。这是 Java 17 API 兼容编译与 JDK 21 运行验证，未在单独的 JDK 17 运行时复测。
+    node scripts/guide_check.cjs 通过。单文件离线，39 节、37 图、585 个链接。含原 77 题、8 个新增面试追问，预算练习、6 组连接对照、36 格召回与误取、8 种回放选择、4 组十分钟样本和 3 组发送节奏。1366 与 390 宽度均无页面溢出。首次预检发现待写的报告链接和上一步搜索条件隐藏新章节，补齐材料并让测试先清空过滤条件后再核对，完整重跑。
+
+08  环境清理
+    已停止本次本机 JVM、回环替身与转发，核对本机监听。Linux 仅清理第 19 阶段创建的应用副本、模型替身、临时数据库容器、三份 cw19-app 镜像和 cw19-test 网络。按专属名称复查，容器、镜像和网络列表为空。未推送代码与镜像。
