@@ -39,6 +39,7 @@ class SkillProfileTest {
                 null,
                 new RunLimits(null, budget),
                 "ticket@1",
+                null,
                 null);
     }
 

@@ -56,6 +56,8 @@ public class RunStore {
                         where project=? and client=? and actor=? and agent_key=? and idem_key=?
                         """,
                         (rs, n) -> {
+                            if (rs.getTimestamp("forgotten_at") != null)
+                                throw Fault.conflict("该幂等键对应的对话已清除");
                             if (!rs.getBoolean("same_input")) throw Fault.conflict("同一幂等键不能改变请求内容");
                             return map(rs, n);
                         },
@@ -136,7 +138,9 @@ values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 secon
                 db
                         .query(
                                 "select * from cw_run where id=? and project=? and client=? and"
-                                        + " actor=? and cw_live_sources(project,citations)",
+                                        + " actor=? and forgotten_at is null and"
+                                        + " cw_live_sources(project,citations) and"
+                                        + " cw_live_sources(project,context_sources)",
                                 this::map,
                                 id,
                                 a.project(),
@@ -232,15 +236,20 @@ select id from cw_run where id=? and status='running' and due_at>clock_timestamp
     @Transactional
     public void complete(UUID id, String text, List<Run.Citation> citations) {
         if (text == null || text.isBlank()) throw new Fault(502, "EMPTY_RESPONSE", "没有收到有效回答");
-        if (db.update(
+        var questions =
+                db.queryForList(
                         """
-                        update cw_run set status='completed',answer=?,citations=?::jsonb
-                        where id=? and status='running' and due_at>clock_timestamp()
-                        """,
+update cw_run set status='completed',answer=?,citations=?::jsonb
+where id=? and status='running' and due_at>clock_timestamp() returning request->>'message'
+""",
+                        String.class,
                         text,
                         json.write(citations),
-                        id)
-                == 0) return;
+                        id);
+        if (questions.isEmpty()) return;
+        if (!io.cloudweave.context.MemoryGuard.eligible(questions.getFirst())
+                || !io.cloudweave.context.MemoryGuard.eligible(text))
+            db.update("update cw_run set memory_eligible=false where id=?", id);
         for (var c : citations) append(id, "citation.added", Map.of("citation", c));
         append(id, "run.completed", Map.of());
     }

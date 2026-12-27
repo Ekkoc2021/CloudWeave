@@ -20,7 +20,8 @@ public class Registry {
         MODEL,
         POLICY,
         SKILL,
-        RETRIEVAL
+        RETRIEVAL,
+        MEMORY
     }
 
     public record Change<T>(

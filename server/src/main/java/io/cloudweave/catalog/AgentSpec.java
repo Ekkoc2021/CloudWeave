@@ -25,7 +25,8 @@ public record AgentSpec(
         @Size(max = 86) String policyRef,
         @Valid RunLimits limits,
         @Size(max = 86) String skillRef,
-        @Size(max = 86) String retrievalRef) {
+        @Size(max = 86) String retrievalRef,
+        @Size(max = 86) String memoryRef) {
     public AgentSpec(
             String name,
             String description,
@@ -52,6 +53,7 @@ public record AgentSpec(
                 inputNames,
                 null,
                 List.of(),
+                null,
                 null,
                 null,
                 null,
@@ -86,6 +88,10 @@ public record AgentSpec(
     }
 
     void check() {
+        if (memoryRef != null
+                && (!usesHistory()
+                        || !memoryRef.matches("[a-z][a-z0-9._-]{0,63}@[1-9][0-9]{0,17}")))
+            throw Fault.invalid("记忆模板需要开启历史并指定准确版本");
         if (retrievalRef != null
                 && (!grounded()
                         || !retrievalRef.matches("[a-z][a-z0-9._-]{0,63}@[1-9][0-9]{0,17}")))

@@ -273,6 +273,31 @@ class PlatformTest {
     }
 
     @Test
+    void purgeDoesNotRaceAnActiveLaneOrLeaveEventPayloads() throws Exception {
+        var a = setupAgent();
+        var run = store.create(a, key, "erase-test", new Run.Input("sensitive", null, null));
+        var uri =
+                "/v1/conversations/"
+                        + run.conversationId()
+                        + "/memory?releaseId="
+                        + run.releaseId();
+        String auth = "Bearer test-placeholder-for-integration-00001";
+        mvc.perform(delete(uri).header("Authorization", auth)).andExpect(status().isConflict());
+        store.cancel(a, run.runId());
+        mvc.perform(delete(uri).header("Authorization", auth))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.erased").value(1));
+        assertThat(store.events(run.runId(), 0)).isEmpty();
+        assertThat(
+                        db.queryForObject(
+                                "select request='{}'::jsonb and answer is null and error is null"
+                                    + " and forgotten_at is not null from cw_run where id=?",
+                                Boolean.class,
+                                run.runId()))
+                .isTrue();
+    }
+
+    @Test
     void oneLaneAndScopedHistory() {
         var a = setupAgent();
         var run = store.create(a, key, "request-1", new Run.Input("hello", null, null));

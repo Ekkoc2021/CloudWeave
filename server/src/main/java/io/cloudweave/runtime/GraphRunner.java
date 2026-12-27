@@ -9,7 +9,7 @@ import com.alibaba.cloud.ai.graph.exception.GraphStateException;
 
 import io.cloudweave.catalog.*;
 import io.cloudweave.common.*;
-import io.cloudweave.context.ContextProvider;
+import io.cloudweave.context.ContextAssembly;
 import io.cloudweave.identity.Actor;
 
 import org.springframework.ai.chat.messages.*;
@@ -22,14 +22,14 @@ import java.util.concurrent.CompletableFuture;
 public class GraphRunner implements ReleaseCheck {
     private static final String REQUEST = "cw.request";
     private final Map<AgentSpec.Mode, ExecutionMode> modes = new EnumMap<>(AgentSpec.Mode.class);
-    private final ContextProvider memory;
+    private final ContextAssembly memory;
     private final CompiledGraph graph;
     private final Json json;
     private final io.cloudweave.skill.SkillLibrary skills;
 
     GraphRunner(
             List<ExecutionMode> handlers,
-            ContextProvider memory,
+            ContextAssembly memory,
             Json json,
             io.cloudweave.skill.SkillLibrary skills)
             throws GraphStateException {
@@ -74,16 +74,7 @@ public class GraphRunner implements ReleaseCheck {
         if (!e.spec.usesTools() && !e.spec.skill().isBlank())
             prompt += "\n遵循以下已发布操作规范。\n" + e.spec.skill();
         e.messages.add(new SystemMessage(prompt));
-        if (e.spec.usesHistory()) {
-            var scope =
-                    new ContextProvider.Scope(
-                            e.actor, run.agentKey(), run.conversationId(), run.releaseId());
-            for (var t :
-                    memory.recall(scope, e.spec.historyTurns(), e.spec.limits().historyChars())) {
-                e.messages.add(new UserMessage(t.question()));
-                e.messages.add(new AssistantMessage(t.answer()));
-            }
-        }
+        if (e.spec.usesHistory()) memory.prepare(e);
         var input = e.task.input();
         String suffix =
                 input.inputs() == null || input.inputs().isEmpty()

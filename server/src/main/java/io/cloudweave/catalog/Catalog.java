@@ -18,6 +18,7 @@ public class Catalog {
     private final List<ReleaseCheck> checks;
     private final ToolInputContract toolInputs;
     private final io.cloudweave.knowledge.RetrievalPlans retrieval;
+    private final io.cloudweave.context.MemoryPlans memory;
 
     public record Draft(long revision, AgentSpec spec, UUID activeId) {}
 
@@ -50,7 +51,9 @@ public class Catalog {
             Audit audit,
             List<ReleaseCheck> checks,
             ToolInputContract toolInputs,
-            io.cloudweave.knowledge.RetrievalPlans retrieval) {
+            io.cloudweave.knowledge.RetrievalPlans retrieval,
+            io.cloudweave.context.MemoryPlans memory) {
+        this.memory = memory;
         this.retrieval = retrieval;
         this.toolInputs = toolInputs;
         this.db = db;
@@ -194,6 +197,7 @@ where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,
         if (result.spec().knowledgeBase() != null && !actor.canRead(result.spec().knowledgeBase()))
             throw Fault.missing();
         retrieval.verify(actor, result.spec());
+        memory.resolve(actor, result.spec());
         toolInputs.verify(actor, key, result.spec());
         return result;
     }
@@ -216,6 +220,10 @@ select a.agent_key, r.spec->>'name', r.spec->>'description', r.spec->>'mode',
              or jsonb_exists(?::jsonb,r.spec->>'knowledgeBase'))))
  and not exists (select 1 from cw_resource s where s.project=a.project and s.kind='SKILL'
  and s.resource_key=split_part(r.spec->>'skillRef','@',1) and not s.enabled)
+and (r.spec->>'memoryRef' is null or exists(
+ select 1 from cw_resource h join cw_resource_version v using(project,kind,resource_key)
+ where h.project=a.project and h.kind='MEMORY' and h.enabled
+ and v.resource_key||'@'||v.revision::text=r.spec->>'memoryRef'))
 and (r.spec->>'retrievalRef' is null or exists(
  select 1 from cw_resource h join cw_resource_version v using(project,kind,resource_key)
  where h.project=a.project and h.kind='RETRIEVAL' and h.enabled

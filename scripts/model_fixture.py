@@ -141,6 +141,11 @@ class Handler(BaseHTTPRequestHandler):
             wire = ("data: "+json.dumps(delta)+"\n\n")*25+"data: {broken}\n\n"
             return self.reply(wire,200,"text/event-stream")
         answer = "" if model=="blank" else "OK [1]"
+        if model == "ok" and prompt.startswith("MEMORY_READ"):
+            # Return only fixture labels actually visible in the supplied history.
+            import re
+            history = " ".join(str(m["content"]) for m in body["messages"][:-1])
+            answer = ",".join(sorted(set(re.findall(r"CWM[0-9]{3}", history)))) or "NONE"
         if model == "ok" and prompt == "HISTORY_CHECK":
             answer = "HIT" if "QH73" in str(body["messages"][:-1]) else "MISS"
         return self.reply(dict(id="lab", model=model, object="chat.completion", created=12345,
