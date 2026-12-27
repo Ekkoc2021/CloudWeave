@@ -48,3 +48,20 @@ group by state order by state;
 ```
 
 持续跟踪 MANUAL、长时间未处理的 READY、超期 SENDING 和 VERIFY_UNDO。长时间未处理的动作由值班负责人按动作号跟踪。当前无专用自动告警与外部人工核销回写接口。
+
+## 第 18 阶段只读试点
+
+只在授权的独立试点部署启用 `cw.inquiries.destinations`。保持写适配器 `cw.tickets.destinations` 为空。相同项目或相同主机与端口的读写目的地会阻止应用启动。主机别名、网关路由和其他工具仍须由出口策略隔离。未获企业协议前，只使用本机替身。
+
+每项的 `project` 和 `url` 由部署负责人绑定。地址用 HTTPS，不带查询、用户、片段和尾斜杠。测试例外仅限 127.0.0.1。配置树按索引注入 `token`，例如 `cw.inquiries.destinations[0].token`，要求下游授予仅查询权限。不得提交令牌。每目标的 `tickets` 为 1–500 个已授权试点号，格式 WO- 后接 1–60 个大写字母、数字或横线。只读项目和地址均需唯一。
+
+| 部署字段 | 范围和默认值 | 生效范围 |
+|---|---|---|
+| protocol | DIRECT 或 ENVELOPE，必填 | 两份合成示范契约，实际协议待核对 |
+| timeoutMs | 200–5000，默认 1500 | 每次请求含读取正文 |
+| parallelism | 1–8，默认 2 | 每实例每项目，扩容时共同估算下游承载量 |
+| threshold / cooldownSeconds | 1–10 / 1–300，默认 3 / 20 | 共享现有熔断器，失败后冷却再探测 |
+
+调用方须是项目所有者。先 GET /admin/ticket-inquiries 查看开通状态，再 GET /admin/ticket-inquiries/WO-OPEN。下游仅 GET {url}/WO-OPEN，Bearer 鉴权，禁止重定向，最多读取 8192 字节。DIRECT 读取 ticket、version、status。ENVELOPE 要求 code 等于 OK 并读取 data.orderNo、revision、state。状态只允许 OPEN、DISPATCHED、ACCEPTED、CLOSED、CANCELLED。两者都要求同单号和正整数版本。404 表示本次无可见记录，429 表示实例已满，502 或 503 表示状态未确认。禁止将失败当作不存在、补写或撤销的依据。
+
+不回写派单账本。应用审计含工单号和结果分类，网关应遮蔽路径参数，不记录鉴权头、响应或上游异常体。停用时移除目标并滚动重启，再撤销下游凭据。正式接入前核对认证、单号规范、状态字典、版本语义、404 语义、并发上限、审计范围与凭据撤销流程。业务系统未明确字段前不推断写结果。
