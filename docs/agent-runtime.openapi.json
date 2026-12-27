@@ -422,7 +422,7 @@
           "Knowledge"
         ],
         "summary": "只检索已获授权的知识片段",
-        "description": "按当前文档授权过滤后召回。委托身份不允许直接检索，返回 403。 retrievalRef 可指定当前项目已启用的检索策略版本。需要拥有主库与所有附加库的可读范围。直接检索不使用应用的向量异常降级策略。 直接检索与运行共用入口速率和在途额度。超限返回 429，启用费用限额但缺少费率返回 409。",
+        "description": "按当前文档授权过滤后召回。委托身份不允许直接检索，返回 403。 retrievalRef 可指定当前项目已启用的检索策略版本。需要拥有主库与所有附加库的可读范围。直接检索不使用应用的向量异常降级策略。 直接检索与运行共用入口速率和在途额度。超限返回 429，启用费用限额但缺少费率返回 409。 各参与库的查询 RPM 与输入 TPM 在一个事务内预检，包括缓存命中。任一超限返回 429。",
         "parameters": [
           {
             "name": "kbKey",
@@ -1615,6 +1615,103 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/gateway/runs": {
+      "post": {
+        "operationId": "routeRun",
+        "tags": [
+          "Run"
+        ],
+        "summary": "按可信身份路由到已发布应用",
+        "description": "授权通道内按成员、团队、渠道默认的顺序选择应用。没有匹配或无应用权时返回 404。主体由 Bearer 凭证确定。禁止在正文提交身份或应用。首次成功接纳时绑定幂等键和目标，在项目、客户端和成员相同的情况下重试返回原运行，不随路由切换到新应用。内容变化返回 409。与明确指定应用的入口共用准入、项目配额、灰度、审计和结果接口。摘流返回 503。",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "同一用户操作的网络重试必须复用此键。用户主动重新执行则生成新键。",
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._-]+$"
+            },
+            "example": "req_a8bf1d59"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunInput"
+              },
+              "example": {
+                "message": "这张工单为什么被退回，接下来该怎么做？",
+                "inputs": {
+                  "workOrderId": "WO-1024"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "已持久化并接受运行，或命中原幂等记录。返回的状态以实际任务为准。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                },
+                "example": {
+                  "runId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2000",
+                  "conversationId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2001",
+                  "agentKey": "line-a.work-order",
+                  "releaseId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2002",
+                  "status": "queued",
+                  "createdAt": "2026-11-06T08:30:00Z"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "运行详情相对地址",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "/v1/runs/4680dac9-a8ad-4bc6-803f-a21fa5ea2000"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          },
+          "422": {
+            "description": "项目策略拒绝"
           }
         }
       }

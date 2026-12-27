@@ -122,6 +122,23 @@
 <label>禁用工具或动作（每行一项）<textarea rows="3" id="riskTools" placeholder="lookup_ticket"></textarea></label></div>
 <small>隔离工具仅处理本轮输入。普通成员需授权 isolate_unique/应用标识 或 isolate_counts/应用标识。导出授予 export_report/工作流标识。审批节点可绑定报告导出和停用调度，两种动作均不能由模型调用。</small>
 <button class="primary">发布项目规则</button></form>
+<form class="panel stack" id="launchForm" hidden>
+<div class="row"><div><small class="eyebrow">ADMISSION　/　项目负责人</small><h2 id="launchTitle">生产准入</h2></div><button type="button" id="launchReload">放弃修改并刷新</button></div>
+<small>发布后所有副本读取同一版本。改动只作用于本项目。应用和知识库原有授权仍然生效。</small>
+<h3>调用边界</h3>
+<div class="grid" id="launchLimits"></div>
+<small>技能超限会拒绝使用，不裁掉操作规范。证据超过阈值后按问题提取节选，可按引用查原始片段。MCP 按服务统计连接失败，冷却后只放行一次探测。</small>
+<div class="row"><h3>知识库配额</h3><button type="button" id="addLibrary">添加知识库</button></div>
+<small>仅对列出的库生效。RPM 计入缓存命中，TPM 按查询与导入片段估算，容量按活跃 UTF-8 正文计，1 MB 等于 100 万字节。移除后仍受项目总预算约束。</small>
+<div class="stack" id="launchLibraries"></div>
+<div class="row"><h3>团队成员</h3><button type="button" id="addTeam">添加成员</button></div>
+<small>每个成员只能绑定一个团队。请使用平台成员标识，不要填写邮箱或令牌。</small>
+<div class="stack" id="launchTeams"></div>
+<div class="row"><h3>自动路由</h3><button type="button" id="addRoute">添加路由</button></div>
+<small>仅作用于 POST /v1/gateway/runs。先核对认证渠道，同一渠道内依次匹配成员、团队、默认应用。没有匹配或没有目标应用权限会拒绝请求。直接按应用调用仍走原入口。</small>
+<div class="stack" id="launchRoutes"></div>
+<div class="actions"><button class="primary" type="submit">发布准入策略</button><small id="launchSummary"></small></div>
+</form>
 <div id="instancePanel" class="panel stack" hidden><h2>当前副本</h2><p id="instanceDescription"></p><small>运维请直连目标实例。摘流后拒绝新运行、检索和任务领取，已有执行继续。等待在途数归零并核对导入等后台工作后再停机。</small><div class="actions"><button id="drainAction"></button><button id="drainRefresh">刷新副本</button></div></div>
 </section>
 <section id="governance" class="stack" hidden>

@@ -14,6 +14,105 @@ async function loadRunOutputs(container,id) {
   }
 }
 
+// Keep the launch policy editor independent of draft and rollout state.
+const loadLaunchRules=(()=>{
+  const specs=[
+    ['skills','nameLayerTokens','技能名称与摘要（Token）',1,4096],
+    ['skills','contentLayerTokens','技能正文（Token）',1,32000],
+    ['evidence','overflowChars','单条证据阈值（字符）',64,16000],
+    ['evidence','summaryChars','证据节选（字符）',32,4096],
+    ['mcp','threshold','MCP 连续失败次数',1,50],
+    ['mcp','cooldownSeconds','MCP 冷却（秒）',1,3600]
+  ];
+  let revision;
+  const field=(box,label,name,initial,options)=>{
+    const caption=make('label',label);
+    const input=make(options?'select':'input');
+    input.name=name;
+    input.required=true;
+    if(options)for(const [v,title] of options)input.append(new Option(title,v));
+    input.value=initial??'';
+    caption.append(input);
+    box.append(caption);
+    return input;
+  };
+  function number(box,label,name,initial,min,max,step=1){
+    return Object.assign(field(box,label,name,initial),{type:'number',min,max,step});
+  }
+  for(const [,name,title,min,max] of specs){
+    number(el('launchLimits'),title,name,'',min,max).id='launch-'+name;
+  }
+  function row(group){
+    const wrap=make('div',null,'grid launchRow');
+    el('launch'+group).append(wrap);
+    wrap.append(action('移除本行',()=>wrap.remove()));
+    return wrap;
+  }
+  function library(k='',v={rpm:100,tpm:50000,storageMB:1024}){
+    const r=row('Libraries');
+    field(r,'知识库标识','kb',k);
+    number(r,'每分钟检索次数','rpm',v.rpm,1,600000);
+    number(r,'每分钟输入 Token','tpm',v.tpm,1,1000000000);
+    number(r,'正文容量（MB）','storageMB',v.storageMB,.001,1000000,.001);
+  }
+  function team(user='',name=''){
+    const r=row('Teams');
+    field(r,'成员标识','user',user);
+    field(r,'团队标识','team',name);
+  }
+  function route(v={}){
+    const r=row('Routes');
+    field(r,'认证渠道','channel',v.channel||'KEY',[
+      ['KEY','成员密钥'],['ENTERPRISE','企业身份'],['DELEGATED','限时委托'],['BOOTSTRAP','部署身份']]);
+    const mode=field(r,'匹配条件','mode',v.peer?'peer':v.team?'team':'default',
+      [['peer','指定成员'],['team','指定团队'],['default','渠道默认']]);
+    const selector=field(r,'成员或团队标识','match',v.peer||v.team);
+    const sync=()=>{selector.required=mode.value!=='default';selector.disabled=!selector.required;};
+    mode.addEventListener('change',sync);
+    sync();
+    const choices=apps.map(a=>[a.agentKey,a.name+' · '+a.agentKey]);
+    if(v.agent&&!choices.some(([k])=>k===v.agent))choices.push([v.agent,v.agent+' · 请检查发布状态']);
+    field(r,'已发布应用','agent',v.agent||'',[['','请选择应用'],...choices]);
+  }
+  async function load(){
+    const {config,revision:rev}=await api('/admin/launch');
+    revision=rev;
+    const {libraries,teams,routes}=config;
+    for(const [kind,k] of specs)el('launch-'+k).value=config[kind][k];
+    for(const group of ['Libraries','Teams','Routes'])el('launch'+group).replaceChildren();
+    Object.entries(libraries).forEach(([k,v])=>library(k,v));
+    Object.entries(teams).forEach(([k,v])=>team(k,v));
+    routes.forEach(route);
+    text('launchTitle','生产准入 · v'+rev);
+    text('launchSummary',Object.keys(libraries).length+' 个库 · '+Object.keys(teams).length+' 名成员 · '+routes.length+' 条路由');
+    el('launchForm').hidden=false;
+  }
+  function collect(group){
+    return [...el('launch'+group).children].map(r=>Object.fromEntries(
+      [...r.querySelectorAll('input,select')].map(i=>[i.name,i.type==='number'?Number(i.value):i.value.trim()])));
+  }
+  function unique(rows,convert){
+    const values=rows.map(convert);
+    if(values.length!==new Set(values.map(([k])=>k)).size)throw Error('知识库或成员标识重复');
+    return Object.fromEntries(values);
+  }
+  listen(el('launchForm'),'submit',async()=>{
+    const config={skills:{},evidence:{},mcp:{},
+      libraries:unique(collect('Libraries'),({kb,...limits})=>[kb,limits]),
+      teams:unique(collect('Teams'),({user,team})=>[user,team]),
+      routes:collect('Routes').map(({mode,match,...v})=>mode==='default'?v:{...v,[mode]:match})};
+    for(const [kind,k] of specs)config[kind][k]=Number(value('launch-'+k));
+    await api('/admin/launch','PUT',{expectedRevision:revision,enabled:true,config});
+    await load();
+    notify('生产准入策略已发布');
+  });
+  listen(el('addLibrary'),'click',()=>library());
+  listen(el('addRoute'),'click',()=>route());
+  listen(el('addTeam'),'click',()=>team());
+  listen(el('launchReload'),'click',load);
+  return load;
+})();
+
 const loadProduction=(()=>{
   const labels={maxChars:'最长输入（字符）',overflowChars:'工具结果外置阈值（字符）',
     summaryChars:'结果节选（字符）',retentionMinutes:'结果与报告保存（分钟）',approvalSeconds:'单次审批时限（秒）'};
@@ -108,6 +207,6 @@ const loadProduction=(()=>{
     await refresh();
     optionList('rollKey',apps.map(a=>[a.agentKey,a.name+' · '+a.agentKey]),apps.some(a=>a.agentKey===chosen)?chosen:null);
     await rollout();
-    if(me.role==='OWNER')await Promise.all([guard(),refreshInstance()]);
+    if(me.role==='OWNER')await Promise.all([guard(),refreshInstance(),loadLaunchRules()]);
   };
 })();

@@ -152,4 +152,9 @@ header nav{flex-wrap:wrap}
 #production .panel,#production .card{min-width:0;overflow-wrap:anywhere}
 #rollState .card{padding:14px;background:#f4f8f7;gap:6px}
 #production .grid>*{min-width:0}
+.launchRow{border-left:3px solid #9abdb9;padding:10px 14px;background:#f3f7f7;border-radius:6px}
+.launchRow button{order:5;justify-self:start;align-self:end}
+#launchForm h3{margin:8px 0 0}
+#launchForm small{line-height:1.65}
+#launchForm select{max-width:100%}
 @media(max-width:780px){#production .grid{grid-template-columns:100%}#production .panel{padding:15px}}
