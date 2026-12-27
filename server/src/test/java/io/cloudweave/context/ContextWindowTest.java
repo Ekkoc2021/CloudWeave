@@ -32,6 +32,7 @@ class ContextWindowTest {
                 90,
                 30,
                 2000,
+                null,
                 null);
     }
 
@@ -104,6 +105,7 @@ class ContextWindowTest {
                             90,
                             7,
                             500,
+                            null,
                             null);
             var view =
                     ContextWindow.select(List.of(new Frame(UUID.randomUUID(), t)), p, 3, 12000, 1);

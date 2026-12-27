@@ -48,7 +48,7 @@ and release_id=? and status='completed' and forgotten_at is null
                 db.update(
                         """
 with inherited as (
-select distinct jsonb_build_object('sourceId',c->>'sourceId') as link from cw_run h,
+select distinct case when jsonb_exists(c,'memoryId') then c else jsonb_build_object('sourceId',c->>'sourceId') end as link from cw_run h,
 lateral jsonb_array_elements(h.citations||h.context_sources) c
 where h.project=? and h.client=? and h.actor=? and h.agent_key=? and h.conversation_id=? and h.release_id=?
 and jsonb_exists(?::jsonb,h.id::text) and h.forgotten_at is null limit 257

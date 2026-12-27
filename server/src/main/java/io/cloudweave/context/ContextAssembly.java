@@ -20,7 +20,8 @@ public record ContextAssembly(
         ShadowCheck shadow,
         Identities identities,
         Attempts attempts,
-        ArchiveRecall recall) {
+        ArchiveRecall recall,
+        PersonalRecall personal) {
     record Trace(
             String mode,
             String profile,
@@ -39,7 +40,9 @@ public record ContextAssembly(
             long elapsedMs,
             String archiveMode,
             int retrieved,
-            int archiveTokens) {}
+            int archiveTokens,
+            int personalCount,
+            int personalTokens) {}
 
     public void prepare(Execution e) {
         long started = System.nanoTime();
@@ -69,11 +72,21 @@ public record ContextAssembly(
                             .limit(ArchiveRecall.VECTOR_WINDOW)
                             .toList());
         var extra = recall.find(e, p, history.frames(), turns, selected);
-        var retained = new ArrayList<>(history.frames().subList(0, selected.recent().size()));
+        var retained =
+                new ArrayList<>(
+                        selected.note().isEmpty()
+                                ? history.frames().subList(0, selected.recent().size())
+                                : history.frames());
         retained.addAll(extra.frames());
         memory.inherit(e, retained);
+        var confirmed =
+                personal.find(
+                        e,
+                        p,
+                        selected.tokens() + extra.tokens(),
+                        selected.chars() + extra.note().length());
         var messages = new ArrayList<Message>();
-        if (!selected.note().isEmpty() || !extra.note().isEmpty()) {
+        if (!selected.note().isEmpty() || !extra.note().isEmpty() || !confirmed.note().isEmpty()) {
             e.messages.addFirst(
                     new SystemMessage(
                             e.messages.removeFirst().getText()
@@ -86,6 +99,7 @@ public record ContextAssembly(
         }
         var result = shadow.compare(e, p, messages);
         if (!extra.note().isEmpty()) messages.addFirst(new UserMessage(extra.note()));
+        if (!confirmed.note().isEmpty()) messages.addFirst(new UserMessage(confirmed.note()));
         identities.fresh(e.actor);
         plans.resolve(e.actor, e.spec);
         attempts.checkActive(e);
@@ -100,8 +114,8 @@ public record ContextAssembly(
                         selected.recent().size(),
                         selected.fields(),
                         selected.rawTokens(),
-                        selected.tokens() + extra.tokens(),
-                        selected.chars() + extra.note().length(),
+                        selected.tokens() + extra.tokens() + confirmed.tokens(),
+                        selected.chars() + extra.note().length() + confirmed.note().length(),
                         selected.pressure(),
                         selected.compacted(),
                         selected.anchored(),
@@ -110,6 +124,8 @@ public record ContextAssembly(
                         TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started),
                         extra.mode(),
                         extra.frames().size(),
-                        extra.tokens()));
+                        extra.tokens(),
+                        confirmed.entries().size(),
+                        confirmed.tokens()));
     }
 }

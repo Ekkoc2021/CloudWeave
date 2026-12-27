@@ -11,7 +11,7 @@ import java.util.*;
 
 /** One deployment-owned destination per project. No redirects or automatic write retries. */
 @Component
-final class TicketGateway {
+final class TicketGateway implements TicketPort {
     @ConfigurationProperties("cw.tickets")
     record Settings(List<Binding> destinations) {}
 
@@ -20,19 +20,6 @@ final class TicketGateway {
         public String toString() {
             return project;
         }
-    }
-
-    enum Method {
-        APPLY,
-        STATUS,
-        UNDO
-    }
-
-    enum Outcome {
-        APPLIED,
-        COMPENSATED,
-        REJECTED,
-        UNKNOWN
     }
 
     private final Map<String, Binding> destinations = new HashMap<>();
@@ -60,7 +47,8 @@ final class TicketGateway {
         }
     }
 
-    String endpoint(String project) {
+    @Override
+    public String endpoint(String project) {
         var binding = destinations.get(project);
         if (binding == null) throw Fault.conflict("项目未配置派单服务");
         return binding.url().toString();
@@ -68,7 +56,8 @@ final class TicketGateway {
 
     record Receipt(UUID id, String ticket, long version, Outcome status) {}
 
-    Outcome request(String project, UUID id, String ticket, long version, Method method) {
+    @Override
+    public Outcome request(String project, UUID id, String ticket, long version, Method method) {
         HttpURLConnection connection = null;
         try {
             var binding = destinations.get(project);

@@ -156,6 +156,11 @@ const loadProduction=(()=>{
     if(!r.ok)throw Error('读取副本状态失败');
     instance=await r.json();
     text('instanceDescription',instance.instance+' · '+(instance.draining?'已摘流':'提供服务')+' · 在途执行 '+instance.activeWorkers);
+    const metrics=await api('/admin/instance/runtime');
+    const hints=metrics.signals;
+    const mode=hints.connected?'已连接':hints.enabled?'回退轮询':'轮询';
+    el('instanceDescription').append(' · 事件通知 '+mode+' · 唤醒 '+hints.awakenings+' · 丢弃 '+hints.dropped+
+      ' · 连接获取 '+metrics.dbAcquires+' 次 · 累计等待 '+Math.round(metrics.dbAcquireMs)+' ms · 超时 '+metrics.dbTimeouts);
     text('drainAction',instance.draining?'恢复接流':'摘流');
     el('instancePanel').hidden=false;
   }

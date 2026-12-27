@@ -218,11 +218,21 @@
 <div class="grid" id="archiveOptions" hidden>
 <label>最多提问数<input id="archiveK" type="number" min="1" max="4" value="2" required></label>
 <label>最多 token<input id="archiveTokens" type="number" min="32" max="512" value="160" required></label>
+<label>最低匹配词数<input id="archiveTerms" type="number" required min="1" max="8" value="1"></label>
 <label id="archiveModelField">向量模型<select id="archiveModel"></select></label>
 <label id="archiveThresholdField">最低余弦相似度<input id="archiveThreshold" type="number" step="0.01" min="0.1" max="1" value="0.65" required></label>
 <label id="archiveFallbackField"><input id="archiveFallback" type="checkbox">向量服务失败退回词项</label>
 <small>从回看范围检索，优先保留近期问答。混合模式每次最多增加 5 次向量调用。</small>
 </div>
+<label><input id="personalEnabled" type="checkbox">允许实名成员确认跨会话记忆</label>
+<fieldset id="pinSettings" hidden disabled><legend>个人记忆 · 本应用当前发布版</legend><div class="grid">
+<label>每人上限<input id="pinCapacity" type="number" required min="1" max="64" value="16"></label>
+<label>每次最多取<input id="pinK" type="number" required min="1" max="6" value="2"></label>
+<label>最多 token<input id="pinTokens" type="number" required min="32" max="512" value="128"></label>
+<label>情景最低匹配词数<input id="pinTerms" type="number" required min="1" max="8" value="1"></label>
+<label>有效天数<input id="pinDays" type="number" required min="1" max="365" value="7"></label>
+<label><input id="pinPreferences" type="checkbox">允许跨会话优先携带偏好</label></div>
+<small>有效期从原始提问开始，不能超过保留天数。共用历史预算。影子模式不开放此功能。</small></fieldset>
 <div id="structuredFields" class="grid">
 <label>压缩后最多保留完整问答 · 轮<input id="keepTurns" type="number" min="0" max="10" value="1" required></label>
 <label>摘要预算 · token<input id="summaryTokens" type="number" min="32" max="2048" value="256" required></label>
@@ -437,6 +447,15 @@
 <section id="chat" hidden>
 <div class="row"><div><p class="eyebrow" id="address"></p><h2 id="agent"></h2></div><button id="fresh">＋ 新对话</button></div>
 <div class="panel" id="contextPanel" hidden><div class="row"><small id="contextReport" aria-live="polite"></small><button id="runTrace" type="button">查看运行链路</button><button id="clearMemory" type="button">清除此版本对话</button></div><div id="runTimeline" aria-live="polite"></div></div>
+<details id="personalPanel" class="panel" hidden>
+<summary id="pinSummary">个人记忆</summary>
+<p>仅限本人和当前发布版。新对话可能把匹配的情景和优先偏好发给回答模型。请勿保存敏感信息。更正或移除后，依赖旧记录的问答将无法再查阅。</p>
+<div id="pinList" class="stack"></div>
+<form id="pinForm" hidden><p id="pinQuote"></p><div class="grid">
+<label>条目标识 · 同名更正<input id="pinSlot" required maxlength="64" placeholder="如 format"></label>
+<label>用途<select id="pinKind"><option value="EPISODE">相关话题才回忆</option><option value="PREFERENCE">优先携带的偏好</option></select></label></div>
+<label><input id="pinConsent" type="checkbox" required>我同意在其他对话中使用上面这句原话</label>
+<button type="submit">确认保存</button></form></details>
 <div id="thread" aria-live="polite"></div>
 <form id="compose" class="panel">
 <div id="fields" class="grid"></div>

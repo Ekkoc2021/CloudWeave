@@ -31,7 +31,7 @@ public class FlowCatalog {
     private final JdbcTemplate db;
     private final FlowGraph graph;
     private final Identities identities;
-    private final TicketGateway tickets;
+    private final TicketPort tickets;
     private final ToolInputContract tools;
 
     public FlowCatalog(
@@ -41,7 +41,7 @@ public class FlowCatalog {
             FlowGraph graph,
             Identities identities,
             ToolInputContract tools,
-            TicketGateway tickets) {
+            TicketPort tickets) {
         this.tickets = tickets;
         this.registry = registry;
         this.apps = apps;

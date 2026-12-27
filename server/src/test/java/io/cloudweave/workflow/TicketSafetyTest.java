@@ -6,6 +6,7 @@ import io.cloudweave.common.Fault;
 import io.cloudweave.workflow.FlowDefinition.*;
 import io.cloudweave.workflow.TicketGateway.*;
 import io.cloudweave.workflow.TicketOutbox.*;
+import io.cloudweave.workflow.TicketPort.*;
 
 import org.junit.jupiter.api.Test;
 

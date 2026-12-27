@@ -275,6 +275,7 @@ function openApp(app) {
   current = app;
   conversation = undefined;
   resetMemoryReport();
+  openPersonal(app);
   text('agent',app.name);
   text('address',app.mode+' / '+app.agentKey);
   text('progress','');
@@ -375,6 +376,7 @@ listen(el('compose'),'submit',async () => {
     el('thread').append(make('div',body.message,'bubble mine'),bubble);
     follow();
     const result = await receive('/v1/runs/'+running,bubble);
+    if(result.status==='completed' && reportedRun===run)offerMemory(run,body.message);
     bubble.textContent = result.answer || result.error?.message || '已停止运行';
     (result.citations || []).forEach((c,i) => {
       bubble.append(make('br'),action('['+(i+1)+'] '+c.title+' · '+c.locator,() => viewSource(c.sourceId)));

@@ -3,7 +3,6 @@ package io.cloudweave.context;
 import io.cloudweave.common.Fault;
 import io.cloudweave.context.SqlContext.Frame;
 import io.cloudweave.governance.InferenceMeter;
-import io.cloudweave.knowledge.TextIndex;
 import io.cloudweave.model.*;
 import io.cloudweave.resilience.Attempts;
 import io.cloudweave.runtime.Execution;
@@ -56,14 +55,12 @@ record ArchiveRecall(
         String query = e.task.input().message();
         if (tokens < 16 || chars < 12 || candidates.isEmpty() || !MemoryGuard.eligible(query))
             return Result.empty("SKIPPED");
-        var words = Set.copyOf(TextIndex.keywords(query));
+        var overlap = TermOverlap.query(query, plan.minTerms());
         var scores = new HashMap<Frame, Double>();
         var lexical = new HashMap<Frame, Double>();
         for (Frame f : candidates) {
-            var terms = TextIndex.keywords(f.turn().question());
-            long common = terms.stream().filter(words::contains).count();
-            if (common > 0)
-                lexical.put(f, common / Math.sqrt((double) words.size() * terms.size()));
+            double score = overlap.similarity(f.turn().question());
+            if (score > 0) lexical.put(f, score);
         }
         merge(scores, lexical, candidates);
         String mode = plan.mode().name();

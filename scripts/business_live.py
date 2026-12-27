@@ -18,34 +18,36 @@ CASES = [
 ]
 
 
-def compare():
+def compare(cases=CASES, output="semantic16.json", min_terms=None, strategies=None):
     backend = next(p for p in request("/admin/models/providers") if p["alias"]=="embed" and p["configured"])
     config = dict(name="历史向量对照",kind="EMBEDDING",provider="embed",model=backend["allowedModels"][0])
     vec="vec-"+TAG
     request("/admin/models/"+vec,dict(expectedRevision=0,enabled=True,config=config),"PUT")
     chat=model("ok")
     rows=[]
-    for mode,threshold in [("KEYWORD",None),("HYBRID",0.65),("HYBRID",0.4)]:
+    for mode,threshold in strategies or [("KEYWORD",None),("HYBRID",0.65),("HYBRID",0.4)]:
         variant=mode.lower()+str(int((threshold or 0)*100))
         key="live-"+variant+"-"+TAG
         plan=dict(mode=mode,topK=1,tokens=128,minSimilarity=threshold,embeddingRef=vec+"@1" if mode=="HYBRID" else None)
+        if min_terms is not None:
+            plan.update(minTerms=min_terms)
         template(key,settings("WINDOW",archive=plan))
         agent=app("real-"+variant,chat,None,historyTurns=1,memoryRef=key+"@1",timeoutSeconds=75)
-        for i,(past,query) in enumerate(CASES):
+        for i,(past,query) in enumerate(cases):
             result=turn(agent,past)
             result=turn(agent,"客户积分兑换礼品 CWM888",result)
             result=turn(agent,"最近一轮用于占位",result)
             # Deterministic reader reports only labels in the history supplied to chat.
             result=turn(agent,"MEMORY_READ "+query,result)
             record=trace(result)
-            negative=i==len(CASES)-1
+            negative=past.endswith("CWM105") or past.endswith("CWM999")
             expected="NONE" if negative else past[-6:]
             rows.append(dict(mode=mode,threshold=threshold,case=i+1,negative=negative,match=result["answer"]==expected,
                              assemblyMs=record["elapsedMs"],selected=record["retrieved"]))
             print(rows[-1])
             assert record["archiveMode"]==mode
             assert forget(result)["erased"]==4
-    Path("semantic16.json").write_text(json.dumps(rows,indent=2)+"\n",encoding="utf8")
+    Path(output).write_text(json.dumps(rows,indent=2)+"\n",encoding="utf8")
 
 
 def dispatch():

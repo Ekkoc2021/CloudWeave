@@ -3,7 +3,7 @@ package io.cloudweave.workflow;
 import io.cloudweave.common.*;
 import io.cloudweave.identity.*;
 import io.cloudweave.production.*;
-import io.cloudweave.workflow.TicketGateway.*;
+import io.cloudweave.workflow.TicketPort.*;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -62,7 +62,7 @@ public class TicketOutbox {
 
     private final JdbcTemplate db;
     private final TransactionTemplate tx;
-    private final TicketGateway gateway;
+    private final TicketPort gateway;
     private final Identities access;
     private final Guard guard;
     private final Drain drain;
@@ -72,7 +72,7 @@ public class TicketOutbox {
     TicketOutbox(
             JdbcTemplate db,
             TransactionTemplate tx,
-            TicketGateway gateway,
+            TicketPort gateway,
             Identities access,
             Guard guard,
             Drain drain,
@@ -194,6 +194,7 @@ where d.id=? and d.version=?
     static State resolve(Attempt a, Outcome result) {
         if (a.undo()) {
             if (result == Outcome.COMPENSATED) return State.COMPENSATED;
+            if (result == Outcome.UNDO_REJECTED) return State.MANUAL;
         } else {
             if (result == Outcome.APPLIED) return State.APPLIED;
             if (result == Outcome.REJECTED) return State.BLOCKED;
@@ -246,6 +247,18 @@ insert into cw_audit(project,client,actor,action,target) values(?,'outbox','syst
         }
     }
 
+    List<Map<String, Object>> history(Actor a, UUID id) {
+        a.own();
+        access.fresh(a);
+        return db.queryForList(
+                """
+select e.version,e.actor,e.operation,e.reason,e.created_at from cw_dispatch_decision e
+join cw_dispatch d on d.id=e.dispatch_id where d.project=? and d.id=? order by e.version desc limit 100
+""",
+                a.project(),
+                id);
+    }
+
     List<Map<String, Object>> list(Actor a) {
         a.own();
         access.fresh(a);
@@ -287,6 +300,15 @@ version=version+1,checks=0,due_at=now() where project=? and id=? and version=? a
                                 id,
                                 d.version);
         if (count != 1) throw Fault.conflict("请核对工单状态、责任人或版本");
+        db.update(
+                """
+insert into cw_dispatch_decision(dispatch_id,version,actor,operation,reason) values(?,?,?,?,?)
+""",
+                id,
+                d.version,
+                a.user(),
+                undo ? "COMPENSATE" : "VERIFY",
+                d.reason);
         audit.record(a, undo ? "ticket.compensate" : "ticket.verify", id.toString());
     }
 }
@@ -297,6 +319,11 @@ record TicketApi(TicketOutbox tickets) {
     @GetMapping
     List<Map<String, Object>> list(@Caller Actor a) {
         return tickets.list(a);
+    }
+
+    @GetMapping("/{id}/decisions")
+    List<Map<String, Object>> history(@Caller Actor a, @PathVariable UUID id) {
+        return tickets.history(a, id);
     }
 
     @PostMapping("/{id}/compensate")

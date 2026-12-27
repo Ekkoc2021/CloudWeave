@@ -2169,6 +2169,260 @@
           }
         }
       }
+    },
+    "/v1/agents/{agentKey}/memories": {
+      "get": {
+        "operationId": "listConfirmedMemories",
+        "summary": "查看本人确认的记忆",
+        "description": "限成员密钥或企业成员，仅当前应用发布版。共享令牌和委托不可用。",
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查看本人确认的记忆",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/agents/{agentKey}/memories/{slot}": {
+      "put": {
+        "operationId": "confirmMemory",
+        "summary": "确认或更正本人原话",
+        "description": "只接受本人已完成的普通对话，当前可见且内容逐字一致。保留期限从原始提问算起。原运行若已失效会先返回 404。",
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          },
+          {
+            "name": "slot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "确认或更正本人原话",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/memories/{id}": {
+      "delete": {
+        "operationId": "removeMemory",
+        "summary": "移除指定版本的个人记忆",
+        "description": "按当前身份、条目 ID 与版本撤销，依赖运行后续不可读取。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "移除指定版本的个人记忆"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/admin/instance/runtime": {
+      "get": {
+        "operationId": "readInstanceMetrics",
+        "summary": "当前副本累计指标",
+        "description": "仅限部署指定项目的所有者。连接等待累计值单位为毫秒，实例重启清零。",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "当前副本累计指标",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstanceRuntime"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/admin/dispatches/{id}/decisions": {
+      "get": {
+        "operationId": "dispatchDecisions",
+        "summary": "查询本项目工单操作理由",
+        "description": "仅限所有者，按版本倒序最多 100 条，不可见动作返回空列表。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "查询本项目工单操作理由",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DispatchDecision"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3036,6 +3290,14 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 512
+          },
+          "personalCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "personalTokens": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -3958,6 +4220,213 @@
             ]
           }
         }
+      },
+      "PersonalEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slot": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+          },
+          "kind": {
+            "enum": [
+              "EPISODE",
+              "PREFERENCE"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sourceRun": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversation": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "question": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "本人原话。引用资料失效时隐藏内容。"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slot",
+          "kind",
+          "revision",
+          "sourceRun",
+          "conversation",
+          "question",
+          "expiresAt"
+        ]
+      },
+      "PersonalPage": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "preferences": {
+            "type": "boolean"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonalEntry"
+            }
+          }
+        },
+        "required": [
+          "enabled",
+          "capacity",
+          "preferences",
+          "entries"
+        ]
+      },
+      "ConfirmInput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "EPISODE",
+              "PREFERENCE"
+            ]
+          },
+          "sourceRun": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1
+          },
+          "confirm": {
+            "const": true
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "更正时必须与当前条目 ID 一致。新增时省略，版本填 0。"
+          }
+        },
+        "required": [
+          "kind",
+          "sourceRun",
+          "question",
+          "confirm",
+          "expectedRevision"
+        ],
+        "additionalProperties": false
+      },
+      "DispatchDecision": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "actor": {
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "COMPENSATE",
+              "VERIFY"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "version",
+          "actor",
+          "operation",
+          "reason",
+          "created_at"
+        ]
+      },
+      "InstanceRuntime": {
+        "type": "object",
+        "properties": {
+          "signals": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "connected": {
+                "type": "boolean"
+              },
+              "pending": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "dropped": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reconnects": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "awakenings": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "enabled",
+              "connected",
+              "pending",
+              "dropped",
+              "reconnects",
+              "awakenings"
+            ]
+          },
+          "dbAcquires": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dbAcquireMs": {
+            "type": "number"
+          },
+          "dbTimeouts": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "signals",
+          "dbAcquires",
+          "dbAcquireMs",
+          "dbTimeouts"
+        ]
       }
     },
     "responses": {

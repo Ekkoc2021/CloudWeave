@@ -21,7 +21,16 @@ public record MemoryProfile(
         @Min(3) @Max(100) int compact,
         @Min(1) @Max(365) int retentionDays,
         @Min(250) @Max(5000) int shadowTimeoutMs,
-        @jakarta.validation.Valid Archive archive) {
+        @jakarta.validation.Valid Archive archive,
+        @jakarta.validation.Valid Personal personal) {
+    public record Personal(
+            @Min(1) @Max(64) int capacity,
+            @Min(1) @Max(6) int topK,
+            @Min(32) @Max(512) int tokens,
+            @Min(1) @Max(365) int days,
+            boolean preferences,
+            @Min(1) @Max(8) Integer minTerms) {}
+
     public enum Search {
         KEYWORD,
         HYBRID
@@ -33,7 +42,8 @@ public record MemoryProfile(
             @Min(32) @Max(512) int tokens,
             @Size(max = 86) String embeddingRef,
             boolean fallback,
-            @DecimalMin("0.1") @DecimalMax("1.0") Double minSimilarity) {
+            @DecimalMin("0.1") @DecimalMax("1.0") Double minSimilarity,
+            @Min(1) @Max(8) Integer minTerms) {
         double threshold() {
             return minSimilarity == null ? 0.65 : minSimilarity;
         }
@@ -46,6 +56,12 @@ public record MemoryProfile(
     }
 
     public void check() {
+        if (personal != null && mode == Mode.SHADOW) throw Fault.invalid("个人记忆不能与远端影子试验同时启用");
+        if (personal != null
+                && (personal.topK > personal.capacity
+                        || personal.days > retentionDays
+                        || personal.tokens > tokenBudget))
+            throw Fault.invalid("个人记忆条数、期限或预算超过模板上限");
         if (archive != null) {
             if (archive.tokens > tokenBudget || archive.topK > archiveTurns)
                 throw Fault.invalid("历史检索超过回看窗口或预算");

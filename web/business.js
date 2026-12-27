@@ -77,6 +77,12 @@ async function loadDispatches(){
     const row=make('article','','stack');
     row.append(make('strong',item.ticket+' v'+item.expected+' · '+states[item.state]),
       make('small',dateLabel(item.approvals_at)+' · 审批 '+item.reviewer+' · 动作 '+item.id+' · '+(item.detail||'等待回执')));
+    const history=make('div','','stack');
+    row.append(action('操作记录',async()=>{
+      const decisions=await api('/admin/dispatches/'+item.id+'/decisions');
+      history.replaceChildren(...decisions.map(d=>make('small',dateLabel(d.created_at)+' · '+d.actor+' · '+d.operation+' · '+d.reason)));
+      if(!decisions.length)history.append(make('small','还没有补偿或复核记录'));
+    }),history);
     if(item.reason)row.append(make('small','撤销申请 '+item.undo_by+' · '+item.reason));
     if(['APPLIED','MANUAL'].includes(item.state)){
       const undo=item.state==='APPLIED', label=undo?'申请撤销派单':'再次查证';
