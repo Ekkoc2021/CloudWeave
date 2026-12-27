@@ -1,0 +1,5275 @@
+{
+  "direct": {
+    "summary": {
+      "n": 32,
+      "ok": 16,
+      "calls": 32,
+      "estimated": 16,
+      "opened": 0,
+      "downgraded": 0,
+      "tokens": 4480,
+      "ms": [
+        602.46,
+        971.94,
+        1205.24
+      ],
+      "total": [
+        178.0,
+        294.512,
+        331.187
+      ],
+      "queue": [
+        55.911,
+        169.689,
+        182.592
+      ],
+      "lockUs": [
+        113825,
+        306412,
+        332244
+      ],
+      "seconds": 6.287,
+      "nano": 12768000
+    },
+    "rows": [
+      {
+        "n": 0,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 463.8,
+        "total": 174.26,
+        "queue": 50.475,
+        "lockUs": 29002,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 35,
+            "lock_us": 5347,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 1,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 566.14,
+        "total": 232.182,
+        "queue": 26.26,
+        "lockUs": 72588,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 66,
+            "lock_us": 30961,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 584.81,
+        "total": 203.387,
+        "queue": 75.546,
+        "lockUs": 113825,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 52,
+            "lock_us": 9615,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 410.27,
+        "total": 200.474,
+        "queue": 73.827,
+        "lockUs": 1157,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 58,
+            "lock_us": 2478,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 597.21,
+        "total": 198.089,
+        "queue": 70.407,
+        "lockUs": 99164,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 51,
+            "lock_us": 1238,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 677.36,
+        "total": 194.21,
+        "queue": 54.943,
+        "lockUs": 127142,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 55,
+            "lock_us": 2225,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 590.28,
+        "total": 145.817,
+        "queue": 44.675,
+        "lockUs": 4803,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 36,
+            "lock_us": 1764,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 708.29,
+        "total": 271.746,
+        "queue": 40.427,
+        "lockUs": 144716,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 69,
+            "lock_us": 2241,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 8,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 518.97,
+        "total": 199.31,
+        "queue": 74.448,
+        "lockUs": 1061,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 1509,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 646.57,
+        "total": 172.199,
+        "queue": 28.28,
+        "lockUs": 128114,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 29,
+            "lock_us": 33786,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 10,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 613.07,
+        "total": 193.539,
+        "queue": 54.598,
+        "lockUs": 100230,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 7657,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 11,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 632.75,
+        "total": 238.83,
+        "queue": 77.733,
+        "lockUs": 177857,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 3112,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 588.46,
+        "total": 160.011,
+        "queue": 90.08,
+        "lockUs": 970,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 1975,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 13,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 650.57,
+        "total": 108.985,
+        "queue": 30.305,
+        "lockUs": 161143,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 6000,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 14,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 588.34,
+        "total": 145.058,
+        "queue": 55.213,
+        "lockUs": 100832,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 3347,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 15,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 712.01,
+        "total": 130.006,
+        "queue": 44.792,
+        "lockUs": 145002,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 2002,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 16,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 507.0,
+        "total": 148.464,
+        "queue": 67.221,
+        "lockUs": 83884,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 1027,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 17,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 772.78,
+        "total": 282.346,
+        "queue": 90.613,
+        "lockUs": 179560,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 12736,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 18,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 506.57,
+        "total": 149.142,
+        "queue": 59.089,
+        "lockUs": 794,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 2162,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 19,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 593.84,
+        "total": 111.229,
+        "queue": 37.496,
+        "lockUs": 118103,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 3151,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 20,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 794.19,
+        "total": 293.067,
+        "queue": 169.689,
+        "lockUs": 1262,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1091,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 21,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 816.55,
+        "total": 160.531,
+        "queue": 83.299,
+        "lockUs": 169135,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 2738,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 22,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 820.75,
+        "total": 135.814,
+        "queue": 57.014,
+        "lockUs": 292077,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1830,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 23,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 971.94,
+        "total": 185.614,
+        "queue": 43.476,
+        "lockUs": 332244,
+        "outcomes": [
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 4130,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 24,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 588.98,
+        "total": 170.215,
+        "queue": 56.158,
+        "lockUs": 85615,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 33,
+            "lock_us": 1135,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 25,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 602.46,
+        "total": 178.0,
+        "queue": 27.911,
+        "lockUs": 145818,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 45,
+            "lock_us": 6265,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 26,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 474.88,
+        "total": 169.635,
+        "queue": 74.928,
+        "lockUs": 1227,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 33,
+            "lock_us": 1272,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 27,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 680.75,
+        "total": 204.559,
+        "queue": 16.198,
+        "lockUs": 179309,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 35,
+            "lock_us": 35846,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 28,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 704.53,
+        "total": 139.589,
+        "queue": 40.001,
+        "lockUs": 177945,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 36,
+            "lock_us": 9669,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 29,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1205.24,
+        "total": 331.187,
+        "queue": 79.868,
+        "lockUs": 283841,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 38,
+            "lock_us": 61068,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 30,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 595.24,
+        "total": 294.512,
+        "queue": 182.592,
+        "lockUs": 1065,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 49,
+            "lock_us": 2260,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 31,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 740.16,
+        "total": 252.222,
+        "queue": 55.911,
+        "lockUs": 306412,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 35,
+            "lock_us": 2403,
+            "origin": "CHAT"
+          }
+        ]
+      }
+    ],
+    "rates": {
+      "lab/ok": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/transient": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/once": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/always-down": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/latency": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/auth": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/no-tool": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/blank": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab-vector/index-only": {
+        "input": 500,
+        "output": 0
+      }
+    }
+  },
+  "retry": {
+    "summary": {
+      "n": 32,
+      "ok": 16,
+      "calls": 48,
+      "estimated": 32,
+      "opened": 0,
+      "downgraded": 0,
+      "tokens": 8864,
+      "ms": [
+        914.2,
+        1344.16,
+        1399.33
+      ],
+      "total": [
+        348.898,
+        625.057,
+        648.065
+      ],
+      "queue": [
+        67.891,
+        139.786,
+        182.244
+      ],
+      "lockUs": [
+        177414,
+        285258,
+        312304
+      ],
+      "seconds": 8.472,
+      "nano": 25344000
+    },
+    "rows": [
+      {
+        "n": 0,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 626.7,
+        "total": 272.856,
+        "queue": 91.634,
+        "lockUs": 1221,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 44,
+            "lock_us": 1299,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 1,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 845.14,
+        "total": 246.857,
+        "queue": 45.449,
+        "lockUs": 205069,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 36,
+            "lock_us": 20511,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 660.52,
+        "total": 260.702,
+        "queue": 80.146,
+        "lockUs": 141310,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 43,
+            "lock_us": 8266,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 914.2,
+        "total": 295.483,
+        "queue": 81.438,
+        "lockUs": 278594,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 89,
+            "lock_us": 19502,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1039.32,
+        "total": 313.987,
+        "queue": 139.786,
+        "lockUs": 119960,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 44,
+            "lock_us": 3378,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1399.33,
+        "total": 458.061,
+        "queue": 100.2,
+        "lockUs": 285258,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 102,
+            "lock_us": 30162,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 522.28,
+        "total": 283.549,
+        "queue": 88.614,
+        "lockUs": 777,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 42,
+            "lock_us": 1435,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 841.88,
+        "total": 285.263,
+        "queue": 53.694,
+        "lockUs": 210745,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 36,
+            "lock_us": 70240,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 8,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 830.73,
+        "total": 408.429,
+        "queue": 43.055,
+        "lockUs": 1631,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 969,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 30326,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 983.75,
+        "total": 390.521,
+        "queue": 31.115,
+        "lockUs": 157989,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 1086,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 79436,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 10,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 1091.99,
+        "total": 348.898,
+        "queue": 49.379,
+        "lockUs": 194081,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 15192,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 2298,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 11,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 1092.76,
+        "total": 467.432,
+        "queue": 31.828,
+        "lockUs": 266718,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 7928,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 12900,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 1039.17,
+        "total": 381.872,
+        "queue": 96.351,
+        "lockUs": 184390,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 1678,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 21265,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 13,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 1126.26,
+        "total": 508.773,
+        "queue": 60.982,
+        "lockUs": 279394,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1470,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 24663,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 14,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 994.66,
+        "total": 493.329,
+        "queue": 182.244,
+        "lockUs": 1237,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 907,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1173,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 15,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 1111.44,
+        "total": 480.327,
+        "queue": 67.891,
+        "lockUs": 312304,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 48563,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 29,
+            "lock_us": 1414,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 16,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 911.35,
+        "total": 435.178,
+        "queue": 43.621,
+        "lockUs": 1152,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 2096,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1947,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 17,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 1032.97,
+        "total": 481.782,
+        "queue": 65.007,
+        "lockUs": 209953,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 30156,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 1780,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 18,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 933.92,
+        "total": 422.977,
+        "queue": 57.233,
+        "lockUs": 84305,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 2726,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 105802,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 19,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 1063.16,
+        "total": 514.947,
+        "queue": 69.507,
+        "lockUs": 177848,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1213,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1099,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 20,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 1344.16,
+        "total": 625.057,
+        "queue": 89.814,
+        "lockUs": 253604,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 121960,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 13968,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 21,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 1158.41,
+        "total": 477.111,
+        "queue": 40.319,
+        "lockUs": 284169,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1018,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1922,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 22,
+        "replica": 1,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 942.05,
+        "total": 534.361,
+        "queue": 77.003,
+        "lockUs": 145656,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 17336,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 106668,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 23,
+        "replica": 2,
+        "injected": true,
+        "ok": false,
+        "answerOk": false,
+        "ms": 1189.79,
+        "total": 648.065,
+        "queue": 88.637,
+        "lockUs": 2144,
+        "outcomes": [
+          "MODEL_SERVER",
+          "MODEL_SERVER"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1723,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 43276,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 24,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 657.18,
+        "total": 263.224,
+        "queue": 65.837,
+        "lockUs": 85166,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 1816,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 25,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 771.1,
+        "total": 227.051,
+        "queue": 30.607,
+        "lockUs": 237798,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 52,
+            "lock_us": 84875,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 26,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 487.06,
+        "total": 306.946,
+        "queue": 136.919,
+        "lockUs": 888,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 45,
+            "lock_us": 3463,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 27,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 770.44,
+        "total": 271.808,
+        "queue": 66.279,
+        "lockUs": 179051,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 57,
+            "lock_us": 2885,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 28,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 741.75,
+        "total": 201.592,
+        "queue": 71.43,
+        "lockUs": 177414,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 45,
+            "lock_us": 2158,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 29,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 757.18,
+        "total": 202.728,
+        "queue": 9.519,
+        "lockUs": 231924,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 39,
+            "lock_us": 25064,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 30,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 472.61,
+        "total": 242.686,
+        "queue": 91.363,
+        "lockUs": 890,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 53,
+            "lock_us": 949,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 31,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 705.23,
+        "total": 265.449,
+        "queue": 134.566,
+        "lockUs": 83448,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 855,
+            "origin": "CHAT"
+          }
+        ]
+      }
+    ],
+    "rates": {
+      "lab/ok": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/transient": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/once": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/always-down": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/latency": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/auth": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/no-tool": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/blank": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab-vector/index-only": {
+        "input": 500,
+        "output": 0
+      }
+    }
+  },
+  "backup": {
+    "summary": {
+      "n": 32,
+      "ok": 32,
+      "calls": 48,
+      "estimated": 16,
+      "opened": 0,
+      "downgraded": 0,
+      "tokens": 4576,
+      "ms": [
+        972.13,
+        1191.58,
+        1257.77
+      ],
+      "total": [
+        343.667,
+        576.36,
+        582.412
+      ],
+      "queue": [
+        65.039,
+        182.08,
+        182.999
+      ],
+      "lockUs": [
+        173872,
+        389760,
+        397612
+      ],
+      "seconds": 8.519,
+      "nano": 12960000
+    },
+    "rows": [
+      {
+        "n": 0,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 772.61,
+        "total": 218.939,
+        "queue": 84.362,
+        "lockUs": 111983,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 41,
+            "lock_us": 4075,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 1,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 789.9,
+        "total": 255.655,
+        "queue": 21.159,
+        "lockUs": 254672,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 62,
+            "lock_us": 5456,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 573.33,
+        "total": 278.098,
+        "queue": 61.475,
+        "lockUs": 1266,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 37,
+            "lock_us": 9038,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1191.58,
+        "total": 278.561,
+        "queue": 44.069,
+        "lockUs": 297256,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 35,
+            "lock_us": 1933,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1095.84,
+        "total": 338.793,
+        "queue": 77.128,
+        "lockUs": 173872,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 52,
+            "lock_us": 3919,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 842.1,
+        "total": 343.667,
+        "queue": 65.039,
+        "lockUs": 294351,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 69,
+            "lock_us": 33191,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 981.23,
+        "total": 431.117,
+        "queue": 182.999,
+        "lockUs": 990,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 80,
+            "lock_us": 9329,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1257.77,
+        "total": 285.544,
+        "queue": 79.856,
+        "lockUs": 389760,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 87,
+            "lock_us": 36904,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 8,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 824.26,
+        "total": 368.056,
+        "queue": 90.379,
+        "lockUs": 1095,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1069,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 48,
+            "lock_us": 1013,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1051.51,
+        "total": 428.023,
+        "queue": 33.067,
+        "lockUs": 207093,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 72496,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 72,
+            "lock_us": 2791,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 10,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 957.59,
+        "total": 415.675,
+        "queue": 120.513,
+        "lockUs": 87000,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 36659,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 2977,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 11,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1051.32,
+        "total": 379.963,
+        "queue": 73.694,
+        "lockUs": 268957,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1664,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 44,
+            "lock_us": 57454,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1056.59,
+        "total": 553.602,
+        "queue": 79.534,
+        "lockUs": 180457,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 8945,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 59,
+            "lock_us": 69971,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 13,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1171.57,
+        "total": 462.713,
+        "queue": 17.398,
+        "lockUs": 397612,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 97026,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 1451,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 14,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 972.13,
+        "total": 582.412,
+        "queue": 182.08,
+        "lockUs": 907,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 1865,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 49,
+            "lock_us": 1177,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 15,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1141.32,
+        "total": 434.075,
+        "queue": 70.472,
+        "lockUs": 300966,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1259,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 35,
+            "lock_us": 7453,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 16,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1051.7,
+        "total": 498.06,
+        "queue": 77.644,
+        "lockUs": 257595,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 10429,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 87,
+            "lock_us": 50304,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 17,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 973.29,
+        "total": 536.914,
+        "queue": 173.239,
+        "lockUs": 2122,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1098,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 78,
+            "lock_us": 9771,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 18,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 973.12,
+        "total": 354.581,
+        "queue": 18.058,
+        "lockUs": 163051,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 12933,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 61,
+            "lock_us": 1062,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 19,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1096.84,
+        "total": 503.337,
+        "queue": 58.613,
+        "lockUs": 273891,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 20322,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 61,
+            "lock_us": 5679,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 20,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1036.98,
+        "total": 371.273,
+        "queue": 39.227,
+        "lockUs": 148564,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 3996,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 44,
+            "lock_us": 56951,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 21,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1159.76,
+        "total": 576.36,
+        "queue": 81.238,
+        "lockUs": 227796,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 58525,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 60,
+            "lock_us": 38135,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 22,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1016.34,
+        "total": 335.186,
+        "queue": 12.679,
+        "lockUs": 184994,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 22079,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 39,
+            "lock_us": 87635,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 23,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 928.74,
+        "total": 424.388,
+        "queue": 87.155,
+        "lockUs": 724,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 5415,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 60,
+            "lock_us": 3326,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 24,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 599.86,
+        "total": 190.459,
+        "queue": 97.171,
+        "lockUs": 99814,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 2123,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 25,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 831.28,
+        "total": 215.973,
+        "queue": 16.99,
+        "lockUs": 218439,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 69,
+            "lock_us": 16505,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 26,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 558.49,
+        "total": 262.326,
+        "queue": 63.07,
+        "lockUs": 2604,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 43,
+            "lock_us": 2608,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 27,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 708.36,
+        "total": 165.003,
+        "queue": 15.822,
+        "lockUs": 158263,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 38,
+            "lock_us": 5226,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 28,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 708.79,
+        "total": 239.284,
+        "queue": 46.572,
+        "lockUs": 147591,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 35,
+            "lock_us": 1815,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 29,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 755.01,
+        "total": 282.661,
+        "queue": 22.648,
+        "lockUs": 254157,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 46,
+            "lock_us": 63241,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 30,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 599.57,
+        "total": 214.88,
+        "queue": 88.227,
+        "lockUs": 864,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 39,
+            "lock_us": 1655,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 31,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 755.22,
+        "total": 242.049,
+        "queue": 27.513,
+        "lockUs": 229198,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 60,
+            "lock_us": 1104,
+            "origin": "CHAT"
+          }
+        ]
+      }
+    ],
+    "rates": {
+      "lab/ok": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/transient": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/once": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/always-down": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/latency": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/auth": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/no-tool": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/blank": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab-vector/index-only": {
+        "input": 500,
+        "output": 0
+      }
+    }
+  },
+  "circuit": {
+    "summary": {
+      "n": 32,
+      "ok": 32,
+      "calls": 34,
+      "estimated": 2,
+      "opened": 22,
+      "downgraded": 0,
+      "tokens": 740,
+      "ms": [
+        750.83,
+        1215.14,
+        1217.98
+      ],
+      "total": [
+        246.72,
+        345.951,
+        353.378
+      ],
+      "queue": [
+        67.419,
+        96.521,
+        133.725
+      ],
+      "lockUs": [
+        176572,
+        317721,
+        332910
+      ],
+      "seconds": 8.476,
+      "nano": 1956000
+    },
+    "rows": [
+      {
+        "n": 0,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 562.16,
+        "total": 238.329,
+        "queue": 90.983,
+        "lockUs": 845,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 38,
+            "lock_us": 1944,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 1,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 648.12,
+        "total": 154.284,
+        "queue": 42.338,
+        "lockUs": 137153,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 35,
+            "lock_us": 1055,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1158.94,
+        "total": 299.975,
+        "queue": 48.255,
+        "lockUs": 259781,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 50,
+            "lock_us": 51252,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 755.38,
+        "total": 294.177,
+        "queue": 70.932,
+        "lockUs": 215315,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 65,
+            "lock_us": 1284,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 724.57,
+        "total": 279.425,
+        "queue": 90.174,
+        "lockUs": 735,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 43,
+            "lock_us": 974,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 938.92,
+        "total": 193.99,
+        "queue": 28.078,
+        "lockUs": 284031,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 39,
+            "lock_us": 46530,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 707.52,
+        "total": 227.215,
+        "queue": 81.493,
+        "lockUs": 238802,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 51,
+            "lock_us": 4541,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1217.98,
+        "total": 319.242,
+        "queue": 73.479,
+        "lockUs": 332910,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 72,
+            "lock_us": 5283,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 8,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 957.88,
+        "total": 345.951,
+        "queue": 88.165,
+        "lockUs": 1022,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 27,
+            "lock_us": 1206,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 36,
+            "lock_us": 16337,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1120.46,
+        "total": 287.861,
+        "queue": 86.388,
+        "lockUs": 268011,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 57,
+            "lock_us": 4132,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 10,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 750.83,
+        "total": 314.261,
+        "queue": 69.813,
+        "lockUs": 176572,
+        "outcomes": [
+          "MODEL_SERVER",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "ESTIMATED",
+            "outcome": "ERROR",
+            "input_tokens": 18,
+            "output_tokens": 256,
+            "elapsed_ms": 28,
+            "lock_us": 1380,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 2533,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 11,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1197.21,
+        "total": 322.824,
+        "queue": 72.224,
+        "lockUs": 294517,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 75,
+            "lock_us": 24760,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 685.34,
+        "total": 192.398,
+        "queue": 67.419,
+        "lockUs": 164336,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 33,
+            "lock_us": 1680,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 13,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 833.17,
+        "total": 167.376,
+        "queue": 9.907,
+        "lockUs": 256060,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 43,
+            "lock_us": 996,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 14,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 619.21,
+        "total": 242.185,
+        "queue": 90.717,
+        "lockUs": 1108,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 35,
+            "lock_us": 1262,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 15,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 759.92,
+        "total": 242.048,
+        "queue": 32.466,
+        "lockUs": 194091,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 68,
+            "lock_us": 1897,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 16,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 906.82,
+        "total": 246.72,
+        "queue": 42.063,
+        "lockUs": 243312,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 62339,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 17,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1215.14,
+        "total": 353.378,
+        "queue": 95.092,
+        "lockUs": 317721,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 89,
+            "lock_us": 13847,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 18,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 753.68,
+        "total": 320.493,
+        "queue": 133.725,
+        "lockUs": 149398,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 49,
+            "lock_us": 7011,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 19,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 510.48,
+        "total": 323.906,
+        "queue": 92.276,
+        "lockUs": 906,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 41,
+            "lock_us": 1166,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 20,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 526.38,
+        "total": 287.172,
+        "queue": 42.652,
+        "lockUs": 1285,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 36,
+            "lock_us": 1578,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 21,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1125.44,
+        "total": 299.825,
+        "queue": 59.56,
+        "lockUs": 221282,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 51,
+            "lock_us": 4043,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 22,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 631.94,
+        "total": 260.708,
+        "queue": 86.981,
+        "lockUs": 83048,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 33,
+            "lock_us": 1131,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 23,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 708.73,
+        "total": 214.893,
+        "queue": 22.426,
+        "lockUs": 175281,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 5943,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 24,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 725.69,
+        "total": 167.003,
+        "queue": 67.163,
+        "lockUs": 149956,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 32,
+            "lock_us": 1032,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 25,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 815.02,
+        "total": 191.058,
+        "queue": 12.951,
+        "lockUs": 182079,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 35,
+            "lock_us": 5929,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 26,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 646.58,
+        "total": 248.185,
+        "queue": 96.521,
+        "lockUs": 542,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 37,
+            "lock_us": 3861,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 27,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 844.56,
+        "total": 223.303,
+        "queue": 9.345,
+        "lockUs": 244081,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 76,
+            "lock_us": 14076,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 28,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 649.0,
+        "total": 194.636,
+        "queue": 55.834,
+        "lockUs": 148700,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 65,
+            "lock_us": 1059,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 29,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 544.56,
+        "total": 270.963,
+        "queue": 90.683,
+        "lockUs": 878,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 35,
+            "lock_us": 1338,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 30,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 740.4,
+        "total": 223.146,
+        "queue": 20.056,
+        "lockUs": 190418,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 45,
+            "lock_us": 3197,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 31,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 879.86,
+        "total": 246.197,
+        "queue": 24.646,
+        "lockUs": 230329,
+        "outcomes": [
+          "CIRCUIT_OPEN",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 38,
+            "lock_us": 2013,
+            "origin": "CHAT"
+          }
+        ]
+      }
+    ],
+    "rates": {
+      "lab/ok": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/transient": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/once": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/always-down": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/latency": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/auth": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/no-tool": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/blank": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab-vector/index-only": {
+        "input": 500,
+        "output": 0
+      }
+    }
+  },
+  "budget": {
+    "summary": {
+      "n": 32,
+      "ok": 32,
+      "calls": 32,
+      "estimated": 0,
+      "opened": 0,
+      "downgraded": 32,
+      "tokens": 192,
+      "ms": [
+        904.04,
+        1201.01,
+        1204.55
+      ],
+      "total": [
+        313.284,
+        472.236,
+        474.573
+      ],
+      "queue": [
+        67.044,
+        118.099,
+        123.39
+      ],
+      "lockUs": [
+        200433,
+        338866,
+        409748
+      ],
+      "seconds": 8.552,
+      "nano": 384000
+    },
+    "rows": [
+      {
+        "n": 0,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 987.8,
+        "total": 348.314,
+        "queue": 70.224,
+        "lockUs": 151140,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 9343,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 52,
+            "lock_us": 8607,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 1,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 801.74,
+        "total": 251.634,
+        "queue": 29.535,
+        "lockUs": 200433,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 1002,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 49400,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 599.59,
+        "total": 331.781,
+        "queue": 92.604,
+        "lockUs": 896,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 1168,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 36,
+            "lock_us": 12161,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1107.61,
+        "total": 472.236,
+        "queue": 84.713,
+        "lockUs": 273676,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 45338,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 92,
+            "lock_us": 1525,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 617.17,
+        "total": 298.268,
+        "queue": 89.631,
+        "lockUs": 884,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 1321,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 1978,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 739.04,
+        "total": 274.258,
+        "queue": 67.044,
+        "lockUs": 178424,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 16816,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 45,
+            "lock_us": 19752,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 866.18,
+        "total": 202.188,
+        "queue": 8.111,
+        "lockUs": 214744,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 1064,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 35,
+            "lock_us": 14880,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1063.55,
+        "total": 317.098,
+        "queue": 66.556,
+        "lockUs": 284626,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 2425,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 70,
+            "lock_us": 19783,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 8,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 927.9,
+        "total": 449.287,
+        "queue": 92.455,
+        "lockUs": 1039,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 15508,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 1138,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1204.55,
+        "total": 311.882,
+        "queue": 46.463,
+        "lockUs": 255548,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 2318,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 33,
+            "lock_us": 6317,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 10,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 808.13,
+        "total": 413.957,
+        "queue": 69.483,
+        "lockUs": 163170,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 5818,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 35,
+            "lock_us": 1313,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 11,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1201.01,
+        "total": 313.284,
+        "queue": 13.476,
+        "lockUs": 409748,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 26727,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 61,
+            "lock_us": 95140,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1111.73,
+        "total": 355.791,
+        "queue": 54.281,
+        "lockUs": 255923,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 32720,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 6304,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 13,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1105.82,
+        "total": 353.774,
+        "queue": 118.099,
+        "lockUs": 163113,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 12452,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 33,
+            "lock_us": 30327,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 14,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 904.04,
+        "total": 356.984,
+        "queue": 90.837,
+        "lockUs": 1182,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 854,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 63,
+            "lock_us": 1586,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 15,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1111.41,
+        "total": 474.573,
+        "queue": 97.37,
+        "lockUs": 330937,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 28769,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 105,
+            "lock_us": 1733,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 16,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1013.16,
+        "total": 366.643,
+        "queue": 80.48,
+        "lockUs": 163428,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 1406,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 79,
+            "lock_us": 6935,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 17,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1094.66,
+        "total": 450.75,
+        "queue": 34.341,
+        "lockUs": 317193,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 58318,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 71,
+            "lock_us": 16873,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 18,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 565.53,
+        "total": 292.491,
+        "queue": 73.93,
+        "lockUs": 753,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 1601,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 39,
+            "lock_us": 1245,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 19,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1094.52,
+        "total": 427.072,
+        "queue": 85.535,
+        "lockUs": 225272,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 3718,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 68,
+            "lock_us": 31145,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 20,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 854.04,
+        "total": 241.384,
+        "queue": 57.679,
+        "lockUs": 168863,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 30686,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 36,
+            "lock_us": 4765,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 21,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 912.88,
+        "total": 277.446,
+        "queue": 59.094,
+        "lockUs": 277965,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 1151,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 32,
+            "lock_us": 1323,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 22,
+        "replica": 1,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 853.9,
+        "total": 227.574,
+        "queue": 20.193,
+        "lockUs": 250099,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 5978,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 32,
+            "lock_us": 44341,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 23,
+        "replica": 2,
+        "injected": true,
+        "ok": true,
+        "answerOk": true,
+        "ms": 549.84,
+        "total": 298.079,
+        "queue": 89.289,
+        "lockUs": 1200,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 2182,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 38,
+            "lock_us": 1039,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 24,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 606.95,
+        "total": 310.854,
+        "queue": 123.39,
+        "lockUs": 928,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 8707,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 1023,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 25,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 880.46,
+        "total": 233.058,
+        "queue": 38.503,
+        "lockUs": 338866,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 994,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 52,
+            "lock_us": 29297,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 26,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 741.93,
+        "total": 276.567,
+        "queue": 86.622,
+        "lockUs": 210716,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 14297,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 62,
+            "lock_us": 957,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 27,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 819.1,
+        "total": 241.297,
+        "queue": 59.818,
+        "lockUs": 303450,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 894,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 34,
+            "lock_us": 38168,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 28,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1035.79,
+        "total": 349.771,
+        "queue": 55.871,
+        "lockUs": 179589,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 30485,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 66,
+            "lock_us": 22147,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 29,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1004.87,
+        "total": 349.767,
+        "queue": 27.015,
+        "lockUs": 243111,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 5268,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 58,
+            "lock_us": 73585,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 30,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 586.17,
+        "total": 285.425,
+        "queue": 92.474,
+        "lockUs": 872,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 1316,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 33,
+            "lock_us": 1191,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 31,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1172.21,
+        "total": 412.127,
+        "queue": 55.488,
+        "lockUs": 279924,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 9587,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 3,
+            "output_tokens": 3,
+            "elapsed_ms": 75,
+            "lock_us": 61152,
+            "origin": "CHAT"
+          }
+        ]
+      }
+    ],
+    "rates": {
+      "lab/ok": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/transient": {
+        "input": 9999999,
+        "output": 9999999
+      },
+      "lab/once": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/always-down": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/latency": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/auth": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/no-tool": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab/blank": {
+        "input": 1000,
+        "output": 3000
+      },
+      "lab-vector/index-only": {
+        "input": 500,
+        "output": 0
+      }
+    }
+  }
+}

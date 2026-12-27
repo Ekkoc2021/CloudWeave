@@ -1,0 +1,404 @@
+{
+  "routeA": {
+    "summary": {
+      "n": 3,
+      "ok": 3,
+      "calls": 3,
+      "estimated": 0,
+      "opened": 0,
+      "downgraded": 0,
+      "tokens": 200,
+      "ms": [
+        2153.99,
+        2378.07,
+        2378.07
+      ],
+      "total": [
+        1384.381,
+        1467.942,
+        1467.942
+      ],
+      "queue": [
+        91.693,
+        106.796,
+        106.796
+      ],
+      "lockUs": [
+        16127,
+        36807,
+        36807
+      ],
+      "seconds": 6.389,
+      "nano": 348000
+    },
+    "rows": [
+      {
+        "n": 0,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 2378.07,
+        "total": 1467.942,
+        "queue": 91.693,
+        "lockUs": 36807,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 42,
+            "output_tokens": 23,
+            "elapsed_ms": 743,
+            "lock_us": 26570,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 1,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 2153.99,
+        "total": 1384.381,
+        "queue": 106.796,
+        "lockUs": 16127,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 42,
+            "output_tokens": 25,
+            "elapsed_ms": 732,
+            "lock_us": 14982,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 1857.36,
+        "total": 1137.257,
+        "queue": 91.354,
+        "lockUs": 811,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 42,
+            "output_tokens": 26,
+            "elapsed_ms": 614,
+            "lock_us": 1903,
+            "origin": "CHAT"
+          }
+        ]
+      }
+    ],
+    "rates": {
+      "chat/deepseek-v4-flash": {
+        "input": 1000,
+        "output": 3000
+      },
+      "alt/qwen3.6-flash": {
+        "input": 500,
+        "output": 1500
+      }
+    }
+  },
+  "routeB": {
+    "summary": {
+      "n": 3,
+      "ok": 3,
+      "calls": 3,
+      "estimated": 0,
+      "opened": 0,
+      "downgraded": 0,
+      "tokens": 739,
+      "ms": [
+        3767.99,
+        4299.79,
+        4299.79
+      ],
+      "total": [
+        3208.77,
+        3336.498,
+        3336.498
+      ],
+      "queue": [
+        85.892,
+        89.824,
+        89.824
+      ],
+      "lockUs": [
+        1609,
+        30256,
+        30256
+      ],
+      "seconds": 11.388,
+      "nano": 1027500
+    },
+    "rows": [
+      {
+        "n": 0,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 3767.99,
+        "total": 3208.77,
+        "queue": 75.452,
+        "lockUs": 1488,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 27,
+            "output_tokens": 249,
+            "elapsed_ms": 2753,
+            "lock_us": 29133,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 1,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 3320.44,
+        "total": 2391.718,
+        "queue": 89.824,
+        "lockUs": 30256,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 27,
+            "output_tokens": 184,
+            "elapsed_ms": 2008,
+            "lock_us": 986,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 4299.79,
+        "total": 3336.498,
+        "queue": 85.892,
+        "lockUs": 1609,
+        "outcomes": [
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "ALLOW",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 27,
+            "output_tokens": 225,
+            "elapsed_ms": 2710,
+            "lock_us": 15606,
+            "origin": "CHAT"
+          }
+        ]
+      }
+    ],
+    "rates": {
+      "chat/deepseek-v4-flash": {
+        "input": 1000,
+        "output": 3000
+      },
+      "alt/qwen3.6-flash": {
+        "input": 500,
+        "output": 1500
+      }
+    }
+  },
+  "budget": {
+    "summary": {
+      "n": 3,
+      "ok": 3,
+      "calls": 3,
+      "estimated": 0,
+      "opened": 0,
+      "downgraded": 3,
+      "tokens": 799,
+      "ms": [
+        4112.69,
+        5233.87,
+        5233.87
+      ],
+      "total": [
+        3264.688,
+        4479.598,
+        4479.598
+      ],
+      "queue": [
+        92.745,
+        263.675,
+        263.675
+      ],
+      "lockUs": [
+        29322,
+        30285,
+        30285
+      ],
+      "seconds": 13.018,
+      "nano": 1117500
+    },
+    "rows": [
+      {
+        "n": 0,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 5233.87,
+        "total": 4479.598,
+        "queue": 263.675,
+        "lockUs": 29322,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 14168,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 27,
+            "output_tokens": 299,
+            "elapsed_ms": 3530,
+            "lock_us": 29351,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 1,
+        "replica": 2,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 4112.69,
+        "total": 3264.688,
+        "queue": 92.745,
+        "lockUs": 4276,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 2537,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 27,
+            "output_tokens": 211,
+            "elapsed_ms": 2566,
+            "lock_us": 31170,
+            "origin": "CHAT"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "replica": 1,
+        "injected": false,
+        "ok": true,
+        "answerOk": true,
+        "ms": 3671.54,
+        "total": 2869.052,
+        "queue": 92.079,
+        "lockUs": 30285,
+        "outcomes": [
+          "COST_LIMIT",
+          "OK"
+        ],
+        "calls": [
+          {
+            "decision": "COST_LIMIT",
+            "basis": "NONE",
+            "outcome": "REJECTED",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "elapsed_ms": null,
+            "lock_us": 20029,
+            "origin": "CHAT"
+          },
+          {
+            "decision": "DOWNGRADE",
+            "basis": "REPORTED",
+            "outcome": "OK",
+            "input_tokens": 27,
+            "output_tokens": 208,
+            "elapsed_ms": 2290,
+            "lock_us": 20807,
+            "origin": "CHAT"
+          }
+        ]
+      }
+    ],
+    "rates": {
+      "chat/deepseek-v4-flash": {
+        "input": 9999999,
+        "output": 9999999
+      },
+      "alt/qwen3.6-flash": {
+        "input": 500,
+        "output": 1500
+      }
+    }
+  }
+}

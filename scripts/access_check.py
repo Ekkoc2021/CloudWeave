@@ -116,6 +116,10 @@ def main():
     admin = MEMBERS+"/admin-"+TAG
     save(admin, profile(scope(), "ADMIN"))
     manager = rotate(admin)
+    current = request("/admin/governance", token=manager)
+    request("/admin/governance/overview", token=manager)
+    request("/admin/governance", dict(expectedRevision=current["revision"], enabled=True,
+            config=current["config"]), "PUT", token=manager, status=403)
     request("/admin/models", token=manager)
     request(MEMBERS, token=manager, status=403)
     request("/admin/access/audit", token=manager, status=403)
