@@ -14,6 +14,7 @@ import java.util.*;
 public class Catalog {
     private final JdbcTemplate db;
     private final Json json;
+    private final PublishedSpecs publishedSpecs;
     private final Audit audit;
     private final List<ReleaseCheck> checks;
     private final ToolInputContract toolInputs;
@@ -58,6 +59,7 @@ public class Catalog {
         this.toolInputs = toolInputs;
         this.db = db;
         this.json = json;
+        this.publishedSpecs = new PublishedSpecs(json);
         this.audit = audit;
         this.checks = checks;
     }
@@ -198,10 +200,12 @@ where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,
                 db
                         .query(
                                 sql,
-                                (r, n) ->
-                                        new Published(
-                                                r.getObject(1, UUID.class),
-                                                json.read(r.getString(2), AgentSpec.class)),
+                                (r, n) -> {
+                                    var release = r.getObject(1, UUID.class);
+                                    return new Published(
+                                            release,
+                                            publishedSpecs.decode(release, r.getString(2)));
+                                },
                                 actor.project(),
                                 key,
                                 id)

@@ -205,6 +205,33 @@ and case when flow_id is null then true else cw_flow_visible(flow_id) end
 
     private record Batch(String agent, UUID release, Page page) {}
 
+    // The async writer must check access again. Do not fetch a page that would be discarded.
+    boolean hasStream(Actor a, UUID id, int cursor) {
+        identities.fresh(a);
+        record Head(String agent, UUID release, boolean readable) {}
+        var heads =
+                db.query(
+                        """
+                        select agent_key,release_id,status in ('queued','running') or seq>?
+                        from cw_run where
+                        """
+                                + VISIBLE,
+                        (r, n) ->
+                                new Head(
+                                        r.getString(1),
+                                        r.getObject(2, UUID.class),
+                                        r.getBoolean(3)),
+                        cursor,
+                        id,
+                        a.project(),
+                        a.client(),
+                        a.user());
+        if (heads.isEmpty()) throw Fault.missing();
+        var head = heads.getFirst();
+        catalog.version(a, head.agent, head.release);
+        return head.readable;
+    }
+
     // Status and events must come from the same snapshot. Do not decode entire prompts and answers.
     Page page(Actor a, UUID id, int cursor) {
         identities.fresh(a);
@@ -313,20 +340,38 @@ update cw_run set status='running',progress_at=clock_timestamp(),started_at=cloc
                 after);
     }
 
+    // A single PostgreSQL statement locks the run, advances its sequence and writes the event.
+    // State transitions already own the row. Streaming emissions must still win the live-run gate.
+    private static final String ADVANCE =
+            """
+            update cw_run set seq=seq+1 where id=? returning id,seq
+            """;
+    private static final String ADVANCE_LIVE =
+            """
+update cw_run set seq=seq+1,progress_at=case when ? then clock_timestamp() else progress_at end
+where id=? and status='running' and (flow_id is null or cw_flow_active(flow_id))
+  and due_at>clock_timestamp()
+  and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp())
+returning id,seq
+""";
+
+    private static String insertEvent(String advance) {
+        return "with advanced as ("
+                + advance
+                + """
+                )
+                insert into cw_event(run_id,seq,kind,data)
+                select id,seq,kind,?::jsonb || jsonb_build_object('seq',seq,'runId',id,'type',kind)
+                from advanced cross join (select ?::text as kind) event_type
+                """;
+    }
+
+    private static final String APPEND = insertEvent(ADVANCE);
+    private static final String EMIT = insertEvent(ADVANCE_LIVE);
+
     private void append(UUID id, String kind, Map<String, ?> values) {
-        int seq =
-                db.queryForObject(
-                        "update cw_run set seq=seq+1 where id=? returning seq", Integer.class, id);
-        Map<String, Object> data = new LinkedHashMap<>(values);
-        data.put("seq", seq);
-        data.put("runId", id);
-        data.put("type", kind);
-        db.update(
-                "insert into cw_event(run_id,seq,kind,data) values(?,?,?,?::jsonb)",
-                id,
-                seq,
-                kind,
-                json.write(data));
+        if (db.update(APPEND, id, json.write(values), kind) != 1)
+            throw new IllegalStateException("事件写入时运行记录已失效");
         if (kind.equals("run.completed")
                 || kind.equals("run.failed")
                 || kind.equals("run.cancelled")) signals.onTerminal(id);
@@ -334,16 +379,9 @@ update cw_run set status='running',progress_at=clock_timestamp(),started_at=cloc
 
     @Transactional
     public void emit(UUID id, String kind, Map<String, ?> data) {
-        if (db.queryForList(
-                        """
-select id from cw_run where id=? and status='running' and (flow_id is null or cw_flow_active(flow_id)) and due_at>clock_timestamp() and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp()) for update
-""",
-                        UUID.class,
-                        id)
-                .isEmpty()) throw new Fault(409, "RUN_STOPPED", "执行已停止或超时");
-        if (kind.equals("answer.delta") || kind.equals("step.started"))
-            db.update("update cw_run set progress_at=clock_timestamp() where id=?", id);
-        append(id, kind, data);
+        boolean progress = kind.equals("answer.delta") || kind.equals("step.started");
+        if (db.update(EMIT, progress, id, json.write(data), kind) != 1)
+            throw new Fault(409, "RUN_STOPPED", "执行已停止或超时");
     }
 
     @Transactional

@@ -90,9 +90,7 @@ public class RunApi {
             @PathVariable UUID id,
             @RequestHeader(name = "Last-Event-ID", defaultValue = "0") int after) {
         if (after < 0) throw Fault.invalid("无效的事件序号");
-        var initial = store.page(a, id, after);
-        if (initial.terminal() && initial.events().isEmpty())
-            return ResponseEntity.noContent().build();
+        if (!store.hasStream(a, id, after)) return ResponseEntity.noContent().build();
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .header("X-Accel-Buffering", "no")
