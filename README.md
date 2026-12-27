@@ -2,7 +2,7 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–25 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–26 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
 - [应用 18 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
@@ -92,6 +92,15 @@ java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
 5. 定时入口仅限负责人。按 UTC 配六段 Cron，秒字段固定为 0。输入持久存储，只放适合定时使用的业务数据，不填凭证。变更流程版本后重新绑定调度。停用调度会清除调度输入，已创建的流程需单独取消。清除终态流程会擦除内容，保留幂等占位、审计和计量。
 6. [第 25 节案例和面试题](docs/guide.html#workflowLab) · [复现、自测与审查](docs/verification/13-workflows.txt) · [五组对照样本](docs/verification/13-samples.json)
 
+## 第 14 阶段 · 生产治理
+
+1. 先迁移至 V13。升级窗口停止旧版消费者，核对新旧工作流读取兼容性。业务库、测试库与恢复库须物理或逻辑隔离。
+2. 进入「生产治理」。项目负责人可配输入长度、覆盖指令信号处理、禁用词和工具、外置阈值、节选长度、保留期和审批窗口。管理者可从已发布应用的新草稿发起灰度。选「保存草稿」，不要直接全量发布。工作流始终使用锁定的应用版本。
+3. 专用工具箱默认关闭，启用前按 [部署与恢复手册](deploy/production/runbook.md) 登记项目端点。内置 isolate_unique 和 isolate_counts 处理本轮文本，分别用于按行去重与统计。成员授权示例为 `isolate_unique/line-check`。原有 MCP 仍只接受受控的远程只读调用。
+4. 画布选择审批节点，可绑定限时报告或停用一项明确版本的调度。导出授权为 `export_report/工作流标识`。停用调度需管理员发起、独立负责人批准。受控操作必须填审批意见，不允许模型直接触发。
+5. 副本摘流仅向部署指定的运维项目负责人开放。先在测试环境直连目标实例演练，检查就绪、存活、在途记录与其他副本承接情况。
+6. [第 26 节面试推演](docs/guide.html#productionLab) · [验证与审查](docs/verification/14-production.txt) · [30 个样本](docs/verification/14-samples.json)
+
 ## 配置顺序
 
 1. 运维登记模型线路。默认的 `chat`、`embed` 来自上表。其他线路由部署端配置 `cw.inference.backends[]` 下的 `project`、`alias`、`kind`、`url`、`key`、`allowedModels`，按项目授权。真实凭证通过部署环境注入。不要开启测试用的回环 HTTP。
@@ -146,4 +155,4 @@ configuration_check 使用模拟模型，额外的缺凭证用例只在默认对
 
 `server` 是 Spring Boot 模块化单体。catalog 管发布，identity 处理成员、企业令牌、委托和对象授权，runtime 负责单次执行，workflow 负责图编排、审批、检查点及调度，knowledge 负责索引和检索，tool 对接授权工具，context 提供记忆接口，model 隔离模型适配，registry 管版本化资源，resilience 管策略、熔断及尝试记录。web 提供原生页面。发布配置保存在 PostgreSQL，模型端点和 MCP 登记按部署配置。OpenViking 仅提供显式启用的临时会话影子对照。
 
-对外部署前核对 [手册中的上线清单](docs/guide.html#review)。企业身份源与工单归属尚待实接。未提供写操作审批、任意脚本执行、历史自动清理和多副本容灾保证。
+对外部署前核对 [手册中的上线清单](docs/guide.html#review)。企业身份源与工单归属尚待实接。仅支持明确列出的平台内审批动作。未提供远程写工具、任意脚本执行、全部历史自动清理或跨机容灾保证。

@@ -99,13 +99,13 @@ async function inspect(browser) {
   const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
   assert.deepEqual(documented.sort(),fields.sort());
   console.log('PASS AgentSpec fields',fields.length,'links',links.length);
-  assert.equal(await p.locator('section').count(),33);
+  assert.equal(await p.locator('section').count(),34);
   assert.equal(await p.locator('#tenancy .aclDrill').count(),6);
   for(const [key,label] of Object.entries({allow:'允许',same:'403',swap:'ACCESS_DENIED',doc:'403',scope:'404',revoke:'401'})){
     await p.locator('#aclCase').selectOption(key, {force:true});
     assert.ok((await p.textContent('#aclOutcome')).startsWith(label));
   }
-  assert.equal(await p.locator('figure').count(),26);
+  assert.equal(await p.locator('figure').count(),28);
   assert.equal(await p.locator('#capabilities .aclDrill').count(),6);
   for(const [scenario,last] of Object.entries({ok:'CW_PENDING',inline:'CW_PENDING',deny:'拒绝',drift:'CONFLICT',retire:'ACCESS_DENIED',drop:'MCP_UNAVAILABLE'})){
     await p.selectOption('#mcpCase',scenario);
@@ -239,11 +239,33 @@ async function inspect(browser) {
     assert.deepEqual(cells.slice(1,4).map(Number),[rows[0].calls,ms[4],ms[9]]);
   }
   console.log('PASS workflow walkthrough, 5 scenarios, 8 drills, 50 raw timings');
+  await p.click('nav [href="#productionLab"]');
+  assert.equal(await p.locator('#productionLab .aclDrill').count(),8);
+  for(const [key,prefix] of Object.entries({job:'409',owner:'403',box:'停止',raw:'314',restore:'复用'})){
+    await p.selectOption('#prodCase',key);
+    assert.ok(await p.isHidden('#prodVerdict'));
+    await p.click('#prodAnswer');
+    assert.ok((await p.textContent('#prodVerdict')).startsWith(prefix));
+  }
+  for(const [ok,failed,prefix] of [[9,1,'回退'],[8,1,'继续'],[10,1,'保留'],[10,0,'保留']]){
+    await p.fill('#prodOk',String(ok));
+    await p.fill('#prodBad',String(failed));
+    assert.ok((await p.textContent('#prodRoute')).startsWith(prefix));
+  }
+  const benchmark=require('../docs/verification/14-samples.json');
+  for(const [key,rows] of Object.entries(benchmark.samples)){
+    const cells=await p.locator('#prodBench [data-case="'+key+'"] td').allInnerTexts();
+    const times=rows.map(r=>r.ms).sort((a,b)=>a-b);
+    assert.equal(times.length,10);
+    assert.ok(rows.every(r=>r.ok&&r.calls===2&&r.chars===Number(cells[1])));
+    assert.deepEqual(cells.slice(2,4).map(Number),[times[4],times[9]]);
+  }
+  console.log('PASS 5 production decisions, 8 drills, release thresholds, 30 tool samples');
   await checkCourse(p);
   await p.fill('#filter','OpenViking');
   const matches=await p.locator('section').evaluateAll(items=>items
     .filter(section=>section.textContent.toLowerCase().includes('openviking')).map(s=>'#'+s.id));
-  assert.ok(matches.length>0 && matches.length<33 && matches.includes('#memory'));
+  assert.ok(matches.length>0 && matches.length<34 && matches.includes('#memory'));
   assert.deepEqual(await p.locator('nav a:visible').evaluateAll(links=>links.map(a=>a.hash)),matches);
   await p.locator('nav [href="#memory"]').click();
   await p.fill('#filter','');
@@ -284,7 +306,7 @@ async function inspect(browser) {
   assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),0);
   assert.equal(await p.locator('#cwEmpty').isVisible(),true);
   await p.click('#cwClear');
-  for(const [s,n] of Object.entries({P:29,D:4,F:20,L:24,N:41})){
+  for(const [s,n] of Object.entries({P:32,D:8,F:24,L:25,N:29})){
    await p.click('[data-pick="'+s+'"]');
    assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),n);
   }
@@ -308,7 +330,7 @@ async function inspect(browser) {
    await p.locator('#'+id).scrollIntoViewIfNeeded();await fits();
   }
   assert.deepEqual(problems,[]);
-  console.log('PASS 33 sections, 26 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
+  console.log('PASS 34 sections, 28 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
 }
 
 async function main() {
