@@ -13,7 +13,7 @@
 
 需要 JDK 21、Maven 3.9、PostgreSQL 16 和 pgvector。页面随服务端打包，启动无需 Node.js 或 Python。
 
-1. 向当前进程注入 `CW_DB_PASSWORD`、`CW_ADMIN_TOKEN`、`CW_CHAT_KEY`、`CW_EMBED_KEY`。前两项分别是开发库密码和自定义平台管理令牌，后两项是 DeepSeek 与百炼的模型密钥。令牌使用独立随机值，32–192 位大小写字母、数字或 `._~-`。不要把凭证写入仓库或粘进对话。
+1. 向当前进程注入 `CW_DB_PASSWORD`、`CW_ADMIN_TOKEN`、`CW_CHAT_KEY`、`CW_EMBED_KEY`。前两项分别是开发库密码和自定义项目所有者令牌，后两项是 DeepSeek 与百炼的模型密钥。令牌使用独立随机值，32–192 位大小写字母、数字或 `._~-`。不要把凭证写入仓库或粘进对话。
 2. 在项目根目录启动本地依赖。若有现成数据库可跳过 Compose，设置 `CW_DB_URL` 和 `CW_DB_USER`。需提供可执行迁移的空库和 vector 扩展。开发容器使用持久卷，首次创建的密码要保留。
 3. 在根目录依次执行以下命令。
 
@@ -29,13 +29,22 @@ java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
 | --- | --- |
 | CW_BIND / CW_PORT | 127.0.0.1 / 8186 |
 | CW_DB_URL / CW_DB_USER | jdbc:postgresql://127.0.0.1:55479/cloudweave / cloudweave |
-| CW_ADMIN_TOKEN / CW_SECOND_TOKEN | line-a 和 line-b 各自的管理员，仅配置的身份生效 |
+| CW_ADMIN_TOKEN / CW_SECOND_TOKEN | line-a 和 line-b 各自的所有者，仅配置的身份生效 |
 | CW_USER_TOKEN | line-a 成员，默认授权应用 assistant、知识库 manual |
 | CW_ALLOWED_AGENTS / CW_ALLOWED_KBS | 上述成员的授权清单，逗号分隔 |
 | CW_CHAT_URL / CW_MODEL | https://api.deepseek.com / deepseek-v4-flash |
 | CW_EMBED_URL / CW_EMBED_MODEL | https://dashscope.aliyuncs.com/compatible-mode / qwen3.7-text-embedding，1024 维 |
 
-模型地址不含末尾 /v1。部署参数见 [application.yml](server/src/main/resources/application.yml)。要替换演示身份，按项目配置完整 cw.clients 列表。共享服务令牌不能区分终端员工，正式接入前需要网关身份委托或企业登录。使用外部模型前确认数据可出域。Compose 仅用于开发。
+模型地址不含末尾 /v1。部署参数见 [application.yml](server/src/main/resources/application.yml)。要替换演示身份，按项目配置完整 cw.clients 列表。共享服务令牌不能区分终端员工。请为个人建立独立映射，业务后端可申请最小范围的临时委托。使用外部模型前确认数据可出域。Compose 仅用于开发。
+
+## 第 08 阶段 · 访问权限
+
+1. 先在所属项目发布应用、入库文档、登记只读工具。所有者打开「访问权限」，按成员选择角色、启用状态、并发、应用、文档与工具对象。授权示例和角色表见[单文件手册第 20 节](docs/guide.html#tenancy)。
+2. API 密钥成员保存后单独签发密钥。明文只返回一次，过期、停用或轮换后不能再用。保存任何变更都会更换授权范围，旧密钥、派生委托和历史入口同时失效。旧部署身份保留整库授权，普通部署令牌只允许本地日期工具，远程工单改用独立成员授权。部署客户端不能以 `m.` 或 `d.` 开头，令牌保留 `cw8_` 前缀供平台签发使用。
+3. 企业令牌使用部署属性 `cw.enterprise.issuer`、`cw.enterprise.audience`、`cw.enterprise.public-key`，可通过 Spring 外部配置或 SPRING_APPLICATION_JSON 注入。公钥使用 X.509 SubjectPublicKeyInfo PEM。三项都留空时关闭此方式，缺项启动失败。成员页选择企业访问令牌，绑定 client_id、sub。受信签发方须控制 project、client_id、sub，不能由员工自行填写。服务端校验 RS256 签名、签发者、受众及 exp，通过 project + client_id + sub 查询已启用成员。登录页可填入访问令牌，也可通过 Authorization Bearer 传入。未提供企业登录重定向与在线注销通知。
+4. 已获委托资格的开发者或使用者可在页面或 `POST /v1/delegations` 选择一个应用与授权子集。委托只在本平台生效，最多 900 秒。业务系统仍负责校验工单真实归属。所有者可在页面查阅授权变更并撤销委托。
+
+在隔离数据库中执行 Flyway V6。测试环境按下文加载 test-resilience.json、模型与 MCP 模拟服务，先运行 `python scripts/access_check.py` 生成合成资源，再运行 `node scripts/access_ui_check.cjs`。脚本不适用于生产库。详见[验证与审查](docs/verification/08-access.txt)。
 
 ## 配置顺序
 
@@ -89,6 +98,6 @@ configuration_check 使用模拟模型，额外的缺凭证用例只在默认对
 
 ## 服务边界
 
-`server` 是 Spring Boot 模块化单体。catalog 管发布，identity 解析服务身份，runtime 负责任务与图，knowledge 负责索引和检索，tool 对接授权工具，context 提供记忆接口，model 隔离模型适配，registry 管版本化资源，resilience 管策略、熔断及尝试记录。web 提供原生页面。发布配置保存在 PostgreSQL，模型端点和 MCP 登记按部署配置。OpenViking 只预留接口。
+`server` 是 Spring Boot 模块化单体。catalog 管发布，identity 处理成员、企业令牌、委托和对象授权，runtime 负责任务与图，knowledge 负责索引和检索，tool 对接授权工具，context 提供记忆接口，model 隔离模型适配，registry 管版本化资源，resilience 管策略、熔断及尝试记录。web 提供原生页面。发布配置保存在 PostgreSQL，模型端点和 MCP 登记按部署配置。OpenViking 只预留接口。
 
-对外部署前核对 [手册中的上线清单](docs/guide.html#review)。默认未提供员工 SSO、写操作审批、任意脚本执行、文档级 ACL、自动清理和多副本容灾保证。
+对外部署前核对 [手册中的上线清单](docs/guide.html#review)。企业身份源与工单归属尚待实接。未提供写操作审批、任意脚本执行、历史自动清理和多副本容灾保证。
