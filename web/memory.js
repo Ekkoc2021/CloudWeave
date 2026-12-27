@@ -63,10 +63,12 @@ listen(el('memoryForm'),'submit',async()=>{
 });
 function resetMemoryReport(){
   reportedRun=null;
+  el('runTimeline').replaceChildren();
   el('contextPanel').hidden=true;
 }
 function rememberRun(run){
   reportedRun=run;
+  el('runTimeline').replaceChildren();
   text('contextReport','当前会话 · 正在准备上下文');
   el('contextPanel').hidden=false;
 }

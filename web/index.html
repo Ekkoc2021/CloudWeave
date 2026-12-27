@@ -11,11 +11,12 @@
 <script defer src="/capabilities.js"></script>
 <script defer src="/retrieval.js"></script>
 <script defer src="/memory.js"></script>
+<script defer src="/governance.js"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
 <rect width="40" height="40" rx="11" fill="#176754"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#e7ffce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
-<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="memories" class="admin">记忆模板</button><button data-go="models" class="admin">模型中心</button><button data-go="policies" class="admin">容错策略</button><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
+<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="memories" class="admin">记忆模板</button><button data-go="models" class="admin">模型中心</button><button data-go="governance" class="admin">资源与运营</button><button data-go="policies" class="admin">容错策略</button><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
 <div id="account" hidden><span id="who"></span><button id="logout" class="quiet">退出</button></div></header>
 <main>
 <section id="entry">
@@ -61,6 +62,26 @@
 <div id="history"></div>
 </form>
 </div>
+</section>
+<section id="governance" class="stack" hidden>
+<div class="row"><div><small id="opsUpdated"></small><h1>资源与运营</h1></div><div class="actions"><select id="opsWindow" aria-label="统计窗口"><option value="5">近 5 分钟</option><option value="15">近 15 分钟</option><option value="60">近 1 小时</option></select><button id="opsRefresh">刷新指标</button></div></div>
+<div id="opsAlerts" role="status"></div>
+<div id="opsMetrics"></div>
+<div class="panel stack"><h2>模型尝试与熔断</h2><p id="opsReasons"></p><div class="opsTable" id="opsCircuits"></div>
+<h3>最近 40 次调用与拦截</h3><div class="opsTable" id="opsRecent"></div></div>
+<div class="panel stack"><div class="row"><h2>按日核算</h2><div class="actions"><input type="date" aria-label="UTC 账单日" id="opsDay"><button id="opsQuery">核对</button><button id="opsExport">导出 JSON</button></div></div>
+<p id="opsReconcile"></p><small>按预留时刻归入 UTC 自然日。费率按元 / 百万 Token 展示。缺价按 0 展示，未回执保留预留金额。差额只核对内部账本，供应商折扣、缓存价格及发票需另行核对。</small>
+<div id="opsBill" class="opsTable"></div></div>
+<form id="opsForm" class="panel stack"><div class="row"><h2 id="opsTitle"></h2><button type="button" data-go="governance">重新载入</button></div>
+<small id="opsRole"></small>
+<fieldset class="stack" id="opsFieldset"><div class="actions" id="opsVersions"></div>
+<div class="grid" id="opsFields"></div>
+<small>项目和集群在途上限同时生效，受部署上限及成员授权约束。静默、续写期限、最短答复、工具决策低输出和日限额设为 0 可关闭。总截止时间仍然生效。</small>
+<label><input type="checkbox" id="opsCheaper">预算不足时尝试已授权的备用线路</label>
+<small>仅在首次输出与工具返回前允许降档。超 TPM 须选更小的预留量，超日限额须选更低的预估费用。开启日限额时未定价的调用会被阻止。</small>
+<div class="row"><h3>费率 · 元 / 百万 Token</h3><button type="button" id="opsAdd">添加费率</button></div>
+<datalist id="opsModels"></datalist><div id="opsPrices"></div>
+<button id="opsSave" class="primary">发布项目规则</button></fieldset></form>
 </section>
 <section id="memories" hidden>
 <div class="row"><h1>记忆模板</h1><button id="newMemory">＋ 新建</button></div>
@@ -294,7 +315,7 @@
 <div class="actions"><button class="primary">保存草稿</button><button type="button" data-go="home">返回应用</button></div></form></section>
 <section id="chat" hidden>
 <div class="row"><div><p class="eyebrow" id="address"></p><h2 id="agent"></h2></div><button id="fresh">＋ 新对话</button></div>
-<div class="panel" id="contextPanel" hidden><div class="row"><small id="contextReport" aria-live="polite"></small><button id="clearMemory" type="button">清除此版本对话</button></div></div>
+<div class="panel" id="contextPanel" hidden><div class="row"><small id="contextReport" aria-live="polite"></small><button id="runTrace" type="button">查看运行链路</button><button id="clearMemory" type="button">清除此版本对话</button></div><div id="runTimeline" aria-live="polite"></div></div>
 <div id="thread" aria-live="polite"></div>
 <form id="compose" class="panel">
 <div id="fields" class="grid"></div>

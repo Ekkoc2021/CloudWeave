@@ -100,6 +100,7 @@ async function go(id) {
   if (id === 'policies') await loadPolicies();
   if (id === 'kb') await loadKnowledge();
   if (id === 'memories') await loadMemory();
+  if (id === 'governance') await loadGovernance();
   if (id === 'home') {
     await refresh();
     el('search').value = '';

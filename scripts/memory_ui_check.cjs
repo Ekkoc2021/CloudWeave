@@ -64,6 +64,9 @@ async function check(browser){
  assert.ok((await p.locator('.bubble:not(.mine)').last().textContent()).includes('CWM708'));
  await fits();
  const run=(await p.textContent('#progress')).split(' · ')[1];
+ await click('runTrace');
+ await ready('runTimeline:has-text("CHAT")');
+ assert.ok(!(await p.textContent('#runTimeline')).includes('CWM708'));
  await click('clearMemory');
  await p.waitForSelector('#contextPanel',{state:'hidden'});
  assert.equal((await p.request.get(root+'/v1/runs/'+run,{headers})).status(),404);
