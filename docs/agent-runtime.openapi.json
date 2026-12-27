@@ -3308,7 +3308,8 @@
           "rerankTokens",
           "elapsedMs",
           "hot",
-          "fallbacks"
+          "fallbacks",
+          "rejected"
         ],
         "properties": {
           "mode": {
@@ -3355,6 +3356,14 @@
                 "RRF_ONLY",
                 "KEYWORD_ONLY"
               ]
+            }
+          },
+          "rejected": {
+            "type": "object",
+            "description": "候选截断前，各证据条件首个未通过原因的计数。标识符、缺失主题、未知主题、词项覆盖不足分别记为 IDENTIFIER、MISSING_TOPIC、UNKNOWN_TOPIC、COVERAGE。缓存命中或未拦截时为空对象，不包含问题与正文。",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
             }
           }
         }
