@@ -2,9 +2,10 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [离线学习手册](docs/guide.html) 在浏览器直接打开，包含流程图、操作实验、取舍和审查。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–19 用于工程查阅。
+- [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
-- [应用 14 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
+- [应用 15 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
 - [运行 API](docs/agent-runtime.openapi.json) · [迭代顺序](docs/plan.md) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
 
@@ -44,6 +45,8 @@ java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
 4. 在「配置与发布」选择「自由组合」，按需启用历史、知识、工具、必调清单和 Skill，绑定对话模型与策略版本并发布。旧应用仍可用原有三模板。修改模型或策略会生成新版本，需重新绑定并发布。停用会阻断该标识所有历史版本的后续解析。
 5. 用独立应用页验证，复制 runId 到「容错策略」看尝试明细。业务后端只调用运行 API，不需引入平台 JAR。管理令牌仅用于管理端。
 
+应用可用 `limits.historyChars` 设置历史字符上限（1–12000），用 `limits.toolCalls` 设置每轮工具额度（1–4，包含 load_skill）。省略时保留原有上限。模型凭证未配置时禁止发布。业务前端从 `GET /v1/agents` 读取 `requiredInputs`，在提交运行前收集这些必填字段。校验失败返回 400，未创建运行，补齐后可重用原幂等键。详见[配置与架构复审](docs/verification/07-configuration-review.txt)。
+
 ## 重跑验证
 
 请用独立测试库和合成资料。集成测试会领取队列任务，运行时不要共用业务库。先关闭应用，设置 CW_DB_TEST=true 及测试库连接，执行 `mvn -f server/pom.xml clean package`。未设置开关时仅执行单元测试。随后正常启动服务。
@@ -75,13 +78,14 @@ java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
 在两个独立终端运行 `python scripts/mcp_fixture.py` 和 `python scripts/model_fixture.py`。主机上的 18193 和 18194 仅供回环模拟。第三个终端需有 CW_ADMIN_TOKEN、CW_SECOND_TOKEN、CW_USER_TOKEN。先验证故障和页面，再停止其他测试流量运行四方案对照。
 
 ```sh
+python scripts/configuration_check.py
 python scripts/resilience_check.py
 node scripts/centers_check.cjs
 python scripts/compare_policies.py result.json
 node scripts/guide_check.cjs
 ```
 
-centers_check 会调用真实对话与向量服务，需给服务端注入真实密钥。故障与性能脚本只选择模拟模型。浏览器检查使用可解析的 playwright 模块和本机 Chrome，guide_check 仅检查离线手册。结束后关闭测试进程并清除本次的测试配置，切勿沿用模拟身份、服务或测试数据。结果见 [容错自测和审查](docs/verification/07-resilience.txt) 与 [对照样本](docs/verification/07-performance.json)。
+configuration_check 使用模拟模型，额外的缺凭证用例只在默认对话密钥留空时执行。centers_check 会调用真实对话与向量服务，需给服务端注入真实密钥。故障与性能脚本只选择模拟模型。浏览器检查使用可解析的 playwright 模块和本机 Chrome，guide_check 仅检查离线手册。结束后关闭测试进程并清除本次的测试配置，切勿沿用模拟身份、服务或测试数据。结果见 [容错自测和审查](docs/verification/07-resilience.txt) 与 [对照样本](docs/verification/07-performance.json)。
 
 ## 服务边界
 

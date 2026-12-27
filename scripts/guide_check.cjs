@@ -33,6 +33,46 @@ async function checkPerformanceReport(page) {
   console.log('PASS 288 observations, 12 summaries and all comparison rows');
 }
 
+async function checkCourse(p) {
+  const ids = await p.locator('#qList details').evaluateAll(nodes => nodes.map(q => q.id));
+  const expected = (letter,n) => Array.from({length:n}, (_,i) => letter+String(i+1).padStart(2,'0'));
+  assert.deepEqual(ids, [...expected('Q',52), ...expected('S',25)]);
+  assert.equal(await p.locator('.q .drill strong').count(),77);
+  assert.equal(await p.locator('.q .qactions a').count(),77);
+  for(let i=0;i<6;i++){
+    assert.equal(await p.locator('#walkBody article:visible').count(),1);
+    assert.ok((await p.textContent('#walkBody article:visible h3')).startsWith((i+1)+' / 6'));
+    await p.click('#walkNext');
+  }
+  assert.equal(await p.locator('#walkPrev').isDisabled(),true);
+  await p.click('#walkTabs button:last-child');
+  await p.click('#walkPrev');
+  assert.match(await p.textContent('#walkBody article:visible pre'),/CW_PENDING/);
+  for(const [i,n] of [10,10,8,6,8,10,3,5,4,4,9].entries()){
+    await p.selectOption('#qCategory',String(i));
+    assert.equal(await p.locator('.q:visible').count(),n);
+  }
+  await p.click('#qReset');
+  await p.fill('#qSearch','Q40');
+  assert.equal(await p.locator('.q:visible').count(),1);
+  await p.click('#qDraw');
+  assert.equal(await p.locator('.q.chosen').getAttribute('id'),'Q40');
+  assert.equal(await p.locator('.q[open]').count(),0);
+  await p.click('#Q40 summary');
+  await p.click('#Q40 .mark');
+  await p.fill('#qSearch','');
+  await p.check('#qOnly');
+  assert.equal(await p.locator('.q:visible').count(),1);
+  await p.fill('#qSearch','not-a-cloudweave-question');
+  assert.equal(await p.locator('#qDraw').isDisabled(),true);
+  await p.click('#topics ~ .table a[href="#S13"]');
+  await p.waitForSelector('#S13[open]');
+  await p.click('#qClose');
+  assert.equal(await p.locator('.q[open]').count(),0);
+  await p.click('#qReset');
+  console.log('PASS six walkthrough steps, 52 + 25 prompts, 11 groups, follow-ups, draw, review and links');
+}
+
 async function inspect(browser) {
   const p=await browser.newPage({viewport:{width:1366,height:900},reducedMotion:'reduce'});
   const problems=[];
@@ -46,17 +86,29 @@ async function inspect(browser) {
     if(link.startsWith('#'))assert.equal(await p.locator(link).count(),1,link);
     else assert.ok(fs.existsSync(resolve(dirname(manual),link)),link);
   }
+  const excerpts=await p.locator('#lab pre').allTextContents();
+  assert.equal(excerpts.length,2);
+  const condensed=s=>s.replace(/\s+/g,'');
+  for (const [i,path] of ['runtime/RunStore','model/ChatGateway'].entries()) {
+    const source=fs.readFileSync(resolve(__dirname,'../server/src/main/java/io/cloudweave/'+path+'.java'),'utf8');
+    assert.ok(condensed(source).includes(condensed(excerpts[i])),path+' teaching excerpt needs review');
+  }
+  console.log('PASS two Java teaching excerpts match delivery sources');
   const spec=fs.readFileSync(resolve(__dirname,'../server/src/main/java/io/cloudweave/catalog/AgentSpec.java'),'utf8');
-  const fields=[...spec.split('public AgentSpec(')[0].matchAll(/(?:String|Mode|int| String>) (\w+)[,)]/g)].map(x=>x[1]);
+  const fields=[...spec.split('public AgentSpec(')[0].matchAll(/(?:String|Mode|RunLimits|int| String>) (\w+)[,)]/g)].map(x=>x[1]);
   const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
   assert.deepEqual(documented.sort(),fields.sort());
   console.log('PASS AgentSpec fields',fields.length,'links',links.length);
-  assert.equal(await p.locator('section').count(),19);
-  assert.equal(await p.locator('figure').count(),10);
+  assert.equal(await p.locator('section').count(),27);
+  assert.equal(await p.locator('figure').count(),14);
   const fits=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
   await fits();
+  await checkCourse(p);
   await p.fill('#filter','OpenViking');
-  assert.ok(await p.locator('nav a:visible').count()<8);
+  const matches=await p.locator('section').evaluateAll(items=>items
+    .filter(section=>section.textContent.toLowerCase().includes('openviking')).map(s=>'#'+s.id));
+  assert.ok(matches.length>0 && matches.length<27 && matches.includes('#memory'));
+  assert.deepEqual(await p.locator('nav a:visible').evaluateAll(links=>links.map(a=>a.hash)),matches);
   await p.locator('nav [href="#memory"]').click();
   await p.fill('#filter','');
   await p.click('[href="#graph"]');
@@ -102,6 +154,11 @@ async function inspect(browser) {
   }
   await p.click('#cwClear');
   await p.setViewportSize({width:390,height:844});
+  await p.fill('#qSearch','S25');
+  await p.click('#S25 summary');
+  await fits();
+  await p.click('#qReset');
+  await p.click('#qClose');
   await p.click('#mobile button');
   await p.click('nav [href="#overview"]');
   await p.evaluate(()=>window.scrollTo(0,0));
@@ -115,7 +172,7 @@ async function inspect(browser) {
    await p.locator('#'+id).scrollIntoViewIfNeeded();await fits();
   }
   assert.deepEqual(problems,[]);
-  console.log('PASS 19 sections, 10 diagrams, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
+  console.log('PASS 27 sections, 14 diagrams, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
 }
 
 async function main() {
