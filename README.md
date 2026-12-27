@@ -163,3 +163,10 @@ configuration_check 使用模拟模型，额外的缺凭证用例只在默认对
 `server` 是 Spring Boot 模块化单体。catalog 管发布，identity 处理成员、企业令牌、委托和对象授权，runtime 负责单次执行，workflow 负责图编排、审批、检查点及调度，knowledge 负责索引和检索，tool 对接授权工具，context 提供记忆接口，model 隔离模型适配，registry 管版本化资源，resilience 管策略、熔断及尝试记录。web 提供原生页面。发布配置保存在 PostgreSQL，模型端点和 MCP 登记按部署配置。OpenViking 仅提供显式启用的临时会话影子对照。
 
 对外部署前核对 [手册中的上线清单](docs/guide.html#review)。企业身份源与工单归属尚待实接。仅支持明确列出的平台内审批动作。未提供远程写工具、任意脚本执行、全部历史自动清理或跨机容灾保证。
+
+## 第 16 阶段 · 企业业务闭环
+
+1. 先在演练库备份和验证 V15，更新所有运行、调度和管理副本后才启用新授权。旧节点无法执行单次绑定，混跑期间禁止签发单任务委托。回滚前关闭入口、撤销所有此类委托、核对未结工单，保留发件箱和审计。
+2. 进入「业务助手」从专线、资费、值班交接或项目模板创建新草稿。复核模型、知识库与工具，发布后单独授予成员权限。在「访问权限」勾选单任务，锁定当前发布版本。在「记忆模板」可选窗口外词项或混合检索。在「业务助手」按库配置热区。
+3. 派单默认不可用。配置部署端点并完成[工单联调与回退](deploy/production/tickets.md)后，才可在负责人审批节点绑定派发。审批完成后到台账确认下游回执。
+4. [业务接口](docs/agent-runtime.openapi.json) · [面试案例](docs/guide.html#businessLab) · [审查与复测](docs/verification/16-business.txt) · [对比样本](docs/verification/16-samples.json)
