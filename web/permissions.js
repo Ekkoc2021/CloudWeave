@@ -107,7 +107,7 @@ async function loadPermissions(focus) {
   for (const g of grants) {
     const row = make('div','','row');
     row.append(make('span',[g.member, ...g.rights.agents, ...g.rights.documents, ...g.rights.objects,
-      dateLabel(g.expiresAt),g.active?'有效':'已失效'].join(' · ')));
+      g.taskRelease?(g.boundRun?'已绑定 '+g.boundRun:'单任务待使用'):'限时多次',dateLabel(g.expiresAt),g.active?'有效':'已失效'].join(' · ')));
     if (g.active) row.append(action('撤销',async () => {
       await api(grantsApi+'/'+g.id+'/revoke','POST');
       await loadPermissions(selectedMember?.member);
@@ -142,7 +142,7 @@ listen(el('rotate'),'click',async () => {
 listen(el('delegateForm'),'submit',async () => {
   const selected = id => Array.from(el(id).querySelectorAll(':checked'),n=>n.value);
   const rights = {agents:[value('delegateApp')], documents:selected('delegateDocs'), objects:selected('delegateObjects')};
-  const result = await api(grantsApi,'POST',{seconds:Number(value('seconds')), rights});
+  const result = await api(grantsApi,'POST',{seconds:Number(value('seconds')),singleRun:el('singleRun').checked, rights});
   try { await loadPermissions(); } finally { reveal(result); }
 });
 

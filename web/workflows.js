@@ -180,16 +180,18 @@ const flowEditor = (() => {
       field(n,'match','命中出口',outs);
     }
     if(n.kind==='APPROVAL') {
-      const effect=field({kind:n.effect?.kind||''},'kind','审批通过后执行',[['','仅复核'],['EXPORT_REPORT','生成限时报告'],['PAUSE_SCHEDULE','停用指定调度']]);
+      const effect=field({kind:n.effect?.kind||''},'kind','审批通过后执行',[['','仅复核'],['EXPORT_REPORT','生成限时报告'],['PAUSE_SCHEDULE','停用指定调度'],['DISPATCH_TICKET','派发工单']]);
       effect.oninput=()=>{
         n.effect=effect.value?{kind:effect.value}:null;
-        if(effect.value==='PAUSE_SCHEDULE')n.review='OWNER';
+        if(['PAUSE_SCHEDULE','DISPATCH_TICKET'].includes(effect.value))n.review='OWNER';
+        if(effect.value==='DISPATCH_TICKET')n.next='END';
         select(n.id);
       };
-      if(n.effect?.kind==='PAUSE_SCHEDULE'){
-        form.append(make('small','仅负责人可批准。须绑定当前启用的任务和调度版本。'));
-        field(n.effect,'target','调度标识');
-        const version=field(n.effect,'version','调度版本');
+      if(['PAUSE_SCHEDULE','DISPATCH_TICKET'].includes(n.effect?.kind)){
+        const ticket=n.effect.kind==='DISPATCH_TICKET';
+        form.append(make('small',ticket?'仅负责人可批准。终点动作，授予 dispatch_ticket/工单号 后才可发起。':'仅负责人可批准。须绑定当前启用的任务和调度版本。'));
+        field(n.effect,'target',ticket?'工单号 · WO- 开头':'调度标识');
+        const version=field(n.effect,'version',ticket?'工单版本':'调度版本');
         version.type='number';
         version.min=1;
         version.oninput=()=>{n.effect.version=Number(version.value);};

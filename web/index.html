@@ -14,11 +14,12 @@
 <script defer src="/governance.js"></script>
 <script defer src="/workflows.js"></script>
 <script defer src="/production.js"></script>
+<script defer src="/business.js"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
 <rect width="40" height="40" rx="11" fill="#176754"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#e7ffce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
-<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="flows" id="flowsNav">工作流</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="memories" class="admin">记忆模板</button><button data-go="models" class="admin">模型中心</button><button data-go="governance" class="admin">资源与运营</button><button data-go="production" class="admin">生产治理</button><button data-go="policies" class="admin">容错策略</button><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
+<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="flows" id="flowsNav">工作流</button><button data-go="edit" class="admin">配置与发布</button><button data-go="business" class="admin">业务助手</button><button data-go="kb" class="admin">知识库</button><button data-go="memories" class="admin">记忆模板</button><button data-go="models" class="admin">模型中心</button><button data-go="governance" class="admin">资源与运营</button><button data-go="production" class="admin">生产治理</button><button data-go="policies" class="admin">容错策略</button><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
 <div id="account" hidden><span id="who"></span><button id="logout" class="quiet">退出</button></div></header>
 <main>
 <section id="entry">
@@ -98,6 +99,38 @@
 <label>巡检内容<textarea id="flowScheduledMessage" required maxlength="16000"></textarea></label><div class="grid" id="flowCronArgs"></div>
 <button class="primary">保存并启用</button></form><div id="flowScheduleList"></div></div>
 </section>
+<section id="business" class="stack" hidden>
+<div class="row"><h1>业务助手</h1><button id="businessReload">刷新数据</button></div>
+<div class="grid">
+<form class="panel stack" id="createAssistant"><h2>从模板创建草稿</h2>
+<label>业务模板<select id="recipe"></select></label>
+<div class="grid"><label>新应用标识<input id="recipeTarget" required maxlength="64" placeholder="fiber-west"></label>
+<label>显示名称<input id="recipeName" required maxlength="80" placeholder="西区专线助手"></label></div>
+<label>业务线<input id="recipeLine" required maxlength="48" placeholder="政企专线"></label>
+<label id="recipeKbField">知识库<select id="recipeKb"></select></label>
+<small id="recipeTip"></small><button class="primary">创建并审阅草稿</button>
+</form>
+<form class="panel stack" id="saveRecipe"><h2>复用已发布配置</h2>
+<label>来源应用<select id="recipeSource" required></select></label>
+<label>模板标识<input id="recipeKey" required maxlength="64" placeholder="field-support"></label>
+<small>保存当前线上版本的配置，保留资源引用。新应用需单独授权和发布。</small>
+<button>保存为新版本</button><div id="recipeList" class="stack"></div>
+</form>
+</div>
+<form class="panel stack" id="heatForm"><h2>文档热区</h2>
+<div class="grid"><label>知识库<select id="heatKb" required></select></label>
+<label>UTC 定时刷新 · 秒 分 时 日 月 周<input id="heatCron" required maxlength="80" value="0 */15 * * * *"></label>
+<label>统计时长 · 小时<input id="heatHours" type="number" required min="1" max="168" value="24"></label>
+<label>热门片段数<input id="heatTop" type="number" required min="1" max="100" value="10"></label>
+<label>节选字数 · 0 关闭<input id="heatChars" type="number" min="0" max="480" value="120" required></label></div>
+<div class="row"><label><input type="checkbox" id="heatEnabled">记录授权检索返回的片段</label>
+<button>保存策略</button><button id="heatNow" type="button">立即聚合</button></div>
+<small id="heatLabel"></small><div class="stack" id="hotList"></div>
+</form>
+<div class="panel stack" id="dispatchPanel"><h2>派单台账 · 最近 100 条</h2>
+<small>流程完成表示审批已入账。派单结果以下列凭据为准。补偿需要负责人填写原因，状态未知时只能查证。</small>
+<div id="dispatchList" class="stack"></div></div>
+</section>
 <section id="production" class="stack" hidden>
 <div class="row"><div><small class="eyebrow">CLOUDWEAVE　/　RELEASE</small><h1>生产治理</h1></div><button data-go="production">重新载入</button></div>
 <div class="panel stack">
@@ -120,7 +153,7 @@
 <label><input id="boxEnabled" type="checkbox">允许使用隔离工具</label></div>
 <div class="grid"><label>禁止的文字片段（每行一项）<textarea rows="3" id="riskWords"></textarea></label>
 <label>禁用工具或动作（每行一项）<textarea rows="3" id="riskTools" placeholder="lookup_ticket"></textarea></label></div>
-<small>隔离工具仅处理本轮输入。普通成员需授权 isolate_unique/应用标识 或 isolate_counts/应用标识。导出授予 export_report/工作流标识。审批节点可绑定报告导出和停用调度，两种动作均不能由模型调用。</small>
+<small>隔离工具仅处理本轮输入。普通成员需授权 isolate_unique/应用标识 或 isolate_counts/应用标识。导出授予 export_report/工作流标识。工单授权使用 dispatch_ticket/WO-21。报告、停用调度与派单都由审批节点控制。</small>
 <button class="primary">发布项目规则</button></form>
 <form class="panel stack" id="launchForm" hidden>
 <div class="row"><div><small class="eyebrow">ADMISSION　/　项目负责人</small><h2 id="launchTitle">生产准入</h2></div><button type="button" id="launchReload">放弃修改并刷新</button></div>
@@ -181,6 +214,14 @@
 <label>压缩 %<input id="memCompact" type="number" min="3" max="100" value="90" required></label>
 </div>
 <output id="budgetPreview"></output>
+<label>窗口外历史提问<select id="archiveMode"><option value="">关闭</option><option value="KEYWORD">词项</option><option value="HYBRID">混合检索</option></select></label>
+<div class="grid" id="archiveOptions" hidden>
+<label>最多提问数<input id="archiveK" type="number" min="1" max="4" value="2" required></label>
+<label>最多 token<input id="archiveTokens" type="number" min="32" max="512" value="160" required></label>
+<label id="archiveModelField">向量模型<select id="archiveModel"></select></label>
+<label id="archiveFallbackField"><input id="archiveFallback" type="checkbox">向量服务失败退回词项</label>
+<small>从回看范围检索，优先保留近期问答。混合模式每次最多增加 5 次向量调用。</small>
+</div>
 <div id="structuredFields" class="grid">
 <label>压缩后最多保留完整问答 · 轮<input id="keepTurns" type="number" min="0" max="10" value="1" required></label>
 <label>摘要预算 · token<input id="summaryTokens" type="number" min="32" max="2048" value="256" required></label>
@@ -382,6 +423,7 @@
 <h2>签发短期委托</h2><p>只允许一个应用，按需勾选文档及工具。被委托方独立对话，共用你的并发额度，不能转授。</p>
 <div class="grid"><label>应用<select required id="delegateApp"></select></label>
 <label>有效秒数（最多 900）<input type="number" id="seconds" min="1" max="900" value="300" required></label></div>
+<label><input type="checkbox" id="singleRun">单任务授权 · 锁定线上版本，仅允许一个新任务，同一请求键仍可重放</label>
 <div class="grid"><div id="delegateDocs"></div><div id="delegateObjects"></div></div>
 <button class="primary" id="issueGrant">签发委托</button></form>
 <div class="panel monitor"><h2>最近的委托</h2><div id="grantList"></div></div>

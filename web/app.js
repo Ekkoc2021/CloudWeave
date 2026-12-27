@@ -102,6 +102,7 @@ async function go(id) {
   if (id === 'memories') await loadMemory();
   if (id === 'governance') await loadGovernance();
   if (id === 'flows') await loadFlows();
+  if (id === 'business') await loadBusiness();
   if (id === 'production') await loadProduction();
   if (id === 'home') {
     await refresh();

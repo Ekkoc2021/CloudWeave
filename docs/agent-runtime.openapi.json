@@ -1715,6 +1715,460 @@
           }
         }
       }
+    },
+    "/admin/templates": {
+      "get": {
+        "operationId": "listTemplates",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "项目业务模板历史",
+        "responses": {
+          "200": {
+            "description": "项目业务模板历史",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Recipe"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/admin/templates/{key}": {
+      "put": {
+        "operationId": "saveTemplate",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "保存指定发布版本或停用模板",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeCapture"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "保存指定发布版本或停用模板",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/admin/templates/apply": {
+      "post": {
+        "operationId": "applyTemplate",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "仅创建新草稿。专线和资费预设必须指定知识库",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeUse"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "仅创建新草稿。专线和资费预设必须指定知识库",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecipeDraft"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/admin/heat": {
+      "get": {
+        "operationId": "listHeat",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "本项目文档热区策略",
+        "responses": {
+          "200": {
+            "description": "本项目文档热区策略",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HeatView"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/admin/heat/{kb}": {
+      "put": {
+        "operationId": "configureHeat",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "修改热区策略，停用即清除统计和节选",
+        "parameters": [
+          {
+            "name": "kb",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeatChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "已受理"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      },
+      "get": {
+        "operationId": "readHeat",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "管理员读取有效热门片段",
+        "parameters": [
+          {
+            "name": "kb",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "管理员读取有效热门片段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HotSource"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/admin/heat/{kb}/refresh": {
+      "post": {
+        "operationId": "refreshHeat",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "手动聚合当前窗口",
+        "parameters": [
+          {
+            "name": "kb",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "已受理"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/admin/dispatches": {
+      "get": {
+        "operationId": "dispatches",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "负责人查看最近一百条派单，流程完成仅表示审批入账",
+        "responses": {
+          "200": {
+            "description": "负责人查看最近一百条派单，流程完成仅表示审批入账",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Dispatch"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/admin/dispatches/{id}/compensate": {
+      "post": {
+        "operationId": "compensate",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "非发起人负责人发起补偿。须为 APPLIED 并匹配当前版本",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "已受理"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/admin/dispatches/{id}/verify": {
+      "post": {
+        "operationId": "verifyDispatch",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "负责人对 MANUAL 动作再次查证，仅查询原动作",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketAction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "已受理"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2258,7 +2712,7 @@
             },
             "uniqueItems": true,
             "maxItems": 500,
-            "description": "current_date 或工具名/对象，例如 lookup_ticket/WO-21。"
+            "description": "当前日期 current_date 或工具名/对象。dispatch_ticket/WO-21 用于审批流程的固定动作，委托凭证不能启动工作流。"
           }
         },
         "required": [
@@ -2356,6 +2810,22 @@
           },
           "active": {
             "type": "boolean"
+          },
+          "taskRelease": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "签发时绑定的发布版本"
+          },
+          "boundRun": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "首次接纳成功的运行。已绑定仍可按原幂等键重放和读取事件。"
           }
         },
         "required": [
@@ -2376,6 +2846,11 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 900
+          },
+          "singleRun": {
+            "type": "boolean",
+            "default": false,
+            "description": "签发时锁定当前发布版本。只接纳一个新运行，版本变化、命中其他灰度版本或更换请求键将返回 409。"
           }
         },
         "required": [
@@ -2542,6 +3017,25 @@
           "elapsedMs": {
             "type": "integer",
             "minimum": 0
+          },
+          "archiveMode": {
+            "enum": [
+              "OFF",
+              "SKIPPED",
+              "KEYWORD",
+              "HYBRID",
+              "KEYWORD_FALLBACK"
+            ]
+          },
+          "retrieved": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "archiveTokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 512
           }
         },
         "required": [
@@ -3120,6 +3614,350 @@
           }
         },
         "additionalProperties": false
+      },
+      "RecipeCapture": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "release": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "enabled",
+          "source",
+          "release"
+        ]
+      },
+      "Recipe": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "head": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "config": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "release": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "spec": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "source",
+              "release",
+              "spec"
+            ]
+          },
+          "createdAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "string"
+          }
+        }
+      },
+      "RecipeUse": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "line": {
+            "type": "string",
+            "maxLength": 48
+          },
+          "ref": {
+            "type": "string"
+          },
+          "preset": {
+            "enum": [
+              "FIBER",
+              "POLICY",
+              "HANDOVER"
+            ]
+          },
+          "knowledgeBase": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        "required": [
+          "target",
+          "name",
+          "line"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "preset"
+            ]
+          },
+          {
+            "required": [
+              "ref"
+            ]
+          }
+        ]
+      },
+      "RecipeDraft": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "spec": {
+            "type": "object"
+          },
+          "activeId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "HeatPolicy": {
+        "type": "object",
+        "properties": {
+          "cron": {
+            "type": "string",
+            "description": "UTC 六段表达式"
+          },
+          "hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 168
+          },
+          "topN": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "previewChars": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 480
+          }
+        },
+        "required": [
+          "cron",
+          "hours",
+          "topN",
+          "previewChars"
+        ]
+      },
+      "HeatChange": {
+        "type": "object",
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "config": {
+            "$ref": "#/components/schemas/HeatPolicy"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "enabled",
+          "config"
+        ]
+      },
+      "HeatView": {
+        "type": "object",
+        "properties": {
+          "kb": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "config": {
+            "$ref": "#/components/schemas/HeatPolicy"
+          },
+          "refreshedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "dueAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "HotSource": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "document_key": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "locator": {
+            "type": "string"
+          },
+          "preview": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hits": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "TicketAction": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "version",
+          "reason"
+        ]
+      },
+      "Dispatch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "flow_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "node": {
+            "type": "string"
+          },
+          "ticket": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "enum": [
+              "READY",
+              "SENDING",
+              "VERIFY",
+              "APPLIED",
+              "UNDO_READY",
+              "UNDOING",
+              "VERIFY_UNDO",
+              "COMPENSATED",
+              "BLOCKED",
+              "MANUAL"
+            ]
+          },
+          "checks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reviewer": {
+            "type": "string"
+          },
+          "approvals_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "undo_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       }
     },
     "responses": {
