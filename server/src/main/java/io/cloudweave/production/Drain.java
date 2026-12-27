@@ -31,11 +31,18 @@ public class Drain extends OncePerRequestFilter {
     private final Audit audit;
     private final Identities identities;
 
+    private final io.cloudweave.runtime.RunSignals signals;
+    private final io.micrometer.core.instrument.MeterRegistry metrics;
+
     public Drain(
+            io.cloudweave.runtime.RunSignals signals,
+            io.micrometer.core.instrument.MeterRegistry metrics,
             @Value("${cw.operator-project:}") String project,
             ApplicationEventPublisher events,
             Audit audit,
             Identities identities) {
+        this.metrics = metrics;
+        this.signals = signals;
         this.project = project;
         this.events = events;
         this.audit = audit;
@@ -60,6 +67,26 @@ public class Drain extends OncePerRequestFilter {
         a.own();
         if (project.isBlank() || !project.equals(a.project())) throw Fault.forbidden();
         identities.fresh(a);
+    }
+
+    @GetMapping("/admin/instance/runtime")
+    public java.util.Map<String, Object> runtime(@Caller Actor actor) {
+        authorize(actor);
+        var timer = metrics.find("hikaricp.connections.acquire").timer();
+        var waits = timer == null ? 0 : timer.count();
+        var millis =
+                timer == null ? 0.0 : timer.totalTime(java.util.concurrent.TimeUnit.MILLISECONDS);
+        return java.util.Map.of(
+                "signals",
+                signals.status(),
+                "dbAcquires",
+                waits,
+                "dbAcquireMs",
+                millis,
+                "dbTimeouts",
+                metrics.find("hikaricp.connections.timeout").counters().stream()
+                        .mapToDouble(io.micrometer.core.instrument.Counter::count)
+                        .sum());
     }
 
     @GetMapping("/admin/instance")

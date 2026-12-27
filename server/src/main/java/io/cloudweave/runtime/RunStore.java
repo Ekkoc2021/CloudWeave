@@ -17,6 +17,7 @@ import java.util.*;
 @Service
 public class RunStore {
     private final JdbcTemplate db;
+    private final RunSignals signals;
     private final Json json;
     private final Identities identities;
     private final Catalog catalog;
@@ -33,7 +34,9 @@ public class RunStore {
             ToolInputContract toolInputs,
             Admission admission,
             io.cloudweave.production.Guard guard,
-            io.cloudweave.production.Rollouts rollouts) {
+            io.cloudweave.production.Rollouts rollouts,
+            RunSignals signals) {
+        this.signals = signals;
         this.guard = guard;
         this.rollouts = rollouts;
         this.db = db;
@@ -188,7 +191,8 @@ and (task_release is null or (task_release=? and bound_run is null))
                         flow)) append(id, "run.cancelled", Map.of());
     }
 
-    // Empty arrays are non-null by schema. Skip SQL function setup only when there is nothing to validate.
+    // Empty arrays are non-null by schema. Skip SQL function setup only when there is nothing to
+    // validate.
     private static final String VISIBLE =
             """
 id=? and project=? and client=? and actor=? and forgotten_at is null
@@ -278,7 +282,7 @@ select seq,kind,data from cw_event where run_id=r.id and seq>? order by seq limi
                         .query(
                                 """
 update cw_run set status='running',progress_at=clock_timestamp(),started_at=clock_timestamp() where id=(
-   select id from cw_run where status='queued' and due_at>clock_timestamp() and cw_flow_active(flow_id)
+   select id from cw_run where status='queued' and due_at>clock_timestamp() and (flow_id is null or cw_flow_active(flow_id))
    order by created_at for update skip locked limit 1
 ) returning *
 """,
@@ -323,13 +327,16 @@ update cw_run set status='running',progress_at=clock_timestamp(),started_at=cloc
                 seq,
                 kind,
                 json.write(data));
+        if (kind.equals("run.completed")
+                || kind.equals("run.failed")
+                || kind.equals("run.cancelled")) signals.onTerminal(id);
     }
 
     @Transactional
     public void emit(UUID id, String kind, Map<String, ?> data) {
         if (db.queryForList(
                         """
-select id from cw_run where id=? and status='running' and cw_flow_active(flow_id) and due_at>clock_timestamp() and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp()) for update
+select id from cw_run where id=? and status='running' and (flow_id is null or cw_flow_active(flow_id)) and due_at>clock_timestamp() and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp()) for update
 """,
                         UUID.class,
                         id)
@@ -346,7 +353,7 @@ select id from cw_run where id=? and status='running' and cw_flow_active(flow_id
                 db.queryForList(
                         """
 update cw_run set status='completed',finished_at=clock_timestamp(),answer=?,citations=?::jsonb
-where id=? and status='running' and cw_flow_active(flow_id) and due_at>clock_timestamp() and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp()) returning request->>'message'
+where id=? and status='running' and (flow_id is null or cw_flow_active(flow_id)) and due_at>clock_timestamp() and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp()) returning request->>'message'
 """,
                         String.class,
                         text,

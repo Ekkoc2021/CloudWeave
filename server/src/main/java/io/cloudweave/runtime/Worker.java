@@ -26,6 +26,9 @@ public class Worker {
     private final RunStore store;
     private final Catalog catalog;
     private final boolean enabled;
+    private final boolean immediate;
+    private final java.util.concurrent.atomic.AtomicBoolean waking =
+            new java.util.concurrent.atomic.AtomicBoolean();
     private final io.cloudweave.production.Drain drain;
     private final io.cloudweave.governance.ProjectRules rules;
 
@@ -37,6 +40,7 @@ public class Worker {
             Catalog catalog,
             io.cloudweave.governance.ProjectRules rules,
             @Value("${cw.workers:6}") int workers,
+            @Value("${cw.worker-wake:true}") boolean immediate,
             @Value("${cw.worker-enabled:true}") boolean enabled) {
         this.runner = runner;
         this.drain = drain;
@@ -44,8 +48,27 @@ public class Worker {
         this.store = store;
         this.catalog = catalog;
         this.rules = rules;
+        this.immediate = immediate;
         this.enabled = enabled;
         this.capacity = new Semaphore(workers);
+    }
+
+    // Called after the admission transaction returns. A missed wake-up is recovered by poll().
+    void wake() {
+        if (!enabled || !immediate || pool.isShutdown() || !waking.compareAndSet(false, true))
+            return;
+        try {
+            pool.execute(
+                    () -> {
+                        try {
+                            poll();
+                        } finally {
+                            waking.set(false);
+                        }
+                    });
+        } catch (RejectedExecutionException shutdown) {
+            waking.set(false);
+        }
     }
 
     @Scheduled(fixedDelayString = "${cw.queue-poll-ms:200}")

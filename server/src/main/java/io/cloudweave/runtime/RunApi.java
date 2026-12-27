@@ -21,6 +21,7 @@ public class RunApi {
     private final Worker worker;
     private final Gateway gateway;
     private final int progressPollMs;
+    private final RunSignals signals;
 
     private final io.cloudweave.governance.Admission admission;
 
@@ -29,11 +30,13 @@ public class RunApi {
             Worker worker,
             io.cloudweave.governance.Admission admission,
             Gateway gateway,
+            RunSignals signals,
             @org.springframework.beans.factory.annotation.Value("${cw.events.progress-ms:240}")
                     int progressPollMs) {
         if (progressPollMs < 80 || progressPollMs > 240)
             throw new IllegalArgumentException("cw.events.progress-ms 必须为 80–240 毫秒");
         this.progressPollMs = progressPollMs;
+        this.signals = signals;
         this.gateway = gateway;
         this.admission = admission;
         this.store = store;
@@ -65,6 +68,7 @@ public class RunApi {
             admission.denied(a, "RUN", f);
             throw f;
         }
+        if ("queued".equals(run.status())) worker.wake();
         return ResponseEntity.accepted().location(URI.create("/v1/runs/" + run.runId())).body(run);
     }
 
@@ -98,7 +102,7 @@ public class RunApi {
                             int cursor = after;
                             long ping = 0;
                             var until = Instant.now().plusSeconds(105);
-                            try {
+                            try (var watch = signals.subscribe(id)) {
                                 while (Instant.now().isBefore(until)) {
                                     var current = store.page(a, id, cursor);
                                     var events = current.events();
@@ -122,7 +126,7 @@ public class RunApi {
                                     out.flush();
                                     if (current.terminal() && events.size() < 100) return;
                                     if (events.size() < 100)
-                                        Thread.sleep(events.isEmpty() ? 240 : progressPollMs);
+                                        watch.await(events.isEmpty() ? 240 : progressPollMs);
                                 }
                             } catch (InterruptedException e) {
                                 Thread.currentThread().interrupt();
