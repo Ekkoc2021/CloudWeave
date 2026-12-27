@@ -245,38 +245,33 @@ join cw_release v on v.id=r.release_id and v.project=r.project and v.agent_key=r
         return result.value();
     }
 
-    // With inline replay disabled, preserve the cheap cursor preflight.
-    boolean hasStream(Actor a, UUID id, int cursor) {
+    record StreamHead(boolean terminal, int lastSequence) {}
+
+    StreamHead head(Actor a, UUID id) {
         return read(
                 a,
                 "r.status,r.seq",
                 id,
-                (r, n) -> !terminal(r.getString("status")) || r.getInt("seq") > cursor);
+                (row, n) -> new StreamHead(terminal(row.getString("status")), row.getInt("seq")));
     }
 
     private static boolean terminal(String status) {
         return !"queued".equals(status) && !"running".equals(status);
     }
 
-    // Active streams must fetch a fresh page in the async writer. On preflight read
-    // only the bounded tail of an already terminal run. No data crosses an async boundary.
+    // Each read uses one snapshot for both status and events. Never carry a page over a wait.
     private static final String PAGE =
             """
             select r.status,r.agent_key,r.release_id,e.seq,e.kind,e.data
             from cw_run r left join lateral (
               select seq,kind,data from cw_event where run_id=r.id and seq>?
-                and (not ? or r.status not in ('queued','running'))
-              order by seq limit ?
+              order by seq limit 100
             ) e on true where
             """
                     + VISIBLE
                     + " order by e.seq";
 
     Page page(Actor a, UUID id, int cursor) {
-        return readPage(a, id, cursor, false, 100);
-    }
-
-    Page readPage(Actor a, UUID id, int cursor, boolean terminalOnly, int limit) {
         identities.fresh(a);
         var batch =
                 db.query(
@@ -298,8 +293,6 @@ join cw_release v on v.id=r.release_id and v.project=r.project and v.agent_key=r
                             return new Batch(agent, release, new Page(done, events));
                         },
                         cursor,
-                        terminalOnly,
-                        limit,
                         id,
                         a.project(),
                         a.client(),

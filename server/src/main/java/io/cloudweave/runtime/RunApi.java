@@ -99,25 +99,24 @@ public class RunApi {
             HttpServletResponse response)
             throws IOException {
         if (after < 0) throw Fault.invalid("无效的事件序号");
-        if (inlineLimit == 0) {
-            if (!store.hasStream(a, id, after)) return ResponseEntity.noContent().build();
-        } else {
-            var first = store.readPage(a, id, after, true, inlineLimit + 1);
-            if (first.terminal()) {
-                if (first.events().isEmpty()) return ResponseEntity.noContent().build();
-                var bytes = EventFrames.inline(first, inlineLimit);
-                if (bytes.isPresent()) {
-                    response.setContentType(MediaType.TEXT_EVENT_STREAM_VALUE);
-                    response.setHeader("Cache-Control", "no-store");
-                    response.setHeader("X-Accel-Buffering", "no");
-                    response.setHeader("X-CW-Replay", "inline");
-                    response.setContentLength(bytes.get().length);
-                    response.getOutputStream().write(bytes.get());
-                    // The servlet response has been handled. Do not start an asynchronous task.
-                    return null;
-                }
+        var head = store.head(a, id);
+        if (head.terminal() && head.lastSequence() <= after)
+            return ResponseEntity.noContent().build();
+        if (head.terminal() && head.lastSequence() - after <= inlineLimit) {
+            var first = store.page(a, id, after);
+            var bytes = EventFrames.inline(first, inlineLimit);
+            if (bytes.isPresent()) {
+                response.setContentType(MediaType.TEXT_EVENT_STREAM_VALUE);
+                response.setHeader("Cache-Control", "no-store");
+                response.setHeader("X-Accel-Buffering", "no");
+                response.setHeader("X-CW-Replay", "inline");
+                response.setContentLength(bytes.get().length);
+                response.getOutputStream().write(bytes.get());
+                // The servlet response has been handled. Do not start an asynchronous task.
+                return null;
             }
         }
+
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .header("X-Accel-Buffering", "no")

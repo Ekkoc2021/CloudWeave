@@ -24,6 +24,7 @@ public class GraphRunner implements ReleaseCheck {
     private final Map<AgentSpec.Mode, ExecutionMode> modes = new EnumMap<>(AgentSpec.Mode.class);
     private final ContextAssembly memory;
     private final CompiledGraph graph;
+    private final boolean linearChat;
     private final Json json;
     private final io.cloudweave.skill.SkillLibrary skills;
 
@@ -31,10 +32,13 @@ public class GraphRunner implements ReleaseCheck {
             List<ExecutionMode> handlers,
             ContextAssembly memory,
             Json json,
-            io.cloudweave.skill.SkillLibrary skills)
+            io.cloudweave.skill.SkillLibrary skills,
+            @org.springframework.beans.factory.annotation.Value("${cw.runtime.linear-chat:true}")
+                    boolean linearChat)
             throws GraphStateException {
         this.json = json;
         this.skills = skills;
+        this.linearChat = linearChat;
         this.memory = memory;
         for (ExecutionMode handler : handlers) {
             if (modes.put(handler.mode(), handler) != null)
@@ -97,6 +101,16 @@ public class GraphRunner implements ReleaseCheck {
     }
 
     void run(Execution execution) {
+        // A plain chat has no conditional edges. Reuse the exact graph node implementations
+        // (including history, model failover, metering and cancellation) without creating graph
+        // state.
+        if (linearChat && execution.spec.mode() == AgentSpec.Mode.CHAT) {
+            prepare(execution);
+            if (generate(execution))
+                throw new IllegalStateException("CHAT must finish in one decision");
+            verify(execution);
+            return;
+        }
         var config =
                 RunnableConfig.builder()
                         .threadId(execution.task.run().runId().toString())
