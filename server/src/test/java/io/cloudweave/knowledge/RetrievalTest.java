@@ -96,6 +96,16 @@ class RetrievalTest {
     }
 
     @Test
+    void toolPromptListsOnlyCurrentEvidenceIds() {
+        assertTrue(RagMode.toolGrounding(1).contains("仅有 [1]。"));
+        assertTrue(RagMode.toolGrounding(3).contains("仅有 [1]、[2]、[3]。"));
+        assertFalse(RagMode.toolGrounding(1).contains("[2]"));
+        assertThrows(
+                Fault.class,
+                () -> RagMode.select("answer [2]", List.of(source("a", "x").citation())));
+    }
+
+    @Test
     void middleExcerptRetainsIdAndMatchedWindow() {
         var a = source("a", "first");
         var b = source("b", "second");
