@@ -88,6 +88,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({},503)
         if model in ("auth","quota"):
             return self.reply({},401 if model=="auth" else 429)
+        if model == "no-tool" and "BOX14" in str(body["messages"]):
+            names = [item["function"]["name"] for item in (body.get("tools") or [])]
+            if not any(m["role"]=="tool" for m in body["messages"]):
+                chosen = next((x for x in names if x.startswith("isolate_")), None)
+                if chosen:
+                    call = dict(id="box",type="function",function=dict(name=chosen,arguments="{}"))
+                    msg = dict(role="assistant",content="",tool_calls=[call])
+                    return self.reply(dict(id="isolated",model=model,object="chat.completion",created=12345,
+                        choices=[dict(index=0,message=msg,finish_reason="tool_calls")]))
         if model == "no-tool" and "MCP09" in str(body["messages"]):
             tools = body.get("tools") or []
             names = [item["function"]["name"] for item in tools]
@@ -160,6 +169,8 @@ class Handler(BaseHTTPRequestHandler):
             import re
             history = " ".join(str(m["content"]) for m in body["messages"][:-1])
             answer = ",".join(sorted(set(re.findall(r"CWM[0-9]{3}", history)))) or "NONE"
+        if model == "no-tool" and "BOX14" in str(body["messages"]) and body["messages"][-1]["role"]=="tool":
+            answer = "BOX_CHARS="+str(len(prompt))
         if model == "ok" and prompt == "HISTORY_CHECK":
             answer = "HIT" if "QH73" in str(body["messages"][:-1]) else "MISS"
         return self.reply(dict(id="lab", model=model, object="chat.completion", created=12345,
