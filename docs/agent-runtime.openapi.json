@@ -419,7 +419,7 @@
           "Knowledge"
         ],
         "summary": "只检索已获授权的知识片段",
-        "description": "按当前文档授权过滤后召回。委托身份不允许直接检索，返回 403。",
+        "description": "按当前文档授权过滤后召回。委托身份不允许直接检索，返回 403。 retrievalRef 可指定当前项目已启用的检索策略版本。需要拥有主库与所有附加库的可读范围。直接检索不使用应用的向量异常降级策略。",
         "parameters": [
           {
             "name": "kbKey",
@@ -460,11 +460,24 @@
                     {
                       "sourceId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2003",
                       "title": "工单处理手册",
-                      "locator": "第 3 节 · 补充材料",
+                      "locator": "第 3 段",
                       "indexVersion": "v9",
-                      "excerpt": "现场记录缺失时，补充记录后重新提交审核。"
+                      "excerpt": "现场记录缺失时，补充记录后重新提交审核。",
+                      "kb": "manual",
+                      "documentKey": "evidence"
                     }
-                  ]
+                  ],
+                  "trace": {
+                    "mode": "HYBRID",
+                    "recalled": 1,
+                    "candidates": 1,
+                    "embeddings": 1,
+                    "reranks": 0,
+                    "rerankTokens": 0,
+                    "hot": false,
+                    "fallbacks": [],
+                    "elapsedMs": 264
+                  }
                 }
               }
             }
@@ -481,8 +494,40 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "description": "策略、嵌入模型或索引修订冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "检索期间知识库发生变化，请重试",
+                  "traceId": "tr_b45",
+                  "retryable": false
+                }
+              }
+            }
+          },
           "429": {
             "$ref": "#/components/responses/RateLimit"
+          },
+          "502": {
+            "description": "向量或重排请求被拒绝，或响应不符合契约",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "RERANK_PROTOCOL",
+                  "message": "重排结果与候选集不一致",
+                  "traceId": "tr_b45",
+                  "retryable": false
+                }
+              }
+            }
           },
           "503": {
             "$ref": "#/components/responses/Unavailable"
@@ -524,9 +569,11 @@
                 "example": {
                   "sourceId": "4680dac9-a8ad-4bc6-803f-a21fa5ea2003",
                   "title": "工单处理手册",
-                  "locator": "第 3 节 · 补充材料",
+                  "locator": "第 3 段",
                   "indexVersion": "v9",
-                  "excerpt": "现场记录缺失时，补充记录后重新提交审核。"
+                  "excerpt": "现场记录缺失时，补充记录后重新提交审核。",
+                  "kb": "manual",
+                  "documentKey": "evidence"
                 }
               }
             }
@@ -934,7 +981,7 @@
           },
           "locator": {
             "type": "string",
-            "description": "章节或页码"
+            "description": "来源片段位置"
           },
           "indexVersion": {
             "$ref": "#/components/schemas/Id"
@@ -942,6 +989,12 @@
           "excerpt": {
             "type": "string",
             "description": "当前调用人可见的片段原文"
+          },
+          "kb": {
+            "type": "string"
+          },
+          "documentKey": {
+            "type": "string"
           }
         },
         "required": [
@@ -949,7 +1002,9 @@
           "title",
           "locator",
           "indexVersion",
-          "excerpt"
+          "excerpt",
+          "kb",
+          "documentKey"
         ]
       },
       "Problem": {
@@ -1080,6 +1135,11 @@
             "minimum": 1,
             "maximum": 20,
             "default": 5
+          },
+          "retrievalRef": {
+            "type": "string",
+            "maxLength": 86,
+            "description": "例如 service@1。省略沿用单库混合检索。topK 不得大于此策略的候选数。"
           }
         },
         "required": [
@@ -1090,18 +1150,23 @@
         "type": "object",
         "properties": {
           "indexVersion": {
-            "$ref": "#/components/schemas/Id"
+            "$ref": "#/components/schemas/Id",
+            "description": "主库修订号。跨库结果请另看每条来源的 kb、documentKey 与 indexVersion。"
           },
           "items": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Source"
             }
+          },
+          "trace": {
+            "$ref": "#/components/schemas/RetrievalTrace"
           }
         },
         "required": [
           "indexVersion",
-          "items"
+          "items",
+          "trace"
         ]
       },
       "RunEvent": {
@@ -1452,6 +1517,69 @@
           "token",
           "expiresAt"
         ]
+      },
+      "RetrievalTrace": {
+        "type": "object",
+        "description": "本次请求的策略、两路合并后的数量、融合截断后的数量、向量及重排尝试次数、重排服务报告的 token 数（缺失为 0）、耗时毫秒、热点命中与回退记录。热点命中时无候选计算。",
+        "required": [
+          "mode",
+          "recalled",
+          "candidates",
+          "embeddings",
+          "reranks",
+          "rerankTokens",
+          "elapsedMs",
+          "hot",
+          "fallbacks"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "KEYWORD",
+              "VECTOR",
+              "HYBRID",
+              "RERANK"
+            ]
+          },
+          "recalled": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "candidates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "embeddings": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reranks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rerankTokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "elapsedMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hot": {
+            "type": "boolean"
+          },
+          "fallbacks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "RRF_ONLY",
+                "KEYWORD_ONLY"
+              ]
+            }
+          }
+        }
       }
     },
     "responses": {

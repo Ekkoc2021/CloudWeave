@@ -2,10 +2,10 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–19 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–22 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
-- [应用 15 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
+- [应用 17 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
 - [运行 API](docs/agent-runtime.openapi.json) · [迭代顺序](docs/plan.md) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
 
@@ -56,6 +56,13 @@ java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
 4. 所有者为成员授予应用及对象，如 `desk_lookup_ticket/WO-21`。发布应用、授予成员权限和工具准入审批是三件独立的事。注销后旧版本停止提供服务，历史读取也会被拦截。
 
 第 09 阶段使用 Flyway V7。测试只在独立临时库执行。按下方 05–07 实验启动两个模拟服务并注入测试配置，再运行 `python scripts/capability_check.py` 和 `node scripts/capability_ui_check.cjs`。另有消耗真实聊天额度的 `python scripts/capability_live_check.py`。测试会封存部分合成别名，重复大量运行请使用新实验库。参见[单文件面试手册](docs/guide.html#capabilities)、[自测与审查](docs/verification/09-capabilities.txt)。
+
+## 第 10 阶段 · 资料与检索
+
+1. 先备份数据库并验证 Flyway V8。管理员在「知识库」粘贴文本，或用文件任务预览并提交 UTF-8 TXT、MD 或文本 PDF。每次一份，最多 1 MiB、32 页、16,000 个 UTF-16 单元、100 段。任务默认每实例串行，10 分钟截止，失败后检查原因再提交。只有受信管理员应上传资料。
+2. 保存检索策略，例如 `service@1`。分别测试字词、向量、混合、混合加重排。跨库最多 1 个主库与 4 个附加库。非字词模式要求同一嵌入模型和版本。模型中心控制嵌入，页面控制召回与重排参数。重排会向百炼发送问题、已授权候选标题和原文，部署方先确认可外发范围，用受控密钥注入 `CW_RERANK_KEY`，用逗号分隔的项目名注入 `CW_RERANK_PROJECTS`。默认关闭。请勿在生产配置测试端口。
+3. 在应用的「配置与发布」选择知识库和检索策略版本，发布后验证实际回答。独立查询可向 `POST /v1/knowledge-bases/{name}/search` 提交 `{"query":"挂失怎么办","topK":3,"retrievalRef":"service@1"}`。不传版本时使用默认单库混合。重排故障回退由检索策略管理，应用的向量故障回退由容错策略管理。删除文档会清除全部片段版本并阻断直接引用这些片段的历史回放。
+4. [检索与面试练习](docs/guide.html#retrievalLab)可离线切换 20 道原题。[自测与审查](docs/verification/10-retrieval.txt)包含可复跑条件、对照指标和限制。[原始结果](docs/verification/10-samples.json)只包含合成资料与测试结果。所有测试使用隔离库，真实评测会消耗外部模型额度。
 
 ## 配置顺序
 
