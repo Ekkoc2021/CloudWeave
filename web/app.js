@@ -101,6 +101,7 @@ async function go(id) {
   if (id === 'kb') await loadKnowledge();
   if (id === 'memories') await loadMemory();
   if (id === 'governance') await loadGovernance();
+  if (id === 'flows') await loadFlows();
   if (id === 'home') {
     await refresh();
     el('search').value = '';
@@ -121,6 +122,8 @@ listen(el('login'),'submit',async () => {
     throw e;
   }
   el('nav').hidden = el('account').hidden = false;
+  el('flowsNav').hidden=me.channel==='DELEGATED';
+  el('flowTimer').hidden=me.role!=='OWNER';
   el('accessNav').hidden = me.role !== 'OWNER' && !me.delegable;
   text('who', me.project+' / '+me.user);
   text('project', me.project+'   /   '+(me.admin ? '项目管理' : '成员空间'));

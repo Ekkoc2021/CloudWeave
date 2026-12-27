@@ -12,11 +12,12 @@
 <script defer src="/retrieval.js"></script>
 <script defer src="/memory.js"></script>
 <script defer src="/governance.js"></script>
+<script defer src="/workflows.js"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
 <rect width="40" height="40" rx="11" fill="#176754"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#e7ffce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
-<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="memories" class="admin">记忆模板</button><button data-go="models" class="admin">模型中心</button><button data-go="governance" class="admin">资源与运营</button><button data-go="policies" class="admin">容错策略</button><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
+<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="flows" id="flowsNav">工作流</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="memories" class="admin">记忆模板</button><button data-go="models" class="admin">模型中心</button><button data-go="governance" class="admin">资源与运营</button><button data-go="policies" class="admin">容错策略</button><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
 <div id="account" hidden><span id="who"></span><button id="logout" class="quiet">退出</button></div></header>
 <main>
 <section id="entry">
@@ -62,6 +63,39 @@
 <div id="history"></div>
 </form>
 </div>
+</section>
+<section id="flows" class="stack" hidden>
+<div class="row"><div><small class="eyebrow">CLOUDWEAVE　/　GRAPH</small><h1>工作流</h1></div>
+<div class="actions"><button id="flowOpen">执行记录</button><button id="flowDesign" class="admin">画布设计</button><button id="flowReview" class="admin">待我审批</button><button id="flowTimer" hidden>定时任务</button></div></div>
+<div id="flowRuns" class="stack">
+<form id="flowStart" class="panel stack">
+<div class="row"><h2>发起工作流</h2><small>使用独立会话，按当前成员权限执行</small></div>
+<label>已发布版本<select id="flowSelect" required></select></label>
+<label>任务内容<textarea id="flowMessage" rows="3" maxlength="16000" required></textarea></label>
+<div id="flowArgs" class="grid"></div><button class="primary">开始执行</button>
+</form>
+<div class="layout"><aside class="panel stack"><h3>最近执行</h3><div id="flowRecent" class="resources"></div></aside>
+<div id="flowResult" class="panel stack" aria-live="polite"><small>选择记录查看步骤与用量。</small></div></div></div>
+<div id="flowStudio" class="stack" hidden>
+<div class="panel stack">
+<div class="grid"><label>载入历史版本<select id="flowVersions"></select></label><label>流程标识<input id="flowKey" placeholder="line-review" maxlength="64"></label>
+<label>名称<input id="flowName" maxlength="80"></label><label>总时限（秒，含等待）<input type="number" id="flowTimeout" min="5" max="604800"></label></div>
+<div class="row"><div class="actions"><button id="flowNew">新建空图</button><button id="flowSample">专线会审示例</button><button id="flowLayout">自动布局</button></div>
+<div class="actions"><button id="flowDisable">停用</button><button id="flowSave" class="primary">发布版本</button></div></div>
+<small id="flowHint">选择节点编辑。拖动标题移动节点，点出口再点目标节点连线。也可通过右侧表单操作。</small></div>
+<div class="row"><div class="actions" id="flowPalette"></div><small id="flowSize"></small></div>
+<div class="wfStage"><div class="wfViewport" tabindex="0" aria-label="工作流画布"><div id="flowBoard"></div></div>
+<aside id="flowInspector" class="panel stack"></aside></div>
+<label>并行依据　<small>任务是否独立、角色分工是什么、单应用瓶颈在哪里</small>
+<input id="flowWhy" placeholder="并行节点必填" maxlength="240"></label>
+<div id="flowPins" class="panel stack"></div></div>
+<div id="flowInbox" class="stack" hidden></div>
+<div id="flowSchedule" class="panel stack" hidden>
+<h2>UTC 定时执行</h2><small>按保存人的权限发起。上轮未结束则跳过本次。版本变更或授权失效需重新配置。删除调度后不会取消已提交的任务。</small>
+<form id="flowCron" class="stack"><div class="grid"><label>任务标识<input id="flowJob" maxlength="64" required></label><label>工作流版本<select id="flowScheduled" required></select></label>
+<label>UTC 六字段 Cron<input id="flowExpr" value="0 0 1 * * *" required maxlength="120"></label></div>
+<label>巡检内容<textarea id="flowScheduledMessage" required maxlength="16000"></textarea></label><div class="grid" id="flowCronArgs"></div>
+<button class="primary">保存并启用</button></form><div id="flowScheduleList"></div></div>
 </section>
 <section id="governance" class="stack" hidden>
 <div class="row"><div><small id="opsUpdated"></small><h1>资源与运营</h1></div><div class="actions"><select id="opsWindow" aria-label="统计窗口"><option value="5">近 5 分钟</option><option value="15">近 15 分钟</option><option value="60">近 1 小时</option></select><button id="opsRefresh">刷新指标</button></div></div>

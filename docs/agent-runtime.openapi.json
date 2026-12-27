@@ -17,6 +17,9 @@
     },
     {
       "name": "Access"
+    },
+    {
+      "name": "Workflow"
     }
   ],
   "security": [
@@ -1012,6 +1015,415 @@
           },
           "default": {
             "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/workflows": {
+      "get": {
+        "operationId": "listWorkflows",
+        "tags": [
+          "Workflow"
+        ],
+        "summary": "可用工作流",
+        "description": "仅列当前启用且有全部子应用访问权的版本。单应用委托无法使用工作流。",
+        "responses": {
+          "200": {
+            "description": "可用工作流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowEntry"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/workflows/{key}/runs": {
+      "post": {
+        "operationId": "createWorkflowRun",
+        "tags": [
+          "Workflow"
+        ],
+        "summary": "提交工作流",
+        "description": "使用列表中的最新版本。幂等键按项目、客户端、用户、工作流隔离。网络重试复用原键，变更输入或版本返回 409。每个任务使用独立会话。",
+        "responses": {
+          "202": {
+            "description": "提交工作流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowBrief"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        },
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "description": "项目内的工作流标识",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "同一用户操作的网络重试必须复用此键。用户主动重新执行则生成新键。",
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._-]+$"
+            },
+            "example": "req_a8bf1d59"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workflow-runs": {
+      "get": {
+        "operationId": "listWorkflowRuns",
+        "tags": [
+          "Workflow"
+        ],
+        "summary": "本人最近执行",
+        "description": "按更新时间倒序，最多 100 条。",
+        "responses": {
+          "200": {
+            "description": "本人最近执行",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowBrief"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/workflow-runs/{id}": {
+      "get": {
+        "operationId": "getWorkflowRun",
+        "tags": [
+          "Workflow"
+        ],
+        "summary": "检查点与任务用量",
+        "description": "仅发起人。轮询时建议退避。待审批或暂停时 output 为待处理材料，完成时为最终输出。slot 从零开始。子运行可按 runId 查 trace。",
+        "responses": {
+          "200": {
+            "description": "检查点与任务用量",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "eraseWorkflowRun",
+        "tags": [
+          "Workflow"
+        ],
+        "summary": "清除终态内容",
+        "description": "仅发起人。保留审计、计量和幂等占位。处于活动状态时先取消。",
+        "responses": {
+          "204": {
+            "description": "清除终态内容"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ]
+      }
+    },
+    "/admin/workflow-reviews": {
+      "get": {
+        "operationId": "listWorkflowReviews",
+        "tags": [
+          "Workflow"
+        ],
+        "summary": "可处理的审批",
+        "description": "限同项目有权复核材料的管理员或负责人，排除发起人。",
+        "responses": {
+          "200": {
+            "description": "可处理的审批",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowReview"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/workflow-runs/{id}/decisions": {
+      "post": {
+        "operationId": "decideWorkflowRun",
+        "tags": [
+          "Workflow"
+        ],
+        "summary": "确认、驳回、恢复或取消",
+        "description": "提交当前 epoch。发起人可在 PAUSED 恢复，活动中可取消。审批由其他符合角色及对象权限的人操作。拒绝须填写 note。并发或过期返回 409，重新读取状态。",
+        "responses": {
+          "200": {
+            "description": "确认、驳回、恢复或取消",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowBrief"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkflowDecision"
+              }
+            }
           }
         }
       }
@@ -2051,6 +2463,306 @@
             }
           }
         }
+      },
+      "WorkflowEntry": {
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "revision",
+          "inputs"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkflowInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "本轮用户输入",
+            "minLength": 1,
+            "maxLength": 16000,
+            "pattern": "\\S"
+          },
+          "inputs": {
+            "type": "object",
+            "description": "所有子应用声明字段的并集。每个节点仅转发目标应用声明的参数，必调工具在实际派发前检查对象权限。",
+            "maxProperties": 32,
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ],
+              "maxLength": 512
+            },
+            "propertyNames": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,47}$"
+            }
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "WorkflowBrief": {
+        "type": "object",
+        "required": [
+          "id",
+          "ref",
+          "status",
+          "cursor",
+          "epoch",
+          "created",
+          "changed",
+          "due",
+          "failure"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "READY",
+              "RUNNING",
+              "APPROVAL",
+              "PAUSED",
+              "COMPLETED",
+              "REJECTED",
+              "FAILED",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changed": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "due": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "failure": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkflowDecision": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "epoch",
+          "action"
+        ],
+        "properties": {
+          "epoch": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "APPROVE",
+              "REJECT",
+              "RESUME",
+              "CANCEL"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 600
+          }
+        }
+      },
+      "WorkflowView": {
+        "type": "object",
+        "required": [
+          "execution",
+          "points",
+          "tasks",
+          "output",
+          "prompt"
+        ],
+        "properties": {
+          "execution": {
+            "$ref": "#/components/schemas/WorkflowBrief"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "next",
+                "reviewer",
+                "note"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "next": {
+                  "type": "string"
+                },
+                "reviewer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "runId",
+                "node",
+                "slot",
+                "agent",
+                "status",
+                "failure",
+                "tokens",
+                "calls"
+              ],
+              "properties": {
+                "runId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "node": {
+                  "type": "string"
+                },
+                "slot": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "agent": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "failure": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "calls": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "output": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prompt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "WorkflowReview": {
+        "type": "object",
+        "required": [
+          "execution",
+          "name",
+          "label",
+          "requestedBy",
+          "instruction",
+          "material"
+        ],
+        "properties": {
+          "execution": {
+            "$ref": "#/components/schemas/WorkflowBrief"
+          },
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string"
+          },
+          "instruction": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "material": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       }
     },
     "responses": {
