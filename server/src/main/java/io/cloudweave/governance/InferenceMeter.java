@@ -24,7 +24,7 @@ public class InferenceMeter {
         this.ledger = ledger;
     }
 
-    static int count(String text) {
+    public static int count(String text) {
         return text == null ? 0 : CODEC.countTokensOrdinary(text);
     }
 

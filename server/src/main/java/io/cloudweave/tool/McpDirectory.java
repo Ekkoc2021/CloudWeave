@@ -299,7 +299,8 @@ values(?,?,'PENDING',?::jsonb,?::jsonb,?,?,?) on conflict do nothing
                                     p.remote(),
                                     p.maxChars(),
                                     p.reconnect(),
-                                    item.contract()));
+                                    item.contract(),
+                                    server.alias()));
                 }
             }
         }

@@ -32,6 +32,13 @@ final class EvidenceLayout {
         return List.copyOf(result);
     }
 
+    // Citation still identifies the full permission-checked source, never a second copy.
+    static String forPrompt(
+            String text, String query, io.cloudweave.production.LaunchPolicy.Evidence limits) {
+        if (text.length() <= limits.overflowChars()) return text;
+        return "【证据节选】" + extract(text, TextIndex.keywords(query), limits.summaryChars());
+    }
+
     static String extract(String text, List<String> terms, int budget) {
         if (text.length() <= budget) return text;
         int best = -1, from = 0;

@@ -19,10 +19,16 @@ import java.util.*;
 public class RunApi {
     private final RunStore store;
     private final Worker worker;
+    private final Gateway gateway;
 
     private final io.cloudweave.governance.Admission admission;
 
-    RunApi(RunStore store, Worker worker, io.cloudweave.governance.Admission admission) {
+    RunApi(
+            RunStore store,
+            Worker worker,
+            io.cloudweave.governance.Admission admission,
+            Gateway gateway) {
+        this.gateway = gateway;
         this.admission = admission;
         this.store = store;
         this.worker = worker;
@@ -34,9 +40,21 @@ public class RunApi {
             @PathVariable String key,
             @RequestHeader("Idempotency-Key") String idem,
             @Valid @RequestBody Run.Input input) {
+        return submit(a, key, idem, input);
+    }
+
+    @PostMapping("/v1/gateway/runs")
+    ResponseEntity<Run> route(
+            @Caller Actor a,
+            @RequestHeader("Idempotency-Key") String idem,
+            @Valid @RequestBody Run.Input input) {
+        return submit(a, null, idem, input);
+    }
+
+    private ResponseEntity<Run> submit(Actor a, String key, String idem, Run.Input input) {
         Run run;
         try {
-            run = store.create(a, key, idem, input);
+            run = key == null ? gateway.create(a, idem, input) : store.create(a, key, idem, input);
         } catch (io.cloudweave.common.Fault f) {
             admission.denied(a, "RUN", f);
             throw f;

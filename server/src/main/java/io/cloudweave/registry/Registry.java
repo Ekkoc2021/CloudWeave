@@ -24,7 +24,8 @@ public class Registry {
         MEMORY,
         QUOTA,
         WORKFLOW,
-        GUARD
+        GUARD,
+        LAUNCH
     }
 
     public record Change<T>(

@@ -1,6 +1,8 @@
 package io.cloudweave.tool;
 
 import io.cloudweave.common.*;
+import io.cloudweave.production.LaunchRules;
+import io.cloudweave.resilience.CircuitBreaker;
 import io.cloudweave.tool.McpContracts.*;
 import io.modelcontextprotocol.client.*;
 import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
@@ -21,7 +23,12 @@ import java.util.stream.Collectors;
 class ReadOnlyMcp {
     private final Json json;
 
-    ReadOnlyMcp(Json json) {
+    private final CircuitBreaker breaker;
+    private final LaunchRules rules;
+
+    ReadOnlyMcp(Json json, CircuitBreaker breaker, LaunchRules rules) {
+        this.breaker = breaker;
+        this.rules = rules;
         this.json = json;
     }
 
@@ -102,6 +109,35 @@ class ReadOnlyMcp {
     }
 
     String execute(Target target, String value, Runnable beforeCall) {
+        String project = target.binding().project();
+        var policy = rules.current(project).config().mcp();
+        var key =
+                new CircuitBreaker.Key(
+                        project,
+                        "!mcp",
+                        target.contract() == null ? "fixed" : "registered",
+                        target.server());
+        var permit =
+                breaker.acquire(key)
+                        .orElseThrow(() -> new Fault(503, "MCP_CIRCUIT_OPEN", "远程工具服务冷却中"));
+        String result;
+        try {
+            result = invoke(target, value, beforeCall);
+        } catch (RuntimeException ex) {
+            // Reconnect happens inside invoke. Contract, business and access failures are not
+            // outages.
+            if (ex instanceof Fault f
+                    && f.code.equals("MCP_UNAVAILABLE")
+                    && !Thread.currentThread().isInterrupted())
+                breaker.finish(permit, true, policy.threshold(), policy.cooldownSeconds());
+            else breaker.abandon(permit);
+            throw ex;
+        }
+        breaker.finish(permit, false, policy.threshold(), policy.cooldownSeconds());
+        return result;
+    }
+
+    private String invoke(Target target, String value, Runnable beforeCall) {
         var b = target.binding();
         for (int attempt = 0; ; attempt++) {
             boolean dispatched = false;

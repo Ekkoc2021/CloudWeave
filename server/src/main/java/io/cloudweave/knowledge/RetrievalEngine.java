@@ -29,6 +29,7 @@ class RetrievalEngine {
     record Page(String indexVersion, List<Source> items, Trace trace) {}
 
     private final Knowledge knowledge;
+    private final LibraryBudget budget;
     private final RetrievalPlans plans;
     private final CandidateStore candidates;
     private final Reranker ranker;
@@ -38,6 +39,7 @@ class RetrievalEngine {
 
     RetrievalEngine(
             Knowledge knowledge,
+            LibraryBudget budget,
             RetrievalPlans plans,
             CandidateStore candidates,
             Reranker ranker,
@@ -46,6 +48,7 @@ class RetrievalEngine {
             io.cloudweave.governance.InferenceMeter meter) {
         this.meter = meter;
         this.knowledge = knowledge;
+        this.budget = budget;
         this.plans = plans;
         this.candidates = candidates;
         this.ranker = ranker;
@@ -86,6 +89,7 @@ class RetrievalEngine {
         var p = plans.resolve(actor, ref, base, topK);
         var bases = p.bases(base, topK);
         var scope = prepare(actor, bases, p);
+        budget.search(actor.project(), bases, query);
         var version =
                 scope.indexes().stream()
                         .filter(i -> i.kb().equals(base))

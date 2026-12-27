@@ -86,7 +86,7 @@ public class ToolCatalog implements ToolInputContract {
 
     @Override
     public void verify(Actor a, String key, AgentSpec spec) {
-        if (spec.skillRef() != null) skills.resolve(a, key, spec);
+        if (spec.skillRef() != null || !spec.skill().isBlank()) skills.resolve(a, key, spec);
         if (spec.usesTools()) {
             validate(a, spec);
             var policy = guard.current(a.project()).config();

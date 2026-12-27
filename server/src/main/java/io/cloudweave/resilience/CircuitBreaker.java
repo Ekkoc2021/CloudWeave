@@ -92,6 +92,10 @@ public class CircuitBreaker {
     }
 
     public void finish(Permit permit, boolean failed, ResiliencePolicy policy) {
+        finish(permit, failed, policy.threshold(), policy.cooldownSeconds());
+    }
+
+    public void finish(Permit permit, boolean failed, int threshold, int cooldownSeconds) {
         var k = permit.key();
         if (!failed) {
             db.update(
@@ -116,9 +120,9 @@ public class CircuitBreaker {
                 """
                         + SCOPE
                         + " and generation=?",
-                policy.threshold(),
-                policy.threshold(),
-                policy.cooldownSeconds(),
+                threshold,
+                threshold,
+                cooldownSeconds,
                 k.project,
                 k.policy,
                 k.provider,

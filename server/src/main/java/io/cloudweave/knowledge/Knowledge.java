@@ -36,6 +36,7 @@ public class Knowledge {
     private final Json json;
     private final Identities identities;
     private final HotQueries cache;
+    private final LibraryBudget budget;
     private final io.cloudweave.governance.InferenceMeter meter;
 
     Knowledge(
@@ -46,6 +47,7 @@ public class Knowledge {
             Json json,
             Identities identities,
             HotQueries cache,
+            LibraryBudget budget,
             io.cloudweave.governance.InferenceMeter meter) {
         this.meter = meter;
         this.directory = directory;
@@ -55,6 +57,7 @@ public class Knowledge {
         this.json = json;
         this.identities = identities;
         this.cache = cache;
+        this.budget = budget;
     }
 
     public Indexed ingest(
@@ -101,6 +104,7 @@ public class Knowledge {
         var models = target.client();
         String model = models.embeddingModel();
         // Do not hold a JDBC connection while waiting on external inference.
+        budget.beforeIndex(project, kb, key, parts);
         var vectors = new ArrayList<String>();
         for (String part : parts) {
             identities.fresh(actor);
@@ -116,6 +120,7 @@ public class Knowledge {
         var indexed =
                 tx.execute(
                         status -> {
+                            budget.beforeCommit(project, kb, key, parts);
                             db.update(
                                     "insert into cw_kb(project,kb,model,embedding_ref)"
                                             + " values(?,?,?,?) on conflict do nothing",

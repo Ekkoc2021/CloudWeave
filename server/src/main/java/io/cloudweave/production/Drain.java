@@ -90,7 +90,8 @@ public class Drain extends OncePerRequestFilter {
         if (draining
                 && req.getMethod().equals("POST")
                 && req.getRequestURI()
-                        .matches("/v1/(agents|workflows|knowledge-bases)/[^/]+/(runs|search)")) {
+                        .matches(
+                                "/v1/(gateway/runs|(agents|workflows|knowledge-bases)/[^/]+/(runs|search))")) {
             res.setStatus(503);
             res.setHeader("Retry-After", "3");
             res.setContentType("application/json");

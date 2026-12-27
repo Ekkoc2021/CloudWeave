@@ -59,9 +59,10 @@ final class McpContracts {
             String remote,
             int maxChars,
             boolean reconnect,
-            JsonNode contract) {
+            JsonNode contract,
+            String server) {
         static Target fixed(McpSettings.Binding b) {
-            return new Target(b, b.name(), 4000, false, null);
+            return new Target(b, b.name(), 4000, false, null, b.name());
         }
     }
 
