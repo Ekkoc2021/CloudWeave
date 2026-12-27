@@ -46,6 +46,17 @@ java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
 
 在隔离数据库中执行 Flyway V6。测试环境按下文加载 test-resilience.json、模型与 MCP 模拟服务，先运行 `python scripts/access_check.py` 生成合成资源，再运行 `node scripts/access_ui_check.cjs`。脚本不适用于生产库。详见[验证与审查](docs/verification/08-access.txt)。
 
+## 第 09 阶段 · MCP 与 Skill
+
+运维将受信 HTTP 连接放入 `cw.mcp.servers[]`。每项包含 `project`、`alias`、`endpoint`、`allowedTools` 和可选的 `bearer`。别名以小写字母开头，仅小写字母和数字，最多 20 位。只允许 HTTPS 或本机 127.0.0.1 测试地址。凭证从部署环境注入。旧的 `cw.mcp.tools[]` 继续生效。示例见 [隔离实验配置](deploy/test-resilience.json)，禁止在生产启用此配置。
+
+1. 所有者在「访问权限」开通一个独立 ADMIN。该管理员在「MCP 与 Skill」选择连接、发现工具、提交用途、边界、示例、输出上限及是否允许重连。仅支持明确只读、非破坏性、禁止多余参数的单个必填字符串对象。
+2. 使用不同成员标识的 OWNER 复核连接、工具和业务归属后批准。工具标识为连接别名加下划线和远程名，例如 `desk_lookup_ticket`。审批绑定当前远程定义。驳回、注销永久封存别名，需重新接入时用新的受信别名。不要将真实凭证或用户数据写入说明。
+3. 发布独立 Skill，指定允许的应用、工具、指令和加载方式。应用编辑器绑定 `skillRef`（例如 `repair@1`），与原来的内联 `skill` 互斥。勾选工具并声明 `workOrderId`。按需加载、搜索和查工单各计一次，三步至少需要 3 次工具额度。
+4. 所有者为成员授予应用及对象，如 `desk_lookup_ticket/WO-21`。发布应用、授予成员权限和工具准入审批是三件独立的事。注销后旧版本停止提供服务，历史读取也会被拦截。
+
+第 09 阶段使用 Flyway V7。测试只在独立临时库执行。按下方 05–07 实验启动两个模拟服务并注入测试配置，再运行 `python scripts/capability_check.py` 和 `node scripts/capability_ui_check.cjs`。另有消耗真实聊天额度的 `python scripts/capability_live_check.py`。测试会封存部分合成别名，重复大量运行请使用新实验库。参见[单文件面试手册](docs/guide.html#capabilities)、[自测与审查](docs/verification/09-capabilities.txt)。
+
 ## 配置顺序
 
 1. 运维登记模型线路。默认的 `chat`、`embed` 来自上表。其他线路由部署端配置 `cw.inference.backends[]` 下的 `project`、`alias`、`kind`、`url`、`key`、`allowedModels`，按项目授权。真实凭证通过部署环境注入。不要开启测试用的回环 HTTP。
