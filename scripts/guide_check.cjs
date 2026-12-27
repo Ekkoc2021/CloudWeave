@@ -99,13 +99,13 @@ async function inspect(browser) {
   const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
   assert.deepEqual(documented.sort(),fields.sort());
   console.log('PASS AgentSpec fields',fields.length,'links',links.length);
-  assert.equal(await p.locator('section').count(),35);
+  assert.equal(await p.locator('section').count(),36);
   assert.equal(await p.locator('#tenancy .aclDrill').count(),6);
   for(const [key,label] of Object.entries({allow:'允许',same:'403',swap:'ACCESS_DENIED',doc:'403',scope:'404',revoke:'401'})){
     await p.locator('#aclCase').selectOption(key, {force:true});
     assert.ok((await p.textContent('#aclOutcome')).startsWith(label));
   }
-  assert.equal(await p.locator('figure').count(),30);
+  assert.equal(await p.locator('figure').count(),31);
   assert.equal(await p.locator('#capabilities .aclDrill').count(),6);
   for(const [scenario,last] of Object.entries({ok:'CW_PENDING',inline:'CW_PENDING',deny:'拒绝',drift:'CONFLICT',retire:'ACCESS_DENIED',drop:'MCP_UNAVAILABLE'})){
     await p.selectOption('#mcpCase',scenario);
@@ -273,6 +273,26 @@ async function inspect(browser) {
     await p.fill('#adTokens',String(n));
     assert.ok((await p.textContent('#adBudget')).startsWith(expected));
   }
+  await p.click('nav [href="#businessLab"]');
+  for(const [name,prefix] of Object.entries({timeout:'VERIFY',replay:'409',lost:'MANUAL',drift:'409',reset:'VERIFY'})){
+    await p.selectOption('#case16',name);
+    await p.click('#answer16');
+    assert.ok((await p.textContent('#result16')).startsWith(prefix));
+  }
+  const current=require('../docs/verification/16-samples.json');
+  for(const [name,tests] of Object.entries(current.runs)){
+    const cells=await p.locator('#perf16 [data-lab="'+name+'"] td').allInnerTexts();
+    for(const [index,clients] of ['1','4','8','16'].entries()){
+      const samples=tests.flatMap(t=>t[clients].samples);
+      assert.equal(samples.length,128);
+      assert.ok(samples.every(row=>row[3]==='ok'));
+      const rates=(128/tests.reduce((total,t)=>total+t[clients].seconds,0)).toFixed(2);
+      const p95=samples.map(row=>row[2]).sort((a,b)=>a-b)[121];
+      assert.equal(cells[index+1],rates+' / '+p95);
+    }
+  }
+  assert.equal(await p.locator('#businessLab .aclDrill').count(),8);
+  console.log('PASS business decisions, 2048 measured operations and published P95/throughput');
   const soak=require('../docs/verification/15-soak.json');
   assert.equal(soak.seconds,900);
   assert.ok(soak.samples.every(row=>row[3]==='ok'));
@@ -301,7 +321,7 @@ async function inspect(browser) {
   await p.fill('#filter','OpenViking');
   const matches=await p.locator('section').evaluateAll(items=>items
     .filter(section=>section.textContent.toLowerCase().includes('openviking')).map(s=>'#'+s.id));
-  assert.ok(matches.length>0 && matches.length<35 && matches.includes('#memory'));
+  assert.ok(matches.length>0 && matches.length<36 && matches.includes('#memory'));
   assert.deepEqual(await p.locator('nav a:visible').evaluateAll(links=>links.map(a=>a.hash)),matches);
   await p.locator('nav [href="#memory"]').click();
   await p.fill('#filter','');
@@ -342,7 +362,7 @@ async function inspect(browser) {
   assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),0);
   assert.equal(await p.locator('#cwEmpty').isVisible(),true);
   await p.click('#cwClear');
-  for(const [s,n] of Object.entries({P:44,D:8,F:24,L:22,N:20})){
+  for(const [s,n] of Object.entries({P:49,D:8,F:24,L:20,N:17})){
    await p.click('[data-pick="'+s+'"]');
    assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),n);
   }
@@ -366,7 +386,7 @@ async function inspect(browser) {
    await p.locator('#'+id).scrollIntoViewIfNeeded();await fits();
   }
   assert.deepEqual(problems,[]);
-  console.log('PASS 35 sections, 30 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
+  console.log('PASS 36 sections, 31 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
 }
 
 async function main() {
