@@ -111,7 +111,7 @@
           "Run"
         ],
         "summary": "发起一轮对话或任务",
-        "description": "须具备应用访问权。省略 conversationId 时创建新会话。同一环境、项目、客户端、用户及 Agent 范围内，运行记录保留期间同键同内容返回原运行，同键不同内容返回 409。平台从可信令牌获取身份。 项目滚动 QPS、RPM 和在途限制共用。已接纳运行遇到 TPM_LIMIT、COST_LIMIT 或 PRICE_MISSING 时在终态报告。",
+        "description": "须具备应用访问权。省略 conversationId 时创建新会话。同一环境、项目、客户端、用户及 Agent 范围内，运行记录保留期间同键同内容返回原运行，同键不同内容返回 409。平台从可信令牌获取身份。 项目滚动 QPS、RPM 和在途限制共用。已接纳运行遇到 TPM_LIMIT、COST_LIMIT 或 PRICE_MISSING 时在终态报告。 项目策略可拒绝超长或风险输入。灰度按项目、应用和用户分组。工作流按已锁定的发布版本执行。摘流返回 503，退避后复用幂等键。",
         "parameters": [
           {
             "name": "agentKey",
@@ -1368,7 +1368,7 @@
           "Workflow"
         ],
         "summary": "确认、驳回、恢复或取消",
-        "description": "提交当前 epoch。发起人可在 PAUSED 恢复，活动中可取消。审批由其他符合角色及对象权限的人操作。拒绝须填写 note。并发或过期返回 409，重新读取状态。",
+        "description": "提交当前 epoch。发起人可在 PAUSED 恢复，活动中可取消。审批由其他符合角色及对象权限的人操作。拒绝须填写 note。并发或过期返回 409，重新读取状态。 绑定受控动作时，同意也须填写意见。目标版本已变更时返回 409。",
         "responses": {
           "200": {
             "description": "确认、驳回、恢复或取消",
@@ -1422,6 +1422,197 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/WorkflowDecision"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/runs/{runId}/outputs": {
+      "get": {
+        "operationId": "listExternalizedOutputs",
+        "tags": [
+          "Run"
+        ],
+        "summary": "查看本人运行的外置结果",
+        "description": "只返回未过期的结果编号及元数据。",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          },
+          "200": {
+            "description": "查看本人运行的外置结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OutputIndex"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/runs/{runId}/outputs/{output}": {
+      "get": {
+        "operationId": "getExternalizedOutput",
+        "tags": [
+          "Run"
+        ],
+        "summary": "读取工具全文",
+        "description": "需仍有运行、来源和工具访问权。按不可信纯文本渲染。",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "output",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          },
+          "200": {
+            "description": "读取工具全文",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolOutput"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/workflow-runs/{id}/reports/{node}": {
+      "get": {
+        "operationId": "getApprovedReport",
+        "tags": [
+          "Workflow"
+        ],
+        "summary": "下载获准的限时报告",
+        "description": "仅限发起人。复核通过后，按节点标识读取批准时的原材料。禁止使用用户输入构建下载路径。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "name": "node",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          },
+          "200": {
+            "description": "下载获准的限时报告",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovedReport"
+                }
               }
             }
           }
@@ -2636,7 +2827,8 @@
                 "kind",
                 "next",
                 "reviewer",
-                "note"
+                "note",
+                "report"
               ],
               "properties": {
                 "id": {
@@ -2659,6 +2851,10 @@
                     "string",
                     "null"
                   ]
+                },
+                "report": {
+                  "type": "boolean",
+                  "description": "存在未过期的批准报告，下载时重新授权"
                 }
               },
               "additionalProperties": false
@@ -2759,6 +2955,70 @@
             ]
           },
           "material": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OutputIndex": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "expires",
+          "chars"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "chars": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ToolOutput": {
+        "type": "object",
+        "required": [
+          "name",
+          "body"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ApprovedReport": {
+        "type": "object",
+        "required": [
+          "created_at",
+          "expires",
+          "body"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "body": {
             "type": "string"
           }
         },

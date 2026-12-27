@@ -1,0 +1,113 @@
+'use strict';
+
+async function loadRunOutputs(container,id) {
+  const path='/v1/runs/'+id+'/outputs';
+  const rows=await api(path);
+  for(const r of rows) {
+    container.append(action('查看 '+r.name+' 全文 · '+r.chars+' 字',async()=>{
+      const item=await api(path+'/'+r.id);
+      const detail=make('details');
+      detail.append(make('summary','工具输出 · '+item.name),make('p',item.body,'wfOut'));
+      detail.open=true;
+      container.append(detail);
+    }));
+  }
+}
+
+const loadProduction=(()=>{
+  const labels={maxChars:'最长输入（字符）',overflowChars:'工具结果外置阈值（字符）',
+    summaryChars:'结果节选（字符）',retentionMinutes:'结果与报告保存（分钟）',approvalSeconds:'单次审批时限（秒）'};
+  const status={ACTIVE:'灰度中',PROMOTED:'已全量',STOPPED:'手动停止',TRIPPED:'错误率回退',SUPERSEDED:'已被发布替代'};
+  const box=el('guardNumbers');
+  let head=0,loaded,instance,requestId=0;
+  for(const [k,v] of Object.entries(labels)){
+    const label=make('label',v), input=make('input');
+    input.id='guard-'+k;
+    input.type='number';
+    input.required=true;
+    label.append(input);
+    box.append(label);
+  }
+  const lines=id=>[...new Set(value(id).split(/\r?\n/).map(s=>s.trim()).filter(Boolean))];
+  async function guard(){
+    const data=await api('/admin/guard');
+    head=data.revision;
+    text('guardTitle','项目防护 · v'+head);
+    text('boxStatus',data.boxRegistered?'已登记专用工具箱':'未登记隔离端点');
+    for(const k of Object.keys(labels)) el('guard-'+k).value=data.config[k];
+    el('riskWords').value=data.config.blockedTerms.join('\n');
+    el('riskTools').value=data.config.deniedTools.join('\n');
+    el('riskMode').value=data.config.injection;
+    el('boxEnabled').checked=data.config.isolatedTools;
+    el('boxEnabled').disabled=!data.boxRegistered;
+    el('guardForm').hidden=false;
+  }
+  listen(el('guardForm'),'submit',async()=>{
+    const config=Object.fromEntries(Object.keys(labels).map(k=>[k,Number(value('guard-'+k))]));
+    Object.assign(config,{injection:value('riskMode'),blockedTerms:lines('riskWords'),
+      deniedTools:lines('riskTools'),isolatedTools:el('boxEnabled').checked});
+    await api('/admin/guard','PUT',{enabled:true,expectedRevision:head,config});
+    await guard();
+    notify('防护策略已生效');
+  });
+  async function refreshInstance(){
+    el('instancePanel').hidden=true;
+    const r=await fetch('/admin/instance',{headers:{Authorization:'Bearer '+token},cache:'no-store',redirect:'error'});
+    if(r.status===403)return;
+    if(!r.ok)throw Error('读取副本状态失败');
+    instance=await r.json();
+    text('instanceDescription',instance.instance+' · '+(instance.draining?'已摘流':'提供服务')+' · 在途执行 '+instance.activeWorkers);
+    text('drainAction',instance.draining?'恢复接流':'摘流');
+    el('instancePanel').hidden=false;
+  }
+  listen(el('drainRefresh'),'click',refreshInstance);
+  listen(el('drainAction'),'click',async()=>{
+    if(!confirm('确认更改当前实例接流状态？'))return;
+    await api('/admin/instance','PUT',{instance:instance.instance,draining:!instance.draining});
+    await refreshInstance();
+  });
+  function card(label,id,metrics) {
+    const c=make('article','','card');
+    c.append(make('h3',label),make('small',id||'请先发布基础版'));
+    if(metrics)c.append(make('p','成功 '+metrics.ok+'　失败 '+metrics.failed+'　在途 '+metrics.running));
+    return c;
+  }
+  async function rollout(){
+    const key=value('rollKey'), seq=++requestId;
+    loaded=null;
+    el('rollActions').replaceChildren();
+    el('rollState').replaceChildren();
+    if(!key)return text('rollVersion','请先发布一个应用');
+    const [draft,view]=await Promise.all([api('/admin/agents/'+key),api('/admin/rollouts/'+key)]);
+    if(seq!==requestId)return;
+    const r=view.rollout, active=r?.status==='ACTIVE';
+    loaded={key,draftRevision:draft.revision,expectedVersion:r?.version||0};
+    text('rollVersion','草稿 v'+draft.revision+' · '+(r?status[r.status]+' · v'+r.version:'未发起'));
+    el('rollWeight').value=active?r.percent:10;
+    el('rollMin').value=r?.minimum||20;
+    el('rollMax').value=r?.maxError||10;
+    el('rollMin').disabled=el('rollMax').disabled=active;
+    el('rollState').append(card('当前线上版本',draft.activeId));
+    if(r)el('rollState').append(card('试验稳定组',r.stable,view.stable),
+      card('试验候选组 · '+r.percent+'%',r.candidate,view.candidate));
+    const actions=active?{WEIGHT:'调整比例',STOP:'停止灰度',PROMOTE:'提升为全量'}:{START:'发起灰度'};
+    for(const [cmd,label] of Object.entries(actions)){
+      el('rollActions').append(action(label,async()=>{
+        if(!loaded||loaded.key!==key||!confirm('确认'+label+'？'))return;
+        const {draftRevision,expectedVersion}=loaded;
+        await api('/admin/rollouts/'+key,'PUT',{action:cmd,draftRevision,expectedVersion,
+          percent:Number(value('rollWeight')),minimum:Number(value('rollMin')),maxError:Number(value('rollMax'))});
+        await rollout();
+      },cmd==='START'?'primary':''));
+    }
+    el('rollActions').append(action('刷新样本',rollout));
+  }
+  listen(el('rollKey'),'change',rollout);
+  return async()=>{
+    const chosen=value('rollKey');
+    await refresh();
+    optionList('rollKey',apps.map(a=>[a.agentKey,a.name+' · '+a.agentKey]),apps.some(a=>a.agentKey===chosen)?chosen:null);
+    await rollout();
+    if(me.role==='OWNER')await Promise.all([guard(),refreshInstance()]);
+  };
+})();

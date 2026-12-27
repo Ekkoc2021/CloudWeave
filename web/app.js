@@ -102,6 +102,7 @@ async function go(id) {
   if (id === 'memories') await loadMemory();
   if (id === 'governance') await loadGovernance();
   if (id === 'flows') await loadFlows();
+  if (id === 'production') await loadProduction();
   if (id === 'home') {
     await refresh();
     el('search').value = '';
@@ -378,6 +379,7 @@ listen(el('compose'),'submit',async () => {
       bubble.append(make('br'),action('['+(i+1)+'] '+c.title+' · '+c.locator,() => viewSource(c.sourceId)));
     });
     refreshMemoryReport(run);
+    if(['AGENT','COMPOSED'].includes(current.mode))loadRunOutputs(bubble,run.runId).catch(e=>notify(e.message));
     text('progress',result.status+' · '+(result.error?.traceId || running));
     follow();
   } catch (e) {

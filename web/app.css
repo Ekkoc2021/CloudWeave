@@ -149,3 +149,7 @@ header nav{flex-wrap:wrap}
 .wfStep{border-left:3px solid #518d80;padding:6px 10px;margin:0;background:#f4f8f7;font-size:14px}
 #flowResult{min-width:0}#flowRecent button{white-space:normal;text-align:left}
 @media(max-width:780px){.wfStage{grid-template-columns:100%}.wfViewport{height:342px}#flowInspector{max-height:none}#flows .layout{grid-template-columns:100%}#flows .panel{padding:14px}}
+#production .panel,#production .card{min-width:0;overflow-wrap:anywhere}
+#rollState .card{padding:14px;background:#f4f8f7;gap:6px}
+#production .grid>*{min-width:0}
+@media(max-width:780px){#production .grid{grid-template-columns:100%}#production .panel{padding:15px}}

@@ -13,11 +13,12 @@
 <script defer src="/memory.js"></script>
 <script defer src="/governance.js"></script>
 <script defer src="/workflows.js"></script>
+<script defer src="/production.js"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
 <rect width="40" height="40" rx="11" fill="#176754"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#e7ffce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
-<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="flows" id="flowsNav">工作流</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="memories" class="admin">记忆模板</button><button data-go="models" class="admin">模型中心</button><button data-go="governance" class="admin">资源与运营</button><button data-go="policies" class="admin">容错策略</button><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
+<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="flows" id="flowsNav">工作流</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="memories" class="admin">记忆模板</button><button data-go="models" class="admin">模型中心</button><button data-go="governance" class="admin">资源与运营</button><button data-go="production" class="admin">生产治理</button><button data-go="policies" class="admin">容错策略</button><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
 <div id="account" hidden><span id="who"></span><button id="logout" class="quiet">退出</button></div></header>
 <main>
 <section id="entry">
@@ -96,6 +97,32 @@
 <label>UTC 六字段 Cron<input id="flowExpr" value="0 0 1 * * *" required maxlength="120"></label></div>
 <label>巡检内容<textarea id="flowScheduledMessage" required maxlength="16000"></textarea></label><div class="grid" id="flowCronArgs"></div>
 <button class="primary">保存并启用</button></form><div id="flowScheduleList"></div></div>
+</section>
+<section id="production" class="stack" hidden>
+<div class="row"><div><small class="eyebrow">CLOUDWEAVE　/　RELEASE</small><h1>生产治理</h1></div><button data-go="production">重新载入</button></div>
+<div class="panel stack">
+<div class="row"><h2>应用灰度</h2><small id="rollVersion"></small></div>
+<p>先在「配置与发布」保存新草稿，保留线上版本。按用户固定分组，工作流继续使用自己的锁定版本。</p>
+<label>已发布应用<select id="rollKey"></select></label>
+<div id="rollState" class="grid"></div>
+<div class="grid">
+<label>候选占比（1–99%）<input id="rollWeight" type="number" min="1" max="99" value="10"></label>
+<label>最少终态样本<input id="rollMin" type="number" min="1" max="10000" value="20"></label>
+<label>失败率达到时回退（%）<input id="rollMax" type="number" min="1" max="100" value="10"></label>
+</div>
+<small>成功、失败计入样本，取消不计。达到最少样本且触及阈值，下一次直接调用转回稳定版。灰度期间只可变更占比。</small>
+<div class="actions" id="rollActions"></div>
+</div>
+<form class="panel stack" id="guardForm" hidden>
+<div class="row"><h2 id="guardTitle">项目防护</h2><small id="boxStatus"></small></div>
+<div id="guardNumbers" class="grid"></div>
+<div class="grid"><label>指令覆盖信号<select id="riskMode"><option value="AUDIT">记录信号</option><option value="BLOCK">拒绝请求</option></select></label>
+<label><input id="boxEnabled" type="checkbox">允许使用隔离工具</label></div>
+<div class="grid"><label>禁止的文字片段（每行一项）<textarea rows="3" id="riskWords"></textarea></label>
+<label>禁用工具或动作（每行一项）<textarea rows="3" id="riskTools" placeholder="lookup_ticket"></textarea></label></div>
+<small>隔离工具仅处理本轮输入。普通成员需授权 isolate_unique/应用标识 或 isolate_counts/应用标识。导出授予 export_report/工作流标识。审批节点可绑定报告导出和停用调度，两种动作均不能由模型调用。</small>
+<button class="primary">发布项目规则</button></form>
+<div id="instancePanel" class="panel stack" hidden><h2>当前副本</h2><p id="instanceDescription"></p><small>运维请直连目标实例。摘流后拒绝新运行、检索和任务领取，已有执行继续。等待在途数归零并核对导入等后台工作后再停机。</small><div class="actions"><button id="drainAction"></button><button id="drainRefresh">刷新副本</button></div></div>
 </section>
 <section id="governance" class="stack" hidden>
 <div class="row"><div><small id="opsUpdated"></small><h1>资源与运营</h1></div><div class="actions"><select id="opsWindow" aria-label="统计窗口"><option value="5">近 5 分钟</option><option value="15">近 15 分钟</option><option value="60">近 1 小时</option></select><button id="opsRefresh">刷新指标</button></div></div>
@@ -326,7 +353,7 @@
 <p id="roleNote"></p>
 <label>已发布应用<input id="grantApps" placeholder="assistant, repair"></label>
 <label>知识库 / 文档<input id="grantDocs" placeholder="manual/steps, manual/handbook"></label>
-<label>工具 / 业务对象<input id="grantObjects" placeholder="current_date, lookup_ticket/WO-21"></label>
+<label>工具 / 业务对象<input id="grantObjects" placeholder="lookup_ticket/WO-21, export_report/流程标识"></label>
 <small>用逗号分隔，区分大小写，不支持通配符。文档授权包含直接检索权限。请先核对工单归属。</small>
 <label><input type="checkbox" id="delegable">允许签发单应用短期委托</label>
 <p>保存变更、轮换或停用都会使原密钥、派生委托及旧会话失效。密钥成员保存后需重新签发。</p>

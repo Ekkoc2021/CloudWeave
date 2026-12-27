@@ -152,6 +152,7 @@ const flowEditor = (() => {
       control.oninput=()=>{target[k]=control.value;draw();};
       label.append(control);
       parent.append(label);
+      return control;
     }
     const others=nodes.filter(x=>x!==n).map(x=>[x.id,x.id+' · '+x.label]);
     const outs=[['END','结束'],...others];
@@ -178,7 +179,25 @@ const flowEditor = (() => {
       field(n,'operand','判断值');
       field(n,'match','命中出口',outs);
     }
-    if(n.kind==='APPROVAL') field(n,'review','复核人（排除发起人）',[['ADMIN','管理员或负责人'],['OWNER','仅负责人']]);
+    if(n.kind==='APPROVAL') {
+      const effect=field({kind:n.effect?.kind||''},'kind','审批通过后执行',[['','仅复核'],['EXPORT_REPORT','生成限时报告'],['PAUSE_SCHEDULE','停用指定调度']]);
+      effect.oninput=()=>{
+        n.effect=effect.value?{kind:effect.value}:null;
+        if(effect.value==='PAUSE_SCHEDULE')n.review='OWNER';
+        select(n.id);
+      };
+      if(n.effect?.kind==='PAUSE_SCHEDULE'){
+        form.append(make('small','仅负责人可批准。须绑定当前启用的任务和调度版本。'));
+        field(n.effect,'target','调度标识');
+        const version=field(n.effect,'version','调度版本');
+        version.type='number';
+        version.min=1;
+        version.oninput=()=>{n.effect.version=Number(version.value);};
+      } else {
+        field(n,'review','复核人（排除发起人）',[['ADMIN','管理员或负责人'],['OWNER','仅负责人']]);
+        if(n.effect) form.append(make('small','使用 export_report/工作流标识 授权。审批动作必须填写意见。'));
+      }
+    }
     if(['APPROVAL','FORMAT','CHECKPOINT'].includes(n.kind)) field(n,'text',n.kind==='FORMAT'?'模板 · 包含 {value}':'提示语');
     field(n,'next',n.kind==='ROUTE'?'默认出口':'下一步',outs);
     form.append(action('删除此节点',()=>{
@@ -299,6 +318,24 @@ const loadFlows = (() => {
       (p.reviewer?' · '+p.reviewer+' '+(p.note||''):''),'wfStep'));
     for(const t of tasks) result.append(make('small',t.node+' / '+(t.slot+1)+' · '+t.agent+' · '+t.status+
       ' · '+t.calls+' 次模型调用 · '+t.tokens+' token · '+t.runId+(t.failure?' · '+t.failure:'')));
+    for(const p of points.filter(p=>p.report)){
+      result.append(action('下载批准的报告 · '+p.id,async()=>{
+        const report=await api(root+'/'+id+'/reports/'+p.id);
+        const link=make('a');
+        link.href=URL.createObjectURL(new Blob([report.body],{type:'text/plain;charset=utf-8'}));
+        link.download=p.id+'-report.txt';
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+      }));
+    }
+    for(const t of tasks.filter(t=>t.status==='completed')){
+      result.append(action('查看 '+t.node+' / '+(t.slot+1)+' 外置结果',async e=>{
+        const holder=make('div','','stack');
+        await loadRunOutputs(holder,t.runId);
+        if(!holder.childElementCount) holder.append(make('small','没有可用的外置结果'));
+        e.target.replaceWith(holder);
+      }));
+    }
     if(r.failure) result.append(make('b',r.failure));
     if(prompt) result.append(make('b',prompt));
     if(output) result.append(make('p',output,'wfOut'));
@@ -362,7 +399,7 @@ const loadFlows = (() => {
     el('flowScheduleList').replaceChildren();
     for(const t of timers) {
       const line=make('div','','row');
-      line.append(make('p',t.job_key+' · '+t.flow_ref+' · '+t.cron_expr+' · '+(t.enabled?
+      line.append(make('p',t.job_key+' · v'+t.version+' · '+t.flow_ref+' · '+t.cron_expr+' · '+(t.enabled?
         '下次 '+new Date(t.next_at).toLocaleString():'已停用')+' · '+(t.last_result||'尚未执行')+' '+(t.last_run||'')));
       if(t.enabled) line.append(action('停用并清除调度输入',async()=>{
         if(!confirm('停用调度？已开始的流程会继续执行。')) return;
