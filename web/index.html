@@ -9,6 +9,7 @@
 <script defer src="/centers.js"></script>
 <script defer src="/permissions.js"></script>
 <script defer src="/capabilities.js"></script>
+<script defer src="/retrieval.js"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
@@ -47,7 +48,7 @@
 <label>容错策略版本<select id="policyRef"></select></label>
 <div id="combo" hidden><label><input type="checkbox" id="useKnowledge">启用知识库与引用核验</label>
 <small>勾选工具即可启用调用。历史轮数设为 0 可关闭记忆。知识库没有证据时，助手将直接拒答。</small></div>
-<div class="grid" id="retrieval" hidden><label>知识库标识<input id="knowledgeBase" placeholder="manual" list="kbNames"><datalist id="kbNames"></datalist></label><label>最多引用片段<input id="topK" type="number" min="1" max="10" value="3" required></label></div>
+<div class="grid" id="retrieval" hidden><label>知识库标识<input id="knowledgeBase" placeholder="manual" list="kbNames"><datalist id="kbNames"></datalist></label><label>检索策略版本<select id="retrievalRef"></select></label><label>最多引用片段<input id="topK" type="number" min="1" max="10" value="3" required></label></div>
 <div id="bindings" hidden><h3>授权工具</h3><label>每轮工具调用上限 · 含读取 Skill<input id="toolCalls" type="number" min="1" max="4" value="4" required></label><div id="tools" class="row"></div><small>工具助手至少选一项。必调项必须成功返回，否则拦截正文。外部工具参数名需在下方声明。</small></div>
 <label>系统指令<textarea id="instructions" rows="4" required maxlength="8000" placeholder="说明任务、证据和拒答条件"></textarea></label>
 <label>独立 Skill 版本<select id="skillRef"></select></label>
@@ -115,7 +116,8 @@
 <div class="actions"><button class="primary">保存模型版本</button></div>
 <output id="probeResult"></output><div id="modelHistory"></div></form></div></section>
 <section id="kb" hidden>
-<h1>知识库</h1><p>以知识库标识绑定应用。相同文档标识会替换原文，已有应用立即使用新版。</p>
+<div class="row"><h1>知识库</h1><div class="actions"><button id="contentTab">资料与检索</button><button id="planTab">检索策略</button><button id="jobsTab">文件与任务</button></div></div>
+<div id="kbContent"><p>以知识库标识绑定应用。相同文档标识会替换原文，已有应用立即使用新版。</p>
 <div class="grid equal">
 <form id="ingest" class="panel"><h2>导入文本</h2>
 <label>知识库标识<input id="kbKey" required placeholder="manual"></label>
@@ -127,7 +129,46 @@
 <form id="retrieve" class="panel"><h2>测试检索</h2>
 <label>知识库标识<input id="lookup" required placeholder="manual"></label>
 <label>检索内容<textarea id="query" required rows="3" maxlength="4000"></textarea></label>
+<div class="grid"><label>检索策略<select id="testPlan"></select></label><label>最终条数<input id="testK" type="number" min="1" max="20" required value="5"></label></div>
 <button>查看命中片段</button><div id="hits"></div></form>
+</div>
+<div class="panel monitor"><div class="row"><h2>有效文档</h2><button id="refreshDocs">刷新列表</button></div><div id="documents"></div></div>
+</div>
+<div id="kbPlans" class="layout" hidden>
+<aside class="panel stack"><div class="row"><h3>策略版本</h3><button id="newPlan">新增</button></div><div class="resources" id="retrievalList"></div></aside>
+<form id="planForm" class="panel stack">
+<div class="row"><h2 id="retrievalTitle">新建检索策略</h2><label><input id="planEnabled" type="checkbox" checked>启用全部版本</label></div>
+<div class="grid">
+<label>标识<input required id="planKey" maxlength="64"></label>
+<label>策略名<input required id="planName" maxlength="80"></label>
+<label>检索方式<select id="retrievalMode"><option value="KEYWORD">字词检索</option><option value="VECTOR">向量检索</option><option value="HYBRID" selected>混合 · 加权 RRF</option><option value="RERANK">混合 + 百炼重排</option></select></label>
+<label>额外知识库 · 最多 4 个<input id="additionalBases" placeholder="逗号分隔，不包括应用主库"></label>
+<label>每路召回数 · 1–100<input id="recallK" type="number" min="1" max="100" value="40" required></label>
+<label>融合候选上限 · 1–60<input id="candidateK" type="number" min="1" max="60" value="20" required></label>
+<label>向量最低相似度<input id="minSimilarity" type="number" min="0" max="1" step=".01" value=".48" required></label>
+<label>向量排名权重 · 0.1–4<input id="vectorWeight" type="number" min=".1" max="4" step=".1" value="1" required></label>
+<label>重排最低分<input id="minRerank" type="number" min="0" max="1" step=".01" value="0" required></label>
+<label>热点有效秒数 · 0 关闭<input id="hotSeconds" type="number" min="0" max="300" value="0" required></label>
+<label>中间片段摘录长度 · 0 关闭<input id="summaryChars" type="number" min="0" max="1600" value="0" required></label>
+<label><input id="headTail" type="checkbox">最强证据放开头，第二条放结尾</label>
+</div>
+<label><input type="checkbox" id="rerankFallback">重排临时不可用时按融合顺序返回</label>
+<small>设置最低重排分数时不能回退。摘录长度为 0 或 64–1600，只在组装模型上下文时生效。检索测试会显示原始排名。重复查询第三次起可命中热点。重排会将获准的候选发给部署端启用的重排服务。</small>
+<button class="primary">保存检索版本</button><div id="planVersions"></div>
+</form></div>
+<div id="kbJobs" hidden>
+<div class="grid"><form id="fileImport" class="panel stack">
+<h2>切片预览与异步导入</h2><small>支持 UTF-8 文本、Markdown、文字 PDF。限 1 MiB、32 页、提取后 16,000 字符。扫描件需先 OCR。</small>
+<label>资料文件<input type="file" id="ingestFile" required accept=".txt,.md,.pdf"></label>
+<div class="grid"><label>段长<input type="number" id="chunkSize" min="200" max="1600" value="850" required></label>
+<label>重叠 · 最多四分之一<input type="number" id="chunkOverlap" min="0" max="400" value="0" required></label></div>
+<button type="button" id="previewFile">查看切片</button>
+<div class="grid"><label>知识库标识<input required id="jobKb" list="kbNames"></label><label>文档标识<input required id="jobDoc"></label></div>
+<label>文档标题<input required id="jobTitle" maxlength="140"></label>
+<label>向量版本 · 已建库自动沿用<select id="jobModel"></select></label>
+<button class="primary">提交解析任务</button></form>
+<div class="panel"><h2>预览</h2><div id="chunkPreview"></div></div></div>
+<div class="panel monitor"><div class="row"><h2>最近 100 个任务</h2><button id="refreshJobs">刷新任务</button></div><div id="jobList"></div></div>
 </div>
 </section>
 <section id="capabilities" hidden>

@@ -17,6 +17,7 @@ public class Catalog {
     private final Audit audit;
     private final List<ReleaseCheck> checks;
     private final ToolInputContract toolInputs;
+    private final io.cloudweave.knowledge.RetrievalPlans retrieval;
 
     public record Draft(long revision, AgentSpec spec, UUID activeId) {}
 
@@ -48,7 +49,9 @@ public class Catalog {
             Json json,
             Audit audit,
             List<ReleaseCheck> checks,
-            ToolInputContract toolInputs) {
+            ToolInputContract toolInputs,
+            io.cloudweave.knowledge.RetrievalPlans retrieval) {
+        this.retrieval = retrieval;
         this.toolInputs = toolInputs;
         this.db = db;
         this.json = json;
@@ -190,6 +193,7 @@ where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,
                         .orElseThrow(Fault::missing);
         if (result.spec().knowledgeBase() != null && !actor.canRead(result.spec().knowledgeBase()))
             throw Fault.missing();
+        retrieval.verify(actor, result.spec());
         toolInputs.verify(actor, key, result.spec());
         return result;
     }
@@ -212,6 +216,11 @@ select a.agent_key, r.spec->>'name', r.spec->>'description', r.spec->>'mode',
              or jsonb_exists(?::jsonb,r.spec->>'knowledgeBase'))))
  and not exists (select 1 from cw_resource s where s.project=a.project and s.kind='SKILL'
  and s.resource_key=split_part(r.spec->>'skillRef','@',1) and not s.enabled)
+and (r.spec->>'retrievalRef' is null or exists(
+ select 1 from cw_resource h join cw_resource_version v using(project,kind,resource_key)
+ where h.project=a.project and h.kind='RETRIEVAL' and h.enabled
+ and v.resource_key||'@'||v.revision::text=r.spec->>'retrievalRef'
+ and (? or v.config->'additionalBases' <@ ?::jsonb)))
 and coalesce(r.spec->'tools','[]'::jsonb) <@ ?::jsonb
 order by a.agent_key collate "C" limit ?
 """,
@@ -232,6 +241,8 @@ order by a.agent_key collate "C" limit ?
                 cursor,
                 actor.admin(),
                 json.write(actor.agents()),
+                json.write(actor.knowledge()),
+                actor.admin(),
                 json.write(actor.knowledge()),
                 json.write(enabled),
                 limit);

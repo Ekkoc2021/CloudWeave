@@ -26,6 +26,7 @@ class CombinationTest {
                 required,
                 null,
                 null,
+                null,
                 null);
     }
 
@@ -56,6 +57,7 @@ class CombinationTest {
                         required,
                         null,
                         new RunLimits(null, 1),
+                        null,
                         null);
         assertThatThrownBy(s::check).isInstanceOf(Fault.class).hasMessageContaining("上限");
     }

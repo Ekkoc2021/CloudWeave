@@ -19,7 +19,8 @@ public class Registry {
     public enum Kind {
         MODEL,
         POLICY,
-        SKILL
+        SKILL,
+        RETRIEVAL
     }
 
     public record Change<T>(

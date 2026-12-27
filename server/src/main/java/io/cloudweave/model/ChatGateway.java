@@ -23,6 +23,7 @@ public class ChatGateway implements ReleaseCheck {
     private final ModelDirectory directory;
     private final Registry registry;
     private final Identities identities;
+    private final io.cloudweave.knowledge.RetrievalPlans plans;
     private final ToolInputContract capabilities;
     private final Attempts attempts;
     private final CircuitBreaker breaker;
@@ -31,11 +32,13 @@ public class ChatGateway implements ReleaseCheck {
             ModelDirectory directory,
             Registry registry,
             Identities identities,
+            io.cloudweave.knowledge.RetrievalPlans plans,
             ToolInputContract capabilities,
             Attempts attempts,
             CircuitBreaker breaker) {
         this.directory = directory;
         this.identities = identities;
+        this.plans = plans;
         this.capabilities = capabilities;
         this.registry = registry;
         this.attempts = attempts;
@@ -54,11 +57,17 @@ public class ChatGateway implements ReleaseCheck {
         return policy != null && policy.keywordFallback();
     }
 
-    public void recordKeywordFallback(Execution e) {
+    public void recordRetrievalFallback(Execution e, String outcome) {
         identities.fresh(e.actor);
+        plans.verify(e.actor, e.spec);
         capabilities.verify(e.actor, e.task.run().agentKey(), e.spec);
         attempts.checkActive(e);
-        attempts.record(e, "embedding", 0, "KEYWORD_ONLY", System.nanoTime());
+        attempts.record(
+                e,
+                outcome.equals("KEYWORD_ONLY") ? "embedding" : "rerank",
+                0,
+                outcome,
+                System.nanoTime());
     }
 
     @Override
@@ -115,6 +124,7 @@ public class ChatGateway implements ReleaseCheck {
         var policy = policy(e.actor, e.spec);
         if (policy == null) {
             identities.fresh(e.actor);
+            plans.verify(e.actor, e.spec);
             capabilities.verify(e.actor, e.task.run().agentKey(), e.spec);
             try {
                 return operation.apply(resolve(e.actor, e.spec, e.spec.modelRef()).client());
@@ -127,6 +137,7 @@ public class ChatGateway implements ReleaseCheck {
             if (e.hasToolResult() && !Objects.equals(e.lastModel(), ref)) continue;
             for (int i = 1; i <= policy.attempts(); i++) {
                 identities.fresh(e.actor);
+                plans.verify(e.actor, e.spec);
                 capabilities.verify(e.actor, e.task.run().agentKey(), e.spec);
                 attempts.checkActive(e);
                 var target = resolve(e.actor, e.spec, ref);

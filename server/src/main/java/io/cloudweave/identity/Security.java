@@ -30,6 +30,7 @@ class Security {
                                                 "/centers.js",
                                                 "/permissions.js",
                                                 "/capabilities.js",
+                                                "/retrieval.js",
                                                 "/apps/*",
                                                 "/actuator/health")
                                         .permitAll()

@@ -24,7 +24,8 @@ public record AgentSpec(
         @Size(max = 4) List<@NotBlank String> requiredTools,
         @Size(max = 86) String policyRef,
         @Valid RunLimits limits,
-        @Size(max = 86) String skillRef) {
+        @Size(max = 86) String skillRef,
+        @Size(max = 86) String retrievalRef) {
     public AgentSpec(
             String name,
             String description,
@@ -51,6 +52,7 @@ public record AgentSpec(
                 inputNames,
                 null,
                 List.of(),
+                null,
                 null,
                 null,
                 null);
@@ -84,6 +86,10 @@ public record AgentSpec(
     }
 
     void check() {
+        if (retrievalRef != null
+                && (!grounded()
+                        || !retrievalRef.matches("[a-z][a-z0-9._-]{0,63}@[1-9][0-9]{0,17}")))
+            throw Fault.invalid("检索策略需要绑定知识库并指定准确版本");
         if (skillRef != null
                 && (!skillRef.matches("[a-z][a-z0-9._-]{0,63}@[1-9][0-9]{0,17}")
                         || !skill.isEmpty())) throw Fault.invalid("请绑定一个明确的 Skill 版本，不能与内联规范同时使用");

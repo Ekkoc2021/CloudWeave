@@ -136,7 +136,7 @@ values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 secon
                 db
                         .query(
                                 "select * from cw_run where id=? and project=? and client=? and"
-                                        + " actor=?",
+                                        + " actor=? and cw_live_sources(project,citations)",
                                 this::map,
                                 id,
                                 a.project(),

@@ -40,8 +40,8 @@ let token, me, current, conversation, running, revision;
 let apps = [];
 async function api(path, method = 'GET', payload, extra = {}, stream = false) {
   const headers = {Authorization: 'Bearer ' + token, ...extra};
-  if (payload) headers['Content-Type'] = 'application/json';
-  const res = await fetch(path, {method, headers, body: JSON.stringify(payload),
+  if (payload && !(payload instanceof FormData)) headers['Content-Type'] = 'application/json';
+  const res = await fetch(path, {method, headers, body: payload instanceof FormData ? payload : JSON.stringify(payload),
     cache: 'no-store', redirect: 'error'});
   if (!res.ok) {
     const problem = await res.json().catch(() => ({}));
@@ -98,7 +98,7 @@ async function go(id) {
   if (id === 'permissions') await loadPermissions();
   if (id === 'models') await loadModels();
   if (id === 'policies') await loadPolicies();
-  if (id === 'kb') await loadIndexes();
+  if (id === 'kb') await loadKnowledge();
   if (id === 'home') {
     await refresh();
     el('search').value = '';
@@ -154,11 +154,12 @@ async function edit(id) {
     api('/admin/agents'),api('/admin/tools'),id && api(path),id && api(path+'/releases')]);
   const form = el('settings');
   await loadIndexes();
-  const [policies,skills]=await Promise.all([api('/admin/policies'),api('/admin/skills')]);
+  const [policies,skills,plans]=await Promise.all([api('/admin/policies'),api('/admin/skills'),api('/admin/retrieval')]);
   if (visit !== navigation) return;
   form.reset();
   optionList('skillRef',[['','不绑定 · 使用内联规范'],...skills.filter(r=>r.enabled).map(r=>[refOf(r),r.config.name+' · '+refOf(r)])],draft?.spec.skillRef||'');
   el('skill').disabled=!!draft?.spec.skillRef;
+  planOptions('retrievalRef',plans,draft?.spec.retrievalRef||'');
   optionList('policyRef',[['','默认 · 单次调用'],...policies.filter(r=>r.enabled).map(r=>[refOf(r),r.config.name+' · '+refOf(r)])],draft?.spec.policyRef||'');
   optionList('modelRef',[['','部署默认对话模型'],...modelOptions('CHAT')],draft?.spec.modelRef || '');
   el('kbNames').replaceChildren(...indexes.map(i=>new Option(i.kb,i.kb)));
@@ -219,6 +220,7 @@ listen(el('settings'),'submit',async e => {
   const spec = {name:value('name'),description:value('description'),mode,instructions:value('instructions'),
     skillRef:value('skillRef')||null,skill:value('skillRef')?'':value('skill'),inputNames:value('inputNames').split(/[,，\s]+/).filter(Boolean),
     modelRef:value('modelRef')||null,policyRef:value('policyRef')||null,
+    retrievalRef:el('retrieval').hidden ? null:value('retrievalRef')||null,
     knowledgeBase:el('retrieval').hidden ? null:key('knowledgeBase'),
     tools:el('bindings').hidden ? [] : [...el('tools').querySelectorAll('.toolEnabled:checked')].map(box=>box.value),
     requiredTools:el('bindings').hidden ? [] : [...el('tools').querySelectorAll('.toolRequired:checked')].map(box=>box.value),
@@ -249,13 +251,13 @@ listen(el('ingest'),'submit',async () => {
   const doc = await api(path,'PUT',{title:value('docTitle'),text:value('docText'),embeddingRef:value('embeddingRef')||null});
   text('indexed','索引 v'+doc.revision+' · '+doc.chunks+' 个片段');
   el('lookup').value = kb;
-  await loadIndexes();
+  await Promise.all([loadIndexes(),loadDocuments()]);
 });
 listen(el('retrieve'),'submit',async () => {
   el('hits').replaceChildren();
-  const result = await api('/v1/knowledge-bases/'+key('lookup')+'/search','POST',{query:value('query'),topK:5});
-  el('hits').append(make('small',result.indexVersion+' · '+result.items.length+' 个命中片段'));
-  for (const item of result.items) el('hits').append(make('h3',item.title+' · '+item.locator),make('p',item.excerpt));
+  const result = await api('/v1/knowledge-bases/'+key('lookup')+'/search','POST',{query:value('query'),topK:Number(value('testK')),retrievalRef:value('testPlan')||null});
+  el('hits').append(make('small',result.indexVersion+' · '+result.items.length+' 个命中片段 · '+traceLabel(result.trace)));
+  for (const item of result.items) el('hits').append(make('h3',item.kb+'/'+item.documentKey+' · '+item.title+' · '+item.locator),make('p',item.excerpt));
 });
 
 function openApp(app) {

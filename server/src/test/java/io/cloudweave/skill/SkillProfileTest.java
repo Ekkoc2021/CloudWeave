@@ -38,7 +38,8 @@ class SkillProfileTest {
                 List.of("desk_ticket"),
                 null,
                 new RunLimits(null, budget),
-                "ticket@1");
+                "ticket@1",
+                null);
     }
 
     @Test

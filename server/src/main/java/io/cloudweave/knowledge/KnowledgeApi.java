@@ -12,17 +12,24 @@ import java.util.UUID;
 @RestController
 class KnowledgeApi {
     private final Knowledge kb;
+    private final RetrievalEngine engine;
 
-    KnowledgeApi(Knowledge kb) {
+    KnowledgeApi(Knowledge kb, RetrievalEngine engine) {
+        this.engine = engine;
         this.kb = kb;
     }
 
     record Import(
             @NotBlank @Size(max = 140) String title,
             @NotBlank @Size(max = 16000) String text,
-            String embeddingRef) {}
+            String embeddingRef,
+            Integer chunkSize,
+            Integer overlap) {}
 
-    record Query(@NotBlank @Size(max = 4000) String query, @Min(1) @Max(20) Integer topK) {}
+    record Query(
+            @NotBlank @Size(max = 4000) String query,
+            @Min(1) @Max(20) Integer topK,
+            @Size(max = 86) String retrievalRef) {}
 
     @GetMapping("/admin/knowledge-bases")
     java.util.List<Knowledge.Index> indexes(@Caller Actor actor) {
@@ -35,15 +42,30 @@ class KnowledgeApi {
             @PathVariable String name,
             @PathVariable String key,
             @Valid @RequestBody Import body) {
-        return kb.ingest(actor, name, key, body.title(), body.text(), body.embeddingRef());
+        return kb.ingest(
+                actor,
+                name,
+                key,
+                body.title(),
+                body.text(),
+                body.embeddingRef(),
+                body.chunkSize() == null ? 850 : body.chunkSize(),
+                body.overlap() == null ? 0 : body.overlap());
     }
 
     @PostMapping("/v1/knowledge-bases/{name}/search")
-    Knowledge.Page search(
+    RetrievalEngine.Page search(
             @Caller Actor actor, @PathVariable String name, @Valid @RequestBody Query body) {
         if (actor.channel() == MemberProfile.Channel.DELEGATED)
             throw io.cloudweave.common.Fault.forbidden();
-        return kb.search(actor, name, body.query(), body.topK() == null ? 5 : body.topK());
+        return engine.search(
+                actor,
+                name,
+                body.retrievalRef(),
+                body.query(),
+                body.topK() == null ? 5 : body.topK(),
+                false,
+                ignored -> {});
     }
 
     @GetMapping("/v1/sources/{id}")

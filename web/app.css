@@ -106,3 +106,10 @@ nav button{padding-inline:11px}
 #capabilities .review-item p{padding:0;border:none}
 #skillList button{display:block;width:100%;overflow-wrap:anywhere;text-align:left}
 #skillFile{max-width:100%;font-size:12px}
+#kb .panel{min-width:0;overflow-wrap:anywhere}
+#kb .selected{background:var(--ink);color:white}
+#documents .row,#planVersions .row{padding:10px 0;border-bottom:1px solid var(--edge)}
+#retrievalList button{display:block;width:100%;text-align:left;overflow-wrap:anywhere}
+#chunkPreview,#documents,#jobList{max-height:520px;overflow:auto}
+#chunkPreview p{white-space:pre-wrap;border-bottom:1px solid var(--edge);padding:14px 0}
+#hits small{display:block;margin-top:10px}

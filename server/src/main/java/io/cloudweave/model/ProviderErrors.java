@@ -96,6 +96,15 @@ final class ProviderErrors {
                     || cause instanceof TimeoutException
                     || cause instanceof java.net.http.HttpTimeoutException)
                 return temporary(Failure.TIMEOUT, 0);
+            // Only classify an EOF on the HTTP request path as a connection loss.
+            // A truncated response decoded after headers may be a protocol violation.
+            if (cause
+                            instanceof
+                            org.springframework.web.reactive.function.client
+                                            .WebClientRequestException
+                                    request
+                    && request.getCause() instanceof java.io.EOFException)
+                return temporary(Failure.CONNECTION, 0);
             if (cause instanceof ConnectException
                     || cause instanceof SocketException
                     || cause instanceof UnknownHostException)

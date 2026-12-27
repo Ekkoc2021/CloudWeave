@@ -22,7 +22,7 @@ public class SqlContext implements ContextProvider {
                         """
 select request->>'message',answer from cw_run
 where project=? and client=? and actor=? and agent_key=? and conversation_id=?
-and release_id=? and status='completed' order by created_at desc limit ?
+and release_id=? and status='completed' and cw_live_sources(project,citations) order by created_at desc limit ?
 """,
                         (rs, n) -> new Turn(rs.getString(1), rs.getString(2)),
                         actor.project(),

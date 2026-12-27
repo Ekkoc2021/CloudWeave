@@ -58,6 +58,18 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         model = body["model"]
         time.sleep(0.025)
+        if self.path == "/rerank":
+            query, docs = body["input"]["query"], body["input"]["documents"]
+            if "OUTAGE" in query:
+                return self.reply({}, 503)
+            if "DENIED" in query:
+                return self.reply({}, 401)
+            if "SCOPED" in query and any("HIDDEN_CONTENT" in doc for doc in docs):
+                return self.reply({}, 400)
+            scores = [dict(index=0 if "INVALID" in query else i,
+                           relevance_score=.98 if "PREFERRED" in doc else .17)
+                      for i, doc in enumerate(docs)]
+            return self.reply(dict(output=dict(results=scores), usage=dict(total_tokens=12)))
         if self.path == "/v1/embeddings":
             if "INDEX_MARK" not in str(body["input"]):
                 return self.reply({}, 503)

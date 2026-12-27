@@ -27,6 +27,7 @@ public class Errors {
 
     @ExceptionHandler({
         HttpMessageNotReadableException.class,
+        org.springframework.web.multipart.MultipartException.class,
         MethodArgumentNotValidException.class,
         MethodArgumentTypeMismatchException.class,
         ServletRequestBindingException.class,
