@@ -16,12 +16,27 @@ record GovernanceApi(
         ProjectRules rules,
         Registry registry,
         Operations ops,
+        QuotaWindows windows,
+        WindowAudit audit,
         RunStore runs,
         Identities identities) {
     @GetMapping("/admin/governance")
     ProjectRules.Version current(@Caller Actor a) {
         a.manage();
         return rules.current(a.project());
+    }
+
+    record Snapshot(long revision, QuotaWindows.Mode effective, WindowAudit.Result audit) {}
+
+    @GetMapping("/admin/governance/windows")
+    Snapshot windows(@Caller Actor a) {
+        a.manage();
+        identities.fresh(a);
+        var current = rules.current(a.project());
+        return new Snapshot(
+                current.revision(),
+                windows.effective(current.config()),
+                audit.inspect(a.project()));
     }
 
     @GetMapping("/admin/governance/versions")

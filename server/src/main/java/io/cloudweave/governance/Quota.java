@@ -28,7 +28,44 @@ public record Quota(
                                 @Pattern(regexp = "[a-z][a-z0-9._-]{0,63}/[a-zA-Z0-9._:/-]{1,128}")
                                 String,
                                 @Valid @NotNull Rate>
-                        prices) {
+                        prices,
+        QuotaWindows.Mode windowMode) {
+    /** Old versions inherit the deployment reader. */
+    public Quota(
+            int qps,
+            int rpm,
+            int concurrent,
+            int tpm,
+            long dailyCents,
+            boolean allowDowngrade,
+            int maxSteps,
+            int consecutiveFailLimit,
+            int idleSeconds,
+            int sessionMinutes,
+            int minAnswerChars,
+            int lowOutputTokens,
+            int alertPercent,
+            int p99Ms,
+            Map<String, Rate> prices) {
+        this(
+                qps,
+                rpm,
+                concurrent,
+                tpm,
+                dailyCents,
+                allowDowngrade,
+                maxSteps,
+                consecutiveFailLimit,
+                idleSeconds,
+                sessionMinutes,
+                minAnswerChars,
+                lowOutputTokens,
+                alertPercent,
+                p99Ms,
+                prices,
+                null);
+    }
+
     public record Rate(@Min(1) @Max(10000000) long input, @Min(0) @Max(10000000) long output) {
         public long cost(int in, int out) {
             return Math.addExact(Math.multiplyExact(input, in), Math.multiplyExact(output, out));
@@ -36,7 +73,8 @@ public record Quota(
     }
 
     public static Quota defaults() {
-        return new Quota(100, 3000, 12, 5000000, 0, false, 10, 30, 0, 0, 0, 0, 80, 10000, Map.of());
+        return new Quota(
+                100, 3000, 12, 5000000, 0, false, 10, 30, 0, 0, 0, 0, 80, 10000, Map.of(), null);
     }
 
     public void check() {

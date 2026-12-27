@@ -3,16 +3,22 @@ package io.cloudweave.governance;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.cloudweave.common.Fault;
+import io.cloudweave.identity.Actor;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.*;
 
 @SpringBootTest(
         properties = {
@@ -29,6 +35,109 @@ import java.util.UUID;
 class QuotaWindowsTest {
     @Autowired JdbcTemplate db;
     private final String project = "test-" + UUID.randomUUID();
+
+    @Test
+    void detectOffsettingBucketErrorsAndRefuseCutover() {
+        var now = db.queryForObject("select clock_timestamp()", Timestamp.class);
+        seed(now);
+        var audit = new WindowAudit(db);
+        assertTrue(audit.inspect(project).consistent());
+        db.update(
+                """
+update cw_quota_second set amount=amount+case when bucket=(select max(bucket) from cw_quota_second where project=? and metric='requests') then 1 else -1 end
+where project=? and metric='requests' and bucket>=date_trunc('second',?::timestamptz)-interval '1 second'
+""",
+                project,
+                project,
+                now);
+        assertEquals(2, audit.inspect(project).requestDifferences());
+        assertEquals(0, audit.inspect(project).tokenDifferences());
+        assertEquals(
+                "WINDOW_MISMATCH",
+                assertThrows(Fault.class, () -> audit.requireConsistent(project)).code);
+        assertTrue(audit.inspect(project + "-other").consistent());
+    }
+
+    @Test
+    void compactAndSeparateReadsMatchAtBothLimits() {
+        db.update(
+                """
+insert into cw_admission(id,project,actor,kind,decision,revision,lock_us,created_at,lease_until)
+select gen_random_uuid(),?,'owner','SEARCH','ALLOW',1,0,statement_timestamp()-i*interval '2 seconds',
+       statement_timestamp()+interval '1 minute' from generate_series(1,4) i
+""",
+                project);
+        var windows = new QuotaWindows(db, QuotaWindows.Mode.DIRECT);
+        for (var mode : QuotaWindows.Mode.values()) {
+            var summary = windows.traffic(project, "owner", mode, true);
+            assertEquals(summary, windows.traffic(project, "owner", mode, false));
+            assertEquals(4, summary.counts().rpm());
+            assertEquals(0, summary.counts().qps());
+            assertEquals(4, summary.load().project());
+            assertEquals(4, summary.load().member());
+            assertEquals(0, windows.traffic(project, "peer", mode, true).load().member());
+            assertEquals(
+                    0, windows.traffic(project + "-other", "owner", mode, true).load().project());
+            assertEquals(0, windows.tokens(project, null, mode).used());
+        }
+    }
+
+    @Autowired ProjectRules rules;
+    @Autowired TransactionTemplate tx;
+
+    // The two projects do not contend on a project lock. Serialize only the final cluster slot.
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void lastClusterSlotCannotBeSpentTwice() throws Exception {
+        for (boolean compact : new boolean[] {false, true}) {
+            var gate =
+                    new Admission(
+                            new QuotaWindows(db, QuotaWindows.Mode.SECOND),
+                            rules,
+                            db,
+                            12,
+                            1,
+                            compact);
+            var begin = new CountDownLatch(1);
+            var outcomes = new ArrayList<Future<String>>();
+            try {
+                try (var pool = Executors.newFixedThreadPool(6)) {
+                    for (int i = 0; i < 6; i++) {
+                        var a =
+                                new Actor(
+                                        project + "-" + i,
+                                        "test",
+                                        "owner",
+                                        true,
+                                        Set.of(),
+                                        Set.of());
+                        outcomes.add(
+                                pool.submit(
+                                        () -> {
+                                            begin.await();
+                                            try {
+                                                return tx.execute(
+                                                        s -> {
+                                                            gate.search(a);
+                                                            return "ALLOW";
+                                                        });
+                                            } catch (Fault rejection) {
+                                                return rejection.code;
+                                            }
+                                        }));
+                    }
+                    begin.countDown();
+                    var decisions = new ArrayList<String>();
+                    for (var task : outcomes) decisions.add(task.get(15, TimeUnit.SECONDS));
+                    assertEquals(1, decisions.stream().filter("ALLOW"::equals).count());
+                    assertEquals(5, decisions.stream().filter("CLUSTER_LIMIT"::equals).count());
+                }
+            } finally {
+                db.update("delete from cw_admission where project like ?", project + "-%");
+                db.update("delete from cw_quota_second where project like ?", project + "-%");
+            }
+        }
+    }
 
     private void seed(Timestamp now) {
         db.update(

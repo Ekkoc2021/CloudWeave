@@ -31,9 +31,16 @@ public class Ledger {
     private final ProjectRules rules;
 
     private final QuotaWindows windows;
+    private final boolean compact;
 
-    Ledger(JdbcTemplate db, ProjectRules rules, QuotaWindows windows) {
+    Ledger(
+            JdbcTemplate db,
+            ProjectRules rules,
+            QuotaWindows windows,
+            @org.springframework.beans.factory.annotation.Value("${cw.admission.compact:true}")
+                    boolean compact) {
         this.windows = windows;
+        this.compact = compact;
         this.db = db;
         this.rules = rules;
     }
@@ -45,10 +52,17 @@ public class Ledger {
         var version = rules.current(project);
         Quota q = version.config();
         var rate = q.prices().getOrDefault(req.model(), UNKNOWN);
-        var now = db.queryForObject("select clock_timestamp()", Timestamp.class);
+        var window =
+                windows.tokens(
+                        project,
+                        compact
+                                ? null
+                                : db.queryForObject("select clock_timestamp()", Timestamp.class),
+                        windows.effective(q));
+        var now = window.at();
         LocalDate day = now.toInstant().atZone(ZoneOffset.UTC).toLocalDate();
         long cost = rate.cost(req.input(), req.output());
-        long minute = windows.tokens(project, now);
+        long minute = window.used();
         long daily =
                 q.dailyCents() == 0
                         ? 0

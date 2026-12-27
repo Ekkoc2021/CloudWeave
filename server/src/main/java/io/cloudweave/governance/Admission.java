@@ -17,13 +17,16 @@ public class Admission {
     private final int ceiling, global;
 
     private final QuotaWindows windows;
+    private final boolean compact;
 
     Admission(
             QuotaWindows windows,
             ProjectRules rules,
             JdbcTemplate db,
             @Value("${cw.project-limit:12}") int ceiling,
-            @Value("${cw.cluster-limit:256}") int global) {
+            @Value("${cw.cluster-limit:256}") int global,
+            @Value("${cw.admission.compact:true}") boolean compact) {
+        this.compact = compact;
         this.windows = windows;
         this.rules = rules;
         this.db = db;
@@ -55,44 +58,44 @@ from cw_run where conversation_id=?
                                 q.sessionMinutes(),
                                 conversation)))
             throw new Fault(409, "SESSION_EXPIRED", "会话已过期，请开始新会话");
-        var window = windows.admissions(a.project());
+        var traffic = windows.traffic(a.project(), a.user(), windows.effective(q), compact);
+        var window = traffic.counts();
         if (window.qps() >= q.qps()) throw reject("QPS_LIMIT");
         if (window.rpm() >= q.rpm()) throw reject("RPM_LIMIT");
-        var count =
-                db.queryForMap(
-                        """
-select count(*) live,count(*) filter(where actor=?) member from
-(select actor from cw_run where project=? and status in ('queued','running')
-union all select actor from cw_admission where project=? and lease_until>statement_timestamp()) live
-""",
-                        a.user(),
-                        a.project(),
-                        a.project());
-        if (((Number) count.get("live")).intValue() >= Math.min(q.concurrent(), ceiling)
-                || ((Number) count.get("member")).intValue() >= a.maxInFlight())
-            throw reject("RATE_LIMITED");
+        if (traffic.load().project() >= Math.min(q.concurrent(), ceiling)
+                || traffic.load().member() >= a.maxInFlight()) throw reject("RATE_LIMITED");
         db.query(
                 "select pg_advisory_xact_lock(hashtextextended('cw.cluster.admission',0))",
                 rs -> {});
-        if (db.queryForObject(
-                        """
-                        select (select count(*) from cw_run where status in ('queued','running'))+
-                        (select count(*) from cw_admission where lease_until>statement_timestamp())
-                        """,
-                        Long.class)
-                >= global) throw reject("CLUSTER_LIMIT");
-        db.update(
+        // Take a fresh snapshot AFTER the lock statement. A single CTE that waits for the lock
+        // would retain a snapshot taken before the previous allocator committed.
+        String occupancy =
+                """
+                (select count(*) from cw_run where status in ('queued','running'))+
+                (select count(*) from cw_admission where lease_until>statement_timestamp())
+                """;
+        if (!compact && db.queryForObject("select " + occupancy, Long.class) >= global)
+            throw reject("CLUSTER_LIMIT");
+        String insert =
                 """
 insert into cw_admission(id,project,actor,kind,decision,revision,lock_us,lease_until)
-values(?,?,?,?,'ALLOW',?,?,case when ? then clock_timestamp()+interval '180 seconds' end)
-""",
-                id,
-                a.project(),
-                a.user(),
-                search ? "SEARCH" : "RUN",
-                v.revision(),
-                wait,
-                search);
+select ?::uuid,?,?,?,'ALLOW',?,?,case when ? then clock_timestamp()+interval '180 seconds' end
+""";
+        var args =
+                new ArrayList<Object>(
+                        List.of(
+                                id,
+                                a.project(),
+                                a.user(),
+                                search ? "SEARCH" : "RUN",
+                                v.revision(),
+                                wait,
+                                search));
+        if (compact) {
+            insert += " where " + occupancy + " < ?";
+            args.add(global);
+        }
+        if (db.update(insert, args.toArray()) != 1) throw reject("CLUSTER_LIMIT");
         return q;
     }
 

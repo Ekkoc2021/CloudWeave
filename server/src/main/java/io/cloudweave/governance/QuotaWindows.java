@@ -8,14 +8,12 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.sql.Timestamp;
+import java.util.*;
 
-/**
- * Read exact rolling limits under the caller's existing project or billing lock. No client clocks,
- * process-local credit, approximate counters or extra network hops.
- */
+/** Exact rolling reads within the existing project or billing transaction. */
 @Component
-final class QuotaWindows {
-    enum Mode {
+public final class QuotaWindows {
+    public enum Mode {
         DIRECT,
         VERIFY,
         SECOND
@@ -23,66 +21,127 @@ final class QuotaWindows {
 
     record Counts(long rpm, long qps) {}
 
-    private final JdbcTemplate db;
-    private final Mode mode;
+    record Load(long project, long member) {}
 
-    QuotaWindows(JdbcTemplate db, @Value("${cw.quota-window:DIRECT}") Mode mode) {
+    record Traffic(Counts counts, Load load) {}
+
+    record Tokens(Timestamp at, long used) {}
+
+    private static final String DIRECT =
+            """
+select count(*) rpm, count(*) filter(where created_at>statement_timestamp()-interval '1 second') qps,
+       null::bigint detail
+from cw_admission where project=? and decision='ALLOW'
+  and created_at>statement_timestamp()-interval '60 seconds'
+""";
+    private static final String ROLLING =
+            """
+select cw_quota_window(?,'requests',statement_timestamp()-interval '60 seconds') rpm,
+    (select count(*) from cw_admission where project=? and decision='ALLOW'
+     and created_at>statement_timestamp()-interval '1 second') qps,
+    case when ? then (select count(*) from cw_admission where project=? and decision='ALLOW'
+        and created_at>statement_timestamp()-interval '60 seconds') end detail
+""";
+    private static final String LIVE =
+            """
+select count(*) live,count(*) filter(where actor=?) member from
+(select actor from cw_run where project=? and status in ('queued','running')
+union all select actor from cw_admission where project=? and lease_until>statement_timestamp()) active
+""";
+
+    private final JdbcTemplate db;
+    private final Mode deployment;
+
+    QuotaWindows(JdbcTemplate db, @Value("${cw.quota-window:DIRECT}") Mode deployment) {
         this.db = db;
-        this.mode = mode;
+        this.deployment = deployment;
+    }
+
+    Mode effective(Quota quota) {
+        return quota.windowMode() == null ? deployment : quota.windowMode();
     }
 
     Counts admissions(String project) {
-        // Direct mode retains the previous single-scan implementation.
-        if (mode == Mode.DIRECT)
-            return db.queryForObject(
-                    """
-select count(*),count(*) filter(where created_at>statement_timestamp()-interval '1 second')
-from cw_admission where project=? and created_at>statement_timestamp()-interval '60 seconds'
-and decision='ALLOW'
-""",
-                    (r, i) -> new Counts(r.getLong(1), r.getLong(2)),
-                    project);
+        return counts(project, deployment);
+    }
+
+    private static Object[] args(String project, Mode mode) {
+        return mode == Mode.DIRECT
+                ? new Object[] {project}
+                : new Object[] {project, project, mode == Mode.VERIFY, project};
+    }
+
+    private static Counts counts(java.sql.ResultSet row, Mode mode) throws java.sql.SQLException {
+        return new Counts(
+                checked(mode, row.getLong("rpm"), row.getLong("detail")), row.getLong("qps"));
+    }
+
+    private Counts counts(String project, Mode mode) {
         return db.queryForObject(
-                """
-select cw_quota_window(?,'requests',statement_timestamp()-interval '60 seconds'),
-    (select count(*) from cw_admission where project=? and decision='ALLOW'
-      and created_at>statement_timestamp()-interval '1 second'),
-    case when ? then (select count(*) from cw_admission where project=? and decision='ALLOW'
-        and created_at>statement_timestamp()-interval '60 seconds') end
-""",
-                (r, i) -> new Counts(checked(r.getLong(1), r.getLong(3)), r.getLong(2)),
-                project,
-                project,
-                mode == Mode.VERIFY,
-                project);
+                mode == Mode.DIRECT ? DIRECT : ROLLING,
+                (r, i) -> counts(r, mode),
+                args(project, mode));
+    }
+
+    // Both aggregates return one row. No run is multiplied by the minute's admissions.
+    Traffic traffic(String project, String user, Mode mode, boolean compact) {
+        if (!compact) {
+            Counts totals = counts(project, mode);
+            Load active =
+                    db.queryForObject(
+                            LIVE,
+                            (r, i) -> new Load(r.getLong(1), r.getLong(2)),
+                            user,
+                            project,
+                            project);
+            return new Traffic(totals, active);
+        }
+        String sql =
+                "select * from ("
+                        + (mode == Mode.DIRECT ? DIRECT : ROLLING)
+                        + ") totals cross join ("
+                        + LIVE
+                        + ") capacity";
+        var params = new ArrayList<>(Arrays.asList(args(project, mode)));
+        Collections.addAll(params, user, project, project);
+        return db.queryForObject(
+                sql,
+                (r, i) ->
+                        new Traffic(
+                                counts(r, mode), new Load(r.getLong("live"), r.getLong("member"))),
+                params.toArray());
     }
 
     long tokens(String project, Timestamp now) {
-        if (mode == Mode.DIRECT)
-            return db.queryForObject(
-                    """
-                    select coalesce(sum(input_tokens::bigint+output_tokens),0) from cw_usage
-                    where project=? and created_at>?::timestamptz-interval '60 seconds'
-                    """,
-                    Long.class,
-                    project,
-                    now);
-        return db.queryForObject(
-                """
-select cw_quota_window(?,'tokens',?::timestamptz-interval '60 seconds'),
-    case when ? then (select coalesce(sum(input_tokens::bigint+output_tokens),0)
-        from cw_usage where project=? and created_at>?::timestamptz-interval '60 seconds') end
-""",
-                (r, i) -> checked(r.getLong(1), r.getLong(2)),
-                project,
-                now,
-                mode == Mode.VERIFY,
-                project,
-                now);
+        return tokens(project, now, deployment).used();
     }
 
-    private long checked(long summed, long direct) {
-        if (summed < 0 || (mode == Mode.VERIFY && summed != direct))
+    // Use the same database timestamp for the sliding window, the UTC day and the reservation.
+    Tokens tokens(String project, Timestamp now, Mode mode) {
+        String query =
+                mode == Mode.DIRECT
+                        ? """
+select at_time, (select coalesce(sum(input_tokens::bigint+output_tokens),0) from cw_usage
+    where project=? and created_at>at_time-interval '60 seconds') used, null::bigint detail
+from instant
+"""
+                        : """
+select at_time, cw_quota_window(?,'tokens',at_time-interval '60 seconds') used,
+  case when ? then (select coalesce(sum(input_tokens::bigint+output_tokens),0)
+    from cw_usage where project=? and created_at>at_time-interval '60 seconds') end detail
+from instant
+""";
+        return db.queryForObject(
+                "with instant as (select coalesce(?::timestamptz,statement_timestamp()) at_time) "
+                        + query,
+                (r, i) -> new Tokens(r.getTimestamp(1), checked(mode, r.getLong(2), r.getLong(3))),
+                mode == Mode.DIRECT
+                        ? new Object[] {now, project}
+                        : new Object[] {now, project, mode == Mode.VERIFY, project});
+    }
+
+    private static long checked(Mode mode, long summed, long detail) {
+        if (summed < 0 || mode == Mode.VERIFY && summed != detail)
             throw new Fault(503, "WINDOW_MISMATCH", "资源统计不一致，已暂停本次准入");
         return summed;
     }

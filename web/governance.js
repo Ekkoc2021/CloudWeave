@@ -33,6 +33,7 @@ function rateRow(name='',rate={}){
 }
 function displayRules(c){
  for(const [k] of opsFields)el('ops-'+k).value=c[k];
+ el('opsMode').value=c.windowMode||'';
  el('opsCheaper').checked=c.allowDowngrade;
  el('opsPrices').replaceChildren();
  for(const [key,rate] of Object.entries(c.prices))rateRow(key,rate);
@@ -84,6 +85,7 @@ async function opsStatement(){
 async function loadGovernance(){
  const [head,versions,providers]=await Promise.all([api(opsPath),api(opsPath+'/versions'),api('/admin/models/providers')]);
  opsHead=head.revision;
+ text('opsAudit','按需核对，不修改策略。');
  text('opsTitle','项目规则 · v'+opsHead);
  el('opsFieldset').disabled=me.role!=='OWNER';
  text('opsRole',me.role==='OWNER'?'保存后覆盖项目当前规则。已预留的调用沿用原费率。':'仅项目所有者可以发布新版本。');
@@ -93,6 +95,13 @@ async function loadGovernance(){
  el('opsDay').value=new Date().toISOString().slice(0,10);
  await Promise.all([opsRefresh(),opsStatement()]);
 }
+listen(el('opsVerify'),'click',async()=>{
+ const d=await api(opsPath+'/windows');
+ const a=d.audit;
+ const status=a.requestDifferences||a.tokenDifferences?'存在差异，先切回明细':'分桶一致';
+ text('opsAudit','已发布 v'+d.revision+' · '+d.effective+' · '+status+' · 请求差异 '+a.requestDifferences+
+    ' 桶，Token 差异 '+a.tokenDifferences+' 桶 · '+new Date(a.measuredAt).toLocaleTimeString());
+});
 listen(el('opsAdd'),'click',()=>rateRow());
 listen(el('opsRefresh'),'click',opsRefresh);
 listen(el('opsWindow'),'change',opsRefresh);
@@ -114,6 +123,7 @@ listen(el('opsForm'),'submit',async()=>{
    prices[name]={input:Math.round(Number(i)*1000),output:Math.round(Number(o)*1000)};
  }
  const config={prices,allowDowngrade:el('opsCheaper').checked};
+ if(value('opsMode'))config.windowMode=value('opsMode');
  for(const [k] of opsFields)config[k]=Number(value('ops-'+k));
  if(!confirm('确认对整个项目发布资源规则？'))return;
  const saved=await api(opsPath,'PUT',{expectedRevision:opsHead,enabled:true,config});

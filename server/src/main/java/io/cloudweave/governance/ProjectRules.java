@@ -15,11 +15,21 @@ public class ProjectRules {
     private final JdbcTemplate db;
     private final Registry registry;
     private final Json json;
+    private final QuotaWindows windows;
+    private final WindowAudit audit;
     private final Identities identities;
 
-    public ProjectRules(JdbcTemplate db, Registry registry, Json json, Identities identities) {
+    public ProjectRules(
+            JdbcTemplate db,
+            Registry registry,
+            Json json,
+            Identities identities,
+            QuotaWindows windows,
+            WindowAudit audit) {
         this.db = db;
         this.registry = registry;
+        this.windows = windows;
+        this.audit = audit;
         this.json = json;
         this.identities = identities;
     }
@@ -67,6 +77,8 @@ where project=? and kind='QUOTA' and resource_key='project'
         lock(a.project());
         billingLock(a.project());
         identities.fresh(a);
+        if (windows.effective(change.config()) == QuotaWindows.Mode.SECOND)
+            audit.requireConsistent(a.project());
         var saved = registry.save(a, Registry.Kind.QUOTA, "project", change, Quota.class);
         return new Version(saved.revision(), saved.config());
     }
