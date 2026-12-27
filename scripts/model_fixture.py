@@ -141,6 +141,20 @@ class Handler(BaseHTTPRequestHandler):
             wire = ("data: "+json.dumps(delta)+"\n\n")*25+"data: {broken}\n\n"
             return self.reply(wire,200,"text/event-stream")
         answer = "" if model=="blank" else "OK [1]"
+        if model == "ok" and "WF13" in prompt:
+            # Simulate independent work. A slower first branch must still be presented first.
+            if prompt.startswith("WF13:A"):
+                time.sleep(.85)
+                answer = "LINE-101"
+            elif prompt.startswith("WF13:B\n"):
+                time.sleep(.55)
+                answer = ("LINE-101\n" if "LINE-101" in prompt else "") + "DEVICE-202"
+            elif prompt.startswith("WF13:BOTH"):
+                answer = "LINE-101 / DEVICE-202"
+            elif prompt.startswith("WF13:FINAL"):
+                answer = "REVIEWED" if "LINE-101" in prompt and "DEVICE-202" in prompt else "MISSING"
+            elif prompt.startswith("WF13:ECHO"):
+                answer = prompt.split("\n")[-1]
         if model == "ok" and prompt.startswith("MEMORY_READ"):
             # Return only fixture labels actually visible in the supplied history.
             import re

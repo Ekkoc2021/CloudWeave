@@ -1,0 +1,323 @@
+{
+  "warmupsPerPlan": 1,
+  "seed": 13,
+  "clients": 1,
+  "replicas": 2,
+  "pollMs": 120,
+  "fixtureDelayMs": [
+    850,
+    550
+  ],
+  "samples": {
+    "direct": [
+      {
+        "ms": 863,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 1160,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 1453,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 1207,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 1388,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 1343,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 1187,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 1314,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 1298,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 1308,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      }
+    ],
+    "route": [
+      {
+        "ms": 2096,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 2080,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 1871,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 2389,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 2100,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 2090,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 2132,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 2376,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 2332,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      },
+      {
+        "ms": 2160,
+        "calls": 1,
+        "tokens": 6,
+        "correct": true
+      }
+    ],
+    "serial": [
+      {
+        "ms": 3686,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 3070,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 4114,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 3387,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 3470,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 3383,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 3595,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 3659,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 3824,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 3611,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      }
+    ],
+    "parallel": [
+      {
+        "ms": 2530,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2347,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 1990,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2194,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2207,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2149,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2181,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2192,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2655,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2374,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      }
+    ],
+    "checkpoint": [
+      {
+        "ms": 2995,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2395,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2531,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2837,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 3181,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2915,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2682,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2874,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2543,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      },
+      {
+        "ms": 2515,
+        "calls": 2,
+        "tokens": 12,
+        "correct": true
+      }
+    ]
+  }
+}
