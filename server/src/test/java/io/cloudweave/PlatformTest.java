@@ -23,6 +23,8 @@ import java.util.concurrent.*;
 @SpringBootTest(
         properties = {
             "cw.worker-enabled=false",
+            "cw.model.chat-key=integration-test-only",
+            "cw.model.chat-name=deepseek-v4-flash",
             "cw.clients[0].project=testa",
             "cw.clients[0].client=test",
             "cw.clients[0].user=user",

@@ -10,6 +10,7 @@ import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.retry.support.RetryTemplate;
+import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
@@ -17,6 +18,14 @@ import java.util.*;
 import java.util.function.Consumer;
 
 class SpringModels implements ModelPort {
+    @Component
+    static final class Factory implements ModelClientFactory {
+        @Override
+        public ModelPort create(ModelProfile profile, ProviderSettings.Backend backend) {
+            return new SpringModels(profile, backend.url(), backend.key());
+        }
+    }
+
     private final ModelProfile profile;
     private final OpenAiChatModel chat;
     private final OpenAiEmbeddingModel vectors;

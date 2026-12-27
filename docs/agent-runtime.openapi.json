@@ -597,6 +597,11 @@
               "type": "string"
             },
             "description": "发布版本已声明的参数名。工具会核对实参。"
+          },
+          "requiredInputs": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "本应用必调工具需要的输入字段，值为 1–128 位英文字母、数字、点、横线或下划线。缺失或非法时，创建运行返回 400。"
           }
         },
         "required": [
@@ -640,7 +645,7 @@
           },
           "inputs": {
             "type": "object",
-            "description": "仅允许发布版本声明的业务参数。服务端按该 Agent 的输入约束校验，不能用来传递身份、授权、工具地址或模型配置。数字和布尔值会转换为字符串。",
+            "description": "仅允许发布版本声明的业务参数。必须提供应用清单中 requiredInputs 所列全部字段。服务端按该 Agent 的输入约束校验，不能用来传递身份、授权、工具地址或模型配置。数字和布尔值会转换为字符串。",
             "maxProperties": 32,
             "additionalProperties": {
               "type": [

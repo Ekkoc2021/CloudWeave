@@ -76,6 +76,14 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(dict(id="tool",model=model,object="chat.completion",created=12345,
                                    choices=[dict(index=0,message=dict(role="assistant",content="",
                                          tool_calls=[call]),finish_reason="tool_calls")]))
+        if model == "no-tool" and "BUDGET_CHECK" in str(body["messages"]):
+            count = sum(msg["role"] == "tool" for msg in body["messages"])
+            if count < 2:
+                name = ["load_skill", "current_date"][count]
+                call = dict(id="call_" + str(count), type="function", function=dict(name=name, arguments="{}"))
+                message = dict(role="assistant", content="", tool_calls=[call])
+                return self.reply(dict(id="tool", model=model, object="chat.completion", created=12345,
+                                       choices=[dict(index=0, message=message, finish_reason="tool_calls")]))
         if model == "latency":
             time.sleep(6)
         if model == "broken-stream":
@@ -85,6 +93,8 @@ class Handler(BaseHTTPRequestHandler):
             wire = ("data: "+json.dumps(delta)+"\n\n")*25+"data: {broken}\n\n"
             return self.reply(wire,200,"text/event-stream")
         answer = "" if model=="blank" else "OK [1]"
+        if model == "ok" and prompt == "HISTORY_CHECK":
+            answer = "HIT" if "QH73" in str(body["messages"][:-1]) else "MISS"
         return self.reply(dict(id="lab", model=model, object="chat.completion", created=12345,
                           choices=[dict(index=0,message=dict(role="assistant",content=answer),
                                         finish_reason="stop")],

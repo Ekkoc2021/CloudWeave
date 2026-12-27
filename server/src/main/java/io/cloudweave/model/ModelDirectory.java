@@ -24,9 +24,15 @@ public class ModelDirectory {
     private final Registry registry;
     private final Map<String, ProviderSettings.Backend> providers = new TreeMap<>();
     private final ModelProperties defaults;
+    private final ModelClientFactory factory;
     private final ConcurrentLruCache<CacheKey, ModelPort> clients;
 
-    ModelDirectory(Registry registry, ModelProperties defaults, ProviderSettings settings) {
+    ModelDirectory(
+            Registry registry,
+            ModelProperties defaults,
+            ProviderSettings settings,
+            ModelClientFactory factory) {
+        this.factory = factory;
         this.registry = registry;
         this.defaults = defaults;
         register(
@@ -94,20 +100,21 @@ public class ModelDirectory {
                         providers.get("*/" + profile.provider()));
         if (b == null || b.kind() != profile.kind() || !b.allowedModels().contains(profile.model()))
             throw Fault.invalid("不允许的供应商、模型或能力类型");
+        if (b.key() == null || b.key().isBlank())
+            throw Fault.invalid("服务 " + profile.provider() + " 尚未配置凭证");
         return b;
     }
 
     public void validate(Actor actor, ModelProfile profile) {
         actor.manage();
         profile.check();
-        var b = backend(actor.project(), profile);
-        if (b.key() == null || b.key().isBlank()) throw Fault.invalid("该服务尚未配置凭证");
+        backend(actor.project(), profile);
     }
 
     private ModelPort create(CacheKey key) {
         var p = key.profile();
         var b = backend(key.project(), p);
-        return new SpringModels(p, b.url(), b.key());
+        return factory.create(p, b);
     }
 
     public Target target(Actor actor, String ref, ModelProfile.Kind kind) {

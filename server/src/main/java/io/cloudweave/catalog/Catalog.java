@@ -16,6 +16,7 @@ public class Catalog {
     private final Json json;
     private final Audit audit;
     private final List<ReleaseCheck> checks;
+    private final ToolInputContract toolInputs;
 
     public record Draft(long revision, AgentSpec spec, UUID activeId) {}
 
@@ -26,7 +27,8 @@ public class Catalog {
             String name,
             String description,
             AgentSpec.Mode mode,
-            List<String> inputNames) {}
+            List<String> inputNames,
+            List<String> requiredInputs) {}
 
     public record Summary(String agentKey, String name, long revision) {}
 
@@ -41,7 +43,13 @@ public class Catalog {
 
     public record Published(UUID id, AgentSpec spec) {}
 
-    public Catalog(JdbcTemplate db, Json json, Audit audit, List<ReleaseCheck> checks) {
+    public Catalog(
+            JdbcTemplate db,
+            Json json,
+            Audit audit,
+            List<ReleaseCheck> checks,
+            ToolInputContract toolInputs) {
+        this.toolInputs = toolInputs;
         this.db = db;
         this.json = json;
         this.audit = audit;
@@ -188,22 +196,24 @@ where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,
     public List<Entry> visible(Actor actor, String cursor, int limit) {
         return db.query(
                 """
-                select a.agent_key, r.spec->>'name', r.spec->>'description', r.spec->>'mode',
-                       coalesce(r.spec->'inputNames','[]'::jsonb)
-                  from cw_agent a join cw_release r on a.active_id=r.id
-                 where a.project=? and a.agent_key collate "C" > ?
-                   and (? or (jsonb_exists(?::jsonb,a.agent_key)
-                        and (r.spec->>'knowledgeBase' is null
-                             or jsonb_exists(?::jsonb,r.spec->>'knowledgeBase'))))
-                 order by a.agent_key collate "C" limit ?
-                """,
+select a.agent_key, r.spec->>'name', r.spec->>'description', r.spec->>'mode',
+       coalesce(r.spec->'inputNames','[]'::jsonb),coalesce(r.spec->'requiredTools','[]'::jsonb)
+  from cw_agent a join cw_release r on a.active_id=r.id
+ where a.project=? and a.agent_key collate "C" > ?
+   and (? or (jsonb_exists(?::jsonb,a.agent_key)
+        and (r.spec->>'knowledgeBase' is null
+             or jsonb_exists(?::jsonb,r.spec->>'knowledgeBase'))))
+ order by a.agent_key collate "C" limit ?
+""",
                 (r, n) ->
                         new Entry(
                                 r.getString(1),
                                 r.getString(2),
                                 r.getString(3),
                                 AgentSpec.Mode.valueOf(r.getString(4)),
-                                List.of(json.read(r.getString(5), String[].class))),
+                                List.of(json.read(r.getString(5), String[].class)),
+                                toolInputs.requiredInputs(
+                                        actor, List.of(json.read(r.getString(6), String[].class)))),
                 actor.project(),
                 cursor,
                 actor.admin(),

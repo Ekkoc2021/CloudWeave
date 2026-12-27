@@ -54,7 +54,7 @@ public record AgentMode(ChatGateway models, ToolCatalog tools, Audit audit)
                         .map(AssistantMessage.class::cast)
                         .flatMap(m -> m.getToolCalls().stream())
                         .toList();
-        if (prior.size() + reply.getToolCalls().size() > 4)
+        if (prior.size() + reply.getToolCalls().size() > e.spec.limits().toolCalls())
             throw new Fault(422, "TOOL_LIMIT", "超过工具调用上限");
         var used = new HashSet<String>();
         prior.forEach(c -> used.add(c.name()));

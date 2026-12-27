@@ -70,7 +70,8 @@ public class GraphRunner implements ReleaseCheck {
             var scope =
                     new ContextProvider.Scope(
                             e.actor, run.agentKey(), run.conversationId(), run.releaseId());
-            for (var t : memory.recall(scope, e.spec.historyTurns(), 12000)) {
+            for (var t :
+                    memory.recall(scope, e.spec.historyTurns(), e.spec.limits().historyChars())) {
                 e.messages.add(new UserMessage(t.question()));
                 e.messages.add(new AssistantMessage(t.answer()));
             }

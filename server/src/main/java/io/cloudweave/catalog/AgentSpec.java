@@ -3,6 +3,7 @@ package io.cloudweave.catalog;
 import io.cloudweave.common.Fault;
 import io.cloudweave.common.Json;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 import java.util.List;
@@ -21,7 +22,8 @@ public record AgentSpec(
         @Size(max = 32) List<@NotBlank String> inputNames,
         @Size(max = 86) String modelRef,
         @Size(max = 4) List<@NotBlank String> requiredTools,
-        @Size(max = 86) String policyRef) {
+        @Size(max = 86) String policyRef,
+        @Valid RunLimits limits) {
     public AgentSpec(
             String name,
             String description,
@@ -48,6 +50,7 @@ public record AgentSpec(
                 inputNames,
                 null,
                 List.of(),
+                null,
                 null);
     }
 
@@ -71,6 +74,7 @@ public record AgentSpec(
     }
 
     public AgentSpec {
+        limits = limits == null ? new RunLimits(null, null) : limits;
         requiredTools = requiredTools == null ? List.of() : List.copyOf(requiredTools);
         tools = tools == null ? List.of() : List.copyOf(tools);
         inputNames = inputNames == null ? List.of() : List.copyOf(inputNames);
@@ -83,6 +87,7 @@ public record AgentSpec(
             if (mode != Mode.RAG && grounded()) throw Fault.invalid("请选择知识问答或自由组合");
             if ((mode == Mode.AGENT) != usesTools()) throw Fault.invalid("工具模板必须选择工具，其他基础模板不支持工具");
         }
+        if (requiredTools.size() > limits.toolCalls()) throw Fault.invalid("必调工具数量不能超过本轮工具调用上限");
         if (requiredTools.stream().distinct().count() != requiredTools.size()
                 || !tools.containsAll(requiredTools)) throw Fault.invalid("必调工具必须唯一且已授权");
         if (tools.stream().distinct().count() != tools.size()) throw Fault.invalid("工具重复");

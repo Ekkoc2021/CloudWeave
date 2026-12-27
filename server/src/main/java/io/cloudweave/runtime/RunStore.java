@@ -1,6 +1,7 @@
 package io.cloudweave.runtime;
 
 import io.cloudweave.catalog.Catalog;
+import io.cloudweave.catalog.ToolInputContract;
 import io.cloudweave.common.*;
 import io.cloudweave.identity.Actor;
 
@@ -18,15 +19,18 @@ public class RunStore {
     private final Json json;
     private final Catalog catalog;
     private final int projectLimit;
+    private final ToolInputContract toolInputs;
 
     RunStore(
             JdbcTemplate db,
             Json json,
             Catalog catalog,
+            ToolInputContract toolInputs,
             @Value("${cw.project-limit:12}") int projectLimit) {
         this.db = db;
         this.json = json;
         this.catalog = catalog;
+        this.toolInputs = toolInputs;
         this.projectLimit = projectLimit;
     }
 
@@ -61,6 +65,7 @@ public class RunStore {
         if (input.inputs() != null
                 && !published.spec().inputNames().containsAll(input.inputs().keySet()))
             throw Fault.invalid("包含应用版本未声明的参数");
+        toolInputs.validateInputs(a, published.spec(), input.inputs());
         int active =
                 db.queryForObject(
                         "select count(*) from cw_run where project=? and status in"

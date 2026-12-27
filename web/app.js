@@ -86,9 +86,12 @@ function drawCards() {
   if (!cards.children.length) cards.append(make('p', q ? '没有匹配的应用' :
     me.admin ? '当前项目还没有应用。选择「创建应用」来发布第一版。' : '暂无可用应用，请联系项目管理员。'));
 }
+// Only the most recent navigation may replace the visible section.
+let navigation = 0;
 async function go(id) {
   if (running) throw Error('请先停止运行或等待本轮结束');
   if (id === 'edit') return edit();
+  const visit = ++navigation;
   if (id === 'models') await loadModels();
   if (id === 'policies') await loadPolicies();
   if (id === 'kb') await loadIndexes();
@@ -97,7 +100,7 @@ async function go(id) {
     el('search').value = '';
     drawCards();
   }
-  show(id);
+  if (visit === navigation) show(id);
 }
 document.querySelectorAll('[data-go]').forEach(b => listen(b,'click',() => go(b.dataset.go)));
 listen(el('search'),'input',drawCards);
@@ -128,17 +131,25 @@ function switchMode() {
   el('bindings').hidden=!['AGENT','COMPOSED'].includes(mode);
   el('retrieval').hidden=mode!=='RAG' && !(mode==='COMPOSED' && el('useKnowledge').checked);
   el('memory').hidden=!['CHAT','COMPOSED'].includes(mode);
+  el('historyBudget').hidden=el('memory').hidden || Number(value('historyTurns'))===0;
+  el('historyChars').disabled=el('historyBudget').hidden;
+  el('historyTurns').disabled=el('memory').hidden;
+  el('toolCalls').disabled=el('bindings').hidden;
+  el('topK').disabled=el('retrieval').hidden;
 }
 listen(el('useKnowledge'),'change',switchMode);
 listen(el('mode'),'change',switchMode);
+listen(el('historyTurns'),'input',switchMode);
 listen(el('new'),'click',() => edit());
 async function edit(id) {
+  const visit = ++navigation;
   const path = '/admin/agents/'+id;
   const [drafts, tools, draft, versions] = await Promise.all([
     api('/admin/agents'),api('/admin/tools'),id && api(path),id && api(path+'/releases')]);
   const form = el('settings');
   await loadIndexes();
   const policies=await api('/admin/policies');
+  if (visit !== navigation) return;
   form.reset();
   optionList('policyRef',[['','默认 · 单次调用'],...policies.filter(r=>r.enabled).map(r=>[refOf(r),r.config.name+' · '+refOf(r)])],draft?.spec.policyRef||'');
   optionList('modelRef',[['','部署默认对话模型'],...modelOptions('CHAT')],draft?.spec.modelRef || '');
@@ -151,12 +162,15 @@ async function edit(id) {
   el('key').readOnly = !!id;
   el('drafts').replaceChildren(...drafts.map(d => action(d.name+' · '+d.agentKey,() => edit(d.agentKey))));
   if (draft) {
+    el('historyChars').value=draft.spec.limits?.historyChars ?? 12000;
+    el('toolCalls').value=draft.spec.limits?.toolCalls ?? 4;
     for (const field of ['name','description','mode','instructions','knowledgeBase','topK','skill',
       'timeoutSeconds','historyTurns','inputNames']) el(field).value = draft.spec[field] ?? '';
   }
   el('tools').replaceChildren();
-  for (const name of tools) {
-    const label = make('label',name);
+  const choices = new Set([...tools,...(draft?.spec.tools ?? [])]);
+  for (const name of choices) {
+    const label = make('label',tools.includes(name) ? name : name+' · 已移除，请核对后取消选择');
     const check = make('input');
     check.type = 'checkbox';
     check.value = name;
@@ -200,7 +214,11 @@ listen(el('settings'),'submit',async e => {
     knowledgeBase:el('retrieval').hidden ? null:key('knowledgeBase'),
     tools:el('bindings').hidden ? [] : [...el('tools').querySelectorAll('.toolEnabled:checked')].map(box=>box.value),
     requiredTools:el('bindings').hidden ? [] : [...el('tools').querySelectorAll('.toolRequired:checked')].map(box=>box.value),
-    topK:+value('topK'),historyTurns:+value('historyTurns'),timeoutSeconds:+value('timeoutSeconds')};
+    limits:{historyChars:el('historyChars').disabled?12000:+value('historyChars'),
+      toolCalls:el('toolCalls').disabled?4:+value('toolCalls')},
+    topK:el('topK').disabled?3:+value('topK'),
+    historyTurns:el('historyTurns').disabled?0:+value('historyTurns'),timeoutSeconds:+value('timeoutSeconds')};
+  if (spec.requiredTools.length>spec.limits.toolCalls) throw Error('必调工具数量不能超过本轮工具调用上限');
   const path = '/admin/agents/'+id;
   const draft = await api(path,'PUT',{expectedRevision:revision,spec});
   revision = draft.revision;
@@ -233,6 +251,7 @@ listen(el('retrieve'),'submit',async () => {
 });
 
 function openApp(app) {
+  ++navigation;
   current = app;
   conversation = undefined;
   text('agent',app.name);
@@ -244,7 +263,13 @@ function openApp(app) {
   for (const name of app.inputNames) {
     const label = make('label',name);
     const field = make('input');
-    field.maxLength = 512;
+    if (app.requiredInputs?.includes(name)) {
+      label.append(' · 必填');
+      field.required = true;
+      field.pattern = '[a-zA-Z0-9._\\-]{1,128}';
+      field.title = '请填写 1–128 位字母、数字、点、横线或下划线';
+      field.maxLength = 128;
+    } else field.maxLength = 512;
     field.dataset.param = name;
     label.append(field);
     el('fields').append(label);

@@ -24,7 +24,38 @@ class CombinationTest {
                 List.of("id"),
                 "chat@1",
                 required,
+                null,
                 null);
+    }
+
+    @Test
+    void legacySpecUsesTheOriginalCeilings() {
+        var limits = spec(null, List.of(), List.of()).limits();
+        assertThat(limits.historyChars()).isEqualTo(12000);
+        assertThat(limits.toolCalls()).isEqualTo(4);
+    }
+
+    @Test
+    void rejectsRequiredToolsExceedingBudget() {
+        var required = List.of("lookup", "status");
+        var s =
+                new AgentSpec(
+                        "助手",
+                        "",
+                        "test",
+                        AgentSpec.Mode.AGENT,
+                        null,
+                        3,
+                        0,
+                        30,
+                        required,
+                        "",
+                        List.of(),
+                        null,
+                        required,
+                        null,
+                        new RunLimits(null, 1));
+        assertThatThrownBy(s::check).isInstanceOf(Fault.class).hasMessageContaining("上限");
     }
 
     @Test

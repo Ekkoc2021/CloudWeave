@@ -1,5 +1,7 @@
 package io.cloudweave.tool;
 
+import io.cloudweave.catalog.AgentSpec;
+import io.cloudweave.catalog.ToolInputContract;
 import io.cloudweave.common.*;
 import io.cloudweave.identity.Actor;
 import io.cloudweave.runtime.Execution;
@@ -14,7 +16,8 @@ import java.util.*;
 import java.util.function.Function;
 
 @Component
-public class ToolCatalog {
+public class ToolCatalog implements ToolInputContract {
+    private static final String PARAMETER_VALUE = "[a-zA-Z0-9._-]{1,128}";
     private final McpSettings settings;
     private final Json json;
     private final ReadOnlyMcp remote;
@@ -45,7 +48,33 @@ public class ToolCatalog {
         return names;
     }
 
-    void validate(Actor actor, io.cloudweave.catalog.AgentSpec spec) {
+    @Override
+    public List<String> requiredInputs(Actor actor, List<String> requiredTools) {
+        if (requiredTools.isEmpty()) return List.of();
+        return settings.tools().stream()
+                .filter(
+                        t ->
+                                actor.project().equals(t.project())
+                                        && requiredTools.contains(t.name()))
+                .map(McpSettings.Binding::parameter)
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
+    @Override
+    public void validateInputs(Actor actor, AgentSpec spec, Map<String, String> inputs) {
+        if (!spec.usesTools()) return;
+        // Bindings can be removed or changed after publication. Check again before admitting a run.
+        validate(actor, spec);
+        for (String name : requiredInputs(actor, spec.requiredTools())) {
+            String value = inputs == null ? null : inputs.get(name);
+            if (value == null || !value.matches(PARAMETER_VALUE))
+                throw Fault.invalid("必调工具参数 " + name + " 需填写 1–128 位字母、数字、点、横线或下划线");
+        }
+    }
+
+    void validate(Actor actor, AgentSpec spec) {
         if (!allowed(actor).containsAll(spec.tools())) throw Fault.forbidden();
         for (var b : settings.tools()) {
             if (b.project().equals(actor.project())
@@ -124,9 +153,7 @@ public class ToolCatalog {
                             || node.size() != properties.size()
                             || (arg != null
                                     && (!node.path(arg).isTextual()
-                                            || !node.get(arg)
-                                                    .asText()
-                                                    .matches("[a-zA-Z0-9._-]{1,128}"))))
+                                            || !node.get(arg).asText().matches(PARAMETER_VALUE))))
                         throw Fault.invalid("工具参数不匹配");
                     return handler.apply(arg == null ? "" : node.get(arg).asText());
                 } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {

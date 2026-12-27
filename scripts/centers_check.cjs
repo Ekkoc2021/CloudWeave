@@ -65,13 +65,21 @@ async function test(p) {
   await fill('inputNames','workOrderId');
   await fill('instructions','逐项回答。先调用 load_skill，再查询工单。列出升级代号和资料编号、实时服务状态和测试标签。');
   await fill('skill','保留工单服务返回的完整英文状态码，禁止缩写。');
+  await fill('historyTurns','0');
+  assert.equal(await p.isVisible('#historyChars'),false);
   await fill('historyTurns','2');
+  await fill('historyChars','4000');
+  await fill('toolCalls','2');
   await fill('timeoutSeconds','85');
   await select('policyRef',policy+'@1');
   await click('settings button[value=publish]');
   await ready('#home');
   await p.locator('.card').filter({hasText:'组合测试 '+tag}).getByText('开始对话').click();
+  const input=p.locator('[data-param="workOrderId"]');
+  assert.equal(await input.evaluate(e=>e.required && !e.checkValidity()),true);
   await fillField('WO-21');
+  assert.equal(await input.evaluate(e=>e.checkValidity()),true);
+  console.log('PASS history / tool limits and required field');
   async function fillField(v){await p.fill('[data-param="workOrderId"]',v);}
   for(const [i,q] of ['本轮测试标签 RIVER-93，请在答复中保留它。','另附我上一轮给你的测试标签。'].entries()){
     await fill('message','按规范，先读取 Skill，查青禾工单 WO-21 实时状态和升级代号。'+q);
@@ -99,7 +107,25 @@ async function test(p) {
   const records=await p.locator('#attemptLog p').allTextContents();
   assert.ok(records.length>=2 && records.every(s=>s.includes('OK') && s.includes(chat+'@1')));
   await p.setViewportSize({width:390,height:844});
-  for(const name of ['policies','models','edit']){
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'overflow policies');
+  // Hold an older navigation until the newer one completes, without timing assumptions.
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const started=p.waitForRequest('**/admin/policies/attempts');
+  await p.route('**/admin/policies/attempts',async route=>{
+    await gate;
+    await route.continue();
+  },{times:1});
+  try {
+    await click('nav [data-go=policies]');
+    await started;
+    await click('nav [data-go=models]');
+    await ready('#models');
+  } finally { release(); }
+  await ready('nav [data-go=policies]:enabled');
+  assert.equal(await p.locator('main>section:visible').getAttribute('id'),'models');
+  console.log('PASS late policy response cannot replace newer model page');
+  for(const name of ['edit','models']){
     await click('nav [data-go='+name+']');
     await ready('#'+name);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'overflow '+name);

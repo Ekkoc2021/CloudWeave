@@ -46,11 +46,11 @@
 <div id="combo" hidden><label><input type="checkbox" id="useKnowledge">启用知识库与引用核验</label>
 <small>勾选工具即可启用调用。历史轮数设为 0 可关闭记忆。知识库没有证据时，助手将直接拒答。</small></div>
 <div class="grid" id="retrieval" hidden><label>知识库标识<input id="knowledgeBase" placeholder="manual" list="kbNames"><datalist id="kbNames"></datalist></label><label>最多引用片段<input id="topK" type="number" min="1" max="10" value="3" required></label></div>
-<div id="bindings" hidden><h3>授权工具</h3><div id="tools" class="row"></div><small>工具助手至少选一项。必调项必须成功返回，否则拦截正文。外部工具参数名需在下方声明。</small></div>
+<div id="bindings" hidden><h3>授权工具</h3><label>每轮工具调用上限 · 含读取 Skill<input id="toolCalls" type="number" min="1" max="4" value="4" required></label><div id="tools" class="row"></div><small>工具助手至少选一项。必调项必须成功返回，否则拦截正文。外部工具参数名需在下方声明。</small></div>
 <label>系统指令<textarea id="instructions" rows="4" required maxlength="8000" placeholder="说明任务、证据和拒答条件"></textarea></label>
-<label>操作规范 · Skill<textarea id="skill" rows="2" maxlength="4000" placeholder="工具助手按需加载，其他模板随指令提供"></textarea></label>
+<label>操作规范 · Skill<textarea id="skill" rows="2" maxlength="4000" placeholder="启用工具后按需加载，未启用时随指令提供"></textarea></label>
 <label>业务参数名<input id="inputNames" placeholder="多个名称用逗号分隔，如 workOrderId"></label>
-<div class="grid"><label id="memory">历史问答轮数<input id="historyTurns" value="3" min="0" max="10" type="number" required></label><label>超时秒数<input id="timeoutSeconds" value="60" min="5" max="100" type="number" required></label></div>
+<div class="grid"><label id="memory">历史问答轮数<input id="historyTurns" value="3" min="0" max="10" type="number" required></label><label id="historyBudget">历史字符上限 · 按完整问答截取<input id="historyChars" value="12000" min="1" max="12000" type="number" required></label><label>超时秒数<input id="timeoutSeconds" value="60" min="5" max="100" type="number" required></label></div>
 <div class="actions"><button type="submit">保存草稿</button><button type="submit" value="publish" class="primary">保存并发布</button></div>
 <div id="history"></div>
 </form>
