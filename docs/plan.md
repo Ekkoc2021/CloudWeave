@@ -188,3 +188,69 @@
 - 专题 5–8、11 与附录 A/B 对应按需载入技能、隔离执行、证据预算、委托、MCP 和工具描述。只允许已登记工具。容器不能取代授权。证据必需的应用在知识服务失败时不能退回自由生成。
 - ch09 和 Stage4 的简历、答辩材料只提取反例和验收题。技术指标取自实际运行。原始参考文件保留于本机 docs/references，避免随源码重新分发。
 [原平台设计](agent-platform-plan.md) · [源码迁移验证](spring-ai-graph-review.md) · [调用契约](agent-runtime.openapi.json)
+
+## 15 生产准入专项审查
+
+基线 c8127c5。先对照 11 个专题的声明式配置和现有实现。下表保留第 14 阶段原判定，便于追溯。每行只代表一个参考字段。实现项随本阶段验收，暂缓项写明前提，保留项不开放可能破坏权限和运行约束的开关。
+
+1. 在既有身份、版本注册、资源计量、熔断和工作流之上补齐高收益项。项目负责人统一管理并发变更版本。
+2. 串联业务入口、检索、工具、审批、灰度和恢复。验证拒绝路径、同一请求重复提交、额度竞争、跨项目、热更新与故障后恢复。
+3. 用真实模型和虚构电信业务资料验证答案与引用。用固定模型做多方案对照和持续压力，记录样本、时延、失败率和资源占用。
+4. 在独立 Docker 网络构建并运行服务，复核非特权、探针和重启。工作区不保存凭证。将仍需业务方或真实环境验证的项目列为上线门槛。
+
+| 序号 | 参考字段 | 原对应 | 取舍 | 理由与实施口径 |
+|---|---|---|---|---|
+| 01 | `memory.hot.enabled` | 部分 | 保留 | 偏好投影限本会话与发布，跨会话画像需取得明确授权并定义删除传播。 |
+| 02 | `memory.archive.enabled` | 部分 | 暂缓 | 回看窗口不等于归档清理。先确定审计留存期、法务冻结与备份删除规则。 |
+| 03 | `memory.archive.retrieval` | 无 | 暂缓 | 历史混检会把过时身份或答案带回当前会话，先有撤权样本与误召回评测。 |
+| 04 | `memory.episodic.enabled` | 无 | 暂缓 | 跨会话经验必须标注用户、来源、失效时间与纠错入口。 |
+| 05 | `memory.episodic.autoSkillThreshold` | 无 | 暂缓 | 调用次数不能证明流程成功，自动生成技能前要有质量标注与独立复核。 |
+| 06 | `memory.guard.scanBeforeWrite` | 部分 | 保留 | 写前和回填前两次检查不允许关闭。生产数据需额外做敏感数据分级。 |
+| 07 | `memory.guard.frozenSnapshot` | 部分 | 保留 | 冻结发布与本轮上下文，后续请求仍需重新核权，避免旧快照恢复已撤销权限。 |
+| 08 | `knowledgeBases[].quota.rpm` | 无 | 实现 | 每个库独立限制滚动 60 秒检索次数。多库一次预检，命中缓存也计入。 |
+| 09 | `knowledgeBases[].quota.tpm` | 无 | 实现 | 每个库独立限制检索查询与导入片段的估算输入 Token。模型总额继续走项目账本。 |
+| 10 | `knowledgeBases[].quota.storageMB` | 无 | 实现 | 按库限制活跃片段 UTF-8 字节。替换扣除旧文档，提交时锁内复核。 |
+| 11 | `agents[].role` | 部分 | 保留 | 角色属于真实调用方，Agent 不应持有可借用的管理员身份。 |
+| 12 | `agents[].tools.irreversible` | 部分 | 保留 | 不可逆动作继续走显式审批节点，接外部写入前补业务幂等与补偿。 |
+| 13 | `agents[].identity.type` | 部分 | 暂缓 | 现有限时委托限制到应用，向下游发任务凭据还需企业签发方与受众约定。 |
+| 14 | `agents[].identity.maxScope` | 部分 | 暂缓 | 单次委托要处理 SSE 续读、幂等重试和失效回收，不能简单消费一次后销毁。 |
+| 15 | `quota.tenant.default.maxIterations` | 部分 | 保留 | 步骤预算覆盖模型、检索与工具，独立模型迭代数需先证明存在实际空缺。 |
+| 16 | `quota.tenant_premium.qps` | 部分 | 保留 | 项目 QPS 已可配，未获得业务等级目录前不引入隐式继承。 |
+| 17 | `quota.tenant_premium.maxTpm` | 部分 | 保留 | 项目 TPM 已可配，未来等级变更应保留显式覆盖和对账依据。 |
+| 18 | `skill.progressiveDisclosure.nameLayerTokens` | 部分 | 实现 | 按项目限制单个技能名称与摘要估算 Token，超限拒绝使用。 |
+| 19 | `skill.progressiveDisclosure.contentLayerTokens` | 部分 | 实现 | 独立与内联技能正文统一预算，超限拒绝，保留完整操作约束。 |
+| 20 | `skill.compaction.perSkillBudget` | 无 | 暂缓 | 单技能压缩可能删掉否定约束，不能静默截断操作指令。 |
+| 21 | `skill.compaction.totalBudget` | 无 | 暂缓 | 当前一次只激活一个版本，多技能总预算等支持组合后再启用。 |
+| 22 | `skill.autoSediment.enabled` | 无 | 暂缓 | 沉淀动作需独立候选库，未审核内容不得自动发布。 |
+| 23 | `skill.autoSediment.toolCallThreshold` | 无 | 暂缓 | 阈值应结合成功标签、重复率与脱敏，单看工具数量会奖励重试。 |
+| 24 | `skill.autoSediment.qualityGate` | 无 | 暂缓 | 候选需要来源证明、回归集和人工晋级流程，不能套用普通保存按钮。 |
+| 25 | `skill.autoSediment.tenantScoped` | 无 | 保留 | 现有技能必须隔离项目。候选沉淀未上线，不能添加跨租户开关。 |
+| 26 | `sandbox.patterns.dangerCommands` | 无 | 保留 | 固定操作没有命令解释器，新增黑名单会给人错误的执行安全保证。 |
+| 27 | `sandbox.approval.mode` | 部分 | 保留 | 危险动作只走人工审批，不开放模型放行或容器豁免。 |
+| 28 | `rag.externalization.overflowChars` | 无 | 实现 | 限制传给模型的单条证据长度，超过阈值只给相关节选，复用受权原文引用。 |
+| 29 | `rag.externalization.summaryChars` | 无 | 实现 | 配置每条超长证据的提取预算，含省略符，保持来源编号与原文可核对。 |
+| 30 | `rag.hotZone.enabled` | 部分 | 暂缓 | 保留查询热缓存，文档热区须先统计真实长尾和授权维度的命中率。 |
+| 31 | `rag.hotZone.refreshCron` | 无 | 暂缓 | 无持久热区，不额外引入定时扫描与跨副本抢占。 |
+| 32 | `rag.hotZone.hotTopN` | 无 | 暂缓 | 查询键限量不等于热文档数量，先压测热点分布。 |
+| 33 | `rag.hotZone.precomputeEmbedding` | 部分 | 保留 | 所有片段导入时已向量化，热文档重复向量化会增加开销。 |
+| 34 | `rag.hotZone.summarizeHot` | 无 | 暂缓 | 热文档自动摘要需和原文版本共同失效，先量测节选的证据保留率。 |
+| 35 | `orchestration.gatekeeper` | 部分 | 保留 | 发布时校验拓扑和并行依据，业务收益仍由负责人签字，模型不能自批。 |
+| 36 | `orchestration.patterns` | 部分 | 保留 | 保留有界 DAG、固定并行和条件图，自治监督需先有循环预算与终止判据。 |
+| 37 | `orchestration.subAgentAsTool` | 无 | 暂缓 | 模型自选子应用会放大费用并引入递归授权，先使用显式子任务。 |
+| 38 | `orchestration.proactive.cronJobs[].skills` | 部分 | 保留 | 定时任务引用已发布图，覆盖技能将破坏版本复现。 |
+| 39 | `gateway.filters.securityCritical` | 部分 | 保留 | 鉴权和授权不可绕过，项目只能收紧内容检查。 |
+| 40 | `gateway.filters.order.auth` | 无 | 保留 | 鉴权顺序固定，先确立主体才能读取项目策略。 |
+| 41 | `gateway.filters.order.security` | 无 | 保留 | 安全检查固定在执行前，不能由页面移动到外部调用之后。 |
+| 42 | `gateway.filters.order.rateLimit` | 无 | 保留 | 准入依赖身份和幂等判定，不允许把计数移到身份解析前。 |
+| 43 | `gateway.routing.bindings[].match.channel` | 无 | 实现 | 绑定认证通道 BOOTSTRAP、KEY、ENTERPRISE 或 DELEGATED，不信任请求自报渠道。 |
+| 44 | `gateway.routing.bindings[].match.team` | 无 | 实现 | 负责人维护项目内团队与成员映射，按已认证成员匹配团队。 |
+| 45 | `gateway.routing.bindings[].agent` | 部分 | 实现 | 精确成员优先于团队和渠道默认项，未命中拒绝，命中仍须原应用权限。 |
+| 46 | `gateway.routing.bindings[].match.peer` | 无 | 实现 | 精确匹配平台成员标识，禁止直接使用请求里的 VIP 标签或任意请求头。 |
+| 47 | `gateway.failClosed` | 部分 | 保留 | 鉴权、策略读取或配额失败均拒绝，不开放故障放行。 |
+| 48 | `faultTolerance.recovery.checkpoint` | 部分 | 保留 | 复用持久化流程检查点，不重放结果未知的远程调用。 |
+| 49 | `mcp.servers[].command` | 无 | 保留 | 只接入登记的远程只读 MCP，不从运行时启动本地 stdio 进程。 |
+| 50 | `mcp.loading.defer` | 部分 | 保留 | 只延迟披露可见工具，远端仍需在调用前检查定义漂移。 |
+| 51 | `mcp.loading.toolSearch` | 部分 | 暂缓 | 工具语义搜索要先有已授权候选集与误选评测，保留关键词发现。 |
+| 52 | `mcp.security.envIsolation` | 无 | 保留 | 没有本地子进程。HTTP 只发送目的端凭据，不添加无效环境白名单。 |
+| 53 | `mcp.security.inheritParentEnv` | 无 | 保留 | 没有父进程环境继承路径，不开放此开关。 |
+| 54 | `mcp.failure.circuitBreaker` | 无 | 实现 | 按项目与登记服务共享熔断，连接故障计数，重连只计一次，半开只允许一个探测。 |
