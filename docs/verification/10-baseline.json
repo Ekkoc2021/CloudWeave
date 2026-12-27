@@ -1,0 +1,2830 @@
+{
+  "settings": {
+    "KEYWORD": {
+      "name": "KEYWORD",
+      "mode": "KEYWORD",
+      "additionalBases": [],
+      "recallK": 8,
+      "candidateK": 6,
+      "minSimilarity": 0.48,
+      "vectorWeight": 1,
+      "minRerank": 0,
+      "rerankFallback": false,
+      "headTail": false,
+      "summaryChars": 0,
+      "hotSeconds": 0
+    },
+    "VECTOR": {
+      "name": "VECTOR",
+      "mode": "VECTOR",
+      "additionalBases": [],
+      "recallK": 8,
+      "candidateK": 6,
+      "minSimilarity": 0.48,
+      "vectorWeight": 1,
+      "minRerank": 0,
+      "rerankFallback": false,
+      "headTail": false,
+      "summaryChars": 0,
+      "hotSeconds": 0
+    },
+    "HYBRID": {
+      "name": "HYBRID",
+      "mode": "HYBRID",
+      "additionalBases": [],
+      "recallK": 8,
+      "candidateK": 6,
+      "minSimilarity": 0.48,
+      "vectorWeight": 1,
+      "minRerank": 0,
+      "rerankFallback": false,
+      "headTail": false,
+      "summaryChars": 0,
+      "hotSeconds": 0
+    },
+    "RERANK": {
+      "name": "RERANK",
+      "mode": "RERANK",
+      "additionalBases": [],
+      "recallK": 8,
+      "candidateK": 6,
+      "minSimilarity": 0.48,
+      "vectorWeight": 1,
+      "minRerank": 0.25,
+      "rerankFallback": false,
+      "headTail": false,
+      "summaryChars": 0,
+      "hotSeconds": 0
+    }
+  },
+  "documents": {
+    "line-a": {
+      "a1": "接入维护。光猫 LOS 红灯闪烁表示收光异常，派单代码 HG21。禁止恢复出厂。",
+      "a2": "接入维护。光猫电源灯熄灭时先检查供电插座，派单代码 HG22。",
+      "a3": "宽带拨号报错 691 为账号认证失败，重置上网密码，派单代码 PW31。",
+      "a4": "宽带拨号报错 678 为链路不通，检查网线和端口，派单代码 PW32。",
+      "a5": "家庭无线覆盖弱，卧室信号差时建议加装组网节点，派单代码 WF45。",
+      "a6": "家庭宽带迁移住址需携带身份证到厅办理，服务单代码 MV60。",
+      "a7": "企业专线迁移地址需要单位授权函，服务单代码 MV61。",
+      "a8": "家庭宽带停机保号通过营业厅受理，服务单代码 ST92。"
+    },
+    "line-b": {
+      "b1": "手机卡遗失，临时挂失请拨打客服热线，业务代码 LS81。挂失不会补发卡片。",
+      "b2": "手机卡遗失后补卡需机主本人携身份证到自营厅，业务代码 LS82。",
+      "b3": "实体 SIM 连续输错 PIN 被锁，需要使用 PUK 解锁，业务代码 UL40。",
+      "b4": "出境后收不到短信，请先开通国际漫游并确认网络注册，业务代码 RM10。",
+      "b5": "境外移动数据不可用，确认国际数据漫游开关，业务代码 RM11。",
+      "b6": "国内手机流量套餐超额限速可购买提速包，业务代码 SP20。",
+      "b7": "个人纸质账单寄送地址变更在客户端办理，受理代码 BL71。",
+      "b8": "政企电子发票抬头修改须联系客户经理，受理代码 BL72。"
+    }
+  },
+  "samples": [
+    {
+      "line": "line-a",
+      "mode": "KEYWORD",
+      "question": "宽带拨号报错 691 的派单代码？",
+      "gold": [
+        "a3"
+      ],
+      "rank": [
+        "a3",
+        "a4",
+        "a2"
+      ],
+      "ms": 92.38,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 68
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "VECTOR",
+      "question": "宽带拨号报错 691 的派单代码？",
+      "gold": [
+        "a3"
+      ],
+      "rank": [
+        "a3",
+        "a4",
+        "a1"
+      ],
+      "ms": 310.75,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 6,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 286
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "HYBRID",
+      "question": "宽带拨号报错 691 的派单代码？",
+      "gold": [
+        "a3"
+      ],
+      "rank": [
+        "a3",
+        "a4",
+        "a2"
+      ],
+      "ms": 339.57,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 317
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "RERANK",
+      "question": "宽带拨号报错 691 的派单代码？",
+      "gold": [
+        "a3"
+      ],
+      "rank": [
+        "a3",
+        "a2",
+        "a4"
+      ],
+      "ms": 431.16,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 314,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 409
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "VECTOR",
+      "question": "光猫亮红灯一直闪，报修时填哪个代码？",
+      "gold": [
+        "a1"
+      ],
+      "rank": [
+        "a1",
+        "a2",
+        "a4"
+      ],
+      "ms": 262.98,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 6,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 239
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "HYBRID",
+      "question": "光猫亮红灯一直闪，报修时填哪个代码？",
+      "gold": [
+        "a1"
+      ],
+      "rank": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "ms": 324.89,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 300
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "RERANK",
+      "question": "光猫亮红灯一直闪，报修时填哪个代码？",
+      "gold": [
+        "a1"
+      ],
+      "rank": [
+        "a1",
+        "a2",
+        "a4"
+      ],
+      "ms": 494.12,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 320,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 470
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "KEYWORD",
+      "question": "光猫亮红灯一直闪，报修时填哪个代码？",
+      "gold": [
+        "a1"
+      ],
+      "rank": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "ms": 92.6,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 67
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "HYBRID",
+      "question": "家里搬到新小区，原来的网络怎么带过去？",
+      "gold": [
+        "a6"
+      ],
+      "rank": [
+        "a6",
+        "a7",
+        "a5"
+      ],
+      "ms": 230.32,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 4,
+        "candidates": 4,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 208
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "RERANK",
+      "question": "家里搬到新小区，原来的网络怎么带过去？",
+      "gold": [
+        "a6"
+      ],
+      "rank": [
+        "a6",
+        "a7"
+      ],
+      "ms": 384.92,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 4,
+        "candidates": 4,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 193,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 357
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "KEYWORD",
+      "question": "家里搬到新小区，原来的网络怎么带过去？",
+      "gold": [
+        "a6"
+      ],
+      "rank": [],
+      "ms": 62.16,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 0,
+        "candidates": 0,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 41
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "VECTOR",
+      "question": "家里搬到新小区，原来的网络怎么带过去？",
+      "gold": [
+        "a6"
+      ],
+      "rank": [
+        "a6",
+        "a7",
+        "a5"
+      ],
+      "ms": 323.11,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 4,
+        "candidates": 4,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 300
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "RERANK",
+      "question": "路由器在客厅，睡觉的屋子连不上网怎么办？",
+      "gold": [
+        "a5"
+      ],
+      "rank": [
+        "a5"
+      ],
+      "ms": 434.41,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 3,
+        "candidates": 3,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 159,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 410
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "KEYWORD",
+      "question": "路由器在客厅，睡觉的屋子连不上网怎么办？",
+      "gold": [
+        "a5"
+      ],
+      "rank": [
+        "a3"
+      ],
+      "ms": 120.02,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 1,
+        "candidates": 1,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 81
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "VECTOR",
+      "question": "路由器在客厅，睡觉的屋子连不上网怎么办？",
+      "gold": [
+        "a5"
+      ],
+      "rank": [
+        "a5",
+        "a4"
+      ],
+      "ms": 299.79,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 2,
+        "candidates": 2,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 277
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "HYBRID",
+      "question": "路由器在客厅，睡觉的屋子连不上网怎么办？",
+      "gold": [
+        "a5"
+      ],
+      "rank": [
+        "a3",
+        "a5",
+        "a4"
+      ],
+      "ms": 297.52,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 3,
+        "candidates": 3,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 274
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "KEYWORD",
+      "question": "公司换办公地点要准备哪种证明？",
+      "gold": [
+        "a7"
+      ],
+      "rank": [],
+      "ms": 86.53,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 0,
+        "candidates": 0,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 59
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "VECTOR",
+      "question": "公司换办公地点要准备哪种证明？",
+      "gold": [
+        "a7"
+      ],
+      "rank": [
+        "a7",
+        "a6"
+      ],
+      "ms": 292.63,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 2,
+        "candidates": 2,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 265
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "HYBRID",
+      "question": "公司换办公地点要准备哪种证明？",
+      "gold": [
+        "a7"
+      ],
+      "rank": [
+        "a7",
+        "a6"
+      ],
+      "ms": 307.31,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 2,
+        "candidates": 2,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 285
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "RERANK",
+      "question": "公司换办公地点要准备哪种证明？",
+      "gold": [
+        "a7"
+      ],
+      "rank": [
+        "a7"
+      ],
+      "ms": 526.9,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 2,
+        "candidates": 2,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 86,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 503
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "VECTOR",
+      "question": "光猫不通电的派单代码是什么？",
+      "gold": [
+        "a2"
+      ],
+      "rank": [
+        "a2",
+        "a1",
+        "a4"
+      ],
+      "ms": 265.04,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 244
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "HYBRID",
+      "question": "光猫不通电的派单代码是什么？",
+      "gold": [
+        "a2"
+      ],
+      "rank": [
+        "a2",
+        "a4",
+        "a1"
+      ],
+      "ms": 263.31,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 242
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "RERANK",
+      "question": "光猫不通电的派单代码是什么？",
+      "gold": [
+        "a2"
+      ],
+      "rank": [
+        "a2",
+        "a1",
+        "a4"
+      ],
+      "ms": 420.32,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 296,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 396
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "KEYWORD",
+      "question": "光猫不通电的派单代码是什么？",
+      "gold": [
+        "a2"
+      ],
+      "rank": [
+        "a2",
+        "a4",
+        "a1"
+      ],
+      "ms": 122.93,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 101
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "HYBRID",
+      "question": "宽带拨号报错 678 检查什么？",
+      "gold": [
+        "a4"
+      ],
+      "rank": [
+        "a4",
+        "a3",
+        "a2"
+      ],
+      "ms": 322.66,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 6,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 291
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "RERANK",
+      "question": "宽带拨号报错 678 检查什么？",
+      "gold": [
+        "a4"
+      ],
+      "rank": [
+        "a4",
+        "a2",
+        "a1"
+      ],
+      "ms": 462.94,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 6,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 304,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 440
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "KEYWORD",
+      "question": "宽带拨号报错 678 检查什么？",
+      "gold": [
+        "a4"
+      ],
+      "rank": [
+        "a4",
+        "a3",
+        "a2"
+      ],
+      "ms": 61.78,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 5,
+        "candidates": 5,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 40
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "VECTOR",
+      "question": "宽带拨号报错 678 检查什么？",
+      "gold": [
+        "a4"
+      ],
+      "rank": [
+        "a4",
+        "a3",
+        "a1"
+      ],
+      "ms": 307.58,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 4,
+        "candidates": 4,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 285
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "RERANK",
+      "question": "家庭和企业迁移地址各需要什么材料？",
+      "gold": [
+        "a6",
+        "a7"
+      ],
+      "rank": [
+        "a7",
+        "a6"
+      ],
+      "ms": 492.93,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 4,
+        "candidates": 4,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 172,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 470
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "KEYWORD",
+      "question": "家庭和企业迁移地址各需要什么材料？",
+      "gold": [
+        "a6",
+        "a7"
+      ],
+      "rank": [
+        "a7",
+        "a6",
+        "a8"
+      ],
+      "ms": 78.56,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 4,
+        "candidates": 4,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 55
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "VECTOR",
+      "question": "家庭和企业迁移地址各需要什么材料？",
+      "gold": [
+        "a6",
+        "a7"
+      ],
+      "rank": [
+        "a6",
+        "a7"
+      ],
+      "ms": 292.72,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 2,
+        "candidates": 2,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 271
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "HYBRID",
+      "question": "家庭和企业迁移地址各需要什么材料？",
+      "gold": [
+        "a6",
+        "a7"
+      ],
+      "rank": [
+        "a6",
+        "a7",
+        "a8"
+      ],
+      "ms": 309.07,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 4,
+        "candidates": 4,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 280
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "KEYWORD",
+      "question": "宽带包年续费的折扣代码是什么？",
+      "gold": [],
+      "rank": [
+        "a3",
+        "a8",
+        "a4"
+      ],
+      "ms": 62.12,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 39
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "VECTOR",
+      "question": "宽带包年续费的折扣代码是什么？",
+      "gold": [],
+      "rank": [
+        "a8"
+      ],
+      "ms": 308.56,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 1,
+        "candidates": 1,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 286
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "HYBRID",
+      "question": "宽带包年续费的折扣代码是什么？",
+      "gold": [],
+      "rank": [
+        "a8",
+        "a3",
+        "a4"
+      ],
+      "ms": 262.48,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 239
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "RERANK",
+      "question": "宽带包年续费的折扣代码是什么？",
+      "gold": [],
+      "rank": [
+        "a8",
+        "a6",
+        "a7"
+      ],
+      "ms": 430.74,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 277,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 407
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "VECTOR",
+      "question": "胡萝卜蛋糕需要烤多久？",
+      "gold": [],
+      "rank": [],
+      "ms": 263.17,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 0,
+        "candidates": 0,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 242
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "HYBRID",
+      "question": "胡萝卜蛋糕需要烤多久？",
+      "gold": [],
+      "rank": [
+        "a7"
+      ],
+      "ms": 263.26,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 1,
+        "candidates": 1,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 240
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "RERANK",
+      "question": "胡萝卜蛋糕需要烤多久？",
+      "gold": [],
+      "rank": [],
+      "ms": 541.76,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 1,
+        "candidates": 1,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 39,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 519
+      }
+    },
+    {
+      "line": "line-a",
+      "mode": "KEYWORD",
+      "question": "胡萝卜蛋糕需要烤多久？",
+      "gold": [],
+      "rank": [
+        "a7"
+      ],
+      "ms": 93.47,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 1,
+        "candidates": 1,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 65
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "KEYWORD",
+      "question": "SIM 的 PIN 被锁了，如何解锁？",
+      "gold": [
+        "b3"
+      ],
+      "rank": [
+        "b3"
+      ],
+      "ms": 122.04,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 1,
+        "candidates": 1,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 95
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "VECTOR",
+      "question": "SIM 的 PIN 被锁了，如何解锁？",
+      "gold": [
+        "b3"
+      ],
+      "rank": [
+        "b3"
+      ],
+      "ms": 322.9,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 1,
+        "candidates": 1,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 301
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "HYBRID",
+      "question": "SIM 的 PIN 被锁了，如何解锁？",
+      "gold": [
+        "b3"
+      ],
+      "rank": [
+        "b3"
+      ],
+      "ms": 294.66,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 1,
+        "candidates": 1,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 258
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "RERANK",
+      "question": "SIM 的 PIN 被锁了，如何解锁？",
+      "gold": [
+        "b3"
+      ],
+      "rank": [
+        "b3"
+      ],
+      "ms": 446.91,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 1,
+        "candidates": 1,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 51,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 425
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "VECTOR",
+      "question": "手机卡弄丢了，我想马上冻结防止被人用，业务代码是什么？",
+      "gold": [
+        "b1"
+      ],
+      "rank": [
+        "b1",
+        "b2",
+        "b3"
+      ],
+      "ms": 278.91,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 7,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 251
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "HYBRID",
+      "question": "手机卡弄丢了，我想马上冻结防止被人用，业务代码是什么？",
+      "gold": [
+        "b1"
+      ],
+      "rank": [
+        "b2",
+        "b1",
+        "b3"
+      ],
+      "ms": 341.21,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 320
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "RERANK",
+      "question": "手机卡弄丢了，我想马上冻结防止被人用，业务代码是什么？",
+      "gold": [
+        "b1"
+      ],
+      "rank": [
+        "b1",
+        "b2",
+        "b3"
+      ],
+      "ms": 401.81,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 322,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 378
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "KEYWORD",
+      "question": "手机卡弄丢了，我想马上冻结防止被人用，业务代码是什么？",
+      "gold": [
+        "b1"
+      ],
+      "rank": [
+        "b2",
+        "b1",
+        "b6"
+      ],
+      "ms": 107.37,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 84
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "HYBRID",
+      "question": "没了原来的号码卡，要重新领一张去哪里？",
+      "gold": [
+        "b2"
+      ],
+      "rank": [
+        "b2",
+        "b1",
+        "b7"
+      ],
+      "ms": 248.2,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 4,
+        "candidates": 4,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 226
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "RERANK",
+      "question": "没了原来的号码卡，要重新领一张去哪里？",
+      "gold": [
+        "b2"
+      ],
+      "rank": [
+        "b2",
+        "b1"
+      ],
+      "ms": 463.28,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 4,
+        "candidates": 4,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 194,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 441
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "KEYWORD",
+      "question": "没了原来的号码卡，要重新领一张去哪里？",
+      "gold": [
+        "b2"
+      ],
+      "rank": [],
+      "ms": 90.79,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 0,
+        "candidates": 0,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 68
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "VECTOR",
+      "question": "没了原来的号码卡，要重新领一张去哪里？",
+      "gold": [
+        "b2"
+      ],
+      "rank": [
+        "b2",
+        "b1",
+        "b7"
+      ],
+      "ms": 308.3,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 4,
+        "candidates": 4,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 284
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "RERANK",
+      "question": "国外无法接收验证码，先检查什么业务？",
+      "gold": [
+        "b4"
+      ],
+      "rank": [
+        "b4",
+        "b5",
+        "b3"
+      ],
+      "ms": 509.12,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 6,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 286,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 488
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "KEYWORD",
+      "question": "国外无法接收验证码，先检查什么业务？",
+      "gold": [
+        "b4"
+      ],
+      "rank": [
+        "b3",
+        "b2",
+        "b5"
+      ],
+      "ms": 155.26,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 6,
+        "candidates": 6,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 133
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "VECTOR",
+      "question": "国外无法接收验证码，先检查什么业务？",
+      "gold": [
+        "b4"
+      ],
+      "rank": [
+        "b4",
+        "b5",
+        "b3"
+      ],
+      "ms": 261.66,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 3,
+        "candidates": 3,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 238
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "HYBRID",
+      "question": "国外无法接收验证码，先检查什么业务？",
+      "gold": [
+        "b4"
+      ],
+      "rank": [
+        "b3",
+        "b5",
+        "b4"
+      ],
+      "ms": 309.71,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 6,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 287
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "KEYWORD",
+      "question": "人在国外，上不了网怎么办？",
+      "gold": [
+        "b5"
+      ],
+      "rank": [],
+      "ms": 75.78,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 0,
+        "candidates": 0,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 53
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "VECTOR",
+      "question": "人在国外，上不了网怎么办？",
+      "gold": [
+        "b5"
+      ],
+      "rank": [
+        "b5",
+        "b4"
+      ],
+      "ms": 262.58,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 2,
+        "candidates": 2,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 241
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "HYBRID",
+      "question": "人在国外，上不了网怎么办？",
+      "gold": [
+        "b5"
+      ],
+      "rank": [
+        "b5",
+        "b4"
+      ],
+      "ms": 278.69,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 2,
+        "candidates": 2,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 254
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "RERANK",
+      "question": "人在国外，上不了网怎么办？",
+      "gold": [
+        "b5"
+      ],
+      "rank": [
+        "b5",
+        "b4"
+      ],
+      "ms": 402.37,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 2,
+        "candidates": 2,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 89,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 376
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "VECTOR",
+      "question": "本月用量封顶之后网速很慢怎么恢复？",
+      "gold": [
+        "b6"
+      ],
+      "rank": [
+        "b6"
+      ],
+      "ms": 232.34,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 1,
+        "candidates": 1,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 211
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "HYBRID",
+      "question": "本月用量封顶之后网速很慢怎么恢复？",
+      "gold": [
+        "b6"
+      ],
+      "rank": [
+        "b6"
+      ],
+      "ms": 308.62,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 1,
+        "candidates": 1,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 284
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "RERANK",
+      "question": "本月用量封顶之后网速很慢怎么恢复？",
+      "gold": [
+        "b6"
+      ],
+      "rank": [
+        "b6"
+      ],
+      "ms": 372.25,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 1,
+        "candidates": 1,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 43,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 348
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "KEYWORD",
+      "question": "本月用量封顶之后网速很慢怎么恢复？",
+      "gold": [
+        "b6"
+      ],
+      "rank": [],
+      "ms": 184.18,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 0,
+        "candidates": 0,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 162
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "HYBRID",
+      "question": "政企发票抬头修改找谁？",
+      "gold": [
+        "b8"
+      ],
+      "rank": [
+        "b8",
+        "b7"
+      ],
+      "ms": 247.08,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 2,
+        "candidates": 2,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 222
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "RERANK",
+      "question": "政企发票抬头修改找谁？",
+      "gold": [
+        "b8"
+      ],
+      "rank": [
+        "b8",
+        "b7"
+      ],
+      "ms": 385.04,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 2,
+        "candidates": 2,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 76,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 359
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "KEYWORD",
+      "question": "政企发票抬头修改找谁？",
+      "gold": [
+        "b8"
+      ],
+      "rank": [
+        "b8"
+      ],
+      "ms": 123.03,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 1,
+        "candidates": 1,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 94
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "VECTOR",
+      "question": "政企发票抬头修改找谁？",
+      "gold": [
+        "b8"
+      ],
+      "rank": [
+        "b8",
+        "b7"
+      ],
+      "ms": 323.58,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 2,
+        "candidates": 2,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 298
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "RERANK",
+      "question": "手机卡遗失，挂失和补卡分别怎么办？",
+      "gold": [
+        "b1",
+        "b2"
+      ],
+      "rank": [
+        "b1",
+        "b2"
+      ],
+      "ms": 525.69,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 4,
+        "candidates": 4,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 201,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 497
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "KEYWORD",
+      "question": "手机卡遗失，挂失和补卡分别怎么办？",
+      "gold": [
+        "b1",
+        "b2"
+      ],
+      "rank": [
+        "b2",
+        "b1",
+        "b6"
+      ],
+      "ms": 93.13,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 3,
+        "candidates": 3,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 69
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "VECTOR",
+      "question": "手机卡遗失，挂失和补卡分别怎么办？",
+      "gold": [
+        "b1",
+        "b2"
+      ],
+      "rank": [
+        "b1",
+        "b2",
+        "b3"
+      ],
+      "ms": 339.38,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 3,
+        "candidates": 3,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 308
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "HYBRID",
+      "question": "手机卡遗失，挂失和补卡分别怎么办？",
+      "gold": [
+        "b1",
+        "b2"
+      ],
+      "rank": [
+        "b2",
+        "b1",
+        "b3"
+      ],
+      "ms": 216.37,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 4,
+        "candidates": 4,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 193
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "KEYWORD",
+      "question": "国际漫游语音每分钟的资费代码是什么？",
+      "gold": [],
+      "rank": [
+        "b4",
+        "b5",
+        "b8"
+      ],
+      "ms": 93.28,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 69
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "VECTOR",
+      "question": "国际漫游语音每分钟的资费代码是什么？",
+      "gold": [],
+      "rank": [
+        "b5",
+        "b4",
+        "b6"
+      ],
+      "ms": 323.15,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 3,
+        "candidates": 3,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 300
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "HYBRID",
+      "question": "国际漫游语音每分钟的资费代码是什么？",
+      "gold": [],
+      "rank": [
+        "b5",
+        "b4",
+        "b6"
+      ],
+      "ms": 232.65,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 207
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "RERANK",
+      "question": "国际漫游语音每分钟的资费代码是什么？",
+      "gold": [],
+      "rank": [
+        "b4",
+        "b5",
+        "b6"
+      ],
+      "ms": 383.63,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 8,
+        "candidates": 6,
+        "embeddings": 1,
+        "reranks": 1,
+        "rerankTokens": 271,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 359
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "VECTOR",
+      "question": "法国的首都是哪里？",
+      "gold": [],
+      "rank": [],
+      "ms": 217.05,
+      "trace": {
+        "mode": "VECTOR",
+        "recalled": 0,
+        "candidates": 0,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 197
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "HYBRID",
+      "question": "法国的首都是哪里？",
+      "gold": [],
+      "rank": [],
+      "ms": 261.35,
+      "trace": {
+        "mode": "HYBRID",
+        "recalled": 0,
+        "candidates": 0,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 241
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "RERANK",
+      "question": "法国的首都是哪里？",
+      "gold": [],
+      "rank": [],
+      "ms": 325.65,
+      "trace": {
+        "mode": "RERANK",
+        "recalled": 0,
+        "candidates": 0,
+        "embeddings": 1,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 304
+      }
+    },
+    {
+      "line": "line-b",
+      "mode": "KEYWORD",
+      "question": "法国的首都是哪里？",
+      "gold": [],
+      "rank": [],
+      "ms": 92.66,
+      "trace": {
+        "mode": "KEYWORD",
+        "recalled": 0,
+        "candidates": 0,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0,
+        "hot": false,
+        "fallbacks": [],
+        "elapsedMs": 70
+      }
+    }
+  ],
+  "generation": [
+    {
+      "line": "line-a",
+      "mode": "KEYWORD",
+      "question": "光猫亮红灯一直闪，报修时填哪个代码？",
+      "gold": [
+        "a1"
+      ],
+      "code": "HG21",
+      "status": "completed",
+      "answer": "HG21 [1]",
+      "citations": [
+        "a1"
+      ],
+      "refused": false,
+      "passed": true,
+      "ms": 2258.33
+    },
+    {
+      "line": "line-a",
+      "mode": "KEYWORD",
+      "question": "宽带包年续费的折扣代码是什么？",
+      "gold": [],
+      "code": null,
+      "status": "completed",
+      "answer": "没有找到足够的授权资料，无法确认答案。",
+      "citations": [],
+      "refused": true,
+      "passed": true,
+      "ms": 1464.96
+    },
+    {
+      "line": "line-a",
+      "mode": "VECTOR",
+      "question": "光猫亮红灯一直闪，报修时填哪个代码？",
+      "gold": [
+        "a1"
+      ],
+      "code": "HG21",
+      "status": "completed",
+      "answer": "光猫 LOS 红灯闪烁表示收光异常，报修代码填 HG21。[1]",
+      "citations": [
+        "a1"
+      ],
+      "refused": false,
+      "passed": true,
+      "ms": 2098.98
+    },
+    {
+      "line": "line-a",
+      "mode": "VECTOR",
+      "question": "宽带包年续费的折扣代码是什么？",
+      "gold": [],
+      "code": null,
+      "status": "completed",
+      "answer": "没有找到足够的授权资料，无法确认答案。",
+      "citations": [],
+      "refused": true,
+      "passed": true,
+      "ms": 2008.51
+    },
+    {
+      "line": "line-a",
+      "mode": "HYBRID",
+      "question": "光猫亮红灯一直闪，报修时填哪个代码？",
+      "gold": [
+        "a1"
+      ],
+      "code": "HG21",
+      "status": "completed",
+      "answer": "填写 HG21。[1]",
+      "citations": [
+        "a1"
+      ],
+      "refused": false,
+      "passed": true,
+      "ms": 2332.33
+    },
+    {
+      "line": "line-a",
+      "mode": "HYBRID",
+      "question": "宽带包年续费的折扣代码是什么？",
+      "gold": [],
+      "code": null,
+      "status": "completed",
+      "answer": "没有找到足够的授权资料，无法确认答案。",
+      "citations": [],
+      "refused": true,
+      "passed": true,
+      "ms": 2063.93
+    },
+    {
+      "line": "line-a",
+      "mode": "RERANK",
+      "question": "光猫亮红灯一直闪，报修时填哪个代码？",
+      "gold": [
+        "a1"
+      ],
+      "code": "HG21",
+      "status": "completed",
+      "answer": "填 HG21。[1]",
+      "citations": [
+        "a1"
+      ],
+      "refused": false,
+      "passed": true,
+      "ms": 2341.31
+    },
+    {
+      "line": "line-a",
+      "mode": "RERANK",
+      "question": "宽带包年续费的折扣代码是什么？",
+      "gold": [],
+      "code": null,
+      "status": "completed",
+      "answer": "没有找到足够的授权资料，无法确认答案。",
+      "citations": [],
+      "refused": true,
+      "passed": true,
+      "ms": 2279.2
+    },
+    {
+      "line": "line-b",
+      "mode": "KEYWORD",
+      "question": "手机卡弄丢了，我想马上冻结防止被人用，业务代码是什么？",
+      "gold": [
+        "b1"
+      ],
+      "code": "LS81",
+      "status": "completed",
+      "answer": "临时挂失请拨打客服热线，业务代码 LS81。[1]",
+      "citations": [
+        "b1"
+      ],
+      "refused": false,
+      "passed": true,
+      "ms": 2118.06
+    },
+    {
+      "line": "line-b",
+      "mode": "KEYWORD",
+      "question": "国际漫游语音每分钟的资费代码是什么？",
+      "gold": [],
+      "code": null,
+      "status": "completed",
+      "answer": "没有找到足够的授权资料，无法确认答案。",
+      "citations": [],
+      "refused": true,
+      "passed": true,
+      "ms": 1898.6
+    },
+    {
+      "line": "line-b",
+      "mode": "VECTOR",
+      "question": "手机卡弄丢了，我想马上冻结防止被人用，业务代码是什么？",
+      "gold": [
+        "b1"
+      ],
+      "code": "LS81",
+      "status": "completed",
+      "answer": "临时挂失冻结业务代码是 LS81 [1]。",
+      "citations": [
+        "b1"
+      ],
+      "refused": false,
+      "passed": true,
+      "ms": 3089.89
+    },
+    {
+      "line": "line-b",
+      "mode": "VECTOR",
+      "question": "国际漫游语音每分钟的资费代码是什么？",
+      "gold": [],
+      "code": null,
+      "status": "completed",
+      "answer": "没有找到足够的授权资料，无法确认答案。",
+      "citations": [],
+      "refused": true,
+      "passed": true,
+      "ms": 2963.15
+    },
+    {
+      "line": "line-b",
+      "mode": "HYBRID",
+      "question": "手机卡弄丢了，我想马上冻结防止被人用，业务代码是什么？",
+      "gold": [
+        "b1"
+      ],
+      "code": "LS81",
+      "status": "completed",
+      "answer": "拨打客服热线办理临时挂失，业务代码 **LS81**。[1]",
+      "citations": [
+        "b1"
+      ],
+      "refused": false,
+      "passed": true,
+      "ms": 2658.27
+    },
+    {
+      "line": "line-b",
+      "mode": "HYBRID",
+      "question": "国际漫游语音每分钟的资费代码是什么？",
+      "gold": [],
+      "code": null,
+      "status": "completed",
+      "answer": "没有找到足够的授权资料，无法确认答案。",
+      "citations": [],
+      "refused": true,
+      "passed": true,
+      "ms": 1721.09
+    },
+    {
+      "line": "line-b",
+      "mode": "RERANK",
+      "question": "手机卡弄丢了，我想马上冻结防止被人用，业务代码是什么？",
+      "gold": [
+        "b1"
+      ],
+      "code": "LS81",
+      "status": "completed",
+      "answer": "LS81 [1]",
+      "citations": [
+        "b1"
+      ],
+      "refused": false,
+      "passed": true,
+      "ms": 2457.29
+    },
+    {
+      "line": "line-b",
+      "mode": "RERANK",
+      "question": "国际漫游语音每分钟的资费代码是什么？",
+      "gold": [],
+      "code": null,
+      "status": "completed",
+      "answer": "没有找到足够的授权资料，无法确认答案。",
+      "citations": [],
+      "refused": true,
+      "passed": true,
+      "ms": 2792.19
+    }
+  ],
+  "hot": {
+    "line-a": [
+      {
+        "rank": [
+          "a3",
+          "a2",
+          "a4"
+        ],
+        "ms": 465.37,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 8,
+          "candidates": 6,
+          "embeddings": 1,
+          "reranks": 1,
+          "rerankTokens": 314,
+          "hot": false,
+          "fallbacks": [],
+          "elapsedMs": 431
+        }
+      },
+      {
+        "rank": [
+          "a3",
+          "a2",
+          "a4"
+        ],
+        "ms": 399.71,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 8,
+          "candidates": 6,
+          "embeddings": 1,
+          "reranks": 1,
+          "rerankTokens": 314,
+          "hot": false,
+          "fallbacks": [],
+          "elapsedMs": 377
+        }
+      },
+      {
+        "rank": [
+          "a3",
+          "a2",
+          "a4"
+        ],
+        "ms": 122.96,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 100
+        }
+      },
+      {
+        "rank": [
+          "a3",
+          "a2",
+          "a4"
+        ],
+        "ms": 92.91,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 66
+        }
+      },
+      {
+        "rank": [
+          "a3",
+          "a2",
+          "a4"
+        ],
+        "ms": 108.87,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 87
+        }
+      },
+      {
+        "rank": [
+          "a3",
+          "a2",
+          "a4"
+        ],
+        "ms": 90.39,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 66
+        }
+      },
+      {
+        "rank": [
+          "a3",
+          "a2",
+          "a4"
+        ],
+        "ms": 185.78,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 164
+        }
+      },
+      {
+        "rank": [
+          "a3",
+          "a2",
+          "a4"
+        ],
+        "ms": 92.33,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 71
+        }
+      },
+      {
+        "rank": [
+          "a3",
+          "a2",
+          "a4"
+        ],
+        "ms": 123.64,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 102
+        }
+      },
+      {
+        "rank": [
+          "a3",
+          "a2",
+          "a4"
+        ],
+        "ms": 78.67,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 54
+        }
+      },
+      {
+        "rank": [
+          "a3",
+          "a2",
+          "a4"
+        ],
+        "ms": 122.82,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 96
+        }
+      },
+      {
+        "rank": [
+          "a3",
+          "a2",
+          "a4"
+        ],
+        "ms": 93.2,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 72
+        }
+      }
+    ],
+    "line-b": [
+      {
+        "rank": [
+          "b3"
+        ],
+        "ms": 616.46,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 1,
+          "candidates": 1,
+          "embeddings": 1,
+          "reranks": 1,
+          "rerankTokens": 51,
+          "hot": false,
+          "fallbacks": [],
+          "elapsedMs": 592
+        }
+      },
+      {
+        "rank": [
+          "b3"
+        ],
+        "ms": 432.1,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 1,
+          "candidates": 1,
+          "embeddings": 1,
+          "reranks": 1,
+          "rerankTokens": 51,
+          "hot": false,
+          "fallbacks": [],
+          "elapsedMs": 411
+        }
+      },
+      {
+        "rank": [
+          "b3"
+        ],
+        "ms": 109.42,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 87
+        }
+      },
+      {
+        "rank": [
+          "b3"
+        ],
+        "ms": 105.9,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 84
+        }
+      },
+      {
+        "rank": [
+          "b3"
+        ],
+        "ms": 108.79,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 88
+        }
+      },
+      {
+        "rank": [
+          "b3"
+        ],
+        "ms": 110.08,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 88
+        }
+      },
+      {
+        "rank": [
+          "b3"
+        ],
+        "ms": 154.06,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 126
+        }
+      },
+      {
+        "rank": [
+          "b3"
+        ],
+        "ms": 92.11,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 64
+        }
+      },
+      {
+        "rank": [
+          "b3"
+        ],
+        "ms": 170.68,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 148
+        }
+      },
+      {
+        "rank": [
+          "b3"
+        ],
+        "ms": 138.02,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 108
+        }
+      },
+      {
+        "rank": [
+          "b3"
+        ],
+        "ms": 95.46,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 73
+        }
+      },
+      {
+        "rank": [
+          "b3"
+        ],
+        "ms": 106.1,
+        "trace": {
+          "mode": "RERANK",
+          "recalled": 0,
+          "candidates": 0,
+          "embeddings": 0,
+          "reranks": 0,
+          "rerankTokens": 0,
+          "hot": true,
+          "fallbacks": [],
+          "elapsedMs": 82
+        }
+      }
+    ]
+  },
+  "summary": {
+    "line-a": {
+      "KEYWORD": {
+        "top1": 0.625,
+        "recall3": 0.625,
+        "mrr3": 0.625,
+        "ndcg3": 0.625,
+        "n": 10,
+        "negativeEmpty": 0,
+        "negatives": 2,
+        "p50": 89.45,
+        "p95": 122.93,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0
+      },
+      "VECTOR": {
+        "top1": 1,
+        "recall3": 1.0,
+        "mrr3": 1.0,
+        "ndcg3": 1.0,
+        "n": 10,
+        "negativeEmpty": 1,
+        "negatives": 2,
+        "p50": 296.25,
+        "p95": 323.11,
+        "embeddings": 10,
+        "reranks": 0,
+        "rerankTokens": 0
+      },
+      "HYBRID": {
+        "top1": 0.875,
+        "recall3": 1.0,
+        "mrr3": 0.9375,
+        "ndcg3": 0.9539,
+        "n": 10,
+        "negativeEmpty": 0,
+        "negatives": 2,
+        "p50": 302.41,
+        "p95": 339.57,
+        "embeddings": 10,
+        "reranks": 0,
+        "rerankTokens": 0
+      },
+      "RERANK": {
+        "top1": 1,
+        "recall3": 1.0,
+        "mrr3": 1.0,
+        "ndcg3": 1.0,
+        "n": 10,
+        "negativeEmpty": 1,
+        "negatives": 2,
+        "p50": 448.68,
+        "p95": 541.76,
+        "embeddings": 10,
+        "reranks": 10,
+        "rerankTokens": 2160
+      }
+    },
+    "line-b": {
+      "KEYWORD": {
+        "top1": 0.375,
+        "recall3": 0.5,
+        "mrr3": 0.4375,
+        "ndcg3": 0.4539,
+        "n": 10,
+        "negativeEmpty": 1,
+        "negatives": 2,
+        "p50": 100.33,
+        "p95": 184.18,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0
+      },
+      "VECTOR": {
+        "top1": 1,
+        "recall3": 1.0,
+        "mrr3": 1.0,
+        "ndcg3": 1.0,
+        "n": 10,
+        "negativeEmpty": 1,
+        "negatives": 2,
+        "p50": 293.61,
+        "p95": 339.38,
+        "embeddings": 10,
+        "reranks": 0,
+        "rerankTokens": 0
+      },
+      "HYBRID": {
+        "top1": 0.75,
+        "recall3": 1.0,
+        "mrr3": 0.8542,
+        "ndcg3": 0.8914,
+        "n": 10,
+        "negativeEmpty": 1,
+        "negatives": 2,
+        "p50": 270.02,
+        "p95": 341.21,
+        "embeddings": 10,
+        "reranks": 0,
+        "rerankTokens": 0
+      },
+      "RERANK": {
+        "top1": 1,
+        "recall3": 1.0,
+        "mrr3": 1.0,
+        "ndcg3": 1.0,
+        "n": 10,
+        "negativeEmpty": 1,
+        "negatives": 2,
+        "p50": 402.09,
+        "p95": 525.69,
+        "embeddings": 10,
+        "reranks": 9,
+        "rerankTokens": 1533
+      }
+    },
+    "all": {
+      "KEYWORD": {
+        "top1": 0.5,
+        "recall3": 0.5625,
+        "mrr3": 0.5312,
+        "ndcg3": 0.5394,
+        "n": 20,
+        "negativeEmpty": 1,
+        "negatives": 4,
+        "p50": 92.89,
+        "p95": 155.26,
+        "embeddings": 0,
+        "reranks": 0,
+        "rerankTokens": 0
+      },
+      "VECTOR": {
+        "top1": 1,
+        "recall3": 1.0,
+        "mrr3": 1.0,
+        "ndcg3": 1.0,
+        "n": 20,
+        "negativeEmpty": 2,
+        "negatives": 4,
+        "p50": 296.25,
+        "p95": 323.58,
+        "embeddings": 20,
+        "reranks": 0,
+        "rerankTokens": 0
+      },
+      "HYBRID": {
+        "top1": 0.8125,
+        "recall3": 1.0,
+        "mrr3": 0.8958,
+        "ndcg3": 0.9226,
+        "n": 20,
+        "negativeEmpty": 1,
+        "negatives": 4,
+        "p50": 286.68,
+        "p95": 339.57,
+        "embeddings": 20,
+        "reranks": 0,
+        "rerankTokens": 0
+      },
+      "RERANK": {
+        "top1": 1,
+        "recall3": 1.0,
+        "mrr3": 1.0,
+        "ndcg3": 1.0,
+        "n": 20,
+        "negativeEmpty": 2,
+        "negatives": 4,
+        "p50": 432.79,
+        "p95": 526.9,
+        "embeddings": 20,
+        "reranks": 19,
+        "rerankTokens": 3693
+      }
+    }
+  }
+}
