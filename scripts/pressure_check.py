@@ -1,6 +1,7 @@
 """Fixed closed-loop workload on two isolated replicas, never on a user-provided origin."""
 import json
 import http.client
+import io
 import threading
 import math
 import os
@@ -20,6 +21,19 @@ ORIGINS = tuple("http://127.0.0.1:"+str(port) for port in PORTS)
 
 
 local = threading.local()
+LIMIT_CODES = {"QPS_LIMIT", "RPM_LIMIT", "CLUSTER_LIMIT", "RATE_LIMITED"}
+
+
+def rejection_reason(error):
+    """Only persist known admission codes. Never emit response text, tokens or trace IDs."""
+    try:
+        with error:
+            body = json.loads(error.read(4096))
+        if isinstance(body, dict) and body.get("code") in LIMIT_CODES:
+            return body["code"]
+    except (OSError, TypeError, ValueError, http.client.HTTPException, RecursionError):
+        pass
+    return "OTHER"
 
 
 def send(origin, path, payload=None, idem=None):
@@ -36,7 +50,7 @@ def send(origin, path, payload=None, idem=None):
     res = conn.getresponse()
     body = res.read()
     if res.status not in (200,202):
-        raise HTTPError(path,res.status,"HTTP failure",{},None)
+        raise HTTPError(path,res.status,"HTTP failure",{},io.BytesIO(body))
     if path.endswith("/events"):
         return [json.loads(line[6:])["type"] for line in body.splitlines() if line.startswith(b"data: ")]
     return json.loads(body)
@@ -63,8 +77,11 @@ def sample(i, path, agent, reuse, slots):
         return [origin, "ok", *[round(ms*1000, 2) for ms in (
             done-start, submitted-start, delivered-submitted, done-delivered)]]
     except Exception as error:
-        return [origin, type(error).__name__+str(getattr(error, "code", "")),
-                round((time.perf_counter()-start)*1000, 2)]
+        row = [origin, type(error).__name__+str(getattr(error, "code", "")),
+               round((time.perf_counter()-start)*1000, 2)]
+        if isinstance(error, HTTPError) and error.code == 429:
+            row.extend([None, None, None, rejection_reason(error)])
+        return row
     finally:
         if slots:
             slots.release()
@@ -76,7 +93,7 @@ def main(target, levels):
     soak.ORIGINS = ORIGINS
     key = app("perf", model("ok"), None, timeoutSeconds=25)
     path = "/v1/agents/"+key+"/runs"
-    data = dict(series=["replica", "outcome", "ms", "submit", "stream", "read"], levels=[])
+    data = dict(series=["replica", "outcome", "ms", "submit", "stream", "read", "limitIfRejected"], levels=[])
     for level in levels:
         reuse = level.startswith(("k","b"))
         slots = threading.BoundedSemaphore(12) if level.startswith("b") else None
@@ -95,7 +112,7 @@ def main(target, levels):
         target.write_text(json.dumps(data,separators=(",",":"))+"\n",encoding="utf8")
         errors = [r[1] for r in rows if r[1]!="ok"]
         if errors:
-            print("rejected", errors[:5])
+            print("rejected", [(r[1], r[6] if len(r)>6 else None) for r in rows if r[1]!="ok"][:5])
         assert all(err=="HTTPError429" for err in errors),errors[:5]
         time.sleep(1)
 

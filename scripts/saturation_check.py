@@ -51,7 +51,8 @@ def run(seconds, clients, output, collect=lambda: {}, expected_revision=0):
         while not stop.is_set() and time.monotonic() < end:
             row = pressure.sample(i, uri, agent, True, None)
             with lock:
-                local_rows.append((row[1], round(row[2])))
+                status = row[1] if len(row) < 7 else row[1] + '/' + row[6]
+                local_rows.append((status, round(row[2])))
             if row[1] != "ok":
                 time.sleep(.05)
 
