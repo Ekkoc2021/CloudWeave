@@ -118,12 +118,16 @@ def corpus():
     return cases
 
 
-def replay(cases):
+def replay(cases, profiles=PROFILES, dimensions=None):
     lines = []
-    for name, settings in PROFILES.items():
+    for name, settings in profiles.items():
         ids, minimum, required, groups = settings or (False, 0, False, [])
         lines.append("\t".join([name, str(ids), str(minimum), str(required),
                                 *[",".join(group) for group in groups]]))
+        for entity in (dimensions or {}).get(name, []):
+            lines.append("\t".join(["ENTITY", name, entity["name"], str(entity["required"]),
+                                    ",".join(entity["triggers"]),
+                                    *[",".join(group) for group in entity["values"]]]))
     lines.append("")
     for c in cases:
         fields = [c["question"], *[c["documents"][k] for k in c["candidates"]]]
@@ -137,7 +141,7 @@ def replay(cases):
                               "io.cloudweave.knowledge.EvidenceReplay"],
                              input="\n".join(lines)+"\n", encoding="utf8", stdout=subprocess.PIPE, check=True)
     output = iter(run.stdout.splitlines())
-    for name in PROFILES:
+    for name in profiles:
         for c in cases:
             key, reasons = next(output).split(" ", 1)
             if name != key:
