@@ -1,0 +1,55 @@
+server:
+  address: ${CW_BIND:127.0.0.1}
+  port: ${CW_PORT:8186}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  application:
+    name: cloudweave
+  datasource:
+    url: ${CW_DB_URL:jdbc:postgresql://127.0.0.1:55479/cloudweave}
+    username: ${CW_DB_USER:cloudweave}
+    password: ${CW_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 14
+      connection-timeout: 4000
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+    parser:
+      strict-duplicate-detection: true
+  lifecycle:
+    timeout-per-shutdown-phase: 35s
+  mvc:
+    async:
+      request-timeout: 120s
+management:
+  endpoints.web.exposure.include: health
+  endpoint.health.show-details: never
+cw:
+  clients:
+    - project: line-a
+      client: console
+      user: maintainer
+      token: ${CW_ADMIN_TOKEN:}
+      admin: true
+    - project: line-a
+      client: portal
+      user: staff
+      token: ${CW_USER_TOKEN:}
+      agents: ${CW_ALLOWED_AGENTS:assistant}
+      knowledge: ${CW_ALLOWED_KBS:manual}
+    - project: line-b
+      client: console
+      user: maintainer
+      token: ${CW_SECOND_TOKEN:}
+      admin: true
+  model:
+    chat-url: ${CW_CHAT_URL:https://api.deepseek.com}
+    chat-key: ${CW_CHAT_KEY:}
+    chat-name: ${CW_MODEL:deepseek-v4-flash}
+    embed-url: ${CW_EMBED_URL:https://dashscope.aliyuncs.com/compatible-mode}
+    embed-key: ${CW_EMBED_KEY:}
+    embed-name: ${CW_EMBED_MODEL:qwen3.7-text-embedding}

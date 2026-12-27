@@ -1,0 +1,30 @@
+package io.cloudweave.identity;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.cloudweave.common.Fault;
+import org.springframework.context.annotation.*;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+import jakarta.servlet.DispatcherType;
+
+@Configuration
+class Security {
+    @Bean
+    SecurityFilterChain http(HttpSecurity http, Access access, ObjectMapper json) throws Exception {
+        return http.csrf(c -> c.disable())
+                .sessionManagement(m -> m.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(a -> a.dispatcherTypeMatchers(DispatcherType.ASYNC, DispatcherType.ERROR).permitAll()
+                        .requestMatchers("/", "/index.html", "/app.css", "/app.js", "/apps/*", "/actuator/health").permitAll()
+                        .anyRequest().authenticated())
+                .headers(h -> h.contentSecurityPolicy(p -> p.policyDirectives(
+                        "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")))
+                .oauth2ResourceServer(o -> o.opaqueToken(t -> t.introspector(access::authenticate))
+                        .authenticationEntryPoint((req, res, err) -> {
+                            res.setStatus(401);
+                            res.setHeader("WWW-Authenticate", "Bearer");
+                            res.setContentType("application/json");
+                            json.writeValue(res.getOutputStream(),new Fault(401,"UNAUTHENTICATED","需要有效的访问令牌").problem());
+                        })).build();
+    }
+}

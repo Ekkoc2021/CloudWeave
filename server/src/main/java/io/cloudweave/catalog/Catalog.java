@@ -1,0 +1,115 @@
+package io.cloudweave.catalog;
+
+import io.cloudweave.common.*;
+import io.cloudweave.identity.Actor;
+import java.util.*;
+import java.time.Instant;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class Catalog {
+    private final JdbcTemplate db;
+    private final Json json;
+    private final Audit audit;
+    private final List<ReleaseCheck> checks;
+
+    public record Draft(long revision, AgentSpec spec, UUID activeId) {}
+    public record Release(UUID id, long revision, Instant createdAt) {}
+    public record Entry(String agentKey, String name, String description) {}
+    public record Published(UUID id, AgentSpec spec) {}
+
+    public Catalog(JdbcTemplate db, Json json, Audit audit, List<ReleaseCheck> checks) {
+        this.db=db;
+        this.json=json;
+        this.audit=audit;
+        this.checks=checks;
+    }
+
+    @Transactional
+    public Draft save(Actor actor, String key, long expected, AgentSpec spec) {
+        actor.manage();
+        Json.key(key);
+        spec.check();
+        int changed = expected == 0
+                ? db.update("insert into cw_agent(project,agent_key,revision,draft) values(?,?,1,?::jsonb) on conflict do nothing",
+                    actor.project(),key,json.write(spec))
+                : db.update("update cw_agent set draft=?::jsonb,revision=revision+1 where project=? and agent_key=? and revision=?",
+                    json.write(spec),actor.project(),key,expected);
+        if (changed != 1) throw Fault.conflict("草稿已变化，请重新加载");
+        audit.record(actor,"draft.saved",key);
+        return draft(actor,key);
+    }
+
+    public Draft draft(Actor actor,String key) {
+        actor.manage();
+        return db.query("select * from cw_agent where project=? and agent_key=?",
+                (r,n) -> new Draft(r.getLong("revision"),json.read(r.getString("draft"),AgentSpec.class),
+                        r.getObject("active_id",UUID.class)),actor.project(),key)
+                .stream().findFirst().orElseThrow(Fault::missing);
+    }
+
+    @Transactional
+    public Release publish(Actor actor, String key, long expected) {
+        actor.manage();
+        lock(actor,key);
+        var draft = draft(actor,key);
+        if (draft.revision()!=expected) throw Fault.conflict("请重新加载草稿");
+        checks.forEach(c -> c.validate(actor,draft.spec()));
+        db.update("""
+            insert into cw_release(id,project,agent_key,revision,spec,created_by)
+            values(?,?,?,?,?::jsonb,?) on conflict(project,agent_key,revision) do nothing
+            """,UUID.randomUUID(),actor.project(),key,expected,json.write(draft.spec()),actor.user());
+        var chosen = history(actor,key).stream().filter(r -> r.revision()==expected).findFirst().orElseThrow();
+        switchTo(actor,key,chosen.id(),"agent.published");
+        return chosen;
+    }
+
+    private void lock(Actor actor,String key) {
+        if(db.queryForList("select revision from cw_agent where project=? and agent_key=? for update",
+                Long.class,actor.project(),key).isEmpty()) throw Fault.missing();
+    }
+
+    public List<Release> history(Actor actor,String key) {
+        actor.manage();
+        return db.query("select id,revision,created_at from cw_release where project=? and agent_key=? order by revision desc",
+                (r,n) -> new Release(r.getObject(1,UUID.class),r.getLong(2),r.getTimestamp(3).toInstant()),
+                actor.project(),key);
+    }
+
+    @Transactional
+    public void rollback(Actor actor,String key,UUID id) {
+        actor.manage();
+        lock(actor,key);
+        var spec=version(actor,key,id).spec();
+        checks.forEach(c -> c.validate(actor,spec));
+        switchTo(actor,key,id,"agent.rollback");
+    }
+
+    private void switchTo(Actor actor,String key,UUID id,String action) {
+        db.update("update cw_agent set active_id=? where project=? and agent_key=?",id,actor.project(),key);
+        audit.record(actor,action,key+"/"+id);
+    }
+
+    public Published version(Actor actor,String key,UUID id) {
+        if (!actor.canUse(key)) throw Fault.missing();
+        String sql = """
+            select r.id,r.spec from cw_agent a join cw_release r using(project,agent_key)
+            where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,a.active_id)
+            """;
+        var result = db.query(sql,(r,n)->new Published(r.getObject(1,UUID.class),json.read(r.getString(2),AgentSpec.class)),
+                actor.project(),key,id).stream().findFirst().orElseThrow(Fault::missing);
+        if (result.spec().knowledgeBase()!=null && !actor.canRead(result.spec().knowledgeBase())) throw Fault.missing();
+        return result;
+    }
+
+    public List<Entry> visible(Actor actor) {
+        return db.query("""
+            select a.agent_key, r.spec->>'name',r.spec->>'description',r.spec->>'knowledgeBase'
+            from cw_agent a join cw_release r on a.active_id=r.id where a.project=? order by a.agent_key
+            """,(r,n)->actor.canUse(r.getString(1)) && (r.getString(4)==null || actor.canRead(r.getString(4)))
+                ? new Entry(r.getString(1),r.getString(2),r.getString(3)) : null,actor.project())
+                .stream().filter(Objects::nonNull).toList();
+    }
+}
