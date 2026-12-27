@@ -99,13 +99,13 @@ async function inspect(browser) {
   const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
   assert.deepEqual(documented.sort(),fields.sort());
   console.log('PASS AgentSpec fields',fields.length,'links',links.length);
-  assert.equal(await p.locator('section').count(),34);
+  assert.equal(await p.locator('section').count(),35);
   assert.equal(await p.locator('#tenancy .aclDrill').count(),6);
   for(const [key,label] of Object.entries({allow:'允许',same:'403',swap:'ACCESS_DENIED',doc:'403',scope:'404',revoke:'401'})){
     await p.locator('#aclCase').selectOption(key, {force:true});
     assert.ok((await p.textContent('#aclOutcome')).startsWith(label));
   }
-  assert.equal(await p.locator('figure').count(),28);
+  assert.equal(await p.locator('figure').count(),30);
   assert.equal(await p.locator('#capabilities .aclDrill').count(),6);
   for(const [scenario,last] of Object.entries({ok:'CW_PENDING',inline:'CW_PENDING',deny:'拒绝',drift:'CONFLICT',retire:'ACCESS_DENIED',drop:'MCP_UNAVAILABLE'})){
     await p.selectOption('#mcpCase',scenario);
@@ -261,11 +261,47 @@ async function inspect(browser) {
     assert.deepEqual(cells.slice(2,4).map(Number),[times[4],times[9]]);
   }
   console.log('PASS 5 production decisions, 8 drills, release thresholds, 30 tool samples');
+  await p.click('nav [href="#launchLab"]');
+  assert.equal(await p.locator('#launchLab .aclDrill').count(),8);
+  for(const [key,prefix] of Object.entries({peer:'个人试点',team:'团队助手',retry:'原运行',revoke:'404',deny:'404',mcp:'停止重放'})){
+    await p.selectOption('#adCase',key);
+    assert.ok(await p.isHidden('#adVerdict'));
+    await p.click('#adExplain');
+    assert.ok((await p.textContent('#adVerdict')).startsWith(prefix));
+  }
+  for(const [n,expected] of [[9,'拒绝'],[8,'通过'],[0,'请输入'],[1,'通过']]){
+    await p.fill('#adTokens',String(n));
+    assert.ok((await p.textContent('#adBudget')).startsWith(expected));
+  }
+  const soak=require('../docs/verification/15-soak.json');
+  assert.equal(soak.seconds,900);
+  assert.ok(soak.samples.every(row=>row[3]==='ok'));
+  const percentiles=rows=>{
+    const sorted=rows.map(row=>row[2]).sort((a,b)=>a-b);
+    return [50,95,99].map(p=>sorted[Math.ceil(sorted.length*p/100)-1]);
+  };
+  for(const name of Object.keys(soak.cases)){
+    const rows=soak.samples.filter(row=>row[1]===name);
+    const cells=await p.locator('#adBench [data-case="'+name+'"] td').allInnerTexts();
+    assert.deepEqual(cells.slice(1).map(Number),[rows.length,...percentiles(rows)]);
+  }
+  const bars=await p.locator('#launchLab [data-p95]').allTextContents();
+  assert.equal(bars.length,5);
+  bars.forEach((txt,i)=>assert.equal(parseInt(txt),percentiles(soak.samples.filter(x=>Math.floor(x[0]/180)===i))[1]));
+  const ramp=require('../docs/verification/15-ramp.json');
+  for(const [clients,report] of Object.entries(ramp)){
+    const cells=await p.locator('#adRamp [data-level="'+clients+'"] td').allInnerTexts();
+    assert.equal(report.samples.length,64);
+    assert.ok(report.samples.every(r=>r[3]==='ok'));
+    assert.deepEqual(cells.map(Number),[Number(clients),64,report.successfulPerSecond,...percentiles(report.samples)]);
+  }
+  console.log('PASS 4 load levels and 256 raw samples');
+  console.log('PASS 6 admission scenarios, 8 interviews, atomic budget, soak samples and 5 windows',soak.samples.length);
   await checkCourse(p);
   await p.fill('#filter','OpenViking');
   const matches=await p.locator('section').evaluateAll(items=>items
     .filter(section=>section.textContent.toLowerCase().includes('openviking')).map(s=>'#'+s.id));
-  assert.ok(matches.length>0 && matches.length<34 && matches.includes('#memory'));
+  assert.ok(matches.length>0 && matches.length<35 && matches.includes('#memory'));
   assert.deepEqual(await p.locator('nav a:visible').evaluateAll(links=>links.map(a=>a.hash)),matches);
   await p.locator('nav [href="#memory"]').click();
   await p.fill('#filter','');
@@ -306,7 +342,7 @@ async function inspect(browser) {
   assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),0);
   assert.equal(await p.locator('#cwEmpty').isVisible(),true);
   await p.click('#cwClear');
-  for(const [s,n] of Object.entries({P:32,D:8,F:24,L:25,N:29})){
+  for(const [s,n] of Object.entries({P:44,D:8,F:24,L:22,N:20})){
    await p.click('[data-pick="'+s+'"]');
    assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),n);
   }
@@ -330,7 +366,7 @@ async function inspect(browser) {
    await p.locator('#'+id).scrollIntoViewIfNeeded();await fits();
   }
   assert.deepEqual(problems,[]);
-  console.log('PASS 34 sections, 28 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
+  console.log('PASS 35 sections, 30 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
 }
 
 async function main() {

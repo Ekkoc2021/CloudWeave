@@ -2,7 +2,7 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–26 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–27 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
 - [应用 18 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
@@ -100,6 +100,13 @@ java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
 4. 画布选择审批节点，可绑定限时报告或停用一项明确版本的调度。导出授权为 `export_report/工作流标识`。停用调度需管理员发起、独立负责人批准。受控操作必须填审批意见，不允许模型直接触发。
 5. 副本摘流仅向部署指定的运维项目负责人开放。先在测试环境直连目标实例演练，检查就绪、存活、在途记录与其他副本承接情况。
 6. [第 26 节面试推演](docs/guide.html#productionLab) · [验证与审查](docs/verification/14-production.txt) · [30 个样本](docs/verification/14-samples.json)
+
+## 第 15 阶段 · 全平台生产准入
+
+1. 先执行 V14 迁移，停止不识别新规则的旧消费者。用项目 OWNER 打开「生产治理 → 生产准入」，可设置各库查询与导入预算、技能名称和正文 Token、长证据阈值、MCP 服务熔断、团队及可信入口路由。
+2. 默认保留显式应用入口。新入口 `POST /v1/gateway/runs` 复用 Bearer 和 Idempotency-Key，空路由拒绝请求。相同身份和键的重试查找原任务，禁止客户端指定团队和成员。规则只选应用，成员仍需具备目标应用、文档和工具权限。
+3. 首次上线先看 [配置与部署](deploy/production/admission.md) 和 [自测及准入报告](docs/verification/15-admission.txt)。本轮通过受控环境验收，正式变更须结合生产线授权、真实流量、数据保护及跨机恢复验证。
+4. [54 项差距与决策](docs/plan.md) · [第 27 节面试推演](docs/guide.html#launchLab) · [连续负载明细](docs/verification/15-soak.json) · [阶梯负载](docs/verification/15-ramp.json)
 
 ## 配置顺序
 
