@@ -26,17 +26,20 @@ public class Worker {
     private final RunStore store;
     private final Catalog catalog;
     private final boolean enabled;
+    private final io.cloudweave.production.Drain drain;
     private final io.cloudweave.governance.ProjectRules rules;
 
     Worker(
             GraphRunner runner,
             Identities access,
             RunStore store,
+            io.cloudweave.production.Drain drain,
             Catalog catalog,
             io.cloudweave.governance.ProjectRules rules,
             @Value("${cw.workers:6}") int workers,
             @Value("${cw.worker-enabled:true}") boolean enabled) {
         this.runner = runner;
+        this.drain = drain;
         this.access = access;
         this.store = store;
         this.catalog = catalog;
@@ -49,6 +52,10 @@ public class Worker {
     public void poll() {
         if (!enabled) return;
         while (capacity.tryAcquire()) {
+            if (!drain.acquire()) {
+                capacity.release();
+                return;
+            }
             boolean accepted = false;
             try {
                 var task = store.claim();
@@ -56,7 +63,10 @@ public class Worker {
                 pool.execute(() -> execute(task.get()));
                 accepted = true;
             } finally {
-                if (!accepted) capacity.release();
+                if (!accepted) {
+                    capacity.release();
+                    drain.release();
+                }
             }
         }
     }
@@ -94,6 +104,7 @@ public class Worker {
             store.fail(id, error);
         } finally {
             threads.remove(id);
+            drain.release();
             capacity.release();
         }
     }

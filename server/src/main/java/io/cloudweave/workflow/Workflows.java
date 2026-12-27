@@ -42,7 +42,8 @@ public class Workflows {
             Instant due,
             String failure) {}
 
-    public record Stage(String id, String kind, String next, String reviewer, String note) {}
+    public record Stage(
+            String id, String kind, String next, String reviewer, String note, boolean report) {}
 
     public record Task(
             UUID runId,
@@ -71,6 +72,8 @@ public class Workflows {
     private final FlowCatalog catalog;
     private final JdbcTemplate db;
     private final Audit audit;
+    private final FlowEffects effects;
+    private final io.cloudweave.production.Guard guard;
 
     public Workflows(
             FlowStore store,
@@ -78,7 +81,11 @@ public class Workflows {
             Identities identities,
             FlowCatalog catalog,
             JdbcTemplate db,
-            Audit audit) {
+            Audit audit,
+            FlowEffects effects,
+            io.cloudweave.production.Guard guard) {
+        this.effects = effects;
+        this.guard = guard;
         this.store = store;
         this.rules = rules;
         this.identities = identities;
@@ -117,6 +124,7 @@ public class Workflows {
         identities.fresh(a);
         var old = store.previous(a, key, idem, input, revision);
         if (old.isPresent()) return brief(old.get());
+        guard.check(a, input.message(), input.inputs());
         if (!Boolean.TRUE.equals(
                 db.queryForObject(
                         """
@@ -172,11 +180,26 @@ select exists(select from cw_resource where project=? and kind='WORKFLOW' and en
         if (Set.of("APPROVAL", "PAUSED").contains(row.status())) {
             var node = def.index().get(row.cursor());
             output = material(row, node, points);
-            prompt = node.text();
+            prompt = FlowEffects.instruction(node);
         }
+        var reports =
+                new HashSet<>(
+                        db.queryForList(
+                                "select node from cw_flow_effect where flow_id=? and body is not"
+                                        + " null and expires>clock_timestamp()",
+                                String.class,
+                                id));
         var stages =
                 points.stream()
-                        .map(p -> new Stage(p.node(), p.kind(), p.branch(), p.reviewer(), p.note()))
+                        .map(
+                                p ->
+                                        new Stage(
+                                                p.node(),
+                                                p.kind(),
+                                                p.branch(),
+                                                p.reviewer(),
+                                                p.note(),
+                                                reports.contains(p.node())))
                         .toList();
         return new View(brief(row), stages, tasks, output, prompt);
     }
@@ -199,7 +222,7 @@ select exists(select from cw_resource where project=? and kind='WORKFLOW' and en
         identities.fresh(a);
         var items = new ArrayList<ReviewItem>();
         for (var row : store.recent(a, true)) {
-            if (!row.due().isAfter(Instant.now())) continue;
+            if (row.expired()) continue;
             try {
                 var points = store.points(row.id());
                 var node = reviewer(a, row, points);
@@ -210,7 +233,7 @@ select exists(select from cw_resource where project=? and kind='WORKFLOW' and en
                                 def.name(),
                                 node.label(),
                                 row.user(),
-                                node.text(),
+                                FlowEffects.instruction(node),
                                 material(row, node, points)));
             } catch (Fault f) {
                 if (f.status >= 500) throw f;
@@ -226,7 +249,7 @@ select exists(select from cw_resource where project=? and kind='WORKFLOW' and en
         boolean review = d.action() == Action.APPROVE || d.action() == Action.REJECT;
         if (review) a.manage();
         else if (!row.mine(a)) throw Fault.missing();
-        if (!row.active() || row.epoch() != d.epoch() || !row.due().isAfter(Instant.now()))
+        if (!row.active() || row.epoch() != d.epoch() || row.expired())
             throw Fault.conflict("检查点已失效");
         if (d.action() == Action.CANCEL) store.stop(row, "CANCELLED", null);
         else {
@@ -242,6 +265,10 @@ select exists(select from cw_resource where project=? and kind='WORKFLOW' and en
             boolean rejected = d.action() == Action.REJECT;
             if (rejected && note.isBlank()) throw Fault.invalid("拒绝需要填写理由");
             String output = material(row, node, points);
+            if (!rejected) {
+                if (!note.isEmpty()) guard.check(a, note, null);
+                effects.apply(a, row, node, output, note);
+            }
             if (!rejected && !note.isBlank())
                 output = FlowGraph.bounded(output + "\n补充意见（用户数据）\n" + note);
             String next = rejected ? END : node.next();

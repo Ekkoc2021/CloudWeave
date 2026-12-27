@@ -21,6 +21,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class FlowPump {
     private static final Logger LOG = LoggerFactory.getLogger(FlowPump.class);
     private final FlowStore store;
+    private final io.cloudweave.production.Drain drain;
     private final Identities identities;
     private final FlowCatalog catalog;
     private final FlowGraph graph;
@@ -29,12 +30,14 @@ public final class FlowPump {
 
     public FlowPump(
             FlowStore store,
+            io.cloudweave.production.Drain drain,
             Identities identities,
             FlowCatalog catalog,
             FlowGraph graph,
             RunStore runs,
             TransactionTemplate tx) {
         this.store = store;
+        this.drain = drain;
         this.identities = identities;
         this.catalog = catalog;
         this.graph = graph;
@@ -44,7 +47,7 @@ public final class FlowPump {
 
     @Scheduled(fixedDelayString = "${cw.flow-poll-ms:200}")
     public void poll() {
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < 6 && drain.accepting(); i++) {
             var claimed = new AtomicReference<Row>();
             try {
                 tx.executeWithoutResult(
@@ -79,7 +82,7 @@ public final class FlowPump {
     }
 
     private void advance(Row row) {
-        if (!Instant.now().isBefore(row.due())) {
+        if (row.expired()) {
             store.stop(row, "EXPIRED", "FLOW_TIMEOUT");
             return;
         }
@@ -89,10 +92,19 @@ public final class FlowPump {
         }
         var a = identities.resolve(row.project(), row.client(), row.user(), row.until());
         var plan = catalog.resolve(a, row.ref());
+        // A waiting record is selected only to terminate it. Never issue a fresh approval window.
+        if (Set.of("APPROVAL", "PAUSED").contains(row.status())) return;
         List<String> answers = new ArrayList<>();
         if (row.status().equals("RUNNING")) {
-            for (var child : store.children(row.id())) {
-                if (!row.cursor().equals(child.node())) continue;
+            // The claim SELECT can see a concurrent READY -> RUNNING change as it locks a row.
+            // Re-read children on a fresh statement snapshot before treating a branch as terminal.
+            var children =
+                    store.children(row.id()).stream()
+                            .filter(c -> row.cursor().equals(c.node()))
+                            .toList();
+            if (children.stream().anyMatch(c -> Set.of("queued", "running").contains(c.status())))
+                return;
+            for (var child : children) {
                 if (!"completed".equals(child.status())) {
                     store.stop(
                             row, "FAILED", child.code() == null ? "CHILD_STOPPED" : child.code());
@@ -114,6 +126,7 @@ public final class FlowPump {
         int seq = saved.size();
         for (var p : result.points()) store.add(row.id(), ++seq, p);
         store.move(row, result.cursor(), result.status(), null);
+        if (result.status().equals("APPROVAL")) store.limitApproval(row);
         if (!"RUNNING".equals(result.status())) return;
         var node = plan.graph().index().get(result.cursor());
         int slot = 0;

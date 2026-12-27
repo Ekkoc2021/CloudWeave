@@ -49,15 +49,18 @@ class IngestQueue {
     private final Identities identities;
     private final Audit audit;
     private final boolean enabled;
+    private final io.cloudweave.production.Drain drain;
 
     IngestQueue(
             JdbcTemplate db,
             Knowledge knowledge,
             Identities identities,
             Audit audit,
+            io.cloudweave.production.Drain drain,
             @org.springframework.beans.factory.annotation.Value("${cw.worker-enabled:true}")
                     boolean enabled) {
         this.enabled = enabled;
+        this.drain = drain;
         this.db = db;
         this.knowledge = knowledge;
         this.identities = identities;
@@ -136,7 +139,7 @@ values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,'QUEUED') on conflict do nothing
 
     @Scheduled(fixedDelay = 1000)
     public void poll() {
-        if (!enabled) return;
+        if (!enabled || !drain.accepting()) return;
         db.update(
                 "update cw_ingest set"
                     + " state='FAILED',failure='TIMEOUT',payload=null,finished=clock_timestamp()"

@@ -34,6 +34,9 @@ class Security {
                                                 "/memory.js",
                                                 "/governance.js",
                                                 "/workflows.js",
+                                                "/production.js",
+                                                "/actuator/health/readiness",
+                                                "/actuator/health/liveness",
                                                 "/apps/*",
                                                 "/actuator/health")
                                         .permitAll()

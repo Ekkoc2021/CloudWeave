@@ -23,7 +23,8 @@ public class Registry {
         RETRIEVAL,
         MEMORY,
         QUOTA,
-        WORKFLOW
+        WORKFLOW,
+        GUARD
     }
 
     public record Change<T>(

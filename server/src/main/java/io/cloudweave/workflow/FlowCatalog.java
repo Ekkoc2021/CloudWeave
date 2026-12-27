@@ -64,6 +64,19 @@ public class FlowCatalog {
         } else {
             var def = change.config();
             def.check();
+            for (var n : def.nodes()) {
+                var e = n.effect();
+                if (e != null
+                        && e.kind() == FlowDefinition.Operation.PAUSE_SCHEDULE
+                        && !Boolean.TRUE.equals(
+                                db.queryForObject(
+                                        "select exists(select from cw_flow_schedule where project=?"
+                                                + " and job_key=? and version=? and enabled)",
+                                        Boolean.class,
+                                        a.project(),
+                                        e.target(),
+                                        e.version()))) throw Fault.conflict("请绑定正在启用的调度和当前版本");
+            }
             var pins = new LinkedHashMap<String, UUID>();
             var fields = new TreeMap<String, List<String>>();
             for (var node : def.nodes())
@@ -90,6 +103,8 @@ public class FlowCatalog {
         if (a.channel() == MemberProfile.Channel.DELEGATED) throw Fault.forbidden();
         identities.fresh(a);
         var plan = registry.resolve(a, Registry.Kind.WORKFLOW, ref, Plan.class);
+        for (var n : plan.graph().nodes())
+            if (n.effect() != null) FlowEffects.authorize(a, ref.split("@")[0], n.effect());
         for (var pin : plan.releases.entrySet()) apps.version(a, pin.getKey(), pin.getValue());
         return plan;
     }
@@ -98,7 +113,8 @@ public class FlowCatalog {
     // returning any material or accepting a decision, including direct requests by ID.
     void checkReviewObjects(
             Actor reviewer, Plan plan, Map<String, String> input, List<FlowGraph.Point> points) {
-        if (reviewer.role() == MemberProfile.Role.OWNER || input == null || input.isEmpty()) return;
+        if (reviewer.role() == MemberProfile.Role.OWNER) return;
+        if (input == null) input = Map.of();
         var nodes = plan.graph().index();
         var fields = tools.parameters(reviewer);
         Set<String> checked = new HashSet<>();
@@ -110,6 +126,10 @@ public class FlowCatalog {
                                 .spec();
                 for (var name : spec.tools()) {
                     if ("current_date".equals(name)) continue;
+                    if (io.cloudweave.production.BoxGateway.NAMES.contains(name)) {
+                        if (!reviewer.canCall(name, job.agent())) throw Fault.forbidden();
+                        continue;
+                    }
                     var field = fields.get(name);
                     if (field == null) throw Fault.forbidden();
                     var value = input.get(field);

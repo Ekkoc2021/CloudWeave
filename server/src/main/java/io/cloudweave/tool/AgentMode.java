@@ -13,7 +13,12 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 
 @Component
-public record AgentMode(ChatGateway models, ToolCatalog tools, Audit audit, Identities identities)
+public record AgentMode(
+        ChatGateway models,
+        ToolCatalog tools,
+        Audit audit,
+        Identities identities,
+        io.cloudweave.production.Guard guard)
         implements ExecutionMode {
     public AgentSpec.Mode mode() {
         return AgentSpec.Mode.AGENT;
@@ -72,7 +77,8 @@ public record AgentMode(ChatGateway models, ToolCatalog tools, Audit audit, Iden
             audit.record(e.actor, "tool.requested", e.task.run().runId() + "/" + call.name());
             identities.fresh(e.actor);
             tools.verify(e.actor, e.task.run().agentKey(), e.spec);
-            var result = callback.call(call.arguments());
+            guard.before(e, call.name());
+            var result = guard.output(e, call.name(), callback.call(call.arguments()));
             audit.record(e.actor, "tool.returned", e.task.run().runId() + "/" + call.name());
             e.toolReturned(call.name());
             outputs.add(new ToolResponseMessage.ToolResponse(call.id(), call.name(), result));

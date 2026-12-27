@@ -32,6 +32,9 @@ spring:
 management:
   endpoints.web.exposure.include: health
   endpoint.health.show-details: never
+  endpoint.health.probes.enabled: true
+  endpoint.health.group.readiness.include: readinessState,db
+  endpoint.health.group.liveness.include: livenessState
 cw:
   clients:
     - project: line-a

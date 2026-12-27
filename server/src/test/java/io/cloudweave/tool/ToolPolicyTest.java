@@ -27,6 +27,7 @@ class ToolPolicyTest {
                         null,
                         org.mockito.Mockito.mock(McpDirectory.class),
                         null,
+                        null,
                         null);
         assertThat(catalog.allowed(new Actor("line-a", "demo", "admin", true, Set.of(), Set.of())))
                 .contains("lookup");

@@ -28,7 +28,8 @@ class FlowGraphTest {
                 null,
                 null,
                 0,
-                0);
+                0,
+                null);
     }
 
     private Node route() {
@@ -46,7 +47,8 @@ class FlowGraphTest {
                 null,
                 null,
                 0,
-                0);
+                0,
+                null);
     }
 
     private FlowDefinition plan(Node... nodes) {
@@ -74,7 +76,8 @@ class FlowGraphTest {
                                 null,
                                 "答复 {value}",
                                 0,
-                                0));
+                                0,
+                                null));
         def.check();
         var id = UUID.randomUUID();
         var t = engine.advance(def, id, "choose", "专线故障", List.of(), List.of());
@@ -122,7 +125,8 @@ class FlowGraphTest {
                         null,
                         null,
                         0,
-                        0);
+                        0,
+                        null);
         var def = plan(fan);
         def.check();
         assertThat(FlowGraph.merge(fan, List.of("a", "a"))).isEqualTo("a");

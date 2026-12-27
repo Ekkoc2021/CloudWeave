@@ -22,6 +22,8 @@ public class RunStore {
     private final Catalog catalog;
     private final Admission admission;
     private final ToolInputContract toolInputs;
+    private final io.cloudweave.production.Guard guard;
+    private final io.cloudweave.production.Rollouts rollouts;
 
     RunStore(
             JdbcTemplate db,
@@ -29,7 +31,11 @@ public class RunStore {
             Identities identities,
             Catalog catalog,
             ToolInputContract toolInputs,
-            Admission admission) {
+            Admission admission,
+            io.cloudweave.production.Guard guard,
+            io.cloudweave.production.Rollouts rollouts) {
+        this.guard = guard;
+        this.rollouts = rollouts;
         this.db = db;
         this.identities = identities;
         this.json = json;
@@ -88,6 +94,16 @@ public class RunStore {
                         idem);
         if (!old.isEmpty()) return require(a, old.getFirst().runId());
 
+        guard.check(a, input.message(), input.inputs());
+        UUID trial = null;
+        if (flow == null) {
+            var route = rollouts.choose(a, key, published.id());
+            if (route != null) {
+                trial = route.trial();
+                if (!route.release().equals(published.id()))
+                    published = catalog.version(a, key, route.release());
+            }
+        }
         if (input.inputs() != null
                 && !published.spec().inputNames().containsAll(input.inputs().keySet()))
             throw Fault.invalid("包含应用版本未声明的参数");
@@ -138,6 +154,7 @@ values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 secon
                         node,
                         slot);
         if (count != 1) throw Fault.conflict("当前会话已有任务执行中");
+        if (trial != null) db.update("update cw_run set trial=? where id=?", trial, id);
         if (flow != null)
             db.update(
                     "update cw_run r set due_at=least(r.due_at,w.due_at) from cw_flow w where"

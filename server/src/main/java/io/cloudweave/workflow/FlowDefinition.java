@@ -46,6 +46,13 @@ public record FlowDefinition(
 
     public record Job(@NotBlank String agent, @Size(max = 800) String task) {}
 
+    public enum Operation {
+        EXPORT_REPORT,
+        PAUSE_SCHEDULE
+    }
+
+    public record Effect(@NotNull Operation kind, String target, @Positive Long version) {}
+
     public record Node(
             @NotBlank String id,
             @NotNull Kind kind,
@@ -60,7 +67,8 @@ public record FlowDefinition(
             Review review,
             @Size(max = 800) String text,
             @Min(0) @Max(4096) int x,
-            @Min(0) @Max(4096) int y) {
+            @Min(0) @Max(4096) int y,
+            @Valid Effect effect) {
         public Node {
             if (jobs == null) jobs = List.of();
         }
@@ -79,6 +87,17 @@ public record FlowDefinition(
 
         void check() {
             Json.key(id);
+            if (effect != null) {
+                if (kind != Kind.APPROVAL) throw Fault.invalid("动作只能绑定在审批节点");
+                if (effect.kind() == Operation.PAUSE_SCHEDULE) {
+                    if (review != Review.OWNER
+                            || effect.target() == null
+                            || effect.version() == null)
+                        throw Fault.invalid("停用调度需要指定负责人审批、目标和精确版本");
+                    Json.key(effect.target());
+                } else if (effect.target() != null || effect.version() != null)
+                    throw Fault.invalid("报告导出不能指定外部目标");
+            }
             if (Set.of("input", "last", "entry").contains(id)) throw Fault.invalid("节点名为保留字");
             jobs.forEach(j -> Json.key(j.agent()));
             if (kind == Kind.AGENT && jobs.size() != 1

@@ -107,6 +107,14 @@ public class Catalog {
     @Transactional
     public Release publish(Actor actor, String key, long expected) {
         actor.manage();
+        var chosen = stage(actor, key, expected);
+        switchTo(actor, key, chosen.id(), "agent.published");
+        return chosen;
+    }
+
+    @Transactional
+    public Release stage(Actor actor, String key, long expected) {
+        actor.manage();
         lock(actor, key);
         var draft = draft(actor, key);
         if (draft.revision() != expected) throw Fault.conflict("请重新加载草稿");
@@ -128,7 +136,7 @@ public class Catalog {
                         .filter(r -> r.revision() == expected)
                         .findFirst()
                         .orElseThrow();
-        switchTo(actor, key, chosen.id(), "agent.published");
+        audit.record(actor, "agent.staged", key + "/" + chosen.id());
         return chosen;
     }
 
@@ -170,6 +178,12 @@ public class Catalog {
                 id,
                 actor.project(),
                 key);
+        db.update(
+                "update cw_rollout set"
+                    + " status='SUPERSEDED',version=version+1,changed_at=clock_timestamp() where"
+                    + " project=? and agent_key=? and status='ACTIVE'",
+                actor.project(),
+                key);
         audit.record(actor, action, key + "/" + id);
     }
 
@@ -209,6 +223,7 @@ where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,
         var fields = toolInputs.parameters(actor);
         var enabled = new HashSet<>(fields.keySet());
         enabled.add("current_date");
+        enabled.addAll(io.cloudweave.production.BoxGateway.NAMES);
         return db.query(
                 """
 select a.agent_key, r.spec->>'name', r.spec->>'description', r.spec->>'mode',

@@ -87,7 +87,14 @@ class McpDirectory {
     }
 
     static boolean reserved(String name) {
-        return Set.of("load_skill", "search_tools", "current_date").contains(name);
+        return io.cloudweave.production.BoxGateway.NAMES.contains(name)
+                || Set.of(
+                                "load_skill",
+                                "search_tools",
+                                "current_date",
+                                "export_report",
+                                "pause_schedule")
+                        .contains(name);
     }
 
     List<String> servers(Actor actor) {

@@ -43,7 +43,15 @@ class Memberships {
     }
 
     private void validateTargets(Actor actor, Rights rights) {
-        var allowed = tools.allowed(actor);
+        var allowed = new java.util.HashSet<>(tools.allowed(actor));
+        // This grant is consumed only by workflow effects, never exposed as an MCP schema.
+        allowed.add("export_report");
+        for (var item : rights.objects()) {
+            String[] pair = item.split("/");
+            if (pair[0].equals("export_report")
+                    || io.cloudweave.production.BoxGateway.NAMES.contains(pair[0]))
+                Json.key(pair[1]);
+        }
         if (rights.objects().stream().anyMatch(s -> !allowed.contains(s.split("/")[0])))
             throw Fault.invalid("工具未在本项目登记");
         boolean missing =

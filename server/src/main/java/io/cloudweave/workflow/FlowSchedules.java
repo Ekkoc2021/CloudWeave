@@ -55,6 +55,7 @@ public class FlowSchedules {
     private final Json json;
     private final TransactionTemplate tx;
     private final boolean enabled;
+    private final io.cloudweave.production.Drain drain;
 
     public FlowSchedules(
             FlowCatalog catalog,
@@ -64,6 +65,7 @@ public class FlowSchedules {
             Audit audit,
             Json json,
             TransactionTemplate tx,
+            io.cloudweave.production.Drain drain,
             @Value("${cw.worker-enabled:true}") boolean enabled) {
         this.catalog = catalog;
         this.flows = flows;
@@ -73,6 +75,7 @@ public class FlowSchedules {
         this.json = json;
         this.tx = tx;
         this.enabled = enabled;
+        this.drain = drain;
     }
 
     static Instant next(String cron, Instant time) {
@@ -180,7 +183,7 @@ where project=? and job_key=? and version=?
 
     @Scheduled(fixedDelayString = "${cw.schedule-poll-ms:1500}")
     public void tick() {
-        if (!enabled) return;
+        if (!enabled || !drain.accepting()) return;
         var current = new AtomicReference<Due>();
         try {
             tx.executeWithoutResult(

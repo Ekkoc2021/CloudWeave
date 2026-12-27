@@ -3,6 +3,7 @@ package io.cloudweave.tool;
 import io.cloudweave.catalog.*;
 import io.cloudweave.common.*;
 import io.cloudweave.identity.*;
+import io.cloudweave.production.*;
 import io.cloudweave.runtime.Execution;
 import io.cloudweave.skill.*;
 import io.cloudweave.tool.McpContracts.Target;
@@ -22,6 +23,7 @@ public class ToolCatalog implements ToolInputContract {
     private final McpDirectory directory;
     private final SkillLibrary skills;
     private final Identities identities;
+    private final Guard guard;
 
     ToolCatalog(
             McpSettings settings,
@@ -29,7 +31,9 @@ public class ToolCatalog implements ToolInputContract {
             ReadOnlyMcp remote,
             McpDirectory directory,
             SkillLibrary skills,
-            Identities identities) {
+            Identities identities,
+            Guard guard) {
+        this.guard = guard;
         this.settings = settings;
         this.json = json;
         this.callbacks = new ToolCallbacks(json);
@@ -56,6 +60,7 @@ public class ToolCatalog implements ToolInputContract {
         var result = new ArrayList<Target>();
         var missing = new HashSet<>(names);
         missing.remove("current_date");
+        missing.removeAll(BoxGateway.NAMES);
         for (var b : settings.tools())
             if (b.project().equals(a.project()) && missing.remove(b.name()))
                 result.add(Target.fixed(b));
@@ -66,6 +71,7 @@ public class ToolCatalog implements ToolInputContract {
     public List<String> allowed(Actor a) {
         var names = new ArrayList<String>();
         names.add("current_date");
+        names.addAll(BoxGateway.NAMES.stream().sorted().toList());
         names.addAll(parameters(a).keySet().stream().sorted().toList());
         return names;
     }
@@ -81,7 +87,15 @@ public class ToolCatalog implements ToolInputContract {
     @Override
     public void verify(Actor a, String key, AgentSpec spec) {
         if (spec.skillRef() != null) skills.resolve(a, key, spec);
-        if (spec.usesTools()) validate(a, spec);
+        if (spec.usesTools()) {
+            validate(a, spec);
+            var policy = guard.current(a.project()).config();
+            for (String name : spec.requiredTools()) {
+                policy.allow(name);
+                if (BoxGateway.NAMES.contains(name) && !a.canCall(name, key))
+                    throw Fault.forbidden();
+            }
+        }
     }
 
     @Override
@@ -103,6 +117,7 @@ public class ToolCatalog implements ToolInputContract {
         var targets = targets(actor, spec.tools());
         var allowed = new HashSet<String>();
         allowed.add("current_date");
+        allowed.addAll(BoxGateway.NAMES);
         for (var target : targets) {
             var b = target.binding();
             allowed.add(b.name());
@@ -130,6 +145,20 @@ public class ToolCatalog implements ToolInputContract {
                             ignore -> skill.instructions()));
         var visible = skill == null ? e.spec.tools() : skill.tools();
         var choices = new ArrayList<ToolCallback>();
+        var policy = guard.current(e.actor.project()).config();
+        visible = visible.stream().filter(n -> !policy.deniedTools().contains(n)).toList();
+        for (var name : visible)
+            if (BoxGateway.NAMES.contains(name)
+                    && policy.isolatedTools()
+                    && e.actor.canCall(name, e.task.run().agentKey()))
+                choices.add(
+                        callbacks.create(
+                                name,
+                                name.equals("isolate_unique")
+                                        ? "对本轮输入按行去重并保留顺序，不接受参数"
+                                        : "统计本轮非空行数、唯一行与重复行数，不接受参数",
+                                null,
+                                ignore -> guard.execute(e, name)));
         if (visible.contains("current_date") && e.actor.canCall("current_date", null))
             choices.add(
                     callbacks.create(
@@ -163,7 +192,7 @@ public class ToolCatalog implements ToolInputContract {
                                         () -> {
                                             identities.fresh(e.actor);
                                             verify(e.actor, e.task.run().agentKey(), e.spec);
-                                            e.checkActive();
+                                            guard.before(e, b.name());
                                         });
                             }));
         }

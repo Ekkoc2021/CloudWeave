@@ -32,7 +32,8 @@ public class FlowStore {
             Instant created,
             Instant changed,
             Instant due,
-            boolean visible) {
+            boolean visible,
+            boolean expired) {
         String ref() {
             return key + "@" + revision;
         }
@@ -62,8 +63,11 @@ public class FlowStore {
     private final JdbcTemplate db;
     private final Json json;
     private final RunStore runs;
+    private final io.cloudweave.production.Guard guard;
 
-    public FlowStore(JdbcTemplate db, Json json, RunStore runs) {
+    public FlowStore(
+            JdbcTemplate db, Json json, RunStore runs, io.cloudweave.production.Guard guard) {
+        this.guard = guard;
         this.db = db;
         this.json = json;
         this.runs = runs;
@@ -88,19 +92,22 @@ public class FlowStore {
                 r.getString("failure"),
                 r.getTimestamp("created_at").toInstant(),
                 r.getTimestamp("changed_at").toInstant(),
-                r.getTimestamp("due_at").toInstant(),
-                r.getBoolean("visible"));
+                r.getTimestamp("effective_due").toInstant(),
+                r.getBoolean("visible"),
+                r.getBoolean("expired"));
     }
 
     private static final String SELECT =
-            "select w.*, cw_flow_visible(w.id) visible from cw_flow w where ";
+            "select w.*,least(w.due_at,w.approval_until)"
+                    + " effective_due,least(w.due_at,w.approval_until)<=clock_timestamp() expired,"
+                    + " cw_flow_visible(w.id) visible from cw_flow w where ";
 
     Row get(String project, UUID id, boolean lock) {
         return db
                 .query(
                         SELECT
                                 + "w.project=? and w.id=? and w.erased_at is null"
-                                + (lock ? " for update" : ""),
+                                + (lock ? " for no key update" : ""),
                         this::row,
                         project,
                         id)
@@ -116,9 +123,9 @@ public class FlowStore {
                                 + """
 (status='READY' or (status='RUNNING' and not exists(
 select from cw_run r where r.flow_id=w.id and r.status in ('queued','running')))
-or (status in ('RUNNING','APPROVAL','PAUSED') and (due_at<=clock_timestamp() or auth_until<=clock_timestamp()
+or (status in ('RUNNING','APPROVAL','PAUSED') and (least(due_at,approval_until)<=clock_timestamp() or auth_until<=clock_timestamp()
 or not cw_flow_visible(w.id) or not exists(select from cw_resource m where m.kind='WORKFLOW' and m.project=w.project and m.resource_key=w.flow_key and m.enabled))))
-and erased_at is null order by changed_at limit 1 for update skip locked
+and erased_at is null order by changed_at limit 1 for no key update skip locked
 """,
                         this::row)
                 .stream()
@@ -249,15 +256,27 @@ insert into cw_flow_point(flow_id,seq,node,kind,branch,content,reviewer,note) va
         int n =
                 db.update(
                         "update cw_flow set"
-                            + " cursor_key=?,status=?,failure=?,epoch=epoch+1,changed_at=clock_timestamp()"
+                            + " cursor_key=?,status=?,failure=?,epoch=epoch+1,changed_at=clock_timestamp(),approval_until=null"
                             + " where id=? and epoch=? and status in "
-                                + ACTIVE,
+                                + ACTIVE
+                                + (Set.of("EXPIRED", "CANCELLED", "FAILED").contains(status)
+                                        ? ""
+                                        : " and least(due_at,approval_until)>clock_timestamp()"),
                         next,
                         status,
                         code,
                         row.id,
                         row.epoch);
         if (n != 1) throw Fault.conflict("流程已经推进，请刷新");
+    }
+
+    void limitApproval(Row row) {
+        var seconds = guard.current(row.project()).config().approvalSeconds();
+        db.update(
+                "update cw_flow set approval_until=clock_timestamp()+?*interval '1 second' where"
+                        + " id=? and status='APPROVAL'",
+                seconds,
+                row.id());
     }
 
     void stop(Row row, String status, String code) {
@@ -277,6 +296,7 @@ error=null,context_trace=null,memory_eligible=false where flow_id=?
 """,
                 row.id);
         db.update("update cw_flow_point set content=null,note=null where flow_id=?", row.id);
+        db.update("update cw_flow_effect set body=null where flow_id=?", row.id);
         db.update("update cw_flow set payload='{}',erased_at=clock_timestamp() where id=?", row.id);
     }
 }
