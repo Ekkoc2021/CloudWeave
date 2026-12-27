@@ -43,6 +43,15 @@ async function test(p) {
   await click('retrieve button');
   await ready('#hits p:text("QH73")');
   console.log('PASS knowledge pinned to embedding version');
+  await click('nav [data-go=policies]');
+  await ready('#policyForm');
+  const policy='safe-'+tag;
+  await fill('policyKey',policy);
+  await fill('policyName','测试策略');
+  await fill('attempts','2');
+  await fill('threshold','3');
+  await click('policyForm .primary');
+  await ready('#policyHistory button');
   await click('nav [data-go=edit]');
   await ready('#edit');
   await fill('key','combo-'+tag);
@@ -58,7 +67,7 @@ async function test(p) {
   await fill('skill','保留工单服务返回的完整英文状态码，禁止缩写。');
   await fill('historyTurns','2');
   await fill('timeoutSeconds','85');
-  // policy binding
+  await select('policyRef',policy+'@1');
   await click('settings button[value=publish]');
   await ready('#home');
   await p.locator('.card').filter({hasText:'组合测试 '+tag}).getByText('开始对话').click();
@@ -80,7 +89,22 @@ async function test(p) {
     assert.equal(frames.filter(f=>f.type==='answer.delta').length,1);
     console.log('PASS composed turn',i+1,'skill + MCP + citation + label');
   }
-  // additional stage assertions
+  const last=(await p.textContent('#progress')).split(' · ')[1];
+  await click('nav [data-go=policies]');
+  await ready('#policyForm');
+  await fill('filterRun',last);
+  await click('refreshDiagnostics');
+  await ready('#attemptLog p:text("'+policy+'@1")');
+  await p.waitForFunction(id=>[...document.querySelectorAll('#attemptLog p')].every(n=>n.textContent.includes(id)),last);
+  const records=await p.locator('#attemptLog p').allTextContents();
+  assert.ok(records.length>=2 && records.every(s=>s.includes('OK') && s.includes(chat+'@1')));
+  await p.setViewportSize({width:390,height:844});
+  for(const name of ['policies','models','edit']){
+    await click('nav [data-go='+name+']');
+    await ready('#'+name);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'overflow '+name);
+  }
+  console.log('PASS bound policy + attempt history + mobile editor layout');
   assert.deepEqual(errors,[]);
 }
 (async()=>{

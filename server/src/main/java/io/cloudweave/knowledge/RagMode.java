@@ -29,7 +29,11 @@ public record RagMode(Knowledge knowledge, ChatGateway models) implements Execut
         e.step("retrieval");
         var page =
                 knowledge.search(
-                        e.actor, e.spec.knowledgeBase(), e.task.input().message(), e.spec.topK());
+                        e.actor,
+                        e.spec.knowledgeBase(),
+                        e.task.input().message(),
+                        e.spec.topK(),
+                        models.keywordFallback(e) ? () -> models.recordKeywordFallback(e) : null);
         if (page.items().isEmpty()) {
             e.answer = REFUSAL;
             return;
@@ -86,16 +90,12 @@ public record RagMode(Knowledge knowledge, ChatGateway models) implements Execut
                     REFERENCE
                             .matcher(e.answer)
                             .replaceAll(
-                                    m ->
-                                            "["
-                                                    + (1
-                                                            + e.citations.indexOf(
-                                                                    original.get(
-                                                                            Integer.parseInt(
-                                                                                            m.group(
-                                                                                                    1))
-                                                                                    - 1)))
-                                                    + "]");
+                                    mark -> {
+                                        int previous = Integer.parseInt(mark.group(1)) - 1;
+                                        int display =
+                                                e.citations.indexOf(original.get(previous)) + 1;
+                                        return "[" + display + "]";
+                                    });
         }
         e.delta(e.answer);
     }

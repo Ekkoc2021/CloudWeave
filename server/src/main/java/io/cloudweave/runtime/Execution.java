@@ -18,7 +18,21 @@ public final class Execution {
     public final List<Message> messages = new ArrayList<>();
     public List<Run.Citation> citations = List.of();
     public String answer;
+    private String lastModel;
+
+    public void rememberModel(String ref) {
+        lastModel = ref;
+    }
+
+    public String lastModel() {
+        return lastModel;
+    }
+
     private final Set<String> completedTools = new HashSet<>();
+
+    public boolean hasToolResult() {
+        return !completedTools.isEmpty();
+    }
 
     public boolean completed(String tool) {
         return completedTools.contains(tool);

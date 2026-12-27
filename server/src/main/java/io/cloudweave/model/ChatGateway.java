@@ -3,39 +3,182 @@ package io.cloudweave.model;
 import io.cloudweave.catalog.*;
 import io.cloudweave.common.Fault;
 import io.cloudweave.identity.Actor;
+import io.cloudweave.registry.Registry;
+import io.cloudweave.resilience.*;
 import io.cloudweave.runtime.Execution;
 
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.function.Consumer;
+import java.time.*;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.*;
 
 @Service
 public class ChatGateway implements ReleaseCheck {
     private final ModelDirectory directory;
+    private final Registry registry;
+    private final Attempts attempts;
+    private final CircuitBreaker breaker;
 
-    ChatGateway(ModelDirectory directory) {
+    ChatGateway(
+            ModelDirectory directory,
+            Registry registry,
+            Attempts attempts,
+            CircuitBreaker breaker) {
         this.directory = directory;
+        this.registry = registry;
+        this.attempts = attempts;
+        this.breaker = breaker;
+    }
+
+    private ResiliencePolicy policy(Actor actor, AgentSpec spec) {
+        return spec.policyRef() == null
+                ? null
+                : registry.resolve(
+                        actor, Registry.Kind.POLICY, spec.policyRef(), ResiliencePolicy.class);
+    }
+
+    public boolean keywordFallback(Execution e) {
+        var policy = policy(e.actor, e.spec);
+        return policy != null && policy.keywordFallback();
+    }
+
+    public void recordKeywordFallback(Execution e) {
+        attempts.checkActive(e);
+        attempts.record(e, "embedding", 0, "KEYWORD_ONLY", System.nanoTime());
     }
 
     @Override
     public void validate(Actor actor, AgentSpec spec) {
-        resolve(actor, spec, spec.modelRef());
+        var seen = new HashSet<String>();
+        for (String ref : route(spec, policy(actor, spec))) {
+            var profile = resolve(actor, spec, ref).profile();
+            if (!seen.add(profile.provider() + "/" + profile.model()))
+                throw Fault.invalid("主备模型不能重复指向同一服务和模型");
+        }
     }
 
-    public ModelDirectory.Target resolve(Actor actor, AgentSpec spec, String ref) {
+    private List<String> route(AgentSpec spec, ResiliencePolicy policy) {
+        var route = new ArrayList<String>();
+        route.add(spec.modelRef());
+        if (policy != null) route.addAll(policy.fallbacks());
+        return route;
+    }
+
+    private ModelDirectory.Target resolve(Actor actor, AgentSpec spec, String ref) {
         var target = directory.target(actor, ref, ModelProfile.Kind.CHAT);
         if (spec.usesTools() && !target.profile().tools()) throw Fault.invalid("所选对话模型未声明工具能力");
         return target;
     }
 
     public String stream(Execution e, Consumer<String> delta) {
-        return resolve(e.actor, e.spec, e.spec.modelRef()).client().stream(e.messages, delta);
+        var emitted = new AtomicBoolean();
+        return invoke(
+                e,
+                client ->
+                        client.stream(
+                                e.messages,
+                                text -> {
+                                    emitted.set(true);
+                                    delta.accept(text);
+                                }),
+                emitted);
     }
 
     public AssistantMessage decide(Execution e, List<ToolCallback> tools) {
-        return resolve(e.actor, e.spec, e.spec.modelRef()).client().decide(e.messages, tools);
+        return invoke(
+                e,
+                client -> {
+                    var message = client.decide(e.messages, tools);
+                    if (!message.hasToolCalls()
+                            && (message.getText() == null || message.getText().isBlank()))
+                        throw new Fault(502, "EMPTY_RESPONSE", "模型未返回正文或工具请求");
+                    return message;
+                },
+                new AtomicBoolean());
+    }
+
+    private <T> T invoke(Execution e, Function<ModelPort, T> operation, AtomicBoolean emitted) {
+        var policy = policy(e.actor, e.spec);
+        if (policy == null) {
+            try {
+                return operation.apply(resolve(e.actor, e.spec, e.spec.modelRef()).client());
+            } catch (RuntimeException failure) {
+                throw ProviderErrors.classify(failure).fault();
+            }
+        }
+        Fault last = new Fault(503, "CIRCUIT_OPEN", "所有可用线路仍处于冷却期");
+        for (String ref : route(e.spec, policy)) {
+            if (e.hasToolResult() && !Objects.equals(e.lastModel(), ref)) continue;
+            for (int i = 1; i <= policy.attempts(); i++) {
+                attempts.checkActive(e);
+                var target = resolve(e.actor, e.spec, ref);
+                var key =
+                        new CircuitBreaker.Key(
+                                e.actor.project(),
+                                e.spec.policyRef(),
+                                target.profile().provider(),
+                                target.profile().model());
+                var permit = policy.threshold() > 0 ? breaker.acquire(key).orElse(null) : null;
+                long start = System.nanoTime();
+                if (policy.threshold() > 0 && permit == null) {
+                    attempts.record(e, ref, 0, "CIRCUIT_OPEN", start);
+                    break;
+                }
+
+                T result;
+                try {
+                    result = operation.apply(target.client());
+                } catch (RuntimeException failure) {
+                    interrupted(e, ref, i, permit, start);
+                    var problem = ProviderErrors.classify(failure);
+                    last = problem.fault();
+                    boolean recoverable =
+                            problem.reason() != null && policy.retryOn().contains(problem.reason());
+                    if (permit != null) breaker.finish(permit, recoverable, policy);
+                    attempts.record(e, ref, i, last.code, start);
+                    // Never replay a partly emitted answer or a tool-bearing exchange on another
+                    // provider.
+                    if (!recoverable || emitted.get() || e.hasToolResult()) throw last;
+                    if (i == policy.attempts() || !backoff(e, policy, i, problem.delayMs())) break;
+                    continue;
+                }
+                interrupted(e, ref, i, permit, start);
+                if (permit != null) breaker.finish(permit, false, policy);
+                attempts.record(e, ref, i, "OK", start);
+                e.rememberModel(ref);
+                return result;
+            }
+        }
+        throw last;
+    }
+
+    // JDBC on a virtual thread closes sockets when the interrupt flag is set.
+    // Consume it at this boundary, persist an abort, then exit directly to Worker.
+    private void interrupted(
+            Execution e, String ref, int attempt, CircuitBreaker.Permit permit, long start) {
+        if (!Thread.interrupted()) return;
+        if (permit != null) breaker.abandon(permit);
+        attempts.record(e, ref, attempt, "ABORTED", start);
+        throw new Fault(409, "RUN_STOPPED", "模型调用已停止");
+    }
+
+    private boolean backoff(Execution e, ResiliencePolicy p, int i, long hint) {
+        long delay = Math.min(p.maxWaitMs(), (long) p.backoffMs() << (i - 1));
+        long jitter = ThreadLocalRandom.current().nextLong(1 + delay / 5);
+        long millis = Math.max(hint, delay - jitter);
+        if (millis > p.maxWaitMs() || Instant.now().plusMillis(millis).isAfter(e.task.due()))
+            return false;
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new Fault(409, "RUN_STOPPED", "等待已中止");
+        }
+        return true;
     }
 }

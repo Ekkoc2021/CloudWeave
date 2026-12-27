@@ -1,0 +1,95 @@
+"""Deterministic loopback double. No external requests. Test data only."""
+from collections import Counter
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import threading
+import time
+
+counts = Counter()
+lock = threading.Lock()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def reply(self, data, status=200, mime="application/json"):
+        raw = (json.dumps(data) if isinstance(data, dict) else data).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(raw)))
+        if status == 429:
+            self.send_header("Retry-After", "1")
+        self.end_headers()
+        try:
+            if mime=="text/event-stream":
+                first,rest=raw.split(b"data: {broken}")
+                self.wfile.write(first)
+                self.wfile.flush()
+                time.sleep(.45)
+                raw=b"data: {broken}"+rest
+            self.wfile.write(raw)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def do_POST(self):
+        if self.headers.get("Authorization") != "Bearer fixture-only":
+            return self.reply({}, 403)
+        if self.headers.get("Transfer-Encoding","").lower()=="chunked":
+            buf=bytearray()
+            while True:
+                size=int(self.rfile.readline(64).split(b";")[0],16)
+                if not size:
+                    self.rfile.readline(64)
+                    break
+                if size+len(buf)>262144:
+                    return self.reply({},413)
+                buf.extend(self.rfile.read(size))
+                self.rfile.read(2)
+            body=json.loads(buf)
+        else:
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        model = body["model"]
+        time.sleep(0.025)
+        if self.path == "/v1/embeddings":
+            if "INDEX_MARK" not in str(body["input"]):
+                return self.reply({}, 503)
+            return self.reply(dict(object="list", model=model, data=[dict(object="embedding",
+                                   index=0, embedding=[1.0]+[0.0]*1023)],
+                                   usage=dict(prompt_tokens=2,total_tokens=2)))
+        if self.path != "/v1/chat/completions":
+            return self.reply({}, 404)
+        prompt = str(body["messages"][-1]["content"])
+        with lock:
+            counts[model,prompt] += 1
+            n = counts[model,prompt]
+        if model == "always-down" or model == "once" and n == 1:
+            return self.reply({},503)
+        if model == "transient" and "FAIL" in prompt:
+            return self.reply({},503)
+        if model in ("auth","quota"):
+            return self.reply({},401 if model=="auth" else 429)
+        if model == "no-tool" and "POST_TOOL" in str(body["messages"]):
+            if any(msg["role"]=="tool" for msg in body["messages"]):
+                return self.reply({},503)
+            call=dict(id="call_cw",type="function",function=dict(name="current_date",arguments="{}"))
+            return self.reply(dict(id="tool",model=model,object="chat.completion",created=12345,
+                                   choices=[dict(index=0,message=dict(role="assistant",content="",
+                                         tool_calls=[call]),finish_reason="tool_calls")]))
+        if model == "latency":
+            time.sleep(6)
+        if model == "broken-stream":
+            delta = dict(id="lab", model=model,object="chat.completion.chunk",created=12345,
+                         choices=[dict(index=0,delta=dict(role="assistant",content="partial"))])
+            # Force at least one externally visible batch before a malformed event.
+            wire = ("data: "+json.dumps(delta)+"\n\n")*25+"data: {broken}\n\n"
+            return self.reply(wire,200,"text/event-stream")
+        answer = "" if model=="blank" else "OK [1]"
+        return self.reply(dict(id="lab", model=model, object="chat.completion", created=12345,
+                          choices=[dict(index=0,message=dict(role="assistant",content=answer),
+                                        finish_reason="stop")],
+                          usage=dict(prompt_tokens=3,completion_tokens=3,total_tokens=6)))
+
+
+if __name__=="__main__":
+    ThreadingHTTPServer(("127.0.0.1",18194),Handler).serve_forever()

@@ -158,10 +158,22 @@ values(?,?,?,?,?,?,?,?::vector,to_tsvector('simple',?),?)
             """;
 
     public Page search(Actor actor, String kb, String query, int topK) {
+        return search(actor, kb, query, topK, null);
+    }
+
+    Page search(Actor actor, String kb, String query, int topK, Runnable onKeywordFallback) {
         var models = check(actor, kb);
         var terms = TextIndex.keywords(query).stream().limit(64).toList();
         String lexical = terms.isEmpty() ? "cwemptyquery" : String.join(" | ", terms);
-        String vector = Arrays.toString(models.embed(query));
+        String vector;
+        try {
+            vector = Arrays.toString(models.embed(query));
+        } catch (Fault error) {
+            if (onKeywordFallback == null || !"EMBEDDING_FAILED".equals(error.code)) throw error;
+            onKeywordFallback.run();
+            // A NULL query vector gives NULL similarity and excludes all semantic candidates.
+            vector = null;
+        }
         return db.query(
                 SEARCH,
                 rs -> {

@@ -90,6 +90,7 @@ async function go(id) {
   if (running) throw Error('请先停止运行或等待本轮结束');
   if (id === 'edit') return edit();
   if (id === 'models') await loadModels();
+  if (id === 'policies') await loadPolicies();
   if (id === 'kb') await loadIndexes();
   if (id === 'home') {
     await refresh();
@@ -137,7 +138,9 @@ async function edit(id) {
     api('/admin/agents'),api('/admin/tools'),id && api(path),id && api(path+'/releases')]);
   const form = el('settings');
   await loadIndexes();
+  const policies=await api('/admin/policies');
   form.reset();
+  optionList('policyRef',[['','默认 · 单次调用'],...policies.filter(r=>r.enabled).map(r=>[refOf(r),r.config.name+' · '+refOf(r)])],draft?.spec.policyRef||'');
   optionList('modelRef',[['','部署默认对话模型'],...modelOptions('CHAT')],draft?.spec.modelRef || '');
   el('kbNames').replaceChildren(...indexes.map(i=>new Option(i.kb,i.kb)));
   el('useKnowledge').checked=!!draft?.spec.knowledgeBase;
@@ -193,7 +196,7 @@ listen(el('settings'),'submit',async e => {
   const id = key('key'), mode = value('mode');
   const spec = {name:value('name'),description:value('description'),mode,instructions:value('instructions'),
     skill:value('skill'),inputNames:value('inputNames').split(/[,，\s]+/).filter(Boolean),
-    modelRef:value('modelRef')||null,
+    modelRef:value('modelRef')||null,policyRef:value('policyRef')||null,
     knowledgeBase:el('retrieval').hidden ? null:key('knowledgeBase'),
     tools:el('bindings').hidden ? [] : [...el('tools').querySelectorAll('.toolEnabled:checked')].map(box=>box.value),
     requiredTools:el('bindings').hidden ? [] : [...el('tools').querySelectorAll('.toolRequired:checked')].map(box=>box.value),

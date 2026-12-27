@@ -95,3 +95,66 @@ function syncIndex() {
   el('embeddingRef').disabled=!!existing;
 }
 el('kbKey').addEventListener('input',syncIndex);
+let policyRows=[], policyRevision=0;
+const numericPolicy=['attempts','threshold','cooldownSeconds','backoffMs','maxWaitMs'];
+function previewPolicy() {
+  const total=(1+['backup1','backup2'].filter(id=>value(id)).length)*Number(value('attempts'));
+  text('policyPreview','单次模型决策最多 '+total+' 次请求。实际次数受应用截止时间和熔断状态约束。'+
+    (Number(value('threshold'))?'冷却后只允许一个请求试探恢复。':'当前不启用熔断。'));
+}
+function editPolicy(item) {
+  el('policyForm').reset();
+  const cfg=item?.config;
+  policyRevision=item?.head||0;
+  text('policyTitle',item ? '编辑策略 v'+item.revision:'新建策略');
+  el('policyKey').readOnly=!!item;
+  el('policyKey').value=item?.key||'';
+  if (item) {
+    el('policyActive').checked=item.enabled;
+    el('policyName').value=cfg.name;
+    for (const name of numericPolicy) el(name).value=cfg[name];
+    for (const box of el('retryOn').querySelectorAll('input')) box.checked=cfg.retryOn.includes(box.value);
+    el('keywordFallback').checked=cfg.keywordFallback;
+  }
+  ['backup1','backup2'].forEach((id,i)=>optionList(id,[['','不切换'],...modelOptions('CHAT')],cfg?.fallbacks[i]||''));
+  el('policyHistory').replaceChildren();
+  for (const row of policyRows.filter(r=>r.key===item?.key)) {
+    const line=make('div','','row');
+    line.append(make('span',refOf(row)+' · '+new Date(row.createdAt).toLocaleString()),action('载入',()=>editPolicy(row)));
+    el('policyHistory').append(line);
+  }
+  previewPolicy();
+}
+async function diagnostics(){
+  const run=value('filterRun');
+  const [circuits,entries]=await Promise.all([api('/admin/policies/circuits'),api('/admin/policies/attempts'+
+    (run?'?runId='+encodeURIComponent(run):''))]);
+  el('circuits').replaceChildren(...circuits.map(c=>make('p',[c.policy,c.provider,c.model,'连续失败 '+c.failures,
+    c.probing?'恢复探测中':c.openUntil?'下次探测 '+new Date(c.openUntil).toLocaleString():'未熔断'].join(' · '))));
+  if(!circuits.length)text('circuits','当前无连续失败');
+  el('attemptLog').replaceChildren(...entries.map(e=>make('p',[
+    new Date(e.at).toLocaleString(),e.agent,e.policy,e.model,'#'+e.attempt,e.outcome,e.durationMs+' ms',e.runId].join(' · '))));
+  if(!entries.length)text('attemptLog','暂无策略执行记录');
+}
+async function loadPolicies(id) {
+  [policyRows,modelRows]=await Promise.all([api('/admin/policies'),api('/admin/models')]);
+  resourceList('policyList',policyRows,editPolicy);
+  editPolicy(policyRows.find(r=>r.key===id));
+  el('filterRun').value='';
+  await diagnostics();
+}
+listen(el('refreshDiagnostics'),'click',diagnostics);
+listen(el('newPolicy'),'click',()=>editPolicy());
+el('policyForm').addEventListener('input',previewPolicy);
+listen(el('policyForm'),'submit',async()=>{
+  const id=key('policyKey');
+  const config={name:value('policyName'),keywordFallback:el('keywordFallback').checked,
+    fallbacks:[value('backup1'),value('backup2')].filter(Boolean),
+    retryOn:[...el('retryOn').querySelectorAll(':checked')].map(b=>b.value)};
+  for(const f of numericPolicy)config[f]=Number(value(f));
+  const enabled=el('policyActive').checked;
+  if(!enabled&&!confirm('停用所有历史版本？引用这些版本的运行将被阻止。'))return;
+  await api('/admin/policies/'+id,'PUT',{expectedRevision:policyRevision,enabled,config});
+  await loadPolicies(id);
+  notify('策略版本已保存');
+});

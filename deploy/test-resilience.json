@@ -1,0 +1,49 @@
+{
+  "cw": {
+    "mcp": {
+      "tools": [
+        {
+          "project": "line-a",
+          "name": "lookup_ticket",
+          "description": "读取模拟工单实时状态，按用户给出的 workOrderId 查询。",
+          "endpoint": "http://127.0.0.1:18193/mcp",
+          "parameter": "workOrderId"
+        }
+      ]
+    },
+    "inference": {
+      "allowLoopback": true,
+      "backends": [
+        {
+          "project": "line-a",
+          "alias": "lab",
+          "kind": "CHAT",
+          "url": "http://127.0.0.1:18194",
+          "key": "fixture-only",
+          "allowedModels": [
+            "always-down",
+            "ok",
+            "once",
+            "auth",
+            "quota",
+            "blank",
+            "latency",
+            "broken-stream",
+            "transient",
+            "no-tool"
+          ]
+        },
+        {
+          "project": "line-a",
+          "alias": "lab-vector",
+          "kind": "EMBEDDING",
+          "url": "http://127.0.0.1:18194",
+          "key": "fixture-only",
+          "allowedModels": [
+            "index-only"
+          ]
+        }
+      ]
+    }
+  }
+}

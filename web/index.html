@@ -11,7 +11,7 @@
 <body>
 <header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
 <rect width="40" height="40" rx="11" fill="#176754"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#e7ffce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
-<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="models" class="admin">模型中心</button></nav>
+<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="models" class="admin">模型中心</button><button data-go="policies" class="admin">容错策略</button></nav>
 <div id="account" hidden><span id="who"></span><button id="logout" class="quiet">退出</button></div></header>
 <main>
 <section id="entry">
@@ -42,6 +42,7 @@
 <label>用途简介<input id="description" maxlength="400" placeholder="用户会在应用中心看到这段说明"></label>
 <label>运行模板<select id="mode"><option value="CHAT">对话 · 多轮记忆</option><option value="RAG">知识问答 · 引用来源</option><option value="AGENT">工具助手 · 按需调用</option><option value="COMPOSED">自由组合 · 记忆 / 知识 / 工具</option></select></label>
 <label>对话模型版本<select id="modelRef"></select></label>
+<label>容错策略版本<select id="policyRef"></select></label>
 <div id="combo" hidden><label><input type="checkbox" id="useKnowledge">启用知识库与引用核验</label>
 <small>勾选工具即可启用调用。历史轮数设为 0 可关闭记忆。知识库没有证据时，助手将直接拒答。</small></div>
 <div class="grid" id="retrieval" hidden><label>知识库标识<input id="knowledgeBase" placeholder="manual" list="kbNames"><datalist id="kbNames"></datalist></label><label>最多引用片段<input id="topK" type="number" min="1" max="10" value="3" required></label></div>
@@ -53,6 +54,41 @@
 <div class="actions"><button type="submit">保存草稿</button><button type="submit" value="publish" class="primary">保存并发布</button></div>
 <div id="history"></div>
 </form>
+</div>
+</section>
+<section id="policies" hidden>
+<div class="row"><h1>容错策略</h1><button id="newPolicy">＋ 新建策略</button></div>
+<p>配置后在应用选定版本并发布。仅对选中的临时故障重试和切换，已输出正文或已执行工具后不重放。</p>
+<div class="layout">
+<aside class="panel"><h3>项目策略</h3><div class="resources" id="policyList"></div></aside>
+<form class="panel" id="policyForm">
+<div class="row"><h2 id="policyTitle">新建策略</h2><label><input type="checkbox" id="policyActive" checked>启用</label></div>
+<div class="grid">
+<label>策略标识<input id="policyKey" required placeholder="interactive"></label>
+<label>显示名称<input id="policyName" maxlength="80" required></label>
+<label>每个模型尝试次数 · 含首次<input type="number" id="attempts" value="2" min="1" max="3" required></label>
+<label>连续失败熔断阈值 · 0 关闭<input type="number" id="threshold" value="3" min="0" max="100" required></label>
+<label>初始退避 ms<input type="number" id="backoffMs" value="200" min="20" max="5000" required></label>
+<label>单次等待上限 ms<input type="number" id="maxWaitMs" value="2000" min="20" max="10000" required></label>
+<label>冷却秒数<input type="number" id="cooldownSeconds" value="30" min="1" max="3600" required></label>
+</div>
+<h3>允许恢复的错误</h3>
+<div class="row" id="retryOn">
+<label><input type="checkbox" value="SERVER" checked>服务端 5xx</label>
+<label><input type="checkbox" value="RATE_LIMIT" checked>限流 429</label>
+<label><input type="checkbox" value="TIMEOUT" checked>超时</label>
+<label><input type="checkbox" value="CONNECTION" checked>连接错误</label>
+<label><input type="checkbox" value="EMPTY">空回答</label></div>
+<div class="grid"><label>第一备用模型<select id="backup1"></select></label><label>第二备用模型<select id="backup2"></select></label></div>
+<label><input type="checkbox" id="keywordFallback">向量请求暂时失败时，只用授权库字词检索并继续核验引用</label>
+<div class="lab" id="policyPreview"></div>
+<div class="actions"><button class="primary">保存策略版本</button></div>
+<div id="policyHistory"></div>
+</form></div>
+<div class="panel monitor"><div class="row"><h2>运行诊断</h2><button id="refreshDiagnostics">刷新</button></div>
+<label>运行 ID · 留空显示最近 100 条<input id="filterRun" placeholder="输入 runId"></label>
+<h3>熔断与连续失败</h3><div id="circuits"></div>
+<h3>模型尝试记录</h3><div id="attemptLog"></div>
 </div>
 </section>
 <section id="models" hidden>

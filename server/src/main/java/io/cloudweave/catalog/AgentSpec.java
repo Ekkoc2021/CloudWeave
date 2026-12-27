@@ -20,7 +20,8 @@ public record AgentSpec(
         @Size(max = 4000) String skill,
         @Size(max = 32) List<@NotBlank String> inputNames,
         @Size(max = 86) String modelRef,
-        @Size(max = 4) List<@NotBlank String> requiredTools) {
+        @Size(max = 4) List<@NotBlank String> requiredTools,
+        @Size(max = 86) String policyRef) {
     public AgentSpec(
             String name,
             String description,
@@ -46,7 +47,8 @@ public record AgentSpec(
                 skill,
                 inputNames,
                 null,
-                List.of());
+                List.of(),
+                null);
     }
 
     public boolean usesHistory() {

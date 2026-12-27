@@ -23,7 +23,8 @@ class CombinationTest {
                 "skill",
                 List.of("id"),
                 "chat@1",
-                required);
+                required,
+                null);
     }
 
     @Test

@@ -118,6 +118,55 @@ class PlatformTest {
     }
 
     @Autowired RunStore store;
+    @Autowired io.cloudweave.resilience.CircuitBreaker breaker;
+
+    @Test
+    void singleProbeAcrossConcurrentCallersAndLateSuccessDoesNotHeal() throws Exception {
+        var k = new io.cloudweave.resilience.CircuitBreaker.Key("testa", key, "provider", "a");
+        var p =
+                new io.cloudweave.resilience.ResiliencePolicy(
+                        "test",
+                        1,
+                        20,
+                        100,
+                        1,
+                        1,
+                        Set.of(io.cloudweave.resilience.ResiliencePolicy.Failure.SERVER),
+                        List.of(),
+                        false);
+        var stale = breaker.acquire(k).orElseThrow();
+        breaker.finish(breaker.acquire(k).orElseThrow(), true, p);
+        breaker.finish(stale, false, p);
+        assertThat(breaker.acquire(k)).isEmpty();
+        assertThat(
+                        breaker.acquire(
+                                new io.cloudweave.resilience.CircuitBreaker.Key(
+                                        "testb", key, "provider", "a")))
+                .isPresent();
+        db.update(
+                "update cw_breaker set open_until=clock_timestamp() where project='testa' and"
+                        + " policy_ref=?",
+                key);
+        try (var pool = Executors.newFixedThreadPool(6)) {
+            var futures =
+                    java.util.stream.IntStream.range(0, 6)
+                            .mapToObj(i -> pool.submit(() -> breaker.acquire(k)))
+                            .toList();
+            var permits = new ArrayList<io.cloudweave.resilience.CircuitBreaker.Permit>();
+            for (var future : futures) future.get(10, TimeUnit.SECONDS).ifPresent(permits::add);
+            assertThat(permits).hasSize(1);
+            assertThat(permits.getFirst().probe()).isTrue();
+            // An interrupted recovery probe must let the next caller retry immediately.
+            breaker.abandon(permits.getFirst());
+            var secondProbe = breaker.acquire(k).orElseThrow();
+            assertThat(secondProbe.probe()).isTrue();
+            breaker.finish(permits.getFirst(), false, p);
+            assertThat(breaker.acquire(k)).isEmpty();
+            breaker.finish(secondProbe, false, p);
+            assertThat(breaker.acquire(k).orElseThrow().probe()).isFalse();
+        }
+    }
+
     @Autowired ContextProvider memory;
     @Autowired MockMvc mvc;
     @Autowired org.springframework.jdbc.core.JdbcTemplate db;

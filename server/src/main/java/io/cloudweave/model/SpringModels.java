@@ -53,6 +53,10 @@ class SpringModels implements ModelPort {
         return OpenAiApi.builder()
                 .baseUrl(url)
                 .apiKey(key)
+                .responseErrorHandler(ProviderErrors.handler())
+                .webClientBuilder(
+                        org.springframework.web.reactive.function.client.WebClient.builder()
+                                .filter(ProviderErrors.filter()))
                 .restClientBuilder(RestClient.builder().requestFactory(factory))
                 .build();
     }
@@ -117,6 +121,8 @@ class SpringModels implements ModelPort {
                 throw new IllegalStateException("Embedding dimension mismatch");
             return result;
         } catch (RuntimeException ex) {
+            if (ProviderErrors.classify(ex).reason() == null)
+                throw new Fault(502, "EMBEDDING_REJECTED", "向量请求被拒绝或响应无效");
             throw new Fault(503, "EMBEDDING_FAILED", "向量服务暂不可用");
         }
     }

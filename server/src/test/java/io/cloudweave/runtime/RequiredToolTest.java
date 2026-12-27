@@ -26,7 +26,8 @@ class RequiredToolTest {
                         "sample",
                         List.of("id"),
                         null,
-                        List.of("lookup"));
+                        List.of("lookup"),
+                        null);
         var e = new Execution(null, null, spec, (k, v) -> fail("must not emit"));
         e.toolReturned("load_skill");
         assertThatThrownBy(e::requireTools).isInstanceOf(Fault.class);

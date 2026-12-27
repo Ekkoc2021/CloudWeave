@@ -85,3 +85,8 @@ nav button{padding-inline:11px}
 @media(max-width:760px){.resources{max-height:160px}nav{gap:2px}nav button{padding:5px 8px}}
 #tools .row{background:var(--tint);padding:10px 12px;border-radius:10px}
 #tools .row label+label{color:var(--green);border-left:1px solid var(--edge);padding-left:12px}
+.monitor{margin-top:20px}.monitor h3,.monitor label{margin:18px 0 8px}
+.monitor p{font-size:14px;border-bottom:1px solid var(--edge);padding:8px 0}
+#attemptLog{max-height:420px;overflow:auto}
+#policyPreview{padding:12px 16px;background:var(--tint);font-size:14px;border-radius:10px}
+#retryOn{justify-content:flex-start}
