@@ -2,18 +2,25 @@ package io.cloudweave.common;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.springframework.stereotype.Component;
 
 @Component
 public record Json(ObjectMapper mapper) {
     public String write(Object value) {
-        try { return mapper.writeValueAsString(value); }
-        catch (JsonProcessingException ex) { throw new IllegalStateException("Serialization failed", ex); }
+        try {
+            return mapper.writeValueAsString(value);
+        } catch (JsonProcessingException ex) {
+            throw new IllegalStateException("Serialization failed", ex);
+        }
     }
 
     public <T> T read(String value, Class<T> type) {
-        try { return mapper.readValue(value, type); }
-        catch (JsonProcessingException ex) { throw new IllegalStateException("Invalid stored document", ex); }
+        try {
+            return mapper.readValue(value, type);
+        } catch (JsonProcessingException ex) {
+            throw new IllegalStateException("Invalid stored document", ex);
+        }
     }
 
     public static String key(String value) {

@@ -2,24 +2,43 @@ package io.cloudweave.catalog;
 
 import io.cloudweave.common.Fault;
 import io.cloudweave.common.Json;
+
 import jakarta.validation.constraints.*;
+
 import java.util.List;
 
-public record AgentSpec(@NotBlank @Size(max=80) String name, @NotNull @Size(max=400) String description,
-                        @NotBlank @Size(max=8000) String instructions, @NotNull Mode mode, String knowledgeBase,
-                        @Min(1) @Max(10) int topK, @Min(0) @Max(10) int historyTurns,
-                        @Min(5) @Max(100) int timeoutSeconds, @Size(max=6) List<@NotBlank String> tools,
-                        @Size(max=4000) String skill) {
-    public enum Mode { CHAT, RAG, AGENT }
+public record AgentSpec(
+        @NotBlank @Size(max = 80) String name,
+        @NotNull @Size(max = 400) String description,
+        @NotBlank @Size(max = 8000) String instructions,
+        @NotNull Mode mode,
+        String knowledgeBase,
+        @Min(1) @Max(10) int topK,
+        @Min(0) @Max(10) int historyTurns,
+        @Min(5) @Max(100) int timeoutSeconds,
+        @Size(max = 6) List<@NotBlank String> tools,
+        @Size(max = 4000) String skill,
+        @Size(max = 32) List<@NotBlank String> inputNames) {
+    public enum Mode {
+        CHAT,
+        RAG,
+        AGENT
+    }
+
     public AgentSpec {
         tools = tools == null ? List.of() : List.copyOf(tools);
+        inputNames = inputNames == null ? List.of() : List.copyOf(inputNames);
         skill = skill == null ? "" : skill.strip();
     }
+
     void check() {
         if (mode == Mode.RAG) Json.key(knowledgeBase);
         if (mode != Mode.RAG && knowledgeBase != null) throw Fault.invalid("请选择知识库问答模板");
         if ((mode == Mode.AGENT) != !tools.isEmpty()) throw Fault.invalid("工具型应用必须绑定工具，其他模板不接受工具");
         if (tools.stream().distinct().count() != tools.size()) throw Fault.invalid("工具重复");
         tools.forEach(Json::key);
+        if (inputNames.stream().distinct().count() != inputNames.size()
+                || inputNames.stream().anyMatch(n -> !n.matches("[A-Za-z][A-Za-z0-9_]{0,47}")))
+            throw Fault.invalid("参数名必须唯一，以英文字母开头，仅支持字母、数字和下划线，最多 48 位");
     }
 }

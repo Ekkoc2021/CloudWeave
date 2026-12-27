@@ -3,20 +3,23 @@ package io.cloudweave.runtime;
 import io.cloudweave.catalog.Catalog;
 import io.cloudweave.common.Fault;
 import io.cloudweave.identity.Access;
+
 import jakarta.annotation.PreDestroy;
-import java.util.*;
-import java.util.concurrent.*;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.util.*;
+import java.util.concurrent.*;
+
 @Component
 public class Worker {
-    private static final Logger log=LoggerFactory.getLogger(Worker.class);
-    private final Map<UUID,Thread> threads=new ConcurrentHashMap<>();
-    private final ExecutorService pool=Executors.newVirtualThreadPerTaskExecutor();
+    private static final Logger log = LoggerFactory.getLogger(Worker.class);
+    private final Map<UUID, Thread> threads = new ConcurrentHashMap<>();
+    private final ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
     private final Semaphore capacity;
     private final GraphRunner runner;
     private final Access access;
@@ -24,26 +27,31 @@ public class Worker {
     private final Catalog catalog;
     private final boolean enabled;
 
-    Worker(GraphRunner runner,Access access,RunStore store,Catalog catalog,
-           @Value("${cw.workers:6}") int workers, @Value("${cw.worker-enabled:true}") boolean enabled) {
-        this.runner=runner;
-        this.access=access;
-        this.store=store;
-        this.catalog=catalog;
-        this.enabled=enabled;
-        this.capacity=new Semaphore(workers);
+    Worker(
+            GraphRunner runner,
+            Access access,
+            RunStore store,
+            Catalog catalog,
+            @Value("${cw.workers:6}") int workers,
+            @Value("${cw.worker-enabled:true}") boolean enabled) {
+        this.runner = runner;
+        this.access = access;
+        this.store = store;
+        this.catalog = catalog;
+        this.enabled = enabled;
+        this.capacity = new Semaphore(workers);
     }
 
-    @Scheduled(fixedDelayString="${cw.queue-poll-ms:200}")
+    @Scheduled(fixedDelayString = "${cw.queue-poll-ms:200}")
     public void poll() {
         if (!enabled) return;
         while (capacity.tryAcquire()) {
-            boolean accepted=false;
+            boolean accepted = false;
             try {
-                var task=store.claim();
-                if(task.isEmpty()) return;
+                var task = store.claim();
+                if (task.isEmpty()) return;
                 pool.execute(() -> execute(task.get()));
-                accepted=true;
+                accepted = true;
             } finally {
                 if (!accepted) capacity.release();
             }
@@ -51,46 +59,55 @@ public class Worker {
     }
 
     private void execute(Run.Task task) {
-        var run=task.run();
-        UUID id=run.runId();
-        threads.put(id,Thread.currentThread());
+        var run = task.run();
+        UUID id = run.runId();
+        threads.put(id, Thread.currentThread());
         try {
-            var actor=access.resolve(task.project(),task.client(),task.user());
-            var spec=catalog.version(actor,run.agentKey(),run.releaseId()).spec();
-            var e=new Execution(task,actor,spec,(k,p) -> store.emit(id,k,p));
+            var actor = access.resolve(task.project(), task.client(), task.user());
+            var spec = catalog.version(actor, run.agentKey(), run.releaseId()).spec();
+            var e = new Execution(task, actor, spec, (k, p) -> store.emit(id, k, p));
             runner.run(e);
-            store.complete(id,e.answer,e.citations);
+            store.complete(id, e.answer, e.citations);
         } catch (Exception ex) {
             Thread.interrupted();
-            Fault fault=new Fault(502,"EXECUTION_FAILED","模型或工具调用失败，请查看运行记录");
-            for (Throwable cause=ex;cause!=null;cause=cause.getCause()) {
-                if(cause instanceof Fault known) { fault=known; break; }
+            Fault fault = new Fault(502, "EXECUTION_FAILED", "模型或工具调用失败，请查看运行记录");
+            for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
+                if (cause instanceof Fault known) {
+                    fault = known;
+                    break;
+                }
             }
-            var error=fault.problem();
-            log.warn("run={} trace={} code={} errorType={}",id,error.traceId(),error.code(),ex.getClass().getSimpleName());
-            store.fail(id,error);
+            var error = fault.problem();
+            log.warn(
+                    "run={} trace={} code={} errorType={}",
+                    id,
+                    error.traceId(),
+                    error.code(),
+                    ex.getClass().getSimpleName());
+            store.fail(id, error);
         } finally {
             threads.remove(id);
             capacity.release();
         }
     }
 
-    @Scheduled(fixedDelay=1000)
+    @Scheduled(fixedDelay = 1000)
     public void expire() {
         if (!enabled) return;
-        for (var id:store.expired()) {
-            store.fail(id,new Fault(504,"TIMEOUT","运行超时").problem());
+        for (var id : store.expired()) {
+            store.fail(id, new Fault(504, "TIMEOUT", "运行超时").problem());
             interrupt(id);
         }
     }
 
     void interrupt(UUID id) {
-        Thread active=threads.get(id);
-        if (active!=null) active.interrupt();
+        Thread active = threads.get(id);
+        if (active != null) active.interrupt();
     }
 
-    @PreDestroy void stop() throws InterruptedException {
+    @PreDestroy
+    void stop() throws InterruptedException {
         pool.shutdown();
-        if (!pool.awaitTermination(15,TimeUnit.SECONDS)) pool.shutdownNow();
+        if (!pool.awaitTermination(15, TimeUnit.SECONDS)) pool.shutdownNow();
     }
 }

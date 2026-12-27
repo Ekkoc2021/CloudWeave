@@ -37,10 +37,10 @@ def request(path, body=None, method=None, token=ADMIN, status=200, **headers):
         return json.loads(content) if content else None
 
 
-def publish(key, mode="CHAT", kb=None, tools=None, skill=""):
+def publish(key, mode="CHAT", kb=None, tools=None, skill="", input_names=None):
     spec = dict(name="联调助手 "+TAG, description="模拟工单", instructions="按要求简短回复，禁止编造事实。",
                 mode=mode, knowledgeBase=kb, topK=3, historyTurns=2, timeoutSeconds=80,
-                tools=tools or [], skill=skill)
+                tools=tools or [], skill=skill, inputNames=input_names or [])
     path = "/admin/agents/" + key
     change = dict(spec=spec, expectedRevision=0)
     request(path, change, "PUT", token=VIEWER, status=403)
@@ -50,8 +50,8 @@ def publish(key, mode="CHAT", kb=None, tools=None, skill=""):
     return request(path+"/publish", dict(revision=draft["revision"]))
 
 
-def ask(key, question, conversation=None, token=ADMIN):
-    params = dict(message=question, conversationId=conversation)
+def ask(key, question, conversation=None, token=ADMIN, inputs=None):
+    params = dict(message=question, conversationId=conversation, inputs=inputs)
     idem = {"Idempotency-Key": str(uuid.uuid4())}
     path = "/v1/agents/"+key+"/runs"
     record = request(path, params, token=token, status=202, **idem)
