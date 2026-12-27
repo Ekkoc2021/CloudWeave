@@ -99,13 +99,13 @@ async function inspect(browser) {
   const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
   assert.deepEqual(documented.sort(),fields.sort());
   console.log('PASS AgentSpec fields',fields.length,'links',links.length);
-  assert.equal(await p.locator('section').count(),39);
+  assert.equal(await p.locator('section').count(),40);
   assert.equal(await p.locator('#tenancy .aclDrill').count(),6);
   for(const [key,label] of Object.entries({allow:'允许',same:'403',swap:'ACCESS_DENIED',doc:'403',scope:'404',revoke:'401'})){
     await p.locator('#aclCase').selectOption(key, {force:true});
     assert.ok((await p.textContent('#aclOutcome')).startsWith(label));
   }
-  assert.equal(await p.locator('figure').count(),37);
+  assert.equal(await p.locator('figure').count(),40);
   assert.equal(await p.locator('#capabilities .aclDrill').count(),6);
   for(const [scenario,last] of Object.entries({ok:'CW_PENDING',inline:'CW_PENDING',deny:'拒绝',drift:'CONFLICT',retire:'ACCESS_DENIED',drop:'MCP_UNAVAILABLE'})){
     await p.selectOption('#mcpCase',scenario);
@@ -445,9 +445,57 @@ async function inspect(browser) {
     await p.fill('#filter','openviking');
     console.log('PASS 6 JVM/transport arms, admission budget, 36 evidence metrics, 8 replay decisions');
   }
+  {
+    await p.fill('#filter','');
+    await p.click('nav [href="#windowLab"]');
+    assert.equal(await p.locator('#windowLab .aclDrill').count(),8);
+    for(const [cut,count] of [[0,45],[99,45],[100,44],[499,44],[500,43],[849,43],[850,42],[999,42]]){
+      await p.locator('#boundary20').evaluate((node,n)=>{
+        node.value=n;
+        node.dispatchEvent(new Event('input',{bubbles:true}));
+      },cut);
+      assert.ok((await p.textContent('#edge20')).endsWith('= '+count+' 次'));
+    }
+    for(const [q,mode,expected] of [[0,'FIELDS','误取'],[0,'BOUND','正确拒答'],[1,'FACTS','找全证据'],
+       [2,'BOUND','正确拒答'],[3,'BOUND','正确拒答'],[4,'FACTS','漏召回'],[5,'FACTS','误取'],
+       [6,'FACTS','正确拒答'],[7,'STRICT','漏召回']]){
+      await p.selectOption('#question20',String(q));
+      await p.selectOption('#policy20',mode);
+      await p.click('#judge20');
+      assert.ok((await p.textContent('#outcome20')).startsWith(expected),q+' '+mode);
+    }
+    const cells=async id=>p.locator('#'+id+' tbody tr').evaluateAll(rows=>
+      rows.map(row=>[...row.cells].slice(1).map(c=>c.textContent)));
+    const comparisons=require('../docs/verification/20-performance.json');
+    const cost=await cells('traffic20');
+    for (const [i,label] of ['before','ref','direct','verify','control','second'].entries()){
+      const d=comparisons[label].computed;
+      const a=d.afterFirst;
+      assert.deepEqual(cost[i].map(Number),[d.overall.rps,a.rps,a.p95,a.appMs,a.dbMs,d.admissionTailMs]);
+    }
+    const micro=require('../docs/verification/20-windows.json');
+    assert.deepEqual(await p.locator('#micro20 tbody tr td:first-child').allTextContents(),
+      [...Array(4).fill('0'),...Array(4).fill('60,000')]);
+    assert.deepEqual(await cells('micro20'),[micro.summary,micro.archive.summary].flatMap(sql=>
+      [60,600,6000,18000].map(n=>[String(n),
+        ...['DIRECT','VERIFY','SECOND'].map(k=>sql[n][k].p50us+' / '+sql[n][k].p95us)])));
+    const rag=require('../docs/verification/20-entities.json');
+    assert.deepEqual(await cells('quality20'),['OFF','FIELDS','BOUND','FACTS','STRICT'].map(k=>{
+      const a=rag.metrics['transfer/BM25'].total[k], b=rag.metrics['challenge/BM25'].total[k];
+      return [a.falseReturns+'/'+a.negatives,Number((b.recall*100).toFixed(2))+'%',
+        b.falseReturns+'/'+b.negatives,String(rag.timing[k].p95UsPerQuery)];
+    }));
+    const run=require('../docs/verification/20-saturation.json');
+    assert.equal(run.windows.length,50);
+    assert.equal(+await p.textContent('#done20'),run.proof.runs);
+    assert.deepEqual((await cells('soak20')).map(r=>r.map(Number)),
+      run.computed.periods.map(w=>[w.success,w.rps,w.p95,w.p99,w.appMs,w.dbMs,w.dbMiB]));
+    await p.fill('#filter','openviking');
+    console.log('PASS 8 cutoff edges, 9 entity decisions, 6 HTTP arms, 4 SQL volumes and 50 minutes');
+  }
   const matches=await p.locator('section').evaluateAll(items=>items
     .filter(section=>section.textContent.toLowerCase().includes('openviking')).map(s=>'#'+s.id));
-  assert.ok(matches.length>0 && matches.length<39 && matches.includes('#memory'));
+  assert.ok(matches.length>0 && matches.length<40 && matches.includes('#memory'));
   assert.deepEqual(await p.locator('nav a:visible').evaluateAll(links=>links.map(a=>a.hash)),matches);
   await p.locator('nav [href="#memory"]').click();
   await p.fill('#filter','');
@@ -512,7 +560,7 @@ async function inspect(browser) {
    await p.locator('#'+id).scrollIntoViewIfNeeded();await fits();
   }
   assert.deepEqual(problems,[]);
-  console.log('PASS 39 sections, 37 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
+  console.log('PASS 40 sections, 40 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
 }
 
 async function main() {

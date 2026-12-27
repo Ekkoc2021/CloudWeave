@@ -2,12 +2,19 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–31 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–32 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
 - [应用 18 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
 - [运行 API](docs/agent-runtime.openapi.json) · [迭代顺序](docs/plan.md) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
+
+## 第 20 阶段 · 准入与滚动配额、实体证据
+
+- [面试推演](docs/guide.html#windowLab) · [自测记录](docs/verification/20-tests.txt) · [审查与决策](docs/verification/20-review.txt) · [灰度与回退](deploy/production/runbook.md)
+- 资源治理页可核对近一分钟分桶。项目所有者可发布明细、双读或整秒汇总策略。缺省继承部署设置，保留旧策略行为。管理员可查看差异，不能越权修改。
+- 检索策略页支持配置门店、套餐等业务实体及别名，能按触发词要求问题指明实体。启用前先验证多实体问答、未知名称、正文歧义及拒答损失。
+- 已打包后执行 `python scripts/entity_eval.py` 和 `python scripts/phase20_report.py`，离线核对合成题、分桶、锁等待、六组对照和 50 分钟长压记录。
 
 ## 第 19 阶段 · 请求成本与证据判断
 

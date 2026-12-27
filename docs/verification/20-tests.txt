@@ -1,0 +1,69 @@
+CloudWeave 第 20 阶段  |  自测、复现及原始记录  |  2026-12-27 至 28
+
+01  范围、环境与基线
+    本阶段只使用合成题、既有历史合成排名、临时身份、本地模型与工具替身。没有导入真实题单、调用外部模型或访问企业工单。Windows 本机运行 JDK 21、Maven 离线构建、Python、Node 和无头 Chrome。Linux 小主机只使用本次专用 Docker 资源，独立网络 cw20-test、临时 PostgreSQL 16 与 pgvector、pg_stat_statements。
+    起点 acffaa6，应用 a113785，SHA-256 679944273399c03f9b5ce7be9b6f9f72d7ec67d9a3d1080d302534bf2483ad06。重建的基线 Docker 本机镜像 ID 为 sha256:c0cb9b19543213c426a3be76fba87203a038bf56e7d583100119613bb3a9767f。对照期间仅应用 SHA 不变，镜像重新使用本机固定 JRE 21 及生产 Dockerfile 构建，镜像 ID 与历史归档可能不同。
+    计划 48cce00，准入 a97d911，实体与页面 4256125。最终服务 JAR SHA-256 0f924795b3d2edb611136d90f553f432e63ff9895976ba4b918640a9c776f961，Docker 本机镜像 ID 为 sha256:9287ae9c7f7c0be17f0738e6cd3495d5f373207e93e5adefdb5f129656e60ccb。短测后五组与长压共用该镜像。后续改动限于复现脚本、数据、文档。未将镜像上传到仓库。
+
+02  构建与数据库断言
+    CW_DB_TEST=true，凭据通过进程环境提供，CW_DB_URL 指向本次专用数据库。mvn -o -f server/pom.xml clean package。初次发现 PlatformTest 与 RequiredToolTest 仍从旧构造器创建配额，补回原参数构造器，缺省继承部署读法。工作目录用 cw20_build 验证 113 项。补跨项目集群最后一个名额的并发测试后，正式仓库用 cw20_build2 空库从 V1 到 V18 重建，114 项，失败、错误和跳过均为 0。
+    QuotaWindowsTest 共五项。覆盖最近一分钟排他边界的微秒级变化、撤销、结算、删除和迁移项目。手工修改派生数后验证 VERIFY 返回 WINDOW_MISMATCH 且 DIRECT 仍能读明细。让两个相邻秒桶一增一减，总数不变，WindowAudit 仍识别两处差异并拒绝切换，其他项目不受影响。六个不同项目各在独立事务抢同一集群名额，分开与合并查询各放行一个，其余五个均为 CLUSTER_LIMIT。
+    EntityDimensionTest 覆盖全角与大小写、同维多个别名、未知、缺失及歧义、多维同时满足、编号边界、触发词、必填、重复与容量上限、配置防御性复制。原 EvidenceGateTest、ChatDispatchTest、事件编码和计费回归继续有效。
+
+03  接口与浏览器专项
+    本机两实例 8186、8187 共用 cw20_check，启用测试安全配置 deploy/test-resilience.json，部署读法 VERIFY。仅连接本机 model_fixture.py、mcp_fixture.py 和回环重排替身。依次运行以下脚本，浏览器使用本机 Chrome。
+    python scripts/window_check.py
+      DIRECT、VERIFY、SECOND 分别发布独立项目规则，核对版本和生效结果。拒绝未知模式与非管理身份，陈旧修订返回 409。每轮并发重放相同请求八次，得到同一运行编号。相同幂等键改内容返回 409。每秒额度设为 1，跨两副本八个不同请求恰好一个放行，其余七个 QPS_LIMIT。跨秒后 RPM_LIMIT 仍生效。结束按最后一次写入的修订恢复原配置。
+    python scripts/entity_check.py
+      四种检索方式逐一比较。西区店命中西城，北城缺少营业时间不能拿西城替代。东城营业厅未登记时按触发词拒绝。北城与西城同时出现时拒绝。验证格式错误的配置被挡、第三次命中缓存、空证据不重排、重排失败退回融合、向量失败退回字词以及空证据不调用聊天模型。
+    node scripts/governance_ui_check.cjs
+      核对分桶、切换读法、回显新版本、13 个原有数值项、价格换算、账单与导出，在 1366px 与 390px 检查布局。
+    node scripts/retrieval_ui_check.cjs
+      新建实体维度、触发词、别名并回填。原有上传、预览、异步切片、阈值互斥、查询缓存、助手发布和删除均覆盖。移动端 390px。控制流使用固定嵌入、重排与聊天替身，不能推断真实模型效果。
+
+04  离线证据与检索质量
+    python scripts/evidence_eval.py
+    python scripts/entity_eval.py
+    先构建 Java。脚本在临时目录编译 EvidenceReplay，直接使用 server/target/classes 的生产 EvidenceGate 和 EntityDimension。普通执行只读核对，开发者显式加 --record 才会刷新本批合成数据。没有读取业务题单或访问远程服务。
+    第 19 阶段 182 组原排名未改变。新增 29 题，每题生成词项重叠、BM25、双词项门槛 BM25 三组排名。总计 269 组 × 五个配置。各组按候选正文过滤，前三计分。复用 blind.metrics，分业务线保留命中率、召回、MRR、nDCG 和无答案误取。20-entities.json 保存各配置、原文、标准文档、候选、逐条原因、排序与计时。历史排名缺失的榜外材料无法回填。
+    每轮轮换执行顺序。预热 160 轮，再取 200 轮的批耗时。P95 为各批耗时除以该批题组数后的第 95 百分位，包含构造条件和检查正文的耗时，不含网络、嵌入、索引、重排或聊天。计时允许随机器波动，只对确定性结果作逐项一致检查。
+
+05  对照与压力复现
+    本轮实际使用仅在实验目录保留的 SSH 调度器，经 Docker CLI 启动和读取临时容器。仓库提供等价的采样入口 scripts/phase20_lab.py，可用指向实验主机的 Docker context。仅允许全新的临时库及合成测试身份。客户端从进程环境获得 CW_ADMIN_TOKEN、CW_SECOND_TOKEN、CW_USER_TOKEN，CW_TEST_URL 指向 http://127.0.0.1:18187，CW_SOAK=isolated。身份与数据库密码不写入命令行。
+    先准备 cw20-a、cw20-b 和 cw20-pg。各实例 1.1 核、820 MiB、4 个执行位，队列轮询 80 毫秒，启用通知，通知等待 8 毫秒，终态直返上限 16 条，CHAT 顺序执行。统一 JVM 选项 -XX:CompileThresholdScaling=0.25。PG 1.6 核、950 MiB，cgroup v2。每个应用实例使用共享其网络命名空间的回环模型替身。两个回环转发 18187 / 18188 分别访问两个副本 8186。驱动不代管机密、部署、转发或镜像。调用前核对实际部署配置。脚本通过 Docker inspect 确认数据库、模式、合并开关、执行位、轮询、通知、JVM 参数，用容器内 sha256sum 核对 /opt/cloudweave/app.jar。要求使用 SPRING_APPLICATION_JSON 提供 cw 配置，其余预设需由部署者另行核对。
+    逐组使用名为 cw20_<组名> 的独立空库。先启动旧应用 before，之后按 ref、second、verify、control、direct 依次启动新应用。各组 180 秒，独立启动，前 60 秒包含首次调用、初始化和 JIT。ref 为明细拆开，direct 为明细合并，verify 为双读合并，control 为汇总拆开，second 为汇总合并。步进变更只涉及 cw.admission.compact 和 cw.quota-window。每次换组先停止旧应用。最后另起 cw20_soak 专用库 3000 秒。
+    python scripts/phase20_lab.py <组名> --output <全新文件> --revision <应用提交> --sha256 <实际JAR散列>
+    测量前确认项目修订 0、并发上限 12。脚本调高实验速率限制至 300/s、15000/min。12 个闭环客户端持续提交，在另一副本跟随事件，再回到原副本核对编号、终态与固定答案。结束用本次写修订恢复原值。每分钟客户端记录毫秒直方图，采集每个容器 cpu.stat、memory.current、memory.stat、memory.events 和数据库、通知、连接状态。每次成功成本用容器 CPU 增量除以成功数，应用两实例相加，数据库单列，不含模型和客户端 CPU。全程与后两分钟均以总成功数除以真实经过秒数。P95 和 P99 由合并的直方图取最近秩。
+    SQL 另用相同项目过滤并按 created_at、id 将准入和计费记录各均分四段。各段 P95 用 percentile_disc 计算。锁字段是应用发出 JDBC 请求至数据库返回的耗时，含网络、调度与等待。四个分位不相加也不取平均。与按分钟切片的时间线不能直接对齐。
+
+06  实验数据与校验方法
+    脚本 scripts/window_compare.sql 只接受 cw20_build 或 cw20_build2 临时库，用 psql -XqAt -v ON_ERROR_STOP=1 执行。先测无历史版本，再在同一个 psql 会话中先执行 SET cw20.history='60000'，再运行脚本。后一次使用新增历史开关的版本，原版只有第一种分布。每次仅在自身事务中造数、ANALYZE、计时，最后 ROLLBACK。先加入的历史数据在两小时前，同一项目的两张明细表各 60000 行。近期每表分别插入 60、600、6000、18000 行，均匀覆盖 61 秒，含被拒请求和模拟结算。另一项目另有允许请求，验证项目过滤。
+    每个数据量同时计算 DIRECT、VERIFY、SECOND 的最近一分钟放行数及 Token 总量。起点在整秒前后 1 微秒、正好整秒和不同小数秒轮换。三种读法轮换先后顺序，各预热 10 轮，记录 100 轮。每个起点必须三组结果相同。两次实验共 800 个起点、2400 条观察，无差异。现场脚本抛异常会中断实验。20-windows.json 保留两批样本和分位。
+    每组 HTTP 试验在独立数据库完成，20-performance.json 共 82951 次完成、331804 条事件。scripts/lock_tail.sql 以最后一条 ALLOW 时间为端点，取最后 120 秒。scripts/saturation_proof.sql 读全部任务，核对序号从 1 起、连续、完成事件唯一且位于末尾。scripts/window_proof.sql 在长压结束后立即执行，以最后一条放行时间减 60 秒为排他起点。逐桶部分从起点整秒开始比对两个指标。滚动总量部分用精确起点。不能等 10 分钟清理后再核对。
+    本机脚本先重算全部短测，再在内存副本中分别加入坏样本。事件数差一、配置未恢复、缺副本、连接超时、分段锁计数差一、分钟 P95 失真、期末积压、试验模式不对、死锁、缺少试次、同起点 RPM 不一致、重复试次共 12 种都被拒绝。复现实验的 Docker 参数校验还用本机替身验证了正确配置、错误数据库、错误合并开关和错误 JAR 摘要。
+
+07  最终镜像验收
+    2026-12-28 北京时间 00:12:23 开始 3000 秒计时，含收尾共 3000.122 秒。留存 50 个分钟直方图、两个应用和数据库的资源计数、锁计数、SQL 模板及复核结果，详见 20-saturation.json。以 4256125 同一镜像启用 SECOND 和合并查询。使用 12 路并发和固定返回的本地替身。比较组标签、数据库名和镜像身份与前述记录一致。
+    客户端成功 305797，其他状态 0，101.93 次/秒，P50 / P95 / P99 为 106 / 195 / 258 毫秒。全局事件 1223188 条。全库重查的运行数与客户端一致，错误状态、错误答案、缺失事件、异常终态、队列、数据库死锁全部为 0。末次没有未完成运行。原配额按预期修订恢复。未关闭并发限制。
+    停压后先查窗口，再查任务、事件与分位。最后一分钟请求 6252 次，Token 37536，明细与汇总相等，请求与用量合计 122 个秒桶的差异为 0。再次按只读事务运行 saturation_proof.sql，八组锁计数和分位复核通过。复现入口的 deployment、collect、confirm 另经相同 Docker 通道对这两个运行中的容器实际复核，两个镜像内 JAR 一致，独立读库任务及事件计数相同。没有再用该入口重复发压。逐段数据、首分钟、资源峰值、波动、限制及决策见 20-review.txt。
+    python scripts/phase20_report.py
+      已在正式仓库执行。用分钟直方图和容器计数重建七组吞吐、P95/P99 和成本，检查两种分布下所有配对窗口、应用版本及摘要一致、锁样本数、项目恢复、数据库独立复核，全部通过。
+    python scripts/evidence_eval.py 及 python scripts/entity_eval.py
+      正式仓库重新编译回放程序，历史与新增排名、拒绝原因和评分复算一致。报告保留最初计时，复跑不覆盖原始数据。
+
+08  同包双副本最终回归
+    在不同于压测的 cw20_check 库，Windows 本机启动 4256125 最终 JAR 两次。按下列顺序执行，12 组退出码均为 0。前四项对第 03 节的全部步骤再次执行。
+    window_check.py、entity_check.py、governance_ui_check.cjs、retrieval_ui_check.cjs 通过。
+    evidence_check.py  通过。四种模式、热点、混合意图、编号不符、先判分再回退、无证据不调用模型和事件重放。
+    governance_check.py  通过。权限、修订、定价、预算与降级、TPM 不绕过、异常预留、空闲终止、成员与检索共享并发、日账差异为 0。
+    access_check.py  通过。项目隔离、四角色、授权委托和收窄、45 条越权候选在取前 40 条前剔除、MCP 对象和参数约束、撤销后关闭事件流、并发版本和审计。
+    resilience_check.py  通过。首个流式片段前可切换，401 停止，429 受预算约束。熔断、半开、重试、可选与严格检索、工具成功后不重放、取消与超时。
+    workflow_check.py  通过。条件路由、并行汇聚、同行复核、四路重复审批恢复、拒绝取消竞态、授权、父子任务并发、检查点过期、停用阻断、共享容错与 TPM 限制。
+    production_race.py  通过。36 个父工作流，12 个取消，24 个成功汇聚，无丢失或重复分支。
+    retrieval_check.py  通过。跨库权限、版本与缓存失效、严格拒绝、两种降级、历史引用撤回、切片预览、异步任务、并发写入与重建失败保留旧版。
+    admission_check.py  通过。路由优先级、切换后幂等、原子多库占用、8 路争抢、工具审批唯一获胜、发布和内联 Skill 预算与熔断恢复。
+
+09  离线学习资料与清理
+    node scripts/guide_check.cjs docs/guide.html
+      Chrome 无外网，1366 和 390 宽度。40 个章节、40 幅图的标注和折行、导航、锚点、搜索、原有案例、118 行对照清单通过。第 32 节检查窗口边界、9 次实体策略判断、两种历史量各四档 SQL、六组 HTTP、50 分钟分段表与原始记录一致。
+    已停止本机两个 Java 进程、两个合成替身与实验端口转发。Docker 临时副本、模型替身、PostgreSQL、cw20-app:before 与 cw20-app:release 及 cw20-test 网络已清理。按实验名称复查，剩余容器、镜像、网络均为空。未上传镜像或推送 Git。
