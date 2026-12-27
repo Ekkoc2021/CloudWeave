@@ -1,0 +1,29 @@
+# Provide CW_BOX_IMAGE as the approved Python 3.13 slim image by digest.
+# Attach only the corresponding project's private gateway to this network.
+services:
+  toolbox:
+    image: ${CW_BOX_IMAGE:?use approved image digest}
+    user: "65532:65532"
+    entrypoint: ["python","-I","-B","/opt/worker.py"]
+    environment:
+      CW_PROJECT: ${CW_BOX_PROJECT:?required}
+    secrets: [box_token]
+    volumes:
+      - ./worker.py:/opt/worker.py:ro
+    networks: [isolated]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: ${CW_BOX_PIDS:-24}
+    cpus: "${CW_BOX_CPUS:-0.50}"
+    mem_limit: ${CW_BOX_MEMORY:-96m}
+    memswap_limit: ${CW_BOX_MEMORY:-96m}
+    restart: unless-stopped
+    logging:
+      driver: none
+networks:
+  isolated:
+    internal: true
+secrets:
+  box_token:
+    file: ${CW_BOX_TOKEN_FILE:?provide readable per-project secret file}

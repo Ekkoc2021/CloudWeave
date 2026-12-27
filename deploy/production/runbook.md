@@ -1,0 +1,60 @@
+# 第 14 阶段上线与恢复手册
+
+适用范围为 CloudWeave 服务、项目专用文本工具箱、PostgreSQL 与应用版本。先在独立环境演练。本文的 Deployment 和 Compose 是模板，实验用两份本机 JVM 和受限的 Docker 容器。没有对任何生产集群执行变更。
+
+## 1. 版本放行
+
+| 门槛 | 核对方法 | 失败处置 |
+|---|---|---|
+| 代码与依赖 | 固定 Git 提交、Java 21、JRE 和 Python 基础镜像摘要，保存 Maven 依赖树、镜像物料清单、漏洞扫描和签名结果 | 未验证的镜像不放行 |
+| 身份与网络 | 每项目独立身份、令牌、工具端点，网关只向业务前端提供获准的运行接口。管理、健康、数据库、工具箱分区，内网 TLS，按目的放行出站 | 关闭工具开关，拒绝匿名、越权和跨项目访问 |
+| 数据库 | 在恢复库演练 V13，记录迁移耗时和锁等待。核对可恢复备份、扩展、空间、时钟、密钥及专用迁移身份 | 旧消费者未停或无可用恢复点时暂停升级 |
+| 业务验收 | 验证权限矩阵、应用主路径、审批值班人、成本和错误告警、慢请求和容量余量 | 先停灰度或摘流。外部服务异常时禁用对应工具，禁止宿主机代跑 |
+
+### 版本切换次序
+
+1. 在仓库根目录用 `mvn clean package` 生成唯一可执行 JAR。以已批准的 JRE 21 镜像运行 `docker build -f deploy/production/Dockerfile --build-arg CW_JRE_IMAGE="$JRE_DIGEST" -t "$BUILD_TAG" .`。构建上下文仅允许可信构建机访问，优先用只含 Dockerfile 和 JAR 的独立目录。发布后以镜像摘要替换模板占位符。
+2. 冻结发布和新写入，排空旧消费者及定时触发，等待在途任务结束，备份数据库。迁移作业使用相同版本的 Flyway 与 server/src/main/resources/db/migration，检查校验和与最高成功版本 13。应用模板关闭启动迁移。运行帐号仅授予必要表、序列和函数权限。含新审批动作的流程不可交给旧代码。
+3. 在目标命名空间创建 cloudweave-runtime Secret，按 Spring 配置树属性名提供 spring.datasource.url、spring.datasource.username、spring.datasource.password、cw.clients、cw.model 等对应的**叶子属性**。列表可用独立受控 YAML 通过 Spring 配置导入。替换示例身份，核对所有副本配置一致。日志禁止打印令牌、原始输入、结果正文和模型请求头。数据库与备份均须加密、限权并按保留期清理。
+4. 补齐 Service、网络策略、网关限流、请求大小和 SSE 超时、跨故障域调度以及监控规则。先单副本完成探针和业务巡检，再开第二份。模板采用双副本、最多增一份、不可用数零、终止宽限 90 秒。每副本数据库池上限 14，扩容要计入额外副本和迁移预留。服务镜像滚动只适用于兼容版本。
+5. 观察就绪副本、数据库连接和锁等待、队列最老年龄、运行失败率与 P95、重试和限流、预算拒绝、待审超时、过期正文积压。观测系统由部署环境接入。日志含标识符时按业务数据分级处理。仅有探针通过不能证明工具可达或回答正确。
+
+## 2. 工具箱按项目开通
+
+1. 从 deploy/box 启动，每个项目使用不同的 Compose 项目名和专用内部网络。设置 CW_BOX_IMAGE 为批准的 Python 3.13 slim 摘要，CW_BOX_PROJECT 为项目标识，CW_BOX_TOKEN_FILE 为该项目独立密钥文件路径。令牌为 32–192 个英数字或 . _ ~ -，随机生成。验证容器 UID 65532 可只读访问密钥及 worker.py。禁止挂载 Docker 套接字、主机目录、模型或数据库凭据。
+2. 先执行 `docker compose -p cw-line-a config --quiet` 再执行 `docker compose -p cw-line-a up -d`。默认 0.5 CPU、96 MiB、24 PID，通过 CW_BOX_CPUS、CW_BOX_MEMORY、CW_BOX_PIDS 调整。验证只读、非 root、丢弃全部 capabilities、禁止提权，网络 internal 且不映射主机端口。仅将本项目受控 TLS 网关接到该网段，转发固定 POST /execute 至 toolbox:8080。保留 Content-Length，限制请求大小及并发，禁止重定向。
+3. 在每个服务副本的受控配置中登记下列映射。BOX_LINE_A_TOKEN 来自密钥系统，端点由部署者设定。只允许 HTTPS，实验允许 IPv4 回环 HTTP。部署变更需滚动重启。
+
+```yaml
+cw:
+  isolation:
+    boxes:
+      - project: line-a
+        url: https://box-a.internal.example/execute
+        token: ${BOX_LINE_A_TOKEN}
+```
+
+4. 在「生产治理」确认端点已登记。先验证错误项目和错误令牌被拒，再由 OWNER 启用隔离工具。成员按应用授予如 `isolate_unique/line-check`，Agent 工具、必选项和 Skill 的限制仍然生效。只处理当轮文本，去空行并去首尾空白，按行保序去重或统计。远程 MCP 需供应方另做隔离。容器共享宿主机内核，不能承载用户上传的任意脚本。
+5. 连接超时 2 秒，读取超时 4 秒，响应上限 65536 字节和 16000 个 Java 字符。故障应收到 BOX_UNAVAILABLE，检查网关证书、密钥版本、容量、端点和存活状态。轮换时先封禁，再换箱与同步应用，重新验收后解禁。禁用工具不撤回已发往上游的请求。
+
+## 3. 配置、审批和灰度
+
+- OWNER 通过 GET /admin/guard 取 revision，PUT 使用 expectedRevision、enabled=true、完整 config。注入信号默认 AUDIT，先观察误报再切 BLOCK。敏感词始终拒绝。上线前核对外置阈值、摘要、TTL 和审批窗口。过期按数据库时间拒读，清理为分批异步，备份中的副本由备份制度处理。
+- 报告导出要校验 `export_report/流程标识`、发起人与审批人分离、材料与意见。停调度需管理者发起、另一位 OWNER 审批并核对项目、任务标识和版本。审批通过会清空该调度输入，已经开始的运行继续。恢复调度须重新核实输入和当前版本并走变更流程。409 先刷新并重新核对，禁止自动批准新版本。
+- 保存新草稿，保留稳定版本。GET /admin/rollouts/{key} 后 PUT 提交 action、expectedVersion、draftRevision、percent、minimum、maxError。初次版本为 0。建议从 5% 开始，观察成功样本、业务质量、调用成本与错误，按 WEIGHT 逐步放大。每次确认返回版本。按用户分桶，同一身份可能承载大量请求，须以真实样本复核。
+- 候选失败占比达到阈值且已达最少完结样本时，下一次新直调转回稳定版。取消不入分母。手动 STOP 可提前止损。没有候选在途且样本达标、错误率低于阈值后才能 PROMOTE。全量发布会结束活动灰度。提升以后需要走既有版本回滚，检查锁定旧发布的流程并按需要发布新流程。
+
+## 4. 实例故障与数据库恢复
+
+1. 实例操作默认关闭。仅在可信运维项目设置 cw.operator-project，授权其 OWNER。直连目标副本 GET /admin/instance 后 PUT 同路径，提交返回的 instance 与 draining=true。确认 readiness 为 503，liveness 为 200，对端仍能接单。实例不匹配返回 409。新运行和检索收到 503 时按 Retry-After 转其他副本，重用原幂等键。
+2. 等待 activeWorkers 归零，另查导入、流程、SSE、调度和数据库活动。摘流标记仅对当前进程生效，重启前先从上游撤流。保留至少一个可用副本。恢复时直连核对 UUID，置 draining=false，验证 /actuator/health/readiness 和业务请求后再挂流。数据库故障优先排查依赖，避免依赖故障导致全体进程重启。
+3. **以下演练仅限一次性测试库**。按仓库测试说明启动模拟模型与双副本，运行 `python scripts/production_restore.py prepare drill14.json`，保存原运行标识、幂等键、代次和第一个子任务，禁止提交此文件。暂停变更。在有相同扩展的独立测试 PostgreSQL 容器内放置 restore-drill.sh 并执行下例。脚本输出迁移、流程和子任务数，新库必须为空名额且名称以 cw14_restore_ 开头。失败时保留新库待查，不覆盖原库。
+
+```sh
+PGUSER=cloudweave SOURCE_DB=cloudweave RESTORE_DB=cw14_restore_a sh /tmp/restore-drill.sh
+```
+
+4. 隔离恢复环境的真实外联、通知和调度目标。以原测试配置、独立端口、恢复库启动新 JVM。执行 `CW_TEST_URL=http://127.0.0.1:8188 python scripts/production_restore.py verify drill14.json`。原幂等键命中同一运行，第一笔消费不变，恢复后仅新增第二笔，旧决定返回 409。核对成功后停止测试进程，销毁一次性测试环境。
+5. 真实事故需隔离旧写端、冻结业务、确认目标时间点和可容忍损失，在独立主机恢复经验证的备份与日志，重建角色权限和外部密钥，核对外部已发生的扣费和动作、审批状态、幂等记录及迁移版本。先只读核验，再切单一写端并观察。失败时保持写入冻结并由值班负责人选择新的可信恢复点。逻辑快照演练不能证明跨机切换、连续归档或 RPO/RTO，正式上线前记录实测数据和责任人。
+
+参考 [Docker 运行参数](https://docs.docker.com/engine/containers/run/)、[PostgreSQL 16 逻辑备份](https://www.postgresql.org/docs/16/app-pgdump.html) 与 [Spring Boot 健康端点](https://docs.spring.io/spring-boot/3.5/reference/actuator/endpoints.html)。

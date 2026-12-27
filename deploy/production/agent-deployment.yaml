@@ -1,0 +1,63 @@
+# Render the approved image digest, namespace, mounted config tree and secret before applying.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudweave
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels: {app: cloudweave}
+  template:
+    metadata:
+      labels: {app: cloudweave}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 90
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: server
+          image: REPLACE_WITH_VERIFIED_IMAGE_DIGEST
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          env:
+            - {name: CW_BIND, value: "0.0.0.0"}
+            - {name: SPRING_CONFIG_IMPORT, value: "configtree:/run/cloudweave/"}
+            - {name: SPRING_FLYWAY_ENABLED, value: "false"}
+          ports:
+            - {name: api, containerPort: 8186}
+          startupProbe:
+            httpGet: {path: /actuator/health/liveness, port: api}
+            failureThreshold: 30
+            periodSeconds: 5
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: api}
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: api}
+            periodSeconds: 15
+            timeoutSeconds: 3
+          resources:
+            requests: {cpu: "500m", memory: "768Mi"}
+            limits: {cpu: "2", memory: "1536Mi"}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            - {name: config, mountPath: /run/cloudweave, readOnly: true}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: "256Mi"}
+        - name: config
+          secret: {secretName: cloudweave-runtime, defaultMode: 288}
