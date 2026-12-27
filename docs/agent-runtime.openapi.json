@@ -2423,6 +2423,167 @@
           }
         }
       }
+    },
+    "/v1/agents/{agentKey}/memories/{slot}/review": {
+      "post": {
+        "operationId": "reviewMemory",
+        "summary": "本人暂停或复核跨会话记忆",
+        "description": "PAUSE 使正在生效的条目进入待复核。CONFIRM 需提交待复核条目当前可见的完整原话。两者都递增修订号，保留绝对到期日，旧回答继续不可读。",
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          },
+          {
+            "name": "slot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "本人暂停或复核跨会话记忆",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/ticket-inquiries": {
+      "get": {
+        "operationId": "ticketInquiryEnabled",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "负责人查看本项目是否开通只读查证",
+        "responses": {
+          "200": {
+            "description": "负责人查看本项目是否开通只读查证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "enabled"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/admin/ticket-inquiries/{ticket}": {
+      "get": {
+        "operationId": "lookupTicket",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "按试点清单只读查证，不更新派单记录",
+        "responses": {
+          "200": {
+            "description": "按试点清单只读查证，不更新派单记录",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketSnapshot"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "description": "实例查证并发已满"
+          },
+          "502": {
+            "description": "上游状态无法确认"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "ticket",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^WO-[A-Z0-9-]{1,60}$"
+            },
+            "in": "path"
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -4260,6 +4421,16 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "reviewAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "reviewRequired": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -4270,7 +4441,9 @@
           "sourceRun",
           "conversation",
           "question",
-          "expiresAt"
+          "expiresAt",
+          "reviewAt",
+          "reviewRequired"
         ]
       },
       "PersonalPage": {
@@ -4426,6 +4599,75 @@
           "dbAcquires",
           "dbAcquireMs",
           "dbTimeouts"
+        ]
+      },
+      "ReviewInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "decision": {
+            "enum": [
+              "PAUSE",
+              "CONFIRM"
+            ]
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "id",
+          "expectedRevision",
+          "decision"
+        ],
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "decision": {
+              "const": "CONFIRM"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "question"
+          ]
+        }
+      },
+      "TicketSnapshot": {
+        "type": "object",
+        "properties": {
+          "ticket": {
+            "type": "string",
+            "pattern": "^WO-[A-Z0-9-]{1,60}$"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "state": {
+            "enum": [
+              "OPEN",
+              "DISPATCHED",
+              "ACCEPTED",
+              "CLOSED",
+              "CANCELLED"
+            ]
+          }
+        },
+        "required": [
+          "ticket",
+          "version",
+          "state"
         ]
       }
     },

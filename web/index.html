@@ -15,6 +15,7 @@
 <script defer src="/workflows.js"></script>
 <script defer src="/production.js"></script>
 <script defer src="/business.js"></script>
+<script defer src="/blind.js"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
@@ -36,6 +37,7 @@
 <div class="row"><div><p class="eyebrow" id="project"></p><h1>应用中心</h1></div><button data-go="edit" class="primary admin">＋ 创建应用</button></div>
 <label class="search"><input id="search" type="search" placeholder="搜索应用名称或标识" aria-label="搜索应用"></label>
 <div id="cards"></div>
+<button type="button" id="blindOpen" hidden>本机盲评工作台</button>
 </section>
 <section id="edit" hidden>
 <div class="row"><h1>配置与发布</h1><button id="new">＋ 新建</button></div>
@@ -127,6 +129,11 @@
 <button>保存策略</button><button id="heatNow" type="button">立即聚合</button></div>
 <small id="heatLabel"></small><div class="stack" id="hotList"></div>
 </form>
+<form id="inquiryPanel" class="panel stack" hidden>
+<h2>企业工单 · 只读查证</h2>
+<small>仅限当前项目已授权的演练单号。只查询当前状态，不变更平台台账和外部工单。</small>
+<label>工单号<input id="inquiryNumber" required maxlength="63" autocomplete="off" placeholder="WO-…" ></label>
+<button type="submit">查询当前状态</button><output id="inquiryResult" aria-live="polite"></output></form>
 <div class="panel stack" id="dispatchPanel"><h2>派单台账 · 最近 100 条</h2>
 <small>流程完成表示审批已入账。派单结果以下列凭据为准。补偿需要负责人填写原因，状态未知时只能查证。</small>
 <div id="dispatchList" class="stack"></div></div>
@@ -230,9 +237,10 @@
 <label>每次最多取<input id="pinK" type="number" required min="1" max="6" value="2"></label>
 <label>最多 token<input id="pinTokens" type="number" required min="32" max="512" value="128"></label>
 <label>情景最低匹配词数<input id="pinTerms" type="number" required min="1" max="8" value="1"></label>
+<label>复核间隔 · 天，0 仅手动<input id="pinReview" type="number" required min="0" max="364" value="0"></label>
 <label>有效天数<input id="pinDays" type="number" required min="1" max="365" value="7"></label>
 <label><input id="pinPreferences" type="checkbox">允许跨会话优先携带偏好</label></div>
-<small>有效期从原始提问开始，不能超过保留天数。共用历史预算。影子模式不开放此功能。</small></fieldset>
+<small>有效期从原始提问开始，不能超过保留天数。到复核日自动暂停，重新确认不延长原有效期。共用历史预算。影子模式不开放此功能。</small></fieldset>
 <div id="structuredFields" class="grid">
 <label>压缩后最多保留完整问答 · 轮<input id="keepTurns" type="number" min="0" max="10" value="1" required></label>
 <label>摘要预算 · token<input id="summaryTokens" type="number" min="32" max="2048" value="256" required></label>
@@ -464,5 +472,24 @@
 </section>
 </main>
 <div id="notice" role="alert" hidden></div>
+<dialog id="blindDesk" translate="no" aria-labelledby="blindTitle">
+<div class="stack">
+<div class="row"><h2 id="blindTitle">本机盲评</h2><button id="blindClose" class="quiet" type="button">关闭</button></div>
+<small>文件仅在本机浏览器解析。请勿使用真实姓名。先下载进度再关闭，关闭后清空内存中的评分。</small>
+<div class="grid">
+<label>评审包 JSON<input id="blindFile" type="file" accept=".json"></label>
+<label>评审代号<input id="blindAlias" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="例如 reviewer-01"></label>
+</div>
+<div id="blindTask" class="stack" hidden>
+<label>恢复本机进度（可选）<input id="blindRestore" type="file" accept=".json"></label>
+<output id="blindCount" aria-live="polite"></output>
+<progress id="blindProgress" max="1" value="0"></progress>
+<h3 id="blindQuestion"></h3>
+<small>0 不相关，1 有线索但不足，2 能直接支持答案。逐条独立判断，没有正确答案时也请全部评分。</small>
+<div id="blindChoices" class="stack"></div>
+<div class="row"><button id="blindPrev">上一题</button><button id="blindNext">下一题</button></div>
+<div class="row"><button id="blindDraft">下载进度</button><button id="blindSave" class="primary">导出完整评分</button></div>
+</div><output id="blindMessage" role="alert"></output>
+</div></dialog>
 <dialog id="source"><h2 id="sourceTitle"></h2><p id="excerpt"></p><form method="dialog"><button>关闭</button></form></dialog>
 </body></html>

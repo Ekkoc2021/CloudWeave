@@ -38,6 +38,7 @@ function editMemory(item){
   if(personal){
     el('personalEnabled').checked=true;
     el('pinTerms').value=personal.minTerms??1;
+    el('pinReview').value=personal.reviewDays??0;
     el('pinCapacity').value=personal.capacity;
     el('pinK').value=personal.topK;
     el('pinTokens').value=personal.tokens;
@@ -90,7 +91,7 @@ listen(el('memoryForm'),'submit',async()=>{
     minSimilarity:mode==='HYBRID'?+value('archiveThreshold'):null,
     embeddingRef:mode==='HYBRID'?value('archiveModel'):null,fallback:mode==='HYBRID'&&el('archiveFallback').checked};
   if(el('personalEnabled').checked)config.personal={
-    minTerms:+value('pinTerms'),capacity:+value('pinCapacity'),topK:+value('pinK'),tokens:+value('pinTokens'),
+    reviewDays:+value('pinReview')||null,minTerms:+value('pinTerms'),capacity:+value('pinCapacity'),topK:+value('pinK'),tokens:+value('pinTokens'),
     days:+value('pinDays'),preferences:el('pinPreferences').checked};
   const enabled=el('memoryEnabled').checked;
   if(!enabled && !confirm('停用所有版本？已绑定的应用会停止提供服务。'))return;
@@ -147,7 +148,8 @@ async function openPersonal(app){
     const page=await api(view.url);
     if(view!==personalView||!page.enabled)return;
     view.entries=page.entries;
-    text('pinSummary','个人记忆 · '+page.entries.length+' / '+page.capacity);
+    const pending=page.entries.filter(r=>r.reviewRequired).length;
+    text('pinSummary','个人记忆 · '+page.entries.length+' / '+page.capacity+(pending?' · 待复核 '+pending:''));
     el('pinKind').options[1].disabled=!page.preferences;
     for(const item of page.entries){
       const row=make('article','','stack');
@@ -158,6 +160,18 @@ async function openPersonal(app){
           await api('/v1/memories/'+item.id+'?revision='+item.revision,'DELETE');
           if(view===personalView)await openPersonal(app);
         }));
+      const due=item.reviewRequired;
+      if(due)row.append(make('strong','已暂停 · 待本人核对'));
+      else if(item.reviewAt&&Date.parse(item.reviewAt)<Date.parse(item.expiresAt))
+        row.append(make('small',dateLabel(item.reviewAt)+' 需复核'));
+      if(!due||item.question)row.append(action(due?'原话仍然有效':'暂停使用',async()=>{
+        if(view!==personalView||running)return;
+        const message=due?'请核对原话。确认后仅供新运行使用，不延长有效期。':'暂停后依赖当前版本的旧回答将无法再查阅。';
+        if(!confirm(message+'\n'+(item.question||item.slot)))return;
+        await api(view.url+'/'+item.slot+'/review','POST',{id:item.id,expectedRevision:item.revision,
+          decision:due?'CONFIRM':'PAUSE',question:due?item.question:undefined});
+        if(view===personalView)await openPersonal(app);
+      }));
       el('pinList').append(row);
     }
     el('personalPanel').hidden=false;

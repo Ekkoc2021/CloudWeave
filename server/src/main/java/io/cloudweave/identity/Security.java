@@ -36,6 +36,7 @@ class Security {
                                                 "/workflows.js",
                                                 "/production.js",
                                                 "/business.js",
+                                                "/blind.js",
                                                 "/actuator/health/readiness",
                                                 "/actuator/health/liveness",
                                                 "/apps/*",

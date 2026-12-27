@@ -64,8 +64,27 @@ async function loadBusiness(){
   optionList('recipeKb',choices);
   optionList('heatKb',choices,indexes.some(x=>x.kb===selected)?selected:null);
   recipeOptions();
-  await Promise.all([showHeat(),loadDispatches()]);
+  await Promise.all([showHeat(),loadDispatches(),loadInquiry()]);
 }
+async function loadInquiry(){
+  el('inquiryPanel').hidden=true;
+  el('inquiryPanel').reset();
+  text('inquiryResult','');
+  if(me.role!=='OWNER')return;
+  const capability=await api('/admin/ticket-inquiries');
+  el('inquiryPanel').hidden=!capability.enabled;
+}
+listen(el('inquiryPanel'),'submit',async()=>{
+  text('inquiryResult','');
+  const ticket=value('inquiryNumber');
+  if(!/^WO-[A-Z0-9-]{1,60}$/.test(ticket))throw Error('请输入获准查证的工单号');
+  const item=await api('/admin/ticket-inquiries/'+encodeURIComponent(ticket));
+  if(ticket===value('inquiryNumber')){
+    const labels={OPEN:'待派单',DISPATCHED:'已派单',ACCEPTED:'已接单',CLOSED:'已结单',CANCELLED:'已取消'};
+    text('inquiryResult',item.ticket+' · '+labels[item.state]+' · v'+item.version);
+  }
+});
+el('inquiryNumber').addEventListener('input',()=>text('inquiryResult',''));
 async function loadDispatches(){
   el('dispatchPanel').hidden=me.role!=='OWNER';
   const list=el('dispatchList');

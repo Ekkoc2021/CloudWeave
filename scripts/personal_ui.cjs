@@ -22,9 +22,11 @@ const {randomUUID}=require('node:crypto');
   };
   try{
     await login('/',process.env.CW_ADMIN_TOKEN);
-    await p.click('nav [data-go=business]');
-    await p.locator('#dispatchList article button').first().click();
-    await p.locator('#dispatchList article div small').first().waitFor();
+    if(!process.argv.includes('--memory-only')){
+      await p.click('nav [data-go=business]');
+      await p.locator('#dispatchList article button').first().click();
+      await p.locator('#dispatchList article div small').first().waitFor();
+    }
     await p.click('nav [data-go=memories]');
     const id='pin-'+randomUUID().slice(0,8);
     await p.fill('#memoryKey',id);
@@ -33,11 +35,13 @@ const {randomUUID}=require('node:crypto');
     await p.fill('#pinCapacity','12');
     await p.check('#pinPreferences');
     await p.fill('#pinTerms','2');
+    await p.fill('#pinReview','3');
     await p.click('#memoryForm button[type=submit], #memoryForm button.primary');
     await p.locator('#memoryList button').filter({hasText:id}).click();
     assert.equal(await p.inputValue('#pinCapacity'),'12');
     assert.ok(await p.isChecked('#pinPreferences'));
     assert.equal(await p.inputValue('#pinTerms'),'2');
+    assert.equal(await p.inputValue('#pinReview'),'3');
     await fits();
 
     await login('/apps/'+process.env.CW_PERSONAL_AGENT,process.env.CW_PERSONAL_USER);
@@ -54,13 +58,17 @@ const {randomUUID}=require('node:crypto');
     assert.ok((await p.innerText('#thread')).includes('CWM901'));
     await p.setViewportSize({width:390,height:844});
     await fits();
-    await p.click('#pinList article button');
+    await p.getByRole('button',{name:'暂停使用'}).click();
+    await p.getByText('已暂停 · 待本人核对').waitFor();
+    await p.getByRole('button',{name:'原话仍然有效'}).click();
+    await p.locator('#pinList strong').filter({hasText:'v3'}).waitFor();
+    await p.locator('#pinList article button').filter({hasText:'移除'}).click();
     await p.locator('#pinSummary').filter({hasText:'0 / 2'}).waitFor();
     await p.click('#fresh');
     await send('MEMORY_READ');
     assert.ok((await p.innerText('#thread')).includes('NONE'));
     assert.deepEqual(errors,[]);
-    console.log('PASS desktop + mobile, operator decision history, profile roundtrip, personal consent, recall, remove');
+    console.log('PASS desktop + mobile, profile roundtrip, personal consent, recall, pause, confirm, remove');
   }catch(error){
     console.error('notice',await p.textContent('#notice'),errors);
     throw error;

@@ -158,3 +158,12 @@ header nav{flex-wrap:wrap}
 #launchForm small{line-height:1.65}
 #launchForm select{max-width:100%}
 @media(max-width:780px){#production .grid{grid-template-columns:100%}#production .panel{padding:15px}}
+#blindOpen{margin-top:18px}
+#blindDesk{width:min(760px,94vw);max-height:90vh;overflow:auto}
+#blindDesk fieldset{border:1px solid var(--edge);border-radius:12px;min-width:0}
+#blindDesk p,#blindDesk h3{white-space:pre-wrap;overflow-wrap:anywhere}
+#blindChoices label{display:inline-flex;align-items:center;margin:3px 14px 5px 0;gap:5px}
+#blindDesk input[type=radio]{width:auto}
+#blindDesk input[type=file]{max-width:100%;min-width:0}
+#blindDesk progress{width:100%;accent-color:#176754}
+#blindMessage{color:#805016}
