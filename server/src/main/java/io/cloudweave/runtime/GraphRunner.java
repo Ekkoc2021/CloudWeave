@@ -63,10 +63,10 @@ public class GraphRunner implements ReleaseCheck {
     private boolean prepare(Execution e) {
         var run = e.task.run();
         String prompt = e.spec.instructions();
-        if (e.spec.mode() != AgentSpec.Mode.AGENT && !e.spec.skill().isBlank())
+        if (!e.spec.usesTools() && !e.spec.skill().isBlank())
             prompt += "\n遵循以下已发布操作规范。\n" + e.spec.skill();
         e.messages.add(new SystemMessage(prompt));
-        if (e.spec.mode() == AgentSpec.Mode.CHAT) {
+        if (e.spec.usesHistory()) {
             var scope =
                     new ContextProvider.Scope(
                             e.actor, run.agentKey(), run.conversationId(), run.releaseId());

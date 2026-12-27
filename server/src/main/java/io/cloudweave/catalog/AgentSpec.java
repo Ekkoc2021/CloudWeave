@@ -18,23 +18,71 @@ public record AgentSpec(
         @Min(5) @Max(100) int timeoutSeconds,
         @Size(max = 6) List<@NotBlank String> tools,
         @Size(max = 4000) String skill,
-        @Size(max = 32) List<@NotBlank String> inputNames) {
+        @Size(max = 32) List<@NotBlank String> inputNames,
+        @Size(max = 86) String modelRef,
+        @Size(max = 4) List<@NotBlank String> requiredTools) {
+    public AgentSpec(
+            String name,
+            String description,
+            String instructions,
+            Mode mode,
+            String knowledgeBase,
+            int topK,
+            int historyTurns,
+            int timeoutSeconds,
+            List<String> tools,
+            String skill,
+            List<String> inputNames) {
+        this(
+                name,
+                description,
+                instructions,
+                mode,
+                knowledgeBase,
+                topK,
+                historyTurns,
+                timeoutSeconds,
+                tools,
+                skill,
+                inputNames,
+                null,
+                List.of());
+    }
+
+    public boolean usesHistory() {
+        return (mode == Mode.CHAT || mode == Mode.COMPOSED) && historyTurns > 0;
+    }
+
+    public boolean usesTools() {
+        return !tools.isEmpty();
+    }
+
+    public boolean grounded() {
+        return knowledgeBase != null;
+    }
+
     public enum Mode {
         CHAT,
         RAG,
-        AGENT
+        AGENT,
+        COMPOSED
     }
 
     public AgentSpec {
+        requiredTools = requiredTools == null ? List.of() : List.copyOf(requiredTools);
         tools = tools == null ? List.of() : List.copyOf(tools);
         inputNames = inputNames == null ? List.of() : List.copyOf(inputNames);
         skill = skill == null ? "" : skill.strip();
     }
 
     void check() {
-        if (mode == Mode.RAG) Json.key(knowledgeBase);
-        if (mode != Mode.RAG && knowledgeBase != null) throw Fault.invalid("请选择知识库问答模板");
-        if ((mode == Mode.AGENT) != !tools.isEmpty()) throw Fault.invalid("工具型应用必须绑定工具，其他模板不接受工具");
+        if (mode == Mode.RAG || grounded()) Json.key(knowledgeBase);
+        if (mode != Mode.COMPOSED) {
+            if (mode != Mode.RAG && grounded()) throw Fault.invalid("请选择知识问答或自由组合");
+            if ((mode == Mode.AGENT) != usesTools()) throw Fault.invalid("工具模板必须选择工具，其他基础模板不支持工具");
+        }
+        if (requiredTools.stream().distinct().count() != requiredTools.size()
+                || !tools.containsAll(requiredTools)) throw Fault.invalid("必调工具必须唯一且已授权");
         if (tools.stream().distinct().count() != tools.size()) throw Fault.invalid("工具重复");
         tools.forEach(Json::key);
         if (inputNames.stream().distinct().count() != inputNames.size()

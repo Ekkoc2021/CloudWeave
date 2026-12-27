@@ -587,7 +587,8 @@
             "enum": [
               "CHAT",
               "RAG",
-              "AGENT"
+              "AGENT",
+              "COMPOSED"
             ]
           },
           "inputNames": {

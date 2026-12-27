@@ -100,7 +100,8 @@ class SpringModels implements ModelPort {
 
     @Override
     public AssistantMessage decide(List<Message> messages, List<ToolCallback> allowed) {
-        var spec = options().toolCallbacks(allowed);
+        var spec = options();
+        if (!allowed.isEmpty()) spec.toolCallbacks(allowed);
         if (profile.model().startsWith("deepseek-v4"))
             spec.extraBody(Map.of("thinking", Map.of("type", "disabled")));
         var request = new Prompt(messages, spec.build());

@@ -18,6 +18,21 @@ public final class Execution {
     public final List<Message> messages = new ArrayList<>();
     public List<Run.Citation> citations = List.of();
     public String answer;
+    private final Set<String> completedTools = new HashSet<>();
+
+    public boolean completed(String tool) {
+        return completedTools.contains(tool);
+    }
+
+    public void toolReturned(String name) {
+        completedTools.add(name);
+    }
+
+    public void requireTools() {
+        if (!completedTools.containsAll(spec.requiredTools()))
+            throw new Fault(422, "TOOL_REQUIRED", "缺少必需的工具结果，回答未放行");
+    }
+
     private final BiConsumer<String, Map<String, ?>> events;
     private int attempts;
 

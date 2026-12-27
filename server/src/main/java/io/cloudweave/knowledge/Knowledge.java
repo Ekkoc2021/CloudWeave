@@ -65,7 +65,7 @@ public class Knowledge {
                 status -> {
                     db.update(
                             "insert into cw_kb(project,kb,model,embedding_ref) values(?,?,?,?) on"
-                                + " conflict do nothing",
+                                    + " conflict do nothing",
                             project,
                             kb,
                             model,
@@ -121,7 +121,7 @@ values(?,?,?,?,?,?,?,?::vector,to_tsvector('simple',?),?)
     private List<Index> indexes(Actor actor, String kb) {
         return db.query(
                 "select kb,model,embedding_ref,revision from cw_kb where project=? and"
-                    + " kb=coalesce(?,kb) order by kb",
+                        + " kb=coalesce(?,kb) order by kb",
                 (r, i) -> new Index(r.getString(1), r.getString(2), r.getString(3), r.getLong(4)),
                 actor.project(),
                 kb);

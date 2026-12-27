@@ -40,9 +40,12 @@
 <label>应用名称<input id="name" required maxlength="80" placeholder="宽带办理助手"></label>
 </div>
 <label>用途简介<input id="description" maxlength="400" placeholder="用户会在应用中心看到这段说明"></label>
-<label>运行模板<select id="mode"><option value="CHAT">对话 · 多轮记忆</option><option value="RAG">知识问答 · 引用来源</option><option value="AGENT">工具助手 · 按需调用</option></select></label>
-<div class="grid" id="retrieval" hidden><label>知识库标识<input id="knowledgeBase" placeholder="manual"></label><label>最多引用片段<input id="topK" type="number" min="1" max="10" value="3" required></label></div>
-<div id="bindings" hidden><h3>授权工具</h3><div id="tools" class="row"></div><small>至少选择一项。外部工具的参数名必须在下方声明。</small></div>
+<label>运行模板<select id="mode"><option value="CHAT">对话 · 多轮记忆</option><option value="RAG">知识问答 · 引用来源</option><option value="AGENT">工具助手 · 按需调用</option><option value="COMPOSED">自由组合 · 记忆 / 知识 / 工具</option></select></label>
+<label>对话模型版本<select id="modelRef"></select></label>
+<div id="combo" hidden><label><input type="checkbox" id="useKnowledge">启用知识库与引用核验</label>
+<small>勾选工具即可启用调用。历史轮数设为 0 可关闭记忆。知识库没有证据时，助手将直接拒答。</small></div>
+<div class="grid" id="retrieval" hidden><label>知识库标识<input id="knowledgeBase" placeholder="manual" list="kbNames"><datalist id="kbNames"></datalist></label><label>最多引用片段<input id="topK" type="number" min="1" max="10" value="3" required></label></div>
+<div id="bindings" hidden><h3>授权工具</h3><div id="tools" class="row"></div><small>工具助手至少选一项。必调项必须成功返回，否则拦截正文。外部工具参数名需在下方声明。</small></div>
 <label>系统指令<textarea id="instructions" rows="4" required maxlength="8000" placeholder="说明任务、证据和拒答条件"></textarea></label>
 <label>操作规范 · Skill<textarea id="skill" rows="2" maxlength="4000" placeholder="工具助手按需加载，其他模板随指令提供"></textarea></label>
 <label>业务参数名<input id="inputNames" placeholder="多个名称用逗号分隔，如 workOrderId"></label>

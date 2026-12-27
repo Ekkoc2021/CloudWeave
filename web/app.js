@@ -122,10 +122,13 @@ listen(el('login'),'submit',async () => {
 listen(el('logout'),'click',() => { token = ''; location.replace('/'); });
 
 function switchMode() {
-  el('bindings').hidden = value('mode') !== 'AGENT';
-  el('retrieval').hidden = value('mode') !== 'RAG';
-  el('memory').hidden = value('mode') !== 'CHAT';
+  const mode=value('mode');
+  el('combo').hidden=mode!=='COMPOSED';
+  el('bindings').hidden=!['AGENT','COMPOSED'].includes(mode);
+  el('retrieval').hidden=mode!=='RAG' && !(mode==='COMPOSED' && el('useKnowledge').checked);
+  el('memory').hidden=!['CHAT','COMPOSED'].includes(mode);
 }
+listen(el('useKnowledge'),'change',switchMode);
 listen(el('mode'),'change',switchMode);
 listen(el('new'),'click',() => edit());
 async function edit(id) {
@@ -133,7 +136,11 @@ async function edit(id) {
   const [drafts, tools, draft, versions] = await Promise.all([
     api('/admin/agents'),api('/admin/tools'),id && api(path),id && api(path+'/releases')]);
   const form = el('settings');
+  await loadIndexes();
   form.reset();
+  optionList('modelRef',[['','部署默认对话模型'],...modelOptions('CHAT')],draft?.spec.modelRef || '');
+  el('kbNames').replaceChildren(...indexes.map(i=>new Option(i.kb,i.kb)));
+  el('useKnowledge').checked=!!draft?.spec.knowledgeBase;
   revision = draft?.revision || 0;
   text('draftTitle',id ? '编辑应用' : '新建应用');
   text('revision',revision ? '草稿 v'+revision : '尚未保存');
@@ -152,7 +159,19 @@ async function edit(id) {
     check.value = name;
     check.checked = !!draft?.spec.tools.includes(name);
     label.prepend(check);
-    el('tools').append(label);
+    check.className='toolEnabled';
+    const required=make('input');
+    required.type='checkbox';
+    required.value=name;
+    required.checked=!!draft?.spec.requiredTools?.includes(name);
+    required.disabled=!check.checked;
+    required.className='toolRequired';
+    check.onchange=()=>{ required.disabled=!check.checked; if (!check.checked) required.checked=false; };
+    const gate=make('label','必调');
+    gate.prepend(required);
+    const line=make('div','','row');
+    line.append(label,gate);
+    el('tools').append(line);
   }
   switchMode();
   el('history').replaceChildren();
@@ -174,8 +193,10 @@ listen(el('settings'),'submit',async e => {
   const id = key('key'), mode = value('mode');
   const spec = {name:value('name'),description:value('description'),mode,instructions:value('instructions'),
     skill:value('skill'),inputNames:value('inputNames').split(/[,，\s]+/).filter(Boolean),
-    knowledgeBase:mode==='RAG' ? key('knowledgeBase') : null,
-    tools:mode==='AGENT' ? [...el('tools').querySelectorAll(':checked')].map(box => box.value) : [],
+    modelRef:value('modelRef')||null,
+    knowledgeBase:el('retrieval').hidden ? null:key('knowledgeBase'),
+    tools:el('bindings').hidden ? [] : [...el('tools').querySelectorAll('.toolEnabled:checked')].map(box=>box.value),
+    requiredTools:el('bindings').hidden ? [] : [...el('tools').querySelectorAll('.toolRequired:checked')].map(box=>box.value),
     topK:+value('topK'),historyTurns:+value('historyTurns'),timeoutSeconds:+value('timeoutSeconds')};
   const path = '/admin/agents/'+id;
   const draft = await api(path,'PUT',{expectedRevision:revision,spec});

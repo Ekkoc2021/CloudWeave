@@ -83,3 +83,5 @@ header{gap:18px}nav{gap:4px}
 nav button{padding-inline:11px}
 #modelForm small{display:block}
 @media(max-width:760px){.resources{max-height:160px}nav{gap:2px}nav button{padding:5px 8px}}
+#tools .row{background:var(--tint);padding:10px 12px;border-radius:10px}
+#tools .row label+label{color:var(--green);border-left:1px solid var(--edge);padding-left:12px}

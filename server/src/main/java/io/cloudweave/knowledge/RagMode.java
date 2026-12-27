@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 @Component
-record RagMode(Knowledge knowledge, ModelDirectory models) implements ExecutionMode {
+public record RagMode(Knowledge knowledge, ChatGateway models) implements ExecutionMode {
     private static final String REFUSAL = "没有找到足够的授权资料，无法确认答案。";
     private static final Pattern REFERENCE = Pattern.compile("\\[([0-9]+)]");
 
@@ -22,7 +22,7 @@ record RagMode(Knowledge knowledge, ModelDirectory models) implements ExecutionM
     }
 
     public void validate(Actor actor, AgentSpec spec) {
-        if (spec.mode() == mode()) knowledge.check(actor, spec.knowledgeBase());
+        if (spec.grounded()) knowledge.check(actor, spec.knowledgeBase());
     }
 
     public void prepare(Execution e) {
@@ -43,20 +43,20 @@ record RagMode(Knowledge knowledge, ModelDirectory models) implements ExecutionM
                     .append("\n");
         }
         var system = e.messages.removeFirst().getText();
+        String grounding =
+                e.spec.usesTools()
+                        ? "操作规范必须取自本轮资料并标注来源，例如 [1]。实时状态必须来自本轮工具，不要给实时状态虚标资料引用。"
+                        : "仅依据本轮资料回答。每条资料结论后必须标来源编号，例如 [1]。";
+        if (e.spec.usesHistory()) grounding += "历史仅用于理解用户问题和用户提供的个人上下文，不能代替本轮证据。";
         e.messages.addFirst(
-                new SystemMessage(
-                        system
-                                + "\n仅依据本轮资料回答。每条结论后必须标来源编号，例如 [1]。"
-                                + "禁止伪造编号。依据不足只输出 NO_EVIDENCE。"));
-        e.messages.add(1, new UserMessage(context.toString()));
+                new SystemMessage(system + "\n" + grounding + "禁止伪造编号。依据不足只输出 NO_EVIDENCE。"));
+        e.messages.add(e.messages.size() - 1, new UserMessage(context.toString()));
         e.citations = page.items().stream().map(Knowledge.Source::citation).toList();
     }
 
     public boolean generate(Execution e) {
         // Hold draft tokens until the citation set is verified.
-        e.answer =
-                models.target(e.actor, null, ModelProfile.Kind.CHAT).client().stream(
-                        e.messages, ignored -> {});
+        e.answer = models.stream(e, ignored -> {});
         return false;
     }
 
