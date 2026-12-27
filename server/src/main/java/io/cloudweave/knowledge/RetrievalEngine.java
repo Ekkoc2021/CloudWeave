@@ -24,7 +24,8 @@ class RetrievalEngine {
             int rerankTokens,
             boolean hot,
             List<String> fallbacks,
-            long elapsedMs) {}
+            long elapsedMs,
+            Map<EvidenceGate.Reason, Integer> rejected) {}
 
     record Page(String indexVersion, List<Source> items, Trace trace) {}
 
@@ -115,7 +116,17 @@ class RetrievalEngine {
             return new Page(
                     "v" + version,
                     hot.get(),
-                    new Trace(p.mode().name(), 0, 0, 0, 0, 0, true, List.of(), elapsed(start)));
+                    new Trace(
+                            p.mode().name(),
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            true,
+                            List.of(),
+                            elapsed(start),
+                            Map.of()));
         }
         var fallback = new ArrayList<String>();
         boolean lexical = p.mode() != Mode.VECTOR;
@@ -133,7 +144,9 @@ class RetrievalEngine {
         }
         identities.fresh(actor);
         var hits = candidates.recall(actor, bases, query, vector, p, lexical);
-        var pool = Ranking.fuse(hits, p);
+        // Filter before truncating the candidate pool. Both degraded paths use this same pool.
+        var gated = new EvidenceGate(p.evidence(), query).filter(hits);
+        var pool = Ranking.fuse(gated.hits(), p);
         var sorted = pool;
         int calls = 0, tokens = 0;
         if (p.mode() == Mode.RERANK && !pool.isEmpty()) {
@@ -174,7 +187,8 @@ class RetrievalEngine {
                         tokens,
                         false,
                         List.copyOf(fallback),
-                        elapsed(start)));
+                        elapsed(start),
+                        gated.rejected()));
     }
 
     private static long elapsed(long start) {

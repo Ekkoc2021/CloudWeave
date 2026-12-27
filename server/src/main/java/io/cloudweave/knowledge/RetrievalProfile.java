@@ -19,7 +19,8 @@ public record RetrievalProfile(
         boolean rerankFallback,
         boolean headTail,
         @Min(0) @Max(1600) int summaryChars,
-        @Min(0) @Max(300) int hotSeconds) {
+        @Min(0) @Max(300) int hotSeconds,
+        EvidencePolicy evidence) {
     public enum Mode {
         KEYWORD,
         VECTOR,
@@ -33,7 +34,7 @@ public record RetrievalProfile(
 
     static RetrievalProfile legacy(double threshold) {
         return new RetrievalProfile(
-                "默认混合", Mode.HYBRID, List.of(), 40, 40, 1, threshold, 0, false, false, 0, 0);
+                "默认混合", Mode.HYBRID, List.of(), 40, 40, 1, threshold, 0, false, false, 0, 0, null);
     }
 
     public void check() {

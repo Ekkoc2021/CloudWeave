@@ -7,8 +7,10 @@ function planOptions(id, plans, chosen) {
     .map(r=>[refOf(r),r.config.name+' · '+refOf(r)])],chosen);
 }
 function traceLabel(t) {
+  const labels={IDENTIFIER:'型号或编号不符', MISSING_TOPIC:'缺少主题', UNKNOWN_TOPIC:'主题不在范围', COVERAGE:'覆盖率不足'};
+  const reasons=Object.entries(t.rejected||{}).map(([code,count])=>(labels[code]||code)+' '+count);
   return [t.mode,t.elapsedMs+' ms','召回 '+t.recalled,'候选 '+t.candidates,'向量调用 '+t.embeddings,
-    '重排调用 '+t.reranks, t.hot?'热点命中':'', ...t.fallbacks].filter(Boolean).join(' · ');
+    '重排调用 '+t.reranks, t.hot?'热点命中':'', ...t.fallbacks,...reasons].filter(Boolean).join(' · ');
 }
 function kbTab(tab) {
   for(const [button,panel] of [['contentTab','kbContent'],['planTab','kbPlans'],['jobsTab','kbJobs']]) {
@@ -55,6 +57,18 @@ function switchRetrievalMode(){
 }
 listen(el('minRerank'),'input',switchRetrievalMode);
 listen(el('retrievalMode'),'change',switchRetrievalMode);
+function switchEvidence(){
+  const enabled=el('evidenceEnabled').checked;
+  el('evidenceOptions').hidden=!enabled;
+  el('minCoverage').disabled=!enabled;
+}
+listen(el('evidenceEnabled'),'change',switchEvidence);
+function readEvidence(){
+  const topics=value('evidenceTopics').split(/\r?\n/).map(line=>line.trim()).filter(Boolean)
+    .map(line=>line.split('|').map(term=>term.trim()));
+  return {topics,exactIdentifiers:el('exactIdentifiers').checked,
+    minCoverage:Number(value('minCoverage')),requireTopic:el('requireTopic').checked};
+}
 function editRetrieval(row){
   el('planForm').reset();
   planRevision=row?.head||0;
@@ -64,6 +78,13 @@ function editRetrieval(row){
   list.replaceChildren();
   if(row){
     const c=row.config;
+    if(c.evidence){
+      el('evidenceEnabled').checked=true;
+      el('exactIdentifiers').checked=c.evidence.exactIdentifiers;
+      el('minCoverage').value=c.evidence.minCoverage;
+      el('requireTopic').checked=c.evidence.requireTopic;
+      el('evidenceTopics').value=c.evidence.topics.map(g=>g.join('|')).join('\n');
+    }
     el('planKey').value=row.key;
     el('planName').value=c.name;
     el('planEnabled').checked=row.enabled;
@@ -78,6 +99,7 @@ function editRetrieval(row){
     }
   }
   switchRetrievalMode();
+  switchEvidence();
 }
 listen(el('newPlan'),'click',()=>editRetrieval());
 async function loadPlans(chosen=''){
@@ -91,6 +113,7 @@ listen(el('planForm'),'submit',async()=>{
   const id=key('planKey');
   const config={name:value('planName'),mode:value('retrievalMode'),additionalBases:parts('additionalBases'),
     headTail:el('headTail').checked,rerankFallback:el('rerankFallback').checked};
+  if(el('evidenceEnabled').checked)config.evidence=readEvidence();
   for(const field of numericFields)config[field]=Number(value(field));
   if(config.mode!=='RERANK')config.minRerank=0;
   const enabled=el('planEnabled').checked;

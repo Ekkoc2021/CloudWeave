@@ -343,6 +343,15 @@
 <label>中间片段摘录长度 · 0 关闭<input id="summaryChars" type="number" min="0" max="1600" value="0" required></label>
 <label><input id="headTail" type="checkbox">最强证据放开头，第二条放结尾</label>
 </div>
+<fieldset class="stack"><legend>无答案处理</legend>
+<label><input id="evidenceEnabled" type="checkbox">要求正文满足业务条件</label>
+<div class="stack" id="evidenceOptions" hidden>
+<label><input id="exactIdentifiers" type="checkbox" checked>核对型号与错误码（例如 X7、OLT-21、691）</label>
+<label>最少词项覆盖率 · 0 关闭<input id="minCoverage" type="number" min="0" max="1" step=".01" value="0" required></label>
+<label>主题词 · 每行一组，组内用竖线分隔<textarea id="evidenceTopics" rows="5" placeholder="资费|收费|定价&#10;折扣|优惠&#10;语音|通话"></textarea></label>
+<label><input id="requireTopic" type="checkbox">问题未匹配任何主题时不返回资料</label>
+<small>问题触发的每一组，正文都须命中组内至少一个词。最多 32 组，每组最多 8 个词。覆盖率过高可能漏掉同义改写，建议先试检索。规则同样适用于降级。</small>
+</div></fieldset>
 <label><input type="checkbox" id="rerankFallback">重排临时不可用时按融合顺序返回</label>
 <small>设置最低重排分数时不能回退。摘录长度为 0 或 64–1600，只在组装模型上下文时生效。检索测试会显示原始排名。重复查询第三次起可命中热点。重排会将获准的候选发给部署端启用的重排服务。</small>
 <button class="primary">保存检索版本</button><div id="planVersions"></div>

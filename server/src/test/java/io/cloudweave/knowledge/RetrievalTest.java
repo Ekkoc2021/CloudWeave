@@ -33,7 +33,8 @@ class RetrievalTest {
                 false,
                 true,
                 64,
-                0);
+                0,
+                null);
     }
 
     @Test

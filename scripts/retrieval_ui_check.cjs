@@ -55,8 +55,14 @@ async function check(browser){
   assert.ok(await p.isDisabled('#rerankFallback')&&!await p.isChecked('#rerankFallback'));
   await select('retrievalMode','KEYWORD');
   await fill('hotSeconds','60');
+  await p.check('#evidenceEnabled');
+  await p.check('#requireTopic');
+  await fill('minCoverage','0.1');
+  await fill('evidenceTopics','光纤|光缆\n国际漫游|境外漫游');
   await click('planForm .primary');
   await ready('planVersions .row');
+  assert.ok(await p.isChecked('#exactIdentifiers')&&await p.isChecked('#requireTopic'));
+  assert.equal(await p.inputValue('#evidenceTopics'),'光纤|光缆\n国际漫游|境外漫游');
   await mobile();
   await click('contentTab');
   await fill('lookup',id);
@@ -67,6 +73,10 @@ async function check(browser){
   }
   await ready('hits small:has-text("热点命中")');
   assert.match(await p.innerText('#hits'),/向量调用 0/);
+  await fill('query','光纤 X7');
+  await click('retrieve button');
+  await ready('hits small:has-text("型号或编号不符")');
+  assert.match(await p.innerText('#hits'),/0 个命中/);
   await mobile();
   await click('nav [data-go=edit]');
   await fill('key',id);
