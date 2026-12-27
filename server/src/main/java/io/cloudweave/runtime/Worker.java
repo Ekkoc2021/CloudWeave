@@ -69,6 +69,7 @@ public class Worker {
             var e = new Execution(task, actor, spec, (k, p) -> store.emit(id, k, p));
             runner.run(e);
             access.fresh(actor);
+            catalog.version(actor, run.agentKey(), run.releaseId());
             store.complete(id, e.answer, e.citations);
         } catch (Exception ex) {
             Thread.interrupted();

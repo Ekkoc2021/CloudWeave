@@ -23,7 +23,8 @@ public record AgentSpec(
         @Size(max = 86) String modelRef,
         @Size(max = 4) List<@NotBlank String> requiredTools,
         @Size(max = 86) String policyRef,
-        @Valid RunLimits limits) {
+        @Valid RunLimits limits,
+        @Size(max = 86) String skillRef) {
     public AgentSpec(
             String name,
             String description,
@@ -50,6 +51,7 @@ public record AgentSpec(
                 inputNames,
                 null,
                 List.of(),
+                null,
                 null,
                 null);
     }
@@ -82,6 +84,9 @@ public record AgentSpec(
     }
 
     void check() {
+        if (skillRef != null
+                && (!skillRef.matches("[a-z][a-z0-9._-]{0,63}@[1-9][0-9]{0,17}")
+                        || !skill.isEmpty())) throw Fault.invalid("请绑定一个明确的 Skill 版本，不能与内联规范同时使用");
         if (mode == Mode.RAG || grounded()) Json.key(knowledgeBase);
         if (mode != Mode.COMPOSED) {
             if (mode != Mode.RAG && grounded()) throw Fault.invalid("请选择知识问答或自由组合");

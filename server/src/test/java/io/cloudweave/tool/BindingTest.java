@@ -16,7 +16,14 @@ class BindingTest {
         var b =
                 new McpSettings.Binding(
                         "line", "lookup", "查工单", "https://mcp.example.com/mcp", "orderId", null);
-        var tools = new ToolCatalog(new McpSettings(List.of(b)), null, null);
+        var tools =
+                new ToolCatalog(
+                        new McpSettings(List.of(b), List.of()),
+                        null,
+                        null,
+                        org.mockito.Mockito.mock(McpDirectory.class),
+                        null,
+                        null);
         var actor = new Actor("line", "web", "admin", true, Set.of(), Set.of());
         assertThatThrownBy(() -> tools.validate(actor, app("lookup", List.of())))
                 .isInstanceOf(Fault.class);

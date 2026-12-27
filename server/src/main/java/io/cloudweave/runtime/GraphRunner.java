@@ -25,10 +25,16 @@ public class GraphRunner implements ReleaseCheck {
     private final ContextProvider memory;
     private final CompiledGraph graph;
     private final Json json;
+    private final io.cloudweave.skill.SkillLibrary skills;
 
-    GraphRunner(List<ExecutionMode> handlers, ContextProvider memory, Json json)
+    GraphRunner(
+            List<ExecutionMode> handlers,
+            ContextProvider memory,
+            Json json,
+            io.cloudweave.skill.SkillLibrary skills)
             throws GraphStateException {
         this.json = json;
+        this.skills = skills;
         this.memory = memory;
         for (ExecutionMode handler : handlers) {
             if (modes.put(handler.mode(), handler) != null)
@@ -63,6 +69,8 @@ public class GraphRunner implements ReleaseCheck {
     private boolean prepare(Execution e) {
         var run = e.task.run();
         String prompt = e.spec.instructions();
+        var skill = skills.resolve(e.actor, run.agentKey(), e.spec);
+        if (skill != null) prompt += skill.prompt();
         if (!e.spec.usesTools() && !e.spec.skill().isBlank())
             prompt += "\n遵循以下已发布操作规范。\n" + e.spec.skill();
         e.messages.add(new SystemMessage(prompt));

@@ -1,21 +1,30 @@
 package io.cloudweave.tool;
 
-import io.cloudweave.common.Fault;
-import io.modelcontextprotocol.client.McpClient;
+import io.cloudweave.common.*;
+import io.cloudweave.tool.McpContracts.*;
+import io.modelcontextprotocol.client.*;
 import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
 import io.modelcontextprotocol.spec.McpSchema;
 
 import org.springframework.stereotype.Component;
 
-import java.net.URI;
+import java.net.*;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/** Each binding represents an approved project-level service, never a personal credential. */
+/**
+ * One session per operation. Retry connection/discovery only. A dispatched call is never replayed.
+ */
 @Component
 class ReadOnlyMcp {
+    private final Json json;
+
+    ReadOnlyMcp(Json json) {
+        this.json = json;
+    }
+
     static URI endpoint(String address) {
         URI endpoint = URI.create(address);
         boolean local =
@@ -28,8 +37,8 @@ class ReadOnlyMcp {
         return endpoint;
     }
 
-    String execute(McpSettings.Binding binding, String value) {
-        URI uri = endpoint(binding.endpoint());
+    private McpSyncClient connect(String address, String bearer) {
+        URI uri = endpoint(address);
         var transport =
                 HttpClientStreamableHttpTransport.builder(
                                 uri.getScheme() + "://" + uri.getRawAuthority())
@@ -37,53 +46,107 @@ class ReadOnlyMcp {
                         .customizeClient(b -> b.followRedirects(HttpClient.Redirect.NEVER))
                         .customizeRequest(
                                 b -> {
-                                    if (binding.bearer() != null && !binding.bearer().isBlank())
-                                        b.header("Authorization", "Bearer " + binding.bearer());
+                                    if (bearer != null && !bearer.isBlank())
+                                        b.header("Authorization", "Bearer " + bearer);
                                 })
                         .connectTimeout(Duration.ofSeconds(4))
                         .openConnectionOnStartup(false)
                         .resumableStreams(false)
                         .build();
-        try (var client =
-                McpClient.sync(transport)
-                        .initializationTimeout(Duration.ofSeconds(6))
-                        .requestTimeout(Duration.ofSeconds(10))
-                        .enableCallToolSchemaCaching(false)
-                        .build()) {
-            client.initialize();
-            var tool =
-                    client.listTools().tools().stream()
-                            .filter(t -> t.name().equals(binding.name()))
-                            .findFirst()
-                            .orElseThrow(Fault::missing);
-            var schema = tool.inputSchema();
-            if (tool.annotations() == null
-                    || !Boolean.TRUE.equals(tool.annotations().readOnlyHint())
-                    || schema == null
-                    || !"object".equals(schema.type())
-                    || schema.properties() == null
-                    || !schema.properties().keySet().equals(Set.of(binding.parameter()))
-                    || !(schema.properties().get(binding.parameter()) instanceof Map<?, ?> property)
-                    || !"string".equals(property.get("type"))) throw Fault.forbidden();
-            var result =
-                    client.callTool(
-                            new McpSchema.CallToolRequest(
-                                    binding.name(), Map.of(binding.parameter(), value)));
-            if (Boolean.TRUE.equals(result.isError()))
-                throw new Fault(502, "MCP_ERROR", "远程工具返回错误");
-            String content =
-                    result.content().stream()
-                            .filter(McpSchema.TextContent.class::isInstance)
-                            .map(McpSchema.TextContent.class::cast)
-                            .map(McpSchema.TextContent::text)
-                            .collect(Collectors.joining("\n"));
-            if (content.isBlank() || content.length() > 4000)
-                throw new Fault(502, "TOOL_OUTPUT", "工具返回为空或超过上限");
-            return content;
-        } catch (Fault ex) {
-            throw ex;
-        } catch (RuntimeException ex) {
-            throw new Fault(502, "MCP_UNAVAILABLE", "远程工具暂不可用");
+        return McpClient.sync(transport)
+                .initializationTimeout(Duration.ofSeconds(6))
+                .requestTimeout(Duration.ofSeconds(10))
+                .enableCallToolSchemaCaching(false)
+                .build();
+    }
+
+    List<Verified> discover(McpSettings.Server s) {
+        try (var client = connect(s.endpoint(), s.bearer())) {
+            return list(client, s.allowedTools(), true);
+        } catch (Fault e) {
+            throw e;
+        } catch (RuntimeException e) {
+            throw unavailable();
         }
+    }
+
+    private List<Verified> list(McpSyncClient client, Set<String> allowed, boolean strict) {
+        client.initialize();
+        var seen = new HashSet<String>();
+        var cursors = new HashSet<String>();
+        var results = new ArrayList<Verified>();
+        String cursor = null;
+        do {
+            var page = client.listTools(cursor);
+            for (var tool : page.tools()) {
+                if (!seen.add(tool.name()) || seen.size() > 512) throw invalidPage();
+                if (allowed.contains(tool.name()))
+                    McpContracts.eligible(tool, json, strict).ifPresent(results::add);
+            }
+            cursor = page.nextCursor();
+            if (cursor != null
+                    && (cursor.isBlank()
+                            || cursor.length() > 1024
+                            || !cursors.add(cursor)
+                            || cursors.size() >= 16)) throw invalidPage();
+        } while (cursor != null);
+        return results;
+    }
+
+    private Fault invalidPage() {
+        return new Fault(502, "MCP_DISCOVERY", "工具列表存在重名、异常游标或超过发现上限");
+    }
+
+    private Fault unavailable() {
+        return new Fault(502, "MCP_UNAVAILABLE", "远程工具暂不可用，请核对连接和服务状态");
+    }
+
+    String execute(Target target, String value, Runnable beforeCall) {
+        var b = target.binding();
+        for (int attempt = 0; ; attempt++) {
+            boolean dispatched = false;
+            try (var client = connect(b.endpoint(), b.bearer())) {
+                var tools = list(client, Set.of(target.remote()), target.contract() != null);
+                var verified = tools.stream().findFirst().orElseThrow(Fault::forbidden);
+                if (!b.parameter().equals(verified.preview().parameter())
+                        || (target.contract() != null
+                                && !target.contract().equals(verified.contract())))
+                    throw Fault.conflict("远程工具定义已改变，请重新审核");
+                beforeCall.run();
+                dispatched = true;
+                var result =
+                        client.callTool(
+                                new McpSchema.CallToolRequest(
+                                        target.remote(), Map.of(b.parameter(), value)));
+                if (Boolean.TRUE.equals(result.isError()))
+                    throw new Fault(502, "MCP_ERROR", "远程工具返回错误");
+                String content =
+                        result.content().stream()
+                                .filter(McpSchema.TextContent.class::isInstance)
+                                .map(McpSchema.TextContent.class::cast)
+                                .map(McpSchema.TextContent::text)
+                                .collect(Collectors.joining("\n"));
+                if (content.isBlank() || content.length() > target.maxChars())
+                    throw new Fault(502, "TOOL_OUTPUT", "工具返回为空或超过上限");
+                return content;
+            } catch (Fault ex) {
+                throw ex;
+            } catch (RuntimeException failure) {
+                if (dispatched
+                        || attempt > 0
+                        || !target.reconnect()
+                        || !transientFailure(failure)
+                        || Thread.currentThread().isInterrupted()) throw unavailable();
+                beforeCall.run();
+            }
+        }
+    }
+
+    private boolean transientFailure(Throwable ex) {
+        for (Throwable t = ex; t != null; t = t.getCause()) {
+            if (t instanceof java.io.IOException
+                    || t instanceof java.util.concurrent.TimeoutException) return true;
+        }
+        return false;
     }
 }

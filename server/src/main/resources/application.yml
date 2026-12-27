@@ -53,3 +53,7 @@ cw:
     embed-url: ${CW_EMBED_URL:https://dashscope.aliyuncs.com/compatible-mode}
     embed-key: ${CW_EMBED_KEY:}
     embed-name: ${CW_EMBED_MODEL:qwen3.7-text-embedding}
+# Server instructions are remote content, not routine application log data.
+logging:
+  level:
+    io.modelcontextprotocol.client.LifecycleInitializer: WARN

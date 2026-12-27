@@ -25,6 +25,7 @@ class CombinationTest {
                 "chat@1",
                 required,
                 null,
+                null,
                 null);
     }
 
@@ -54,7 +55,8 @@ class CombinationTest {
                         null,
                         required,
                         null,
-                        new RunLimits(null, 1));
+                        new RunLimits(null, 1),
+                        null);
         assertThatThrownBy(s::check).isInstanceOf(Fault.class).hasMessageContaining("上限");
     }
 

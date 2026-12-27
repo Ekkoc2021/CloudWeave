@@ -18,7 +18,8 @@ import java.util.*;
 public class Registry {
     public enum Kind {
         MODEL,
-        POLICY
+        POLICY,
+        SKILL
     }
 
     public record Change<T>(
@@ -67,9 +68,9 @@ public class Registry {
                                 change.enabled())
                         : db.update(
                                 """
-                                update cw_resource set revision=revision+1,enabled=?
-                                 where project=? and kind=? and resource_key=? and revision=?
-                                """,
+update cw_resource set revision=revision+1,enabled=?
+ where project=? and kind=? and resource_key=? and revision=? and (kind<>'SKILL' or enabled)
+""",
                                 change.enabled(),
                                 actor.project(),
                                 kind.name(),

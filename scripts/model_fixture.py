@@ -7,9 +7,16 @@ import time
 
 counts = Counter()
 lock = threading.Lock()
+observations = []
 
 
 class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/observations":
+            with lock:
+                return self.reply(dict(items=observations[-80:]))
+        self.send_error(404)
+
     def log_message(self, *args):
         pass
 
@@ -69,6 +76,26 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({},503)
         if model in ("auth","quota"):
             return self.reply({},401 if model=="auth" else 429)
+        if model == "no-tool" and "MCP09" in str(body["messages"]):
+            tools = body.get("tools") or []
+            names = [item["function"]["name"] for item in tools]
+            with lock:
+                observations.append(dict(tools=names, schemaBytes=len(json.dumps(tools, ensure_ascii=False).encode()),
+                                         hasBody="SKILL_MARK" in str(body["messages"])))
+            chosen = next((n for n in names if n in ("load_skill", "search_tools", "lookup_ticket")
+                           or n.startswith("desk_")), None)
+            if "MCP09_GUESS" in prompt:
+                chosen = "desk_lookup_ticket"
+            if chosen:
+                args = dict(workOrderId="WO-21")
+                if chosen == "load_skill":
+                    args = {}
+                if chosen == "search_tools":
+                    args = dict(query="查询")
+                call = dict(id="call_"+chosen, type="function", function=dict(name=chosen, arguments=json.dumps(args)))
+                msg = dict(role="assistant", content="", tool_calls=[call])
+                return self.reply(dict(id="managed", model=model, object="chat.completion", created=12345,
+                                       choices=[dict(index=0, message=msg, finish_reason="tool_calls")]))
         if model == "no-tool" and "TICKET_CHECK" in str(body["messages"]):
             if not any(msg["role"] == "tool" for msg in body["messages"]):
                 if "lookup_ticket" in str(body.get("tools", [])):

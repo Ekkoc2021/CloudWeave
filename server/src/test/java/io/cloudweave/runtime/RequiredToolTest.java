@@ -28,6 +28,7 @@ class RequiredToolTest {
                         null,
                         List.of("lookup"),
                         null,
+                        null,
                         null);
         var e = new Execution(null, null, spec, (k, v) -> fail("must not emit"));
         e.toolReturned("load_skill");

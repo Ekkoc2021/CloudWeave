@@ -28,6 +28,16 @@ public final class Execution {
         return lastModel;
     }
 
+    private Set<String> discovered = Set.of();
+
+    public void discovered(Collection<String> names) {
+        discovered = Set.copyOf(names);
+    }
+
+    public boolean visible(String name) {
+        return discovered.contains(name);
+    }
+
     private final Set<String> completedTools = new HashSet<>();
 
     public boolean hasToolResult() {
@@ -58,9 +68,13 @@ public final class Execution {
         this.events = events;
     }
 
-    public void step(String kind) {
+    public void checkActive() {
         if (Thread.currentThread().isInterrupted() || Instant.now().isAfter(task.due()))
             throw new Fault(504, "TIMEOUT", "执行超时");
+    }
+
+    public void step(String kind) {
+        checkActive();
         if (++attempts > 10) throw new Fault(422, "BUDGET_LIMIT", "步骤超出预算");
         events.accept("step.started", Map.of("kind", kind));
     }

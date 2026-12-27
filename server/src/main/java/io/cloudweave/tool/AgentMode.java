@@ -70,6 +70,7 @@ public record AgentMode(ChatGateway models, ToolCatalog tools, Audit audit, Iden
             e.step("tool");
             audit.record(e.actor, "tool.requested", e.task.run().runId() + "/" + call.name());
             identities.fresh(e.actor);
+            tools.verify(e.actor, e.task.run().agentKey(), e.spec);
             var result = callback.call(call.arguments());
             audit.record(e.actor, "tool.returned", e.task.run().runId() + "/" + call.name());
             e.toolReturned(call.name());

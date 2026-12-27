@@ -40,7 +40,7 @@ public record Rights(
             if (grant.equals("current_date")) continue;
             var parts = pair(grant);
             if (!parts[0].matches("[a-z][a-z0-9_-]{0,63}")
-                    || Set.of("current_date", "load_skill").contains(parts[0])
+                    || Set.of("current_date", "load_skill", "search_tools").contains(parts[0])
                     || !validValue(parts[1])) throw Fault.invalid("请使用工具名/对象标识");
         }
     }

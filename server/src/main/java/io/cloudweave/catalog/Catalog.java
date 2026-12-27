@@ -104,6 +104,7 @@ public class Catalog {
         lock(actor, key);
         var draft = draft(actor, key);
         if (draft.revision() != expected) throw Fault.conflict("请重新加载草稿");
+        toolInputs.verify(actor, key, draft.spec());
         checks.forEach(c -> c.validate(actor, draft.spec()));
         db.update(
                 """
@@ -189,11 +190,17 @@ where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,
                         .orElseThrow(Fault::missing);
         if (result.spec().knowledgeBase() != null && !actor.canRead(result.spec().knowledgeBase()))
             throw Fault.missing();
+        toolInputs.verify(actor, key, result.spec());
         return result;
     }
 
     // Filter before applying the page size. Use the same deterministic order for cursors and rows.
     public List<Entry> visible(Actor actor, String cursor, int limit) {
+        // Take one parameter snapshot per page, never query registration rows inside the result
+        // mapper.
+        var fields = toolInputs.parameters(actor);
+        var enabled = new HashSet<>(fields.keySet());
+        enabled.add("current_date");
         return db.query(
                 """
 select a.agent_key, r.spec->>'name', r.spec->>'description', r.spec->>'mode',
@@ -203,7 +210,10 @@ select a.agent_key, r.spec->>'name', r.spec->>'description', r.spec->>'mode',
    and (? or (jsonb_exists(?::jsonb,a.agent_key)
         and (r.spec->>'knowledgeBase' is null
              or jsonb_exists(?::jsonb,r.spec->>'knowledgeBase'))))
- order by a.agent_key collate "C" limit ?
+ and not exists (select 1 from cw_resource s where s.project=a.project and s.kind='SKILL'
+ and s.resource_key=split_part(r.spec->>'skillRef','@',1) and not s.enabled)
+and coalesce(r.spec->'tools','[]'::jsonb) <@ ?::jsonb
+order by a.agent_key collate "C" limit ?
 """,
                 (r, n) ->
                         new Entry(
@@ -212,13 +222,18 @@ select a.agent_key, r.spec->>'name', r.spec->>'description', r.spec->>'mode',
                                 r.getString(3),
                                 AgentSpec.Mode.valueOf(r.getString(4)),
                                 List.of(json.read(r.getString(5), String[].class)),
-                                toolInputs.requiredInputs(
-                                        actor, List.of(json.read(r.getString(6), String[].class)))),
+                                Arrays.stream(json.read(r.getString(6), String[].class))
+                                        .map(fields::get)
+                                        .filter(Objects::nonNull)
+                                        .distinct()
+                                        .sorted()
+                                        .toList()),
                 actor.project(),
                 cursor,
                 actor.admin(),
                 json.write(actor.agents()),
                 json.write(actor.knowledge()),
+                json.write(enabled),
                 limit);
     }
 }

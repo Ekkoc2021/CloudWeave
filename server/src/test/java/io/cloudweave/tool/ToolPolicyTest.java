@@ -20,7 +20,14 @@ class ToolPolicyTest {
                         "https://mcp.example.com/mcp",
                         "orderId",
                         null);
-        var catalog = new ToolCatalog(new McpSettings(List.of(b)), null, null);
+        var catalog =
+                new ToolCatalog(
+                        new McpSettings(List.of(b), List.of()),
+                        null,
+                        null,
+                        org.mockito.Mockito.mock(McpDirectory.class),
+                        null,
+                        null);
         assertThat(catalog.allowed(new Actor("line-a", "demo", "admin", true, Set.of(), Set.of())))
                 .contains("lookup");
         assertThat(catalog.allowed(new Actor("line-b", "demo", "admin", true, Set.of(), Set.of())))

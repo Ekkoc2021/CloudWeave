@@ -1,36 +1,47 @@
 package io.cloudweave.tool;
 
-import io.cloudweave.catalog.AgentSpec;
-import io.cloudweave.catalog.ToolInputContract;
+import io.cloudweave.catalog.*;
 import io.cloudweave.common.*;
 import io.cloudweave.identity.*;
 import io.cloudweave.runtime.Execution;
+import io.cloudweave.skill.*;
+import io.cloudweave.tool.McpContracts.Target;
 
 import org.springframework.ai.tool.ToolCallback;
-import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
-import java.time.ZoneId;
+import java.time.*;
 import java.util.*;
-import java.util.function.Function;
 
 @Component
 public class ToolCatalog implements ToolInputContract {
-
     private final McpSettings settings;
     private final Json json;
+    private final ToolCallbacks callbacks;
     private final ReadOnlyMcp remote;
+    private final McpDirectory directory;
+    private final SkillLibrary skills;
+    private final Identities identities;
 
-    ToolCatalog(McpSettings settings, Json json, ReadOnlyMcp remote) {
-        this.json = json;
+    ToolCatalog(
+            McpSettings settings,
+            Json json,
+            ReadOnlyMcp remote,
+            McpDirectory directory,
+            SkillLibrary skills,
+            Identities identities) {
         this.settings = settings;
+        this.json = json;
+        this.callbacks = new ToolCallbacks(json);
         this.remote = remote;
+        this.directory = directory;
+        this.skills = skills;
+        this.identities = identities;
         var seen = new HashSet<String>();
         for (var b : settings.tools()) {
             Json.key(b.project());
             if (!Json.key(b.name()).matches("[a-z][a-z0-9_-]*")
-                    || Set.of("load_skill", "current_date").contains(b.name())
+                    || McpDirectory.reserved(b.name())
                     || !seen.add(b.project() + "/" + b.name())) throw Fault.invalid("工具名称无效、保留或重复");
             if (b.parameter() == null
                     || !b.parameter().matches("[A-Za-z][A-Za-z0-9_]{0,47}")
@@ -40,139 +51,143 @@ public class ToolCatalog implements ToolInputContract {
         }
     }
 
-    public List<String> allowed(Actor actor) {
+    /** Resolve just this release's tools. Static-only applications incur no registration SQL. */
+    private List<Target> targets(Actor a, Collection<String> names) {
+        var result = new ArrayList<Target>();
+        var missing = new HashSet<>(names);
+        missing.remove("current_date");
+        for (var b : settings.tools())
+            if (b.project().equals(a.project()) && missing.remove(b.name()))
+                result.add(Target.fixed(b));
+        if (!missing.isEmpty()) result.addAll(directory.active(a, missing));
+        return result;
+    }
+
+    public List<String> allowed(Actor a) {
         var names = new ArrayList<String>();
         names.add("current_date");
-        for (var item : settings.tools())
-            if (item.project().equals(actor.project())) names.add(item.name());
+        names.addAll(parameters(a).keySet().stream().sorted().toList());
         return names;
     }
 
     @Override
-    public List<String> requiredInputs(Actor actor, List<String> requiredTools) {
-        if (requiredTools.isEmpty()) return List.of();
-        return settings.tools().stream()
-                .filter(
-                        t ->
-                                actor.project().equals(t.project())
-                                        && requiredTools.contains(t.name()))
-                .map(McpSettings.Binding::parameter)
-                .distinct()
-                .sorted()
-                .toList();
+    public Map<String, String> parameters(Actor a) {
+        var fields = new HashMap<>(directory.parameters(a));
+        for (var b : settings.tools())
+            if (b.project().equals(a.project())) fields.put(b.name(), b.parameter());
+        return Map.copyOf(fields);
+    }
+
+    @Override
+    public void verify(Actor a, String key, AgentSpec spec) {
+        if (spec.skillRef() != null) skills.resolve(a, key, spec);
+        if (spec.usesTools()) validate(a, spec);
     }
 
     @Override
     public void validateInputs(Actor actor, AgentSpec spec, Map<String, String> inputs) {
         if (!spec.usesTools()) return;
-        // Bindings can be removed or changed after publication. Check again before admitting a run.
-        validate(actor, spec);
-        for (String name : requiredInputs(actor, spec.requiredTools())) {
-            String value = inputs == null ? null : inputs.get(name);
+        for (var target : validate(actor, spec)) {
+            var b = target.binding();
+            if (!spec.requiredTools().contains(b.name())) continue;
+            String value = inputs == null ? null : inputs.get(b.parameter());
             if (!Rights.validValue(value))
-                throw Fault.invalid("必调工具参数 " + name + " 需填写 1–128 位字母、数字、点、横线或下划线");
+                throw Fault.invalid("必调工具参数 " + b.parameter() + " 需填写 1–128 位字母、数字、点、横线或下划线");
+            if (!actor.canCall(b.name(), value)) throw Fault.forbidden();
         }
-
         if (spec.requiredTools().contains("current_date") && !actor.canCall("current_date", null))
             throw Fault.forbidden();
-        for (var b : settings.tools()) {
-            if (b.project().equals(actor.project())
-                    && spec.requiredTools().contains(b.name())
-                    && !actor.canCall(b.name(), inputs.get(b.parameter()))) throw Fault.forbidden();
-        }
     }
 
-    void validate(Actor actor, AgentSpec spec) {
-        if (!allowed(actor).containsAll(spec.tools())) throw Fault.forbidden();
-        for (var b : settings.tools()) {
-            if (b.project().equals(actor.project())
-                    && spec.tools().contains(b.name())
-                    && !spec.inputNames().contains(b.parameter()))
+    List<Target> validate(Actor actor, AgentSpec spec) {
+        var targets = targets(actor, spec.tools());
+        var allowed = new HashSet<String>();
+        allowed.add("current_date");
+        for (var target : targets) {
+            var b = target.binding();
+            allowed.add(b.name());
+            if (!spec.inputNames().contains(b.parameter()))
                 throw Fault.invalid("请声明工具所需参数 " + b.parameter());
         }
+        if (!allowed.containsAll(spec.tools())) throw Fault.forbidden();
+        return targets;
     }
 
+    /**
+     * Never offer a model a schema outside the intersection of application, skill and object
+     * grants.
+     */
     public List<ToolCallback> bind(Execution e) {
-        var result = new ArrayList<ToolCallback>();
-        if (e.spec.tools().contains("current_date") && e.actor.canCall("current_date", null))
-            result.add(
-                    callback(
+        var skill = skills.resolve(e.actor, e.task.run().agentKey(), e.spec);
+        if (skill != null
+                && skill.loading() == SkillProfile.Loading.ON_DEMAND
+                && !e.completed("load_skill"))
+            return List.of(
+                    callbacks.create(
+                            "load_skill",
+                            "读取技能操作步骤：" + skill.summary(),
+                            null,
+                            ignore -> skill.instructions()));
+        var visible = skill == null ? e.spec.tools() : skill.tools();
+        var choices = new ArrayList<ToolCallback>();
+        if (visible.contains("current_date") && e.actor.canCall("current_date", null))
+            choices.add(
+                    callbacks.create(
                             "current_date",
                             "读取上海时区当前日期，仅在需要当日日期时调用。",
                             null,
                             ignore -> LocalDate.now(ZoneId.of("Asia/Shanghai")).toString()));
         if (!e.spec.skill().isBlank())
-            result.add(
-                    callback(
+            choices.add(
+                    callbacks.create(
                             "load_skill",
                             "读取该应用批准的业务处理步骤，处理业务问题前使用。",
                             null,
                             ignore -> e.spec.skill()));
-        for (var b : settings.tools()) {
-            if (!b.project().equals(e.actor.project())
-                    || !e.spec.tools().contains(b.name())
-                    || e.task.input().inputs() == null
-                    || !e.actor.canCall(b.name(), e.task.input().inputs().get(b.parameter())))
-                continue;
-            result.add(
-                    callback(
+        var inputs = e.task.input().inputs();
+        for (var target : targets(e.actor, visible)) {
+            var b = target.binding();
+            var value = inputs == null ? null : inputs.get(b.parameter());
+            if (!Rights.validValue(value) || !e.actor.canCall(b.name(), value)) continue;
+            choices.add(
+                    callbacks.create(
                             b.name(),
                             b.description(),
                             b.parameter(),
                             supplied -> {
-                                var input = e.task.input().inputs();
-                                if (input == null
-                                        || !supplied.equals(input.get(b.parameter()))
-                                        || !e.actor.canCall(b.name(), supplied))
+                                if (!supplied.equals(value) || !e.actor.canCall(b.name(), supplied))
                                     throw Fault.forbidden();
-                                return remote.execute(b, supplied);
+                                return remote.execute(
+                                        target,
+                                        supplied,
+                                        () -> {
+                                            identities.fresh(e.actor);
+                                            verify(e.actor, e.task.run().agentKey(), e.spec);
+                                            e.checkActive();
+                                        });
                             }));
         }
-        return List.copyOf(result);
+        if (skill == null || !skill.search() || choices.isEmpty()) return List.copyOf(choices);
+        if (!e.completed("search_tools"))
+            return List.of(
+                    callbacks.create(
+                            "search_tools",
+                            "按名称或用途关键词查找本轮可用工具，query 填一个关键词。",
+                            "query",
+                            query -> search(e, choices, query)));
+        return choices.stream().filter(cb -> e.visible(cb.getToolDefinition().name())).toList();
     }
 
-    private ToolCallback callback(
-            String name, String description, String arg, Function<String, String> handler) {
-        var properties =
-                arg == null ? Map.of() : Map.of(arg, Map.of("type", "string", "maxLength", 128));
-        String schema =
-                json.write(
-                        Map.of(
-                                "type",
-                                "object",
-                                "properties",
-                                properties,
-                                "additionalProperties",
-                                false,
-                                "required",
-                                arg == null ? List.of() : List.of(arg)));
-        ToolDefinition meta =
-                ToolDefinition.builder()
-                        .name(name)
-                        .description(description)
-                        .inputSchema(schema)
-                        .build();
-        return new ToolCallback() {
-            @Override
-            public ToolDefinition getToolDefinition() {
-                return meta;
-            }
-
-            @Override
-            public String call(String args) {
-                try {
-                    var node = json.mapper().readTree(args);
-                    if (!node.isObject()
-                            || node.size() != properties.size()
-                            || (arg != null
-                                    && (!node.path(arg).isTextual()
-                                            || !Rights.validValue(node.get(arg).asText()))))
-                        throw Fault.invalid("工具参数不匹配");
-                    return handler.apply(arg == null ? "" : node.get(arg).asText());
-                } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
-                    throw Fault.invalid("工具参数无法解析");
-                }
-            }
-        };
+    private String search(Execution e, List<ToolCallback> choices, String query) {
+        var matches = new LinkedHashMap<String, String>();
+        for (var cb : choices) {
+            var meta = cb.getToolDefinition();
+            if ((meta.name() + " " + meta.description())
+                    .toLowerCase(Locale.ROOT)
+                    .contains(query.strip().toLowerCase(Locale.ROOT)))
+                matches.put(meta.name(), meta.description());
+        }
+        e.discovered(matches.keySet());
+        return matches.isEmpty() ? "没有匹配的可用工具。不得猜测工具名或编造结果。" : json.write(matches);
     }
 }
