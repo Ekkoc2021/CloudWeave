@@ -15,7 +15,8 @@ class AccessApi {
 
     record Version(@Min(1) long expectedVersion) {}
 
-    record Delegate(@NotNull @Valid Rights rights, @Min(1) @Max(900) int seconds) {}
+    record Delegate(
+            @NotNull @Valid Rights rights, @Min(1) @Max(900) int seconds, boolean singleRun) {}
 
     private final Memberships members;
     private final Delegations grants;
@@ -60,7 +61,7 @@ class AccessApi {
 
     @PostMapping("/v1/delegations")
     Delegations.Ticket delegate(@Caller Actor a, @Valid @RequestBody Delegate request) {
-        return grants.issue(a, request.rights(), request.seconds());
+        return grants.issue(a, request.rights(), request.seconds(), request.singleRun());
     }
 
     @GetMapping("/v1/delegations")

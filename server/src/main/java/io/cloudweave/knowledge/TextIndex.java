@@ -5,12 +5,12 @@ import io.cloudweave.common.Fault;
 import java.util.*;
 import java.util.regex.Pattern;
 
-final class TextIndex {
+public final class TextIndex {
     private static final Pattern WORD = Pattern.compile("[a-z0-9]+|\\p{IsHan}+");
 
     private TextIndex() {}
 
-    static List<String> keywords(String text) {
+    public static List<String> keywords(String text) {
         var terms = new LinkedHashSet<String>();
         var words = WORD.matcher(text.toLowerCase(Locale.ROOT));
         while (words.find() && terms.size() < 512) {

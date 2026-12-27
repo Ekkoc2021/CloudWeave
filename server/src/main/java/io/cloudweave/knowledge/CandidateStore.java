@@ -41,6 +41,22 @@ select s.id,s.kb,s.document_key,s.title,s.locator,s.revision,s.content,m.lr,m.vr
 from merged m join cw_chunk s on s.id=m.id
 """;
 
+    // Let the GIN index discard non-matches before ranking. Scope remains inside LIMIT.
+    private static final String TERMS =
+            """
+with best as materialized (
+ select id,kb,document_key,locator,ts_rank_cd(keywords,q) as score
+ from cw_chunk cross join to_tsquery('simple',?) q
+ where project=? and active and jsonb_exists(?::jsonb,kb)
+ and (? or jsonb_exists(?::jsonb,kb||'/'||document_key))
+ and keywords @@ q
+ order by score desc,kb,document_key,length(locator),locator,id limit ?
+)
+select c.id,c.kb,c.document_key,c.title,c.locator,c.revision,c.content,
+ row_number() over(order by b.score desc,b.kb,b.document_key,length(b.locator),b.locator,b.id) lr,0 vr
+from best b join cw_chunk c on c.id=b.id where b.score>0
+""";
+
     List<Ranking.Hit> recall(
             Actor actor,
             List<String> bases,
@@ -50,8 +66,7 @@ from merged m join cw_chunk s on s.id=m.id
             boolean keyword) {
         var terms =
                 keyword ? TextIndex.keywords(query).stream().limit(64).toList() : List.<String>of();
-        return db.query(
-                QUERY,
+        org.springframework.jdbc.core.RowMapper<Ranking.Hit> mapper =
                 (rs, i) ->
                         new Ranking.Hit(
                                 new Knowledge.Source(
@@ -63,7 +78,22 @@ from merged m join cw_chunk s on s.id=m.id
                                         rs.getString("kb"),
                                         rs.getString("document_key")),
                                 rs.getInt("lr"),
-                                rs.getInt("vr")),
+                                rs.getInt("vr"));
+        if (vector == null) {
+            if (terms.isEmpty()) return List.of();
+            return db.query(
+                    TERMS,
+                    mapper,
+                    String.join(" | ", terms),
+                    actor.project(),
+                    json.write(bases),
+                    actor.fullLibrary(),
+                    json.write(actor.rights().documents()),
+                    p.recallK());
+        }
+        return db.query(
+                QUERY,
+                mapper,
                 vector,
                 terms.isEmpty() ? null : String.join(" | ", terms),
                 actor.project(),

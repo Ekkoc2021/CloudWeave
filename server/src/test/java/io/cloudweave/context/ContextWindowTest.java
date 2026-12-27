@@ -19,7 +19,20 @@ class ContextWindowTest {
 
     private static MemoryProfile settings() {
         return new MemoryProfile(
-                "例", MemoryProfile.Mode.STRUCTURED, 512, 24, 1, 180, 64, 3, 70, 85, 90, 30, 2000);
+                "例",
+                MemoryProfile.Mode.STRUCTURED,
+                512,
+                24,
+                1,
+                180,
+                64,
+                3,
+                70,
+                85,
+                90,
+                30,
+                2000,
+                null);
     }
 
     @Test
@@ -90,7 +103,8 @@ class ContextWindowTest {
                             85,
                             90,
                             7,
-                            500);
+                            500,
+                            null);
             var view =
                     ContextWindow.select(List.of(new Frame(UUID.randomUUID(), t)), p, 3, 12000, 1);
             assertEquals(

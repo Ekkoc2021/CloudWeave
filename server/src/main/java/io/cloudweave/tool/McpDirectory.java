@@ -93,6 +93,7 @@ class McpDirectory {
                                 "search_tools",
                                 "current_date",
                                 "export_report",
+                                "dispatch_ticket",
                                 "pause_schedule")
                         .contains(name);
     }

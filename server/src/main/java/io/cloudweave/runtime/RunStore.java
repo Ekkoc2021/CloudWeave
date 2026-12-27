@@ -154,6 +154,22 @@ values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 secon
                         node,
                         slot);
         if (count != 1) throw Fault.conflict("当前会话已有任务执行中");
+        if (a.channel() == io.cloudweave.identity.MemberProfile.Channel.DELEGATED) {
+            // All admission changes, including the quota reservation, roll back if another key won.
+            int bound =
+                    db.update(
+                            """
+update cw_delegation set bound_run=case when task_release is null then null else ? end
+where project=? and member=? and id=? and revoked_at is null and expires_at>clock_timestamp()
+and (task_release is null or (task_release=? and bound_run is null))
+""",
+                            id,
+                            a.project(),
+                            a.user(),
+                            UUID.fromString(a.client().substring(2)),
+                            published.id());
+            if (bound != 1) throw Fault.conflict("任务授权已失效、已绑定或版本不一致");
+        }
         if (trial != null) db.update("update cw_run set trial=? where id=?", trial, id);
         if (flow != null)
             db.update(
@@ -172,16 +188,63 @@ values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 secon
                         flow)) append(id, "run.cancelled", Map.of());
     }
 
+    // Empty arrays are non-null by schema. Skip SQL function setup only when there is nothing to validate.
+    private static final String VISIBLE =
+            """
+id=? and project=? and client=? and actor=? and forgotten_at is null
+and case when citations='[]'::jsonb then true else cw_live_sources(project,citations) end
+and case when context_sources='[]'::jsonb then true else cw_live_sources(project,context_sources) end
+and case when flow_id is null then true else cw_flow_visible(flow_id) end
+""";
+
+    record Page(boolean terminal, List<Run.Event> events) {}
+
+    private record Batch(String agent, UUID release, Page page) {}
+
+    // Status and events must come from the same snapshot. Do not decode entire prompts and answers.
+    Page page(Actor a, UUID id, int cursor) {
+        identities.fresh(a);
+        var batch =
+                db.query(
+                        """
+select r.status,r.agent_key,r.release_id,e.seq,e.kind,e.data
+from cw_run r left join lateral (
+select seq,kind,data from cw_event where run_id=r.id and seq>? order by seq limit 100
+) e on true where
+"""
+                                + VISIBLE
+                                + " order by e.seq",
+                        rs -> {
+                            if (!rs.next()) throw Fault.missing();
+                            var agent = rs.getString(2);
+                            var release = rs.getObject(3, UUID.class);
+                            boolean done = !Set.of("queued", "running").contains(rs.getString(1));
+                            var events = new ArrayList<Run.Event>();
+                            do {
+                                if (rs.getObject(4) != null)
+                                    events.add(
+                                            new Run.Event(
+                                                    rs.getInt(4),
+                                                    rs.getString(5),
+                                                    rs.getString(6)));
+                            } while (rs.next());
+                            return new Batch(agent, release, new Page(done, events));
+                        },
+                        cursor,
+                        id,
+                        a.project(),
+                        a.client(),
+                        a.user());
+        catalog.version(a, batch.agent(), batch.release());
+        return batch.page();
+    }
+
     public Run require(Actor a, UUID id) {
         identities.fresh(a);
         var run =
                 db
                         .query(
-                                "select * from cw_run where id=? and project=? and client=? and"
-                                        + " actor=? and forgotten_at is null and"
-                                        + " cw_live_sources(project,citations) and"
-                                        + " cw_live_sources(project,context_sources) and"
-                                        + " cw_flow_visible(flow_id)",
+                                "select * from cw_run where " + VISIBLE,
                                 this::map,
                                 id,
                                 a.project(),

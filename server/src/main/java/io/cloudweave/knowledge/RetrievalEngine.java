@@ -29,6 +29,7 @@ class RetrievalEngine {
     record Page(String indexVersion, List<Source> items, Trace trace) {}
 
     private final Knowledge knowledge;
+    private final DocumentHeat heat;
     private final LibraryBudget budget;
     private final RetrievalPlans plans;
     private final CandidateStore candidates;
@@ -45,7 +46,9 @@ class RetrievalEngine {
             Reranker ranker,
             HotQueries cache,
             Identities identities,
-            io.cloudweave.governance.InferenceMeter meter) {
+            io.cloudweave.governance.InferenceMeter meter,
+            DocumentHeat heat) {
+        this.heat = heat;
         this.meter = meter;
         this.knowledge = knowledge;
         this.budget = budget;
@@ -108,6 +111,7 @@ class RetrievalEngine {
         var hot = p.hotSeconds() == 0 ? Optional.<List<Source>>empty() : cache.get(key);
         if (hot.isPresent()) {
             ensureCurrent(actor, key, base);
+            heat.record(actor, hot.get());
             return new Page(
                     "v" + version,
                     hot.get(),
@@ -156,6 +160,7 @@ class RetrievalEngine {
         }
         ensureCurrent(actor, key, base);
         var items = sorted.stream().limit(topK).toList();
+        heat.record(actor, items);
         if (fallback.isEmpty()) cache.record(key, p.hotSeconds(), items);
         return new Page(
                 "v" + version,

@@ -20,8 +20,11 @@ public class FlowEffects {
     private final Audit audit;
     private final Guard guard;
     private final Identities access;
+    private final TicketOutbox tickets;
 
-    public FlowEffects(JdbcTemplate db, Audit audit, Guard guard, Identities access) {
+    public FlowEffects(
+            JdbcTemplate db, Audit audit, Guard guard, Identities access, TicketOutbox tickets) {
+        this.tickets = tickets;
         this.db = db;
         this.audit = audit;
         this.guard = guard;
@@ -31,6 +34,13 @@ public class FlowEffects {
     static String instruction(Node node) {
         var effect = node.effect();
         if (effect == null) return node.text();
+        if (effect.kind() == Operation.DISPATCH_TICKET)
+            return "【批准后排队派发工单 "
+                    + effect.target()
+                    + " 版本 "
+                    + effect.version()
+                    + "，交付结果见工单台账】 "
+                    + Objects.toString(node.text(), "");
         String prefix =
                 effect.kind() == Operation.EXPORT_REPORT
                         ? "批准后将本次材料生成可下载副本"
@@ -39,7 +49,9 @@ public class FlowEffects {
     }
 
     static void authorize(Actor actor, String key, Effect e) {
-        if (e.kind() == Operation.PAUSE_SCHEDULE) actor.manage();
+        if (e.kind() == Operation.DISPATCH_TICKET) {
+            if (!actor.canCall("dispatch_ticket", e.target())) throw Fault.forbidden();
+        } else if (e.kind() == Operation.PAUSE_SCHEDULE) actor.manage();
         else if (!actor.canCall("export_report", key)) throw Fault.forbidden();
     }
 
@@ -53,6 +65,7 @@ public class FlowEffects {
         var policy = guard.current(row.project()).config();
         policy.allow(e.kind().name().toLowerCase(Locale.ROOT));
         switch (e.kind()) {
+            case DISPATCH_TICKET -> reviewer.own();
             case EXPORT_REPORT -> guard.check(requester, content, null);
             case PAUSE_SCHEDULE -> {
                 reviewer.own();
@@ -79,6 +92,7 @@ values(?,?,?,?,?,?,clock_timestamp()+?*interval '1 minute')
                 e.version(),
                 e.kind() == Operation.EXPORT_REPORT ? content : null,
                 policy.retentionMinutes());
+        if (e.kind() == Operation.DISPATCH_TICKET) tickets.enqueue(reviewer, row, node);
         audit.record(
                 reviewer,
                 "effect." + e.kind().name().toLowerCase(Locale.ROOT),

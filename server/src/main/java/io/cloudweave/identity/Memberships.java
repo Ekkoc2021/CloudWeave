@@ -46,6 +46,7 @@ class Memberships {
         var allowed = new java.util.HashSet<>(tools.allowed(actor));
         // This grant is consumed only by workflow effects, never exposed as an MCP schema.
         allowed.add("export_report");
+        allowed.add("dispatch_ticket");
         for (var item : rights.objects()) {
             String[] pair = item.split("/");
             if (pair[0].equals("export_report")

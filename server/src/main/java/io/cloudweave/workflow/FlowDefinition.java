@@ -48,7 +48,8 @@ public record FlowDefinition(
 
     public enum Operation {
         EXPORT_REPORT,
-        PAUSE_SCHEDULE
+        PAUSE_SCHEDULE,
+        DISPATCH_TICKET
     }
 
     public record Effect(@NotNull Operation kind, String target, @Positive Long version) {}
@@ -89,7 +90,14 @@ public record FlowDefinition(
             Json.key(id);
             if (effect != null) {
                 if (kind != Kind.APPROVAL) throw Fault.invalid("动作只能绑定在审批节点");
-                if (effect.kind() == Operation.PAUSE_SCHEDULE) {
+                if (effect.kind() == Operation.DISPATCH_TICKET) {
+                    if (!END.equals(next)
+                            || review != Review.OWNER
+                            || effect.target() == null
+                            || !effect.target().matches("WO-[A-Z0-9-]{1,60}")
+                            || effect.version() == null)
+                        throw Fault.invalid("派单仅可在终点由负责人审核，须提供 WO- 工单号和版本");
+                } else if (effect.kind() == Operation.PAUSE_SCHEDULE) {
                     if (review != Review.OWNER
                             || effect.target() == null
                             || effect.version() == null)

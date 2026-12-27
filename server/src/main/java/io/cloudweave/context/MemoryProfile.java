@@ -20,7 +20,20 @@ public record MemoryProfile(
         @Min(2) @Max(99) int ready,
         @Min(3) @Max(100) int compact,
         @Min(1) @Max(365) int retentionDays,
-        @Min(250) @Max(5000) int shadowTimeoutMs) {
+        @Min(250) @Max(5000) int shadowTimeoutMs,
+        @jakarta.validation.Valid Archive archive) {
+    public enum Search {
+        KEYWORD,
+        HYBRID
+    }
+
+    public record Archive(
+            @NotNull Search mode,
+            @Min(1) @Max(4) int topK,
+            @Min(32) @Max(512) int tokens,
+            @Size(max = 86) String embeddingRef,
+            boolean fallback) {}
+
     public enum Mode {
         WINDOW,
         STRUCTURED,
@@ -28,6 +41,16 @@ public record MemoryProfile(
     }
 
     public void check() {
+        if (archive != null) {
+            if (archive.tokens > tokenBudget || archive.topK > archiveTurns)
+                throw Fault.invalid("历史检索超过回看窗口或预算");
+            if (archive.mode == Search.HYBRID) {
+                if (archive.embeddingRef == null
+                        || !archive.embeddingRef.matches("[a-z][a-z0-9._-]{0,63}@[1-9][0-9]{0,17}"))
+                    throw Fault.invalid("混合检索须绑定向量模型版本");
+            } else if (archive.embeddingRef != null || archive.fallback)
+                throw Fault.invalid("词项检索不使用向量或降级");
+        }
         if (!(warn < ready && ready < compact)) throw Fault.invalid("三档水位须严格递增");
         if (keepTurns > archiveTurns || summaryTokens + hotTokens >= tokenBudget)
             throw Fault.invalid("近期轮数或摘要与偏好预算超出范围");
@@ -37,6 +60,7 @@ public record MemoryProfile(
     }
 
     public void bind(int turns) {
+        if (archive != null && archiveTurns <= turns) throw Fault.invalid("历史检索的回看轮数需大于近期窗口");
         if (archiveTurns < turns || keepTurns > turns)
             throw Fault.invalid("需满足保留轮数 ≤ 应用历史轮数 ≤ 回看轮数");
     }

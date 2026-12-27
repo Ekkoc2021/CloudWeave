@@ -12,7 +12,14 @@ import java.util.*;
 
 @Service
 class Delegations {
-    record Grant(UUID id, String member, Rights rights, Instant expiresAt, boolean active) {}
+    record Grant(
+            UUID id,
+            String member,
+            Rights rights,
+            Instant expiresAt,
+            boolean active,
+            UUID taskRelease,
+            UUID boundRun) {}
 
     record Ticket(UUID id, String token, Instant expiresAt) {
         @Override
@@ -34,19 +41,33 @@ class Delegations {
     }
 
     @Transactional
-    public Ticket issue(Actor a, Rights rights, int seconds) {
+    public Ticket issue(Actor a, Rights rights, int seconds, boolean singleRun) {
         if (!a.delegable()) throw Fault.forbidden();
         rights.check();
         if (rights.agents().size() != 1 || !a.rights().covers(rights)) throw Fault.forbidden();
         identities.fresh(a);
+        UUID release = null;
+        if (singleRun) {
+            release =
+                    db
+                            .queryForList(
+                                    "select active_id from cw_agent where project=? and agent_key=?"
+                                            + " and active_id is not null for share",
+                                    UUID.class,
+                                    a.project(),
+                                    rights.agents().iterator().next())
+                            .stream()
+                            .findFirst()
+                            .orElseThrow(Fault::missing);
+        }
         var until = Instant.now().plusSeconds(seconds);
         if (until.isAfter(a.validUntil())) until = a.validUntil();
         var id = UUID.randomUUID();
         var secret = Credential.generate(true);
         db.update(
                 """
-insert into cw_delegation(id,project,member,parent_scope,rights,secret_hash,expires_at)
-values(?,?,?,?,?::jsonb,?,?)
+insert into cw_delegation(id,project,member,parent_scope,rights,secret_hash,expires_at,task_release)
+values(?,?,?,?,?::jsonb,?,?,?)
 """,
                 id,
                 a.project(),
@@ -54,7 +75,8 @@ values(?,?,?,?,?::jsonb,?,?)
                 scope(a),
                 json.write(rights),
                 Credential.digest(secret),
-                Timestamp.from(until));
+                Timestamp.from(until),
+                release);
         audit.record(a, "access.delegated", id + "/" + rights.agents().iterator().next());
         return new Ticket(id, secret, until);
     }
@@ -78,7 +100,9 @@ where d.project=? and (? or d.parent_scope=?) order by d.created_at desc limit 1
                                 r.getString("member"),
                                 json.read(r.getString("rights"), Rights.class),
                                 r.getTimestamp("expires_at").toInstant(),
-                                r.getBoolean("active")),
+                                r.getBoolean("active"),
+                                r.getObject("task_release", UUID.class),
+                                r.getObject("bound_run", UUID.class)),
                 a.project(),
                 a.role() == MemberProfile.Role.OWNER,
                 scope(a));

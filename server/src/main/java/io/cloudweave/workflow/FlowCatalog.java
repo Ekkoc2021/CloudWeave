@@ -31,6 +31,7 @@ public class FlowCatalog {
     private final JdbcTemplate db;
     private final FlowGraph graph;
     private final Identities identities;
+    private final TicketGateway tickets;
     private final ToolInputContract tools;
 
     public FlowCatalog(
@@ -39,7 +40,9 @@ public class FlowCatalog {
             JdbcTemplate db,
             FlowGraph graph,
             Identities identities,
-            ToolInputContract tools) {
+            ToolInputContract tools,
+            TicketGateway tickets) {
+        this.tickets = tickets;
         this.registry = registry;
         this.apps = apps;
         this.db = db;
@@ -66,6 +69,8 @@ public class FlowCatalog {
             def.check();
             for (var n : def.nodes()) {
                 var e = n.effect();
+                if (e != null && e.kind() == FlowDefinition.Operation.DISPATCH_TICKET)
+                    tickets.endpoint(a.project());
                 if (e != null
                         && e.kind() == FlowDefinition.Operation.PAUSE_SCHEDULE
                         && !Boolean.TRUE.equals(

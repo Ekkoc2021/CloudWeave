@@ -80,7 +80,8 @@ public class RunApi {
             @PathVariable UUID id,
             @RequestHeader(name = "Last-Event-ID", defaultValue = "0") int after) {
         if (after < 0) throw Fault.invalid("无效的事件序号");
-        if (store.require(a, id).terminal() && store.events(id, after).isEmpty())
+        var initial = store.page(a, id, after);
+        if (initial.terminal() && initial.events().isEmpty())
             return ResponseEntity.noContent().build();
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
@@ -93,8 +94,8 @@ public class RunApi {
                             var until = Instant.now().plusSeconds(105);
                             try {
                                 while (Instant.now().isBefore(until)) {
-                                    var current = store.require(a, id);
-                                    var events = store.events(id, cursor);
+                                    var current = store.page(a, id, cursor);
+                                    var events = current.events();
                                     for (var e : events) {
                                         String block =
                                                 "id: "
@@ -114,7 +115,8 @@ public class RunApi {
                                     }
                                     out.flush();
                                     if (current.terminal() && events.size() < 100) return;
-                                    if (events.size() < 100) Thread.sleep(240);
+                                    if (events.size() < 100)
+                                        Thread.sleep(events.isEmpty() ? 240 : 100);
                                 }
                             } catch (InterruptedException e) {
                                 Thread.currentThread().interrupt();
