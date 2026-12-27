@@ -3,7 +3,8 @@
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
 - [离线学习手册](docs/guide.html) 在浏览器直接打开，包含流程图、操作实验、取舍和审查。
-- [实际可配清单与三份草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
+- [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
+- [应用 14 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
 - [运行 API](docs/agent-runtime.openapi.json) · [迭代顺序](docs/plan.md) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
 
@@ -35,6 +36,14 @@ java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
 
 模型地址不含末尾 /v1。部署参数见 [application.yml](server/src/main/resources/application.yml)。要替换演示身份，按项目配置完整 cw.clients 列表。共享服务令牌不能区分终端员工，正式接入前需要网关身份委托或企业登录。使用外部模型前确认数据可出域。Compose 仅用于开发。
 
+## 配置顺序
+
+1. 运维登记模型线路。默认的 `chat`、`embed` 来自上表。其他线路由部署端配置 `cw.inference.backends[]` 下的 `project`、`alias`、`kind`、`url`、`key`、`allowedModels`，按项目授权。真实凭证通过部署环境注入。不要开启测试用的回环 HTTP。
+2. 管理员在「模型中心」选择服务、模型和能力，保存版本并按需发起计费探测。知识库首次导入时绑定向量版本。切换向量模型请新建索引。
+3. 在「容错策略」选择可恢复错误、尝试次数、退避、熔断、冷却、备用版本及向量异常时的字词检索开关。没有独立备用线路时留空备用。切勿用同一服务的两个别名伪装冗余。
+4. 在「配置与发布」选择「自由组合」，按需启用历史、知识、工具、必调清单和 Skill，绑定对话模型与策略版本并发布。旧应用仍可用原有三模板。修改模型或策略会生成新版本，需重新绑定并发布。停用会阻断该标识所有历史版本的后续解析。
+5. 用独立应用页验证，复制 runId 到「容错策略」看尝试明细。业务后端只调用运行 API，不需引入平台 JAR。管理令牌仅用于管理端。
+
 ## 重跑验证
 
 请用独立测试库和合成资料。集成测试会领取队列任务，运行时不要共用业务库。先关闭应用，设置 CW_DB_TEST=true 及测试库连接，执行 `mvn -f server/pom.xml clean package`。未设置开关时仅执行单元测试。随后正常启动服务。
@@ -54,8 +63,28 @@ python scripts/knowledge_check.py
 
 仅验证 RAG 可运行 `python scripts/knowledge_check.py rag`。浏览器检查需本机可解析 Node 的 playwright 模块，并可通过 CW_CHROME 指向 Chrome 可执行文件，运行 `node scripts/browser_check.cjs`。该脚本会改写测试项目下的 assistant 和 manual，禁止对业务环境执行。
 
+### 05–07 组合及容错实验
+
+仅在隔离环境使用 [综合测试配置](deploy/test-resilience.json)。该文件已经包含模拟 MCP 的登记。将整个文件作为服务端环境变量 `SPRING_APPLICATION_JSON`，取代单独的测试登记后启动服务。例如在 PowerShell 中执行以下命令，保留上文的环境变量。
+
+```powershell
+$env:SPRING_APPLICATION_JSON = Get-Content -Raw -Encoding utf8 deploy/test-resilience.json
+java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
+```
+
+在两个独立终端运行 `python scripts/mcp_fixture.py` 和 `python scripts/model_fixture.py`。主机上的 18193 和 18194 仅供回环模拟。第三个终端需有 CW_ADMIN_TOKEN、CW_SECOND_TOKEN、CW_USER_TOKEN。先验证故障和页面，再停止其他测试流量运行四方案对照。
+
+```sh
+python scripts/resilience_check.py
+node scripts/centers_check.cjs
+python scripts/compare_policies.py result.json
+node scripts/guide_check.cjs
+```
+
+centers_check 会调用真实对话与向量服务，需给服务端注入真实密钥。故障与性能脚本只选择模拟模型。浏览器检查使用可解析的 playwright 模块和本机 Chrome，guide_check 仅检查离线手册。结束后关闭测试进程并清除本次的测试配置，切勿沿用模拟身份、服务或测试数据。结果见 [容错自测和审查](docs/verification/07-resilience.txt) 与 [对照样本](docs/verification/07-performance.json)。
+
 ## 服务边界
 
-`server` 是 Spring Boot 模块化单体。catalog 管发布，identity 解析服务身份，runtime 负责任务与图，knowledge 负责索引和检索，tool 对接授权工具，context 提供记忆接口，model 隔离模型适配。web 提供原生页面。发布配置保存在 PostgreSQL，模型端点和 MCP 登记按部署配置。OpenViking 只预留接口。
+`server` 是 Spring Boot 模块化单体。catalog 管发布，identity 解析服务身份，runtime 负责任务与图，knowledge 负责索引和检索，tool 对接授权工具，context 提供记忆接口，model 隔离模型适配，registry 管版本化资源，resilience 管策略、熔断及尝试记录。web 提供原生页面。发布配置保存在 PostgreSQL，模型端点和 MCP 登记按部署配置。OpenViking 只预留接口。
 
 对外部署前核对 [手册中的上线清单](docs/guide.html#review)。默认未提供员工 SSO、写操作审批、任意脚本执行、文档级 ACL、自动清理和多副本容灾保证。

@@ -1,0 +1,132 @@
+// Run with Node.js and Playwright against the checked-in offline manual.
+const { chromium } = require('playwright');
+const { pathToFileURL } = require('node:url');
+const { resolve, dirname } = require('node:path');
+const assert = require('node:assert/strict');
+
+async function checkPerformanceReport(page) {
+  const results = require('../docs/verification/07-performance.json');
+  const rows = await page.locator('#measure .table').first().locator('tbody tr').evaluateAll(
+    items => items.map(row => Array.from(row.cells, cell => cell.textContent))
+  );
+  const scenarios = {healthy:'健康', quarter:'每四次故障一次', outage:'主模型持续故障'};
+  const methods = {direct:'直接调用', retry:'同模型重试', backup:'直接主备', breaker:'主备 + 熔断'};
+  assert.equal(rows.length, 12);
+  for (const [name, {samples, summary}] of Object.entries(results)) {
+    const [scenario, method] = name.split('-');
+    const row = rows.find(r => r[0] === scenarios[scenario] && r[1] === methods[method]);
+    assert.ok(row, name);
+    const sorted = samples.map(s => s.ms).sort((a, b) => a - b);
+    assert.equal(sorted.length, 24);
+    assert.equal(summary.n, sorted.length);
+    const sum = key => samples.reduce((total, sample) => total + Number(sample[key]), 0);
+    assert.equal(summary.success, sum('ok'));
+    assert.equal(summary.calls, sum('calls'));
+    assert.equal(summary.skipped, sum('opened'));
+    // Samples have two decimal places. Displayed percentiles are rounded to one.
+    assert.ok(Math.abs((sorted[11] + sorted[12]) / 2 - summary.p50) <= .05001);
+    assert.ok(Math.abs(sorted[22] - summary.p95) <= .05001);
+    assert.deepEqual(row.slice(2).map(Number),
+      [summary.success, summary.p50, summary.p95, summary.calls, summary.skipped]);
+  }
+  assert.equal(Object.keys(results).length, 12);
+  console.log('PASS 288 observations, 12 summaries and all comparison rows');
+}
+
+async function inspect(browser) {
+  const p=await browser.newPage({viewport:{width:1366,height:900},reducedMotion:'reduce'});
+  const problems=[];
+  p.on('pageerror',e=>problems.push(e.message));
+  p.on('request',req=>{ if(!req.url().startsWith('file:'))problems.push('Network') });
+  const manual=resolve(process.argv[2]||resolve(__dirname,'../docs/guide.html'));
+  await p.goto(pathToFileURL(manual).href);
+  const fs=require('node:fs');
+  const links=await p.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')));
+  for(const link of links){
+    if(link.startsWith('#'))assert.equal(await p.locator(link).count(),1,link);
+    else assert.ok(fs.existsSync(resolve(dirname(manual),link)),link);
+  }
+  const spec=fs.readFileSync(resolve(__dirname,'../server/src/main/java/io/cloudweave/catalog/AgentSpec.java'),'utf8');
+  const fields=[...spec.split('public AgentSpec(')[0].matchAll(/(?:String|Mode|int| String>) (\w+)[,)]/g)].map(x=>x[1]);
+  const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
+  assert.deepEqual(documented.sort(),fields.sort());
+  console.log('PASS AgentSpec fields',fields.length,'links',links.length);
+  assert.equal(await p.locator('section').count(),19);
+  assert.equal(await p.locator('figure').count(),10);
+  const fits=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  await fits();
+  await p.fill('#filter','OpenViking');
+  assert.ok(await p.locator('nav a:visible').count()<8);
+  await p.locator('nav [href="#memory"]').click();
+  await p.fill('#filter','');
+  await p.click('[href="#graph"]');
+  await p.click('.modes button:text-is("AGENT")');
+  assert.match(await p.textContent('#detail'),/重新决策/);
+  await p.click('.modes button:text-is("COMPOSED")');
+  assert.match(await p.textContent('#detail'),/可选工具/);
+  await p.click('nav [href="#measure"]');
+  await checkPerformanceReport(p);
+  for(const [k,t] of [['healthy','24 轮 / 24 次'],['quarter','24 轮 / 30 次'],['outage','24 轮 / 26 次']]){
+   await p.selectOption('#workload',k);
+   assert.equal(await p.locator('[data-chart]:visible').count(),1);
+   assert.equal(await p.locator('[data-chart]:visible .meterRow span').last().textContent(),t);
+  }
+  await p.click('nav [href="#tests"]');
+  await p.locator('#tests summary').last().click();
+  assert.equal(await p.locator('details[open]').count(),1);
+  const figures=await p.evaluate(()=>[...document.querySelectorAll('figure svg')].map(svg=>[...svg.querySelectorAll('g')].every(g=>{
+  const rect=g.querySelector('rect').getBoundingClientRect();
+  return [...g.querySelectorAll('text')].every(t=>t.getBoundingClientRect().left>=rect.left-1 && t.getBoundingClientRect().right<=rect.right+1);
+  })));
+  console.log('diagram labels fit',figures);
+  assert.ok(figures.every(Boolean));
+  await p.click('nav [href="#matrix"]');
+  assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),118);
+  await p.selectOption('#cwGroup','10');
+  assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),12);
+  await p.fill('#cwQuery','failover');
+  assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),2);
+  const downloadPromise=p.waitForEvent('download');
+  await p.click('#cwSave');
+  const down=await downloadPromise;
+  const csv=require('node:fs').readFileSync(await down.path(),'utf8');
+  assert.equal(csv.split('\n').length,3);
+  assert.ok(csv.includes('faultTolerance.failover.chain'));
+  await p.fill('#cwQuery','nowhere56789');
+  assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),0);
+  assert.equal(await p.locator('#cwEmpty').isVisible(),true);
+  await p.click('#cwClear');
+  for(const [s,n] of Object.entries({P:10,D:1,F:16,L:22,N:69})){
+   await p.click('[data-pick="'+s+'"]');
+   assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),n);
+  }
+  await p.click('#cwClear');
+  await p.setViewportSize({width:390,height:844});
+  await p.click('#mobile button');
+  await p.click('nav [href="#overview"]');
+  await p.evaluate(()=>window.scrollTo(0,0));
+  await fits();
+  await p.click('.cwTop [href="#matrix"]');
+  await p.selectOption('#cwGroup','10');
+  assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),12);
+  await p.click('#cwClear');
+  console.log('PASS all 118 rows, per-status counts, 12 fault keys, CSV header + 2 matching rows, empty state and mobile filter');
+  for(const id of await p.locator('section').evaluateAll(nodes=>nodes.map(s=>s.id))){
+   await p.locator('#'+id).scrollIntoViewIfNeeded();await fits();
+  }
+  assert.deepEqual(problems,[]);
+  console.log('PASS 19 sections, 10 diagrams, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
+}
+
+async function main() {
+  const browser = await chromium.launch({executablePath:process.env.CW_CHROME, headless:true});
+  try {
+    await inspect(browser);
+  } finally {
+    await browser.close();
+  }
+}
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
