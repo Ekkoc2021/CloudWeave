@@ -74,7 +74,7 @@ record ArchiveRecall(
                 float[] vector = embed(e, target, query);
                 for (var f : candidates.stream().limit(VECTOR_WINDOW).toList()) {
                     double similarity = cosine(vector, embed(e, target, f.turn().question()));
-                    if (similarity >= 0.65) similarities.put(f, similarity);
+                    if (similarity >= plan.threshold()) similarities.put(f, similarity);
                 }
                 merge(scores, similarities, candidates);
             } catch (Fault error) {

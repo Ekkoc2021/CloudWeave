@@ -32,7 +32,12 @@ public record MemoryProfile(
             @Min(1) @Max(4) int topK,
             @Min(32) @Max(512) int tokens,
             @Size(max = 86) String embeddingRef,
-            boolean fallback) {}
+            boolean fallback,
+            @DecimalMin("0.1") @DecimalMax("1.0") Double minSimilarity) {
+        double threshold() {
+            return minSimilarity == null ? 0.65 : minSimilarity;
+        }
+    }
 
     public enum Mode {
         WINDOW,
@@ -48,8 +53,9 @@ public record MemoryProfile(
                 if (archive.embeddingRef == null
                         || !archive.embeddingRef.matches("[a-z][a-z0-9._-]{0,63}@[1-9][0-9]{0,17}"))
                     throw Fault.invalid("混合检索须绑定向量模型版本");
-            } else if (archive.embeddingRef != null || archive.fallback)
-                throw Fault.invalid("词项检索不使用向量或降级");
+            } else if (archive.embeddingRef != null
+                    || archive.fallback
+                    || archive.minSimilarity != null) throw Fault.invalid("词项检索不使用向量或降级");
         }
         if (!(warn < ready && ready < compact)) throw Fault.invalid("三档水位须严格递增");
         if (keepTurns > archiveTurns || summaryTokens + hotTokens >= tokenBudget)

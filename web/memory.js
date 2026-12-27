@@ -18,6 +18,7 @@ function memoryPreview(){
   el('archiveTokens').disabled=el('archiveK').disabled=!archive;
   el('archiveModelField').hidden=el('archiveFallbackField').hidden=!mixed;
   el('archiveModel').required=mixed;
+  el('archiveThreshold').disabled=el('archiveThresholdField').hidden=!mixed;
   const n=Number(value('tokenBudget'));
   text('budgetPreview',w<r && r<c ?
     ['提示','准备',basic?'窗口上限预警':'触发压缩'].map((label,i)=>label+' '+Math.ceil([w,r,c][i]*n/100)).join(' · ')+
@@ -36,6 +37,7 @@ function editMemory(item){
     el('archiveK').value=archive.topK;
     el('archiveTokens').value=archive.tokens;
     el('archiveFallback').checked=archive.fallback;
+    el('archiveThreshold').value=archive.minSimilarity??0.65;
   }
   if(item){
     const p=item.config;
@@ -70,6 +72,7 @@ listen(el('memoryForm'),'submit',async()=>{
   if(config.mode!=='SHADOW')config.shadowTimeoutMs=2000;
   const mode=value('archiveMode');
   if(mode)config.archive={mode,topK:+value('archiveK'),tokens:+value('archiveTokens'),
+    minSimilarity:mode==='HYBRID'?+value('archiveThreshold'):null,
     embeddingRef:mode==='HYBRID'?value('archiveModel'):null,fallback:mode==='HYBRID'&&el('archiveFallback').checked};
   const enabled=el('memoryEnabled').checked;
   if(!enabled && !confirm('停用所有版本？已绑定的应用会停止提供服务。'))return;

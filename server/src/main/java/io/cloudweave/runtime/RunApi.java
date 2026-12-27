@@ -20,6 +20,7 @@ public class RunApi {
     private final RunStore store;
     private final Worker worker;
     private final Gateway gateway;
+    private final int progressPollMs;
 
     private final io.cloudweave.governance.Admission admission;
 
@@ -27,7 +28,12 @@ public class RunApi {
             RunStore store,
             Worker worker,
             io.cloudweave.governance.Admission admission,
-            Gateway gateway) {
+            Gateway gateway,
+            @org.springframework.beans.factory.annotation.Value("${cw.events.progress-ms:240}")
+                    int progressPollMs) {
+        if (progressPollMs < 80 || progressPollMs > 240)
+            throw new IllegalArgumentException("cw.events.progress-ms 必须为 80–240 毫秒");
+        this.progressPollMs = progressPollMs;
         this.gateway = gateway;
         this.admission = admission;
         this.store = store;
@@ -116,7 +122,7 @@ public class RunApi {
                                     out.flush();
                                     if (current.terminal() && events.size() < 100) return;
                                     if (events.size() < 100)
-                                        Thread.sleep(events.isEmpty() ? 240 : 100);
+                                        Thread.sleep(events.isEmpty() ? 240 : progressPollMs);
                                 }
                             } catch (InterruptedException e) {
                                 Thread.currentThread().interrupt();
