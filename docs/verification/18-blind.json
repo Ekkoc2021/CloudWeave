@@ -1,0 +1,280 @@
+{
+  "fixture": "stage10 synthetic telecom, simulated raters only",
+  "replay": {
+    "k": 3,
+    "cases": 20,
+    "agreement": {
+      "pairs": 160,
+      "disagreements": 10,
+      "agreement": 0.9375,
+      "kappa": 0.75505
+    },
+    "thresholds": {
+      "minRecall": 0.9,
+      "maxFalse": 0.25,
+      "minEach": 2
+    },
+    "total": {
+      "HYBRID": {
+        "positives": 16,
+        "negatives": 4,
+        "hit1": 0.875,
+        "recall": 1.0,
+        "mrr": 0.9375,
+        "ndcg": 0.95387,
+        "falseReturns": 3,
+        "falseRate": 0.75,
+        "decision": "FAIL"
+      },
+      "KEYWORD": {
+        "positives": 16,
+        "negatives": 4,
+        "hit1": 0.5,
+        "recall": 0.5625,
+        "mrr": 0.53125,
+        "ndcg": 0.53943,
+        "falseReturns": 3,
+        "falseRate": 0.75,
+        "decision": "FAIL"
+      },
+      "RERANK": {
+        "positives": 16,
+        "negatives": 4,
+        "hit1": 1,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0,
+        "falseReturns": 2,
+        "falseRate": 0.5,
+        "decision": "FAIL"
+      },
+      "VECTOR": {
+        "positives": 16,
+        "negatives": 4,
+        "hit1": 1,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0,
+        "falseReturns": 2,
+        "falseRate": 0.5,
+        "decision": "FAIL"
+      }
+    },
+    "lines": {
+      "line-a": {
+        "HYBRID": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 0.75,
+          "recall": 1.0,
+          "mrr": 0.875,
+          "ndcg": 0.90773,
+          "falseReturns": 2,
+          "falseRate": 1,
+          "decision": "FAIL"
+        },
+        "KEYWORD": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 0.5,
+          "recall": 0.625,
+          "mrr": 0.5625,
+          "ndcg": 0.57887,
+          "falseReturns": 2,
+          "falseRate": 1,
+          "decision": "FAIL"
+        },
+        "RERANK": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 1,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "falseReturns": 1,
+          "falseRate": 0.5,
+          "decision": "FAIL"
+        },
+        "VECTOR": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 1,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "falseReturns": 1,
+          "falseRate": 0.5,
+          "decision": "FAIL"
+        }
+      },
+      "line-b": {
+        "HYBRID": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 1,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "falseReturns": 1,
+          "falseRate": 0.5,
+          "decision": "FAIL"
+        },
+        "KEYWORD": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 0.5,
+          "recall": 0.5,
+          "mrr": 0.5,
+          "ndcg": 0.5,
+          "falseReturns": 1,
+          "falseRate": 0.5,
+          "decision": "FAIL"
+        },
+        "RERANK": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 1,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "falseReturns": 1,
+          "falseRate": 0.5,
+          "decision": "FAIL"
+        },
+        "VECTOR": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 1,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "falseReturns": 1,
+          "falseRate": 0.5,
+          "decision": "FAIL"
+        }
+      }
+    }
+  },
+  "local": {
+    "k": 3,
+    "cases": 20,
+    "agreement": {
+      "pairs": 160,
+      "disagreements": 10,
+      "agreement": 0.9375,
+      "kappa": 0.75505
+    },
+    "thresholds": {
+      "minRecall": 0.9,
+      "maxFalse": 0.25,
+      "minEach": 2
+    },
+    "total": {
+      "BM25": {
+        "positives": 16,
+        "negatives": 4,
+        "hit1": 0.4375,
+        "recall": 0.5625,
+        "mrr": 0.5,
+        "ndcg": 0.51637,
+        "falseReturns": 3,
+        "falseRate": 0.75,
+        "decision": "FAIL"
+      },
+      "BM25_STRICT": {
+        "positives": 16,
+        "negatives": 4,
+        "hit1": 0.4375,
+        "recall": 0.5625,
+        "mrr": 0.5,
+        "ndcg": 0.51637,
+        "falseReturns": 2,
+        "falseRate": 0.5,
+        "decision": "FAIL"
+      },
+      "OVERLAP": {
+        "positives": 16,
+        "negatives": 4,
+        "hit1": 0.5,
+        "recall": 0.5625,
+        "mrr": 0.53125,
+        "ndcg": 0.53943,
+        "falseReturns": 3,
+        "falseRate": 0.75,
+        "decision": "FAIL"
+      }
+    },
+    "lines": {
+      "line-a": {
+        "BM25": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 0.5,
+          "recall": 0.625,
+          "mrr": 0.5625,
+          "ndcg": 0.57887,
+          "falseReturns": 2,
+          "falseRate": 1,
+          "decision": "FAIL"
+        },
+        "BM25_STRICT": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 0.5,
+          "recall": 0.625,
+          "mrr": 0.5625,
+          "ndcg": 0.57887,
+          "falseReturns": 1,
+          "falseRate": 0.5,
+          "decision": "FAIL"
+        },
+        "OVERLAP": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 0.5,
+          "recall": 0.625,
+          "mrr": 0.5625,
+          "ndcg": 0.57887,
+          "falseReturns": 2,
+          "falseRate": 1,
+          "decision": "FAIL"
+        }
+      },
+      "line-b": {
+        "BM25": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 0.375,
+          "recall": 0.5,
+          "mrr": 0.4375,
+          "ndcg": 0.45387,
+          "falseReturns": 1,
+          "falseRate": 0.5,
+          "decision": "FAIL"
+        },
+        "BM25_STRICT": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 0.375,
+          "recall": 0.5,
+          "mrr": 0.4375,
+          "ndcg": 0.45387,
+          "falseReturns": 1,
+          "falseRate": 0.5,
+          "decision": "FAIL"
+        },
+        "OVERLAP": {
+          "positives": 8,
+          "negatives": 2,
+          "hit1": 0.5,
+          "recall": 0.5,
+          "mrr": 0.5,
+          "ndcg": 0.5,
+          "falseReturns": 1,
+          "falseRate": 0.5,
+          "decision": "FAIL"
+        }
+      }
+    }
+  }
+}

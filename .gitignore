@@ -15,5 +15,6 @@ dist/
 *.key
 *.p12
 /.run/
+/.blind-local/
 __pycache__/
 *.pyc
