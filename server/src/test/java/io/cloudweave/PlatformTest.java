@@ -37,6 +37,86 @@ import java.util.concurrent.*;
 @EnabledIfEnvironmentVariable(named = "CW_DB_TEST", matches = "true")
 @AutoConfigureMockMvc
 class PlatformTest {
+    @Autowired io.cloudweave.registry.Registry resources;
+    @Autowired io.cloudweave.model.ModelDirectory directory;
+
+    @Test
+    void modelRevisionsCannotDriftOrCrossProjects() {
+        var a = access.resolve("testa", "test", "user");
+        var b = access.resolve("testb", "test", "user");
+        var first =
+                new io.cloudweave.model.ModelProfile(
+                        "一",
+                        io.cloudweave.model.ModelProfile.Kind.CHAT,
+                        "chat",
+                        "deepseek-v4-flash",
+                        0.2,
+                        1024,
+                        true,
+                        true);
+        var second =
+                new io.cloudweave.model.ModelProfile(
+                        "二", first.kind(), "chat", first.model(), 0.7, 2048, false, false);
+        var kind = io.cloudweave.registry.Registry.Kind.MODEL;
+        var type = io.cloudweave.model.ModelProfile.class;
+        resources.save(
+                a, kind, key, new io.cloudweave.registry.Registry.Change<>(0, true, first), type);
+        assertThatThrownBy(
+                        () ->
+                                resources.save(
+                                        a,
+                                        kind,
+                                        key,
+                                        new io.cloudweave.registry.Registry.Change<>(
+                                                0, true, first),
+                                        type))
+                .isInstanceOf(Fault.class);
+        resources.save(
+                a, kind, key, new io.cloudweave.registry.Registry.Change<>(1, true, second), type);
+        assertThat(resources.resolve(a, kind, key + "@1", type)).isEqualTo(first);
+        assertThatThrownBy(() -> resources.resolve(b, kind, key + "@1", type))
+                .isInstanceOf(Fault.class);
+        assertThatThrownBy(
+                        () ->
+                                directory.target(
+                                        a,
+                                        key + "@1",
+                                        io.cloudweave.model.ModelProfile.Kind.EMBEDDING))
+                .isInstanceOf(Fault.class);
+        resources.save(
+                a, kind, key, new io.cloudweave.registry.Registry.Change<>(2, false, second), type);
+        assertThatThrownBy(() -> resources.resolve(a, kind, key + "@1", type))
+                .isInstanceOf(Fault.class)
+                .hasMessageContaining("停用");
+    }
+
+    @Test
+    void modelCenterRejectsForeignEndpointsAndNonAdmins() throws Exception {
+        var actor = new Actor("testa", "web", "viewer", false, Set.of(), Set.of());
+        assertThatThrownBy(() -> directory.visible(actor)).isInstanceOf(Fault.class);
+        var profile =
+                new io.cloudweave.model.ModelProfile(
+                        "model",
+                        io.cloudweave.model.ModelProfile.Kind.CHAT,
+                        "bad",
+                        "name",
+                        0.0,
+                        256,
+                        true,
+                        true);
+        assertThatThrownBy(
+                        () -> directory.validate(access.resolve("testa", "test", "user"), profile))
+                .isInstanceOf(Fault.class);
+        mvc.perform(
+                        get("/admin/models/providers")
+                                .header(
+                                        "Authorization",
+                                        "Bearer test-placeholder-for-integration-00001"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].key").doesNotExist())
+                .andExpect(jsonPath("$[0].url").doesNotExist());
+    }
+
     @Autowired RunStore store;
     @Autowired ContextProvider memory;
     @Autowired MockMvc mvc;

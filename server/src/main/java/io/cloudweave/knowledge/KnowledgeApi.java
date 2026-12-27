@@ -18,9 +18,16 @@ class KnowledgeApi {
     }
 
     record Import(
-            @NotBlank @Size(max = 140) String title, @NotBlank @Size(max = 16000) String text) {}
+            @NotBlank @Size(max = 140) String title,
+            @NotBlank @Size(max = 16000) String text,
+            String embeddingRef) {}
 
     record Query(@NotBlank @Size(max = 4000) String query, @Min(1) @Max(20) Integer topK) {}
+
+    @GetMapping("/admin/knowledge-bases")
+    java.util.List<Knowledge.Index> indexes(@Caller Actor actor) {
+        return kb.list(actor);
+    }
 
     @PutMapping("/admin/knowledge-bases/{name}/documents/{key}")
     Knowledge.Indexed ingest(
@@ -28,7 +35,7 @@ class KnowledgeApi {
             @PathVariable String name,
             @PathVariable String key,
             @Valid @RequestBody Import body) {
-        return kb.ingest(actor, name, key, body.title(), body.text());
+        return kb.ingest(actor, name, key, body.title(), body.text(), body.embeddingRef());
     }
 
     @PostMapping("/v1/knowledge-bases/{name}/search")

@@ -6,11 +6,12 @@
 <title>CloudWeave · 应用中心</title>
 <link rel="stylesheet" href="/app.css">
 <script defer src="/app.js"></script>
+<script defer src="/centers.js"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
 <rect width="40" height="40" rx="11" fill="#176754"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#e7ffce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
-<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button></nav>
+<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="models" class="admin">模型中心</button></nav>
 <div id="account" hidden><span id="who"></span><button id="logout" class="quiet">退出</button></div></header>
 <main>
 <section id="entry">
@@ -51,11 +52,31 @@
 </form>
 </div>
 </section>
+<section id="models" hidden>
+<div class="row"><h1>模型中心</h1><button id="newModel">＋ 新建模型</button></div>
+<p>每次保存都会创建独立版本。停用将阻止对该标识所有版本的新调用。探测会消耗少量模型额度。</p>
+<div class="layout"><aside class="panel"><h3>项目模型</h3><div class="resources" id="modelList"></div></aside>
+<form class="panel" id="modelForm">
+<div class="row"><h2 id="modelTitle">新建模型</h2><label><input type="checkbox" checked id="modelActive">启用</label></div>
+<div class="grid"><label>模型标识<input id="modelKey" required placeholder="support"></label>
+<label>显示名称<input id="modelName" maxlength="80" required></label></div>
+<div class="grid"><label>用途<select id="modelKind"><option value="CHAT">对话</option><option value="EMBEDDING">向量 · 1024 维</option></select></label>
+<label>授权服务<select id="provider" required></select></label></div>
+<label>模型名称<select id="providerModel" required></select></label>
+<div class="grid" id="chatParams">
+<label>温度 · 0–2<input type="number" id="temperature" step="any" min="0" max="2" placeholder="供应商默认"></label>
+<label>最大输出 Token<input type="number" min="1" max="32768" value="2048" id="maxTokens"></label>
+<label><input type="checkbox" id="modelTools" checked>支持工具调用</label>
+<label><input type="checkbox" id="modelStreaming" checked>流式生成</label></div>
+<small>只显示部署方授权的服务与模型。能力声明需符合实际模型。探测仅验证基本生成或向量维度。</small>
+<div class="actions"><button class="primary">保存模型版本</button></div>
+<output id="probeResult"></output><div id="modelHistory"></div></form></div></section>
 <section id="kb" hidden>
 <h1>知识库</h1><p>以知识库标识绑定应用。相同文档标识会替换原文，已有应用立即使用新版。</p>
 <div class="grid equal">
 <form id="ingest" class="panel"><h2>导入文本</h2>
 <label>知识库标识<input id="kbKey" required placeholder="manual"></label>
+<label>向量模型 · 首次建库锁定<select id="embeddingRef"></select></label>
 <label>文档标识<input id="docKey" required placeholder="procedure"></label>
 <label>标题<input id="docTitle" maxlength="140" required></label>
 <label>正文<textarea id="docText" required rows="8" maxlength="16000" placeholder="最多 16,000 个字符。请勿输入敏感数据。"></textarea></label>

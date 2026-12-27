@@ -10,48 +10,43 @@ import org.springframework.ai.openai.api.OpenAiApi;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.retry.support.RetryTemplate;
-import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
-import java.net.URI;
 import java.time.Duration;
 import java.util.*;
 import java.util.function.Consumer;
 
-@Component
 class SpringModels implements ModelPort {
-    private final ModelProperties config;
+    private final ModelProfile profile;
     private final OpenAiChatModel chat;
     private final OpenAiEmbeddingModel vectors;
 
-    SpringModels(ModelProperties config) {
-        this.config = config;
+    SpringModels(ModelProfile profile, String url, String key) {
+        this.profile = profile;
         RetryTemplate once = RetryTemplate.builder().maxAttempts(1).build();
+        boolean configured = key != null && !key.isBlank();
         chat =
-                config.chatKey().isBlank()
-                        ? null
-                        : OpenAiChatModel.builder()
-                                .openAiApi(client(config.chatUrl(), config.chatKey()))
+                configured && profile.kind() == ModelProfile.Kind.CHAT
+                        ? OpenAiChatModel.builder()
+                                .openAiApi(client(url, key))
                                 .defaultOptions(options().build())
                                 .retryTemplate(once)
-                                .build();
+                                .build()
+                        : null;
         vectors =
-                config.embedKey().isBlank()
-                        ? null
-                        : new OpenAiEmbeddingModel(
-                                client(config.embedUrl(), config.embedKey()),
+                configured && profile.kind() == ModelProfile.Kind.EMBEDDING
+                        ? new OpenAiEmbeddingModel(
+                                client(url, key),
                                 MetadataMode.NONE,
                                 OpenAiEmbeddingOptions.builder()
-                                        .model(config.embedName())
+                                        .model(profile.model())
                                         .dimensions(1024)
                                         .build(),
-                                once);
+                                once)
+                        : null;
     }
 
     private static OpenAiApi client(String url, String key) {
-        URI uri = URI.create(url);
-        if (!"https".equals(uri.getScheme()) || uri.getUserInfo() != null)
-            throw new IllegalArgumentException("A secure model endpoint is required");
         var factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(Duration.ofSeconds(5));
         factory.setReadTimeout(Duration.ofSeconds(40));
@@ -64,8 +59,9 @@ class SpringModels implements ModelPort {
 
     private OpenAiChatOptions.Builder options() {
         return OpenAiChatOptions.builder()
-                .model(config.chatName())
-                .maxTokens(2048)
+                .model(profile.model())
+                .maxTokens(profile.maxTokens())
+                .temperature(profile.temperature())
                 .internalToolExecutionEnabled(false);
     }
 
@@ -76,6 +72,14 @@ class SpringModels implements ModelPort {
 
     @Override
     public String stream(List<Message> messages, Consumer<String> delta) {
+        if (!profile.streaming()) {
+            var reply =
+                    chat().call(new Prompt(messages, options().build())).getResult().getOutput();
+            if (reply.getText() == null || reply.getText().isBlank())
+                throw new Fault(502, "EMPTY_RESPONSE", "无有效正文");
+            delta.accept(reply.getText());
+            return reply.getText();
+        }
         StringBuilder answer = new StringBuilder();
         chat().stream(new Prompt(messages, options().build()))
                 .mapNotNull(r -> r.getResult() == null ? null : r.getResult().getOutput().getText())
@@ -97,7 +101,7 @@ class SpringModels implements ModelPort {
     @Override
     public AssistantMessage decide(List<Message> messages, List<ToolCallback> allowed) {
         var spec = options().toolCallbacks(allowed);
-        if (config.chatName().startsWith("deepseek-v4"))
+        if (profile.model().startsWith("deepseek-v4"))
             spec.extraBody(Map.of("thinking", Map.of("type", "disabled")));
         var request = new Prompt(messages, spec.build());
         return chat().call(request).getResult().getOutput();
@@ -118,6 +122,6 @@ class SpringModels implements ModelPort {
 
     @Override
     public String embeddingModel() {
-        return config.embedName();
+        return profile.model();
     }
 }

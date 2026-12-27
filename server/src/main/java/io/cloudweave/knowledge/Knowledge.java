@@ -2,7 +2,7 @@ package io.cloudweave.knowledge;
 
 import io.cloudweave.common.*;
 import io.cloudweave.identity.Actor;
-import io.cloudweave.model.ModelPort;
+import io.cloudweave.model.*;
 import io.cloudweave.runtime.Run;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -25,51 +25,61 @@ public class Knowledge {
 
     public record Indexed(String kb, long revision, int chunks) {}
 
-    private final ModelPort models;
+    private final ModelDirectory directory;
     private final JdbcTemplate db;
     private final TransactionTemplate tx;
     private final Audit audit;
     private final double threshold;
 
     Knowledge(
-            ModelPort models,
+            ModelDirectory directory,
             JdbcTemplate db,
             TransactionTemplate tx,
             Audit audit,
             @Value("${cw.semantic-threshold:0.48}") double threshold) {
-        this.models = models;
+        this.directory = directory;
         this.db = db;
         this.tx = tx;
         this.audit = audit;
         this.threshold = threshold;
     }
 
-    public Indexed ingest(Actor actor, String kb, String key, String title, String text) {
+    public Indexed ingest(
+            Actor actor, String kb, String key, String title, String text, String embeddingRef) {
         actor.manage();
         Json.key(kb);
         Json.key(key);
         var parts = TextIndex.split(text);
         String project = actor.project();
+        var existing = indexes(actor, kb);
+        if (!existing.isEmpty()
+                && embeddingRef != null
+                && !Objects.equals(existing.getFirst().embeddingRef(), embeddingRef))
+            throw Fault.conflict("知识库已锁定向量模型版本，切换请新建库");
+        String ref = existing.isEmpty() ? embeddingRef : existing.getFirst().embeddingRef();
+        var models = directory.target(actor, ref, ModelProfile.Kind.EMBEDDING).client();
         String model = models.embeddingModel();
         // Do not hold a JDBC connection while waiting on external inference.
         var vectors = parts.stream().map(models::embed).map(Arrays::toString).toList();
         return tx.execute(
                 status -> {
                     db.update(
-                            "insert into cw_kb(project,kb,model) values(?,?,?) on conflict do"
-                                    + " nothing",
+                            "insert into cw_kb(project,kb,model,embedding_ref) values(?,?,?,?) on"
+                                + " conflict do nothing",
                             project,
                             kb,
-                            model);
+                            model,
+                            ref);
                     var revisions =
                             db.queryForList(
                                     """
-update cw_kb set revision=revision+1 where project=? and kb=? and model=? returning revision
+update cw_kb set revision=revision+1 where project=? and kb=? and model=? and embedding_ref is not distinct from ? returning revision
 """,
                                     Long.class,
                                     project,
                                     kb,
-                                    model);
+                                    model,
+                                    ref);
                     if (revisions.isEmpty()) throw Fault.conflict("嵌入模型已变化，请另建索引");
                     long revision = revisions.getFirst();
                     db.update(
@@ -101,16 +111,29 @@ values(?,?,?,?,?,?,?,?::vector,to_tsvector('simple',?),?)
                 });
     }
 
-    public void check(Actor actor, String kb) {
+    public record Index(String kb, String model, String embeddingRef, long revision) {}
+
+    public List<Index> list(Actor actor) {
+        actor.manage();
+        return indexes(actor, null);
+    }
+
+    private List<Index> indexes(Actor actor, String kb) {
+        return db.query(
+                "select kb,model,embedding_ref,revision from cw_kb where project=? and"
+                    + " kb=coalesce(?,kb) order by kb",
+                (r, i) -> new Index(r.getString(1), r.getString(2), r.getString(3), r.getLong(4)),
+                actor.project(),
+                kb);
+    }
+
+    public ModelPort check(Actor actor, String kb) {
         if (!actor.canRead(kb)) throw Fault.missing();
-        var model =
-                db.queryForList(
-                        "select model from cw_kb where project=? and kb=?",
-                        String.class,
-                        actor.project(),
-                        kb);
-        if (model.isEmpty()) throw Fault.missing();
-        if (!models.embeddingModel().equals(model.getFirst())) throw Fault.conflict("向量模型与索引不匹配");
+        var index = indexes(actor, kb).stream().findFirst().orElseThrow(Fault::missing);
+        var models =
+                directory.target(actor, index.embeddingRef(), ModelProfile.Kind.EMBEDDING).client();
+        if (!models.embeddingModel().equals(index.model())) throw Fault.conflict("向量模型与索引不匹配");
+        return models;
     }
 
     // Scope precedes both candidate limits. Use ranks instead of comparing incomparable raw scores.
@@ -135,7 +158,7 @@ values(?,?,?,?,?,?,?,?::vector,to_tsvector('simple',?),?)
             """;
 
     public Page search(Actor actor, String kb, String query, int topK) {
-        check(actor, kb);
+        var models = check(actor, kb);
         var terms = TextIndex.keywords(query).stream().limit(64).toList();
         String lexical = terms.isEmpty() ? "cwemptyquery" : String.join(" | ", terms);
         String vector = Arrays.toString(models.embed(query));

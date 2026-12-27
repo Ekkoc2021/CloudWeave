@@ -25,7 +25,7 @@ class Security {
                                                 "/",
                                                 "/index.html",
                                                 "/app.css",
-                                                "/app.js",
+                                                "/app.js", "/centers.js",
                                                 "/apps/*",
                                                 "/actuator/health")
                                         .permitAll()

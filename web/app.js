@@ -89,6 +89,8 @@ function drawCards() {
 async function go(id) {
   if (running) throw Error('请先停止运行或等待本轮结束');
   if (id === 'edit') return edit();
+  if (id === 'models') await loadModels();
+  if (id === 'kb') await loadIndexes();
   if (id === 'home') {
     await refresh();
     el('search').value = '';
@@ -194,9 +196,10 @@ listen(el('ingest'),'submit',async () => {
   const kb = key('kbKey');
   const path = '/admin/knowledge-bases/'+kb+'/documents/'+key('docKey');
   text('indexed','');
-  const doc = await api(path,'PUT',{title:value('docTitle'),text:value('docText')});
+  const doc = await api(path,'PUT',{title:value('docTitle'),text:value('docText'),embeddingRef:value('embeddingRef')||null});
   text('indexed','索引 v'+doc.revision+' · '+doc.chunks+' 个片段');
   el('lookup').value = kb;
+  await loadIndexes();
 });
 listen(el('retrieve'),'submit',async () => {
   el('hits').replaceChildren();

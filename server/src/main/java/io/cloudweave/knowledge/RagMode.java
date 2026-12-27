@@ -3,7 +3,7 @@ package io.cloudweave.knowledge;
 import io.cloudweave.catalog.AgentSpec;
 import io.cloudweave.common.Fault;
 import io.cloudweave.identity.Actor;
-import io.cloudweave.model.ModelPort;
+import io.cloudweave.model.*;
 import io.cloudweave.runtime.*;
 
 import org.springframework.ai.chat.messages.*;
@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 @Component
-record RagMode(Knowledge knowledge, ModelPort model) implements ExecutionMode {
+record RagMode(Knowledge knowledge, ModelDirectory models) implements ExecutionMode {
     private static final String REFUSAL = "没有找到足够的授权资料，无法确认答案。";
     private static final Pattern REFERENCE = Pattern.compile("\\[([0-9]+)]");
 
@@ -54,7 +54,9 @@ record RagMode(Knowledge knowledge, ModelPort model) implements ExecutionMode {
 
     public boolean generate(Execution e) {
         // Hold draft tokens until the citation set is verified.
-        e.answer = model.stream(e.messages, ignored -> {});
+        e.answer =
+                models.target(e.actor, null, ModelProfile.Kind.CHAT).client().stream(
+                        e.messages, ignored -> {});
         return false;
     }
 

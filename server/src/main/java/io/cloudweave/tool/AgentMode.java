@@ -3,7 +3,7 @@ package io.cloudweave.tool;
 import io.cloudweave.catalog.AgentSpec;
 import io.cloudweave.common.*;
 import io.cloudweave.identity.Actor;
-import io.cloudweave.model.ModelPort;
+import io.cloudweave.model.*;
 import io.cloudweave.runtime.*;
 
 import org.springframework.ai.chat.messages.*;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 
 @Component
-record AgentMode(ModelPort model, ToolCatalog tools, Audit audit) implements ExecutionMode {
+record AgentMode(ModelDirectory models, ToolCatalog tools, Audit audit) implements ExecutionMode {
     public AgentSpec.Mode mode() {
         return AgentSpec.Mode.AGENT;
     }
@@ -31,7 +31,10 @@ record AgentMode(ModelPort model, ToolCatalog tools, Audit audit) implements Exe
 
     public boolean generate(Execution e) {
         var available = tools.bind(e);
-        var reply = model.decide(e.messages, available);
+        var reply =
+                models.target(e.actor, null, ModelProfile.Kind.CHAT)
+                        .client()
+                        .decide(e.messages, available);
         if (!reply.hasToolCalls()) {
             if (reply.getText() == null || reply.getText().isBlank())
                 throw new Fault(502, "EMPTY_RESPONSE", "未生成有效内容");
