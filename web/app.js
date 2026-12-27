@@ -99,6 +99,7 @@ async function go(id) {
   if (id === 'models') await loadModels();
   if (id === 'policies') await loadPolicies();
   if (id === 'kb') await loadKnowledge();
+  if (id === 'memories') await loadMemory();
   if (id === 'home') {
     await refresh();
     el('search').value = '';
@@ -138,6 +139,7 @@ function switchMode() {
   el('memory').hidden=!['CHAT','COMPOSED'].includes(mode);
   el('historyBudget').hidden=el('memory').hidden || Number(value('historyTurns'))===0;
   el('historyChars').disabled=el('historyBudget').hidden;
+  el('memoryChoice').hidden=el('memoryRef').disabled=el('historyBudget').hidden;
   el('historyTurns').disabled=el('memory').hidden;
   el('toolCalls').disabled=el('bindings').hidden;
   el('topK').disabled=el('retrieval').hidden;
@@ -154,12 +156,13 @@ async function edit(id) {
     api('/admin/agents'),api('/admin/tools'),id && api(path),id && api(path+'/releases')]);
   const form = el('settings');
   await loadIndexes();
-  const [policies,skills,plans]=await Promise.all([api('/admin/policies'),api('/admin/skills'),api('/admin/retrieval')]);
+  const [policies,skills,plans,memories]=await Promise.all([api('/admin/policies'),api('/admin/skills'),api('/admin/retrieval'),api('/admin/memory')]);
   if (visit !== navigation) return;
   form.reset();
   optionList('skillRef',[['','不绑定 · 使用内联规范'],...skills.filter(r=>r.enabled).map(r=>[refOf(r),r.config.name+' · '+refOf(r)])],draft?.spec.skillRef||'');
   el('skill').disabled=!!draft?.spec.skillRef;
   planOptions('retrievalRef',plans,draft?.spec.retrievalRef||'');
+  optionList('memoryRef',[['','默认 · 最近完整问答'],...memories.filter(r=>r.enabled).map(r=>[refOf(r),r.config.name+' · '+refOf(r)])],draft?.spec.memoryRef||'');
   optionList('policyRef',[['','默认 · 单次调用'],...policies.filter(r=>r.enabled).map(r=>[refOf(r),r.config.name+' · '+refOf(r)])],draft?.spec.policyRef||'');
   optionList('modelRef',[['','部署默认对话模型'],...modelOptions('CHAT')],draft?.spec.modelRef || '');
   el('kbNames').replaceChildren(...indexes.map(i=>new Option(i.kb,i.kb)));
@@ -220,6 +223,7 @@ listen(el('settings'),'submit',async e => {
   const spec = {name:value('name'),description:value('description'),mode,instructions:value('instructions'),
     skillRef:value('skillRef')||null,skill:value('skillRef')?'':value('skill'),inputNames:value('inputNames').split(/[,，\s]+/).filter(Boolean),
     modelRef:value('modelRef')||null,policyRef:value('policyRef')||null,
+    memoryRef:el('memoryRef').disabled ? null:value('memoryRef')||null,
     retrievalRef:el('retrieval').hidden ? null:value('retrievalRef')||null,
     knowledgeBase:el('retrieval').hidden ? null:key('knowledgeBase'),
     tools:el('bindings').hidden ? [] : [...el('tools').querySelectorAll('.toolEnabled:checked')].map(box=>box.value),
@@ -264,6 +268,7 @@ function openApp(app) {
   ++navigation;
   current = app;
   conversation = undefined;
+  resetMemoryReport();
   text('agent',app.name);
   text('address',app.mode+' / '+app.agentKey);
   text('progress','');
@@ -351,6 +356,7 @@ listen(el('compose'),'submit',async () => {
   el('fresh').disabled = el('message').disabled = true;
   el('send').hidden = true;
   running = 'starting';
+  el('clearMemory').disabled = true;
   text('progress','提交中…');
   const bubble = make('div','','bubble');
   try {
@@ -358,6 +364,7 @@ listen(el('compose'),'submit',async () => {
     running = run.runId;
     el('cancel').hidden = false;
     conversation = run.conversationId;
+    rememberRun(run);
     el('message').value = '';
     el('thread').append(make('div',body.message,'bubble mine'),bubble);
     follow();
@@ -366,6 +373,7 @@ listen(el('compose'),'submit',async () => {
     (result.citations || []).forEach((c,i) => {
       bubble.append(make('br'),action('['+(i+1)+'] '+c.title+' · '+c.locator,() => viewSource(c.sourceId)));
     });
+    refreshMemoryReport(run);
     text('progress',result.status+' · '+(result.error?.traceId || running));
     follow();
   } catch (e) {
@@ -374,6 +382,7 @@ listen(el('compose'),'submit',async () => {
     throw e;
   } finally {
     running = null;
+    el('clearMemory').disabled=false;
     el('cancel').hidden = true;
     el('fresh').disabled = el('send').hidden = el('message').disabled = false;
   }
