@@ -7,6 +7,9 @@ import java.util.regex.Pattern;
 final class EvidenceGate {
     enum Reason {
         ACCEPT,
+        UNKNOWN_ENTITY,
+        AMBIGUOUS_ENTITY,
+        ENTITY_MISMATCH,
         UNKNOWN_TOPIC,
         MISSING_TOPIC,
         IDENTIFIER,
@@ -20,10 +23,18 @@ final class EvidenceGate {
     private final Set<String> identifiers;
     private final List<List<String>> active;
     private final List<String> terms;
+    private final List<EntityDimension.Binding> bindings;
 
     EvidenceGate(EvidencePolicy policy, String question) {
         this.policy = policy;
         String query = policy == null ? "" : EvidencePolicy.normalize(question);
+        bindings =
+                policy == null
+                        ? List.of()
+                        : policy.entities().stream()
+                                .map(d -> d.bind(query))
+                                .flatMap(Optional::stream)
+                                .toList();
         identifiers = policy != null && policy.exactIdentifiers() ? codes(query) : Set.of();
         active =
                 policy == null
@@ -35,7 +46,7 @@ final class EvidenceGate {
     }
 
     // Latin words use token boundaries. Chinese phrases can occur within a sentence.
-    private static boolean contains(String body, String term) {
+    static boolean contains(String body, String term) {
         for (int at = body.indexOf(term); at >= 0; at = body.indexOf(term, at + 1)) {
             int end = at + term.length();
             if (at > 0 && latin(term.charAt(0)) && latin(body.charAt(at - 1))) continue;
@@ -67,6 +78,10 @@ final class EvidenceGate {
         if (policy == null) return Reason.ACCEPT;
         if (policy.requireTopic() && active.isEmpty()) return Reason.UNKNOWN_TOPIC;
         String body = EvidencePolicy.normalize(excerpt);
+        for (var binding : bindings) {
+            var reason = binding.check(body);
+            if (reason != Reason.ACCEPT) return reason;
+        }
         if (!identifiers.isEmpty() && !codes(body).containsAll(identifiers))
             return Reason.IDENTIFIER;
         for (var group : active)

@@ -7,7 +7,7 @@ function planOptions(id, plans, chosen) {
     .map(r=>[refOf(r),r.config.name+' · '+refOf(r)])],chosen);
 }
 function traceLabel(t) {
-  const labels={IDENTIFIER:'型号或编号不符', MISSING_TOPIC:'缺少主题', UNKNOWN_TOPIC:'主题不在范围', COVERAGE:'覆盖率不足'};
+  const labels={UNKNOWN_ENTITY:'未识别必需实体', AMBIGUOUS_ENTITY:'出现多个实体', ENTITY_MISMATCH:'正文实体不符', IDENTIFIER:'型号或编号不符', MISSING_TOPIC:'缺少主题', UNKNOWN_TOPIC:'主题不在范围', COVERAGE:'覆盖率不足'};
   const reasons=Object.entries(t.rejected||{}).map(([code,count])=>(labels[code]||code)+' '+count);
   return [t.mode,t.elapsedMs+' ms','召回 '+t.recalled,'候选 '+t.candidates,'向量调用 '+t.embeddings,
     '重排调用 '+t.reranks, t.hot?'热点命中':'', ...t.fallbacks,...reasons].filter(Boolean).join(' · ');
@@ -57,6 +57,46 @@ function switchRetrievalMode(){
 }
 listen(el('minRerank'),'input',switchRetrievalMode);
 listen(el('retrievalMode'),'change',switchRetrievalMode);
+function entityRow(data={}){
+  const group=make('fieldset','','stack');
+  function field(label,tag,cls,hint,initial){
+    const wrap=make('label',label),input=make(tag,'',cls);
+    input.placeholder=hint;
+    input.value=initial;
+    wrap.append(input);
+    group.append(wrap);
+    return input;
+  }
+  field('维度名称','input','dimensionName','门店',data.name||'');
+  const triggers=field('缺少实体时需拒答的触发词，用竖线分隔','input','dimensionTriggers',
+    '门店|营业厅',(data.triggers||[]).join('|'));
+  const required=make('input','','dimensionRequired');
+  required.type='checkbox';
+  required.checked=!!data.required;
+  const label=make('label','所有问题都必须提供此维度');
+  label.prepend(required);
+  group.append(label);
+  const toggle=()=>{triggers.disabled=required.checked;};
+  required.addEventListener('change',toggle);
+  toggle();
+  const values=field('实体与别名','textarea','dimensionValues','北城|北区店\n西城|西区店',
+    (data.values||[]).map(row=>row.join('|')).join('\n'));
+  values.rows=4;
+  group.append(action('移除此维度',()=>group.remove()));
+  el('entityGroups').append(group);
+}
+listen(el('entityAdd'),'click',()=>entityRow());
+function readEntities(){
+  const split=row=>row.split('|').map(s=>s.trim());
+  return [...el('entityGroups').children].map(group=>{
+    const read=name=>group.querySelector('.dimension'+name);
+    const required=read('Required').checked;
+    const triggers=read('Triggers').value.trim();
+    return {name:read('Name').value.trim(), required,
+      triggers:required||!triggers?[]:split(triggers),
+      values:read('Values').value.split(/\r?\n/).filter(s=>s.trim()).map(split)};
+  });
+}
 function switchEvidence(){
   const enabled=el('evidenceEnabled').checked;
   el('evidenceOptions').hidden=!enabled;
@@ -66,11 +106,12 @@ listen(el('evidenceEnabled'),'change',switchEvidence);
 function readEvidence(){
   const topics=value('evidenceTopics').split(/\r?\n/).map(line=>line.trim()).filter(Boolean)
     .map(line=>line.split('|').map(term=>term.trim()));
-  return {topics,exactIdentifiers:el('exactIdentifiers').checked,
+  return {topics,entities:readEntities(),exactIdentifiers:el('exactIdentifiers').checked,
     minCoverage:Number(value('minCoverage')),requireTopic:el('requireTopic').checked};
 }
 function editRetrieval(row){
   el('planForm').reset();
+  el('entityGroups').replaceChildren();
   planRevision=row?.head||0;
   el('planKey').readOnly=!!row;
   text('retrievalTitle',row?refOf(row)+' · 下次保存 v'+(planRevision+1):'新建检索策略');
@@ -79,6 +120,7 @@ function editRetrieval(row){
   if(row){
     const c=row.config;
     if(c.evidence){
+      (c.evidence.entities||[]).forEach(entityRow);
       el('evidenceEnabled').checked=true;
       el('exactIdentifiers').checked=c.evidence.exactIdentifiers;
       el('minCoverage').value=c.evidence.minCoverage;

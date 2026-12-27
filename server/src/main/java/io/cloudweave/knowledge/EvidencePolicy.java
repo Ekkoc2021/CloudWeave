@@ -12,7 +12,16 @@ public record EvidencePolicy(
         boolean exactIdentifiers,
         double minCoverage,
         boolean requireTopic,
-        List<List<String>> topics) {
+        List<List<String>> topics,
+        List<EntityDimension> entities) {
+    public EvidencePolicy(
+            boolean exactIdentifiers,
+            double minCoverage,
+            boolean requireTopic,
+            List<List<String>> topics) {
+        this(exactIdentifiers, minCoverage, requireTopic, topics, List.of());
+    }
+
     public EvidencePolicy {
         if (!Double.isFinite(minCoverage) || minCoverage < 0 || minCoverage > 1)
             throw Fault.invalid("词项覆盖率须为 0–1");
@@ -38,7 +47,18 @@ public record EvidencePolicy(
             copy.add(List.copyOf(terms));
         }
         topics = List.copyOf(copy);
-        if (!exactIdentifiers && minCoverage == 0 && topics.isEmpty())
+        if (entities == null) entities = List.of();
+        if (entities.size() > 6) throw Fault.invalid("实体维度最多 6 组");
+        Set<String> names = new HashSet<>();
+        int aliases = 0;
+        for (var dimension : entities) {
+            if (dimension == null || !names.add(dimension.name()))
+                throw Fault.invalid("实体维度不能为空或重名");
+            aliases += dimension.values().stream().mapToInt(List::size).sum();
+        }
+        if (aliases > 256) throw Fault.invalid("一个检索版本最多 256 个实体名称与别名");
+        entities = List.copyOf(entities);
+        if (!exactIdentifiers && minCoverage == 0 && topics.isEmpty() && entities.isEmpty())
             throw Fault.invalid("请指定至少一种证据约束，或关闭证据校验");
     }
 

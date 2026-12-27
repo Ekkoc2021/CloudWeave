@@ -2584,6 +2584,34 @@
           }
         ]
       }
+    },
+    "/admin/governance/windows": {
+      "get": {
+        "operationId": "inspectQuotaWindows",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "核对本项目当前滚动窗口分桶",
+        "description": "管理角色按需只读核对请求与 Token 的当前秒以及前 60 个完整秒，差异数的单位是桶。发布时服务端持有两把写锁重新核对，不使用本次读数决定是否切换。",
+        "responses": {
+          "200": {
+            "description": "核对本项目当前滚动窗口分桶",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WindowSnapshot"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3360,7 +3388,7 @@
           },
           "rejected": {
             "type": "object",
-            "description": "候选截断前，各证据条件首个未通过原因的计数。标识符、缺失主题、未知主题、词项覆盖不足分别记为 IDENTIFIER、MISSING_TOPIC、UNKNOWN_TOPIC、COVERAGE。缓存命中或未拦截时为空对象，不包含问题与正文。",
+            "description": "候选截断前，各证据条件首个未通过原因的计数。标识符、缺失主题、未知主题、词项覆盖不足分别记为 IDENTIFIER、MISSING_TOPIC、UNKNOWN_TOPIC、COVERAGE。缓存命中或未拦截时为空对象，不包含问题与正文。 实体未识别、出现歧义、正文不符分别记为 UNKNOWN_ENTITY、AMBIGUOUS_ENTITY、ENTITY_MISMATCH。",
             "additionalProperties": {
               "type": "integer",
               "minimum": 1
@@ -4678,6 +4706,50 @@
           "version",
           "state"
         ]
+      },
+      "WindowSnapshot": {
+        "type": "object",
+        "required": [
+          "revision",
+          "effective",
+          "audit"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "effective": {
+            "type": "string",
+            "enum": [
+              "DIRECT",
+              "VERIFY",
+              "SECOND"
+            ]
+          },
+          "audit": {
+            "type": "object",
+            "required": [
+              "measuredAt",
+              "requestDifferences",
+              "tokenDifferences"
+            ],
+            "properties": {
+              "measuredAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "requestDifferences": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tokenDifferences": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
       }
     },
     "responses": {

@@ -57,10 +57,17 @@ async function check(browser){
   await fill('hotSeconds','60');
   await p.check('#evidenceEnabled');
   await p.check('#requireTopic');
+  await click('entityAdd');
+  await p.fill('#entityGroups .dimensionName','营业点');
+  await p.fill('#entityGroups .dimensionTriggers','门店|营业厅');
+  await p.fill('#entityGroups .dimensionValues','北城|北区店\n西城|西区店');
   await fill('minCoverage','0.1');
   await fill('evidenceTopics','光纤|光缆\n国际漫游|境外漫游');
   await click('planForm .primary');
   await ready('planVersions .row');
+  assert.equal(await p.inputValue('#entityGroups .dimensionName'),'营业点');
+  assert.equal(await p.inputValue('#entityGroups .dimensionTriggers'),'门店|营业厅');
+  assert.equal(await p.inputValue('#entityGroups .dimensionValues'),'北城|北区店\n西城|西区店');
   assert.ok(await p.isChecked('#exactIdentifiers')&&await p.isChecked('#requireTopic'));
   assert.equal(await p.inputValue('#evidenceTopics'),'光纤|光缆\n国际漫游|境外漫游');
   await mobile();

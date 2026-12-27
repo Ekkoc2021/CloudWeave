@@ -192,8 +192,14 @@
 <div id="opsBill" class="opsTable"></div></div>
 <form id="opsForm" class="panel stack"><div class="row"><h2 id="opsTitle"></h2><button type="button" data-go="governance">重新载入</button></div>
 <small id="opsRole"></small>
+<div class="row"><button id="opsVerify" type="button">核对最近一分钟分桶</button><span id="opsAudit" role="status">按需核对，不修改策略。</span></div>
 <fieldset class="stack" id="opsFieldset"><div class="actions" id="opsVersions"></div>
 <div class="grid" id="opsFields"></div>
+<label>滚动配额读法<select id="opsMode">
+<option value="">继承部署设置</option><option value="DIRECT">明细 · 故障时可切回</option>
+<option value="VERIFY">双读校验 · 差异时拒绝</option><option value="SECOND">整秒汇总 · 补算边界</option>
+</select></label>
+<small>最近 1 秒始终查明细。最近 60 秒请求与 Token 可先双读，再启用秒汇总。发布秒汇总前会核对项目各秒的明细和汇总。</small>
 <small>项目和集群在途上限同时生效，受部署上限及成员授权约束。静默、续写期限、最短答复、工具决策低输出和日限额设为 0 可关闭。总截止时间仍然生效。</small>
 <label><input type="checkbox" id="opsCheaper">预算不足时尝试已授权的备用线路</label>
 <small>仅在首次输出与工具返回前允许降档。超 TPM 须选更小的预留量，超日限额须选更低的预估费用。开启日限额时未定价的调用会被阻止。</small>
@@ -349,6 +355,9 @@
 <label><input id="exactIdentifiers" type="checkbox" checked>核对型号与错误码（例如 X7、OLT-21、691）</label>
 <label>最少词项覆盖率 · 0 关闭<input id="minCoverage" type="number" min="0" max="1" step=".01" value="0" required></label>
 <label>主题词 · 每行一组，组内用竖线分隔<textarea id="evidenceTopics" rows="5" placeholder="资费|收费|定价&#10;折扣|优惠&#10;语音|通话"></textarea></label>
+<div class="stack" id="entityGroups"></div>
+<button type="button" id="entityAdd">添加实体维度</button>
+<small>每行一个实体，同行填写同一实体的别名。最多 6 个维度、每维 64 个实体，名称与别名合计最多 256 个。多实体同段或问题歧义会拒绝，实体校验不授予资料访问权限。</small>
 <label><input id="requireTopic" type="checkbox">问题未匹配任何主题时不返回资料</label>
 <small>问题触发的每一组，正文都须命中组内至少一个词。最多 32 组，每组最多 8 个词。覆盖率过高可能漏掉同义改写，建议先试检索。规则同样适用于降级。</small>
 </div></fieldset>
