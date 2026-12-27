@@ -99,13 +99,13 @@ async function inspect(browser) {
   const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
   assert.deepEqual(documented.sort(),fields.sort());
   console.log('PASS AgentSpec fields',fields.length,'links',links.length);
-  assert.equal(await p.locator('section').count(),32);
+  assert.equal(await p.locator('section').count(),33);
   assert.equal(await p.locator('#tenancy .aclDrill').count(),6);
   for(const [key,label] of Object.entries({allow:'允许',same:'403',swap:'ACCESS_DENIED',doc:'403',scope:'404',revoke:'401'})){
     await p.locator('#aclCase').selectOption(key, {force:true});
     assert.ok((await p.textContent('#aclOutcome')).startsWith(label));
   }
-  assert.equal(await p.locator('figure').count(),24);
+  assert.equal(await p.locator('figure').count(),26);
   assert.equal(await p.locator('#capabilities .aclDrill').count(),6);
   for(const [scenario,last] of Object.entries({ok:'CW_PENDING',inline:'CW_PENDING',deny:'拒绝',drift:'CONFLICT',retire:'ACCESS_DENIED',drop:'MCP_UNAVAILABLE'})){
     await p.selectOption('#mcpCase',scenario);
@@ -215,11 +215,35 @@ async function inspect(browser) {
   console.log('PASS budget choices, raw charges, percentiles and 329 requests across 3 trials');
   const fits=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
   await fits();
+  await p.click('nav [href="#workflowLab"]');
+  assert.equal(await p.locator('#workflowLab .aclDrill').count(),8);
+  for(const [mode,pattern] of Object.entries({ok:'复用之前',route:'普通问答',fail:'线路查询失败',deny:'无对应工单权限',dup:'409'})){
+    await p.selectOption('#wfScene',mode);
+    const captions=[];
+    for(let i=0;i<7;i++){
+      captions.push(await p.textContent('#wfText'));
+      if(await p.isDisabled('#wfNext')) break;
+      await p.click('#wfNext');
+    }
+    assert.ok(captions.some(c=>c.includes(pattern)),mode);
+    assert.ok((await p.textContent('#wfMeter')).includes(mode==='route'?'1 次':'2 次'));
+    await p.click('#wfPrev');
+    assert.ok(await p.isEnabled('#wfNext'));
+  }
+  const flowSamples=require('../docs/verification/13-samples.json').samples;
+  for(const [mode,rows] of Object.entries(flowSamples)) {
+    const ms=rows.map(r=>r.ms).sort((a,b)=>a-b);
+    assert.equal(ms.length,10);
+    assert.ok(rows.every(r=>r.correct && r.calls===rows[0].calls));
+    const cells=await p.locator('#wfBench [data-mode="'+mode+'"] td').allInnerTexts();
+    assert.deepEqual(cells.slice(1,4).map(Number),[rows[0].calls,ms[4],ms[9]]);
+  }
+  console.log('PASS workflow walkthrough, 5 scenarios, 8 drills, 50 raw timings');
   await checkCourse(p);
   await p.fill('#filter','OpenViking');
   const matches=await p.locator('section').evaluateAll(items=>items
     .filter(section=>section.textContent.toLowerCase().includes('openviking')).map(s=>'#'+s.id));
-  assert.ok(matches.length>0 && matches.length<32 && matches.includes('#memory'));
+  assert.ok(matches.length>0 && matches.length<33 && matches.includes('#memory'));
   assert.deepEqual(await p.locator('nav a:visible').evaluateAll(links=>links.map(a=>a.hash)),matches);
   await p.locator('nav [href="#memory"]').click();
   await p.fill('#filter','');
@@ -260,7 +284,7 @@ async function inspect(browser) {
   assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),0);
   assert.equal(await p.locator('#cwEmpty').isVisible(),true);
   await p.click('#cwClear');
-  for(const [s,n] of Object.entries({P:26,D:3,F:16,L:21,N:52})){
+  for(const [s,n] of Object.entries({P:29,D:4,F:20,L:24,N:41})){
    await p.click('[data-pick="'+s+'"]');
    assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),n);
   }
@@ -284,7 +308,7 @@ async function inspect(browser) {
    await p.locator('#'+id).scrollIntoViewIfNeeded();await fits();
   }
   assert.deepEqual(problems,[]);
-  console.log('PASS 32 sections, 24 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
+  console.log('PASS 33 sections, 26 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
 }
 
 async function main() {

@@ -2,7 +2,7 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–24 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–25 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
 - [应用 18 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
@@ -83,6 +83,15 @@ java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
 6. 用户可通过 `GET /v1/runs/{runId}/trace` 或对话页「查看运行链路」定位步骤。入口 429 应退避。已接纳的任务在终态区分 TPM_LIMIT、COST_LIMIT、PRICE_MISSING、FAILURE_LIMIT、IDLE_TIMEOUT、LOW_OUTPUT、LOW_PROGRESS。每日费用和 Token 预留会因估算误差产生偏差，缺失回执不自动退款。
 7. [第 24 节面试与预算练习](docs/guide.html#opsLab) · [复现与审查](docs/verification/12-governance.txt) · [双副本记录](docs/verification/12-samples.json) · [两路真实用量](docs/verification/12-live.json)
 
+## 第 13 阶段 · 工作流
+
+1. 先在测试库迁移至 V12，所有副本使用相同的数据库和权限配置。旧 Worker 不检查工作流状态，滚动升级时先停旧消费者，再启用工作流。调度线程池 `CW_SCHEDULERS` 默认 4，流程推进和定时扫描间隔分别由 `cw.flow-poll-ms`、`cw.schedule-poll-ms` 控制，默认 200、1500 毫秒。设 `cw.worker-enabled=false` 的实例不消费任务。
+2. 发布两个测试应用，确认有足够并发位。管理员打开「工作流 → 画布设计 → 专线会审示例」，填流程标识，为两个并行分支和默认路径分别选择应用。点击出口再点目标连线，拖动标题移动，也可在属性表选择出口。发布固定应用版本。历史图可载入另发新版，届时重新锁定应用。停用会阻断全部版本和活动流程。
+3. 运行者需要全部子应用的权限，单应用委托不能启动流程。输入“专线告警”试并行，输入“套餐查询”试默认出口。等待时换同项目另一名符合角色、工单权限的审批人打开「待我审批」。通过后回到发起人账号，在「执行记录」恢复。确认发起人的实际身份，避免多人共用管理令牌。
+4. 业务前端先 `GET /v1/workflows`，再向 `POST /v1/workflows/{key}/runs?revision=1` 提交 `{"message":"专线告警","inputs":{}}`，携带 Bearer 和 `Idempotency-Key`。使用响应中的 id 查询 `GET /v1/workflow-runs/{id}`。提交决定时携带最新 epoch。409 应先刷新。详见 [运行接口](docs/agent-runtime.openapi.json)。不要在浏览器包内放管理令牌。
+5. 定时入口仅限负责人。按 UTC 配六段 Cron，秒字段固定为 0。输入持久存储，只放适合定时使用的业务数据，不填凭证。变更流程版本后重新绑定调度。停用调度会清除调度输入，已创建的流程需单独取消。清除终态流程会擦除内容，保留幂等占位、审计和计量。
+6. [第 25 节案例和面试题](docs/guide.html#workflowLab) · [复现、自测与审查](docs/verification/13-workflows.txt) · [五组对照样本](docs/verification/13-samples.json)
+
 ## 配置顺序
 
 1. 运维登记模型线路。默认的 `chat`、`embed` 来自上表。其他线路由部署端配置 `cw.inference.backends[]` 下的 `project`、`alias`、`kind`、`url`、`key`、`allowedModels`，按项目授权。真实凭证通过部署环境注入。不要开启测试用的回环 HTTP。
@@ -135,6 +144,6 @@ configuration_check 使用模拟模型，额外的缺凭证用例只在默认对
 
 ## 服务边界
 
-`server` 是 Spring Boot 模块化单体。catalog 管发布，identity 处理成员、企业令牌、委托和对象授权，runtime 负责任务与图，knowledge 负责索引和检索，tool 对接授权工具，context 提供记忆接口，model 隔离模型适配，registry 管版本化资源，resilience 管策略、熔断及尝试记录。web 提供原生页面。发布配置保存在 PostgreSQL，模型端点和 MCP 登记按部署配置。OpenViking 仅提供显式启用的临时会话影子对照。
+`server` 是 Spring Boot 模块化单体。catalog 管发布，identity 处理成员、企业令牌、委托和对象授权，runtime 负责单次执行，workflow 负责图编排、审批、检查点及调度，knowledge 负责索引和检索，tool 对接授权工具，context 提供记忆接口，model 隔离模型适配，registry 管版本化资源，resilience 管策略、熔断及尝试记录。web 提供原生页面。发布配置保存在 PostgreSQL，模型端点和 MCP 登记按部署配置。OpenViking 仅提供显式启用的临时会话影子对照。
 
 对外部署前核对 [手册中的上线清单](docs/guide.html#review)。企业身份源与工单归属尚待实接。未提供写操作审批、任意脚本执行、历史自动清理和多副本容灾保证。
