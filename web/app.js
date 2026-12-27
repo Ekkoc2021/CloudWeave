@@ -52,6 +52,7 @@ async function api(path, method = 'GET', payload, extra = {}, stream = false) {
   return stream ? res : res.json();
 }
 function show(id) {
+  if (id !== 'permissions') clearIssued();
   document.querySelectorAll('main>section').forEach(section => { section.hidden = section.id !== id; });
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('selected', b.dataset.go === id));
   window.scrollTo(0, 0);
@@ -78,6 +79,7 @@ function drawCards() {
     link.target = '_blank';
     link.rel = 'noopener';
     footer.append(link, action('开始对话', () => openApp(app), 'primary'));
+    if (me.role === 'DEVELOPER') footer.append(action('修改草稿', () => openDraft(app.agentKey)));
     if (me.admin) footer.append(action('编辑', () => edit(app.agentKey)));
     card.append(make('small',app.mode+'  /  '+app.agentKey,'eyebrow'),make('h2',app.name),
       make('p',app.description || '已发布'),footer);
@@ -92,6 +94,7 @@ async function go(id) {
   if (running) throw Error('请先停止运行或等待本轮结束');
   if (id === 'edit') return edit();
   const visit = ++navigation;
+  if (id === 'permissions') await loadPermissions();
   if (id === 'models') await loadModels();
   if (id === 'policies') await loadPolicies();
   if (id === 'kb') await loadIndexes();
@@ -115,6 +118,7 @@ listen(el('login'),'submit',async () => {
     throw e;
   }
   el('nav').hidden = el('account').hidden = false;
+  el('accessNav').hidden = me.role !== 'OWNER' && !me.delegable;
   text('who', me.project+' / '+me.user);
   text('project', me.project+'   /   '+(me.admin ? '项目管理' : '成员空间'));
   document.querySelectorAll('.admin').forEach(b => { b.hidden = !me.admin; });

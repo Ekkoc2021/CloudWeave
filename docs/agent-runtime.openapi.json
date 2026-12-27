@@ -3,7 +3,7 @@
   "info": {
     "title": "CloudWeave · 业务调用 API",
     "version": "0.1.0",
-    "description": "业务后端使用项目服务身份调用。每个令牌绑定项目、客户端、主体和授权清单。管理接口单独维护。"
+    "description": "业务后端使用部署令牌、成员密钥、受信企业访问令牌或限时单应用委托。身份决定项目和权限，业务字段不参与授权。成员管理仅供所有者。"
   },
   "tags": [
     {
@@ -14,6 +14,9 @@
     },
     {
       "name": "Knowledge"
+    },
+    {
+      "name": "Access"
     }
   ],
   "security": [
@@ -416,7 +419,7 @@
           "Knowledge"
         ],
         "summary": "只检索已获授权的知识片段",
-        "description": "需对应知识库访问权。按用户及项目过滤，未命中返回空数组。此操作不生成大模型答案。",
+        "description": "按当前文档授权过滤后召回。委托身份不允许直接检索，返回 403。",
         "parameters": [
           {
             "name": "kbKey",
@@ -497,7 +500,7 @@
           "Knowledge"
         ],
         "summary": "打开回答的引用片段",
-        "description": "需 对应知识库访问权及有效来源，sourceId 绑定原文版本与位置。来源被撤销或不可见时返回 404。",
+        "description": "要求当前文档授权与有效来源。委托身份只能打开其已完成任务引用的片段，其余不可见来源返回 404。",
         "parameters": [
           {
             "name": "sourceId",
@@ -551,6 +554,232 @@
           }
         }
       }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "identity",
+        "tags": [
+          "Access"
+        ],
+        "summary": "查看当前身份及授权范围标识",
+        "responses": {
+          "200": {
+            "description": "查看当前身份及授权范围标识",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Identity"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/access": {
+      "get": {
+        "operationId": "rights",
+        "tags": [
+          "Access"
+        ],
+        "summary": "查看当前身份显式授权清单。管理员与部署身份的隐含权限由角色和配置决定",
+        "responses": {
+          "200": {
+            "description": "查看当前身份显式授权清单。管理员与部署身份的隐含权限由角色和配置决定",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rights"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/delegations": {
+      "get": {
+        "operationId": "delegations",
+        "tags": [
+          "Access"
+        ],
+        "summary": "所有者查看本项目、可委托成员查看当前授权下最近 100 条委托",
+        "responses": {
+          "200": {
+            "description": "所有者查看本项目、可委托成员查看当前授权下最近 100 条委托",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Delegation"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      },
+      "post": {
+        "operationId": "delegate",
+        "tags": [
+          "Access"
+        ],
+        "summary": "签发单应用委托，文档和对象须是父授权子集，截止时间不得晚于父凭证",
+        "responses": {
+          "200": {
+            "description": "签发单应用委托，文档和对象须是父授权子集，截止时间不得晚于父凭证",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ticket"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DelegateInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/delegations/{id}/revoke": {
+      "post": {
+        "operationId": "recall",
+        "tags": [
+          "Access"
+        ],
+        "summary": "当前签发人或项目所有者撤销委托",
+        "responses": {
+          "204": {
+            "description": "撤销成功，无正文"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -558,7 +787,7 @@
       "platformBearer": {
         "type": "http",
         "scheme": "bearer",
-        "description": "由部署方配置的项目访问令牌。跨主机使用 HTTPS。"
+        "description": "HTTPS 传输。平台密钥和委托仅签发时返回一次。撤销、轮换或授权变更会使原访问范围失效。"
       }
     },
     "schemas": {
@@ -600,7 +829,9 @@
           },
           "requiredInputs": {
             "type": "array",
-            "items": { "type": "string" },
+            "items": {
+              "type": "string"
+            },
             "description": "本应用必调工具需要的输入字段，值为 1–128 位英文字母、数字、点、横线或下划线。缺失或非法时，创建运行返回 400。"
           }
         },
@@ -1045,6 +1276,181 @@
               "type"
             ]
           }
+        ]
+      },
+      "Rights": {
+        "type": "object",
+        "properties": {
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "uniqueItems": true,
+            "maxItems": 256
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "maxItems": 500,
+            "description": "知识库/文档。仅限完整标识。"
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "maxItems": 500,
+            "description": "current_date 或工具名/对象，例如 lookup_ticket/WO-21。"
+          }
+        },
+        "required": [
+          "agents",
+          "documents",
+          "objects"
+        ]
+      },
+      "Identity": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "client": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "ADMIN",
+              "DEVELOPER",
+              "VIEWER"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "BOOTSTRAP",
+              "KEY",
+              "ENTERPRISE",
+              "DELEGATED"
+            ]
+          },
+          "admin": {
+            "type": "boolean"
+          },
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "uniqueItems": true
+          },
+          "knowledge": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "uniqueItems": true
+          },
+          "delegable": {
+            "type": "boolean"
+          },
+          "maxInFlight": {
+            "type": "integer"
+          },
+          "validUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "project",
+          "user",
+          "role",
+          "channel",
+          "client",
+          "delegable"
+        ]
+      },
+      "Delegation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "member": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "rights": {
+            "$ref": "#/components/schemas/Rights"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "member",
+          "rights",
+          "expiresAt",
+          "active"
+        ]
+      },
+      "DelegateInput": {
+        "type": "object",
+        "properties": {
+          "rights": {
+            "$ref": "#/components/schemas/Rights"
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 900
+          }
+        },
+        "required": [
+          "rights",
+          "seconds"
+        ]
+      },
+      "Ticket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string",
+            "readOnly": true,
+            "description": "仅此次返回，请安全传输，不得记录日志。"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "token",
+          "expiresAt"
         ]
       }
     },

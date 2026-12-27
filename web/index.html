@@ -7,11 +7,12 @@
 <link rel="stylesheet" href="/app.css">
 <script defer src="/app.js"></script>
 <script defer src="/centers.js"></script>
+<script defer src="/permissions.js"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
 <rect width="40" height="40" rx="11" fill="#176754"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#e7ffce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
-<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="models" class="admin">模型中心</button><button data-go="policies" class="admin">容错策略</button></nav>
+<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="models" class="admin">模型中心</button><button data-go="policies" class="admin">容错策略</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
 <div id="account" hidden><span id="who"></span><button id="logout" class="quiet">退出</button></div></header>
 <main>
 <section id="entry">
@@ -19,7 +20,7 @@
 <h1>业务助手，<br>从这里开始。</h1><p>进入所属项目，使用已发布的助手或管理应用。</p></div>
 <form id="login" class="panel">
 <h2>访问工作空间</h2>
-<label>项目访问令牌<input id="token" type="password" required autocomplete="off" spellcheck="false" placeholder="输入 CloudWeave 令牌"></label>
+<label>项目访问令牌<input id="token" type="password" required autocomplete="off" spellcheck="false" placeholder="输入平台密钥或企业访问令牌"></label>
 <small>请使用项目管理员分配的令牌。刷新或退出即清除。<br>不要填写模型服务的 API Key。</small>
 <button class="primary">进入工作空间 →</button>
 </form>
@@ -126,6 +127,49 @@
 <button>查看命中片段</button><div id="hits"></div></form>
 </div>
 </section>
+<section id="permissions" hidden>
+<div class="row"><div><p class="eyebrow" id="accessScope"></p><h1>访问权限</h1></div><button data-go="permissions">刷新权限</button></div>
+<div class="panel" id="issuedBox" hidden>
+<div class="row"><strong>仅显示一次，请立即安全保存</strong><button id="forgetSecret">清除</button></div>
+<input id="issued" readonly autocomplete="off" spellcheck="false" aria-label="新凭证"><small id="expires"></small>
+</div>
+<div class="layout" id="ownerPanel" hidden>
+<aside class="panel"><div class="row"><h3>项目成员</h3><button id="newMember">新增</button></div>
+<input id="memberFilter" placeholder="筛选成员" aria-label="筛选成员"><div class="resources" id="memberList"></div></aside>
+<form class="panel" id="memberForm" autocomplete="off">
+<div class="row"><h2 id="memberTitle">新增成员</h2><label><input type="checkbox" id="enabled" checked>启用成员</label></div>
+<div class="grid">
+<label>成员标识<input required id="memberKey" maxlength="64" placeholder="如 support-li"></label>
+<label>角色<select id="memberRole"><option value="VIEWER">使用者</option><option value="DEVELOPER">开发者</option><option value="ADMIN">项目管理员</option></select></label>
+<label>接入方式<select id="channel"><option value="KEY">API 密钥</option><option value="ENTERPRISE">企业访问令牌</option></select></label>
+<label>成员并发上限<input id="concurrency" type="number" min="1" max="1000" value="2" required></label>
+</div>
+<div class="grid" id="externalIdentity" hidden>
+<label>客户端 client_id<input id="clientId" maxlength="128"></label><label>主体 sub<input id="subject" maxlength="160"></label></div>
+<p id="roleNote"></p>
+<label>已发布应用<input id="grantApps" placeholder="assistant, repair"></label>
+<label>知识库 / 文档<input id="grantDocs" placeholder="manual/steps, manual/handbook"></label>
+<label>工具 / 业务对象<input id="grantObjects" placeholder="current_date, lookup_ticket/WO-21"></label>
+<small>用逗号分隔，区分大小写，不支持通配符。文档授权包含直接检索权限。请先核对工单归属。</small>
+<label><input type="checkbox" id="delegable">允许签发单应用短期委托</label>
+<p>保存变更、轮换或停用都会使原密钥、派生委托及旧会话失效。密钥成员保存后需重新签发。</p>
+<div class="actions"><button class="primary" id="saveMember">保存授权</button><button type="button" id="revokeMember">停用成员</button></div>
+<div id="rotation" class="row"><label>有效天数<input type="number" id="keyDays" min="1" max="365" value="30"></label>
+<button type="button" id="rotate">签发或轮换密钥</button><small id="validity"></small></div>
+</form></div>
+<form id="delegateForm" class="panel" hidden>
+<h2>签发短期委托</h2><p>只允许一个应用，按需勾选文档及工具。被委托方独立对话，共用你的并发额度，不能转授。</p>
+<div class="grid"><label>应用<select required id="delegateApp"></select></label>
+<label>有效秒数（最多 900）<input type="number" id="seconds" min="1" max="900" value="300" required></label></div>
+<div class="grid"><div id="delegateDocs"></div><div id="delegateObjects"></div></div>
+<button class="primary" id="issueGrant">签发委托</button></form>
+<div class="panel monitor"><h2>最近的委托</h2><div id="grantList"></div></div>
+<div class="panel monitor" id="accessHistory" hidden><h2>授权变更 · 最近 100 条</h2><div id="accessAudit"></div></div>
+</section>
+<section id="devDraft" hidden><h1>修改应用草稿</h1>
+<form class="panel" id="devForm"><h2 id="devTitle"></h2><p>仅更新当前草稿的指令，发布由项目管理员完成。</p>
+<label>系统指令<textarea required id="devInstructions" maxlength="8000" rows="10"></textarea></label>
+<div class="actions"><button class="primary">保存草稿</button><button type="button" data-go="home">返回应用</button></div></form></section>
 <section id="chat" hidden>
 <div class="row"><div><p class="eyebrow" id="address"></p><h2 id="agent"></h2></div><button id="fresh">＋ 新对话</button></div>
 <div id="thread" aria-live="polite"></div>
