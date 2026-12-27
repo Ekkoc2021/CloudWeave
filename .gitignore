@@ -1,0 +1,19 @@
+# Local reading material and build outputs
+/docs/references/
+**/target/
+.idea/
+*.iml
+.vscode/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.local.*
+*.log
+*.pem
+*.key
+*.p12
+/.run/
+__pycache__/
+*.pyc

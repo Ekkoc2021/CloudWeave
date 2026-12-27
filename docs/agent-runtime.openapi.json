@@ -1,0 +1,1178 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "企业 Agent 平台 · 业务调用 API 草案",
+    "version": "0.1.0",
+    "description": "用于内部评审与前后端约定。示例数据为虚构。默认通过业务后端访问，按环境配置服务根地址。令牌由企业授权服务签发，对应客户端、授权主体和目标平台。状态与事件读取均重新鉴权。与平台管理 API 分开发布。"
+  },
+  "tags": [
+    {
+      "name": "Agent"
+    },
+    {
+      "name": "Run"
+    },
+    {
+      "name": "Knowledge"
+    }
+  ],
+  "security": [
+    {
+      "platformBearer": []
+    }
+  ],
+  "paths": {
+    "/v1/agents": {
+      "get": {
+        "operationId": "listAgents",
+        "tags": [
+          "Agent"
+        ],
+        "summary": "列出本调用方有权使用的已发布 Agent",
+        "description": "所需权限 agents:list。只返回授权目录，不泄露模型、提示词和内部工具定义。",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "上一页返回的 nextCursor"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "可见应用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentPage"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "agentKey": "line-a.work-order",
+                      "name": "A 线工单助手",
+                      "description": "查询工单并引用处理手册"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/agents/{agentKey}/runs": {
+      "post": {
+        "operationId": "createRun",
+        "tags": [
+          "Run"
+        ],
+        "summary": "发起一轮对话或任务",
+        "description": "所需权限 agents:invoke，限定到具体 Agent。省略 conversationId 时创建新会话。同一环境、项目、客户端、用户及 Agent 范围内，24 小时内同键同内容返回原运行，同键不同内容返回 409。平台从可信令牌获取身份。",
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "description": "环境内唯一的稳定标识，例如 line-a.work-order",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "同一用户操作的网络重试必须复用此键。用户主动重新执行则生成新键。",
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._-]+$"
+            },
+            "example": "req_a8bf1d59"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunInput"
+              },
+              "example": {
+                "message": "这张工单为什么被退回，接下来该怎么做？",
+                "inputs": {
+                  "workOrderId": "WO-1024"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "已持久化并接受运行，或命中原幂等记录。返回的状态以实际任务为准。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                },
+                "example": {
+                  "runId": "run_7h2",
+                  "conversationId": "conv_j4",
+                  "agentKey": "line-a.work-order",
+                  "releaseId": "rel_8",
+                  "status": "queued",
+                  "createdAt": "2026-11-06T08:30:00Z"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "运行详情相对地址",
+                "schema": {
+                  "type": "string"
+                },
+                "example": "/v1/runs/run_7h2"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/runs/{runId}": {
+      "get": {
+        "operationId": "getRun",
+        "tags": [
+          "Run"
+        ],
+        "summary": "查询运行状态、最终答案和来源",
+        "description": "所需权限 agents:invoke。按原调用客户端、项目及主体校验归属和当前数据权限。终态为 completed、failed 或 cancelled。",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "description": "由创建接口返回，读取时须再次鉴权",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "运行快照。失败时 error 提供错误码和 traceId。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                },
+                "example": {
+                  "runId": "run_7h2",
+                  "conversationId": "conv_j4",
+                  "agentKey": "line-a.work-order",
+                  "releaseId": "rel_8",
+                  "status": "completed",
+                  "createdAt": "2026-11-06T08:30:00Z",
+                  "answer": "请先补充现场记录。",
+                  "citations": [
+                    {
+                      "sourceId": "src_61",
+                      "title": "工单处理手册",
+                      "locator": "第 3 节 · 补充材料",
+                      "indexVersion": "idx_9"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/runs/{runId}/events": {
+      "get": {
+        "operationId": "streamRunEvents",
+        "tags": [
+          "Run"
+        ],
+        "summary": "订阅 SSE 增量事件，支持断线续读",
+        "description": "所需权限 agents:invoke。无游标时从第一条事件起读取。有游标时只返回其后的事件，在终态事件后关闭连接。断线不触发取消。按 runId 和 seq 去重，心跳使用 SSE 注释。收到终态后读运行详情。响应已开始时业务失败通过 run.failed 表示。每帧 data 遵从 components.schemas.RunEvent。",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "description": "由创建接口返回，读取时须再次鉴权",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "description": "最后一条已处理的事件序号",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "example": 3
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "以 text/event-stream 返回，每个事件含 id、event 和 JSON 编码的 data。",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "id: 1\nevent: run.started\ndata: {\"runId\":\"run_7h2\",\"seq\":1,\"type\":\"run.started\"}\n\nid: 2\nevent: step.started\ndata: {\"runId\":\"run_7h2\",\"seq\":2,\"type\":\"step.started\",\"kind\":\"tool\"}\n\nid: 3\nevent: step.started\ndata: {\"runId\":\"run_7h2\",\"seq\":3,\"type\":\"step.started\",\"kind\":\"retrieval\"}\n\nid: 4\nevent: step.started\ndata: {\"runId\":\"run_7h2\",\"seq\":4,\"type\":\"step.started\",\"kind\":\"generation\"}\n\nid: 5\nevent: answer.delta\ndata: {\"runId\":\"run_7h2\",\"seq\":5,\"type\":\"answer.delta\",\"text\":\"请先补充现场记录。\"}\n\nid: 6\nevent: citation.added\ndata: {\"runId\":\"run_7h2\",\"seq\":6,\"type\":\"citation.added\",\"citation\":{\"sourceId\":\"src_61\",\"title\":\"工单处理手册\",\"locator\":\"第 3 节 · 补充材料\",\"indexVersion\":\"idx_9\"}}\n\nid: 7\nevent: run.completed\ndata: {\"runId\":\"run_7h2\",\"seq\":7,\"type\":\"run.completed\"}\n\n",
+                "x-event-schema": {
+                  "$ref": "#/components/schemas/RunEvent"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "运行已结束且当前游标之后无新事件"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/runs/{runId}/cancel": {
+      "post": {
+        "operationId": "cancelRun",
+        "tags": [
+          "Run"
+        ],
+        "summary": "请求停止本次执行",
+        "description": "所需权限 agents:invoke。重复取消不产生新操作，终态保持不变。尽力中止在途请求，已发生的业务操作不会撤销。",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "description": "由创建接口返回，读取时须再次鉴权",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "返回最新快照。cancelling 表示已受理，最终状态以运行详情为准。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                },
+                "example": {
+                  "runId": "run_7h2",
+                  "conversationId": "conv_j4",
+                  "agentKey": "line-a.work-order",
+                  "releaseId": "rel_8",
+                  "status": "cancelling",
+                  "createdAt": "2026-11-06T08:30:00Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/knowledge-bases/{kbKey}/search": {
+      "post": {
+        "operationId": "searchKnowledge",
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "只检索已获授权的知识片段",
+        "description": "需独立的 knowledge:search 权限并限定知识库。按用户及项目过滤，未命中返回空数组。此操作不生成大模型答案。",
+        "parameters": [
+          {
+            "name": "kbKey",
+            "in": "path",
+            "required": true,
+            "description": "知识库标识，例如 line-a.handbook",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchInput"
+              },
+              "example": {
+                "query": "现场记录缺失如何补交？",
+                "topK": 5
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "索引版本及当前调用方可见的片段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchPage"
+                },
+                "example": {
+                  "indexVersion": "idx_9",
+                  "items": [
+                    {
+                      "sourceId": "src_61",
+                      "title": "工单处理手册",
+                      "locator": "第 3 节 · 补充材料",
+                      "indexVersion": "idx_9",
+                      "excerpt": "现场记录缺失时，补充记录后重新提交审核。"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    },
+    "/v1/sources/{sourceId}": {
+      "get": {
+        "operationId": "getSource",
+        "tags": [
+          "Knowledge"
+        ],
+        "summary": "打开回答的引用片段",
+        "description": "需 sources:read 及当前文档读权限，sourceId 绑定原文版本与位置。来源被撤销或不可见时返回 404。",
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "description": "回答或搜索结果返回的来源标识",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "已授权的原文片段",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Source"
+                },
+                "example": {
+                  "sourceId": "src_61",
+                  "title": "工单处理手册",
+                  "locator": "第 3 节 · 补充材料",
+                  "indexVersion": "idx_9",
+                  "excerpt": "现场记录缺失时，补充记录后重新提交审核。"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "platformBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "面向本平台的短期访问令牌。生产环境仅使用 HTTPS。"
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+      },
+      "Agent": {
+        "type": "object",
+        "properties": {
+          "agentKey": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string",
+            "description": "应用名称"
+          },
+          "description": {
+            "type": "string",
+            "description": "用途说明"
+          }
+        },
+        "required": [
+          "agentKey",
+          "name",
+          "description"
+        ]
+      },
+      "AgentPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Agent"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "仅有下一页时返回"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "RunInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "本轮用户输入",
+            "minLength": 1,
+            "maxLength": 16000,
+            "pattern": "\\S"
+          },
+          "conversationId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "inputs": {
+            "type": "object",
+            "description": "仅允许发布版本声明的业务参数。服务端按该 Agent 的输入约束校验，不能用来传递身份、授权、工具地址或模型配置。",
+            "maxProperties": 32,
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "Citation": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "title": {
+            "type": "string",
+            "description": "已授权来源标题"
+          },
+          "locator": {
+            "type": "string",
+            "description": "章节或页码"
+          },
+          "indexVersion": {
+            "$ref": "#/components/schemas/Id"
+          }
+        },
+        "required": [
+          "sourceId",
+          "title",
+          "locator",
+          "indexVersion"
+        ]
+      },
+      "Source": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "title": {
+            "type": "string",
+            "description": "文档标题"
+          },
+          "locator": {
+            "type": "string",
+            "description": "章节或页码"
+          },
+          "indexVersion": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "当前调用人可见的片段原文"
+          }
+        },
+        "required": [
+          "sourceId",
+          "title",
+          "locator",
+          "indexVersion",
+          "excerpt"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "稳定业务错误码，如 ACCESS_DENIED、TOOL_TIMEOUT、INPUT_INVALID"
+          },
+          "message": {
+            "type": "string",
+            "description": "可展示的脱敏说明"
+          },
+          "traceId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "表示允许重试当前请求。创建请求重试时沿用原幂等键。"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "traceId",
+          "retryable"
+        ]
+      },
+      "Run": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "conversationId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "agentKey": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "releaseId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "cancelling",
+              "completed",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "answer": {
+            "type": "string",
+            "description": "完成时的最终回答，以此替换客户端增量草稿"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            }
+          },
+          "error": {
+            "$ref": "#/components/schemas/Problem"
+          }
+        },
+        "required": [
+          "runId",
+          "conversationId",
+          "agentKey",
+          "releaseId",
+          "status",
+          "createdAt"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "completed"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "answer",
+                "citations"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "error"
+              ]
+            }
+          }
+        ]
+      },
+      "SearchInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "要检索的内容",
+            "minLength": 1,
+            "maxLength": 4000,
+            "pattern": "\\S"
+          },
+          "topK": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 5
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "SearchPage": {
+        "type": "object",
+        "properties": {
+          "indexVersion": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        },
+        "required": [
+          "indexVersion",
+          "items"
+        ]
+      },
+      "RunEvent": {
+        "description": "每一帧 SSE 的 data JSON。seq 在单次运行内严格递增，与 SSE 的 id 一致。type 与 event 一致。终态事件后查询运行详情获取最终快照。",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "type": "string",
+                "const": "run.started"
+              }
+            },
+            "required": [
+              "runId",
+              "seq",
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "type": "string",
+                "const": "step.started"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "retrieval",
+                  "tool",
+                  "generation"
+                ]
+              }
+            },
+            "required": [
+              "runId",
+              "seq",
+              "type",
+              "kind"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "type": "string",
+                "const": "answer.delta"
+              },
+              "text": {
+                "type": "string",
+                "description": "追加的文本"
+              }
+            },
+            "required": [
+              "runId",
+              "seq",
+              "type",
+              "text"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "type": "string",
+                "const": "citation.added"
+              },
+              "citation": {
+                "$ref": "#/components/schemas/Citation"
+              }
+            },
+            "required": [
+              "runId",
+              "seq",
+              "type",
+              "citation"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "type": "string",
+                "const": "run.completed"
+              }
+            },
+            "required": [
+              "runId",
+              "seq",
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "type": "string",
+                "const": "run.failed"
+              },
+              "error": {
+                "$ref": "#/components/schemas/Problem"
+              }
+            },
+            "required": [
+              "runId",
+              "seq",
+              "type",
+              "error"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "type": "string",
+                "const": "run.cancelled"
+              }
+            },
+            "required": [
+              "runId",
+              "seq",
+              "type"
+            ]
+          }
+        ]
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "请求参数不符合约束",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "code": "INPUT_INVALID",
+              "message": "请求参数不符合约束",
+              "traceId": "tr_b45",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Unauthenticated": {
+        "description": "缺少有效的平台访问令牌",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "code": "UNAUTHENTICATED",
+              "message": "缺少有效的平台访问令牌",
+              "traceId": "tr_b45",
+              "retryable": false
+            }
+          }
+        },
+        "headers": {
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer"
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "没有所需的操作权限",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "code": "ACCESS_DENIED",
+              "message": "没有所需的操作权限",
+              "traceId": "tr_b45",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "资源不存在或不可见",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "code": "NOT_FOUND",
+              "message": "资源不存在或不可见",
+              "traceId": "tr_b45",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "幂等键与请求不匹配，或会话中已有运行中的任务",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "code": "CONFLICT",
+              "message": "幂等键与请求不匹配，或会话中已有运行中的任务",
+              "traceId": "tr_b45",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Gone": {
+        "description": "事件超过保留期，请查询运行详情",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "code": "EVENTS_EXPIRED",
+              "message": "事件超过保留期，请查询运行详情",
+              "traceId": "tr_b45",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "RateLimit": {
+        "description": "已达到调用配额",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "code": "RATE_LIMITED",
+              "message": "已达到调用配额",
+              "traceId": "tr_b45",
+              "retryable": true
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "建议等待的秒数"
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "服务暂不可用",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "code": "UNAVAILABLE",
+              "message": "服务暂不可用",
+              "traceId": "tr_b45",
+              "retryable": true
+            }
+          }
+        }
+      },
+      "Unexpected": {
+        "description": "平台内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "example": {
+              "code": "INTERNAL_ERROR",
+              "message": "平台内部错误",
+              "traceId": "tr_b45",
+              "retryable": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
