@@ -28,13 +28,13 @@ def summarize(histogram):
     return result
 
 
-def run(seconds, clients, output, collect=lambda: {}):
+def run(seconds, clients, output, collect=lambda: {}, expected_revision=0):
     if (BASE != pressure.ORIGINS[0] or os.getenv("CW_SOAK") != "isolated"
             or not 60 <= seconds <= 7200 or not 1 <= clients <= 12 or output.exists()):
         raise SystemExit("Use dedicated loopback replicas, 1-12 clients and a new output file")
     before = request(QUOTA)
-    if before["revision"] != 0:
-        raise SystemExit("Saturation requires a fresh lab project with default quotas")
+    if before["revision"] != expected_revision:
+        raise SystemExit("Lab quota revision differs from expected value")
     agent = pressure.app("saturate", pressure.model("ok"), None, timeoutSeconds=25)
     uri = "/v1/agents/"+agent+"/runs"
     # Keep the original concurrency ceiling. Avoid benchmarking the minute-rate limiter.
@@ -56,7 +56,9 @@ def run(seconds, clients, output, collect=lambda: {}):
                 time.sleep(.05)
 
     def stats():
-        pressure.local.reuse = True
+        # Monitoring is idle for a minute between reads, longer than HTTP keep-alive.
+        pressure.soak.ORIGINS = pressure.ORIGINS
+        pressure.local.reuse = False
         return dict(runtime=[pressure.send(i, "/admin/instance/runtime") for i in (0, 1)], **collect())
 
     def save():
@@ -82,7 +84,7 @@ def run(seconds, clients, output, collect=lambda: {}):
         record.update(summary=summarize(total), outcomes=dict(statuses))
         save()
 
-    changed = request(QUOTA, dict(expectedRevision=0, enabled=True, config=config), "PUT")
+    changed = request(QUOTA, dict(expectedRevision=expected_revision, enabled=True, config=config), "PUT")
     try:
         record["initial"] = stats()
         record["startUtc"] = datetime.now(timezone.utc).isoformat()
@@ -119,5 +121,6 @@ if __name__ == "__main__":
     parser.add_argument("--seconds", type=int, default=1800)
     parser.add_argument("--clients", type=int, default=12)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--expected-revision", type=int, default=0)
     args = parser.parse_args()
-    run(args.seconds, args.clients, args.output)
+    run(args.seconds, args.clients, args.output, expected_revision=args.expected_revision)

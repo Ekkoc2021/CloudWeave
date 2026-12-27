@@ -30,7 +30,10 @@ public class Ledger {
     private final JdbcTemplate db;
     private final ProjectRules rules;
 
-    public Ledger(JdbcTemplate db, ProjectRules rules) {
+    private final QuotaWindows windows;
+
+    Ledger(JdbcTemplate db, ProjectRules rules, QuotaWindows windows) {
+        this.windows = windows;
         this.db = db;
         this.rules = rules;
     }
@@ -45,15 +48,7 @@ public class Ledger {
         var now = db.queryForObject("select clock_timestamp()", Timestamp.class);
         LocalDate day = now.toInstant().atZone(ZoneOffset.UTC).toLocalDate();
         long cost = rate.cost(req.input(), req.output());
-        long minute =
-                db.queryForObject(
-                        """
-                        select coalesce(sum(input_tokens+output_tokens),0) from cw_usage
-                        where project=? and created_at>?::timestamptz-interval '60 seconds'
-                        """,
-                        Long.class,
-                        project,
-                        now);
+        long minute = windows.tokens(project, now);
         long daily =
                 q.dailyCents() == 0
                         ? 0

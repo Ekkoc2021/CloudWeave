@@ -16,11 +16,15 @@ public class Admission {
     private final JdbcTemplate db;
     private final int ceiling, global;
 
-    public Admission(
+    private final QuotaWindows windows;
+
+    Admission(
+            QuotaWindows windows,
             ProjectRules rules,
             JdbcTemplate db,
             @Value("${cw.project-limit:12}") int ceiling,
             @Value("${cw.cluster-limit:256}") int global) {
+        this.windows = windows;
         this.rules = rules;
         this.db = db;
         this.ceiling = ceiling;
@@ -51,15 +55,9 @@ from cw_run where conversation_id=?
                                 q.sessionMinutes(),
                                 conversation)))
             throw new Fault(409, "SESSION_EXPIRED", "会话已过期，请开始新会话");
-        var window =
-                db.queryForMap(
-                        """
-select count(*) rpm,count(*) filter(where created_at>statement_timestamp()-interval '1 second') qps
-from cw_admission where project=? and created_at>statement_timestamp()-interval '60 seconds' and decision='ALLOW'
-""",
-                        a.project());
-        if (((Number) window.get("qps")).intValue() >= q.qps()) throw reject("QPS_LIMIT");
-        if (((Number) window.get("rpm")).intValue() >= q.rpm()) throw reject("RPM_LIMIT");
+        var window = windows.admissions(a.project());
+        if (window.qps() >= q.qps()) throw reject("QPS_LIMIT");
+        if (window.rpm() >= q.rpm()) throw reject("RPM_LIMIT");
         var count =
                 db.queryForMap(
                         """
