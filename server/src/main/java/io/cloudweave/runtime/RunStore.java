@@ -41,8 +41,30 @@ public class RunStore {
     // Serialise admission only. Never hold this lock during retrieval, streaming or model calls.
     @Transactional
     public Run create(Actor a, String key, String idem, Run.Input input) {
-        if (!idem.matches("[a-zA-Z0-9._-]{8,128}")) throw Fault.invalid("幂等键应为 8 至 128 个字符");
-        var published = catalog.version(a, key, null);
+        return admit(a, key, idem, input, null, null, null, null);
+    }
+
+    @Transactional
+    public Run child(
+            Actor a, String key, UUID release, Run.Input input, UUID flow, String node, int slot) {
+        // The colon is reserved to internal keys. External Idempotency-Key values never share this
+        // space.
+        return admit(
+                a, key, "wf:" + flow + ":" + node + ":" + slot, input, release, flow, node, slot);
+    }
+
+    private Run admit(
+            Actor a,
+            String key,
+            String idem,
+            Run.Input input,
+            UUID release,
+            UUID flow,
+            String node,
+            Integer slot) {
+        if (flow == null && !idem.matches("[a-zA-Z0-9._-]{8,128}"))
+            throw Fault.invalid("幂等键应为 8 至 128 个字符");
+        var published = catalog.version(a, key, release);
         String request = json.write(input);
         long wait = admission.lock(a);
         identities.fresh(a);
@@ -84,7 +106,7 @@ public class RunStore {
         } else if (!Boolean.TRUE.equals(
                 db.queryForObject(
                         """
-select exists(select 1 from cw_conversation where id=? and project=? and client=? and actor=? and agent_key=?)
+select exists(select 1 from cw_conversation c where id=? and project=? and client=? and actor=? and agent_key=? and not exists(select from cw_run r where r.conversation_id=c.id and r.flow_id is not null))
 """,
                         Boolean.class,
                         convo,
@@ -97,8 +119,8 @@ select exists(select 1 from cw_conversation where id=? and project=? and client=
         int count =
                 db.update(
                         """
-insert into cw_run(id,project,client,actor,agent_key,conversation_id,release_id,idem_key,request,status,due_at,auth_until,idle_seconds)
-values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 second',?,?) on conflict do nothing
+insert into cw_run(id,project,client,actor,agent_key,conversation_id,release_id,idem_key,request,status,due_at,auth_until,idle_seconds,flow_id,flow_node,flow_slot)
+values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 second',?,?,?,?,?) on conflict do nothing
 """,
                         id,
                         a.project(),
@@ -111,9 +133,26 @@ values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 secon
                         request,
                         published.spec().timeoutSeconds(),
                         a.validUntil() == null ? null : Timestamp.from(a.validUntil()),
-                        rule.idleSeconds());
+                        rule.idleSeconds(),
+                        flow,
+                        node,
+                        slot);
         if (count != 1) throw Fault.conflict("当前会话已有任务执行中");
+        if (flow != null)
+            db.update(
+                    "update cw_run r set due_at=least(r.due_at,w.due_at) from cw_flow w where"
+                            + " r.id=? and w.id=r.flow_id",
+                    id);
         return require(a, id);
+    }
+
+    public void stopChildren(UUID flow) {
+        for (var id :
+                db.queryForList(
+                        "update cw_run set status='cancelled',finished_at=clock_timestamp() where"
+                                + " flow_id=? and status in ('queued','running') returning id",
+                        UUID.class,
+                        flow)) append(id, "run.cancelled", Map.of());
     }
 
     public Run require(Actor a, UUID id) {
@@ -124,7 +163,8 @@ values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 secon
                                 "select * from cw_run where id=? and project=? and client=? and"
                                         + " actor=? and forgotten_at is null and"
                                         + " cw_live_sources(project,citations) and"
-                                        + " cw_live_sources(project,context_sources)",
+                                        + " cw_live_sources(project,context_sources) and"
+                                        + " cw_flow_visible(flow_id)",
                                 this::map,
                                 id,
                                 a.project(),
@@ -158,7 +198,7 @@ values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 secon
                         .query(
                                 """
 update cw_run set status='running',progress_at=clock_timestamp(),started_at=clock_timestamp() where id=(
-   select id from cw_run where status='queued' and due_at>clock_timestamp()
+   select id from cw_run where status='queued' and due_at>clock_timestamp() and cw_flow_active(flow_id)
    order by created_at for update skip locked limit 1
 ) returning *
 """,
@@ -209,7 +249,7 @@ update cw_run set status='running',progress_at=clock_timestamp(),started_at=cloc
     public void emit(UUID id, String kind, Map<String, ?> data) {
         if (db.queryForList(
                         """
-select id from cw_run where id=? and status='running' and due_at>clock_timestamp() and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp()) for update
+select id from cw_run where id=? and status='running' and cw_flow_active(flow_id) and due_at>clock_timestamp() and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp()) for update
 """,
                         UUID.class,
                         id)
@@ -226,7 +266,7 @@ select id from cw_run where id=? and status='running' and due_at>clock_timestamp
                 db.queryForList(
                         """
 update cw_run set status='completed',finished_at=clock_timestamp(),answer=?,citations=?::jsonb
-where id=? and status='running' and due_at>clock_timestamp() and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp()) returning request->>'message'
+where id=? and status='running' and cw_flow_active(flow_id) and due_at>clock_timestamp() and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp()) returning request->>'message'
 """,
                         String.class,
                         text,

@@ -106,7 +106,7 @@ and jsonb_array_length(links.refs)<=256 and cw_live_sources(r.project,links.refs
         var keys =
                 db.queryForList(
                         """
-select distinct agent_key from cw_run where conversation_id=? and release_id=? and project=? and client=? and actor=?
+select distinct agent_key from cw_run where flow_id is null and conversation_id=? and release_id=? and project=? and client=? and actor=?
 """,
                         String.class,
                         id,

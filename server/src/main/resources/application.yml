@@ -6,6 +6,10 @@ server:
     include-message: never
     include-stacktrace: never
 spring:
+  task:
+    scheduling:
+      pool:
+        size: ${CW_SCHEDULERS:4}
   application:
     name: cloudweave
   datasource:
