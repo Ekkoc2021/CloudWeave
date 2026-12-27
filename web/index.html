@@ -8,11 +8,12 @@
 <script defer src="/app.js"></script>
 <script defer src="/centers.js"></script>
 <script defer src="/permissions.js"></script>
+<script defer src="/capabilities.js"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
 <rect width="40" height="40" rx="11" fill="#176754"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#e7ffce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
-<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="models" class="admin">模型中心</button><button data-go="policies" class="admin">容错策略</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
+<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="edit" class="admin">配置与发布</button><button data-go="kb" class="admin">知识库</button><button data-go="models" class="admin">模型中心</button><button data-go="policies" class="admin">容错策略</button><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
 <div id="account" hidden><span id="who"></span><button id="logout" class="quiet">退出</button></div></header>
 <main>
 <section id="entry">
@@ -49,6 +50,8 @@
 <div class="grid" id="retrieval" hidden><label>知识库标识<input id="knowledgeBase" placeholder="manual" list="kbNames"><datalist id="kbNames"></datalist></label><label>最多引用片段<input id="topK" type="number" min="1" max="10" value="3" required></label></div>
 <div id="bindings" hidden><h3>授权工具</h3><label>每轮工具调用上限 · 含读取 Skill<input id="toolCalls" type="number" min="1" max="4" value="4" required></label><div id="tools" class="row"></div><small>工具助手至少选一项。必调项必须成功返回，否则拦截正文。外部工具参数名需在下方声明。</small></div>
 <label>系统指令<textarea id="instructions" rows="4" required maxlength="8000" placeholder="说明任务、证据和拒答条件"></textarea></label>
+<label>独立 Skill 版本<select id="skillRef"></select></label>
+<small>绑定后会限定工具范围。加载技能、搜索工具各占一次调用。需要切换到内联规范时，先取消版本选择。</small>
 <label>操作规范 · Skill<textarea id="skill" rows="2" maxlength="4000" placeholder="启用工具后按需加载，未启用时随指令提供"></textarea></label>
 <label>业务参数名<input id="inputNames" placeholder="多个名称用逗号分隔，如 workOrderId"></label>
 <div class="grid"><label id="memory">历史问答轮数<input id="historyTurns" value="3" min="0" max="10" type="number" required></label><label id="historyBudget">历史字符上限 · 按完整问答截取<input id="historyChars" value="12000" min="1" max="12000" type="number" required></label><label>超时秒数<input id="timeoutSeconds" value="60" min="5" max="100" type="number" required></label></div>
@@ -127,8 +130,54 @@
 <button>查看命中片段</button><div id="hits"></div></form>
 </div>
 </section>
+<section id="capabilities" hidden>
+<div class="row"><div><p class="eyebrow">项目能力</p><h1>MCP 与 Skill</h1></div><div class="actions">
+<button id="mcpTab">MCP 工具</button><button id="skillsTab">Skill 版本</button><button data-go="capabilities">刷新</button></div></div>
+<div id="mcpPanel">
+<div class="grid">
+<div class="panel stack"><h2>发现只读工具</h2>
+<form id="discoveryForm" class="stack">
+<label>受信连接<select id="serverAlias"></select></label>
+<label>工具名或描述<input id="discoveryQuery" maxlength="120" placeholder="如 lookup"></label>
+<button class="primary" id="discover">发现工具</button></form>
+<small id="discoveryNote">只显示部署允许且符合只读、单字符串参数要求的工具。</small>
+<div id="foundTools"></div><div class="actions"><button id="prevTools">上一页</button><button id="nextTools">下一页</button></div></div>
+<form id="proposal" class="panel stack"><h2>提交登记</h2>
+<p id="proposalTitle">先从发现结果中选择工具</p>
+<label>用途<input required id="toolPurpose" minlength="4" maxlength="180" placeholder="查询宽带维修工单当前状态"></label>
+<label>不适用场景<input required id="toolExclusion" minlength="3" maxlength="160" placeholder="变更或关闭工单"></label>
+<div class="grid"><label>对象示例<input required id="toolExample" maxlength="128" placeholder="WO-21"></label>
+<label>返回字符上限<input required type="number" id="outputLimit" min="64" max="4000" value="2000"></label></div>
+<label><input id="reconnect" type="checkbox">连接或发现遇到网络异常时允许重连一次</label>
+<small>工具请求发出后禁止自动重放。请勿填写真实客户数据或凭证。</small>
+<button class="primary" id="propose">提交给其他所有者审批</button></form>
+</div>
+<div class="panel monitor"><div class="row"><h2>登记与审批</h2><label>筛选登记<input id="registrationQuery" placeholder="别名、用途、状态"></label></div>
+<p>项目所有者可审核其他人提交的工具。驳回与注销均永久保留别名，绑定的旧应用将无法运行。</p>
+<div id="registrations"></div></div>
+<div class="panel monitor"><h2>审批记录 · 最近 100 条</h2><div id="reviewHistory"></div></div>
+</div>
+<div id="skillsPanel" hidden>
+<div class="layout">
+<aside class="panel stack"><div class="row"><h3>项目技能</h3><button id="newSkill">新增</button></div>
+<div id="skillList" class="resources"></div>
+<label>导入 JSON 预览<input type="file" id="skillFile" accept=".json,application/json"></label>
+<small>导入不自动发布。逐条核对来源、应用与工具范围后另存为新技能。</small></aside>
+<form id="skillForm" class="panel stack"><div class="row"><h2 id="skillStatus">新增 Skill</h2><button type="button" id="exportSkill">导出 JSON</button></div>
+<div class="grid"><label>技能标识<input required id="skillKey" maxlength="64"></label><label>名称<input required id="skillName" maxlength="80"></label></div>
+<label>摘要<input required id="skillSummary" maxlength="240"></label>
+<label>操作步骤<textarea required id="skillBody" rows="6" maxlength="4000"></textarea></label>
+<label>允许绑定的应用标识<input id="skillAgents" placeholder="逗号分隔，留空允许项目内所有应用"></label>
+<div class="grid"><label>加载方式<select id="skillLoading"><option value="INLINE">直接注入操作步骤</option><option value="ON_DEMAND">先给摘要，按需读取</option></select></label>
+<label><input type="checkbox" id="skillSearch">先搜索，再提供匹配的工具</label></div>
+<strong>允许呈现给模型的工具</strong><div id="skillTools" class="actions"></div>
+<small>勾选工具必须在应用中启用，必调工具必须保留。实际还要经过成员与对象授权。</small>
+<div class="actions"><button id="publishSkill" class="primary">发布新版本</button>
+<button id="retireSkill" type="button">永久注销所有版本</button></div>
+<div id="skillVersions"></div></form>
+</div></div></section>
 <section id="permissions" hidden>
-<div class="row"><div><p class="eyebrow" id="accessScope"></p><h1>访问权限</h1></div><button data-go="permissions">刷新权限</button></div>
+<div class="row"><div><p class="eyebrow" id="accessScope"></p><h1>访问权限</h1></div><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions">刷新权限</button></div>
 <div class="panel" id="issuedBox" hidden>
 <div class="row"><strong>仅显示一次，请立即安全保存</strong><button id="forgetSecret">清除</button></div>
 <input id="issued" readonly autocomplete="off" spellcheck="false" aria-label="新凭证"><small id="expires"></small>

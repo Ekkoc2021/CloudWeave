@@ -98,3 +98,11 @@ nav button{padding-inline:11px}
 #rotation,#grantList .row{border-top:1px solid var(--edge);padding:12px 0}
 #rotation label{max-width:140px}
 #delegateForm .grid>div label{padding:6px}
+.stack{display:grid;gap:14px;align-content:start;min-width:0}
+#capabilities .panel{overflow-wrap:anywhere;min-width:0}
+#capabilities .panel>.row,#foundTools .row,#skillVersions .row{padding-block:10px;border-bottom:1px solid var(--edge)}
+#capabilities button.selected{background:var(--ink);color:white}
+#capabilities .review-item{border-top:1px solid var(--edge);margin:14px 0;padding:16px 0;display:grid;gap:10px}
+#capabilities .review-item p{padding:0;border:none}
+#skillList button{display:block;width:100%;overflow-wrap:anywhere;text-align:left}
+#skillFile{max-width:100%;font-size:12px}
