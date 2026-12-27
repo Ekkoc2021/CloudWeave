@@ -3,6 +3,7 @@ package io.cloudweave.runtime;
 import io.cloudweave.common.Fault;
 import io.cloudweave.identity.*;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 import org.springframework.http.*;
@@ -21,6 +22,7 @@ public class RunApi {
     private final Worker worker;
     private final Gateway gateway;
     private final int progressPollMs;
+    private final int inlineLimit;
     private final RunSignals signals;
 
     private final io.cloudweave.governance.Admission admission;
@@ -32,7 +34,12 @@ public class RunApi {
             Gateway gateway,
             RunSignals signals,
             @org.springframework.beans.factory.annotation.Value("${cw.events.progress-ms:240}")
-                    int progressPollMs) {
+                    int progressPollMs,
+            @org.springframework.beans.factory.annotation.Value("${cw.events.inline-limit:16}")
+                    int inlineLimit) {
+        if (inlineLimit < 0 || inlineLimit > 32)
+            throw new IllegalArgumentException("cw.events.inline-limit 应在 0–32 之间");
+        this.inlineLimit = inlineLimit;
         if (progressPollMs < 80 || progressPollMs > 240)
             throw new IllegalArgumentException("cw.events.progress-ms 必须为 80–240 毫秒");
         this.progressPollMs = progressPollMs;
@@ -88,9 +95,29 @@ public class RunApi {
     ResponseEntity<StreamingResponseBody> stream(
             @Caller Actor a,
             @PathVariable UUID id,
-            @RequestHeader(name = "Last-Event-ID", defaultValue = "0") int after) {
+            @RequestHeader(name = "Last-Event-ID", defaultValue = "0") int after,
+            HttpServletResponse response)
+            throws IOException {
         if (after < 0) throw Fault.invalid("无效的事件序号");
-        if (!store.hasStream(a, id, after)) return ResponseEntity.noContent().build();
+        if (inlineLimit == 0) {
+            if (!store.hasStream(a, id, after)) return ResponseEntity.noContent().build();
+        } else {
+            var first = store.readPage(a, id, after, true, inlineLimit + 1);
+            if (first.terminal()) {
+                if (first.events().isEmpty()) return ResponseEntity.noContent().build();
+                var bytes = EventFrames.inline(first, inlineLimit);
+                if (bytes.isPresent()) {
+                    response.setContentType(MediaType.TEXT_EVENT_STREAM_VALUE);
+                    response.setHeader("Cache-Control", "no-store");
+                    response.setHeader("X-Accel-Buffering", "no");
+                    response.setHeader("X-CW-Replay", "inline");
+                    response.setContentLength(bytes.get().length);
+                    response.getOutputStream().write(bytes.get());
+                    // The servlet response has been handled. Do not start an asynchronous task.
+                    return null;
+                }
+            }
+        }
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .header("X-Accel-Buffering", "no")
@@ -105,15 +132,7 @@ public class RunApi {
                                     var current = store.page(a, id, cursor);
                                     var events = current.events();
                                     for (var e : events) {
-                                        String block =
-                                                "id: "
-                                                        + e.seq()
-                                                        + "\nevent: "
-                                                        + e.kind()
-                                                        + "\ndata: "
-                                                        + e.data()
-                                                        + "\n\n";
-                                        out.write(block.getBytes(StandardCharsets.UTF_8));
+                                        out.write(EventFrames.encode(e));
                                         cursor = e.seq();
                                     }
                                     if (System.currentTimeMillis() >= ping) {

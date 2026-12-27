@@ -212,6 +212,16 @@ where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,
                         .stream()
                         .findFirst()
                         .orElseThrow(Fault::missing);
+        return verify(actor, key, result);
+    }
+
+    /** Only use with a database row joined to the active agent and the run's pinned release. */
+    public void checkSnapshot(Actor actor, String key, UUID release, String body) {
+        if (!actor.canUse(key)) throw Fault.missing();
+        verify(actor, key, new Published(release, publishedSpecs.decode(release, body)));
+    }
+
+    private Published verify(Actor actor, String key, Published result) {
         if (result.spec().knowledgeBase() != null && !actor.canRead(result.spec().knowledgeBase()))
             throw Fault.missing();
         retrieval.verify(actor, result.spec());

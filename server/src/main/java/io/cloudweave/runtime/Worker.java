@@ -27,8 +27,6 @@ public class Worker {
     private final Catalog catalog;
     private final boolean enabled;
     private final boolean immediate;
-    private final java.util.concurrent.atomic.AtomicBoolean waking =
-            new java.util.concurrent.atomic.AtomicBoolean();
     private final io.cloudweave.production.Drain drain;
     private final io.cloudweave.governance.ProjectRules rules;
 
@@ -53,21 +51,14 @@ public class Worker {
         this.capacity = new Semaphore(workers);
     }
 
-    // Called after the admission transaction returns. A missed wake-up is recovered by poll().
+    // Reserve before scheduling. One admitted run needs at most one speculative claim;
+    // the scheduled drain covers cross-node submissions and missed wake-ups.
     void wake() {
-        if (!enabled || !immediate || pool.isShutdown() || !waking.compareAndSet(false, true))
-            return;
+        if (!enabled || !immediate || !capacity.tryAcquire()) return;
         try {
-            pool.execute(
-                    () -> {
-                        try {
-                            poll();
-                        } finally {
-                            waking.set(false);
-                        }
-                    });
+            pool.execute(this::claimReserved);
         } catch (RejectedExecutionException shutdown) {
-            waking.set(false);
+            capacity.release();
         }
     }
 
@@ -75,21 +66,27 @@ public class Worker {
     public void poll() {
         if (!enabled) return;
         while (capacity.tryAcquire()) {
-            if (!drain.acquire()) {
+            if (!claimReserved()) return;
+        }
+    }
+
+    // Transfer both permits to execute only after the pool accepts the task.
+    private boolean claimReserved() {
+        if (!drain.acquire()) {
+            capacity.release();
+            return false;
+        }
+        boolean accepted = false;
+        try {
+            var task = store.claim();
+            if (task.isEmpty()) return false;
+            pool.execute(() -> execute(task.get()));
+            accepted = true;
+            return true;
+        } finally {
+            if (!accepted) {
                 capacity.release();
-                return;
-            }
-            boolean accepted = false;
-            try {
-                var task = store.claim();
-                if (task.isEmpty()) return;
-                pool.execute(() -> execute(task.get()));
-                accepted = true;
-            } finally {
-                if (!accepted) {
-                    capacity.release();
-                    drain.release();
-                }
+                drain.release();
             }
         }
     }

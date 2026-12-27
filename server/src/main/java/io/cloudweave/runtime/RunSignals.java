@@ -27,6 +27,7 @@ import javax.sql.DataSource;
 public final class RunSignals {
     private final DataSource source;
     private final boolean enabled;
+    private final int relayMs;
     private final ArrayBlockingQueue<UUID> outgoing = new ArrayBlockingQueue<>(512);
     private final ConcurrentMap<UUID, Set<Watch>> readers = new ConcurrentHashMap<>();
     private final LongAdder dropped = new LongAdder(),
@@ -36,7 +37,14 @@ public final class RunSignals {
     private volatile boolean stopping;
     private Thread listener;
 
-    RunSignals(DataSource source, @Value("${cw.events.notify-enabled:false}") boolean enabled) {
+    @org.springframework.beans.factory.annotation.Autowired
+    RunSignals(
+            DataSource source,
+            @Value("${cw.events.notify-enabled:false}") boolean enabled,
+            @Value("${cw.events.relay-ms:8}") int relayMs) {
+        if (relayMs < 5 || relayMs > 50)
+            throw new IllegalArgumentException("cw.events.relay-ms 应在 5–50 毫秒之间");
+        this.relayMs = relayMs;
         this.source = source;
         this.enabled = enabled;
     }
@@ -156,7 +164,7 @@ public final class RunSignals {
                     publish.setString(1, id.toString());
                     publish.execute();
                 }
-                var batch = pg.getNotifications(25);
+                var batch = pg.getNotifications(relayMs);
                 if (batch != null)
                     for (var notification : batch) {
                         try {

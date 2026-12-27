@@ -10,7 +10,7 @@ import java.util.UUID;
 class RunSignalsTest {
     @Test
     void postCommitOnlyAndBounded() throws Exception {
-        var signals = new RunSignals(null, true);
+        var signals = new RunSignals(null, true, 8);
         var id = UUID.randomUUID();
         try (var sub = signals.subscribe(id)) {
             signals.onTerminal(id);
