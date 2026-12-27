@@ -11,6 +11,23 @@ import java.util.*;
 
 class RequiredToolTest {
     @Test
+    void thirdShortDecisionStopsBeforeDispatchAndThresholdIsStrict() {
+        var e = new Execution(null, null, null, (k, v) -> fail());
+        for (int i = 0; i < 4; i++) e.toolDecision(0);
+        e.configure(
+                new io.cloudweave.governance.Quota(
+                        1, 10, 1, 200, 0, false, 10, 3, 0, 0, 0, 16, 80, 1000, Map.of()));
+        e.toolDecision(15);
+        e.toolDecision(15);
+        e.toolDecision(16);
+        e.toolDecision(1);
+        e.toolDecision(1);
+        assertThatThrownBy(() -> e.toolDecision(1))
+                .isInstanceOfSatisfying(
+                        Fault.class, f -> assertThat(f.code).isEqualTo("LOW_PROGRESS"));
+    }
+
+    @Test
     void blankOrUnrelatedResultsDoNotOpenTheGate() {
         var spec =
                 new AgentSpec(

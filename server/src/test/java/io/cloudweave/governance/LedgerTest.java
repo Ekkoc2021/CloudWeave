@@ -8,7 +8,7 @@ import org.springframework.ai.chat.messages.UserMessage;
 import java.util.*;
 
 class LedgerTest {
-    private final Quota q = new Quota(2, 20, 3, 120, 1, true, 8, 3, 1, 2, 1, 80, 1000, Map.of());
+    private final Quota q = new Quota(2, 20, 3, 120, 1, true, 8, 3, 1, 2, 1, 0, 80, 1000, Map.of());
     private final Ledger.Request req = new Ledger.Request("x", null, "CHAT", "a/b", 20, 100);
     private final Quota.Rate rate = new Quota.Rate(1000, 2000);
 

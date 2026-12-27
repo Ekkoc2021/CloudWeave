@@ -49,6 +49,7 @@ public record AgentMode(ChatGateway models, ToolCatalog tools, Audit audit, Iden
             if (!e.spec.grounded()) e.delta(e.answer);
             return false;
         }
+        e.toolDecision(io.cloudweave.governance.InferenceMeter.decisionTokens(reply));
         var prior =
                 e.messages.stream()
                         .filter(AssistantMessage.class::isInstance)

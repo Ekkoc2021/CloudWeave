@@ -20,6 +20,7 @@ public record Quota(
         @Min(0) @Max(90) int idleSeconds,
         @Min(0) @Max(43200) int sessionMinutes,
         @Min(0) @Max(256) int minAnswerChars,
+        @Min(0) @Max(4096) int lowOutputTokens,
         @Min(1) @Max(100) int alertPercent,
         @Min(1) @Max(120000) int p99Ms,
         @NotNull @Size(max = 128)
@@ -35,7 +36,7 @@ public record Quota(
     }
 
     public static Quota defaults() {
-        return new Quota(100, 3000, 12, 5000000, 0, false, 10, 30, 0, 0, 0, 80, 10000, Map.of());
+        return new Quota(100, 3000, 12, 5000000, 0, false, 10, 30, 0, 0, 0, 0, 80, 10000, Map.of());
     }
 
     public void check() {

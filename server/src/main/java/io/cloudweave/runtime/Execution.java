@@ -60,7 +60,13 @@ public final class Execution {
     private final BiConsumer<String, Map<String, ?>> events;
     private int attempts;
     private io.cloudweave.governance.Quota quota = io.cloudweave.governance.Quota.defaults();
-    private int consecutiveFailures;
+    private int consecutiveFailures, shortDecisions;
+
+    // Only non-terminal decisions may indicate a stalled loop. A short final answer may be correct.
+    public void toolDecision(int outputTokens) {
+        shortDecisions = outputTokens < quota.lowOutputTokens() ? shortDecisions + 1 : 0;
+        if (shortDecisions >= 3) throw new Fault(422, "LOW_PROGRESS", "连续三次工具决策输出过短，已在派发前停止");
+    }
 
     void configure(io.cloudweave.governance.Quota q) {
         quota = q;

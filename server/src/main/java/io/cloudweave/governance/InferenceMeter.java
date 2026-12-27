@@ -28,6 +28,12 @@ public class InferenceMeter {
         return text == null ? 0 : CODEC.countTokensOrdinary(text);
     }
 
+    public static int decisionTokens(AssistantMessage reply) {
+        int n = count(reply.getText());
+        for (var call : reply.getToolCalls()) n += count(call.name()) + count(call.arguments());
+        return n;
+    }
+
     public static int estimate(List<Message> messages, List<ToolCallback> tools) {
         int tokens = 3;
         for (var m : messages) {

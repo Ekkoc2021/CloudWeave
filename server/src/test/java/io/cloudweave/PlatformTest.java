@@ -142,6 +142,7 @@ class PlatformTest {
                         2,
                         1,
                         0,
+                        0,
                         80,
                         2000,
                         Map.of("svc/test", new io.cloudweave.governance.Quota.Rate(1000, 2000)));
@@ -247,7 +248,7 @@ class PlatformTest {
         store.cancel(a, first.runId());
         var q =
                 new io.cloudweave.governance.Quota(
-                        100, 5000, 12, 5000000, 0, false, 10, 30, 0, 1, 0, 80, 10000, Map.of());
+                        100, 5000, 12, 5000000, 0, false, 10, 30, 0, 1, 0, 0, 80, 10000, Map.of());
         resources.save(
                 a,
                 io.cloudweave.registry.Registry.Kind.QUOTA,
