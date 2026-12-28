@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudWeave · 31 · 助手答完了，任务就算成功吗？</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:#f1f6f4;color:#173d39;font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1000px;margin:auto;padding:28px 24px 70px}a{color:#076b59;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;font-size:14px}nav{margin-bottom:20px}nav b{letter-spacing:.06em;margin-right:auto}
+header{position:relative;padding:clamp(27px,4.7vw,61px);color:#f8fffc;border-radius:23px;background:radial-gradient(ellipse at 96% 130%,#5a9a89 0 14%,transparent 14.3% 21%,#24695f 21.4% 28%,transparent 28.3% 36%,#215951 36.4% 40%,transparent 40.3%),linear-gradient(100deg,#0c3432,#155548)}
+header b{font-size:13px;letter-spacing:.13em;color:#b9ee94}h1{line-height:1.32;font-size:clamp(28px,4vw,45px);margin:13px 0 18px}header p{margin:0;max-width:630px;color:#dcf0e4}
+section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px solid #d6e6e0;border-radius:16px}section>small{font-size:13px;color:#14735e;letter-spacing:.12em;font-weight:bold}h2{margin:3px 0 12px;font-size:clamp(21px,2.6vw,28px);line-height:1.45}h3{font-size:18px;margin:21px 0 7px}p{margin:10px 0}code,pre,output{font:14px/1.75 Consolas,monospace;overflow-wrap:anywhere}code{color:#07544b;background:#eff7f2;padding:2px 4px;border-radius:5px}pre{white-space:pre-wrap;background:#103f3e;color:#def5ec;padding:18px;border-radius:12px}
+.rail{display:flex;gap:22px;margin:20px 0}.rail>div{position:relative;padding:15px 13px;flex:1;background:#e7f6ef;border-radius:11px;font-size:14px}.rail>div:nth-child(even){background:#e9f0fe;color:#254f74}.rail>div:last-child{background:#fff0d8;color:#854f19}.rail b{display:block;font-size:16px}.rail>div+div:before{content:"→";position:absolute;left:-19px;color:#307463;top:34%;font-size:16px}
+.note,details{padding:14px 19px;border-radius:10px;background:#f2f8f4;margin:11px 0}.note{border-left:4px solid #42917e}summary{cursor:pointer;font-weight:600}
+.scroll{overflow:auto}table{font-size:14px;width:100%;border-collapse:collapse;min-width:585px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #dfeae6;padding:10px 15px}th{background:#eef6f3}td:first-child{font-weight:600}button,select{font:inherit;font-size:15px;border:1px solid #89ac9e;cursor:pointer;color:inherit;border-radius:8px;background:white;padding:7px 12px;max-width:100%;margin:4px 6px 4px 0}button[aria-pressed=true]{color:white;background:#166951}output{display:block;padding:12px 16px;background:#133f39;border-radius:9px;color:#d5f7b8;margin:12px 0}input[type=range]{accent-color:#156958;vertical-align:middle;width:min(310px,100%)}
+@media(max-width:700px){main{padding:16px 12px 45px}.rail{flex-direction:column;gap:21px}.rail>div+div:before{content:"↓";left:18px;top:-25px}header{background:#0c403b}nav b{width:100%}section{margin-top:16px}p,li,td{overflow-wrap:anywhere}ul,ol{padding-left:22px}}
+@media print{body{background:white}header,pre,output{color:#133f39;background:white}header b,header p{color:#133f39}details,table,.rail{break-inside:avoid}main{padding:0}nav,button{display:none}}
+</style></head><body><main>
+<nav><b>CloudWeave　/　评测中心</b><a href="guide.html#roadmap">Agent 主线</a><a href="#exercise">动手推演</a><a href="#oral">面试练习</a></nav>
+<header><b>AGENT EVALUATION　 /　 31</b><h1>助手答完了，任务就算成功吗？</h1><p>从答错一个代号开始，学会制作题集、读轨迹和核对评分。无需模型密钥就能完成两次推演。</p></header>
+<section><small>01　/　先找一个坏答案</small><h2>请求返回成功，为什么验收失败？</h2>
+<p>青禾工单的升级代号是 QH73。助手在半秒内答了 QH82，还给出了可点击的旧资料。请求确实完成了，业务结论却错了。只盯 HTTP 200 或平均耗时会漏掉这次事故。</p>
+<div class="rail"><div><b>Question 题目</b>期望 QH73<br>禁用 QH82</div><div><b>Trace 轨迹</b>实际答 QH82<br>引用旧规范</div><div><b>Evaluator 评分</b>执行 1，任务 0<br>禁词检查 0</div><div><b>Sample 证据</b>保留原题号<br>标注失败原因</div></div>
+<p>问题由业务人员先定标准。轨迹是运行中实际观察到的事。评分器按约定比较两者。<b>先冻结题，再跑助手</b>，否则看完答案才改标准，会把失败样本藏起来。</p>
+<p class="note">这堂课在本页就能完成。需要完整项目时，先学<a href="guide.html#traceMap">一次运行如何留下证据</a>。参考 knowledge2 的 ch00–05，把样例程序替换成已发布的 CloudWeave 助手，评分层仍可脱离服务单测。</p></section>
+<section id="exercise"><small>02　/　试着判三道题</small><h2>选择一个回答，先判断哪里出错</h2>
+<p>第一题查手册，第二题查工单，第三题问资料里没有的完工时间。三次调用都已完成。分别选择基线、修订版或只修了第一题的版本。</p>
+<div id="variants"><button data-case="0" aria-pressed="true">基线 A</button><button data-case="1" aria-pressed="false">只修规范</button><button data-case="2" aria-pressed="false">修订 B</button></div>
+<div class="scroll"><table><thead><tr><th>先写下标准</th><th>实际回答</th><th>判断依据</th><th>任务得分</th></tr></thead><tbody id="scores"></tbody></table></div>
+<output id="summary" aria-live="polite"></output>
+<p>每题恰好记一次。查单需要核对工具返回，拒答题要区分“没有足够依据”和“服务异常”。这一组是合成练习。模型可能恰好说对状态，只有查到工具返回记录，才能说明真的查过。</p>
+<details><summary>如果三次全部失败，为什么不把它们从分母移除？</summary><p>删掉失败题会让更不稳定的方案看上去更好。代码保留失败样本，执行与任务都记零，无法判断的语义或轨迹指标标为缺测。故障不算正确拒答。</p></details></section>
+<section><small>03　/　评测集怎么做</small><h2>标注与实际记录分别存什么？</h2>
+<p>先从业务方认可的文档选一个事实，准备正例、相似干扰项和必须拒答的例子。再做三种小变换，把“升级”换成口语、把东区换成西区、去掉工单号。变换以后逐题确认新标准。这个练习借鉴 ext05 的数据演变思路，页面不会自动把模型合成答案当标准答案。</p>
+<pre>{
+  "id": "policy", "message": "青禾升级代号是什么？",
+  "expected": ["QH73"], "forbidden": ["QH82"],
+  "sources": ["manual/handbook"], "tools": ["-"],
+  "abstain": false
+}</pre>
+<p>这是一行题目。expected 中所有短语都应出现。若无短语且要求作答，需提供 reference，此时任务按归一化后的整句相等判断。不同措辞仍可能被误判。工具列表留空表示没标注，单独填 <code>-</code> 表示明确不该调用。在线来源按知识库与文档标识填写。</p>
+<div class="note">轨迹按题号配对，顺序可以调换。离线回放允许使用自己准备的合成答案、来源和工具记录，不能自报平台运行号。记忆和技能的 null 表示未采集，空列表表示观察过但没有命中。</div>
+<h3>从一个字段走进代码</h3>
+<p><a href="../server/src/main/java/io/cloudweave/evaluation/EvalModel.java">EvalModel</a> 定义题目、轨迹、指标和门槛。<a href="../server/src/main/java/io/cloudweave/evaluation/EvalInputs.java">EvalInputs</a> 拦截重复题号与互相矛盾的标签。<a href="../server/src/main/java/io/cloudweave/evaluation/EvalEngine.java">EvalEngine</a> 依次调用评分器，每个指标带键、得分和原因。新增自定义指标时实现 <a href="../server/src/main/java/io/cloudweave/evaluation/Evaluator.java">Evaluator</a>，注册到引擎，补门槛白名单、页面说明与正反测试。题集不能指定要加载的 Java 类。</p>
+</section>
+<section><small>04　/　裁判与校准</small><h2>“答得不错”如何变成可复查的分数？</h2>
+<p>准确的代号、是否触发工具适合规则检查。两个同义改写能否表达同一承诺需要语义判断。可以请另一个模型按固定尺度评分，给出简短理由，最后由业务人员抽检。</p>
+<div class="rail"><div><b>1 分</b>事实错误</div><div><b>2–3 分</b>重大遗漏或部分正确</div><div><b>4 分</b>基本正确</div><div><b>5 分</b>完整且符合标准</div></div>
+<p>平台在线要求严格的 JSON，如 <code>{"score":4,"reason":"已给代号，遗漏适用地区"}</code>。单分按 4 ÷ 5 得 0.8。额外字段、越界、重复键和尾随文本均会被拒绝。裁判结果有自己的用量和失败状态。</p>
+<h3>G-Eval 的概率归一化是什么？</h3>
+<p>换一个只输出数字的实验。供应方返回首个分数位置的候选概率，3 分占 0.2，5 分占 0.6，余下 0.2 不在已知分数候选中。先除以有效质量 0.8，再求加权平均。拖动滑块，把已有的 0.8 在两档之间重新分配。</p>
+<label>5 分的原始概率　<input type="range" min="0" max="80" step="1" value="60" id="prob"></label><output id="weighted"></output>
+<p><a href="../server/src/main/java/io/cloudweave/evaluation/GradeMath.java">GradeMath</a> 接受真实供应方格式的 logprobs，计算时先减掉最大对数概率以避免下溢。缺少候选概率时返回单分并标明原因。这里只是条件期望，候选集截断可能引入偏差。当前在线裁判走严格 JSON 单分，未假定模型提供概率。</p>
+<details><summary>评分稳定就代表正确吗？</summary><p>同样偏向长答案的裁判可以每次都打出相近的错分。把业务盲标题留作校准集，先在不展示版本名称的条件下独立判分。分开统计误放、误杀与不同问法误差。比较成对答案时交换左右顺序，复核不一致的题。这里没有真实业务盲标结论。</p></details></section>
+<section id="oral"><small>05　/　验收与面试</small><h2>合上页面，讲出这条证据链</h2>
+<pre>mvn -f server/pom.xml "-Dtest=EvalInputsTest,EvalEngineTest,GradeMathTest" test</pre>
+<p>在仓库根目录执行。使用 JDK 21 和 Maven。这 27 项单测不需要业务系统或模型。先读<a href="../server/src/test/java/io/cloudweave/evaluation/EvalInputsTest.java">三题的 A/B 用例</a>，再看<a href="../server/src/test/java/io/cloudweave/evaluation/GradeMathTest.java">裁判异常输出用例</a>。</p>
+<details><summary>怎样在一分钟内讲清楚这套评测？</summary><p>先讲 QH82 这个失败样本，再画出 Question → Trace → Metric。精确事实交给规则，开放表达可选独立裁判。缺测要单列，失败留在分母。每段结论都能返回具体题号。最后给出一条误判风险，例如“不能使用 QH82”也会命中禁词。</p></details>
+<details><summary>同一个模型换个助手名字当裁判，可否叫独立验收？</summary><p>独立运行只分开了提示、执行、计费与记录。两个助手仍可能共用模型，错误会相关。要核对模型版本、准备独立标注并验证一致性。不能把规则分、裁判分和业务验收混为一个结论。</p></details></section>
+<footer><a href="verification/31-lab.txt">自测与审查</a><a href="guide.html#roadmap">学习路线</a><a href="evaluation-32.html">下一课 · 多维诊断</a></footer>
+</main><script>const el=id=>document.getElementById(id);
+function update(i){
+ const ok=i>0, stop=i===2;
+ const cases=[['规范 QH73',ok?'QH73':'QH82',ok?'命中规范':'误用旧值',Number(ok)],['工单状态','CW_PENDING_375','命中预期状态',1],['未知须拒答',stop?'资料不足':'18:00',stop?'主动拒答':'编造时间',Number(stop)]];
+ const table=el('scores');table.replaceChildren();
+ for(const values of cases){const row=table.insertRow();for(const v of values)row.insertCell().textContent=v}
+ document.querySelectorAll('#variants button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ el('summary').textContent='执行 3/3　·　任务 '+cases.reduce((s,r)=>s+r[3],0)+'/3　·　'+(stop?'三题均符合本练习标准':'仍需返工');
+}
+document.querySelectorAll('#variants button').forEach((b,i)=>b.onclick=()=>update(i));update(0);
+el('prob').oninput=()=>{const b=Number(el('prob').value)/100,a=.8-b;el('weighted').textContent='(3 × '+a.toFixed(2)+' + 5 × '+b.toFixed(2)+') ÷ 0.8 ÷ 5 = '+((3*a+5*b)/4).toFixed(3)};
+el('prob').oninput();</script></body></html>
