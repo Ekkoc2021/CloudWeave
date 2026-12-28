@@ -12,7 +12,7 @@ function evidence() {
   const api = require('../docs/evaluation.openapi.json');
   const operations = Object.values(api.paths).flatMap(path => [path.get, path.post].filter(Boolean));
   assert.equal(operations.length, 8);
-  assert.equal(Object.keys(api.components.schemas).length, 17);
+  assert.equal(Object.keys(api.components.schemas).length, 18);
   for (const [, name] of JSON.stringify(api).matchAll(/"\$ref":"#\/components\/schemas\/([^"]+)"/g))
     assert.ok(Object.hasOwn(api.components.schemas, name), name);
 
@@ -34,7 +34,7 @@ function evidence() {
     for (const i of [1, 2])
       assert.equal(batch[cohort.columns[i]], rows.reduce((sum, row) => sum + row[i], 0), batch.case);
   }
-  console.log('PASS 8 operations, 17 schemas, 11 synthetic batches and observed latency, tokens, cost');
+  console.log('PASS 8 operations, 18 schemas, 11 synthetic batches and observed latency, tokens, cost');
 }
 
 async function inspect(page, phase) {

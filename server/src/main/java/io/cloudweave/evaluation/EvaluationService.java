@@ -161,7 +161,7 @@ public class EvaluationService {
         if (!before.complete()
                 || !after.complete()
                 || !before.suiteId().equals(after.suiteId())
-                || before.live() != after.live()
+                || !before.sameSource(after)
                 || !Objects.equals(before.judgeReleaseId(), after.judgeReleaseId()))
             throw Fault.conflict("仅可对比同题集版本、采集模式及裁判版本的两个完成批次");
         return EvalReports.compare(

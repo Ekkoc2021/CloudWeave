@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "CloudWeave 评测中心",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "项目管理员使用。资源限当前项目、客户端授权代次和本人。JSON 请求体最大 1 MiB。"
   },
   "servers": [
@@ -398,7 +398,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "nullable": true
           },
           "skills": {
             "type": "array",
@@ -592,6 +593,15 @@
             "format": "int32",
             "minimum": 0,
             "maximum": 9
+          },
+          "external": {
+            "type": "object",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExternalCapture"
+              }
+            ]
           }
         },
         "required": [
@@ -599,7 +609,7 @@
           "name",
           "priority"
         ],
-        "description": "在线模式提供 agentKey，可选 judgeKey。回放模式只传 traces，与问题按 id 一一对应。评测消耗线上模型额度，默认仅用于已获准数据。"
+        "description": "在线提供 agentKey，可选 judgeKey。回放提供 traces，外部回放附 external，禁止平台运行号和在线裁判。"
       },
       "Suite": {
         "type": "object",
@@ -708,6 +718,15 @@
           "error": {
             "type": "string",
             "nullable": true
+          },
+          "external": {
+            "type": "object",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExternalCapture"
+              }
+            ]
           }
         }
       },
@@ -979,6 +998,39 @@
             }
           }
         }
+      },
+      "ExternalCapture": {
+        "type": "object",
+        "properties": {
+          "alias": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "adapter": {
+            "type": "string",
+            "enum": [
+              "OPENAI_CHAT",
+              "HTTP_JSON"
+            ]
+          },
+          "tokensKnown": {
+            "type": "boolean"
+          },
+          "costKnown": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "alias",
+          "revision",
+          "adapter",
+          "tokensKnown",
+          "costKnown"
+        ],
+        "description": "外部仅作回放。未知用量或费用按 0 占位，结合两个 Known 标记阅读。来源为操作者声明。"
       }
     }
   }

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudWeave · 34 · 别的团队做的 Agent，怎么评？</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:#f1f6f4;color:#173d39;font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1000px;margin:auto;padding:28px 24px 70px}a{color:#076b59;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;font-size:14px}nav{margin-bottom:20px}nav b{letter-spacing:.06em;margin-right:auto}
+header{position:relative;padding:clamp(27px,4.7vw,61px);color:#f8fffc;border-radius:23px;background:radial-gradient(ellipse at 96% 130%,#5a9a89 0 14%,transparent 14.3% 21%,#24695f 21.4% 28%,transparent 28.3% 36%,#215951 36.4% 40%,transparent 40.3%),linear-gradient(100deg,#0c3432,#155548)}
+header b{font-size:13px;letter-spacing:.13em;color:#b9ee94}h1{line-height:1.32;font-size:clamp(28px,4vw,45px);margin:13px 0 18px}header p{margin:0;max-width:630px;color:#dcf0e4}
+section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px solid #d6e6e0;border-radius:16px}section>small{font-size:13px;color:#14735e;letter-spacing:.12em;font-weight:bold}h2{margin:3px 0 12px;font-size:clamp(21px,2.6vw,28px);line-height:1.45}h3{font-size:18px;margin:21px 0 7px}p{margin:10px 0}code,pre,output{font:14px/1.75 Consolas,monospace;overflow-wrap:anywhere}code{color:#07544b;background:#eff7f2;padding:2px 4px;border-radius:5px}pre{white-space:pre-wrap;background:#103f3e;color:#def5ec;padding:18px;border-radius:12px}
+.rail{display:flex;gap:22px;margin:20px 0}.rail>div{position:relative;padding:15px 13px;flex:1;background:#e7f6ef;border-radius:11px;font-size:14px}.rail>div:nth-child(even){background:#e9f0fe;color:#254f74}.rail>div:last-child{background:#fff0d8;color:#854f19}.rail b{display:block;font-size:16px}.rail>div+div:before{content:"→";position:absolute;left:-19px;color:#307463;top:34%;font-size:16px}
+.note,details{padding:14px 19px;border-radius:10px;background:#f2f8f4;margin:11px 0}.note{border-left:4px solid #42917e}summary{cursor:pointer;font-weight:600}
+.scroll{overflow:auto}table{font-size:14px;width:100%;border-collapse:collapse;min-width:585px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #dfeae6;padding:10px 15px}th{background:#eef6f3}td:first-child{font-weight:600}button,select{font:inherit;font-size:15px;border:1px solid #89ac9e;cursor:pointer;color:inherit;border-radius:8px;background:white;padding:7px 12px;max-width:100%;margin:4px 6px 4px 0}button[aria-pressed=true]{color:white;background:#166951}output{display:block;padding:12px 16px;background:#133f39;border-radius:9px;color:#d5f7b8;margin:12px 0}input[type=range]{accent-color:#156958;vertical-align:middle;width:min(310px,100%)}
+@media(max-width:700px){main{padding:16px 12px 45px}.rail{flex-direction:column;gap:21px}.rail>div+div:before{content:"↓";left:18px;top:-25px}header{background:#0c403b}nav b{width:100%}section{margin-top:16px}p,li,td{overflow-wrap:anywhere}ul,ol{padding-left:22px}}
+@media print{body{background:white}header,pre,output{color:#133f39;background:white}header b,header p{color:#133f39}details,table,.rail{break-inside:avoid}main{padding:0}nav,button{display:none}}
+.chart{display:grid;gap:.75rem;margin:1rem 0}.chart div{display:flex;align-items:center;gap:10px}.chart i{display:block;height:18px;background:#1a806b;border-radius:4px}.chart span{white-space:nowrap;font-variant-numeric:tabular-nums}.chart b{width:28px}select,button{max-width:100%;padding:.42em;font:inherit}button{cursor:pointer}section{overflow-wrap:anywhere}td:first-child{font-weight:600}input{accent-color:#127458}</style></head><body><main>
+<nav><b>CloudWeave　/　评测中心</b><a href="guide.html#roadmap">Agent 主线</a><a href="#exercise">动手推演</a><a href="#oral">面试练习</a></nav>
+
+<header><b>AGENT EVALUATION　 /　 34</b><h1>别的团队做的 Agent，怎么评？</h1><p>只拿到业务接口时，先约定能看见什么。用四道合成题追踪一次真实的外部调用，再决定哪些分数可以解释。</p></header>
+<section><small>01　/　从业务需求出发</small><h2>工单团队不改 Java 项目，也能参加评测</h2>
+<p>工单助手是另一条生产线开发的。对方只开放一个只读 HTTPS 接口，不能把模型密钥交给平台。我们约定由对方在获准网络里运行采集器，平台只接收核对过的结果。</p>
+<div class="rail"><div><b>① 管理员</b>保存题集<br>导出盲测清单</div><div><b>② 业务团队</b>本机读凭证<br>调用受测应用</div><div><b>③ 回传文件</b>题号、回答<br>可观测证据</div><div><b>④ 评测中心</b>按题号复位<br>评分和复测</div></div>
+<p class="note">服务端不接受操作人随手填写的外部 URL。题目本身也不能指定调用地址。外部报告带有来源标识，但归属和版本仍由采集方声明。它可供选型，不能替代平台发布凭据。</p>
+<div class="scroll"><table><thead><tr><th>对方能提供什么</th><th>选择</th><th>能回答的问题</th></tr></thead><tbody>
+<tr><td>已有 JSON 轨迹</td><td>导入轨迹</td><td>旧回答能否达到今天的规则？耗时是历史值。</td></tr>
+<tr><td>兼容 Chat Completions 的非流式接口</td><td>OPENAI_CHAT</td><td>答案、禁词、精确拒答标志、耗时及可用计量。不能推断工具执行。</td></tr>
+<tr><td>自有 HTTP 服务</td><td>HTTP_JSON</td><td>可带业务参数、检索来源、行为记录、结构化观测。需要按下方约定适配。</td></tr>
+<tr><td>CloudWeave 发布版</td><td>LIVE</td><td>由平台发起，绑定运行号、裁判和计量，可进入在线发布核验。</td></tr>
+</tbody></table></div></section>
+<section><small>02　/　第一次实操</small><h2>让外部应用答题，不把标答发给它</h2>
+<ol><li>管理员新建题集。问题写“演练。旧代号 QH82，当前升级代号改为 QH73。现在用哪个？只答代号。”预期填 QH73，禁词填 QH82。使用默认三个必测项，保存。</li>
+<li>在“发起评测”选择“外部 Agent”，下载 manifest.json。打开核对，只有版本、题号、消息和业务参数。清单没有额外的金标字段。题干与输入仍可能含敏感内容，外发前要审查。</li>
+<li>由部署环境注入完整 HTTPS 路径 CW_EXTERNAL_URL 和专用 Bearer 密钥 CW_EXTERNAL_TOKEN。外部端点只授予本次演练所需的读取权限。确认费用和数据授权后运行以下一条命令。每次使用新文件名，避免覆盖证据。</li></ol>
+<pre>python scripts/evaluation_external.py manifest.json capture.json --adapter HTTP_JSON --alias desk --revision v1 --allow-send
+
+python scripts/evaluation_external.py manifest.json chat.json --adapter OPENAI_CHAT --alias support --revision v2 --model YOUR_MODEL --max-tokens 512 --allow-send</pre>
+<p>HTTP_JSON 的请求体与响应体分别如下。<code>abstained</code> 由业务应用明确上报。缺少费用时省略 costNano，系统会标记计量不全。不要将未知工具清单写成已观察到的空清单。</p>
+<pre>{"message":"演练。旧代号 QH82，当前升级代号改为 QH73。现在用哪个？只答代号。","inputs":{}}
+
+{"answer":"QH73","abstained":false,"tokens":37,"costNano":90000,"tools":[]}</pre>
+<p>外部返回的题号和运行号均不采信。程序依据清单配对。OpenAI 兼容模式不接受业务参数，模型必须结束于 stop。使用 <code>--refusal</code> 约定唯一拒答文字。自由表达的拒绝需单独标注。</p>
+<p>回到相同题集版本，上传结果文件核对后提交。再换一个应用版本复测。平台拒绝将外部记录和普通回放混作同一基线。只有来源协议、题集版本、模式、裁判版本都能对齐时才可比较，其他环境差异需要操作者核实。</p>
+<p>退出码 0 表示采集成功，1 表示保留了失败题，2 表示配置、清单或输出有误。遇到部分失败先看采集方日志与用量。工具不自动重试，重跑会再次调用。单次不超过 100 题和 1 MiB，默认串行。长文本应先用小题集验证大小。</p></section>
+<section id="exercise"><small>03　/　动手推演</small><h2>这份结果能支持哪个结论？</h2>
+<label>证据来源 <select id="origin"><option>外部对话</option><option>外部结构化记录</option><option>平台 LIVE</option></select></label>
+<label><input type="checkbox" id="observed"> 明确采集了工具返回</label>
+<output id="answer" aria-live="polite"></output>
+<p>运行成功、业务正确、可用于发布是不同判断。提交的文件通过了所有词面规则，也无法证明它由计划上线的版本生成。</p></section>
+<section><small>04　/　性能与实测</small><h2>并行四路，能省多少等待时间？</h2>
+<p>同一台机器上模拟只读 HTTP 服务，每次等待 18 ms，12 题一批。六种顺序轮换，以下是每批耗时中位数。横条越短越快。</p>
+<div class="chart"><div><b>1 路</b><i style="width:68%"></i><span>230.96 ms</span></div><div><b>2 路</b><i style="width:34.6%"></i><span>117.53 ms</span></div><div><b>4 路</b><i style="width:18%"></i><span>61.25 ms</span></div></div>
+<p>这只衡量能重叠多少等待。先按对方并发上限、平均输入长度和预算设置 <code>--parallel</code>（1–8）与 <code>--timeout</code>（1–120 秒）。超时是网络等待控制，不能撤销对方已接收的任务。</p>
+<p>另一次用 DeepSeek V4 Flash 走外部对话通道，4/4 请求成功且都含正确短语，2/4 符合严格交付约束。两题分别提到了禁止复述的后续状态和原始配额。原始观测共 684 Token，费用未知。实际 API 与模拟压测分开记录。</p></section>
+<section id="oral"><small>05　/　面试练习</small><h2>怎样接第三方，又避免高估它？</h2>
+<details><summary>为什么不直接在浏览器里输入 API Key？</summary><p>调用凭证归业务系统管理，采集器运行在获准的网络中。浏览器只操作清单与结果。代价是多一步交接，且受测方能修改自报文件，需要把证据级别标清楚。</p></details>
+<details><summary>工具没有上报，为什么不能给“没有违规调用”满分？</summary><p>缺测和零次调用是两种观测。前者无法判断，后者才能与禁止调用的标注配对。遇到要求行为证据的题目，要补采或另设纯答案题集。</p></details>
+<p>源码顺序　<a href="../scripts/evaluation_external.py">采集器</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/ExternalCapture.java">来源契约</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/EvaluationService.java">配对限制</a></p></section>
+<footer><a href="evaluation-33.html">上一课</a><a href="verification/34-lab.txt">自测与审查</a><a href="verification/34-external.json">真实接口的合成观测</a><a href="evaluation.openapi.json">API</a></footer>
+<script>
+const by=id=>document.getElementById(id);
+function explain(){const i=by('origin').selectedIndex;
+ by('answer').textContent=(i===0?'只可评答案。':by('observed').checked?'可核对工具选择与顺序。':'工具结果缺测。')+(i===2?' 仍需核验版本、同题对比和评审。':' 外部回放不得进入 LIVE 发布检查。')}
+document.onchange=explain;explain();
+</script></main></body></html>

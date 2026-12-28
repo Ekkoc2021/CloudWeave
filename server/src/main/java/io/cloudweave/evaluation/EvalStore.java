@@ -18,8 +18,8 @@ class EvalStore {
     private static final String OWNED = " project=? and client=? and actor=? ";
     private static final String JOB =
             "select"
-                + " id,title,suite_id,mode,agent_key,release_id,judge_key,judge_release_id,status,done,total,priority,created_at,finished_at,error"
-                + " from cw_eval_job where "
+                + " id,title,suite_id,mode,agent_key,release_id,judge_key,judge_release_id,status,done,total,priority,created_at,finished_at,error,request->'external'"
+                + " as capture from cw_eval_job where "
                     + OWNED;
     private static final String ACTIVE = " status in ('QUEUED','RUNNING') ";
     private final JdbcTemplate db;
@@ -47,6 +47,7 @@ class EvalStore {
     }
 
     private Job job(ResultSet rs, int n) throws SQLException {
+        String capture = rs.getString("capture");
         return new Job(
                 rs.getObject("id", UUID.class),
                 rs.getString("title"),
@@ -62,7 +63,8 @@ class EvalStore {
                 rs.getInt("priority"),
                 instant(rs, "created_at"),
                 instant(rs, "finished_at"),
-                rs.getString("error"));
+                rs.getString("error"),
+                capture == null ? null : json.read(capture, ExternalCapture.class));
     }
 
     List<Suite> suites(Actor a, int offset) {
@@ -153,7 +155,8 @@ on conflict do nothing returning *
                 "select pg_advisory_xact_lock(hashtextextended('cw.eval.' || ?,0))", a.project());
         return db
                 .query(
-                        "select *,request=?::jsonb as same from cw_eval_job where "
+                        "select *,request->'external' as capture,request=?::jsonb as same from"
+                            + " cw_eval_job where "
                                 + OWNED
                                 + " and idem=?",
                         (rs, n) -> {
@@ -209,7 +212,7 @@ values(?,?,?,?,?,?,?::jsonb,?,?,?,?,?,?,?,?,?)
                 .query(
                         """
 select id,title,suite_id,mode,agent_key,release_id,judge_key,judge_release_id,status,done,total,
-       priority,created_at,finished_at,error,project,client,actor,auth_until,target_run,judge_run,generation,spent
+       priority,created_at,finished_at,error,project,client,actor,auth_until,target_run,judge_run,generation,spent,null::jsonb as capture
   from cw_eval_job where status in ('QUEUED','RUNNING') and next_at<=statement_timestamp()
   order by least(9,priority+floor(extract(epoch from statement_timestamp()-created_at)/30)) desc,
            next_at,id limit 1 for update skip locked
@@ -310,7 +313,8 @@ where id=?
     Optional<Work> unfinished(Cursor cursor) {
         return db
                 .query(
-                        "select * from cw_eval_job where id=? and generation=? and "
+                        "select *,null::jsonb as capture from cw_eval_job where id=? and"
+                            + " generation=? and "
                                 + ACTIVE
                                 + " for update",
                         this::work,

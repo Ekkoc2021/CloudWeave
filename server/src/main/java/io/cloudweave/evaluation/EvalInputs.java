@@ -88,7 +88,20 @@ final class EvalInputs {
             String agentKey,
             String judgeKey,
             List<Trace> traces,
-            int priority) {
+            int priority,
+            @com.fasterxml.jackson.annotation.JsonInclude(
+                            com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                    ExternalCapture external) {
+        Launch(
+                UUID suiteId,
+                String name,
+                String agentKey,
+                String judgeKey,
+                List<Trace> traces,
+                int priority) {
+            this(suiteId, name, agentKey, judgeKey, traces, priority, null);
+        }
+
         boolean replay() {
             return agentKey == null;
         }
@@ -97,6 +110,7 @@ final class EvalInputs {
             required(name, 80);
             if (priority < 0 || priority > 9 || suiteId == null) throw Fault.invalid("无效的评测优先级或题集");
             if (!replay()) {
+                if (external != null) throw Fault.invalid("外部采集只能作为回放，不能指定平台助手");
                 Json.key(agentKey);
                 if (judgeKey != null) {
                     Json.key(judgeKey);
@@ -109,12 +123,13 @@ final class EvalInputs {
                 throw Fault.invalid("回放必须逐题提供轨迹且禁止外部裁判");
             var rows = new HashMap<String, Trace>();
             for (var t : traces) {
-                if (t == null || rows.putIfAbsent(t.id(), trace(t)) != null)
+                if (t == null || rows.putIfAbsent(t.id(), trace(t, external != null)) != null)
                     throw Fault.invalid("轨迹题号重复或为空");
             }
             var sorted = questions.stream().map(q -> rows.get(q.id())).toList();
             if (sorted.contains(null)) throw Fault.invalid("轨迹与题号不匹配");
-            return new Launch(suiteId, name.strip(), null, null, sorted, priority);
+            if (external != null) external.validate(questions, sorted);
+            return new Launch(suiteId, name.strip(), null, null, sorted, priority, external);
         }
     }
 
@@ -149,7 +164,7 @@ final class EvalInputs {
                 q.reference() == null ? "" : text(q.reference(), 2000));
     }
 
-    private static Trace trace(Trace t) {
+    private static Trace trace(Trace t, boolean preserveUnknown) {
         id(t.id());
         if (t.runId() != null
                 || !("completed".equals(t.status())
@@ -171,7 +186,7 @@ final class EvalInputs {
                 t.answer() == null ? "" : text(t.answer(), 16000),
                 sources,
                 contexts,
-                list(t.tools(), 512),
+                preserveUnknown && t.tools() == null ? null : list(t.tools(), 512),
                 t.skills() == null ? null : list(t.skills(), 512),
                 t.memories() == null ? null : list(t.memories(), 512),
                 t.abstained(),

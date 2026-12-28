@@ -29,7 +29,8 @@ const loadEvaluations = (() => {
   const money = nano => '¥'+Number((nano/1e9).toFixed(9)).toLocaleString('zh-CN',{maximumFractionDigits:9});
   const active = job => ['QUEUED','RUNNING'].includes(job.status);
   const alias = job => job.name+' · '+job.id.slice(0,8);
-  const target = job => job.mode==='LIVE' ? job.agentKey : '轨迹回放';
+  const target = job => job.external ? '外部 · '+job.external.alias+' @'+job.external.revision+' / '+job.external.adapter
+    : job.mode==='LIVE' ? job.agentKey : '轨迹回放';
   const suiteLabel = s => s.name+' · '+s.key+' @'+s.revision;
   const source = id => suites.find(s=>s.id===id);
   const data = (path, method, body, headers) => api(root+path,method,body,headers);
@@ -59,7 +60,7 @@ const loadEvaluations = (() => {
     link.click();
     setTimeout(()=>URL.revokeObjectURL(url),2000);
   }
-  function fileInput(id, dest) {
+  function fileInput(id, dest, check=list) {
     el(id).addEventListener('change', async () => {
       const file=el(id).files[0];
       if(!file) return;
@@ -67,7 +68,7 @@ const loadEvaluations = (() => {
         if(file.size>maxBytes) throw Error('文件不得超过 1 MiB。');
         const raw=await file.text();
         if(file !== el(id).files[0]) return;
-        list(raw,'导入内容');
+        check(raw,'导入内容');
         el(dest).value=raw;
       } catch(e) { notify(e.message); }
       finally { if(file===el(id).files[0]) el(id).value=''; }
@@ -347,12 +348,28 @@ const loadEvaluations = (() => {
   }
   function modeChanged() {
     const live=value('evMode')==='LIVE';
-    el('evReplay').hidden=el('evTraces').disabled=live;
+    const external=value('evMode')==='EXTERNAL';
+    el('evReplay').hidden=el('evTraces').disabled=live||external;
+    el('evExternal').hidden=el('evCapture').disabled=!external;
     el('evOnline').hidden=el('evConsent').disabled=el('evAgent').disabled=el('evJudge').disabled=!live;
     el('evAgent').required=el('evConsent').required=live;
     el('evConsent').checked=false;
   }
+  click('evManifest',()=>{
+    const s=source(value('evTarget'));
+    if(!s) throw Error('请先选择题集。');
+    if(s.policy.requiredMetrics.includes('judge')) throw Error('该题集要求平台在线裁判，请使用独立黑盒题集。');
+    download('manifest',{suiteId:s.id,cases:s.questions.map(({id,message,inputs})=>({id,message,inputs:inputs||{}}))});
+  });
+  function capture(raw) {
+    const bundle=parse(raw,'采集结果');
+    if(!bundle?.external || !Array.isArray(bundle.traces) || bundle.suiteId!==value('evTarget'))
+      throw Error('请核对采集文件、题集和版本。');
+    return bundle;
+  }
+  fileInput('evCaptureFile','evCapture',capture);
   function resetSource() {
+    el('evCaptureFile').value=el('evCapture').value='';
     el('evTraceFile').value=el('evTraces').value='';
     el('evConsent').checked=false;
     summarize();
@@ -360,7 +377,7 @@ const loadEvaluations = (() => {
   function openRun(id, previous) {
     showStep('evRun');
     el('evTarget').value=id;
-    el('evMode').value=previous?.mode||'REPLAY';
+    el('evMode').value=previous?.external?'EXTERNAL':previous?.mode||'REPLAY';
     el('evJobName').value=(previous ? '复测 · '+previous.name : source(id).name+' · 基线').slice(0,80);
     el('evAgent').value=previous?.agentKey||'';
     el('evJudge').value=previous?.judgeKey||'';
@@ -405,7 +422,11 @@ const loadEvaluations = (() => {
       if(value('evJudge')) body.judgeKey=value('evJudge');
       if(body.agentKey===body.judgeKey) throw Error('裁判和被评应用须独立。');
     } else {
-      body.traces=list(value('evTraces'),'轨迹');
+      if(value('evMode')==='EXTERNAL') {
+        const bundle=capture(value('evCapture'));
+        body.traces=bundle.traces;
+        body.external=bundle.external;
+      } else body.traces=list(value('evTraces'),'轨迹');
       const ids=new Set(suite.questions.map(q=>q.id));
       for(const t of body.traces) {
         if(!ids.delete(t?.id)) throw Error('每条轨迹须匹配唯一题号。');
@@ -572,7 +593,7 @@ const loadEvaluations = (() => {
     callout(box,r.passed,r.alerts);
     const cards=make('div','','evLimits');
     for(const [name,v] of [['完成 / 全部',r.completed+' / '+r.total],['执行失败',r.failed],
-      ['Token 合计',r.tokens],['总费用',money(r.costNano)],['P50 · 毫秒',r.p50Ms],
+      ['Token 合计',details.job.external?.tokensKnown===false?'计量不全':r.tokens],['总费用',details.job.external?.costKnown===false?'计量不全':money(r.costNano)],['P50 · 毫秒',r.p50Ms],
       ['P95 · 毫秒',r.p95Ms],['P99 · 毫秒',r.p99Ms]]) {
       const card=make('div','','evNumber');
       card.append(make('small',name),make('strong',String(v)));
@@ -620,7 +641,9 @@ const loadEvaluations = (() => {
   el('evSample').addEventListener('change',sampleDetails);
 
   function baselineChoices(job,chosen='') {
-    const peers=jobs.filter(j=>j.id!==job.id&&j.status==='COMPLETED'&&j.suiteId===job.suiteId);
+    const peers=jobs.filter(j=>j.id!==job.id&&j.status==='COMPLETED'&&j.suiteId===job.suiteId
+      && j.mode===job.mode && j.judgeReleaseId===job.judgeReleaseId
+      && j.external?.adapter===job.external?.adapter);
     options('evBaseline',[['',peers.length?'选择同一版本的已完成任务':'暂无基线，请载入更多历史任务或做同题复测'],
       ...peers.map(j=>[j.id,[alias(j),target(j),dateLabel(j.createdAt)].join(' / ')])],chosen);
   }
@@ -637,6 +660,7 @@ const loadEvaluations = (() => {
     meta.replaceChildren(make('p',[labels[job.status]||job.status,
       job.done+'/'+job.total+' 题',target(job),s?suiteLabel(s):job.suiteId].join(' · ')),
       make('small',[job.id,dateLabel(job.createdAt),'优先级 '+job.priority].join(' / ')));
+    if(job.external) meta.append(make('p','外部自报数据。未采集的费用和用量以 0 占位，计量不全时不得据此判断预算。','evCue'));
     if(job.releaseId) meta.append(make('small','应用版本 '+job.releaseId));
     if(job.judgeKey) meta.append(make('small','裁判 '+job.judgeKey+' / '+job.judgeReleaseId));
     meta.append(make('small',job.mode==='REPLAY'

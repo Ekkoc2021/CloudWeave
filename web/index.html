@@ -616,7 +616,20 @@
       <label>任务名称<input id="evJobName" maxlength="80" required placeholder="本周基线"></label>
       <label>优先级 · 0–9<input id="evPriority" type="number" required min="0" max="9" value="0"></label>
     </div>
-    <label>评测来源<select id="evMode"><option value="REPLAY">导入轨迹 · 仅对已采集结果评分</option><option value="LIVE">在线执行 · 调用已发布助手</option></select></label>
+    <label>评测来源<select id="evMode"><option value="REPLAY">导入轨迹 · 仅对已采集结果评分</option><option value="LIVE">在线执行 · 调用已发布助手</option><option value="EXTERNAL">外部 Agent · 采集后回放</option></select></label>
+    <div class="stack" id="evExternal" hidden>
+      <h3>外部 Agent 采集</h3>
+      <p>下载盲测请求清单，只含题号、输入和题集版本。先审核输入和外发权限，再在获准环境运行采集器。平台不接收外部密钥和 URL。</p>
+      <div class="actions"><button type="button" id="evManifest">下载请求清单</button></div>
+      <details><summary>如何运行采集器</summary>
+        <p>用部署环境设置 CW_EXTERNAL_URL（完整 HTTPS 路径）及 CW_EXTERNAL_TOKEN。确认对端只读且获准接收本次输入。以下命令会调用外部接口，可能计费。</p>
+        <pre>python scripts/evaluation_external.py manifest.json capture.json --adapter HTTP_JSON --alias assistant --revision v1 --allow-send</pre>
+        <p>兼容对话接口时把 HTTP_JSON 换成 OPENAI_CHAT，追加 --model 模型名。该方式只接收消息，拒答标志默认为 INSUFFICIENT_EVIDENCE。业务协议和限额见第 34 课。</p>
+      </details>
+      <label>选择采集器输出的 JSON 文件<input id="evCaptureFile" type="file" accept="application/json,.json"></label>
+      <label>核对后提交到当前平台（会存储回答和证据）<textarea id="evCapture" rows="7" spellcheck="false" required disabled></textarea></label>
+      <small>采集器数据由外部提供，仅参与回放分析，不作为 LIVE 发布凭据。建议按来源拆分基线。</small>
+    </div>
     <div class="stack" id="evReplay">
       <p>回放会把题目与轨迹传给当前平台并留存。每个题号需要一条对应轨迹。费用 costNano 以元的十亿分之一为单位，latencyMs 以毫秒为单位。</p>
       <div class="actions">

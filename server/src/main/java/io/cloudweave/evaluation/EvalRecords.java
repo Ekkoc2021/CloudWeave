@@ -33,7 +33,51 @@ final class EvalRecords {
             int priority,
             Instant createdAt,
             Instant finishedAt,
-            String error) {
+            String error,
+            ExternalCapture external) {
+        Job(
+                UUID id,
+                String name,
+                UUID suiteId,
+                String mode,
+                String agentKey,
+                UUID releaseId,
+                String judgeKey,
+                UUID judgeReleaseId,
+                String status,
+                int done,
+                int total,
+                int priority,
+                Instant createdAt,
+                Instant finishedAt,
+                String error) {
+            this(
+                    id,
+                    name,
+                    suiteId,
+                    mode,
+                    agentKey,
+                    releaseId,
+                    judgeKey,
+                    judgeReleaseId,
+                    status,
+                    done,
+                    total,
+                    priority,
+                    createdAt,
+                    finishedAt,
+                    error,
+                    null);
+        }
+
+        boolean sameSource(Job other) {
+            return mode.equals(other.mode)
+                    && (external == null
+                            ? other.external == null
+                            : other.external != null
+                                    && external.adapter().equals(other.external.adapter()));
+        }
+
         boolean live() {
             return "LIVE".equals(mode);
         }
