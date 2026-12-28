@@ -2,12 +2,20 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–33 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–34 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
 - [应用 19 个顶层字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
 - [运行 API](docs/agent-runtime.openapi.json) · [迭代顺序](docs/plan.md) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
+
+## 第 22 阶段 · 语义路由、异步子任务与联合授权
+
+- [学习与面试推演](docs/guide.html#intelligenceLab) · [118 项矩阵](docs/guide.html#matrix) · [自测](docs/verification/22-tests.txt) · [审查](docs/verification/22-review.txt) · [方案比较](docs/verification/22-performance.json) · [一小时长压](docs/verification/22-saturation.json) · [配置与回退](deploy/production/runbook.md)
+- 在「配置与发布 → 语义检索」为条件技能和工具分别指定关键词、向量或混合模式。开启向量或混合工具发现后可选最多 32 个工具，每次检索最多返回 6 个。预检不访问模型，发布后调试会实际计量。
+- 在工具列表勾选 `delegate_agent`，选择同项目已发布的子应用，锁定当前版本并指定可传递的字段。监听 `agent.dispatched` 获取 `childRunId`，再查询子任务终态。需要等待汇聚时用工作流。
+- 企业工具可通过部署设置 `cw.enterprise.joints` 要求客户、地区数组等授权。登记后由另一位所有者复核，成员按具体对象授权。支持受限的本地引用链、兼容对象 allOf 和 GET 重复查询键。保持只读。
+- 运行 `python scripts/intelligence_report.py` 离线核对两种背景负载下的方案比较、60 个长压窗口、JVM 采样及 SQL 汇总。测试只使用合成资料和模型替身，真实业务准入另行验证。
 
 ## 第 21 阶段 · Agent 配置工作台与企业工具接入
 

@@ -30,8 +30,28 @@ with events as (
       percentile_disc(.99) within group(order by lock_us) p99_us
   from (select 'admission' label,lock_us from cw_admission union all
         select 'meter',lock_us from cw_usage) t group by label
+), timings as (
+  select round(sum(extract(epoch from finished_at-started_at)) /
+           nullif(max(extract(epoch from finished_at))-min(extract(epoch from created_at)),0),3) as avg_running,
+         round(1000*percentile_disc(.50) within group(order by extract(epoch from started_at-created_at)),2) queue_p50_ms,
+         round(1000*percentile_disc(.95) within group(order by extract(epoch from started_at-created_at)),2) queue_p95_ms,
+         round(1000*percentile_disc(.95) within group(order by extract(epoch from finished_at-started_at)),2) execution_p95_ms
+  from cw_run
+), service as (
+  select run_id,max(elapsed_ms) as max_service_ms,max(lock_us) as max_usage_wait_us
+  from cw_usage group by run_id
+), strata as (
+  select floor(extract(epoch from finished_at - min(r.created_at) over())/60)::int+1 as minute,
+      extract(epoch from r.started_at - r.created_at) as queue,
+      extract(epoch from r.finished_at - r.started_at) as executing,
+      max_service_ms,max_usage_wait_us
+  from cw_run r left join service on r.id=service.run_id
+), timeline as (
+  select minute, count(*) as finished,round(1000*max(queue),1) as max_queue_ms,
+      round(1000*max(executing),1) as max_running_ms,max(max_service_ms) as max_inference_ms,
+      max(max_usage_wait_us) as max_billing_lock_us from strata group by minute
 )
-select json_build_object('runs',(select row_to_json(runs) from runs),
+select json_build_object('timeline',(select json_agg(timeline order by minute) from timeline),'timings',(select row_to_json(timings) from timings),'runs',(select row_to_json(runs) from runs),
     'usage',(select json_agg(metrics order by origin,outcome) from metrics),
     'waits',(select json_agg(waits order by label) from waits),
     'deadlocks',deadlocks,'bytes',pg_database_size(current_database())) from pg_stat_database

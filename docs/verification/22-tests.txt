@@ -1,0 +1,65 @@
+CloudWeave  |  第 22 阶段自测与复现  |  2026-12-28
+
+一  环境边界
+起点 4ac2a2c。计划 136a0f0。后端 ef96214。应用与工作台 c5f5f47。测试工具 b20519c。
+JDK 21.0.8，Spring AI 1.1.5，Windows 本机 JVM。受测文件 server/target/cloudweave-server-0.1.0-SNAPSHOT.jar。
+SHA-256  eef3e2ac354a411eea49031f646202eb19c4ebe09c7a3477e31e355b23d049f0
+小主机只运行临时 Docker 网络 cw22-test、PostgreSQL 16 / pgvector 容器 cw22-pg。迁移复用 V1–V18。数据库流量通过本机回环转发。不同场景使用独立空库。没有使用生产凭证、真实工单或脱敏题单，没有调用外部模型。
+
+二  复现条件与顺序
+仅在独立、可废弃的合成项目验证。使用测试专用的管理、普通成员、其他项目三类身份。复用前序 CW_ADMIN_TOKEN、CW_USER_TOKEN、CW_SECOND_TOKEN 与数据库变量。脚本会发布应用、写入成员、变更配额和撤销演练工具。历史别名不可复用，完整重跑请使用新库。
+1. 设置 CW_DB_TEST=true 和独立的构建库连接，执行 mvn -o -f server/pom.xml clean package。需要本机已缓存依赖。构建结束保留 JAR，不在长压过程中重新打包。
+2. 使用 Python 3.11+ 运行 scripts/model_fixture.py、scripts/mcp_fixture.py、scripts/http_fixture.py，模型 18194、MCP 18193、只读 HTTP 18196，全部回环。第二个 HTTP 替身设置 CW_EXTRA_LAB=1，使用 18197，隔离计数。模型替身中嵌入向量按人工预定义的合成概念生成，维度 1024，未训练真实模型。
+3. Windows 两组应用均为 4 个执行位/副本，队列轮询 80 ms，JVM -Xmx438m，滚动配额 VERIFY，使用本地测试重排和模型替身。功能库 cw22_final 监听 8186、8187，长压库 cw22_soak 监听 8196、8197。分别设置 CW_PORT、CW_DB_URL，项目 line-a。使用同一 SHA 的 JAR 启动。两组共享数据库进程、网络转发和模型替身，结果不能直接转换成生产容量。
+4. 功能组的 SPRING_APPLICATION_JSON 由 scripts/intelligence_lab.py 的 configure(18197) 生成。合并 deploy/test-resilience.json 和 deploy/test-studio.json 并增加 MCP 联合授权及 30 条候选干扰元数据。测试脚本使用 CW_TEST_URL=http://127.0.0.1:8186，CW_EXTRA_LAB=1。长压组只合并两个文件中的 cw.enterprise 与 cw.mcp.servers，保留 cw.mcp.tools 与 cw.inference，设置 cw.operator-project=line-a、cw.workers=4 和 cw.queue-poll-ms=80。长压组使用 18196。
+5. 浏览器验证使用 Chrome 无头模式，CW_CHROME 指向本机 Chrome，Node 可解析 playwright。手册验证需要 Node、yaml 2.x 和本地只读知识资料。业务脚本顺序见下表，Python 用 python scripts/文件名，浏览器用 node scripts/文件名。
+
+三  构建与修复
+第一次调整依赖注入时，测试用例给旧 Binding 多传入一个空值，编译阻断。修正后原 124 项通过。新增 SemanticRouterTest、ApiCompositionTest、JointAccessTest 各 3 项，验证混合优先、向量阈值、非法向量、本地引用、数组编码、组合冲突、逐元素授权、路径完整和部署绑定。应用定版后由正式仓库再次清洁构建，共 133 项通过，失败、错误、跳过均为 0。
+首轮语义联调里，工单工具与日期工具共同参与检索。日期描述在替身中没有概念向量，替身返回 503，触发关键词回退，导致「复通」未命中「抢修」。将日期设为独立概念并保留 ROUTE_DOWN 显式故障注入，重跑通过。未修改期望命中结果。
+测试业务按真实网络走 HTTP、MCP、PostgreSQL、SSE 和 Graph，不依赖生产系统。首次预演与正式回归用不同数据库。旧用例的 --quick 只用于功能回归，不计入第 22 阶段性能样本。
+
+四  最终包回归清单
+01 studio_check.py --quick    通过。原始 GET、嵌套 POST、多参 MCP、双技能、延迟发现、审批撤销、工作流和结构化回答。
+02 studio_ui_check.cjs    通过。配置回填、JSON 编辑、预检、调试、回看、Swagger 2.0、桌面与移动布局。
+03 studio_cross_check.py    通过。有资料问题保留引用。无证据时无回答片段。主模型切换后仅一次回答。技能预算过低预检阻断。
+04 intelligence_check.py --quick    通过。多级引用与 allOf 形成工单、客户、地区契约。四项授权各缺一项、空数组、混入额外地区、模型改参均未触发业务调用。正例准确触发一次。父子均授权时获得独立 runId，原幂等键重试复用同一父运行。无子权限、伪造参数、并发额度 1、嵌套派发、跨项目读取均被拦截。工作流调用该父应用成功。对比三种匹配，检查临时错误降级和候选排除。
+05 intelligence_ui_check.cjs    通过。浏览器预检显示需要实际语义匹配，实跑命中抢修技能及工具，清除目标后旧版本号失效，重新锁定并读取独立子任务回执。联合授权路径可见，1366 与 390 像素宽度无页面溢出。
+06 capability_check.py --samples previous22.json    通过。工具分页、循环游标、双人审核竞争、委托范围、远端重连与调用不重放、发现期间撤销。
+07 capability_ui_check.cjs    通过。双人审核、移动端绑定、导入导出及注销。
+08 window_check.py    通过。DIRECT、VERIFY、SECOND 三种读法，每组同键重试八次只建一条任务，并发争一名额恰好一个获准。
+09 entity_check.py    通过。四种检索、实体别名、混合文档、未知实体、缓存、回退和拒答。
+10 governance_ui_check.cjs    通过。13 项治理字段、费率换算、告警与账单导出。
+11 retrieval_ui_check.cjs    通过。文件预览、异步入库、检索策略、热区、发布与删除。
+12 evidence_check.py    通过。混合意图、编号不符、无依据不调用模型、事件续读。
+13 governance_check.py    通过。梯度预算、循环停止、日账核对差额 0。
+14 access_check.py    通过。权限收窄、文档过滤、历史运行与会话失效、委托级联及并发变更。
+15 resilience_check.py    通过。切换、认证拒绝、限流、熔断、取消和截止时间。
+16 workflow_check.py    通过。条件与并行、人工决策、恢复和策略重试、备用模型计量、共享 TPM 限制。
+17 production_race.py    通过。双副本 36 个父流程，12 个取消、24 个完成汇聚，无重复或遗漏分支。
+18 retrieval_check.py    通过。知识授权、重建版本、并发任务与写入冲突。
+19 admission_check.py    通过。项目入口、技能预算、工具熔断、半开恢复和成功调用不重放。
+20 intelligence_edges.py --quick    通过。MCP 地区数组少一项拒绝、完整授权通过。子应用版本切换后预检返回 409，实际派发失败且无回执。候选池 2、8、32 条均只调目标。32 条关闭发现时拒绝。关闭回退不吞掉故障。向量模型缺少价格时报 PRICE_MISSING，未触发关键词降级，恢复原额度。
+
+五  压测方法与独立核对
+使用 CW_SOAK=isolated、CW_LOAD_PAIR=smart、CW_TEST_URL=http://127.0.0.1:8196。四个执行位各两副本，保留 12 个并发名额。基于旧闭环驱动，脚本暂设 QPS 300、RPM 15000，结束后检查配额恢复。12 个客户端不加间隔地提交任务，在另一副本跟随 SSE，检查精确的搜索、工具、准备和唯一成功终态，回到提交端读取实际回答 OK [1]。每轮必须走常驻技能、条件技能、语义工具检索和合成只读查询。运行者为实验项目所有者。普通成员的联合授权拒绝验证分别由 04 与 20 完成。
+  python scripts/intelligence_soak.py --seconds 3600 --clients 12 --jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar --output smart22.json
+  .\scripts\intelligence_resources.ps1 -Processes <副本一 PID>,<副本二 PID> -Driver smart22.json -Output resource22.jsonl
+JVM 采样在驱动首个完整窗口后另行启动。本次从第 3 分钟末开始记录，首次 CPU 差分从第 4 分钟计算。CPU 值是两个应用进程的累计处理器时间增量除以同段成功请求数，不含 PostgreSQL、SSH、合成模型与 HTTP 服务。
+驱动 UTC 03:13:51.318 起运行 3600 秒，包含末尾在途请求完成共 3600.65 秒。60 个窗口合计 47,702 次成功，0 失败，13.25 次/秒。P50 856 ms，P95 1406 ms，P99 1693 ms，最长 3848 ms。超过 2 秒 63 次。已恢复配额。
+结束后对独立空库执行 scripts/intelligence_proof.sql，聚合统计无明文。47,702 条运行、667,828 条事件。所有运行的终态和回答、连续序列、唯一回答、两条命中技能、唯一目标工具和调用顺序均符合预期。积压、错误路由、死锁、连接池超时均为 0。CHAT 143,106 笔、SKILL_ROUTE 47,717 笔、TOOL_SEARCH 47,718 笔，合计 238,541 笔，全部 OK。向量计量包含首次候选和并发缓存缺失。
+数据库窗口从第一条创建时间开始，按服务端完成时间归组。最后 6 条落入第 61 个分组。客户端用单调时钟按回读完成时间切分，入桶口径不同，比较总体次数并保留两条时间线。SQL 先在中途只读检查，最终在全部任务结束后重新取完整记录。第一次输出被操作脚本的显示长度截短，改为完整读取聚合结果并重新校验。
+
+六  方案对照、手册与资源回收
+长压运行期间与结束后各执行一组完整回放。功能组注册过工具后使用 --reuse，不重复登记。两套环境共用一台数据库主机，第一组同时存在长压流量。第一组回放发生在长压前 10 分钟，第二组开始时长压请求已全部结束，两个压测副本随后停止。缓存和运行时状态没有强制重置。
+  python scripts/intelligence_check.py --reuse --output routes.json
+  python scripts/intelligence_edges.py --output pools.json
+每组 6 道技能问题与 3 道工具问题，逐一轮换 3 种策略，预热 1 轮，正式回放 5 轮共 135 次。2、8、32 个候选各预热一次再交替 20 次，共 60 次，两组共 390 次正式观测，另保留候选池预热记录。每次查询答复由替身控制。覆盖率数字仅代表合成题回放，不能用于估计真实业务准确率。
+对回归库执行 scripts/intelligence_handoffs.sql，共 7 个独立父运行和 7 个独立子运行，其中 3 个父运行来自工作流。回执一一匹配，全部完成。未发现孤立记录、身份或版本漂移、额外内部字段流入或复用父会话。
+22-performance.json 的 routing 与 pools 保存长压结束后的原始数据，concurrent 保存长压期间的对照，handoffs 来自上述只读 SQL。22-saturation.json 的 driver 保留 60 个原始直方图，resources 为两应用进程每分钟采样，database 来自 SQL。两个文件均带有 computed 复算数据。以下离线核对不需要任何模型或工单凭证。
+  python scripts/intelligence_report.py --jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
+如本机已重新构建，省略 --jar 可仅核对原始样本。归档包摘要、样本数量、分位数、授权命中记录、回执、计费与 JVM 分段复算通过。
+  node scripts/coverage_check.cjs
+  node scripts/guide_check.cjs docs/guide.html
+YAML 比较覆盖 11 个专题 118 行、19 个顶层字段与 619 个链接。Chrome 验证 42 节、44 幅图、77 道原题、阈值与模式切换、9 个决策场景、10 道新增练习及桌面和移动端布局。对照数据核验中发现 JS 将 772.0 默认渲染为 772，断言统一按驻留内存一位小数比较。
+停止本阶段四个应用副本、模型、MCP、两个只读 HTTP 替身和专用数据库转发。清理 cw22-pg 和 cw22-test，按本轮标识核查无遗留容器、镜像或网络。

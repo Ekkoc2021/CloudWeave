@@ -88,6 +88,8 @@ def soak(raw,proof,samples):
     summary=verify_samples(raw)
     check(proof["runs"]["total"]==summary["success"] and proof["deadlocks"]==0,"database counts")
     check(all(proof["runs"][f]==0 for f in ("failed","unfinished","bad_events","bad_route")),"database proof")
+    check(sum(row["finished"] for row in proof["timeline"])==summary["success"],"SQL timeline")
+    check(0<proof["timings"]["avg_running"]<=8,"capacity")
     check(len(proof["usage"])==3,"unexpected usage types")
     usage={r["origin"]:r for r in proof["usage"]}
     for name in ("CHAT","SKILL_ROUTE","TOOL_SEARCH"):
@@ -128,7 +130,11 @@ if __name__=="__main__":
     else:
         comparison=json.loads((ARCHIVE/"22-performance.json").read_text("utf8"))
         load=json.loads((ARCHIVE/"22-saturation.json").read_text("utf8"))
+        check(not comparison["partial"] and not load["partial"],"unfinished run")
         check(load["driver"]["jarSha256"]==comparison["jarSha256"],"different artifacts")
+        links=comparison["handoffs"]
+        check(links["total"]==links["distinct_parents"]==links["distinct_children"]==links["completed"]>0 and
+              links["orphan"]==links["drift"]==0 and links["workflow_parents"]>0,"receipt integrity")
         if args.jar:
             check(hashlib.sha256(args.jar.read_bytes()).hexdigest()==comparison["jarSha256"],"build mismatch")
         perf=performance(comparison)

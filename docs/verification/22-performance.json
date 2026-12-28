@@ -1,0 +1,3530 @@
+{
+  "applicationRevision": "c5f5f47",
+  "jarSha256": "eef3e2ac354a411eea49031f646202eb19c4ebe09c7a3477e31e355b23d049f0",
+  "concurrent": {
+    "routing": {
+      "synthetic": true,
+      "warmup": 1,
+      "rounds": 5,
+      "rows": [
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 341.128
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 667.671
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 336.458
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 621.328
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 353.602
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 601.987
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 337.623
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 636.028
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 335.941
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 602.034
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "",
+          "ms": 326.311
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "",
+          "ms": 366.815
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 372.491
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 340.586
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 353.653
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "",
+          "ms": 370.17
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 323.907
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 339.38
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 340.123
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 340.368
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 353.813
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 357.862
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 339.919
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 339.322
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 356.847
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 350.313
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 326.11
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 337.914
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 605.733
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 338.076
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 606.287
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 349.108
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 339.963
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 325.185
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 603.769
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "",
+          "ms": 339.056
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "",
+          "ms": 329.078
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 356.154
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 629.681
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 321.567
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 337.835
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 322.248
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 339.49
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 341.957
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "",
+          "ms": 354.787
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 356.473
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 408.327
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 334.976
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 343.374
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 351.291
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 342.099
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 322.601
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 356.019
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 340.291
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 339.217
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 634.153
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 324.483
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 368.782
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 356.2
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 588.686
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "",
+          "ms": 351.682
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "",
+          "ms": 358.231
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 358.526
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 598.688
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 338.502
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 603.881
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 338.919
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 356.362
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 338.78
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 373.37
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "",
+          "ms": 396.808
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 362.572
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 368.948
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 675.822
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 355.03
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 341.794
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 322.6
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 345.61
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 336.435
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 341.653
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 322.466
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 342.959
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 367.331
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 340.663
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 603.672
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 376.268
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 644.436
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 338.032
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 606.886
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 366.057
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 603.48
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "",
+          "ms": 338.222
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "",
+          "ms": 372.699
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 338.665
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 341.878
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 354.669
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "",
+          "ms": 371.147
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 338.058
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 345.74
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 351.585
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 341.454
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 370.758
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 647.055
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 354.144
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 352.929
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 323.644
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 338.868
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 340.179
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 324.075
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 627.935
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 363.774
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 630.314
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 339.294
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "抢修",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 603.676
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 361.46
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 640.803
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "",
+          "ms": 349.908
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "",
+          "ms": 339.094
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 355.136
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "复通",
+          "goal": "fix",
+          "hit": "fix",
+          "ms": 633.887
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 337.008
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 323.409
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "计费",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 355.007
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 393.512
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "pay",
+          "ms": 350.708
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "月租",
+          "goal": "pay",
+          "hit": "",
+          "ms": 325.557
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 370.597
+        },
+        {
+          "mode": "HYBRID",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 338.573
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 352.507
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 356.207
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 351.831
+        },
+        {
+          "mode": "VECTOR",
+          "side": "tool",
+          "word": "天气",
+          "goal": "",
+          "hit": "",
+          "ms": 618.796
+        },
+        {
+          "mode": "KEYWORD",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 339.171
+        },
+        {
+          "mode": "VECTOR",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 323.932
+        },
+        {
+          "mode": "HYBRID",
+          "side": "skill",
+          "word": "降雨",
+          "goal": "",
+          "hit": "",
+          "ms": 372.92
+        }
+      ]
+    },
+    "pools": {
+      "synthetic": true,
+      "metadataOnlyDistractors": 30,
+      "warmupRound": -1,
+      "samples": [
+        {
+          "round": -1,
+          "size": 32,
+          "ms": 2468.138,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": -1,
+          "size": 2,
+          "ms": 632.926,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": -1,
+          "size": 8,
+          "ms": 571.419,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 0,
+          "size": 2,
+          "ms": 626.994,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 0,
+          "size": 8,
+          "ms": 581.645,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 0,
+          "size": 32,
+          "ms": 567.553,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 1,
+          "size": 8,
+          "ms": 602.353,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 1,
+          "size": 32,
+          "ms": 584.902,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 1,
+          "size": 2,
+          "ms": 583.566,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 2,
+          "size": 32,
+          "ms": 631.808,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 2,
+          "size": 2,
+          "ms": 618.583,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 2,
+          "size": 8,
+          "ms": 616.344,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 3,
+          "size": 2,
+          "ms": 619.792,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 3,
+          "size": 8,
+          "ms": 588.243,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 3,
+          "size": 32,
+          "ms": 618.038,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 4,
+          "size": 8,
+          "ms": 595.91,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 4,
+          "size": 32,
+          "ms": 576.516,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 4,
+          "size": 2,
+          "ms": 603.936,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 5,
+          "size": 32,
+          "ms": 584.384,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 5,
+          "size": 2,
+          "ms": 591.962,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 5,
+          "size": 8,
+          "ms": 613.034,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 6,
+          "size": 2,
+          "ms": 600.579,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 6,
+          "size": 8,
+          "ms": 863.699,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 6,
+          "size": 32,
+          "ms": 589.362,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 7,
+          "size": 8,
+          "ms": 601.611,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 7,
+          "size": 32,
+          "ms": 615.119,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 7,
+          "size": 2,
+          "ms": 591.988,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 8,
+          "size": 32,
+          "ms": 584.317,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 8,
+          "size": 2,
+          "ms": 614.095,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 8,
+          "size": 8,
+          "ms": 587.051,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 9,
+          "size": 2,
+          "ms": 589.038,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 9,
+          "size": 8,
+          "ms": 578.525,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 9,
+          "size": 32,
+          "ms": 580.734,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 10,
+          "size": 8,
+          "ms": 587.007,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 10,
+          "size": 32,
+          "ms": 602.608,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 10,
+          "size": 2,
+          "ms": 597.499,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 11,
+          "size": 32,
+          "ms": 616.946,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 11,
+          "size": 2,
+          "ms": 603.82,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 11,
+          "size": 8,
+          "ms": 630.051,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 12,
+          "size": 2,
+          "ms": 588.733,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 12,
+          "size": 8,
+          "ms": 612.969,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 12,
+          "size": 32,
+          "ms": 588.271,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 13,
+          "size": 8,
+          "ms": 583.837,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 13,
+          "size": 32,
+          "ms": 601.733,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 13,
+          "size": 2,
+          "ms": 617.035,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 14,
+          "size": 32,
+          "ms": 589.123,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 14,
+          "size": 2,
+          "ms": 600.137,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 14,
+          "size": 8,
+          "ms": 591.029,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 15,
+          "size": 2,
+          "ms": 587.069,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 15,
+          "size": 8,
+          "ms": 604.963,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 15,
+          "size": 32,
+          "ms": 604.801,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 16,
+          "size": 8,
+          "ms": 597.871,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 16,
+          "size": 32,
+          "ms": 585.83,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 16,
+          "size": 2,
+          "ms": 588.216,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 17,
+          "size": 32,
+          "ms": 587.448,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 17,
+          "size": 2,
+          "ms": 339.329,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 17,
+          "size": 8,
+          "ms": 585.629,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 18,
+          "size": 2,
+          "ms": 601.595,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 18,
+          "size": 8,
+          "ms": 589.305,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 18,
+          "size": 32,
+          "ms": 589.875,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 19,
+          "size": 8,
+          "ms": 597.195,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 19,
+          "size": 32,
+          "ms": 602.328,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        },
+        {
+          "round": 19,
+          "size": 2,
+          "ms": 588.993,
+          "calls": [
+            "search_tools",
+            "biz_joint"
+          ]
+        }
+      ]
+    },
+    "computed": {
+      "routes": [
+        {
+          "side": "skill",
+          "mode": "KEYWORD",
+          "correct": 20,
+          "missed": 10,
+          "wrong": 0,
+          "success": 30,
+          "p50": 339.919,
+          "p95": 371.147,
+          "p99": 396.808
+        },
+        {
+          "side": "skill",
+          "mode": "VECTOR",
+          "correct": 30,
+          "missed": 0,
+          "wrong": 0,
+          "success": 30,
+          "p50": 340.123,
+          "p95": 362.572,
+          "p99": 393.512
+        },
+        {
+          "side": "skill",
+          "mode": "HYBRID",
+          "correct": 30,
+          "missed": 0,
+          "wrong": 0,
+          "success": 30,
+          "p50": 350.708,
+          "p95": 373.37,
+          "p99": 376.268
+        },
+        {
+          "side": "tool",
+          "mode": "KEYWORD",
+          "correct": 10,
+          "missed": 5,
+          "wrong": 0,
+          "success": 15,
+          "p50": 358.231,
+          "p95": 675.822,
+          "p99": 675.822
+        },
+        {
+          "side": "tool",
+          "mode": "VECTOR",
+          "correct": 15,
+          "missed": 0,
+          "wrong": 0,
+          "success": 15,
+          "p50": 605.733,
+          "p95": 636.028,
+          "p99": 636.028
+        },
+        {
+          "side": "tool",
+          "mode": "HYBRID",
+          "correct": 15,
+          "missed": 0,
+          "wrong": 0,
+          "success": 15,
+          "p50": 603.769,
+          "p95": 647.055,
+          "p99": 647.055
+        }
+      ],
+      "pools": [
+        {
+          "size": 2,
+          "warmup": 632.926,
+          "success": 20,
+          "p50": 597.499,
+          "p95": 619.792,
+          "p99": 626.994
+        },
+        {
+          "size": 8,
+          "warmup": 571.419,
+          "success": 20,
+          "p50": 595.91,
+          "p95": 630.051,
+          "p99": 863.699
+        },
+        {
+          "size": 32,
+          "warmup": 2468.138,
+          "success": 20,
+          "p50": 589.123,
+          "p95": 618.038,
+          "p99": 631.808
+        }
+      ]
+    }
+  },
+  "partial": false,
+  "routing": {
+    "synthetic": true,
+    "warmup": 1,
+    "rounds": 5,
+    "rows": [
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 390.263
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 671.684
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 390.246
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 714.271
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 376.355
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 1017.969
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 415.781
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 959.506
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 436.621
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 674.093
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "",
+        "ms": 413.542
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "",
+        "ms": 430.636
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 332.565
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 324.819
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 352.235
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "",
+        "ms": 322.276
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 340.985
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 339.594
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 340.476
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 338.435
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 322.435
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 353.546
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 321.128
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 324.923
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 324.821
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 374.935
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 354.37
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 368.53
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 617.177
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 353.225
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 585.119
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 337.693
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 370.356
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 366.459
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 713.136
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "",
+        "ms": 354.81
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "",
+        "ms": 369.288
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 339.075
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 627.97
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 324.867
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 346.781
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 349.943
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 341.901
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 353.783
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "",
+        "ms": 335.799
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 369.308
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 355.524
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 349.389
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 330.222
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 359.525
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 379.812
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 322.297
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 338.048
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 354.12
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 357.271
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 661.926
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 336.909
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 584.713
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 336.952
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 601.744
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "",
+        "ms": 320.703
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "",
+        "ms": 338.139
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 325.169
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 368.027
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 368.449
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 633.089
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 377.991
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 346.119
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 322.364
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 324.115
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "",
+        "ms": 323.283
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 342.159
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 321.471
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 354.783
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 338.078
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 340.601
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 338.661
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 358.313
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 349.731
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 338.257
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 322.378
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 337.68
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 365.13
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 329.941
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 600.276
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 336.776
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 338.949
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 352.221
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 601.553
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 336.136
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 341.03
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "",
+        "ms": 336.911
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "",
+        "ms": 325.07
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 323.487
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 327.661
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 335.423
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "",
+        "ms": 353.278
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 352.859
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 338.585
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 337.491
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 356.276
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 381.152
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 356.692
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 321.737
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 324.278
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 323.746
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 337.515
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 324.672
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 340.346
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 598.544
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 325.388
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 614.309
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 363.533
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "抢修",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 348.444
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 337.185
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 353.726
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "",
+        "ms": 321.342
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "",
+        "ms": 354.469
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 338.513
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "复通",
+        "goal": "fix",
+        "hit": "fix",
+        "ms": 649.211
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 325.481
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 358.138
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "计费",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 362.57
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 369.622
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "pay",
+        "ms": 353.767
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "月租",
+        "goal": "pay",
+        "hit": "",
+        "ms": 338.315
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 339.461
+      },
+      {
+        "mode": "HYBRID",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 340.336
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 321.006
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 339.846
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 339.721
+      },
+      {
+        "mode": "VECTOR",
+        "side": "tool",
+        "word": "天气",
+        "goal": "",
+        "hit": "",
+        "ms": 356.22
+      },
+      {
+        "mode": "KEYWORD",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 351.085
+      },
+      {
+        "mode": "VECTOR",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 327.473
+      },
+      {
+        "mode": "HYBRID",
+        "side": "skill",
+        "word": "降雨",
+        "goal": "",
+        "hit": "",
+        "ms": 323.638
+      }
+    ]
+  },
+  "pools": {
+    "synthetic": true,
+    "metadataOnlyDistractors": 30,
+    "warmupRound": -1,
+    "samples": [
+      {
+        "round": -1,
+        "size": 32,
+        "ms": 1620.243,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": -1,
+        "size": 2,
+        "ms": 634.652,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": -1,
+        "size": 8,
+        "ms": 607.27,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 0,
+        "size": 2,
+        "ms": 597.16,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 0,
+        "size": 8,
+        "ms": 574.828,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 0,
+        "size": 32,
+        "ms": 600.444,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 1,
+        "size": 8,
+        "ms": 882.607,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 1,
+        "size": 32,
+        "ms": 354.823,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 1,
+        "size": 2,
+        "ms": 597.999,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 2,
+        "size": 32,
+        "ms": 629.32,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 2,
+        "size": 2,
+        "ms": 307.219,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 2,
+        "size": 8,
+        "ms": 345.634,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 3,
+        "size": 2,
+        "ms": 332.669,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 3,
+        "size": 8,
+        "ms": 588.078,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 3,
+        "size": 32,
+        "ms": 602.654,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 4,
+        "size": 8,
+        "ms": 336.487,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 4,
+        "size": 32,
+        "ms": 584.207,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 4,
+        "size": 2,
+        "ms": 589.078,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 5,
+        "size": 32,
+        "ms": 600.339,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 5,
+        "size": 2,
+        "ms": 616.246,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 5,
+        "size": 8,
+        "ms": 585.128,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 6,
+        "size": 2,
+        "ms": 617.029,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 6,
+        "size": 8,
+        "ms": 325.247,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 6,
+        "size": 32,
+        "ms": 336.377,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 7,
+        "size": 8,
+        "ms": 322.629,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 7,
+        "size": 32,
+        "ms": 321.723,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 7,
+        "size": 2,
+        "ms": 588.563,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 8,
+        "size": 32,
+        "ms": 337.095,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 8,
+        "size": 2,
+        "ms": 614.929,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 8,
+        "size": 8,
+        "ms": 598.491,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 9,
+        "size": 2,
+        "ms": 588.321,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 9,
+        "size": 8,
+        "ms": 335.877,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 9,
+        "size": 32,
+        "ms": 340.108,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 10,
+        "size": 8,
+        "ms": 340.507,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 10,
+        "size": 32,
+        "ms": 320.904,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 10,
+        "size": 2,
+        "ms": 594.51,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 11,
+        "size": 32,
+        "ms": 612.143,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 11,
+        "size": 2,
+        "ms": 334.654,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 11,
+        "size": 8,
+        "ms": 325.314,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 12,
+        "size": 2,
+        "ms": 323.701,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 12,
+        "size": 8,
+        "ms": 631.148,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 12,
+        "size": 32,
+        "ms": 585.353,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 13,
+        "size": 8,
+        "ms": 598.761,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 13,
+        "size": 32,
+        "ms": 601.199,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 13,
+        "size": 2,
+        "ms": 338.562,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 14,
+        "size": 32,
+        "ms": 583.974,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 14,
+        "size": 2,
+        "ms": 338.023,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 14,
+        "size": 8,
+        "ms": 617.176,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 15,
+        "size": 2,
+        "ms": 603.379,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 15,
+        "size": 8,
+        "ms": 647.587,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 15,
+        "size": 32,
+        "ms": 318.071,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 16,
+        "size": 8,
+        "ms": 340.146,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 16,
+        "size": 32,
+        "ms": 585.386,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 16,
+        "size": 2,
+        "ms": 338.946,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 17,
+        "size": 32,
+        "ms": 600.668,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 17,
+        "size": 2,
+        "ms": 585.588,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 17,
+        "size": 8,
+        "ms": 663.8,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 18,
+        "size": 2,
+        "ms": 614.594,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 18,
+        "size": 8,
+        "ms": 600.349,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 18,
+        "size": 32,
+        "ms": 325.273,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 19,
+        "size": 8,
+        "ms": 323.41,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 19,
+        "size": 32,
+        "ms": 617.541,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      },
+      {
+        "round": 19,
+        "size": 2,
+        "ms": 602.745,
+        "calls": [
+          "search_tools",
+          "biz_joint"
+        ]
+      }
+    ]
+  },
+  "computed": {
+    "routes": [
+      {
+        "side": "skill",
+        "mode": "KEYWORD",
+        "correct": 20,
+        "missed": 10,
+        "wrong": 0,
+        "success": 30,
+        "p50": 327.661,
+        "p95": 390.263,
+        "p99": 413.542
+      },
+      {
+        "side": "skill",
+        "mode": "VECTOR",
+        "correct": 30,
+        "missed": 0,
+        "wrong": 0,
+        "success": 30,
+        "p50": 340.985,
+        "p95": 390.246,
+        "p99": 415.781
+      },
+      {
+        "side": "skill",
+        "mode": "HYBRID",
+        "correct": 30,
+        "missed": 0,
+        "wrong": 0,
+        "success": 30,
+        "p50": 339.461,
+        "p95": 381.152,
+        "p99": 436.621
+      },
+      {
+        "side": "tool",
+        "mode": "KEYWORD",
+        "correct": 10,
+        "missed": 5,
+        "wrong": 0,
+        "success": 15,
+        "p50": 354.469,
+        "p95": 671.684,
+        "p99": 671.684
+      },
+      {
+        "side": "tool",
+        "mode": "VECTOR",
+        "correct": 15,
+        "missed": 0,
+        "wrong": 0,
+        "success": 15,
+        "p50": 600.276,
+        "p95": 959.506,
+        "p99": 959.506
+      },
+      {
+        "side": "tool",
+        "mode": "HYBRID",
+        "correct": 15,
+        "missed": 0,
+        "wrong": 0,
+        "success": 15,
+        "p50": 358.313,
+        "p95": 1017.969,
+        "p99": 1017.969
+      }
+    ],
+    "pools": [
+      {
+        "size": 2,
+        "warmup": 634.652,
+        "success": 20,
+        "p50": 588.563,
+        "p95": 616.246,
+        "p99": 617.029
+      },
+      {
+        "size": 8,
+        "warmup": 607.27,
+        "success": 20,
+        "p50": 574.828,
+        "p95": 663.8,
+        "p99": 882.607
+      },
+      {
+        "size": 32,
+        "warmup": 1620.243,
+        "success": 20,
+        "p50": 584.207,
+        "p95": 617.541,
+        "p99": 629.32
+      }
+    ]
+  },
+  "handoffs": {
+    "total": 7,
+    "distinct_parents": 7,
+    "distinct_children": 7,
+    "orphan": 0,
+    "drift": 0,
+    "workflow_parents": 3,
+    "completed": 7
+  }
+}
