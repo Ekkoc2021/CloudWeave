@@ -14,6 +14,7 @@
 <script defer src="/governance.js"></script>
 <script defer src="/evaluation.js"></script>
 <script defer src="/evaluation-insights.js"></script>
+<script defer src="/evaluation-lab.js"></script>
 <script defer src="/workflows.js"></script>
 <script defer src="/production.js"></script>
 <script defer src="/business.js"></script>
@@ -517,6 +518,7 @@
       <button data-step="evSuite" aria-pressed="true">1　题集与版本</button>
       <button data-step="evRun" aria-pressed="false">2　发起评测</button>
       <button data-step="evDesk" aria-pressed="false">3　报告与复测</button>
+      <button data-step="evLab" aria-pressed="false">4　评测实验室</button>
     </div>
   </div>
   <div class="actions" id="evPaging" hidden>
@@ -657,6 +659,7 @@
       <button class="primary" type="submit" id="evSubmit">提交评测</button>
     </div>
   </form>
+  <div id="evLab" class="stack" hidden></div>
   <div id="evDesk" class="stack" hidden>
     <div class="panel stack">
       <div class="row"><h2>评测任务</h2><button id="evReload">刷新任务</button></div>

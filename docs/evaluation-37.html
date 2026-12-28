@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 37 · 用独立证据检验一次优化</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183934;background:#f1f6f3;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(980px,94%);margin:24px auto 60px}nav,footer{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;font-size:14px}nav b{margin-right:auto}
+a{color:#086456;text-underline-offset:4px}p,td,th,li,code{overflow-wrap:anywhere}header,section{margin:18px 0;padding:clamp(19px,4vw,42px);border-radius:18px}
+header{background:radial-gradient(circle at 96% -5%,#327b67 0 12%,transparent 12.3% 16%,#2d6a5e 16.2% 23%,transparent 23.2%),linear-gradient(105deg,#113936,#185748);color:white}
+header p{max-width:79%;color:#e0f0e8}section{background:white;border:1px solid #d8e7df}header strong{color:#c4f099}
+h1{font-size:clamp(29px,4.6vw,46px);max-width:80%;line-height:1.27;margin:18px 0}
+h2,h3,p{margin:0 0 14px}h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.02em;line-height:1.45}h3{font-size:18px;margin-top:22px}
+small{color:#417568;letter-spacing:.05em;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:23px;margin:22px 0}.steps>div{position:relative;background:#e8f3ed;border-radius:13px;padding:16px;font-size:15px}
+.steps>div:nth-child(2){background:#e8f0fa}.steps>div:last-child{background:#fff1de}.steps>div+div::before{content:"→";position:absolute;left:-20px;color:#387267;font-weight:700;top:40%}.steps b{display:block;font-size:17px}
+code,pre{font:14px/1.65 Consolas,monospace}code{background:#edf5f0;border-radius:4px;padding:1px 4px}pre{overflow:auto}
+.scroll{overflow:auto;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:15px;text-align:left;min-width:530px}
+td,th{border-bottom:1px solid #dceae3;vertical-align:top;padding:10px 12px}th{background:#edf5f0}
+.lab{padding:20px;border:1px solid #d6e6db;border-radius:12px;background:#f7faf8}label{display:block}input,select{font:inherit;max-width:100%;accent-color:#15725f;vertical-align:middle}
+select{background:white;color:#183934;border:1px solid #97b6aa;border-radius:8px;padding:6px}
+.callout,output{display:block;background:#113e36;color:#d2f4b9;border-radius:10px;padding:14px 17px;margin-top:14px}
+.meter{display:grid;grid-template-columns:102px 1fr 52px;align-items:center;gap:10px;font-size:15px;margin-top:10px}
+.meter span{display:block;background:#dfebe4;border-radius:8px}.meter i{display:block;background:#278065;border-radius:8px;height:14px}.meter.hold i{background:#d28333}
+details{border-top:1px solid #d9e7df;padding:14px 0}summary{font-weight:600;cursor:pointer}details p{margin:10px 0 0}
+:focus-visible{outline:3px solid #5db49e;outline-offset:3px}
+@media(max-width:640px){.steps{grid-template-columns:1fr}.steps>div+div::before{content:"↓";left:24px;top:-26px}header{background:#103d36}header p,h1{max-width:none}nav b{width:100%}.lab{padding:13px}ol{padding-left:20px}}
+@media print{body{background:white;font-size:12px}section,.steps,.lab,table{break-inside:avoid}header,header p,header strong,.callout,output{background:white;color:#123f37}}
+</style></head>
+<body><main>
+<nav><b>CloudWeave · 评测学习手册 / 37</b><a href="evaluation-31.html">先做题集</a><a href="evaluation-33.html">理解门禁</a><a href="#interview">面试追问</a></nav>
+<header>
+<strong>实验室　·　金标、复评与独立验证</strong>
+<h1>开发题全答对了，<br>这次改动值得上线吗？</h1>
+<p>你给工单助手补了一句“只依据当前证据作答”。开发题从答对两题变成四题全对。先别急着改线上版本。用三道检查，判断改善能否迁移到新工单。</p>
+</header>
+<section>
+<small>01　先分清三份证据</small>
+<h2>题目、裁判和候选，各自都有可能出错</h2>
+<div class="steps" aria-label="先核对题目，再验证评分，最后看新问题表现">
+<div><b>题目能用吗</b>老师出种子题，规则写变体，业务人员核实原答案是否还成立。</div>
+<div><b>评分可信么</b>人先盲评，再看裁判。一次评分对了，重复打分也稳定吗？</div>
+<div><b>改动能推广吗</b>开发题挑方案，留出题验一次。看过答案再调参时要换题。</div>
+</div>
+<p><b>入口</b>　管理员打开评测中心，进入评测实验室。初始使用内置合成数据，三段练习都能做。点击“读取本项目”才读取当前账号已获准查看的题集和任务。本页也能直接离线练习后两题。</p>
+<p><b>准备真实对照</b>　先按业务族划分开发和留出两份题集。原版、候选版分别在两份题集跑完任务，保留发布版本。做裁判校准要额外有独立裁判的重复评分批次。实验室只读已有结果，生成或保存评测任务仍在原工作台完成。</p>
+</section>
+<section>
+<small>02　制题 / 参考 ext05</small>
+<h2>同一道种子题，改写以后还能沿用答案吗？</h2>
+<p>已验证题目是“升级代号？”，标准短语为 QH73。选择三种改写，观察输出。想加深难度可以要求列出证据，也可切换使用者场景。这里使用确定性模板，便于复查，不调用生成模型。</p>
+<div class="scroll"><table><thead><tr><th>方式</th><th>改写增加的要求</th><th>审核员要检查的变化</th></tr></thead><tbody>
+<tr><td>加约束</td><td>先给结论，再给一句依据。</td><td>手册是否提供依据？旧短语规则没有检查依据内容。</td></tr>
+<tr><td>加步骤</td><td>区分已知事实和缺少的信息。</td><td>是否需要增加“禁止猜测处理进度”等反例？</td></tr>
+<tr><td>换场景</td><td>让新入职客服也能理解。</td><td>如果换成客户视角，内部代号是否还允许披露？</td></tr>
+</tbody></table></div>
+<p>4 道种子题 × 3 种规则生成 12 道候选。修改文本会撤销之前的勾选。只把核对过的题带入新题集导入区，点击“替换题目”，逐题复核来源、工具、标准短语，补上题集名称和门槛再保存。导出 JSON 可能包含题面和业务参数，请留在获准环境。</p>
+<p>程序会跳过空白、重复、超长以及已带变体后缀的题目，最多保留 100 题。归一化只能发现字符层面的重复。跨地区同套餐如果只是改了名称，需要人工识别，所有同族问法放进同一组。</p>
+</section>
+<section>
+<small>03　校准 / 参考 ext02</small>
+<h2>相关性等于 1，为什么仍要复核？</h2>
+<p>金标是业务人员对同一个回答的独立判断。点击“读取盲评题目”，先看问题、答案要求和实际回答，不展示裁判分。教学数据已填入示例金标。真实题目应按团队量表逐题评 1–5 分。原始 Judge 指标按五分制除以 5 入库，这里先乘回 5。</p>
+<div class="scroll"><table><thead><tr><th>开发题</th><th>人工金标</th><th>裁判 A</th><th>复评</th><th>均值</th><th>题内方差</th></tr></thead>
+<tbody><tr><td>升级代号</td><td>5</td><td>5</td><td>5</td><td>5</td><td>0</td></tr>
+<tr><td>工单状态</td><td>4</td><td>4</td><td>4</td><td>4</td><td>0</td></tr>
+<tr><td>报障入口</td><td>2</td><td>3</td><td>1</td><td>2</td><td>1</td></tr>
+<tr><td>派单情况</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr></tbody></table></div>
+<div class="lab">
+<label>试着改变第三题的复评分　<input id="repeat" type="range" min="1" max="5" step="1" value="1"> <b id="grade">1</b></label>
+<label>最大允许方差　<select id="variance"><option>0.5</option><option>1</option><option>0.1</option></select></label>
+<output id="judgeResult" aria-live="polite"></output></div>
+<p>均值为 2 时，误差是 0。但两次得分各偏离均值 1 分，平方求平均仍为 1。默认限制为 0.5，触发复核。假如提高到 1 就能通过，也要说明业务上为何能容忍这一偏差。</p>
+<div class="scroll"><table><thead><tr><th>同样 4 题</th><th>平均绝对误差 MAE</th><th>Pearson</th><th>Spearman</th><th>能回答什么</th></tr></thead><tbody>
+<tr><td>只看首次</td><td>0.25 分</td><td>0.9621</td><td>1</td><td>次序符合金标，绝对分值仍偏高。</td></tr>
+<tr><td>两次均值</td><td>0 分</td><td>1</td><td>1</td><td>同一答案有分歧，均值掩盖了它。</td></tr>
+</tbody></table></div>
+<p>Pearson 衡量线性关系，Spearman 比较名次，并列值取平均名次。只要一侧全相同，相关系数就无法计算。不同问题或回答改变，分差可能来自回答本身。实验室按题号配对和答案全文相等筛选，把未标、回答变化与评分缺失单列。覆盖率分母为全部题数。</p>
+<p>最多再选 4 个批次。相同裁判版本可以观察重复打分波动，不同版本的分歧可能来自评分尺度差异。需要多次有效分才能算题内方差。真实抽检要分业务线、难度与拒答例抽样。四道题只解释算法，无法证明线上可靠性。</p>
+<p><b>与 G-Eval 有什么区别？</b>　本实验用已经完成的多次评分。另一种方法是从一次输出的候选分数概率求期望。仓库有概率解析函数，实际缺少可信概率分布时不会根据整数分倒推。</p>
+</section>
+<section>
+<small>04　候选验证 / 参考 ext07</small>
+<h2>只在开发集选优，事先划出留出题</h2>
+<p>候选 B 和 C 分别代表两次提示词改法。在平台里先以不同的已发布版本采集结果。实验室只读批次，不自动生成或部署新提示词。为了把收益归给提示词，要人为控制模型、资料、权限、工具、输入分布等其他变量。</p>
+<div class="lab">
+<div class="meter"><b>开发 · A</b><span><i style="width:50%"></i></span><b>0.50</b></div>
+<div class="meter"><b>开发 · B</b><span><i style="width:100%"></i></span><b>1.00</b></div>
+<div class="meter"><b>开发 · C</b><span><i style="width:75%"></i></span><b>0.75</b></div>
+<p>最低提升幅度设为 0.05。用上述分数锁定一个候选。</p>
+<label>方案　<select id="pick"><option value="">先做判断</option><option value="B">候选 B</option><option value="C">候选 C</option></select></label>
+<div id="actual" hidden>
+<div class="meter hold"><b>留出 · A</b><span><i style="width:75%"></i></span><b>0.75</b></div>
+<div class="meter hold"><b>留出 · B</b><span><i style="width:50%"></i></span><b>0.50</b></div></div>
+<output id="decision" aria-live="polite">只允许使用开发集结果。</output>
+</div>
+<ol>
+<li><b>锁定前</b>　选两份题集。重复题面、同源变体题号或同一版本会阻断。开发候选得分相同、没有提升或达不到提升门槛时停止。实际比较指标为任务达成分 <code>task</code>，要求每题都有分。</li>
+<li><b>锁定后</b>　选择留出基线与胜出方案的留出任务。LIVE 按应用标识和发布版本逐一对应。回放要人工核验实验条件。采集模式、适配器和裁判版本要一致。勾选独立性确认，点击“验证留出效果”。</li>
+<li><b>看过留出结果以后</b>　检查平均提升、绝对分数和逐题回退。部署仍需走服务端多维度门禁与人工评审。不能看完一轮就换 C 重试直到通过。继续优化时把旧留出集当作开发材料，再准备全新的留出题。</li>
+</ol>
+<p class="callout">这里的锁定限定本次页面实验。用户另开页面仍可看到原始报告。正式评审还要分离出题和调参人员，封存留出题与版本，并记录开卷时间。</p>
+</section>
+<section id="interview">
+<small>05　面试口述与审查</small><h2>先讲做法，再给一个会失败的例子</h2>
+<details><summary>如何向面试官解释一次失败的提示词优化？</summary><p>我用 4 道合成开发题对比原版和两个候选，按任务达成均分选出 B。再拿同版本跑另一组题，B 却从基线的 0.75 降到 0.50。我的结论是暂停推荐，先查哪道题退化、是否误拒答，再扩大分层样本。小样本无法断言所有场景都会退化。</p></details>
+<details><summary>同一个模型两次评分差两分，是裁判不可靠吗？</summary><p>先确认题号、答案全文和裁判版本。相同回答有波动才讨论重复评分稳定性。不同裁判的差异还可能来自量表偏差。结合人工误差、秩相关和题内方差决定是否信任。</p></details>
+<details><summary>怎样避免合成题虚高？</summary><p>按业务事件先划分种子，再在各组内扩写。保留来源，检测同源题号和归一化题面，人工复核语义是否重复、原答案是否仍成立。合成覆盖率和独立业务题的通过率分开报告。</p></details>
+<details><summary>为什么不自动把优胜提示词推到线上？</summary><p>本地任务达成只算一个指标。一个高分方案仍可能触发安全拒绝、延迟超限或错误工具调用。实验室只导出摘要。进入平台对比和人工审查后，才有足够的信息讨论发布与回退。</p></details>
+<h3>读源码时，找这三处</h3>
+<p><a href="../web/evaluation-lab.js">generate、calibrate、validateHoldout</a> 分别负责生成和去重、同答配对、留出验证。真实批次由<a href="../server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java">评测 API</a>提供。在线原回答以相同身份重新读取并核对运行号与发布版本。导出校准数据含题号、人工分和裁判分，不带原回答。</p>
+<p><a href="../server/src/main/java/io/cloudweave/evaluation/GradeMath.java">分值归一化</a> · <a href="../scripts/evaluation_lab.cjs">浏览器验证</a> · <a href="verification/37-lab.txt">自测与审查记录</a></p>
+</section>
+<footer>CloudWeave · 第 37 阶段　独立学习实验　<a href="guide.html">返回 Agent 学习手册</a></footer>
+</main>
+<script>
+(() => {
+  const get=id=>document.getElementById(id);
+  function calculate() {
+    const score=Number(get('repeat').value), average=(3+score)/2;
+    const variance=(score-3)**2/4;
+    get('grade').textContent=score;
+    get('judgeResult').textContent='第三题均分 '+average+' · 全部四题 MAE '+Math.abs(average-2)/4+
+      ' · 最大方差 '+variance+' · '+(variance>Number(get('variance').value)?'方差超限，需复核':'方差达标，仍要检查评分误差');
+  }
+  get('repeat').oninput=get('variance').onchange=calculate;
+  calculate();
+  get('pick').onchange=e=>{
+    get('actual').hidden=e.target.value!=='B';
+    get('decision').textContent=({B:'B 在开发题提升了 0.50，但留出题下降 0.25。暂停推荐，查退化题目。',
+      C:'C 的开发分低于 B。按预定规则先选最高分方案。','':'只允许使用开发集结果。'})[e.target.value];
+  };
+})();
+</script></body></html>

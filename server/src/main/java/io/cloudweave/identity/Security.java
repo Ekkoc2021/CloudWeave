@@ -30,6 +30,7 @@ class Security {
                                                 "/studio.js",
                                                 "/evaluation.js",
                                                 "/evaluation-insights.js",
+                                                "/evaluation-lab.js",
                                                 "/enterprise.js",
                                                 "/centers.js",
                                                 "/permissions.js",
