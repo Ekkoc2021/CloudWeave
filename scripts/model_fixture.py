@@ -97,6 +97,22 @@ class Handler(BaseHTTPRequestHandler):
                     msg = dict(role="assistant",content="",tool_calls=[call])
                     return self.reply(dict(id="isolated",model=model,object="chat.completion",created=12345,
                         choices=[dict(index=0,message=msg,finish_reason="tool_calls")]))
+        if model=="no-tool" and "STUDIO21" in str(body["messages"]):
+            names=[item["function"]["name"] for item in (body.get("tools") or [])]
+            chosen=next((k for k in names if k in ("load_skill","search_tools","combo_lookup_bundle","biz_ticket","biz_bundle")),None)
+            if chosen:
+                args=dict(workOrderId="WO-21",page=2)
+                if chosen.endswith("bundle"):
+                    args["filter"]={"regions":["west"]}
+                if "TAMPER" in str(body["messages"]):
+                    args["page"]=3
+                if chosen=="load_skill":
+                    args={}
+                if chosen=="search_tools":
+                    args={"query":"查询"}
+                call=dict(id="call_"+chosen,type="function",function=dict(name=chosen,arguments=json.dumps(args)))
+                return self.reply(dict(id="studio",model=model,object="chat.completion",created=12345,
+                    choices=[dict(index=0,message=dict(role="assistant",content="",tool_calls=[call]),finish_reason="tool_calls")]))
         if model == "no-tool" and "MCP09" in str(body["messages"]):
             tools = body.get("tools") or []
             names = [item["function"]["name"] for item in tools]
@@ -150,6 +166,8 @@ class Handler(BaseHTTPRequestHandler):
             wire = ("data: "+json.dumps(delta)+"\n\n")*25+"data: {broken}\n\n"
             return self.reply(wire,200,"text/event-stream")
         answer = "" if model=="blank" else "OK [1]"
+        if "STUDIO21" in str(body["messages"]) and "MALFORMED" not in str(body["messages"]):
+            answer=json.dumps(dict(answer="OK [1]"))
         if model == "ok" and "WF13" in prompt:
             # Simulate independent work. A slower first branch must still be presented first.
             if prompt.startswith("WF13:A"):

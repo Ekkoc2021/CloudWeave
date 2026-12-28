@@ -167,3 +167,23 @@ header nav{flex-wrap:wrap}
 #blindDesk input[type=file]{max-width:100%;min-width:0}
 #blindDesk progress{width:100%;accent-color:#176754}
 #blindMessage{color:#805016}
+
+/* Application workbench and read-only service contracts */
+.cwStudio{border:1px solid var(--edge);min-width:0;padding:18px;border-radius:14px;display:grid;gap:14px}
+.cwStudio legend,#httpCenter summary{font-weight:700;color:var(--green);padding:0 6px}
+#studioSummary,#studioJump{display:flex;flex-wrap:wrap;gap:7px}
+#studioSummary span{font-size:13px;padding:4px 10px;border-radius:20px;background:var(--tint);color:var(--green);overflow-wrap:anywhere}
+#studioJump{margin:6px 0 18px}
+#studioJump button{padding:4px 8px}
+.cwCode,#studioDebug pre,#mcpPanel pre{font:13px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;min-width:0}
+#studioDebug pre:not(:empty),#mcpPanel pre{background:#f0f6f4;border-radius:8px;padding:14px}
+#studioTimeline:not(:empty){border-left:2px solid #62ab94;padding-left:36px;color:#235e52}
+#studioTimeline li{margin:6px 0}
+#studioDebug output{overflow-wrap:anywhere;color:#175949}
+#studioDebug pre:empty,#studioTimeline:empty{display:none}
+.cwRoute{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;gap:8px;margin-bottom:8px}
+#httpCenter{margin-bottom:18px}
+#httpCenter summary,#studioContracts summary{cursor:pointer;margin-bottom:10px}
+#httpCenter .stack,.cwStudio .grid>*,#mcpPanel details{min-width:0;max-width:100%}
+#studioContracts .row input:not([type=checkbox]),#studioContracts .row select,#studioDebug .row input{width:auto;flex:1 1 120px}
+@media(max-width:680px){.cwRoute,#httpCenter>.grid,.cwStudio .grid{grid-template-columns:minmax(0,1fr)}.cwStudio{padding:10px}#studioJump button{font-size:13px}}

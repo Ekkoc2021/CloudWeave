@@ -2612,6 +2612,190 @@
           }
         }
       }
+    },
+    "/v1/agents/{agentKey}/contract": {
+      "get": {
+        "operationId": "agentContract",
+        "tags": [
+          "Run"
+        ],
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "description": "项目内唯一的稳定标识，例如 line-a.work-order",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          }
+        ],
+        "summary": "读取当前线上应用的输入输出契约",
+        "description": "不返回系统指令、凭证、技能或工具配置。灰度版本要求契约兼容。",
+        "responses": {
+          "200": {
+            "description": "应用发布版本、参数列表及可选输入输出 Schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedContract"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "无权限或未发布"
+          }
+        }
+      }
+    },
+    "/admin/agents/{agentKey}/preflight": {
+      "post": {
+        "operationId": "checkAgent",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "管理身份检查草稿与样例，不运行工具或模型",
+        "responses": {
+          "200": {
+            "description": "校验后的结果"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "description": "项目内唯一的稳定标识，例如 line-a.work-order",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "spec": {
+                    "type": "object"
+                  },
+                  "sample": {
+                    "$ref": "#/components/schemas/RunInput"
+                  }
+                },
+                "required": [
+                  "spec",
+                  "sample"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/http-tools": {
+      "get": {
+        "operationId": "approvedHttpRoutes",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "查看当前项目授权操作",
+        "responses": {
+          "200": {
+            "description": "校验后的结果"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/admin/http-tools/preview": {
+      "post": {
+        "operationId": "previewHttpTools",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "本地解析 JSON 或 YAML 的 source 字段",
+        "responses": {
+          "200": {
+            "description": "校验后的结果"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "maxLength": 262144
+                  }
+                },
+                "required": [
+                  "source"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/http-tools/registrations": {
+      "post": {
+        "operationId": "registerHttpTool",
+        "tags": [
+          "Operations"
+        ],
+        "summary": "提交 HTTP 只读操作审批，复用 MCP 独立复核流程",
+        "responses": {
+          "200": {
+            "description": "校验后的结果"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "proposal": {
+                    "type": "object"
+                  },
+                  "schema": {
+                    "type": "object"
+                  },
+                  "pointer": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "proposal",
+                  "schema",
+                  "pointer"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2725,7 +2909,8 @@
         },
         "required": [
           "message"
-        ]
+        ],
+        "description": "inputs 是字符串映射，每个值最多 512 字符。按契约传数字和布尔值的 JSON 文本，数组与对象也用 JSON 文本。未提供的可选参数请省略。"
       },
       "Citation": {
         "type": "object",
@@ -2902,7 +3087,8 @@
               ]
             }
           }
-        ]
+        ],
+        "description": "设置输出契约时，成功运行的 answer 是已校验的 JSON 对象字符串。OUTPUT_CONTRACT 或 NO_EVIDENCE 时不发送未通过校验的内容。"
       },
       "SearchInput": {
         "type": "object",
@@ -3121,6 +3307,69 @@
               }
             },
             "required": [
+              "runId",
+              "seq",
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "description": "仅工作台版管理身份运行的诊断事件",
+            "properties": {
+              "mode": {
+                "type": "string"
+              },
+              "structured": {
+                "type": "boolean"
+              },
+              "skills": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "runId": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "type": "string",
+                "const": "studio.prepare"
+              }
+            },
+            "required": [
+              "mode",
+              "structured",
+              "skills",
+              "runId",
+              "seq",
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "description": "仅工作台版管理身份运行的诊断事件",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "runId": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "type": "string",
+                "const": "studio.tool"
+              }
+            },
+            "required": [
+              "name",
               "runId",
               "seq",
               "type"
@@ -4750,6 +4999,36 @@
             }
           }
         }
+      },
+      "PublishedContract": {
+        "type": "object",
+        "properties": {
+          "releaseId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "input": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "output": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "releaseId",
+          "fields"
+        ]
       }
     },
     "responses": {

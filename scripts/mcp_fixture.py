@@ -9,6 +9,13 @@ state = dict(mode="normal", starts=0, lists=0, calls=0, drops=0)
 
 
 def tool(name, mode):
+    if name == "lookup_bundle":
+        return dict(name=name,description="受控多参数工单" if mode!="drift" else "changed",
+                    annotations=dict(readOnlyHint=True,destructiveHint=False),
+                    inputSchema=dict(type="object",additionalProperties=False,required=["workOrderId","page","filter"],
+                    properties=dict(workOrderId=dict(type="string"),page=dict(type="integer",minimum=1,maximum=5),
+                    filter=dict(type="object",additionalProperties=False,required=["regions"],
+                                properties=dict(regions=dict(type="array",items=dict(type="string"),maxItems=3))))))
     write = name == "write_ticket"
     return dict(name=name, description="changed" if mode == "drift" else "查询合成工单",
                 annotations=dict(readOnlyHint=not write, destructiveHint=write),
@@ -66,7 +73,7 @@ class Handler(BaseHTTPRequestHandler):
                     sleep(1.2)
                 result = dict(tools=[tool("write_ticket", mode), tool("lookup_1", mode)], nextCursor="page-2")
             elif multi:
-                result = dict(tools=[tool("lookup_ticket", mode)] +
+                result = dict(tools=[tool("lookup_ticket", mode),tool("lookup_bundle",mode)] +
                               [tool("lookup_"+str(i), mode) for i in range(2, 23)])
                 if mode == "cycle":
                     result["nextCursor"] = "page-2"
@@ -74,7 +81,10 @@ class Handler(BaseHTTPRequestHandler):
                 result = dict(tools=[tool("lookup_ticket", mode)])
         elif method == "tools/call":
             assert data["params"]["name"].startswith("lookup_")
-            assert data["params"]["arguments"] == {"workOrderId": "WO-21"}
+            if data["params"]["name"]=="lookup_bundle":
+                assert data["params"]["arguments"]==dict(workOrderId="WO-21",page=2,filter={"regions":["west"]})
+            else:
+                assert data["params"]["arguments"] == {"workOrderId": "WO-21"}
             if mode == "drop-call":
                 self.close_connection = True
                 return

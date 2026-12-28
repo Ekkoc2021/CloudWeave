@@ -209,6 +209,7 @@ async function edit(id) {
     el('tools').append(line);
   }
   switchMode();
+  studio.load(draft?.spec, skills, draft?.activeId);
   el('history').replaceChildren();
   if (versions?.length) el('history').append(make('h3','发布记录'));
   for (const item of versions || []) {
@@ -224,8 +225,8 @@ async function edit(id) {
   }
   show('edit');
 }
-listen(el('settings'),'submit',async e => {
-  const id = key('key'), mode = value('mode');
+function readAgentSpec() {
+  const mode = value('mode');
   const spec = {name:value('name'),description:value('description'),mode,instructions:value('instructions'),
     skillRef:value('skillRef')||null,skill:value('skillRef')?'':value('skill'),inputNames:value('inputNames').split(/[,，\s]+/).filter(Boolean),
     modelRef:value('modelRef')||null,policyRef:value('policyRef')||null,
@@ -239,6 +240,12 @@ listen(el('settings'),'submit',async e => {
     topK:el('topK').disabled?3:+value('topK'),
     historyTurns:el('historyTurns').disabled?0:+value('historyTurns'),timeoutSeconds:+value('timeoutSeconds')};
   if (spec.requiredTools.length>spec.limits.toolCalls) throw Error('必调工具数量不能超过本轮工具调用上限');
+  const advanced=studio.read();
+  if(advanced)spec.studio=advanced;
+  return spec;
+}
+listen(el('settings'),'submit',async e => {
+  const id=key('key'),spec=readAgentSpec();
   const path = '/admin/agents/'+id;
   const draft = await api(path,'PUT',{expectedRevision:revision,spec});
   revision = draft.revision;
@@ -358,7 +365,7 @@ el('message').addEventListener('keydown',e => {
 listen(el('compose'),'submit',async () => {
   if (running || !value('message')) return;
   const fields = [...el('fields').querySelectorAll('input')].filter(f => f.value.trim());
-  const inputs = Object.fromEntries(fields.map(f => [f.dataset.param,f.value.trim()]));
+  const inputs = Object.fromEntries(fields.filter(f=>f.required||f.value.trim()).map(f => [f.dataset.param,f.value.trim()]));
   const body = {message:value('message'),conversationId:conversation,inputs};
   el('fresh').disabled = el('message').disabled = true;
   el('send').hidden = true;

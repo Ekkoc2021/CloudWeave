@@ -16,6 +16,7 @@
 <script defer src="/production.js"></script>
 <script defer src="/business.js"></script>
 <script defer src="/blind.js"></script>
+<script defer src="/studio.js"></script><script defer src="/enterprise.js"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
@@ -42,9 +43,9 @@
 <section id="edit" hidden>
 <div class="row"><h1>配置与发布</h1><button id="new">＋ 新建</button></div>
 <div class="layout">
-<aside class="panel"><h3>项目草稿</h3><div id="drafts"></div></aside>
+<aside class="panel"><h3>Agent 工作台</h3><div id="studioJump"></div><h3>项目草稿</h3><div id="drafts"></div></aside>
 <form id="settings" class="panel">
-<div class="row"><h2 id="draftTitle">新建应用</h2><small id="revision"></small></div>
+<div id="studioSummary"></div><div class="row"><h2 id="draftTitle">新建应用</h2><small id="revision"></small></div>
 <div class="grid">
 <label>应用标识<input id="key" required pattern="[a-z][a-z0-9._\-]{0,63}" placeholder="assistant"></label>
 <label>应用名称<input id="name" required maxlength="80" placeholder="宽带办理助手"></label>
@@ -63,7 +64,32 @@
 <label>操作规范 · Skill<textarea id="skill" rows="2" maxlength="4000" placeholder="启用工具后按需加载，未启用时随指令提供"></textarea></label>
 <label>业务参数名<input id="inputNames" placeholder="多个名称用逗号分隔，如 workOrderId"></label>
 <div class="grid"><label id="memory">历史问答轮数<input id="historyTurns" value="3" min="0" max="10" type="number" required></label><label id="memoryChoice">记忆模板版本<select id="memoryRef"></select></label><label id="historyBudget">历史字符上限 · 按完整问答截取<input id="historyChars" value="12000" min="1" max="12000" type="number" required></label><label>超时秒数<input id="timeoutSeconds" value="60" min="5" max="100" type="number" required></label></div>
+<fieldset id="studioSkills" class="cwStudio"><legend>技能路由</legend>
+<p>最多六个版本。关键词留空时常驻，命中任一词就加入本轮。所有命中项共享调用预算。使用此处路由时请清空上方单技能和内联规范。</p>
+<div id="studioRoutes"></div><button type="button" id="studioAddSkill">＋ 绑定技能</button>
+<div class="grid"><label>单技能 Token 上限<input type="number" min="1" max="8192" id="oneSkill" placeholder="继承项目上限"></label>
+<label>合计 Token 上限<input type="number" min="1" max="16384" id="allSkills" placeholder="继承项目上限"></label></div></fieldset>
+<fieldset id="studioContracts" class="cwStudio"><legend>提示模板与数据契约</legend>
+<label>用户消息模板<textarea rows="3" maxlength="4000" id="promptTemplate" placeholder="请处理 {{input.workOrderId}} 的查询请求。{{message}}"></textarea></label>
+<small>保留一个 {{message}}。业务变量只放入用户消息，未填写模板则保留原消息。</small><div class="row" id="variables"></div>
+<div class="row"><button type="button" id="inputFromNames">按业务参数生成输入契约</button><button type="button" id="outputExample">填入结构化回答示例</button></div>
+<div class="grid"><label>输入 JSON Schema<textarea class="cwCode" id="inputSchema" rows="7" maxlength="16384" placeholder="留空保留字符串参数"></textarea></label>
+<label>输出 JSON Schema<textarea class="cwCode" rows="7" maxlength="16384" id="outputSchema" placeholder="留空保留流式文本"></textarea></label></div>
+<details><summary>可视化编辑字段</summary>
+<div class="row"><select id="fieldSide" aria-label="编辑目标"><option value="input">输入</option><option value="output">输出</option></select>
+<input id="fieldName" placeholder="字段名" aria-label="字段名"><select id="fieldType" aria-label="字段类型"><option>string</option><option>integer</option><option>number</option><option>boolean</option><option>object</option><option>array</option></select>
+<label><input type="checkbox" id="fieldRequired" checked> 必填</label></div>
+<div class="row"><button type="button" id="upsertField">添加或替换字段</button><button type="button" id="removeField">移除字段</button></div>
+<small>在 JSON 中继续编辑嵌套属性、枚举与数值范围。对象需关闭额外字段。输入字段名与业务参数一一对应。结构化输出在完整校验后发送。</small></details></fieldset>
 <div class="actions"><button type="submit">保存草稿</button><button type="submit" value="publish" class="primary">保存并发布</button></div>
+<fieldset class="cwStudio" id="studioDebug"><legend>调试工作台</legend>
+<div class="grid"><label>测试消息<textarea id="testMessage" rows="3" maxlength="16000" placeholder="仅使用获准的测试数据"></textarea></label>
+<label>测试参数 · JSON 对象<textarea rows="3" id="testInputs" class="cwCode" placeholder='{"workOrderId":"WO-21"}'></textarea></label></div>
+<div class="row"><button type="button" id="studioPreview">预检当前草稿</button><button type="button" id="studioRun">调用线上版本</button><button type="button" hidden id="studioCancel">停止运行</button></div>
+<small>预检仅验证配置、样例、权限与变量。调用线上版本会创建正常任务、调用获准服务并消耗配额，可能命中灰度。未发布修改不参与。</small>
+<div class="row"><input id="studioRunId" aria-label="运行 ID" placeholder="已有运行 ID"><button id="studioReplay" type="button">查看执行记录</button></div>
+<output id="studioStatus" role="status"></output><ol id="studioTimeline"></ol><pre id="studioAnswer"></pre>
+<details><summary>模型、计费与引用</summary><pre id="studioTrace"></pre></details></fieldset>
 <div id="history"></div>
 </form>
 </div>
@@ -384,6 +410,22 @@
 <div class="row"><div><p class="eyebrow">项目能力</p><h1>MCP 与 Skill</h1></div><div class="actions">
 <button id="mcpTab">MCP 工具</button><button id="skillsTab">Skill 版本</button><button data-go="capabilities">刷新</button></div></div>
 <div id="mcpPanel">
+<details class="panel" id="httpCenter"><summary>HTTP 工具中心 · 手动登记或导入 OpenAPI</summary>
+<div class="grid"><div class="stack">
+<label>本地规范文件<input id="httpFile" type="file" accept=".yaml,.yml,.json"></label>
+<label>OpenAPI 3.0 / 3.1 或 Swagger 2.0<textarea id="httpDocument" class="cwCode" rows="5" maxlength="262144" placeholder="粘贴 JSON 或 YAML，只读取已授权操作，忽略服务器和认证配置"></textarea></label>
+<div class="row"><button id="httpImport" type="button">预览匹配接口</button><button id="httpManual" type="button">手动配置</button></div>
+<p id="httpNote"></p><label>已授权的只读操作<select id="httpRoute"></select></label>
+<small id="httpBoundary"></small>
+<label>输入 JSON Schema<textarea id="httpSchema" class="cwCode" rows="9" maxlength="16384"></textarea></label>
+</div>
+<form id="httpForm" class="stack"><label>业务用途<input id="httpPurpose" required minlength="4" maxlength="180"></label>
+<label>不适用场景<input id="httpExclusion" required minlength="3" maxlength="160"></label>
+<label>授权对象样例<input id="httpExample" maxlength="128" required></label>
+<label>返回字段 · JSON Pointer<input id="httpPointer" maxlength="160" placeholder="/data 或留空取整个对象"></label>
+<label>返回字符上限<input id="httpChars" required type="number" min="64" max="4000" value="2048"></label>
+<small>仅支持 GET 的对象路径和标量查询、已批准的只读 POST JSON 请求体。其他操作不会导入。审批记录与下方工具共用。请勿粘贴凭证。</small>
+<button class="primary" id="httpSubmit">提交 HTTP 工具审核</button></form></div></details>
 <div class="grid">
 <div class="panel stack"><h2>发现只读工具</h2>
 <form id="discoveryForm" class="stack">

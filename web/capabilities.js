@@ -20,6 +20,7 @@ async function loadCapabilities() {
     api(skillBase), api('/admin/tools')
   ]);
   registrations = all;
+  await enterpriseTools.load();
   skillRows = versions;
   skillTools = tools;
   optionList('serverAlias', servers.map(name=>[name,name]));
@@ -38,7 +39,7 @@ function resetDiscovery() {
   discoveryOffset = 0;
   el('foundTools').replaceChildren();
   el('prevTools').disabled = el('nextTools').disabled = true;
-  text('discoveryNote',value('serverAlias')?'只显示受信的只读单参数工具。':'本项目尚未配置受信 MCP 连接。');
+  text('discoveryNote',value('serverAlias')?'仅展示只读契约。多参数工具需由部署端指定授权对象字段。':'本项目尚未配置受信 MCP 连接。');
   text('proposalTitle','先从发现结果中选择工具');
 }
 listen(el('serverAlias'),'change', resetDiscovery);
@@ -55,6 +56,7 @@ async function discoverTools(offset) {
     const row = make('div','','row');
     const alias = server+'_'+item.remote;
     row.append(make('span',item.remote+' · '+item.parameter),make('small',item.description));
+    if(item.schema)row.append(enterpriseTools.details(item.schema));
     if (registrations.some(r=>r.alias===alias)) row.append(make('small','已登记'));
     else row.append(action('选择',()=>{
       selectedRemote = {server, remote:item.remote};
@@ -88,6 +90,7 @@ function drawRegistrations() {
     const label = approvalLabels[row.status];
     if (![row.alias,p.purpose,label].join(' ').toLowerCase().includes(value('registrationQuery').toLowerCase())) continue;
     const card = make('div','','review-item');
+    if(row.contract)card.append(enterpriseTools.details(row.contract.http?row.contract:row.contract.inputSchema));
     card.append(make('strong',row.alias+' · '+label+' · '+row.submittedBy),
       make('p',p.purpose+'。不适用于'+p.exclusion+'。'),
       make('small',p.server+' → '+p.remote+' · '+row.parameter+' = '+p.example+' · 上限 '+p.maxChars+' 字 · '+
