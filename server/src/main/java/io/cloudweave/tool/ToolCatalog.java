@@ -24,6 +24,8 @@ public class ToolCatalog implements ToolInputContract {
     private final SkillLibrary skills;
     private final Identities identities;
     private final Guard guard;
+    private final org.springframework.beans.factory.ObjectProvider<io.cloudweave.runtime.RunStore>
+            runs;
 
     ToolCatalog(
             McpSettings settings,
@@ -32,7 +34,9 @@ public class ToolCatalog implements ToolInputContract {
             McpDirectory directory,
             SkillLibrary skills,
             Identities identities,
-            Guard guard) {
+            Guard guard,
+            org.springframework.beans.factory.ObjectProvider<io.cloudweave.runtime.RunStore> runs) {
+        this.runs = runs;
         this.guard = guard;
         this.settings = settings;
         this.json = json;
@@ -60,6 +64,7 @@ public class ToolCatalog implements ToolInputContract {
         var result = new ArrayList<Target>();
         var missing = new HashSet<>(names);
         missing.remove("current_date");
+        missing.remove(Delegate.TOOL);
         missing.removeAll(BoxGateway.NAMES);
         for (var b : settings.tools())
             if (b.project().equals(a.project()) && missing.remove(b.name()))
@@ -71,6 +76,7 @@ public class ToolCatalog implements ToolInputContract {
     public List<String> allowed(Actor a) {
         var names = new ArrayList<String>();
         names.add("current_date");
+        names.add(Delegate.TOOL);
         names.addAll(BoxGateway.NAMES.stream().sorted().toList());
         names.addAll(parameters(a).keySet().stream().sorted().toList());
         return names;
@@ -86,6 +92,7 @@ public class ToolCatalog implements ToolInputContract {
 
     @Override
     public void verify(Actor a, String key, AgentSpec spec) {
+        if (spec.discovery() != null) skills.router().validate(a, spec.discovery());
         if (spec.routed() || spec.skillRef() != null || !spec.skill().isBlank())
             skills.resolve(a, key, spec);
         if (spec.usesTools()) {
@@ -109,8 +116,16 @@ public class ToolCatalog implements ToolInputContract {
             if (!Rights.validValue(value))
                 throw Fault.invalid("必调工具参数 " + b.parameter() + " 需填写 1–128 位字母、数字、点、横线或下划线");
             if (!actor.canCall(b.name(), value)) throw Fault.forbidden();
-            if (target.schema() != null) ContractSchema.arguments(target.schema(), inputs, true);
+            if (target.schema() != null
+                    && !JointAccess.allows(
+                            actor,
+                            b.name(),
+                            target.contract(),
+                            ContractSchema.arguments(target.schema(), inputs, true)))
+                throw Fault.forbidden();
         }
+        if (spec.requiredTools().contains(Delegate.TOOL) && !actor.canUse(spec.delegate().agent()))
+            throw Fault.forbidden();
         if (spec.requiredTools().contains("current_date") && !actor.canCall("current_date", null))
             throw Fault.forbidden();
     }
@@ -119,6 +134,7 @@ public class ToolCatalog implements ToolInputContract {
         var targets = targets(actor, spec.tools());
         var allowed = new HashSet<String>();
         allowed.add("current_date");
+        if (spec.delegate() != null) allowed.add(Delegate.TOOL);
         allowed.addAll(BoxGateway.NAMES);
         for (var target : targets) {
             var b = target.binding();
@@ -141,8 +157,7 @@ public class ToolCatalog implements ToolInputContract {
      * grants.
      */
     public List<ToolCallback> bind(Execution e) {
-        var skill =
-                skills.select(e.actor, e.task.run().agentKey(), e.spec, e.task.input().message());
+        var skill = e.skill();
         if (skill != null
                 && skill.loading() == SkillProfile.Loading.ON_DEMAND
                 && !e.completed("load_skill"))
@@ -168,6 +183,24 @@ public class ToolCatalog implements ToolInputContract {
                                         : "统计本轮非空行数、唯一行与重复行数，不接受参数",
                                 null,
                                 ignore -> guard.execute(e, name)));
+        var delegate = e.spec.delegate();
+        if (delegate != null && visible.contains(Delegate.TOOL) && e.actor.canUse(delegate.agent()))
+            choices.add(
+                    callbacks.create(
+                            Delegate.TOOL,
+                            delegate.purpose() + "。异步提交当前问题，仅返回任务回执，禁止声称已完成。",
+                            null,
+                            ignore -> {
+                                var child = runs.getObject().dispatch(e);
+                                return json.write(
+                                        Map.of(
+                                                "state",
+                                                "SUBMITTED",
+                                                "runId",
+                                                child.runId(),
+                                                "agentKey",
+                                                child.agentKey()));
+                            }));
         if (visible.contains("current_date") && e.actor.canCall("current_date", null))
             choices.add(
                     callbacks.create(
@@ -195,6 +228,7 @@ public class ToolCatalog implements ToolInputContract {
                     if (e.spec.requiredTools().contains(b.name())) throw bad;
                     continue;
                 }
+                if (!JointAccess.allows(e.actor, b.name(), target.contract(), expected)) continue;
                 choices.add(
                         callbacks.bound(
                                 target,
@@ -209,7 +243,12 @@ public class ToolCatalog implements ToolInputContract {
                                                             e.actor,
                                                             e.task.run().agentKey(),
                                                             e.spec);
-                                                    if (!e.actor.canCall(b.name(), value))
+                                                    if (!e.actor.canCall(b.name(), value)
+                                                            || !JointAccess.allows(
+                                                                    e.actor,
+                                                                    b.name(),
+                                                                    target.contract(),
+                                                                    expected))
                                                         throw Fault.forbidden();
                                                     guard.before(e, b.name());
                                                 })));
@@ -233,26 +272,40 @@ public class ToolCatalog implements ToolInputContract {
                                         });
                             }));
         }
-        if (skill == null || !skill.search() || choices.isEmpty()) return List.copyOf(choices);
+        boolean semantic =
+                e.spec.discovery() != null
+                        && e.spec.discovery().tools() != DiscoveryPlan.Match.KEYWORD;
+        if ((!semantic && (skill == null || !skill.search())) || choices.isEmpty())
+            return List.copyOf(choices);
         if (!e.completed("search_tools"))
             return List.of(
                     callbacks.create(
                             "search_tools",
-                            "按名称或用途关键词查找本轮可用工具，query 填一个关键词。",
+                            semantic
+                                    ? "按用途检索本轮可用工具，query 只描述意图，不含业务编号。"
+                                    : "按名称或用途关键词查找本轮可用工具，query 填一个关键词。",
                             "query",
                             query -> search(e, choices, query)));
         return choices.stream().filter(cb -> e.visible(cb.getToolDefinition().name())).toList();
     }
 
     private String search(Execution e, List<ToolCallback> choices, String query) {
-        var matches = new LinkedHashMap<String, String>();
+        var candidates = new ArrayList<SemanticRouter.Candidate>();
+        var descriptions = new LinkedHashMap<String, String>();
+        String term = query.strip().toLowerCase(Locale.ROOT);
         for (var cb : choices) {
             var meta = cb.getToolDefinition();
-            if ((meta.name() + " " + meta.description())
-                    .toLowerCase(Locale.ROOT)
-                    .contains(query.strip().toLowerCase(Locale.ROOT)))
-                matches.put(meta.name(), meta.description());
+            String text = meta.name() + " " + meta.description();
+            candidates.add(
+                    new SemanticRouter.Candidate(
+                            meta.name(), text, text.toLowerCase(Locale.ROOT).contains(term)));
+            descriptions.put(meta.name(), meta.description());
         }
+        var matches = new LinkedHashMap<String, String>();
+        for (String id : skills.router().select(e, false, query, candidates))
+            matches.put(id, descriptions.get(id));
+        if (e.spec.discovery() != null)
+            e.diagnostic("search", Map.of("names", List.copyOf(matches.keySet())));
         e.discovered(matches.keySet());
         return matches.isEmpty() ? "没有匹配的可用工具。不得猜测工具名或编造结果。" : json.write(matches);
     }

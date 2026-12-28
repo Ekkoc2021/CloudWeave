@@ -72,8 +72,16 @@ public class Catalog {
         if (input.inputs() != null && !spec.inputNames().containsAll(input.inputs().keySet()))
             throw Fault.invalid("包含未声明参数");
         if (spec.studio() != null) spec.studio().validate(input.message(), input.inputs());
+        validateDelegate(a, key, spec);
         toolInputs.verify(a, key, spec);
         toolInputs.validateInputs(a, spec, input.inputs());
+        if (spec.delegate() != null) {
+            var d = spec.delegate();
+            var child = version(a, d.agent(), d.release()).spec();
+            var fields = d.project(input.inputs());
+            if (child.studio() != null) child.studio().validate(input.message(), fields);
+            toolInputs.validateInputs(a, child, fields);
+        }
         checks.forEach(check -> check.validate(a, spec));
     }
 
@@ -133,6 +141,7 @@ public class Catalog {
         lock(actor, key);
         var draft = draft(actor, key);
         if (draft.revision() != expected) throw Fault.conflict("请重新加载草稿");
+        validateDelegate(actor, key, draft.spec());
         toolInputs.verify(actor, key, draft.spec());
         checks.forEach(c -> c.validate(actor, draft.spec()));
         db.update(
@@ -183,6 +192,7 @@ public class Catalog {
         actor.manage();
         lock(actor, key);
         var spec = version(actor, key, id).spec();
+        validateDelegate(actor, key, spec);
         checks.forEach(c -> c.validate(actor, spec));
         switchTo(actor, key, id, "agent.rollback");
     }
@@ -234,6 +244,33 @@ where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,
         verify(actor, key, new Published(release, publishedSpecs.decode(release, body)));
     }
 
+    // A binding must refer to an actual current release. Inspect its shape before resolving
+    // it, so a corrupt cycle cannot recurse through Catalog.version.
+    public void validateDelegate(Actor actor, String parent, AgentSpec spec) {
+        var binding = spec.delegate();
+        if (binding == null) return;
+        if (parent.equals(binding.agent()) || !actor.canUse(binding.agent()))
+            throw Fault.forbidden();
+        var leaf =
+                db.query(
+                        """
+                        select r.spec from cw_agent a join cw_release r on r.id=a.active_id
+                        where a.project=? and a.agent_key=? and r.id=?
+                        """,
+                        (rs, n) -> json.read(rs.getString(1), AgentSpec.class),
+                        actor.project(),
+                        binding.agent(),
+                        binding.release());
+        if (leaf.isEmpty()) throw Fault.conflict("子应用版本已变更，请重新审核绑定");
+        var child = leaf.getFirst();
+        if (child.delegate() != null || !child.inputNames().containsAll(binding.fields()))
+            throw Fault.invalid("不允许嵌套派发或传递子应用未声明字段");
+        if (child.studio() != null && child.studio().input() != null)
+            for (var name : child.studio().input().path("required"))
+                if (!binding.fields().contains(name.asText())) throw Fault.invalid("子任务缺少必传字段");
+        verify(actor, binding.agent(), new Published(binding.release(), child));
+    }
+
     private Published verify(Actor actor, String key, Published result) {
         if (result.spec().knowledgeBase() != null && !actor.canRead(result.spec().knowledgeBase()))
             throw Fault.missing();
@@ -250,6 +287,7 @@ where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,
         var fields = toolInputs.parameters(actor);
         var enabled = new HashSet<>(fields.keySet());
         enabled.add("current_date");
+        enabled.add(Delegate.TOOL);
         enabled.addAll(io.cloudweave.production.BoxGateway.NAMES);
         return db.query(
                 """

@@ -6,13 +6,16 @@ import io.cloudweave.governance.InferenceMeter;
 import io.cloudweave.identity.Actor;
 import io.cloudweave.production.LaunchRules;
 import io.cloudweave.registry.Registry;
+import io.cloudweave.runtime.Execution;
 
 import org.springframework.stereotype.Service;
 
+import java.util.*;
+
 @Service
-public record SkillLibrary(Registry registry, LaunchRules launch) {
+public record SkillLibrary(Registry registry, LaunchRules launch, SemanticRouter router) {
     public SkillProfile resolve(Actor a, String key, AgentSpec spec) {
-        if (spec.routed()) return select(a, key, spec, null);
+        if (spec.routed()) return merge(a, key, spec, null, null);
         if (spec.skillRef() == null && spec.skill().isBlank()) return null;
         var limits = launch.current(a.project()).config().skills();
         if (spec.skillRef() == null) {
@@ -29,10 +32,47 @@ public record SkillLibrary(Registry registry, LaunchRules launch) {
     }
 
     /**
-     * A null query checks the largest possible selection before publication. Conditions only narrow
-     * the tools available through the release.
+     * A null selection checks the largest possible selection before publication. Conditions only
+     * narrow the tools available through the release.
      */
-    public SkillProfile select(Actor a, String key, AgentSpec spec, String message) {
+    public record Selection(SkillProfile profile, List<String> refs) {}
+
+    public Selection select(Execution e) {
+        var key = e.task.run().agentKey();
+        if (!e.spec.routed()) return new Selection(resolve(e.actor, key, e.spec), List.of());
+        var profiles = new LinkedHashMap<String, SkillProfile>();
+        var candidates = new ArrayList<SemanticRouter.Candidate>();
+        var selected = new LinkedHashSet<String>();
+        String message = e.task.input().message();
+        for (var r : e.spec.studio().skills()) {
+            var profile =
+                    registry.resolve(e.actor, Registry.Kind.SKILL, r.ref(), SkillProfile.class);
+            if (!profile.agents().isEmpty() && !profile.agents().contains(key))
+                throw Fault.forbidden();
+            profiles.put(r.ref(), profile);
+            if (r.any().isEmpty()) selected.add(r.ref());
+            else
+                candidates.add(
+                        new SemanticRouter.Candidate(
+                                r.ref(),
+                                profile.name()
+                                        + " "
+                                        + profile.summary()
+                                        + " "
+                                        + String.join(" ", r.any()),
+                                r.matches(message)));
+        }
+        selected.addAll(router.select(e, true, message, candidates));
+        return new Selection(
+                merge(e.actor, key, e.spec, selected, profiles), List.copyOf(selected));
+    }
+
+    private SkillProfile merge(
+            Actor a,
+            String key,
+            AgentSpec spec,
+            Set<String> selected,
+            Map<String, SkillProfile> profiles) {
         if (!spec.routed()) return resolve(a, key, spec);
         var cap = launch.current(a.project()).config().skills();
         var studio = spec.studio();
@@ -42,12 +82,15 @@ public record SkillLibrary(Registry registry, LaunchRules launch) {
         var summary = new java.util.StringJoiner("\n");
         boolean deferred = false, search = false;
         for (var r : studio.skills()) {
-            var profile = registry.resolve(a, Registry.Kind.SKILL, r.ref(), SkillProfile.class);
+            var profile =
+                    profiles == null
+                            ? registry.resolve(a, Registry.Kind.SKILL, r.ref(), SkillProfile.class)
+                            : profiles.get(r.ref());
             if (!profile.agents().isEmpty() && !profile.agents().contains(key))
                 throw Fault.forbidden();
             if (!spec.tools().containsAll(profile.tools())) throw Fault.invalid("技能工具须在应用清单内");
             if (r.any().isEmpty()) always.addAll(profile.tools());
-            if (message != null && !r.matches(message)) continue;
+            if (selected != null && !selected.contains(r.ref())) continue;
             int single =
                     studio.perSkillTokens() == null
                             ? cap.contentLayerTokens()

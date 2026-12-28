@@ -8,7 +8,31 @@ import java.util.*;
 
 /** Destinations and ACL object identity are defined by operators, never by imported files. */
 @ConfigurationProperties("cw.enterprise")
-public record EnterpriseSettings(List<Operation> http, List<Resource> resources) {
+public record EnterpriseSettings(
+        List<Operation> http, List<Resource> resources, List<Joint> joints) {
+    public record Joint(String project, String tool, Map<String, String> paths) {
+        public Joint {
+            Json.key(project);
+            Json.key(tool);
+            paths = Map.copyOf(paths);
+            if (paths.isEmpty() || paths.size() > 8) throw Fault.invalid("每个工具允许 1–8 个联合授权维度");
+            paths.forEach(
+                    (k, v) -> {
+                        if (!k.matches("[a-z][a-z0-9_]{0,31}")
+                                || !v.matches("(/[A-Za-z][A-Za-z0-9_]{0,47}|/[*]){1,6}"))
+                            throw Fault.invalid("联合授权维度或路径无效");
+                    });
+        }
+    }
+
+    public Map<String, String> joint(String project, String alias) {
+        return joints.stream()
+                .filter(j -> j.project().equals(project) && j.tool().equals(alias))
+                .findFirst()
+                .map(Joint::paths)
+                .orElse(Map.of());
+    }
+
     public record Resource(String project, String server, String remote, String field) {}
 
     public record Operation(
@@ -61,6 +85,7 @@ public record EnterpriseSettings(List<Operation> http, List<Resource> resources)
     }
 
     public EnterpriseSettings {
+        joints = joints == null ? List.of() : List.copyOf(joints);
         http = http == null ? List.of() : List.copyOf(http);
         resources = resources == null ? List.of() : List.copyOf(resources);
         var seen = new HashSet<String>();
@@ -71,6 +96,9 @@ public record EnterpriseSettings(List<Operation> http, List<Resource> resources)
             if (!seen.add(r.project() + "/" + r.server() + "_" + r.remote())
                     || !r.field().matches("[A-Za-z][A-Za-z0-9_]{0,47}"))
                 throw Fault.invalid("工具授权对象配置无效或重名");
+        for (var j : joints)
+            if (!seen.remove(j.project() + "/" + j.tool()))
+                throw Fault.invalid("联合授权须匹配已部署的操作且不可重复");
     }
 
     Optional<Operation> find(String project, String server, String remote) {

@@ -55,6 +55,8 @@ record StudioApi(Catalog catalog, Guard guard, Identities identities) {
                                 .filter(r -> r.matches(input.message()))
                                 .map(StudioSpec.Route::ref)
                                 .toList(),
+                "semanticAtRuntime",
+                spec.discovery() != null,
                 "requiredTools",
                 spec.requiredTools(),
                 "structured",

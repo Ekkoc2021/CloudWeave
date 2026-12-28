@@ -41,8 +41,12 @@ final class HttpTools {
             throw Fault.invalid("字段超出白名单或缺少必填对象标识");
         if (op.method().equals("GET"))
             for (var field : schema.get("properties"))
-                if (Set.of("array", "object").contains(field.path("type").asText()))
-                    throw Fault.invalid("GET 只支持标量参数，嵌套参数请使用已授权的只读 POST");
+                if ("object".equals(field.path("type").asText())
+                        || "array".equals(field.path("type").asText())
+                                && (Set.of("array", "object")
+                                                .contains(field.path("items").path("type").asText())
+                                        || field.path("minItems").asInt() < 1))
+                    throw Fault.invalid("GET 只支持标量或非空标量数组");
         if (pointer == null
                 || !pointer.matches("(/[A-Za-z0-9_.-]+){0,8}")
                 || pointer.length() > 160) throw Fault.invalid("响应提取路径须为 JSON Pointer");
@@ -56,7 +60,7 @@ final class HttpTools {
         contract.set("inputSchema", schema);
         return new Verified(
                 new Preview(op.remote(), op.field(), op.method() + " " + op.path(), schema),
-                contract);
+                JointAccess.pin(contract, settings.joint(op.project(), op.alias()), json));
     }
 
     boolean current(Operation op, JsonNode contract) {
@@ -76,6 +80,16 @@ final class HttpTools {
             var names = args.fieldNames();
             while (names.hasNext()) {
                 String name = names.next();
+                if (args.get(name).isArray()) {
+                    for (var element : args.get(name))
+                        query.add(
+                                name
+                                        + "="
+                                        + URLEncoder.encode(
+                                                        element.asText(), StandardCharsets.UTF_8)
+                                                .replace("+", "%20"));
+                    continue;
+                }
                 String value = args.get(name).asText();
                 if (name.equals(op.field()) && path.contains("{" + name + "}")) {
                     if (!Rights.validValue(value) || Set.of(".", "..").contains(value))
@@ -89,6 +103,7 @@ final class HttpTools {
                                             .replace("+", "%20"));
             }
         }
+        if (query.length() > 8192) throw Fault.invalid("查询参数编码后过长");
         return URI.create(op.origin() + path + (query.length() == 0 ? "" : "?" + query));
     }
 

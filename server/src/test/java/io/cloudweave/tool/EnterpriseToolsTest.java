@@ -47,7 +47,8 @@ class EnterpriseToolsTest {
                       schema:
                         type: string
             """;
-    final HttpTools transport = new HttpTools(new EnterpriseSettings(List.of(get), null), json);
+    final HttpTools transport =
+            new HttpTools(new EnterpriseSettings(List.of(get), null, null), json);
 
     @Test
     void deploymentControlsRoutes() {

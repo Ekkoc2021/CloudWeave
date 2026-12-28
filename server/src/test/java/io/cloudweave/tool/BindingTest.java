@@ -24,6 +24,7 @@ class BindingTest {
                         org.mockito.Mockito.mock(McpDirectory.class),
                         null,
                         null,
+                        null,
                         null);
         var actor = new Actor("line", "web", "admin", true, Set.of(), Set.of());
         assertThatThrownBy(() -> tools.validate(actor, app("lookup", List.of())))

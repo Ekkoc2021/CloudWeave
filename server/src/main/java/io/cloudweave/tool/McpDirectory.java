@@ -117,7 +117,8 @@ class McpDirectory {
                                 "current_date",
                                 "export_report",
                                 "dispatch_ticket",
-                                "pause_schedule")
+                                "pause_schedule",
+                                io.cloudweave.catalog.Delegate.TOOL)
                         .contains(name);
     }
 
@@ -169,7 +170,11 @@ class McpDirectory {
             list.add(
                     new Verified(
                             new Preview(v.remote(), field, v.description(), v.schema()),
-                            tool.contract()));
+                            JointAccess.pin(
+                                    tool.contract(),
+                                    enterprise.joint(
+                                            server.project(), server.alias() + "_" + v.remote()),
+                                    json)));
         }
         return list;
     }
@@ -372,6 +377,12 @@ values(?,?,'PENDING',?::jsonb,?::jsonb,?,?,?) on conflict do nothing
                                 b, p.remote(), p.maxChars(), false, item.contract(), op.server()));
                 continue;
             }
+            var expected =
+                    JointAccess.pin(
+                            JointAccess.remote(item.contract()),
+                            enterprise.joint(a.project(), row.alias()),
+                            json);
+            if (!expected.equals(item.contract())) throw Fault.conflict("工具联合授权已变更，请重新登记");
             if (item.contract().path("inputSchema").path("properties").size() > 1
                     && !enterprise
                             .objectField(a.project(), p.server(), p.remote())

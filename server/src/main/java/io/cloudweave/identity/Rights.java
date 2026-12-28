@@ -41,7 +41,9 @@ public record Rights(
             var parts = pair(grant);
             if (!parts[0].matches("[a-z][a-z0-9_-]{0,63}")
                     || Set.of("current_date", "load_skill", "search_tools").contains(parts[0])
-                    || !validValue(parts[1])) throw Fault.invalid("请使用工具名/对象标识");
+                    || !(validValue(parts[1])
+                            || parts[1].matches("[a-z][a-z0-9_]{0,31}:[a-zA-Z0-9._-]{1,128}")))
+                throw Fault.invalid("请使用工具名/对象标识或工具名/维度:对象标识");
         }
     }
 

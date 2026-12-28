@@ -17,7 +17,7 @@ public record AgentSpec(
         @Min(1) @Max(10) int topK,
         @Min(0) @Max(10) int historyTurns,
         @Min(5) @Max(100) int timeoutSeconds,
-        @Size(max = 6) List<@NotBlank String> tools,
+        @Size(max = 32) List<@NotBlank String> tools,
         @Size(max = 4000) String skill,
         @Size(max = 32) List<@NotBlank String> inputNames,
         @Size(max = 86) String modelRef,
@@ -37,7 +37,7 @@ public record AgentSpec(
             @Min(1) @Max(10) int topK,
             @Min(0) @Max(10) int historyTurns,
             @Min(5) @Max(100) int timeoutSeconds,
-            @Size(max = 6) List<@NotBlank String> tools,
+            @Size(max = 32) List<@NotBlank String> tools,
             @Size(max = 4000) String skill,
             @Size(max = 32) List<@NotBlank String> inputNames,
             @Size(max = 86) String modelRef,
@@ -71,6 +71,14 @@ public record AgentSpec(
 
     public boolean routed() {
         return studio != null && !studio.skills().isEmpty();
+    }
+
+    public DiscoveryPlan discovery() {
+        return studio == null ? null : studio.discovery();
+    }
+
+    public Delegate delegate() {
+        return studio == null ? null : studio.delegate();
     }
 
     public boolean structured() {
@@ -139,6 +147,11 @@ public record AgentSpec(
 
     void check() {
         if (studio != null) studio.check(this);
+        if (tools.size() > 6
+                && (discovery() == null || discovery().tools() == DiscoveryPlan.Match.KEYWORD))
+            throw Fault.invalid("超过六个工具时请启用向量或混合发现，避免一次发送全部工具");
+        if (tools.contains(Delegate.TOOL) != (delegate() != null))
+            throw Fault.invalid("子应用与 delegate_agent 工具须同时绑定");
         if (memoryRef != null
                 && (!usesHistory()
                         || !memoryRef.matches("[a-z][a-z0-9._-]{0,63}@[1-9][0-9]{0,17}")))

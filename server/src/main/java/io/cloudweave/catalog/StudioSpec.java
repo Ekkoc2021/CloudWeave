@@ -18,7 +18,19 @@ public record StudioSpec(
         @Size(max = 4000) String template,
         @Size(max = 6) List<@NotNull @Valid Route> skills,
         @Min(1) @Max(8192) Integer perSkillTokens,
-        @Min(1) @Max(16384) Integer totalSkillTokens) {
+        @Min(1) @Max(16384) Integer totalSkillTokens,
+        @Valid DiscoveryPlan discovery,
+        @Valid Delegate delegate) {
+    public StudioSpec(
+            JsonNode input,
+            JsonNode output,
+            String template,
+            List<Route> skills,
+            Integer perSkillTokens,
+            Integer totalSkillTokens) {
+        this(input, output, template, skills, perSkillTokens, totalSkillTokens, null, null);
+    }
+
     private static final Pattern VAR =
             Pattern.compile("\\{\\{(message|input\\.[A-Za-z][A-Za-z0-9_]{0,47})}}");
 
@@ -66,6 +78,8 @@ public record StudioSpec(
     }
 
     public void check(AgentSpec spec) {
+        if (discovery != null) discovery.check(spec);
+        if (delegate != null) delegate.check(spec);
         if (input != null) {
             ContractSchema.check(input);
             if (!ContractSchema.names(input).equals(new HashSet<>(spec.inputNames())))

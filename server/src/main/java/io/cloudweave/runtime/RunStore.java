@@ -62,6 +62,52 @@ public class RunStore {
                 a, key, "wf:" + flow + ":" + node + ":" + slot, input, release, flow, node, slot);
     }
 
+    /**
+     * Commit admission and the parent's receipt together. A successful handoff has its own
+     * deadline, authorization and cancellation. No worker waits on another worker.
+     */
+    @Transactional
+    public Run dispatch(Execution parent) {
+        var binding = parent.spec.delegate();
+        var actor = parent.actor;
+        var root = parent.task.run();
+        var child =
+                admit(
+                        actor,
+                        binding.agent(),
+                        "agent:" + root.runId(),
+                        new Run.Input(
+                                parent.task.input().message(),
+                                null,
+                                binding.project(parent.task.input().inputs())),
+                        binding.release(),
+                        null,
+                        null,
+                        null);
+        // Serialize the handoff with a release switch. Never run a model under this lock.
+        if (db.queryForList(
+                        "select active_id from cw_agent where project=? and agent_key=? and"
+                            + " active_id=? for share",
+                        UUID.class,
+                        actor.project(),
+                        binding.agent(),
+                        binding.release())
+                .isEmpty()) throw Fault.conflict("目标版本已切换，未提交子任务");
+        catalog.validateDelegate(actor, root.agentKey(), parent.spec);
+        guard.before(parent, io.cloudweave.catalog.Delegate.TOOL);
+        emit(
+                root.runId(),
+                "agent.dispatched",
+                Map.of(
+                        "childRunId",
+                        child.runId(),
+                        "agentKey",
+                        binding.agent(),
+                        "releaseId",
+                        binding.release()));
+        return child;
+    }
+
     private Run admit(
             Actor a,
             String key,
@@ -71,7 +117,7 @@ public class RunStore {
             UUID flow,
             String node,
             Integer slot) {
-        if (flow == null && !idem.matches("[a-zA-Z0-9._-]{8,128}"))
+        if (release == null && !idem.matches("[a-zA-Z0-9._-]{8,128}"))
             throw Fault.invalid("幂等键应为 8 至 128 个字符");
         var published = catalog.version(a, key, release);
         String request = json.write(input);
@@ -99,7 +145,7 @@ public class RunStore {
 
         guard.check(a, input.message(), input.inputs());
         UUID trial = null;
-        if (flow == null) {
+        if (release == null) {
             var route = rollouts.choose(a, key, published.id());
             if (route != null) {
                 trial = route.trial();

@@ -45,15 +45,83 @@ final class OpenApiTools {
     }
 
     private JsonNode resolve(JsonNode schema) {
-        if (!schema.has("$ref")) return schema;
-        String ref = schema.path("$ref").asText();
-        if (schema.size() != 1
-                || !ref.matches(
-                        "#/(components/(schemas|parameters|requestBodies)|definitions|parameters)/[A-Za-z0-9._-]+"))
-            throw Fault.invalid("只支持文档内直接引用");
-        JsonNode actual = document.at(ref.substring(1));
-        if (actual.isMissingNode() || actual.has("$ref")) throw Fault.invalid("引用不存在或存在多级间接引用");
-        return actual;
+        var seen = new HashSet<String>();
+        while (schema.has("$ref")) {
+            String ref = schema.path("$ref").asText();
+            if (schema.size() != 1
+                    || !ref.matches(
+                            "#/(components/(schemas|parameters|requestBodies|pathItems)|definitions|parameters)/[A-Za-z0-9._-]+"))
+                throw Fault.invalid("仅支持文档内引用且引用不能包含附加约束");
+            if (!seen.add(ref) || seen.size() > 12) throw Fault.invalid("文档内引用循环或链过长");
+            schema = document.at(ref.substring(1));
+            if (!schema.isObject()) throw Fault.invalid("本地引用不存在");
+        }
+        return schema;
+    }
+
+    /** Only flatten compatible object intersections. Never discard conflicting constraints. */
+    private ObjectNode intersection(ObjectNode root, int depth) {
+        var branches = root.remove("allOf");
+        if (!branches.isArray() || branches.isEmpty() || branches.size() > 12 || depth > 6)
+            throw Fault.invalid("allOf 组合层数或分支数量不合法");
+        var result = json.mapper().createObjectNode().put("type", "object");
+        ObjectNode fields = result.putObject("properties");
+        var mandatory = new LinkedHashSet<String>();
+        var closed = new ArrayList<Set<String>>();
+        var parts = new ArrayList<JsonNode>();
+        parts.add(root);
+        branches.forEach(parts::add);
+        for (var raw : parts) {
+            if (++expanded > 128) throw Fault.invalid("组合结构过于复杂");
+            var actual = resolve(raw);
+            if (!actual.isObject()) throw Fault.invalid("allOf 仅支持对象");
+            ObjectNode part = actual.deepCopy();
+            if (part.has("allOf")) part = intersection(part, depth + 1);
+            if (!"object".equals(part.path("type").asText("object"))
+                    || part.has("properties") && !part.get("properties").isObject()
+                    || part.has("required") && !part.get("required").isArray())
+                throw Fault.invalid("allOf 仅支持对象");
+            part.fieldNames()
+                    .forEachRemaining(
+                            key -> {
+                                if (!Set.of(
+                                                "properties",
+                                                "required",
+                                                "type",
+                                                "title",
+                                                "description",
+                                                "additionalProperties",
+                                                "example",
+                                                "examples",
+                                                "deprecated")
+                                        .contains(key)) throw Fault.invalid("allOf 分支存在无法合并的约束");
+                            });
+            if (part.has("additionalProperties")) {
+                if (!part.get("additionalProperties").isBoolean()
+                        || part.get("additionalProperties").asBoolean())
+                    throw Fault.invalid("集合禁止任意字段");
+                closed.add(ContractSchema.names(part));
+            }
+            part.path("properties")
+                    .fields()
+                    .forEachRemaining(
+                            f -> {
+                                var old = fields.get(f.getKey());
+                                if (old != null && !old.equals(f.getValue()))
+                                    throw Fault.invalid("allOf 同名字段不兼容");
+                                fields.set(f.getKey(), f.getValue());
+                            });
+            for (var r : part.path("required")) {
+                if (!r.isTextual()) throw Fault.invalid("必填名称无效");
+                mandatory.add(r.textValue());
+            }
+        }
+        for (var keys : closed)
+            if (!keys.containsAll(ContractSchema.names(result))) throw Fault.invalid("禁止扩展封闭分支");
+        if (!closed.isEmpty()) result.put("additionalProperties", false);
+        var required = result.putArray("required");
+        mandatory.forEach(required::add);
+        return result;
     }
 
     private JsonNode shape(JsonNode raw, int depth) {
@@ -61,6 +129,7 @@ final class OpenApiTools {
         if (!schema.isObject() || depth > 6 || ++expanded > 128)
             throw Fault.invalid("结构无效、循环引用或过于复杂");
         var item = (ObjectNode) schema.deepCopy();
+        if (item.has("allOf")) item = intersection(item, 0);
         item.remove(List.of("example", "examples", "default", "deprecated", "externalDocs"));
         if (item.path("type").asText().equals("object")) {
             if (!item.has("additionalProperties")) item.put("additionalProperties", false);
@@ -77,7 +146,7 @@ final class OpenApiTools {
     }
 
     JsonNode schema(Operation op) {
-        var path = document.path("paths").path(op.path());
+        var path = resolve(document.path("paths").path(op.path()));
         var operation = path.path(op.method().toLowerCase(Locale.ROOT));
         if (operation.isMissingNode()) return null;
         if (!operation.isObject() || path.has("$ref")) throw Fault.invalid("操作定义无效");
@@ -113,10 +182,25 @@ final class OpenApiTools {
                 JsonNode type = param.path("schema");
                 if (type.isMissingNode()) {
                     var legacy = (ObjectNode) param.deepCopy();
-                    legacy.remove(List.of("in", "name", "required"));
+                    legacy.remove(List.of("in", "name", "required", "collectionFormat"));
                     type = legacy;
                 }
-                properties.set(name, shape(type, 0));
+                if (param.has("content")
+                        || param.path("allowReserved").asBoolean()
+                        || param.has("style")
+                                && !param.path("style")
+                                        .asText()
+                                        .equals(location.equals("path") ? "simple" : "form"))
+                    throw Fault.invalid("不支持该参数序列化方式");
+                var field = shape(type, 0);
+                if (field.path("type").asText().equals("array")
+                        && (!location.equals("query")
+                                || !param.path("explode").asBoolean(true)
+                                || document.has("swagger")
+                                        && !"multi"
+                                                .equals(param.path("collectionFormat").asText())))
+                    throw Fault.invalid("数组仅支持重复查询键");
+                properties.set(name, field);
                 if (param.path("required").asBoolean() || location.equals("path"))
                     required.add(name);
             }

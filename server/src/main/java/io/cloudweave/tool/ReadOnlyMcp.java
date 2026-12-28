@@ -112,7 +112,8 @@ class ReadOnlyMcp {
                 if ((target.contract() == null
                                 && !b.parameter().equals(verified.preview().parameter()))
                         || (target.contract() != null
-                                && !target.contract().equals(verified.contract())))
+                                && !JointAccess.remote(target.contract())
+                                        .equals(verified.contract())))
                     throw Fault.conflict("远程工具定义已改变，请重新审核");
                 beforeCall.run();
                 dispatched = true;

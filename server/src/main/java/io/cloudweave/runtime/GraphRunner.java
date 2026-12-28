@@ -73,7 +73,12 @@ public class GraphRunner implements ReleaseCheck {
     private boolean prepare(Execution e) {
         var run = e.task.run();
         String prompt = e.spec.instructions();
-        var skill = skills.select(e.actor, run.agentKey(), e.spec, e.task.input().message());
+        var selection = e.spec.routed() ? skills.select(e) : null;
+        var skill =
+                selection == null
+                        ? skills.resolve(e.actor, run.agentKey(), e.spec)
+                        : selection.profile();
+        e.selected(skill);
         if (e.spec.structured())
             prompt +=
                     "\n仅输出符合以下 JSON Schema 的对象，不使用代码围栏。资料编号只放在字符串值中。\n" + e.spec.studio().output();
@@ -87,10 +92,7 @@ public class GraphRunner implements ReleaseCheck {
                             "structured",
                             e.spec.structured(),
                             "skills",
-                            e.spec.studio().skills().stream()
-                                    .filter(r -> r.matches(e.task.input().message()))
-                                    .map(r -> r.ref())
-                                    .toList()));
+                            selection == null ? List.of() : selection.refs()));
         if (!e.spec.usesTools() && !e.spec.skill().isBlank())
             prompt += "\n遵循以下已发布操作规范。\n" + e.spec.skill();
         e.messages.add(new SystemMessage(prompt));

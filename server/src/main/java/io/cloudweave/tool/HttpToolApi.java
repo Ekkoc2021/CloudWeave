@@ -23,6 +23,7 @@ record HttpToolApi(McpDirectory directory, EnterpriseSettings settings, HttpTool
             String path,
             String field,
             Set<String> fields,
+            Map<String, String> joint,
             JsonNode schema,
             String issue) {}
 
@@ -68,6 +69,7 @@ record HttpToolApi(McpDirectory directory, EnterpriseSettings settings, HttpTool
                             op.path(),
                             op.field(),
                             op.fields(),
+                            settings.joint(a.project(), op.alias()),
                             schema,
                             issue));
         }

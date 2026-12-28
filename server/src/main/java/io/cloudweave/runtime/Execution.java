@@ -19,6 +19,15 @@ public final class Execution {
     public List<Run.Citation> citations = List.of();
     public String answer;
     private String lastModel;
+    private io.cloudweave.skill.SkillProfile skill;
+
+    public io.cloudweave.skill.SkillProfile skill() {
+        return skill;
+    }
+
+    void selected(io.cloudweave.skill.SkillProfile selected) {
+        skill = selected;
+    }
 
     public void rememberModel(String ref) {
         lastModel = ref;

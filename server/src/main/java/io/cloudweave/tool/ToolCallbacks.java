@@ -70,18 +70,14 @@ record ToolCallbacks(Json json) {
 
             @Override
             public String call(String args) {
-                try {
-                    var node = json.mapper().readTree(args);
-                    if (!node.isObject()
-                            || node.size() != properties.size()
-                            || (arg != null
-                                    && (!node.path(arg).isTextual()
-                                            || !validArgument(name, node.get(arg).asText()))))
-                        throw Fault.invalid("工具参数不匹配");
-                    return handler.apply(arg == null ? "" : node.get(arg).asText());
-                } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
-                    throw Fault.invalid("工具参数无法解析");
-                }
+                var node = ContractSchema.parse(args);
+                if (!node.isObject()
+                        || node.size() != properties.size()
+                        || (arg != null
+                                && (!node.path(arg).isTextual()
+                                        || !validArgument(name, node.get(arg).asText()))))
+                    throw Fault.invalid("工具参数不匹配");
+                return handler.apply(arg == null ? "" : node.get(arg).asText());
             }
         };
     }

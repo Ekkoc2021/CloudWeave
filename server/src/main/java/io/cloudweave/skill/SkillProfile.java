@@ -15,7 +15,7 @@ public record SkillProfile(
         @NotNull Loading loading,
         @NotNull Boolean search,
         @NotNull @Size(max = 256) List<@NotBlank String> agents,
-        @NotNull @Size(max = 6) List<@NotBlank String> tools) {
+        @NotNull @Size(max = 32) List<@NotBlank String> tools) {
     public enum Loading {
         INLINE,
         ON_DEMAND
@@ -40,7 +40,15 @@ public record SkillProfile(
         if (!agents.isEmpty() && !agents.contains(key)) throw Fault.forbidden();
         if (!spec.tools().containsAll(tools) || !tools.containsAll(spec.requiredTools()))
             throw Fault.invalid("技能工具须在应用清单内，且必须保留所有必调工具");
-        int overhead = (loading == Loading.ON_DEMAND ? 1 : 0) + (search ? 1 : 0);
+        int overhead =
+                (loading == Loading.ON_DEMAND ? 1 : 0)
+                        + ((search
+                                        || spec.discovery() != null
+                                                && spec.discovery().tools()
+                                                        != io.cloudweave.catalog.DiscoveryPlan.Match
+                                                                .KEYWORD)
+                                ? 1
+                                : 0);
         if (overhead + Math.max(tools.isEmpty() ? 0 : 1, spec.requiredTools().size())
                 > spec.limits().toolCalls()) throw Fault.invalid("调用预算不足以加载技能、搜索并执行目标工具");
     }
