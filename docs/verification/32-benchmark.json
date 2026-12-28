@@ -1,0 +1,224 @@
+{
+  "synthetic" : true,
+  "scope" : "本机单线程 JVM，已准备好的合成对象，不含服务请求、模型、数据库和文件读写。",
+  "java" : "21.0.8",
+  "os" : "Windows 11",
+  "maxHeapBytes" : 259522560,
+  "availableProcessors" : 2,
+  "cases" : 64,
+  "batchesPerArmPerRound" : 12,
+  "warmupRounds" : 12,
+  "policy" : {
+    "minScore" : 0.8,
+    "minCoverage" : 0.95,
+    "maxDrop" : 0.05,
+    "maxP95Ms" : 1000,
+    "maxCostNano" : 10000000,
+    "requiredMetrics" : [ "execution", "abstention", "task", "mrr" ]
+  },
+  "arms" : {
+    "A" : "结果规则",
+    "B" : "结果规则与检索、工具、技能、记忆评测",
+    "C" : "B 加候选报告及独立配对比较。基线预先评分，比较时重新检查候选门禁。"
+  },
+  "control" : {
+    "key" : "task",
+    "paired" : 64,
+    "before" : 0.75,
+    "after" : 0.875,
+    "change" : 0.125,
+    "regressions" : [ "q0", "q16", "q24", "q32", "q40", "q48", "q56", "q8" ],
+    "notApplicable" : [ ]
+  },
+  "passed" : false,
+  "distribution" : "各轮记录总纳秒。单批与单题取轮均摊，再跨轮取中位和最近秩 P95。不可解读为单次请求尾延迟或服务容量。",
+  "rounds" : [ {
+    "order" : "ABC",
+    "elapsedNs" : {
+      "A" : 6665900,
+      "B" : 20788000,
+      "C" : 27598100
+    }
+  }, {
+    "order" : "BCA",
+    "elapsedNs" : {
+      "A" : 6043500,
+      "B" : 22671600,
+      "C" : 30427300
+    }
+  }, {
+    "order" : "CAB",
+    "elapsedNs" : {
+      "A" : 5845800,
+      "B" : 19440000,
+      "C" : 30363500
+    }
+  }, {
+    "order" : "CBA",
+    "elapsedNs" : {
+      "A" : 6671700,
+      "B" : 21290000,
+      "C" : 28360100
+    }
+  }, {
+    "order" : "ACB",
+    "elapsedNs" : {
+      "A" : 6751400,
+      "B" : 18020200,
+      "C" : 32384400
+    }
+  }, {
+    "order" : "BAC",
+    "elapsedNs" : {
+      "A" : 5536800,
+      "B" : 17867600,
+      "C" : 26290500
+    }
+  }, {
+    "order" : "ABC",
+    "elapsedNs" : {
+      "A" : 5585700,
+      "B" : 18037600,
+      "C" : 25359100
+    }
+  }, {
+    "order" : "BCA",
+    "elapsedNs" : {
+      "A" : 5627300,
+      "B" : 17382200,
+      "C" : 26983300
+    }
+  }, {
+    "order" : "CAB",
+    "elapsedNs" : {
+      "A" : 5163200,
+      "B" : 16280800,
+      "C" : 24208200
+    }
+  }, {
+    "order" : "CBA",
+    "elapsedNs" : {
+      "A" : 5179100,
+      "B" : 17759600,
+      "C" : 21558600
+    }
+  }, {
+    "order" : "ACB",
+    "elapsedNs" : {
+      "A" : 5285800,
+      "B" : 16921100,
+      "C" : 20889800
+    }
+  }, {
+    "order" : "BAC",
+    "elapsedNs" : {
+      "A" : 5170000,
+      "B" : 15207100,
+      "C" : 21684700
+    }
+  }, {
+    "order" : "ABC",
+    "elapsedNs" : {
+      "A" : 9343500,
+      "B" : 15789100,
+      "C" : 21811400
+    }
+  }, {
+    "order" : "BCA",
+    "elapsedNs" : {
+      "A" : 5105800,
+      "B" : 15716800,
+      "C" : 20035200
+    }
+  }, {
+    "order" : "CAB",
+    "elapsedNs" : {
+      "A" : 8408400,
+      "B" : 22794100,
+      "C" : 23162600
+    }
+  }, {
+    "order" : "CBA",
+    "elapsedNs" : {
+      "A" : 5388600,
+      "B" : 15569700,
+      "C" : 23021300
+    }
+  }, {
+    "order" : "ACB",
+    "elapsedNs" : {
+      "A" : 5189500,
+      "B" : 15458400,
+      "C" : 21584600
+    }
+  }, {
+    "order" : "BAC",
+    "elapsedNs" : {
+      "A" : 5090700,
+      "B" : 15670300,
+      "C" : 20590100
+    }
+  }, {
+    "order" : "ABC",
+    "elapsedNs" : {
+      "A" : 5445000,
+      "B" : 15504900,
+      "C" : 24157400
+    }
+  }, {
+    "order" : "BCA",
+    "elapsedNs" : {
+      "A" : 6278200,
+      "B" : 15377700,
+      "C" : 19813400
+    }
+  }, {
+    "order" : "CAB",
+    "elapsedNs" : {
+      "A" : 5659800,
+      "B" : 13785100,
+      "C" : 19874000
+    }
+  }, {
+    "order" : "CBA",
+    "elapsedNs" : {
+      "A" : 5235800,
+      "B" : 13997200,
+      "C" : 20585600
+    }
+  }, {
+    "order" : "ACB",
+    "elapsedNs" : {
+      "A" : 5321600,
+      "B" : 14067100,
+      "C" : 28854700
+    }
+  }, {
+    "order" : "BAC",
+    "elapsedNs" : {
+      "A" : 4932900,
+      "B" : 14435900,
+      "C" : 20301100
+    }
+  } ],
+  "summary" : {
+    "A" : {
+      "medianBatchNs" : 457575,
+      "p95BatchNs" : 700700,
+      "medianUsPerCase" : 7.149609375,
+      "p95UsPerCase" : 10.9484375
+    },
+    "B" : {
+      "medianBatchNs" : 1336245,
+      "p95BatchNs" : 1889300,
+      "medianUsPerCase" : 20.878841145833334,
+      "p95UsPerCase" : 29.5203125
+    },
+    "C" : {
+      "medianBatchNs" : 1924329,
+      "p95BatchNs" : 2535608,
+      "medianUsPerCase" : 30.067643229166666,
+      "p95UsPerCase" : 39.61888020833333
+    }
+  }
+}

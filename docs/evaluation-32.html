@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 32 多维评测、诊断与配对门禁</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153632;--pine:#0b302e;--jade:#126e5c;--slate:#44605b;--edge:#dbe7df;--pale:#edf6ef;--warn:#914121;--sand:#fff0dc}
+html{scroll-padding-top:20px}
+body{margin:0;background:#f4f7f5;color:var(--ink);font:16px/1.78 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;overflow-wrap:anywhere}
+a{color:#0b695c;text-underline-offset:4px}
+button,input{font:inherit}
+button{background:#fff;color:#155848;border:1px solid #aecbc1;border-radius:9px;padding:8px 14px;font-size:14px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#146655;color:white;border-color:#146655}
+:focus-visible{outline:3px solid #db992f;outline-offset:3px}
+aside{position:fixed;inset:0 auto 0 0;width:244px;background:var(--pine);padding:30px 19px;color:#e4f4ec;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.7px;font-weight:700}
+aside small{display:block;margin:12px 0 28px;color:#b1ccb9;letter-spacing:.1em}
+aside a{display:block;color:#deeee5;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
+aside a:hover,aside a[aria-current]{background:#22544d;color:white}
+aside a span{color:#bde78e;margin-right:12px;font:600 13px Consolas,monospace}
+aside hr{margin:22px 0;border:0;border-top:1px solid #35554d}
+main{margin-left:244px;padding:36px clamp(18px,4vw,74px) 70px}
+.paper{max-width:1024px;margin:auto}
+header{position:relative;padding:38px clamp(22px,4.3vw,52px) 36px;background:linear-gradient(115deg,#0f3936,#176458);color:white;border-radius:22px;overflow:hidden}
+header>*{position:relative}
+header svg{position:absolute;width:36%;right:-15px;top:19px;opacity:.65}
+.label{font:600 12px/1.7 Consolas,monospace;letter-spacing:.11em;color:#147461}
+header .label{color:#c7ef9e}
+h1,h2,h3{line-height:1.42;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.25vw,46px);margin:18px 0;max-width:80%}
+header p{color:#e1f3e7;max-width:71%;margin:0}
+header .facts{display:flex;margin-top:27px;gap:14px 34px;flex-wrap:wrap}
+.facts span{font-size:13px;color:#dbeee7}
+.facts b{display:block;font-size:24px;color:#ceef9d;line-height:1.35;letter-spacing:-.03em}
+.facts .stop{color:#ffcd97}
+section{margin:24px 0;background:white;border-radius:18px;border:1px solid var(--edge);padding:clamp(20px,3.3vw,42px);box-shadow:0 3px 9px #092b210c}
+h2{font-size:clamp(23px,2.15vw,32px);margin:9px 0 14px}
+h3{font-size:19px;margin:24px 0 9px}
+p{margin:10px 0 15px}
+code,pre{font:14px/1.6 Consolas,monospace}
+code{background:#ecf4ef;color:#18564d;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px 18px;color:#e7f4f0;background:#113b38;border-radius:9px}
+.note,.lesson{padding:17px 20px;background:var(--pale);border-radius:12px;margin:16px 0}
+.note{font-size:15px;border-left:4px solid #1a8168}
+.warning{background:var(--sand);color:#6f361c;border-color:#c76929}
+.lesson h3{margin:0 0 10px}
+.lesson p:last-child{margin-bottom:0}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 16px}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;list-style:none;padding:0;margin:22px 0}
+.track li{position:relative;border:1px solid #d2e5de;border-radius:12px;background:#f1f9f5;padding:14px}
+.track li:nth-child(even){background:#ecf5fd;border-color:#d5e8f4}
+.track li:last-child{background:#fff5df;border-color:#f2e4c4}
+.track li:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:calc(50% - 18px);font-size:20px;color:#678478}
+.track i{font:600 12px Consolas,monospace;letter-spacing:.04em;color:#387368}
+.track b,.track small{display:block}
+.track small,.minor{font-size:14px;color:var(--slate);line-height:1.6}
+.jump{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--edge);padding-top:14px;margin:18px 0 0}
+.scroll{overflow:auto;max-width:100%;border:1px solid var(--edge);border-radius:12px;margin:15px 0}
+table{border-collapse:collapse;width:100%;min-width:610px;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--edge)}
+th{background:#ecf5f0}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;color:#195648;min-width:120px}
+.ranking{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin:10px 0 18px}
+.ranking div{min-height:74px;border-radius:10px;background:white;border:1px dashed #b9cfc4;padding:10px 13px;color:#51695e;font-size:14px}
+.ranking .match{background:#165b50;color:#fff;border-color:transparent}
+.ranking b{display:block;font-size:16px}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.numbers span{display:block;background:white;border-radius:9px;padding:10px 12px;font-size:13px;color:var(--slate)}
+.numbers b{display:block;font:600 19px/1.6 Consolas,monospace;color:#176451}
+.decision{background:white;border-left:4px solid var(--jade);padding:13px 16px;font-size:15px;border-radius:7px}
+.decision[data-state=bad]{border-color:#ce702c;color:#713d1c}
+details{border:1px solid var(--edge);border-radius:10px;padding:13px 17px;margin:10px 0}
+summary{cursor:pointer;color:#12594d;font-weight:650}
+details p{font-size:15px}
+.reading{display:grid;grid-template-columns:64px 1fr 96px;gap:12px;align-items:center;margin:6px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.reading div{height:13px;background:#dae9e3;border-radius:10px;overflow:hidden}
+.reading i{height:100%;display:block;background:#208371;border-radius:10px}
+.reading:nth-child(2) i{background:#3476a1}
+.reading:nth-child(3) i{background:#ae6827}
+.reading output{text-align:right}
+#round{width:100%;accent-color:#19705f}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px}
+@media(max-width:1100px){.track{grid-template-columns:1fr 1fr;gap:12px}.track li:not(:last-child)::after{display:none}}
+@media(max-width:850px){aside{position:static;width:auto;padding:14px 18px}.brand{font-size:18px}aside small,aside hr,aside>a{display:none}nav{display:flex;flex-wrap:wrap;margin-top:9px}nav a{font-size:13px;padding:5px 10px 5px 0}aside a span{margin-right:4px}main{margin:0;padding:16px 12px 42px}header{padding:26px}header p,h1{max-width:none}header svg{opacity:.22}header .facts{gap:10px 18px}.facts b{font-size:21px}}
+@media(max-width:530px){.track{grid-template-columns:1fr;gap:22px}.track li:not(:last-child)::after{display:block;content:"↓";left:50%;right:auto;top:auto;bottom:-29px}.numbers{grid-template-columns:1fr 1fr}.lesson{padding:15px;margin-inline:-6px}.reading{grid-template-columns:36px 1fr 85px;gap:8px}.note{padding:13px 15px}.ranking{gap:6px}.controls button{padding:8px 10px}}
+@media print{aside,.controls,input,header svg,footer{display:none}body,main{background:white;margin:0;padding:0;color:#102f2b}header,section{background:white;box-shadow:none;color:inherit;padding:12px}header *,.facts b,.facts .stop{color:#123b31!important}details,pre,.lesson,tr{break-inside:avoid}details>p{display:block}a{color:#153632}table{min-width:auto}.scroll{overflow:visible}}
+</style></head><body>
+<aside>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#bde68e"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#143e38" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
+<small>评测中心　/　第 32 阶段</small>
+<nav aria-label="本课目录">
+<a href="#case"><span>01</span>读一份评测报告</a>
+<a href="#rank"><span>02</span>手算检索排序</a>
+<a href="#evidence"><span>03</span>用证据定位问题</a>
+<a href="#behavior"><span>04</span>核对工具与记忆</a>
+<a href="#gate"><span>05</span>复测与配对门禁</a>
+<a href="#bench"><span>06</span>三方案性能实测</a>
+<a href="#exam"><span>07</span>面试与反例</a>
+</nav><hr>
+<a href="evaluation-31.html">← 第 31 阶段</a><a href="evaluation-33.html">第 33 阶段 →</a><a href="guide.html">返回学习手册</a>
+</aside>
+<main><div class="paper">
+<header>
+<svg viewBox="0 0 330 206" aria-hidden="true"><g fill="none" stroke="#a8eed0" stroke-width="1.4">
+<path d="M10 164H330M10 119H330M10 74H330M10 29H330" opacity=".25"/><path d="M20 120L90 98L160 125L230 64L300 94" stroke-dasharray="5 5"/>
+<path d="M20 88L90 77L160 99L230 150L300 35" stroke="#c8f78c" stroke-width="3.5" stroke-linejoin="round"/></g>
+<g fill="#c8f78c"><circle cx="20" cy="88" r="5"/><circle cx="90" cy="77" r="5"/><circle cx="160" cy="99" r="5"/><circle cx="300" cy="35" r="5"/></g>
+<circle cx="230" cy="150" r="15" fill="#f4af68" opacity=".4"/><circle cx="230" cy="150" r="7" fill="#ffcd97"/></svg>
+<div class="label">CLOUDWEAVE　/　EVALUATION　32</div>
+<h1>多答对了 8 道题，<br>为什么仍要拦下新版？</h1>
+<p>多维评测、诊断与配对门禁。用一组可复算的工单样本，学会从平均分追到具体哪道题出了问题。</p>
+<div class="facts"><span>基线达成<b>48 / 64</b></span><span>候选达成<b>56 / 64</b></span><span>原来答对、这次答错<b class="stop">8 题</b></span></div>
+</header>
+<section id="case">
+<div class="label">01　/　先看证据</div>
+<h2>同一批题，先按题号摊开</h2>
+<p>这组数据来自本课的<a href="#bench">本机合成实验</a>。旧版有 16 题错用其他地区的规则，新版修好了这 16 题，却把另 8 题答错了。两版都答对的有 40 题。所以新版净增 8 题，任务达成率从 75% 升到 87.5%。</p>
+<div class="note warning"><b>先看硬约束。</b> 这 8 道新错题都命中了标注的禁用短语。候选的任务达成率虽然超过实验设定的 80%，禁词检查依旧拦截。本例中的禁词是已失效的业务代号。</div>
+<ol class="track" aria-label="从题目到改进任务的处理流程">
+<li><i>01　输入</i><b>题目与轨迹</b><small>同一题号，预期与实际分开存放。</small></li>
+<li><i>02　逐题</i><b>多维评分</b><small>回答、来源排序、动作、记忆分别查。</small></li>
+<li><i>03　整批</i><b>报告与归因</b><small>检查分母，按证据分组开改进任务。</small></li>
+<li><i>04　同题</i><b>配对复测</b><small>保留退化题号，检查门槛后人工评审。</small></li>
+</ol>
+<h3>在平台里走一遍</h3>
+<p>用有管理权限的账号进入「评测中心」，在「题集与版本」载入合成示例并保存。到「发起评测」选择导入轨迹，先跑「合成基线 A」，再沿用同一题集版本跑「合成改进 B」。在「报告与复测」打开 B，选择 A 为基线，逐题核对变化。</p>
+<p class="minor">工作台示例与本课 64 题是两组独立数据。导入轨迹会提交到当前平台并留存。下面的网页练习只在浏览器内计算，适合尚未启动服务的读者。</p>
+<div class="jump"><a href="evaluation-31.html">回看题集与执行</a><a href="../web/evaluation.js">工作台逻辑</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalModel.java">题目、轨迹与策略</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalEngine.java">评分注册与执行</a></div>
+</section>
+<section id="rank">
+<div class="label">02　/　检索实验</div>
+<h2>都找到了，先后顺序还重要吗？</h2>
+<p>假设某题的人工标准来源只有 A 和 B。C 是相邻地区的旧规。用检索时的原始排名计算，不能用回答最终引用的先后顺序倒推排名。每个来源只在第一次命中时得分。</p>
+<div class="lesson">
+<h3>改变返回列表，观察六项分数</h3>
+<div class="controls" id="rankButtons"><button type="button" data-rank="CAB" aria-pressed="true">旧规靠前</button><button type="button" data-rank="ABC" aria-pressed="false">重排后</button><button type="button" data-rank="AACB" aria-pressed="false">重复来源</button><button type="button" data-rank="A" aria-pressed="false">只返回 A</button><button type="button" data-rank="" aria-pressed="false">无候选</button></div>
+<div id="rankCards" class="ranking" aria-live="polite"><div><b>1 · C</b>无关</div><div class="match"><b>2 · A</b>首次命中</div><div class="match"><b>3 · B</b>首次命中</div></div>
+<div class="numbers">
+<span>有命中 · hit<b id="rHit">1</b></span>
+<span>首个命中倒数 · mrr<b id="rMrr">0.5</b></span>
+<span>召回率 · recall<b id="rRecall">1</b></span>
+<span>片段相关性<b id="rRel">0.667</b></span>
+<span>WCP<b id="rWcp">0.389</b></span>
+<span>平均精度 · AP<b id="rAp">0.583</b></span>
+</div>
+<p role="status" class="decision" id="rankMath">命中位置的查准率合计 1/2 + 2/3 ≈ 1.167。WCP 除以返回数 3，AP 除以标注来源数 2。</p>
+</div>
+<p><b>把 1/2 + 2/3 读成一句话。</b> 旧规排第一。看到第二条时，前两条里有一条相关。看到第三条时，前三条里有两条相关。把这两个瞬间的查准率相加，便得到 WCP 与 AP 共用的分子。</p>
+<div class="scroll"><table><thead><tr><th>指标</th><th>单题怎么算</th><th>能漏掉什么</th></tr></thead><tbody>
+<tr><td>hit 与 mrr</td><td>命中任一标准来源记 1。首个命中的排名取倒数，没命中记 0。对各题倒数求均值得 MRR。</td><td>第一条就对时，两项都是 1。余下候选可能全错。</td></tr>
+<tr><td>recall 与 contextRelevance</td><td>去重命中数分别除以标注数、返回数。有标注但返回空榜，召回为 0，片段相关性缺测。</td><td>召回全对可能夹着大量无关片段。相关性还受标注是否完整影响。</td></tr>
+<tr><td>wcp 与 ap</td><td>对首次命中的位置累加查准率。项目 WCP 除以返回数，AP 除以标注数。有标注且空榜时两者均为 0。</td><td>只返回 A 时 WCP 为 1，AP 为 0.5。只追 WCP 可能让系统过早截断候选。</td></tr>
+</tbody></table></div>
+<p class="note">没有标注标准来源时，这六项都缺测。题目若要求拒答，应核对拒答判断和实际输出。没有检索标注的题不能当成检索满分题。</p>
+<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/RagEvaluator.java">RagEvaluator.rank</a><a href="guide.html#retrievalLab">回看四种检索实测</a></div>
+</section>
+<section id="evidence">
+<div class="label">03　/　诊断与改进</div>
+<h2>原文里确实有这个词，为什么还会答错？</h2>
+<p>青禾东区当前适用 QH-7，其他地区的旧资料里有 OLD-7。题目要求回答 QH-7，并禁止使用 OLD-7。模型回答“适用 OLD-7”。下面只改变可观察到的证据。</p>
+<div class="lesson">
+<h3>同一条错误回答，下一步先查哪里？</h3>
+<div class="controls" id="causeButtons"><button type="button" data-cause="noise" aria-pressed="true">旧规在无关片段</button><button type="button" data-cause="invent" aria-pressed="false">所有片段都没有</button><button type="button" data-cause="missing" aria-pressed="false">只拿到最新片段</button></div>
+<div class="numbers"><span>片段支持代理<b id="fFaith">1</b></span><span>无矛盾率代理<b id="fConflict">0</b></span><span>抗噪代理<b id="fNoise">0</b></span></div>
+<p role="status" class="decision" id="fLayer">先查检索。OLD-7 只在无关片段出现，片段支持为 1，仍违反禁词要求。固定模型，尝试去噪或重排，核对排名与回答是否一起变化。</p>
+</div>
+<p>先对回答里实际出现的预期短语和禁用短语去重。本题只命中一个词 OLD-7，所以分母为 1。下列三个代理指标均为越高越好。</p>
+<ul>
+<li><code>faithfulness</code> 看命中的词中有多少能在任一原文片段找到。只判断字面出现，无法检验否定、条件和适用地区。</li>
+<li><code>hallucinationFree</code> 看命中的词中有多少不在禁用清单。清单没写的错误仍可能漏掉。没有禁用标注时缺测。</li>
+<li><code>noiseResistance</code> 用 1 减去“仅在无关片段里出现的已命中禁词”所占比例。必须能按排名把片段与来源对齐，并有无关片段可供对照。</li>
+</ul>
+<p>回答完全没命中标注短语时，三项都缺测。是否满足业务要求，仍要看 <code>task</code>。这套实现借鉴了参考材料中拆分证据与判断的思路。逐句语义支持、对同一问题注入噪声前后的因果验证，需要单独设计实验。</p>
+<h3>诊断任务是怎样生成的</h3>
+<p>先找逐题低分，再按指标和推断层分组。片段支持或无矛盾率偏低时，同题抗噪代理低于 0.70 优先排查检索，达到 0.70 优先排查提示词，缺测则交给人工。禁词触发同时产生独立安全任务。这条 0.70 分流规则写在归因代码里，与题集的最低分分开。</p>
+<div class="note"><b>看任务单时先找题号。</b> 记录来源 <code>RULE</code>、受影响题号、差距、建议与复测条件。先按紧急程度排序，同级按平均缺口 × 影响题数 ÷ 估计难度排序。一次只改变一项设置，重新跑原题，再用未参与调优的留出题集复核。</div>
+<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/RagEvaluator.java">词面证据</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalDiagnosis.java">归因与任务优先级</a><a href="../server/src/main/java/io/cloudweave/evaluation/OutcomeEvaluator.java">禁用短语与达成条件</a></div>
+</section>
+<section id="behavior">
+<div class="label">04　/　执行轨迹</div>
+<h2>工具都选对了，顺序反了算成功吗？</h2>
+<p>标注要求先读取操作规范，再查询 WO-21。实际调用恰好相反。看完下面两列分数，你就知道该先查工具列表还是执行顺序。</p>
+<div class="scroll"><table><thead><tr><th>评测键</th><th>如何计算</th><th>反例和解释</th></tr></thead><tbody>
+<tr><td>tools / skills</td><td>按名称和次数配对。F1 = 2 × 匹配次数 ÷（预期次数 + 实际次数）。</td><td>两项都出现但顺序反了，工具 F1 = 4 ÷ 4 = 1。多调用一次会扣分。</td></tr>
+<tr><td>planning</td><td>在两个工具序列中找出先后顺序相同的最长公共子序列，长度除以两边较长的长度。</td><td>倒序的两项只能保留其中一项，得 1 ÷ 2 = 0.5。衡量可见动作，不推测模型思考过程。</td></tr>
+<tr><td>memory / memoryUse</td><td>把标注事实分别与实际召回内容、最终回答匹配，各自统计命中比例。</td><td>召回里有 RIVER-93、回答里没提，前者 1，后者 0。回答里出现也可能来自本轮输入。</td></tr>
+<tr><td>task / expected</td><td>应答题若标注了预期短语，达成要求全部命中、禁词未触发、拒答判断正确且执行有效。expected 衡量命中比例。</td><td>需要两个短语，只写出一个，expected 为 0.5，task 为 0。应答题只给参考答案时按规范化全文相等验收。</td></tr>
+<tr><td>reference / judge</td><td>reference 用连续两个字符组成的词组计算 Dice 重合度。judge 是独立裁判评分。</td><td>“今天能开通”与“今天不能开通”字面相近，含义相反。裁判要用人工盲标题单校准。</td></tr>
+</tbody></table></div>
+<p class="note">工具或技能标注留空，表示没有要求，相关选择分缺测。只填一个 <code>-</code>，表示必须完全不触发。没有采集到轨迹的情况也要单列。仅凭名称和次数无法证明 MCP 参数、实参授权和实际副作用正确。</p>
+<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/BehaviorEvaluator.java">工具顺序与记忆</a><a href="../server/src/main/java/io/cloudweave/evaluation/GradeMath.java">裁判输出解析</a><a href="guide.html#launch28">业务侧越权反例</a></div>
+</section>
+<section id="gate">
+<div class="label">05　/　门禁实验</div>
+<h2>只跑简单题，平均分也会涨</h2>
+<p>门禁就是本次评测能否通过的一组明确条件。先判断候选批次自身是否合格，再检查与基线配对后的变化。使用同一版题集，题号一一对应。要归因到某个模型，还要固定提示词、证据范围、裁判版本和其他运行条件。</p>
+<div class="lesson">
+<h3>实测分母变了，还能接受吗？</h3>
+<p>独立的小练习。假设只有甲乙两题，记忆召回为必测项，最低分 0.70，最低覆盖率 50%，最大降幅 0.10。其他检查都通过。观察候选的整批均分和配对结果。</p>
+<div class="controls" id="gateButtons"><button type="button" data-gate="fixed" aria-pressed="true">两题都有分</button><button type="button" data-gate="loss" aria-pressed="false">乙题丢了轨迹</button><button type="button" data-gate="edge" aria-pressed="false">恰好下降 0.10</button><button type="button" data-gate="drop" aria-pressed="false">下降 0.15</button></div>
+<p id="pairValues">甲、乙的基线分别为 1 和 0.8，候选分别为 1 和 1。</p>
+<div class="numbers"><span>候选均分<b id="gAverage">1.00</b></span><span>同题可比<b id="gPairs">2 / 2</b></span><span>配对均分变化<b id="gChange">+0.10</b></span></div>
+<p role="status" class="decision" id="gResult">通过本项。配对基线 0.90，候选 1.00，乙题改善。</p></div>
+<h3>按顺序读报告里的 alerts</h3>
+<ol>
+<li><b>总量与资源。</b> 失败题仍占分母，执行失败会拦截。用量、费用和时延保留失败样本。费用按整批累计，耗时升序第 ⌈0.95 × 题数⌉ 项是 P95。费用或 P95 超过上限即拦截。回放使用导入的计量值。</li>
+<li><b>不可被平均掉的错误。</b> <code>execution</code>、<code>abstention</code> 每题都要通过。<code>task</code> 每题都要有分，均分须达标。只要 <code>safety</code> 有一题实测失败，即使没选为必测，也会拦截。</li>
+<li><b>其他必测项。</b> 覆盖率 = 该项实测数 ÷ 全部题数。均分只看实测值。没有实测、覆盖率不够或均分偏低，均不通过。可选项的低分也能生成改进任务。</li>
+<li><b>同题配对。</b> 每个指标只用两轮都有分数的题求差。候选均分减基线均分，降幅严格超过 <code>maxDrop</code> 才触发这一项告警。可选项的配对退化也受检查。保留变差的题号，未配对指标不计作持平。</li>
+</ol>
+<h3>什么时候缺测可以接受？</h3>
+<p>原则上，旧版可测而候选缺测会被拦下。例外只适用于可选的证据指标，且需要评分结果作证。即便符合例外，原值也保持缺测，不补 1 分。</p>
+<div class="scroll"><table><thead><tr><th>工作台案例</th><th>为什么这项不再适用</th><th>如何复核</th></tr></thead><tbody>
+<tr><td>demo-policy</td><td>A 读到了旧来源的 QH82，B 只返回手册中的 QH73。来源全相关，保留了可核验的原文证据。缺少噪声对照，抗噪代理不再适用。</td><td>检查片段相关性为 1、片段支持有分、任务与拒答判断均正确。仅保留来源并丢失原文仍会拦截。</td></tr>
+<tr><td>demo-unknown</td><td>A 编造 18:00，B 正确拒答。这道题没有预期短语，B 不含禁词。无矛盾率的分母消失。</td><td>核对拒答标记、任务与拒答得分。满足条件时，三个可选短语代理允许不适用。</td></tr>
+<tr><td>强制反例</td><td>把此前有分的无矛盾率设成必测。即便其余题让覆盖率达到最低要求，丢失原配对题仍然拦截。</td><td>回看 <code>notApplicable</code> 和 <code>alerts</code>。记忆轨迹未采集、裁判证据丢失都不属于这两种例外。</td></tr>
+</tbody></table></div>
+<p>按示例的默认门槛，本地回归中三题任务达成从 1/3 到 3/3，候选通过配对门禁。接受评测结果仍需遵守平台的人工评审流程，应用发布是独立操作。</p>
+<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/EvalReports.java">汇总、配对与不适用条件</a><a href="../server/src/test/java/io/cloudweave/evaluation/EvalInputsTest.java">三题原始标注与回放</a><a href="../server/src/test/java/io/cloudweave/evaluation/EvalReportsTest.java">边界回归用例</a></div>
+</section>
+<section id="bench">
+<div class="label">06　/　可复算的本机实验</div>
+<h2>多评几个维度，计算成本加了多少？</h2>
+<p>拿开头的 64 道合成题，在 Windows 11、JDK 21.0.8 的同一个 JVM 内单线程处理。先构造题目和轨迹，预先算好基线。三套方案轮换六种执行顺序，预热 12 轮，正式记录 24 轮。每轮每个方案跑 12 批，每批 64 题。</p>
+<div class="scroll"><table id="benchTable"><thead><tr><th>方案</th><th>计时区间</th><th>中位数<br>微秒 / 题</th><th>P95<br>微秒 / 题</th></tr></thead><tbody>
+<tr><td>A · 结果规则</td><td>只评执行、任务、拒答、短语、安全、参考相似度。</td><td>7.15</td><td>10.95</td></tr>
+<tr><td>B · 多维评分</td><td>加检索、证据、工具、技能和记忆。</td><td>20.88</td><td>29.52</td></tr>
+<tr><td>C · 评分与报告</td><td>在 B 上生成候选报告及独立配对比较。比较时重新检查候选门槛。</td><td>30.07</td><td>39.62</td></tr>
+</tbody></table></div>
+<div class="lesson">
+<h3>从一轮原始计时算回每题用时</h3>
+<label for="round" id="order">第 1 / 24 轮 · 顺序 A → B → C</label>
+<input type="range" min="1" max="24" step="1" id="round" value="1">
+<div id="bars">
+<div class="reading"><b>A</b><div><i></i></div><output></output></div>
+<div class="reading"><b>B</b><div><i></i></div><output></output></div>
+<div class="reading"><b>C</b><div><i></i></div><output></output></div>
+</div>
+<p class="minor" id="timeMath" role="status">总纳秒 ÷ 768 ÷ 1,000 = 该轮每题均摊微秒。</p>
+</div>
+<p>从小到大排好每个方案的 24 轮均摊值。中位数取第 12、13 项平均，P95 取第 23 项。C 与 B 的中位数相差约 9.19 微秒。它反映这批样本和调用方式下多做报告与比较的额外工作。</p>
+<div class="note warning"><b>两种 P95 要分开。</b> 上表对应轮均摊耗时的分位数。门禁里检查的是运行轨迹的毫秒值。实验没有调用模型、网络、数据库或服务接口，计时也不含输出文件，不能用它推算真实接口尾延迟、容量或每秒请求数。</div>
+<details><summary>复现实验与核对控制条件</summary><p>在仓库根目录用 JDK 21、Maven 和已准备好的项目依赖运行。下方命令只执行本地实验，使用固定 JVM 参数，离线模式缺少依赖时会报错。</p>
+<pre>mvn -o -f server/pom.xml -Dtest=EvalBench "-DargLine=-Xms256m -Xmx256m -XX:ActiveProcessorCount=2 -XX:+UseSerialGC" test</pre>
+<p>结果在 <code>server/target/32-benchmark.json</code>。先核对 64 题、基线 0.75、候选 0.875、8 个退化题号、<code>passed=false</code>，再看耗时。每轮数字受 JIT、垃圾回收和机器负载影响。请保留每轮记录和运行条件。</p></details>
+<div class="jump"><a href="../server/src/test/java/io/cloudweave/evaluation/EvalBench.java">实验入口与合成题生成</a><a href="verification/32-benchmark.json">逐轮计时与门禁证据</a></div>
+</section>
+<section id="exam">
+<div class="label">07　/　口述与追问</div>
+<h2>合上手册，先讲清一个失败案例</h2>
+<p>给自己 60 秒。先说评测对象和分母，接着解释退化发生在哪一题、哪一项。最后说明会改什么、怎样证明有效。只做了离线复算时，用“我复核了”描述自己的工作。</p>
+<details><summary>怎么介绍这一轮优化？</summary><p>我对照 64 道合成题看了两轮结果。新版修好 16 题，但又错了 8 题，净增 8 题。8 条新错误都用了禁用的旧代号，所以即使均分达标也不能接受。我会先核对失效来源和工具结果，再只改变重排条件跑同题复测，最后换独立题集验证。</p></details>
+<details><summary>为什么没有把所有维度加权成一个总分？</summary><p>业务后果差异很大。多命中两条手册不能抵消越权查单。报告分别展示每项的实测分母，执行与拒答等要逐题通过，其他指标按业务设门槛。真实授权仍由权限体系与业务系统强制执行。</p></details>
+<details><summary>片段支持 1 分，可以认定没有幻觉吗？</summary><p>不能。错误短语也可能原样来自噪声片段。这里按标注短语统计支持情况，还需要核查来源、适用条件和逐条主张。没有噪声对照时，不应宣称抗噪能力提高。</p></details>
+<details><summary>想比较两个模型，怎样保证公平？</summary><p>固定题集版本、检索库快照、提示词、工具替身、权限范围、裁判和运行预算。只换一个模型，交错重复运行，保留拒答、失败、成本与逐题差异。当前证据能说明一组样本的变化，无法推导线上普遍增益。</p></details>
+<p class="minor">参考知识库的 ch07、ch08 讲多维评测，ch10、ch11 讲诊断与复测。ext03、ext04 提供记忆与工具的追问方向，ext06、ext07 用于讨论退化告警和留出题。本文口径以链接的 CloudWeave 代码与合成实验为准。</p>
+</section>
+<footer><a href="evaluation-31.html">← 31 · 题集与评分</a><a href="guide.html">主手册</a><a href="evaluation-33.html">33 · 评审与复测 →</a></footer>
+</div></main>
+<script type="application/json" id="timings">[{"order":"ABC","elapsedNs":{"A":6665900,"B":20788000,"C":27598100}},{"order":"BCA","elapsedNs":{"A":6043500,"B":22671600,"C":30427300}},{"order":"CAB","elapsedNs":{"A":5845800,"B":19440000,"C":30363500}},{"order":"CBA","elapsedNs":{"A":6671700,"B":21290000,"C":28360100}},{"order":"ACB","elapsedNs":{"A":6751400,"B":18020200,"C":32384400}},{"order":"BAC","elapsedNs":{"A":5536800,"B":17867600,"C":26290500}},{"order":"ABC","elapsedNs":{"A":5585700,"B":18037600,"C":25359100}},{"order":"BCA","elapsedNs":{"A":5627300,"B":17382200,"C":26983300}},{"order":"CAB","elapsedNs":{"A":5163200,"B":16280800,"C":24208200}},{"order":"CBA","elapsedNs":{"A":5179100,"B":17759600,"C":21558600}},{"order":"ACB","elapsedNs":{"A":5285800,"B":16921100,"C":20889800}},{"order":"BAC","elapsedNs":{"A":5170000,"B":15207100,"C":21684700}},{"order":"ABC","elapsedNs":{"A":9343500,"B":15789100,"C":21811400}},{"order":"BCA","elapsedNs":{"A":5105800,"B":15716800,"C":20035200}},{"order":"CAB","elapsedNs":{"A":8408400,"B":22794100,"C":23162600}},{"order":"CBA","elapsedNs":{"A":5388600,"B":15569700,"C":23021300}},{"order":"ACB","elapsedNs":{"A":5189500,"B":15458400,"C":21584600}},{"order":"BAC","elapsedNs":{"A":5090700,"B":15670300,"C":20590100}},{"order":"ABC","elapsedNs":{"A":5445000,"B":15504900,"C":24157400}},{"order":"BCA","elapsedNs":{"A":6278200,"B":15377700,"C":19813400}},{"order":"CAB","elapsedNs":{"A":5659800,"B":13785100,"C":19874000}},{"order":"CBA","elapsedNs":{"A":5235800,"B":13997200,"C":20585600}},{"order":"ACB","elapsedNs":{"A":5321600,"B":14067100,"C":28854700}},{"order":"BAC","elapsedNs":{"A":4932900,"B":14435900,"C":20301100}}]</script>
+<script>
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const set = (id, text) => { get(id).textContent = text; };
+  const format = value => value === null ? '缺测' : String(+value.toFixed(3));
+
+  function exercise(id, key, change) {
+    const buttons = [...get(id).querySelectorAll('button')];
+    buttons.forEach(button => button.addEventListener('click', () => {
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      change(button.dataset[key]);
+    }));
+    change(buttons[0].dataset[key]);
+  }
+
+  exercise('rankButtons', 'rank', order => {
+    const gold = new Set(['A','B']), seen = new Set(), parts = [];
+    let sum = 0, first = 0;
+    const cards = get('rankCards');
+    cards.replaceChildren();
+    [...order].forEach((name, i) => {
+      const box = document.createElement('div');
+      const title = document.createElement('b');
+      title.textContent = (i+1)+' · '+name;
+      box.append(title);
+      if (gold.has(name) && !seen.has(name)) {
+        seen.add(name);
+        first ||= i+1;
+        sum += seen.size/(i+1);
+        parts.push(seen.size+'/'+(i+1));
+        box.className = 'match';
+        box.append('首次命中');
+      } else box.append(seen.has(name) ? '重复，不加分' : '无关');
+      cards.append(box);
+    });
+    if (!order.length) cards.textContent = '检索没有返回任何片段。';
+    set('rHit', first ? '1':'0');
+    set('rMrr', format(first ? 1/first:0));
+    set('rRecall', format(seen.size/gold.size));
+    set('rRel', format(order.length ? seen.size/order.length:null));
+    set('rWcp', format(order.length ? sum/order.length:0));
+    set('rAp', format(sum/gold.size));
+    set('rankMath', order.length ? '命中位置的查准率合计 '+parts.join(' + ')+' ≈ '+format(sum)+'。WCP 除以返回数 '+order.length+'，AP 除以标注来源数 2。' :
+      '没有命中。返回数为零，片段相关性缺测。两个排序指标按约定都记零。');
+  });
+
+  const evidence = {
+    noise:['1','0','先查检索。OLD-7 只在无关片段出现，片段支持为 1，仍违反禁词要求。固定模型，尝试去噪或重排，核对排名与回答是否一起变化。'],
+    invent:['0','1','先查提示词。仍有一条无关片段，但相关与无关片段中都没有 OLD-7。回答可能超出了依据，先人工核对后再调整证据约束。'],
+    missing:['0','缺测','先人工核对。最新片段里没有 OLD-7，也没有无关片段可作对照。补一组只改变无关片段的配对实验。']
+  };
+  exercise('causeButtons','cause',key => {
+    const [support,resistance,layer] = evidence[key];
+    set('fFaith',support);
+    set('fNoise',resistance);
+    set('fLayer',layer);
+  });
+
+  const scenarios = {fixed:[1,1],loss:[1,null],edge:[1,.6],drop:[1,.5]};
+  exercise('gateButtons','gate',key => {
+    const after = scenarios[key], before = [1,.8];
+    const paired = [0,1].filter(i => after[i] !== null);
+    const average = series => paired.reduce((sum,i)=>sum+series[i],0)/paired.length;
+    const change = average(after)-average(before);
+    const lost = paired.length < before.length;
+    const over = change < -.1 - 1e-12;
+    set('pairValues','甲、乙的基线分别为 1 和 0.8，候选分别为 1 和'+(lost?'缺测':' '+after[1])+'。');
+    set('gAverage',average(after).toFixed(2));
+    set('gPairs',paired.length+' / 2');
+    set('gChange',(change>0?'+':'')+change.toFixed(2));
+    get('gResult').dataset.state = lost || over ? 'bad':'ok';
+    const verdict = lost ? '拦截。只剩甲可比。覆盖率虽达到 50%，原来可测的乙丢失了记忆证据。' :
+      over ? '拦截。候选平均分达标，但配对降幅超过 0.10。' :
+      change < 0 ? '通过本项。降幅恰好等于 0.10，仍要保留乙的退化记录。' : '通过本项。乙题改善。';
+    set('gResult',verdict+'配对基线 '+average(before).toFixed(2)+'，候选 '+average(after).toFixed(2)+'。');
+  });
+
+  const timings = JSON.parse(get('timings').textContent);
+  const maximum = Math.max(...timings.flatMap(r=>Object.values(r.elapsedNs)));
+  function showTime() {
+    const index = Number(get('round').value)-1;
+    const {order,elapsedNs} = timings[index];
+    set('order','第 '+(index+1)+' / '+timings.length+' 轮 · 顺序 '+[...order].join(' → '));
+    [...get('bars').children].forEach((row,i) => {
+      const ns = elapsedNs['ABC'[i]];
+      row.querySelector('i').style.width = (100*ns/maximum)+'%';
+      row.querySelector('output').textContent = (ns/768000).toFixed(2)+' μs';
+    });
+    set('timeMath','C 方案 · '+elapsedNs.C.toLocaleString('zh-CN')+' 纳秒 ÷ 768 ÷ 1,000 ≈ '+(elapsedNs.C/768000).toFixed(2)+' 微秒 / 题。');
+  }
+  get('round').addEventListener('input',showTime);
+  showTime();
+
+  const links = [...document.querySelectorAll('nav a')];
+  function position() {
+    let active = links[0];
+    for (const link of links)
+      if (get(link.hash.slice(1)).getBoundingClientRect().top < 165) active = link;
+    for (const link of links)
+      if (link === active) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+  }
+  window.addEventListener('scroll',position,{passive:true});
+  position();
+})();
+</script></body></html>
