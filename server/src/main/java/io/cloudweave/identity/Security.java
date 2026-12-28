@@ -28,6 +28,7 @@ class Security {
                                                 "/app.css",
                                                 "/app.js",
                                                 "/studio.js",
+                                                "/evaluation.js",
                                                 "/enterprise.js",
                                                 "/centers.js",
                                                 "/permissions.js",

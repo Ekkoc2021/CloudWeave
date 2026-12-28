@@ -107,11 +107,14 @@ public class Worker {
             var spec = catalog.version(actor, run.agentKey(), run.releaseId()).spec();
             var e = new Execution(task, actor, spec, (k, p) -> store.emit(id, k, p));
             e.configure(rules.current(actor.project()).config());
-            if (task.assessment()) judge.evaluate(e);
-            else runner.run(e);
+            switch (task.purpose()) {
+                case JUDGE -> judge.grade(e);
+                case SKILL_ASSESSMENT -> judge.evaluate(e);
+                case NORMAL, EVALUATION -> runner.run(e);
+            }
             access.fresh(actor);
             catalog.version(actor, run.agentKey(), run.releaseId());
-            store.complete(id, e.answer, e.citations, e.learningPath());
+            store.complete(id, e.answer, e.citations, task.assessment() ? null : e.learningPath());
         } catch (Exception ex) {
             Thread.interrupted();
             Fault fault = new Fault(502, "EXECUTION_FAILED", "模型或工具调用失败，请查看运行记录");

@@ -111,6 +111,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({},503)
         if model in ("auth","quota"):
             return self.reply({},401 if model=="auth" else 429)
+        if "CW_EVAL_V1" in str(body["messages"][0]):
+            exam = json.loads(prompt)
+            if body.get("tools") or set(exam) != {"question", "answer", "reference", "expected",
+                                                  "forbidden", "shouldAbstain"}:
+                return self.reply({}, 400)
+            # Deterministic wire test, not an independent measurement of semantic quality.
+            text = "invalid" if "bad-grade" in prompt else json.dumps(dict(score=4, reason="fixture"))
+            return self.reply(dict(id="lab-grade", model=model, object="chat.completion", created=12345,
+                                   choices=[dict(index=0, message=dict(role="assistant", content=text),
+                                                 finish_reason="stop")],
+                                   usage=dict(prompt_tokens=5, completion_tokens=2, total_tokens=7)))
         if "CW_QUALITY_V1" in str(body["messages"][0]):
             exam = json.loads(prompt)
             if body.get("tools") or set(exam) != {"questions", "path", "instructions"}:

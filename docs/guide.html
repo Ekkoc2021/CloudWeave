@@ -176,7 +176,7 @@ section>.label .unitTag{color:#506b64;border-left:1px solid #afc4bd;padding-left
 <div class="label">CLOUDWEAVE &nbsp; / &nbsp; AGENT ENGINEERING</div>
 <h1>Agent 从入门到模拟上线</h1><p>跟着一张工单，从模型第一次请求工具，到上线前最后一次核账。用源码解释架构，用实验回答面试追问。</p>
 <div class="tags"><span>Java 21</span><span>Spring AI 1.1.5</span><span>Graph Core 1.1.2.2</span><span>PostgreSQL + pgvector</span></div></header>
-<div class="cwTop"><b>快捷入口</b><a href="#roadmap">学习路线</a><a href="#dryRun">离线实验</a><a href="#basics">概念入门</a><a href="#loop">逐步推演</a><a href="#patterns">设计模式</a><a href="#pitch">项目介绍</a><a href="#interview">77 题</a><a href="#traceMap">源码走读</a><a href="#launch30">上线评审</a><a href="#matrix">118 项对照</a></div>
+<div class="cwTop"><b>快捷入口</b><a href="#roadmap">学习路线</a><a href="#dryRun">离线实验</a><a href="#basics">概念入门</a><a href="#loop">逐步推演</a><a href="#patterns">设计模式</a><a href="#pitch">项目介绍</a><a href="#interview">77 题</a><a href="#traceMap">源码走读</a><a href="#launch30">上线评审</a><a href="evaluation-31.html">评测中心</a><a href="#matrix">118 项对照</a></div>
 <section id="learn"><div class="label">A / 学习路线<span class="unitTag">单元 01 · 理解助手</span></div><h2>同一个工单问题，为什么要找三种证据？</h2><p>同事问：“青禾工单 WO-21 怎么升级？现在办到哪一步了？再带上我上轮说的标签。” 先别看代码。前两个问题分别需要办理规范和实时状态，第三个问题要回忆这位用户刚说过的话。试着找到每个答案的出处。</p>
 <div class="cwCase"><div><small>手册能证明</small><b>升级代号 QH73</b><span>知识库 · 可点开原文</span></div><div><small>业务系统能证明</small><b>状态 CW_PENDING_375</b><span>只读工具 · 本轮查询</span></div><div><small>上轮用户告诉你</small><b>标签 RIVER-93</b><span>会话记忆 · 不能当实时状态</span></div></div>
 <p>三项都来自合成用例。假设今天业务系统维护，手册能查、上轮对话也还在。你会怎么回答？</p>
@@ -362,7 +362,7 @@ curl -sS -H "$AUTH" "$BASE/v1/runs/$RUN"</pre>
 <details><summary>② 工具额度为 1，先读 Skill 再查当前日期，哪一步失败？</summary><p>第一步 load_skill 已用掉一个名额。第二次模型请求 current_date 时触发 TOOL_LIMIT，日期工具未执行。额度改为 2 后两次动作都能完成。若强制要求两个工具而预算只有 1，保存时直接拒绝。</p></details>
 <details><summary>③ 必调 lookup_ticket，却没有传 workOrderId，要让模型追问吗？</summary><p>当前接口选择强约束。表单标记必填，服务端在创建运行前返回 400。补齐后能复用相同的幂等键。若模型仍不给工具请求，最终业务正文会被 TOOL_REQUIRED 阻止。要支持澄清对话，需另行设计不执行工具的补参阶段。</p></details>
 <h3>源码练习 · 先走哪条分支？</h3>
-<p>下面摘自 <a href="../server/src/main/java/io/cloudweave/runtime/RunStore.java">RunStore.admit</a>。执行到这里时，平台已经查过当前身份和幂等键。老请求直接返回原运行。新请求先过项目防护，直调应用再选灰度分组，工作流和子任务保持锁定版本。普通任务接着用选中的版本校验参数。内部评测由专门入口验证题集，不套业务输入模板。外部不能使用 qa: 前缀。启用工作台契约时还会校验输入，并对展开后的非空模板再次执行内容检查。</p>
+<p>下面摘自 <a href="../server/src/main/java/io/cloudweave/runtime/RunStore.java">RunStore.admit</a>。执行到这里时，平台已经查过当前身份和幂等键。老请求直接返回原运行。新请求先过项目防护，直调应用再选灰度分组，工作流和子任务保持锁定版本。普通任务和评测中心的目标运行（ev:）都用选中的版本校验参数。技能考核（qa:）和独立裁判（ej:）由内部入口构造输入，跳过这段业务模板校验。这三类前缀都保留给平台，外部不能靠请求头切换用途。启用工作台契约时还会校验输入，并对展开后的非空模板再次执行内容检查。</p>
 <pre>if (!old.isEmpty()) return require(a, old.getFirst().runId());
 
 guard.check(a, input.message(), input.inputs());
@@ -375,8 +375,8 @@ if (release == null) {
             published = catalog.version(a, key, route.release());
     }
 }
-boolean assessment = idem.startsWith("qa:");
-if (!assessment) {
+var purpose = Run.Purpose.resolve(idem);
+if (purpose == Run.Purpose.NORMAL || purpose == Run.Purpose.EVALUATION) {
     if (input.inputs() != null
             &amp;&amp; !published.spec().inputNames().containsAll(input.inputs().keySet()))
         throw Fault.invalid("包含应用版本未声明的参数");
@@ -1674,7 +1674,8 @@ document.getElementById('retry29').onclick=()=>document.getElementById('out29').
 <h3>模拟追问 · 把一个案例追到底</h3>
 <details><summary>“既然用表单拦了，为什么还要后端校验？”</summary><p>业务系统可直接用 HTTP 创建运行。表单主要减少输入错误，服务端根据该发布版本强制检查。错误请求不创建任务，避免进入推理阶段。</p></details>
 <details><summary>“工单号格式对了，怎么证明它属于当前员工？”</summary><p>格式匹配、实参与本轮输入一致、对这张工单有访问权是三种检查。平台校验格式、输入一致性与成员的工具对象清单。真实归属还需工单系统核准。</p></details>
-<details><summary>“工具查完了，模型又失败，能不能切个便宜模型？”</summary><p>当前保守处理，工具返回后不换模型、不重试。跨服务传输工具返回涉及数据出域、协议兼容及重复动作。若要放宽，需限定可重放的只读场景并单独验收。</p></details><h3 id="incidentStory">讲深一个难点 · 从第 39 分钟讲到上线判断</h3>
+<details><summary>“工具查完了，模型又失败，能不能切个便宜模型？”</summary><p>当前保守处理，工具返回后不换模型、不重试。跨服务传输工具返回涉及数据出域、协议兼容及重复动作。若要放宽，需限定可重放的只读场景并单独验收。</p></details><p class="note"><b>再准备一个质量案例</b>　如果面试官问“请求全成功就能上线吗”，打开<a href="evaluation-31.html">第 31 课 · 评测方法</a>，再看<a href="evaluation-32.html">按题诊断与配对门禁</a>、<a href="evaluation-33.html">工作台与上线评审</a>。三课是第 30 阶段之后独立交付的评测专题。</p>
+<h3 id="incidentStory">讲深一个难点 · 从第 39 分钟讲到上线判断</h3>
 <p>面试官问“上线前做过哪些优化？”先说你亲自复现到哪一步。下面给出仓库实验能支持的答法。只做过复算，可以说“我重算了这组数据，以下是我的判断”。</p>
 <div class="cause">
 <p><b>现象</b>　第 23 阶段的一小时合成负载中，第 39 分钟完成 738 次。按从小到大排序，取第 ⌈738 × 0.99⌉ = 731 项，得到 4,776 ms。整小时 P99 为 1,466 ms。聚合粒度不同，定位问题要保留分钟窗口。</p>

@@ -21,6 +21,11 @@ public record RagMode(
         io.cloudweave.production.LaunchRules launch)
         implements ExecutionMode {
     private static final String REFUSAL = "没有找到足够的授权资料，无法确认答案。";
+
+    public static boolean refused(String answer) {
+        return REFUSAL.equals(answer);
+    }
+
     private static final Pattern REFERENCE = Pattern.compile("\\[([0-9]+)]");
 
     public AgentSpec.Mode mode() {
@@ -76,6 +81,10 @@ public record RagMode(
                 new SystemMessage(system + "\n" + grounding + "禁止伪造编号。依据不足只输出 NO_EVIDENCE。"));
         e.messages.add(e.messages.size() - 1, new UserMessage(context.toString()));
         e.citations = List.copyOf(citations);
+        if (e.task.evaluation())
+            e.diagnostic(
+                    "evidence",
+                    Map.of("ids", citations.stream().map(Run.Citation::sourceId).toList()));
     }
 
     static String toolGrounding(int count) {

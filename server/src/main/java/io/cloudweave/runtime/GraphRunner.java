@@ -83,7 +83,7 @@ public class GraphRunner implements ReleaseCheck {
             prompt +=
                     "\n仅输出符合以下 JSON Schema 的对象，不使用代码围栏。资料编号只放在字符串值中。\n" + e.spec.studio().output();
         if (skill != null) prompt += skill.prompt();
-        if (e.spec.studio() != null)
+        if (e.spec.studio() != null || e.task.evaluation())
             e.diagnostic(
                     "prepare",
                     Map.of(
@@ -92,11 +92,16 @@ public class GraphRunner implements ReleaseCheck {
                             "structured",
                             e.spec.structured(),
                             "skills",
-                            selection == null ? List.of() : selection.refs()));
+                            selection != null
+                                    ? selection.refs()
+                                    : e.spec.skillRef() == null
+                                            ? List.of()
+                                            : List.of(e.spec.skillRef())));
         if (!e.spec.usesTools() && !e.spec.skill().isBlank())
             prompt += "\n遵循以下已发布操作规范。\n" + e.spec.skill();
         e.messages.add(new SystemMessage(prompt));
-        if (e.spec.usesHistory()) memory.prepare(e);
+        // Evaluation questions never borrow the administrator's personal memory.
+        if (e.spec.usesHistory() && !e.task.evaluation()) memory.prepare(e);
         var input = e.task.input();
         String suffix =
                 input.inputs() == null || input.inputs().isEmpty()

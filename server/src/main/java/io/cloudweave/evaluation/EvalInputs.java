@@ -198,7 +198,10 @@ final class EvalInputs {
     }
 
     private static String text(String value, int max) {
-        if (value == null || value.length() > max || value.indexOf(0) >= 0)
+        if (value == null
+                || value.length() > max
+                || value.indexOf(0) >= 0
+                || value.codePoints().anyMatch(ch -> Character.getType(ch) == Character.SURROGATE))
             throw Fault.invalid("字段为空、含无效字符或超长");
         return value;
     }

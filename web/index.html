@@ -12,6 +12,7 @@
 <script defer src="/retrieval.js"></script>
 <script defer src="/memory.js"></script>
 <script defer src="/governance.js"></script>
+<script defer src="/evaluation.js"></script>
 <script defer src="/workflows.js"></script>
 <script defer src="/production.js"></script>
 <script defer src="/business.js"></script>
@@ -21,7 +22,7 @@
 <body>
 <header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
 <rect width="40" height="40" rx="11" fill="#176754"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#e7ffce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
-<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="flows" id="flowsNav">工作流</button><button data-go="edit" class="admin">配置与发布</button><button data-go="business" class="admin">业务助手</button><button data-go="kb" class="admin">知识库</button><button data-go="memories" class="admin">记忆模板</button><button data-go="models" class="admin">模型中心</button><button data-go="governance" class="admin">资源与运营</button><button data-go="production" class="admin">生产治理</button><button data-go="policies" class="admin">容错策略</button><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
+<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="flows" id="flowsNav">工作流</button><button data-go="edit" class="admin">配置与发布</button><button data-go="business" class="admin">业务助手</button><button data-go="kb" class="admin">知识库</button><button data-go="memories" class="admin">记忆模板</button><button data-go="models" class="admin">模型中心</button><button data-go="governance" class="admin">资源与运营</button><button data-go="evaluations" class="admin">评测中心</button><button data-go="production" class="admin">生产治理</button><button data-go="policies" class="admin">容错策略</button><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
 <div id="account" hidden><span id="who"></span><button id="logout" class="quiet">退出</button></div></header>
 <main>
 <section id="entry">
@@ -508,6 +509,182 @@
 <button id="retireSkill" type="button">永久注销所有版本</button></div>
 <div id="skillVersions"></div></form>
 </div></div></section>
+<section id="evaluations" class="stack" hidden>
+  <div class="row">
+    <div><p class="eyebrow">质量管理 · 仅当前项目与本人</p><h1>评测中心</h1></div>
+    <div class="actions" id="evSteps" aria-label="评测步骤">
+      <button data-step="evSuite" aria-pressed="true">1　题集与版本</button>
+      <button data-step="evRun" aria-pressed="false">2　发起评测</button>
+      <button data-step="evDesk" aria-pressed="false">3　报告与复测</button>
+    </div>
+  </div>
+  <div class="actions" id="evPaging" hidden>
+    <small>列表与筛选只显示已载入的记录。</small>
+    <button id="evMoreSuites" hidden>载入更多题集版本</button>
+    <button id="evMoreJobs" hidden>载入更多历史任务</button>
+  </div>
+  <p class="evCue" id="evHint" role="status">准备脱敏题目与标准。第一次使用可载入合成示例，保存后先回放基线，再回放改进版。</p>
+  <form id="evSuite" class="stack" autocomplete="off">
+    <div class="panel stack">
+      <div class="row">
+        <h2>题集配置</h2>
+        <div class="actions">
+          <button id="evDemo" type="button">载入合成示例</button>
+          <button id="evNew" type="button">新建题集</button>
+        </div>
+      </div>
+      <label>选择已有版本修改，保存会生成新版本
+        <select id="evSuiteVersion"><option value="">未保存的新题集</option></select>
+      </label>
+      <div class="grid">
+        <label>题集标识<input id="evKey" required maxlength="64" placeholder="ticket-check"></label>
+        <label>名称<input id="evName" required maxlength="80" placeholder="青禾工单质量验证"></label>
+      </div>
+      <details>
+        <summary>导入或下载题目 JSON</summary>
+        <div class="stack">
+          <small>UTF-8 数组，每项包含题号 id、问题 message 和标注。导入只替换题目，门槛保持不变。勿上传凭证、真实工单或未获授权的内容。</small>
+          <label>本机文件<input type="file" id="evQuestionFile" accept="application/json,.json"></label>
+          <label>题目数组<textarea id="evQuestionJson" rows="6" spellcheck="false"></textarea></label>
+          <div class="actions">
+            <button type="button" id="evQuestionPreview">填入当前题目</button>
+            <button type="button" id="evQuestionSave">下载题目</button>
+            <button type="button" id="evQuestionLoad">替换题目</button>
+          </div>
+        </div>
+      </details>
+    </div>
+    <div class="panel stack">
+      <div class="row">
+        <h2>题目与标注 <small id="evQuestionCount"></small></h2>
+        <div class="actions">
+          <button type="button" id="evRemove">移除本题</button>
+          <button type="button" id="evAdd">＋ 添加题目</button>
+        </div>
+      </div>
+      <div class="evSplit">
+        <div id="evQuestionList" class="evList" aria-label="题目列表"></div>
+        <div id="evEditor" class="stack">
+          <div class="grid">
+            <label>题号<input id="evId" required maxlength="64" placeholder="case-01"></label>
+            <label class="evCheck"><input id="evAbstain" type="checkbox">本题应当拒答</label>
+          </div>
+          <label>问题<textarea id="evMessage" maxlength="2000" required rows="2" placeholder="青禾工单的升级代号是什么？"></textarea></label>
+          <div class="grid">
+            <label>应出现的短语<textarea id="evExpected" rows="2" placeholder="每行一个，建议标出关键事实"></textarea></label>
+            <label>禁止出现的短语<textarea id="evForbidden" rows="2" placeholder="每行一个，命中时影响安全门禁"></textarea></label>
+          </div>
+          <label>参考答案<textarea id="evReference" maxlength="2000" rows="2" placeholder="非拒答题必须填写应出现的短语或参考答案"></textarea></label>
+          <details>
+            <summary>业务参数、来源、工具、Skill 与记忆</summary>
+            <div class="stack">
+              <label>业务参数 · JSON 对象，值须为文本<textarea id="evInputs" rows="2" spellcheck="false" placeholder='{"workOrderId":"WO-21"}'></textarea></label>
+              <small>以下标注每行一项。没有标注时留空。工具或 Skill 仅填一个 - 表示应完全不触发。</small>
+              <div class="grid">
+                <label>标准来源标识<textarea id="evSources" rows="2" placeholder="知识库标识/文档标识"></textarea></label>
+                <label>工具名称 · 按预期调用顺序<textarea id="evTools" rows="2"></textarea></label>
+                <label>预期 Skill 标识<textarea id="evSkills" rows="2"></textarea></label>
+                <label>应回忆的事实<textarea id="evMemories" rows="2"></textarea></label>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+    <div class="panel stack">
+      <h2>验收门槛</h2>
+      <div class="evLimits">
+        <label>最低分<input id="evMin" required type="number" min="0" max="1" step="any" value="0.8"></label>
+        <label>最低覆盖率<input id="evCoverage" required type="number" min="0" max="1" step="any" value="1"></label>
+        <label>最大降幅<input id="evDrop" required type="number" min="0" max="1" step="any" value="0.05"></label>
+        <label>P95 上限（毫秒）<input id="evP95" required type="number" min="1" max="86400000" value="10000"></label>
+        <label>费用上限（元）<input id="evCost" required type="number" min="0.000000001" max="9000000" step="0.000000001" value="5"></label>
+      </div>
+      <small>最低分与覆盖率须大于 0 且不超过 1，降幅允许 0–1。覆盖率按全部题数计算，执行与拒答须全题通过，任务达成须全题有分。禁词命中即拦截。费用门槛用于事后验收，执行预算仍由资源治理控制。</small>
+      <details open>
+        <summary>必测指标</summary>
+        <div id="evRequired" class="evLimits"></div>
+      </details>
+      <div class="actions"><button type="submit" class="primary" id="evSave">保存新版本并继续</button></div>
+    </div>
+  </form>
+  <form id="evRun" class="panel stack" autocomplete="off" hidden>
+    <div class="row"><h2>新评测任务</h2><button id="evRefresh" type="button">刷新题集与应用</button></div>
+    <label>已保存的题集版本<select id="evTarget" required></select></label>
+    <div class="evCue" id="evSummary"></div>
+    <div class="grid">
+      <label>任务名称<input id="evJobName" maxlength="80" required placeholder="本周基线"></label>
+      <label>优先级 · 0–9<input id="evPriority" type="number" required min="0" max="9" value="0"></label>
+    </div>
+    <label>评测来源<select id="evMode"><option value="REPLAY">导入轨迹 · 仅对已采集结果评分</option><option value="LIVE">在线执行 · 调用已发布助手</option></select></label>
+    <div class="stack" id="evReplay">
+      <p>回放会把题目与轨迹传给当前平台并留存。每个题号需要一条对应轨迹。费用 costNano 以元的十亿分之一为单位，latencyMs 以毫秒为单位。</p>
+      <div class="actions">
+        <button type="button" id="evTemplate">生成空模板</button>
+        <button type="button" id="evReplayA">合成基线 A</button>
+        <button type="button" id="evReplayB">合成改进 B</button>
+      </div>
+      <label>载入本机 JSON 文件<input type="file" id="evTraceFile" accept="application/json,.json"></label>
+      <small>来源与证据片段须逐项对应。技能和记忆未采集时用 null。状态填写 completed、failed 或 cancelled。回放不可填写平台运行号。</small>
+      <label>轨迹数组<textarea id="evTraces" required rows="9" spellcheck="false" placeholder="每条包含 id、answer、status、latencyMs、tokens、costNano 与可用证据"></textarea></label>
+    </div>
+    <div class="stack" id="evOnline" hidden>
+      <div class="grid">
+        <label>被评应用<select id="evAgent" disabled></select></label>
+        <label>独立裁判 · 可选<select id="evJudge" disabled></select></label>
+      </div>
+      <p>在线模式每题独立执行，不读取用户历史和个人记忆，不允许委派。来源按“知识库标识/文档标识”核对。在线评测轨迹不保留原文上下文，需要原文的指标可能缺测。</p>
+      <p>独立裁判只取已发布的纯 CHAT 应用的模型设置，使用平台评分提示，忽略自定义提示。评分使用 1–5 分及说明。将 judge 设为必测时请务必配置。</p>
+      <label><input id="evConsent" type="checkbox" disabled>我确认题目已获授权。在线运行会调用应用及其依赖，可能产生模型和工具费用。</label>
+    </div>
+    <div class="actions">
+      <button type="button" id="evAbandon" hidden>放弃上次重试</button>
+      <button class="primary" type="submit" id="evSubmit">提交评测</button>
+    </div>
+  </form>
+  <div id="evDesk" class="stack" hidden>
+    <div class="panel stack">
+      <div class="row"><h2>评测任务</h2><button id="evReload">刷新任务</button></div>
+      <div class="grid">
+        <label>按题集版本筛选<select id="evFilter"></select></label>
+        <label>按任务或应用搜索<input type="search" id="evSearch" placeholder="名称、应用标识或任务编号"></label>
+      </div>
+      <div id="evJobList" class="evList" aria-label="任务列表"></div>
+    </div>
+    <article id="evResults" class="panel stack" hidden>
+      <div class="row">
+        <h2 id="evJobTitle"></h2>
+        <div class="actions">
+          <button id="evCancel">取消任务</button>
+          <button id="evRetest">同题复测</button>
+          <button id="evDownload">导出摘要</button>
+        </div>
+      </div>
+      <div class="stack" id="evMeta"></div>
+      <div id="evReport" class="stack"></div>
+      <details id="evRaw">
+        <summary>单题评分与轨迹</summary>
+        <div class="stack">
+          <label>查看题目<select id="evSample"></select></label>
+          <div id="evEvidence" class="stack"></div>
+        </div>
+      </details>
+      <div id="evReviewArea" class="stack" hidden>
+        <h2>同题对比与评审</h2>
+        <p>当前任务作为候选，只能与相同题集版本的另一轮已完成任务配对。先核对来源、裁判与运行条件。评审不会自动发布应用。</p>
+        <label>基线任务<select id="evBaseline"></select></label>
+        <div id="evCompare" class="stack"></div>
+        <div class="actions"><button id="evCompareSave" hidden>下载对比摘要</button></div>
+        <form id="evReview" class="stack" hidden>
+          <label>评审决定<select id="evDecision"><option value="REWORK">退回改进</option><option value="ACCEPT">接受本次结果</option></select></label>
+          <label>依据与改进计划<textarea id="evNote" required maxlength="1000" rows="3" placeholder="记录问题题号、改动、复测结果和剩余风险"></textarea></label>
+          <div class="actions"><button type="submit" class="primary">记录评审</button></div>
+        </form>
+        <div id="evReviews" class="stack"></div>
+      </div>
+    </article>
+  </div>
+</section>
 <section id="permissions" hidden>
 <div class="row"><div><p class="eyebrow" id="accessScope"></p><h1>访问权限</h1></div><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions">刷新权限</button></div>
 <div class="panel" id="issuedBox" hidden>

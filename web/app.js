@@ -104,6 +104,7 @@ async function go(id) {
   if (id === 'flows') await loadFlows();
   if (id === 'business') await loadBusiness();
   if (id === 'production') await loadProduction();
+  if (id === 'evaluations') await loadEvaluations(visit);
   if (id === 'home') {
     await refresh();
     el('search').value = '';

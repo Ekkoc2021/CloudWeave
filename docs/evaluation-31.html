@@ -13,7 +13,7 @@ section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px s
 @media print{body{background:white}header,pre,output{color:#133f39;background:white}header b,header p{color:#133f39}details,table,.rail{break-inside:avoid}main{padding:0}nav,button{display:none}}
 </style></head><body><main>
 <nav><b>CloudWeave　/　评测中心</b><a href="guide.html#roadmap">Agent 主线</a><a href="#exercise">动手推演</a><a href="#oral">面试练习</a></nav>
-<header><b>AGENT EVALUATION　 /　 31</b><h1>助手答完了，任务就算成功吗？</h1><p>从答错一个代号开始，学会制作题集、读轨迹和核对评分。无需模型密钥就能完成两次推演。</p></header>
+<header><b>AGENT EVALUATION　 /　 31</b><h1>助手答完了，任务就算成功吗？</h1><p>从一个错代号学会制题、读轨迹、核对评分。两次推演都无需模型密钥。</p></header>
 <section><small>01　/　先找一个坏答案</small><h2>请求返回成功，为什么验收失败？</h2>
 <p>青禾工单的升级代号是 QH73。助手在半秒内答了 QH82，还给出了可点击的旧资料。请求确实完成了，业务结论却错了。只盯 HTTP 200 或平均耗时会漏掉这次事故。</p>
 <div class="rail"><div><b>Question 题目</b>期望 QH73<br>禁用 QH82</div><div><b>Trace 轨迹</b>实际答 QH82<br>引用旧规范</div><div><b>Evaluator 评分</b>执行 1，任务 0<br>禁词检查 0</div><div><b>Sample 证据</b>保留原题号<br>标注失败原因</div></div>

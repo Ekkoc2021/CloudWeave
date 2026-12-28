@@ -108,6 +108,30 @@ public class RunStore {
         return child;
     }
 
+    /** Internal-only evaluation keys. The coordinator and admission commit in one transaction. */
+    @Transactional
+    public Run evaluate(
+            Actor a,
+            String key,
+            UUID release,
+            UUID job,
+            int position,
+            Run.Input input,
+            boolean judge) {
+        a.manage();
+        if (input.conversationId() != null || input.message().length() > 16000)
+            throw Fault.invalid("评测输入须独立且不超过16000字");
+        return admit(
+                a,
+                key,
+                (judge ? "ej:" : "ev:") + job + ":" + position,
+                input,
+                Objects.requireNonNull(release),
+                null,
+                null,
+                null);
+    }
+
     /** Reserved namespace. Public run keys never contain a colon. */
     @Transactional
     public Run assess(Actor a, String key, UUID release, UUID test, String questions) {
@@ -169,8 +193,8 @@ public class RunStore {
                     published = catalog.version(a, key, route.release());
             }
         }
-        boolean assessment = idem.startsWith("qa:");
-        if (!assessment) {
+        var purpose = Run.Purpose.resolve(idem);
+        if (purpose == Run.Purpose.NORMAL || purpose == Run.Purpose.EVALUATION) {
             if (input.inputs() != null
                     && !published.spec().inputNames().containsAll(input.inputs().keySet()))
                 throw Fault.invalid("包含应用版本未声明的参数");
@@ -243,7 +267,7 @@ and (task_release is null or (task_release=? and bound_run is null))
                             published.id());
             if (bound != 1) throw Fault.conflict("任务授权已失效、已绑定或版本不一致");
         }
-        if (assessment)
+        if (purpose != Run.Purpose.NORMAL)
             db.update("update cw_run set assessment=true,memory_eligible=false where id=?", id);
         if (trial != null) db.update("update cw_run set trial=? where id=?", trial, id);
         if (flow != null)
@@ -417,7 +441,7 @@ update cw_run set status='running',assessment_claimed=assessment,progress_at=clo
                                                 rs.getTimestamp("auth_until") == null
                                                         ? null
                                                         : rs.getTimestamp("auth_until").toInstant(),
-                                                rs.getBoolean("assessment")))
+                                                Run.Purpose.resolve(rs.getString("idem_key"))))
                         .stream()
                         .findFirst();
         next.ifPresent(task -> append(task.run().runId(), "run.started", Map.of()));

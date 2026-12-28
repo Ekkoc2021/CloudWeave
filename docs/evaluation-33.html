@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudWeave · 33 · 从工作台跑到发布评审</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:#f1f6f4;color:#173d39;font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1000px;margin:auto;padding:28px 24px 70px}a{color:#076b59;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;font-size:14px}nav{margin-bottom:20px}nav b{letter-spacing:.06em;margin-right:auto}
+header{position:relative;padding:clamp(27px,4.7vw,61px);color:#f8fffc;border-radius:23px;background:radial-gradient(ellipse at 96% 130%,#5a9a89 0 14%,transparent 14.3% 21%,#24695f 21.4% 28%,transparent 28.3% 36%,#215951 36.4% 40%,transparent 40.3%),linear-gradient(100deg,#0c3432,#155548)}
+header b{font-size:13px;letter-spacing:.13em;color:#b9ee94}h1{line-height:1.32;font-size:clamp(28px,4vw,45px);margin:13px 0 18px}header p{margin:0;max-width:630px;color:#dcf0e4}
+section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px solid #d6e6e0;border-radius:16px}section>small{font-size:13px;color:#14735e;letter-spacing:.12em;font-weight:bold}h2{margin:3px 0 12px;font-size:clamp(21px,2.6vw,28px);line-height:1.45}h3{font-size:18px;margin:21px 0 7px}p{margin:10px 0}code,pre,output{font:14px/1.75 Consolas,monospace;overflow-wrap:anywhere}code{color:#07544b;background:#eff7f2;padding:2px 4px;border-radius:5px}pre{white-space:pre-wrap;background:#103f3e;color:#def5ec;padding:18px;border-radius:12px}
+.rail{display:flex;gap:22px;margin:20px 0}.rail>div{position:relative;padding:15px 13px;flex:1;background:#e7f6ef;border-radius:11px;font-size:14px}.rail>div:nth-child(even){background:#e9f0fe;color:#254f74}.rail>div:last-child{background:#fff0d8;color:#854f19}.rail b{display:block;font-size:16px}.rail>div+div:before{content:"→";position:absolute;left:-19px;color:#307463;top:34%;font-size:16px}
+.note,details{padding:14px 19px;border-radius:10px;background:#f2f8f4;margin:11px 0}.note{border-left:4px solid #42917e}summary{cursor:pointer;font-weight:600}
+.scroll{overflow:auto}table{font-size:14px;width:100%;border-collapse:collapse;min-width:585px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #dfeae6;padding:10px 15px}th{background:#eef6f3}td:first-child{font-weight:600}button,select{font:inherit;font-size:15px;border:1px solid #89ac9e;cursor:pointer;color:inherit;border-radius:8px;background:white;padding:7px 12px;max-width:100%;margin:4px 6px 4px 0}button[aria-pressed=true]{color:white;background:#166951}output{display:block;padding:12px 16px;background:#133f39;border-radius:9px;color:#d5f7b8;margin:12px 0}input[type=range]{accent-color:#156958;vertical-align:middle;width:min(310px,100%)}
+@media(max-width:700px){main{padding:16px 12px 45px}.rail{flex-direction:column;gap:21px}.rail>div+div:before{content:"↓";left:18px;top:-25px}header{background:#0c403b}nav b{width:100%}section{margin-top:16px}p,li,td{overflow-wrap:anywhere}ul,ol{padding-left:22px}}
+@media print{body{background:white}header,pre,output{color:#133f39;background:white}header b,header p{color:#133f39}details,table,.rail{break-inside:avoid}main{padding:0}nav,button{display:none}}
+</style></head><body><main>
+<nav><b>CloudWeave　/　评测中心</b><a href="guide.html#roadmap">Agent 主线</a><a href="#exercise">动手推演</a><a href="#oral">面试练习</a></nav>
+<header><b>AGENT EVALUATION　 /　 33</b><h1>从工作台跑到发布评审</h1><p>用 CloudWeave 跑一次失败基线，再用同一份题复测。沿着运行号检查来源、用量和审批记录，学习怎样在发布前发现退化。</p></header>
+<section><small>01　/　选择进入方式</small><h2>先想清楚要比较什么</h2>
+<p>客服经理问“这个版本上线，会不会又把修复时间说成今天六点？”先拿出同一组有标准的题，让旧版和候选各答一次。看清哪几题变差，再决定保留、退回还是继续试验。</p>
+<div class="rail"><div><b>题集与版本</b>先写标准<br>锁定门槛</div><div><b>发起评测</b>导入轨迹<br>或调用助手</div><div><b>报告与复测</b>逐题找原因<br>只改一个变量</div><div><b>评审与核对</b>检查配对和成本<br>人工记录结论</div></div>
+<p>用管理员身份登录 CloudWeave，在导航中打开<b>评测中心</b>。题集和记录限定在当前项目、客户端授权代次和本人。普通成员没有评测权限。更换授权代次后，旧记录不会自动转给新身份。</p>
+<div class="scroll"><table><thead><tr><th>要验证的事</th><th>选择</th><th>能证明什么</th></tr></thead><tbody>
+<tr><td>评分公式、报告、复核是否工作</td><td>导入轨迹 REPLAY</td><td>按题号匹配合成或获准轨迹，核验规则。回答和耗时由输入提供，未调用助手。</td></tr>
+<tr><td>已发布的助手能否完成任务</td><td>在线执行 LIVE</td><td>实际走平台 Worker、Graph 或 CHAT 直线路径，记录运行号、工具返回与计量。每题单独开启会话。</td></tr>
+<tr><td>两个版本哪一个更好</td><td>固定题集后分别创建两个批次</td><td>同模式、同题集版本、裁判版本相同才能配对。比较模型时只更换模型，比较提示时只更换指令。</td></tr>
+</tbody></table></div>
+<p class="note">本机阅读 HTML 不会上传任何内容。页面中的“导入轨迹”提交到当前部署的 CloudWeave 数据库。要求只留本机的数据不能提交给远程平台。本次实验全部使用合成题，未读取企业工单。</p></section>
+<section><small>02　/　十分钟跑一遍</small><h2>让三个问题同时验收业务效果和工程行为</h2>
+<ol><li><b>载入合成示例。</b> 查看查规范、查单、拒答三道题。检查必测项 execution、task、abstention。保存新版本并继续。记录题集版本号，别把题集标识和版本 UUID 混用。</li>
+<li><b>复现一次失败。</b> 选择“导入轨迹”，载入“合成基线 A”并提交评测。在报告中点开错误题。旧代号 QH82 和编造的 18:00 导致只有 1/3 题达标。查单答对不代表整批可以发布。</li>
+<li><b>复测修订版。</b> 点“同题复测”，载入“合成改进 B”并提交。核实 3/3，选择 A 为基线。对比时看单题退化、必测覆盖、拒答、时延和费用。第 32 课解释了为什么部分可选指标不再适用。</li>
+<li><b>记录评审。</b> 未通过时只能退回改进。通过后才能选择“接受本次结果”，附具体依据。相同候选与基线只能评一次。要改变结论，按修改方案产生新一轮证据。接受结果不会改变线上流量。</li></ol>
+<p>可以导出题目、诊断和配对结果。只向获准读者分享。回放轨迹和题集可能含文本，运行号也需要按内部数据处理。</p>
+<h3>换成一个真正的在线实验</h3>
+<p>在“配置与发布”准备两个助手或同一助手先后发布两版，见<a href="guide.html#start">第一次发布</a>。把同一个题集依次发给两个版本。在线执行需要明确确认模型和工具费用。要单独评判答案，可选择另一个已发布、无工作台扩展的 CHAT 作为裁判。它使用固定评分指令和所选模型配置，不执行该助手自己的业务指令、工具或记忆。</p>
+<p>若只评手册问答，来源写成 <code>manual/handbook</code>。评测读取进入提示的片段顺序和当时可读的源片段，不能用最终回答的引用顺序代替。工具按成功返回顺序计数，技能看版本引用。另行核对 <code>GET /v1/runs/{runId}</code> 的实际结果。在线样本保留标识、评分和计量，不重复存储回答及资料正文。</p>
+<details><summary>为什么记忆召回是未测？</summary><p>独立运行不会借用管理员的历史与个人记忆，也不会把测试答案变成个人记忆或学习路径。请用经过授权的多轮轨迹做回放。memories 为 null 表示未采集，空数组表示已观察到空召回。在线必测 memory 会在提交时拒绝。异步委派的子任务另有终态，当前评测禁止这类助手。</p></details>
+<details><summary>模型说“我不知道”会得拒答分吗？</summary><p>在线对齐 RAG 的标准拒答信号。普通聊天自由措辞没有统一拒答标志，须另做标注与抽检。不能把超时、工具失败和正确拒答混为一谈。</p></details>
+</section>
+<section><small>03　/　后台如何推进</small><h2>关掉浏览器后，这批题交给谁？</h2>
+<p><a href="../server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java">EvaluationApi</a> 在事务前限制输入大小与类型。<a href="../server/src/main/java/io/cloudweave/evaluation/EvaluationService.java">服务层</a>复核身份、锁定题集、目标和裁判版本。客户端以 Idempotency-Key 提交一次意图，同键同体取得已有任务，改体返回 409。</p>
+<div class="rail"><div><b>① 领取批次</b>跳过已锁行<br>取得本题序号</div><div><b>② 提交子运行</b>原子记下运行号<br>释放数据库锁</div><div><b>③ 后台执行</b>原有资源准入<br>模型与工具</div><div><b>④ 回收终态</b>写评分与游标<br>下一题</div></div>
+<p><a href="../server/src/main/java/io/cloudweave/evaluation/EvalPump.java">EvalPump</a> 每次只推进一个短步骤。<a href="../server/src/main/java/io/cloudweave/evaluation/EvalStore.java">EvalStore</a> 使用 FOR UPDATE SKIP LOCKED，多个副本可以处理不同批次。在线同一批次逐题执行，目标完成后才可能提交裁判。回放每次最多写 8 题。模型调用不占有这把批次锁。</p>
+<p><b>两次崩溃推演。</b> 如果创建子运行和记录运行号之前的事务没有提交，两项一起回滚。提交后重启，下一次直接查原运行号。旧处理者延迟报错时按 generation 判定是否仍有资格写失败。单次模型请求本身若已经在途，进程丢失后仍可能超时失败。批次恢复无法保证外部服务只执行一次。</p>
+<p>状态从 QUEUED 到 RUNNING，再进入 COMPLETED、FAILED 或 CANCELLED。已完成只表示所有题收到评分结果。运行失败的题进入报告，整批调度错误会终止批次。取消对已经发出的请求和已经产生的费用没有追溯效力。</p>
+<div class="note"><b>实测</b>　合成批次提交第 2 题后停掉本机服务，重启后完成 20/20。首条运行号未变，运行号去重后仍有 20 个，计量合计 120 Token。另有一次 100 题逆序回放，最后一批 4 题也正确落库。<a href="verification/33-observations.json">逐题用量与耗时</a></div></section>
+<section id="exercise"><small>04　/　上线决策</small><h2>分数达标，流水线就一定能继续吗？</h2>
+<p>下面假设同一题集、同一评分规则，只有一题可能触发硬性拒绝。改变一个条件，观察哪一步应拦下。练习不会连接服务器。</p>
+<div class="note" id="checks"><label>证据类型　<select id="mode"><option>在线实跑</option><option>文件回放</option></select></label><br>
+<label><input type="checkbox" id="threshold" checked> 批次完整，绝对门槛与配对门槛都通过</label><br>
+<label><input type="checkbox" id="matched" checked> 目标发布版本与这次要放量的版本一致</label><br>
+<label><input type="checkbox" id="approval"> 这个候选与基线已有 ACCEPT 评审记录</label>
+<output id="verdict" aria-live="polite"></output></div>
+<p>用<a href="../scripts/evaluation_gate.py">只读 CI 脚本</a>把上述条件接入发布流水线。环境变量 <code>CW_EVAL_ORIGIN</code> 是可信的 HTTPS 管理端源地址，<code>CW_EVAL_TOKEN</code> 在受控环境注入，须对应同一授权身份。参数由发布计划锁定，不能由候选随意提供。脚本不写评审，也不发布。</p>
+<pre>python scripts/evaluation_gate.py --candidate 候选批次UUID --baseline 基线批次UUID --suite 题集版本UUID --release 本次发布UUID</pre>
+<p>退出码 0 表示上述证据已核验，1 表示条件不满足，2 表示参数、身份、网络或证据读取失败。后两种都要暂停。已发布版本可以先在隔离试点中取得。若环境间的发布 UUID 不同，不能把试点结果直接套到另一份部署。</p>
+<p><b>费用怎么算？</b> 目标运行耗时从受理记录创建到终态。P95 不含等待裁判的时间。Token 和计费包含目标与裁判。表单输入元，API 使用十亿分之一元。批次预算在下一次提交前检查，单次调用仍可能越过阈值。项目预留、限流和账单仍由原平台治理。替身未设置真实单价时，零费用记录不能解释为免费服务。</p></section>
+<section><small>05　/　查表与排障</small><h2>能配置什么，什么条件不能放宽？</h2>
+<div class="scroll"><table><thead><tr><th>变更入口</th><th>配置与范围</th><th>建议</th></tr></thead><tbody>
+<tr><td>题集版本</td><td>1–100 题。最低分与覆盖率在 (0,1]，最大降幅在 [0,1]，P95 毫秒与预算均为正。</td><td>新版本锁定题目和门槛。题号在版本内唯一，评测请求最大 1 MiB。</td></tr>
+<tr><td>运行参数</td><td>优先级 0–9，模式，目标应用、可选裁判或回放数据。</td><td>优先级越高越早选。等候批次按时间增加优先级。提交后不跟随草稿和新版本。</td></tr>
+<tr><td>部署参数</td><td>cw.evaluation.enabled 默认 true，live-enabled 默认 true，max-active 默认 4，tick-ms 默认 250。</td><td>首项控制本实例轮询。第二项控制在线受理与执行。第三项是每项目未终结批次上限 1–50。最后一项是调度间隔，单位毫秒。</td></tr>
+<tr><td>强制约束</td><td>项目与本人隔离，执行、任务、拒答必测。已测禁词违规阻断。不同采集模式不可配对。</td><td>接受评审无法绕过比较结果。在线选择裁判后按必测项核验其得分和覆盖。</td></tr>
+</tbody></table></div>
+<p><a href="evaluation.openapi.json">8 个管理操作及 JSON 契约</a>　·　<a href="../deploy/production/runbook.md">部署与回退</a>　·　<a href="../scripts/evaluation_audit.sql">只读对账</a>　·　<a href="evaluation-32.html">学习配对与诊断</a></p>
+<details><summary>看到 403、404、409、429，分别先查什么？</summary><p>403 核对是否为管理身份、是否允许在线评测。404 核对项目与客户端身份代次。409 先看题集修订、幂等键、裁判版本或已存在的评审。429 区分批次上限与业务运行限额，先查已受理记录，再按返回的等待时间决定是否重试。</p></details>
+<details><summary>报告显示失败，如何回到代码？</summary><p>先查 job.error，再看每题 trace.status 和 runId。如果根本没入队，检查输入与资源准入。运行失败看原运行快照与计量。若生成成功但得分低，核对题集与 <a href="../server/src/main/java/io/cloudweave/evaluation/EvalCapture.java">EvalCapture</a> 的来源、工具、裁判记录。最后对照旧批次，确认改动变量。</p></details></section>
+<section id="oral"><small>06　/　面试与边界</small><h2>两分钟回答 · 为什么没让模型直接决定上线？</h2>
+<p>以青禾工单开场。把“回答对不对”拆成标注事实、来源、工具、拒答和预算。模型给出一个语义信号，平台用规则核对不能出错的条件。把可观测事实和未测项一起交给审核人。若改进后均分更高，先查看哪几道旧题变差，再决定是否接受。</p>
+<details><summary>如何证明这个系统能复现？</summary><p>能固定的是题集、应用与裁判的发布版本和记录的评分数据。模型输出、实时系统状态、文档更新仍可能变化。要解释一次回退，就要记录检索版本和调用环境，用授权轨迹复放，必要时独立盲评。</p></details>
+<details><summary>能写进简历的指标是什么？</summary><p>按本人实际参与情况讲“在隔离环境中验证了 100 题乱序配对、四路同键重试、20 题重启续跑和只读 CI 阻断”。讲清每一项如何核对。不能把合成题的改善写成真实生产线准确率。</p></details>
+<p class="note">参考 knowledge2 ch10–14、ext06–10。当前支持手工组题、可解释规则归因、工作台评审与外部流水线只读查验。没有自动改写线上提示、自动放量或任意脚本执行。评测使用合成数据。生产仍需真实业务盲标、成本校准、数据留存审批和目标环境容量验证。</p></section>
+<footer><a href="verification/33-lab.txt">自测与审查</a><a href="guide.html#roadmap">学习路线</a><a href="evaluation-31.html">回看 · 评分方法</a></footer>
+</main><script>const el=id=>document.getElementById(id);
+function update(){
+ const note=el('mode').selectedIndex?'拦截 · 文件回放不能证明该发布版本已执行':
+   !el('threshold').checked?'拦截 · 核对失败题与配对差异':
+   !el('matched').checked?'拦截 · 评测版本与目标版本不同':
+   !el('approval').checked?'拦截 · 等待这组基线和候选的明确评审':
+   '通过本项证据核验 · 仍需完成业务、安全和运维审批';
+ el('verdict').textContent=note;
+}
+el('checks').addEventListener('change',update);update();</script></body></html>

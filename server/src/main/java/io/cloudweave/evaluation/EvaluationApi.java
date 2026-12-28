@@ -1,0 +1,120 @@
+package io.cloudweave.evaluation;
+
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.*;
+import com.fasterxml.jackson.databind.cfg.CoercionAction;
+import com.fasterxml.jackson.databind.cfg.CoercionInputShape;
+import com.fasterxml.jackson.databind.type.LogicalType;
+
+import io.cloudweave.common.*;
+import io.cloudweave.evaluation.EvalInputs.*;
+import io.cloudweave.evaluation.EvalRecords.*;
+import io.cloudweave.identity.*;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
+import java.util.*;
+
+@RestController
+@RequestMapping("/admin/evaluations")
+public class EvaluationApi {
+    private static final int LIMIT = 1024 * 1024;
+    private final ObjectMapper strict;
+    private final EvaluationService service;
+
+    EvaluationApi(EvaluationService service, Json json) {
+        this.service = service;
+        this.strict =
+                json.mapper()
+                        .copy()
+                        .enable(
+                                DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,
+                                DeserializationFeature.FAIL_ON_TRAILING_TOKENS,
+                                DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+                        .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
+                        .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
+        for (var type : List.of(LogicalType.Float, LogicalType.Integer, LogicalType.Boolean))
+            this.strict
+                    .coercionConfigFor(type)
+                    .setCoercion(CoercionInputShape.String, CoercionAction.Fail);
+        for (var shape :
+                List.of(
+                        CoercionInputShape.Integer,
+                        CoercionInputShape.Float,
+                        CoercionInputShape.Boolean))
+            strict.coercionConfigFor(LogicalType.Textual).setCoercion(shape, CoercionAction.Fail);
+    }
+
+    // Body size and schema are checked before taking a transaction or a JDBC connection.
+    private <T> T read(HttpServletRequest request, Class<T> type) {
+        try {
+            if (request.getContentLengthLong() > LIMIT) throw large();
+            byte[] bytes = request.getInputStream().readNBytes(LIMIT + 1);
+            if (bytes.length > LIMIT) throw large();
+            var parsed = strict.readValue(bytes, type);
+            if (parsed == null) throw Fault.invalid("请求体不能为空");
+            return parsed;
+        } catch (IOException ex) {
+            throw Fault.invalid("评测请求必须是字段和类型正确的 JSON");
+        }
+    }
+
+    private static Fault large() {
+        return new Fault(413, "EVAL_SIZE", "单次提交最多 1 MiB");
+    }
+
+    @GetMapping("/suites")
+    public List<Suite> list(@Caller Actor a, @RequestParam(defaultValue = "0") int offset) {
+        a.manage();
+        return service.list(a, offset);
+    }
+
+    @PostMapping(value = "/suites", consumes = "application/json")
+    public Suite save(@Caller Actor a, HttpServletRequest request) {
+        a.manage();
+        return service.save(a, read(request, Draft.class));
+    }
+
+    @GetMapping("/jobs")
+    public List<Job> jobs(@Caller Actor a, @RequestParam(defaultValue = "0") int offset) {
+        a.manage();
+        return service.jobs(a, offset);
+    }
+
+    @PostMapping(value = "/jobs", consumes = "application/json")
+    public Job start(
+            @Caller Actor a,
+            @RequestHeader("Idempotency-Key") String key,
+            HttpServletRequest request) {
+        a.manage();
+        return service.start(a, key, read(request, Launch.class));
+    }
+
+    @GetMapping("/jobs/{id}")
+    public Detail detail(@Caller Actor a, @PathVariable UUID id) {
+        a.manage();
+        return service.detail(a, id);
+    }
+
+    @PostMapping("/jobs/{id}/cancel")
+    public Detail cancel(@Caller Actor a, @PathVariable UUID id) {
+        a.manage();
+        return service.cancel(a, id);
+    }
+
+    @GetMapping("/jobs/{id}/compare")
+    public EvalReports.Comparison compare(
+            @Caller Actor a, @PathVariable UUID id, @RequestParam UUID baseline) {
+        a.manage();
+        return service.compare(a, id, baseline);
+    }
+
+    @PostMapping(value = "/jobs/{id}/review", consumes = "application/json")
+    public Review review(@Caller Actor a, @PathVariable UUID id, HttpServletRequest request) {
+        a.manage();
+        return service.review(a, id, read(request, Decision.class));
+    }
+}
