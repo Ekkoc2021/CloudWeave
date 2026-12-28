@@ -102,7 +102,7 @@
 <a href="#resilience"><span>18</span>容错策略中心</a>
 <a href="#measure"><span>19</span>验证与方案对照</a>
 <a href="#tenancy"><span>20</span>租户与授权推演</a>
-<a href="#capabilities"><span>21</span>MCP 与 Skill 推演</a><a href="#retrievalLab"><span>22</span>RAG 检索与评测</a><a href="#memoryLab"><span>23</span>会话记忆与压缩</a><a href="#opsLab"><span>24</span>资源、账单与链路</a><a href="#workflowLab"><span>25</span>多 Agent 与恢复</a><a href="#productionLab"><span>26</span>沙盒、灰度与恢复</a><a href="#launchLab"><span>27</span>生产准入与压测</a><a href="#businessLab"><span>28</span>派单与查证</a><a href="#scaleLab"><span>29</span>长期记忆与性能</a><a href="#pilotLab"><span>30</span>生产线试点与盲评</a><a href="#evidenceLab"><span>31</span>成本与证据判断</a><a href="#windowLab"><span>32</span>准入锁与实体证据</a><a href="#studioLab"><span>33</span>配置与工具实战</a><a href="#intelligenceLab"><span>34</span>语义路由与子任务</a><a href="#experienceLab"><span>35</span>慢请求与经验学习</a><a href="#qualityLab"><span>36</span>极端延迟与盲评</a></nav><footer><button id="print">打印 / 存为 PDF ↗</button></footer></aside>
+<a href="#capabilities"><span>21</span>MCP 与 Skill 推演</a><a href="#retrievalLab"><span>22</span>RAG 检索与评测</a><a href="#memoryLab"><span>23</span>会话记忆与压缩</a><a href="#opsLab"><span>24</span>资源、账单与链路</a><a href="#workflowLab"><span>25</span>多 Agent 与恢复</a><a href="#productionLab"><span>26</span>沙盒、灰度与恢复</a><a href="#launchLab"><span>27</span>生产准入与压测</a><a href="#businessLab"><span>28</span>派单与查证</a><a href="#scaleLab"><span>29</span>长期记忆与性能</a><a href="#pilotLab"><span>30</span>生产线试点与盲评</a><a href="#evidenceLab"><span>31</span>成本与证据判断</a><a href="#windowLab"><span>32</span>准入锁与实体证据</a><a href="#studioLab"><span>33</span>配置与工具实战</a><a href="#intelligenceLab"><span>34</span>语义路由与子任务</a><a href="#experienceLab"><span>35</span>慢请求与经验学习</a><a href="#qualityLab"><span>36</span>极端延迟与盲评</a><a href="#launch25"><span>37</span>容量、限流与预算</a></nav><footer><button id="print">打印 / 存为 PDF ↗</button></footer></aside>
 <main><div class="paper"><header><svg viewBox="0 0 370 320" aria-hidden="true"><path d="M18 340 C 30 120, 320 260, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M29 340 C 30 126, 320 250, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M40 340 C 30 132, 320 240, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M51 340 C 30 138, 320 230, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M62 340 C 30 144, 320 220, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M73 340 C 30 150, 320 210, 310 -40" stroke="#d7ee8a" stroke-width="3" fill="none"/><path d="M84 340 C 30 156, 320 200, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M95 340 C 30 162, 320 190, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M106 340 C 30 168, 320 180, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M117 340 C 30 174, 320 170, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M128 340 C 30 180, 320 160, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/><path d="M139 340 C 30 186, 320 150, 310 -40" stroke="#77d7bc" stroke-width="1.2" fill="none"/></svg>
 <div class="label">CLOUDWEAVE &nbsp; / &nbsp; AGENT ENGINEERING</div>
 <h1>Agent 原理与面试实战</h1><p>从一张工单学会解释模型决策、检索、工具和容错。先推演，再读 Java 源码，最后用 77 道题练习回答和追问。</p>
@@ -1760,6 +1760,40 @@ python scripts/blind_eval.py score .blind-local/r1 .blind-local/report.json --k 
 <details class="aclDrill"><summary>多人复核等于杜绝作弊吗？</summary><p>它能阻止同一成员重复投票和出题人自批。若组织给同一个人分配多个成员号，仍可能绕开分工。生产接入要统一企业主体、核查多人共享账号，并对测试题来源独立抽查。</p></details>
 <p>跟读代码　<a href="../server/src/main/java/io/cloudweave/governance/AtomicBilling.java">事务边界</a> · <a href="../server/src/main/resources/db/migration/V21__atomic_billing.sql">计费函数</a> · <a href="../server/src/main/java/io/cloudweave/runtime/QualityJudge.java">无工具评测</a> · <a href="../server/src/main/java/io/cloudweave/skill/SkillQuality.java">评分</a> · <a href="../server/src/main/java/io/cloudweave/skill/SkillFeedback.java">反馈</a></p>
 <p>实验证据　<a href="../scripts/fixtures/quality24.json">合成题单</a> · <a href="verification/24-tests.txt">自测与复现</a> · <a href="verification/24-review.txt">审查与边界</a> · <a href="verification/24-performance.json">三组对照</a> · <a href="verification/24-saturation.json">整小时明细</a> · <a href="../scripts/phase24_report.py">离线复算</a></p>
+</section>
+<section id="launch25">
+<div class="label">37 / 第 25 阶段 · 容量、限流与预算</div><h2>500 人使用，究竟要多少并发？</h2>
+<p>主管问“500 人能不能用”，先问每人发几次、集中在哪一小时、每次要等多久。在线的人可以只看历史消息。一个任务可能有多次推理，提交、看事件和读结果又各占一次 HTTP 请求。</p>
+<figure><div class="figtitle"><b>图 37</b>容量、限流与预算</div><div class="scroll"><svg viewBox="0 0 876 118" role="img" style="display:block;min-width:700px;width:100%" aria-label="业务需求，峰值到达，资源占用，压测校准"><g transform="translate(4 10)"><rect width="202" height="94" rx="14" fill="#e4f3f1"/><text x="16" y="25" font-size="12" fill="#46646d">01</text><text x="101" y="48" font-weight="bold" font-size="16" text-anchor="middle" fill="#163a43">业务需求</text><text x="101" y="75" text-anchor="middle" font-size="13" fill="#344b58">人数 × 每日任务</text></g><path d="M209 57 h12 m-5 -5 l5 5 -5 5" fill="none" stroke="#497876" stroke-width="2"/><g transform="translate(225 10)"><rect width="202" height="94" rx="14" fill="#e6f0fb"/><text x="16" y="25" font-size="12" fill="#46646d">02</text><text x="101" y="48" font-weight="bold" font-size="16" text-anchor="middle" fill="#163a43">峰值到达</text><text x="101" y="75" text-anchor="middle" font-size="13" fill="#344b58">日内集中程度</text></g><path d="M430 57 h12 m-5 -5 l5 5 -5 5" fill="none" stroke="#497876" stroke-width="2"/><g transform="translate(446 10)"><rect width="202" height="94" rx="14" fill="#fff2d4"/><text x="16" y="25" font-size="12" fill="#46646d">03</text><text x="101" y="48" font-weight="bold" font-size="16" text-anchor="middle" fill="#163a43">资源占用</text><text x="101" y="75" text-anchor="middle" font-size="13" fill="#344b58">时长决定并发</text></g><path d="M651 57 h12 m-5 -5 l5 5 -5 5" fill="none" stroke="#497876" stroke-width="2"/><g transform="translate(667 10)"><rect width="202" height="94" rx="14" fill="#e9f4dc"/><text x="16" y="25" font-size="12" fill="#46646d">04</text><text x="101" y="48" font-weight="bold" font-size="16" text-anchor="middle" fill="#163a43">压测校准</text><text x="101" y="75" text-anchor="middle" font-size="13" fill="#344b58">拒绝、排队和成本</text></g></svg></div></figure>
+<h3>先估需求，再问系统能否接住</h3>
+<style>#sizing25{overflow-wrap:anywhere}#sizing25 input,#sizing25 select{max-width:100%;box-sizing:border-box;padding:6px;border:1px solid #91afb4;border-radius:6px;background:#fff;color:#163a43}#sizing25 input{width:7em}#sizing25 label{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:7px 0}#sizing25 select{font-size:14px}</style><div class="note" id="sizing25"><p>选一档假设，再改变耗时。每月按 22 天、每天 8 小时、峰值为均值 4 倍，执行位目标利用率 70%。</p>
+<label>预算场景 <select id="tier25"><option value="100">试点 · 100 人</option><option value="500" selected>常规 · 500 人</option><option value="2000">高可用 · 2000 人</option></select></label>
+<p><label>每人每日任务 <input id="tasks25" type="number" min="1" max="500" value="12"></label> <label>平均占位秒数 <input id="seconds25" type="number" min="0.1" max="300" step="0.1" value="5"></label></p>
+<p><label>每千次模型费用（元） <input id="price25" type="number" min="0" max="50000" step="0.01" value="5"></label> <label>每月基础支出（元） <input id="base25" type="number" min="0" max="10000000" value="1300"></label></p>
+<p><b><output id="estimate25" aria-live="polite"></output></b></p>
+<p>占位数向上取整＝峰值每秒任务数 × 平均占用秒数 ÷ 0.7。预算＝月基础支出＋月任务量 × 每千次费用 ÷ 1000。假设都成功，示例单价含累计推理 4.5 元和检索模型 0.5 元，每千任务计。真实价格、失败重试、长上下文和机器规格须另行核对。</p></div>
+<script>
+(()=>{
+ const el=id=>document.getElementById(id);
+ const recompute=()=>{
+   const fields=['tasks25','seconds25','price25','base25'].map(el),out=el('estimate25');
+   if(fields.some(e=>!e.value||!e.validity.valid)){out.textContent='请填写范围内的数字';return;}
+   const [n,t,c,b]=fields.map(e=>e.valueAsNumber);
+   const day=n*Number(el('tier25').value),peak=day/7200,slots=Math.ceil(peak*t/.7);
+   out.textContent='日任务 '+day+' · 峰值 '+peak.toFixed(2)+'/秒 · 约 '+slots+' 个执行位 · 月预算 '+(b+22*day*c/1000).toFixed(2)+' 元。'+(slots>12?'已超过默认单项目 12 个在途名额。':'还要验证突发流量和下游配额。');
+ };
+ el('tier25').addEventListener('input',()=>{el('base25').value=({100:170,500:1300,2000:5200})[el('tier25').value]});
+ el('sizing25').addEventListener('input',recompute);recompute();
+})();
+</script>
+<h3>为什么不直接调大并发</h3>
+<div class="scroll"><table><thead><tr><th>单机合成短测</th><th>完成/秒</th><th>端到端 P95</th><th>观察</th></tr></thead><tbody>
+<tr><td>完整查单 4 路</td><td>9.59</td><td>607 ms</td><td>48 次全成功</td></tr>
+<tr><td>完整查单 8 路</td><td>14.79</td><td>621 ms</td><td>开始接近平台本轮能力</td></tr>
+<tr><td>完整查单 12 路</td><td>14.68</td><td>1075 ms</td><td>吞吐近似，等待增加</td></tr></tbody></table></div>
+<p>闭环客户端越慢，下一次提交也越晚。换成按时钟发请求，15 次/秒的六秒试探 90 次都成功，30 次/秒有 79/180 次被拒。不能直接承诺一天持续 15 次/秒。先看 <a href="../server/src/main/java/io/cloudweave/governance/Admission.java">准入条件</a>，再看服务时延和资源。</p>
+<details><summary>追问 · 项目设了每秒 100 次，为什么 30 次就返回 429？</summary><p>本轮临时放宽到 300 次/秒仍拒绝，实际码为 RATE_LIMITED。它还检查未完成任务和成员占用。另一次把秒限额降到 1，8 个请求只有一个受理，另外七个才是 QPS_LIMIT。项目入口、模型 Token、集群并发分别管理。</p></details>
+<p>复核　<a href="verification/25-lab.txt">自测、审查与复现</a> · <a href="verification/25-capacity.json">实验数据</a></p>
 </section>
 <script>
 (()=>{

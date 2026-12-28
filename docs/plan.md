@@ -503,3 +503,9 @@
 - 下一轮先固定应用和发压端的资源，交错验证诊断开销、组提交与模型连接。再拆解高频资源读取、任务事件落库、跨副本响应，评估同次授权内批量读取。全程保持撤权即时生效。补固定到达率与跨项目公平性。真实题单仅在获准的本地链路使用，企业系统保持只读。
 
 [学习推演](guide.html#qualityLab) · [自测](verification/24-tests.txt) · [审查](verification/24-review.txt) · [三种计费路径](verification/24-performance.json) · [断连与主机对照](verification/24-transport.json) · [中断记录](verification/24-interrupted.json) · [首次长测](verification/24-incident.json) · [复测](verification/24-saturation.json)
+
+## 第 25 阶段 · 单机容量与限流
+
+4 核 Docker 模拟 17 组共 998 次，838 成功、160 次限流。完整助手 8 路 14.79 次/秒。固定 15 次/秒六秒通过，30 次/秒出现拒绝。三档预算为教学假设。
+
+[学习手册](guide.html#launch25) · [自测与审查](verification/25-lab.txt)
