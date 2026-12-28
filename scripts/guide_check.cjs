@@ -99,13 +99,13 @@ async function inspect(browser) {
   const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
   assert.deepEqual(documented.sort(),fields.sort());
   console.log('PASS AgentSpec fields',fields.length,'links',links.length);
-  assert.equal(await p.locator('section').count(),43);
+  assert.equal(await p.locator('section').count(),44);
   assert.equal(await p.locator('#tenancy .aclDrill').count(),6);
   for(const [key,label] of Object.entries({allow:'允许',same:'403',swap:'ACCESS_DENIED',doc:'403',scope:'404',revoke:'401'})){
     await p.locator('#aclCase').selectOption(key, {force:true});
     assert.ok((await p.textContent('#aclOutcome')).startsWith(label));
   }
-  assert.equal(await p.locator('figure').count(),46);
+  assert.equal(await p.locator('figure').count(),48);
   assert.equal(await p.locator('#capabilities .aclDrill').count(),6);
   for(const [scenario,last] of Object.entries({ok:'CW_PENDING',inline:'CW_PENDING',deny:'拒绝',drift:'CONFLICT',retire:'ACCESS_DENIED',drop:'MCP_UNAVAILABLE'})){
     await p.selectOption('#mcpCase',scenario);
@@ -575,11 +575,37 @@ async function inspect(browser) {
   assert.equal(await p.locator('#experienceLab .aclDrill').count(),10);
   assert.match(await p.textContent('#candidate23'),/证据不足/);
   await p.fill('#count23','3');
-  assert.match(await p.textContent('#candidate23'),/等待所有者审核/);
+  assert.match(await p.textContent('#candidate23'),/等待评测与复核/);
   await p.check('#review23');
   assert.match(await p.textContent('#candidate23'),/允许申请发布/);
   await p.check('#change23');
   assert.match(await p.textContent('#candidate23'),/拒绝沿用/);
+  await p.click('nav [href="#qualityLab"]');
+  const actual24=require('../docs/verification/24-saturation.json').driver.windows;
+  assert.equal(await p.locator('#minutes24 rect').count(),121);
+  assert.match(await p.textContent('#trace24'),/4776 → /);
+  for(const minute of [1,39,60]){
+    await p.fill('#minute24',String(minute));
+    assert.ok((await p.textContent('#trace24')).includes('→ '+actual24[minute-1].p99+' ms'));
+  }
+  await p.click('#worstMinute24');
+  assert.ok((await p.textContent('#trace24')).includes('→ '+Math.max(...actual24.map(w=>w.p99))+' ms'));
+  await p.selectOption('#round24','incident');
+  await p.click('#worstMinute24');
+  assert.equal(await p.inputValue('#minute24'),'53');
+  assert.match(await p.textContent('#trace24'),/5227 ms/);
+  await p.fill('#minute24','17');
+  assert.match(await p.textContent('#trace24'),/失败 1 次/);
+  await p.selectOption('#round24','retest');
+  assert.match(await p.textContent('#decision24'),/误触发/);
+  await p.selectOption('#error24','falseNegative');
+  assert.match(await p.textContent('#decision24'),/仍缺 1 票/);
+  await p.selectOption('#votes24','2');
+  assert.match(await p.textContent('#decision24'),/可以申请发布/);
+  await p.selectOption('#line24','100');
+  assert.match(await p.textContent('#decision24'),/未达到/);
+  await p.check('#issue24');
+  assert.match(await p.textContent('#decision24'),/暂停晋级/);
   const figures=await p.evaluate(()=>[...document.querySelectorAll('figure svg')].map(svg=>[...svg.querySelectorAll('g')].every(g=>{
   const rect=g.querySelector('rect').getBoundingClientRect();
   return [...g.querySelectorAll('text')].every(t=>t.getBoundingClientRect().left>=rect.left-1 && t.getBoundingClientRect().right<=rect.right+1);
@@ -602,7 +628,7 @@ async function inspect(browser) {
   assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),0);
   assert.equal(await p.locator('#cwEmpty').isVisible(),true);
   await p.click('#cwClear');
-  for(const [s,n] of Object.entries({P:57,D:8,F:26,L:20,N:7})){
+  for(const [s,n] of Object.entries({P:58,D:8,F:25,L:20,N:7})){
    await p.click('[data-pick="'+s+'"]');
    assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),n);
   }
@@ -626,7 +652,7 @@ async function inspect(browser) {
    await p.locator('#'+id).scrollIntoViewIfNeeded();await fits();
   }
   assert.deepEqual(problems,[]);
-  console.log('PASS 43 sections, 46 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
+  console.log('PASS 44 sections, 48 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
 }
 
 async function main() {

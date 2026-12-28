@@ -2,16 +2,24 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–35 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–36 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
 - [应用 19 个顶层字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
 - [运行 API](docs/agent-runtime.openapi.json) · [迭代顺序](docs/plan.md) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
 
+## 第 24 阶段 · 极端尾延迟与经验质量
+
+- 工作台的「经验学习与预热」可设置样本数、调用数、独立题量、正确率和复核人数。正反例各至少两道。模型只预测工具路径，禁止实际调用。复核按成员去重，发布前重验票权。原有未发布候选也要通过新门槛。
+- 业务方使用 `POST /v1/runs/{runId}/feedback` 报告本人任务的问题。其他管理成员可在工作台处置，确认后隔离来源并核对已发布技能版本。[业务与管理 API](docs/agent-runtime.openapi.json) · [合成题单](scripts/fixtures/quality24.json)
+- 常规计费默认在数据库内单语句预留或结算。可按部署切换事务模式。升级前阅读[发布顺序与回退](deploy/production/runbook.md)。[面试推演和可交互图表](docs/guide.html#qualityLab) · [118 项](docs/guide.html#matrix)
+- [自测与复现](docs/verification/24-tests.txt) · [审查报告](docs/verification/24-review.txt) · [三种计费模式](docs/verification/24-performance.json) · [两组传输对照与断连注入](docs/verification/24-transport.json) · [首次长测与失败](docs/verification/24-incident.json) · [复测](docs/verification/24-saturation.json)。离线核对使用 `python scripts/phase24_report.py`。
+- 性能仍限受控试点。复测 60 分钟 48,537 次零失败。对比第 23 阶段，最差分钟 P99 从 4776 降至 2797 ms，整小时 P99 从 1466 升至 1786 ms。每秒成功数降至 13.48，应用每次成功的 CPU 升至 42.33 ms。保留全部冷启动与主机繁忙样本。
+
 ## 第 23 阶段 · 性能与 Agent 经验学习
 
-- 由「配置与发布 → 经验学习与预热」启用成功任务路径聚合，设置最低样本数和业务调用数。发布后生成待审候选，所有者核准并发布独立技能后还需绑定应用。学习仅发生在配置层。
+- 由「配置与发布 → 经验学习与预热」启用成功任务路径聚合，设置最低样本数和业务调用数。发布后生成待审候选，按第 24 阶段规则评测和复核。所有者发布独立技能后还需绑定应用。学习仅发生在配置层。
 - 语义路由可设候选每批 1–16 条，管理员可预热已发布的条件技能。组合技能可精简重复说明。业务助手页按库打开原文摘要。个人记忆可限制单一偏好并隔离错误来源。
 - 「资源与运营 → 慢任务」可查看同一任务的排队、执行、连接、计费和进程 GC 信号。[部署开关与回退](deploy/production/runbook.md) · [面试推演](docs/guide.html#experienceLab) · [118 项现状](docs/guide.html#matrix)
 - [自测与复现](docs/verification/23-tests.txt) · [审查与局限](docs/verification/23-review.txt) · [同包三组对照](docs/verification/23-performance.json) · [最终包长压](docs/verification/23-saturation.json)。离线核对使用 `python scripts/learning_report.py`。
