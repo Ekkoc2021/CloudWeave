@@ -13,9 +13,23 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 @Service
-public record SkillLibrary(Registry registry, LaunchRules launch, SemanticRouter router) {
+public record SkillLibrary(
+        Registry registry,
+        LaunchRules launch,
+        SemanticRouter router,
+        @org.springframework.beans.factory.annotation.Value("${cw.skills.bulk:true}")
+                boolean bulk) {
+    private Map<String, SkillProfile> profiles(Actor a, AgentSpec spec) {
+        var refs = spec.studio().skills().stream().map(r -> r.ref()).toList();
+        if (bulk) return registry.resolveAll(a, Registry.Kind.SKILL, refs, SkillProfile.class);
+        var result = new LinkedHashMap<String, SkillProfile>();
+        for (String ref : refs)
+            result.put(ref, registry.resolve(a, Registry.Kind.SKILL, ref, SkillProfile.class));
+        return result;
+    }
+
     public SkillProfile resolve(Actor a, String key, AgentSpec spec) {
-        if (spec.routed()) return merge(a, key, spec, null, null);
+        if (spec.routed()) return merge(a, key, spec, null, profiles(a, spec));
         if (spec.skillRef() == null && spec.skill().isBlank()) return null;
         var limits = launch.current(a.project()).config().skills();
         if (spec.skillRef() == null) {
@@ -40,31 +54,27 @@ public record SkillLibrary(Registry registry, LaunchRules launch, SemanticRouter
     public Selection select(Execution e) {
         var key = e.task.run().agentKey();
         if (!e.spec.routed()) return new Selection(resolve(e.actor, key, e.spec), List.of());
-        var profiles = new LinkedHashMap<String, SkillProfile>();
+        var profiles = profiles(e.actor, e.spec);
         var candidates = new ArrayList<SemanticRouter.Candidate>();
         var selected = new LinkedHashSet<String>();
         String message = e.task.input().message();
         for (var r : e.spec.studio().skills()) {
-            var profile =
-                    registry.resolve(e.actor, Registry.Kind.SKILL, r.ref(), SkillProfile.class);
+            var profile = profiles.get(r.ref());
             if (!profile.agents().isEmpty() && !profile.agents().contains(key))
                 throw Fault.forbidden();
-            profiles.put(r.ref(), profile);
             if (r.any().isEmpty()) selected.add(r.ref());
             else
                 candidates.add(
                         new SemanticRouter.Candidate(
-                                r.ref(),
-                                profile.name()
-                                        + " "
-                                        + profile.summary()
-                                        + " "
-                                        + String.join(" ", r.any()),
-                                r.matches(message)));
+                                r.ref(), description(profile, r), r.matches(message)));
         }
         selected.addAll(router.select(e, true, message, candidates));
         return new Selection(
                 merge(e.actor, key, e.spec, selected, profiles), List.copyOf(selected));
+    }
+
+    static String description(SkillProfile p, io.cloudweave.catalog.StudioSpec.Route r) {
+        return p.name() + " " + p.summary() + " " + String.join(" ", r.any());
     }
 
     private SkillProfile merge(
@@ -82,10 +92,7 @@ public record SkillLibrary(Registry registry, LaunchRules launch, SemanticRouter
         var summary = new java.util.StringJoiner("\n");
         boolean deferred = false, search = false;
         for (var r : studio.skills()) {
-            var profile =
-                    profiles == null
-                            ? registry.resolve(a, Registry.Kind.SKILL, r.ref(), SkillProfile.class)
-                            : profiles.get(r.ref());
+            var profile = profiles.get(r.ref());
             if (!profile.agents().isEmpty() && !profile.agents().contains(key))
                 throw Fault.forbidden();
             if (!spec.tools().containsAll(profile.tools())) throw Fault.invalid("技能工具须在应用清单内");
@@ -95,10 +102,14 @@ public record SkillLibrary(Registry registry, LaunchRules launch, SemanticRouter
                     studio.perSkillTokens() == null
                             ? cap.contentLayerTokens()
                             : Math.min(studio.perSkillTokens(), cap.contentLayerTokens());
-            checkBody(profile.instructions(), single);
+            String content =
+                    Boolean.TRUE.equals(studio.compactSkills())
+                            ? SkillCompactor.apply(profile.instructions()).text()
+                            : profile.instructions();
+            checkBody(content, single);
             tools.addAll(profile.tools());
             summary.add(profile.name() + "：" + profile.summary());
-            body.add("【" + profile.name() + "】" + profile.instructions());
+            body.add("【" + profile.name() + "】" + content);
             deferred |= profile.loading() == SkillProfile.Loading.ON_DEMAND;
             search |= profile.search();
         }

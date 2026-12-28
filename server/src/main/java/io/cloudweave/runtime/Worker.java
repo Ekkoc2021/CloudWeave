@@ -26,6 +26,7 @@ public class Worker {
     private final RunStore store;
     private final Catalog catalog;
     private final boolean enabled;
+    private final boolean metrics;
     private final boolean immediate;
     private final io.cloudweave.production.Drain drain;
     private final io.cloudweave.governance.ProjectRules rules;
@@ -39,7 +40,9 @@ public class Worker {
             io.cloudweave.governance.ProjectRules rules,
             @Value("${cw.workers:6}") int workers,
             @Value("${cw.worker-wake:true}") boolean immediate,
-            @Value("${cw.worker-enabled:true}") boolean enabled) {
+            @Value("${cw.worker-enabled:true}") boolean enabled,
+            @Value("${cw.worker-metrics:true}") boolean metrics) {
+        this.metrics = metrics;
         this.runner = runner;
         this.drain = drain;
         this.access = access;
@@ -95,7 +98,7 @@ public class Worker {
         var run = task.run();
         UUID id = run.runId();
         threads.put(id, Thread.currentThread());
-        try {
+        try (var probe = metrics ? io.cloudweave.governance.RunProbe.begin() : null) {
             var actor =
                     access.resolve(task.project(), task.client(), task.user(), task.authUntil());
             var spec = catalog.version(actor, run.agentKey(), run.releaseId()).spec();
@@ -104,7 +107,7 @@ public class Worker {
             runner.run(e);
             access.fresh(actor);
             catalog.version(actor, run.agentKey(), run.releaseId());
-            store.complete(id, e.answer, e.citations);
+            store.complete(id, e.answer, e.citations, e.learningPath());
         } catch (Exception ex) {
             Thread.interrupted();
             Fault fault = new Fault(502, "EXECUTION_FAILED", "模型或工具调用失败，请查看运行记录");

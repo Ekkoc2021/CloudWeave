@@ -47,7 +47,13 @@ public final class Execution {
         return discovered.contains(name);
     }
 
-    private final Set<String> completedTools = new HashSet<>();
+    private final Set<String> completedTools = new LinkedHashSet<>();
+
+    List<String> learningPath() {
+        if (spec.studio() == null || spec.studio().learning() == null) return null;
+        var path = completedTools.stream().filter(spec.tools()::contains).toList();
+        return path.isEmpty() ? null : path;
+    }
 
     public boolean hasToolResult() {
         return !completedTools.isEmpty();

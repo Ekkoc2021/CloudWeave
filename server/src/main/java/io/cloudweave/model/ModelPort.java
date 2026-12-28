@@ -13,6 +13,12 @@ public interface ModelPort {
 
     float[] embed(String input);
 
+    default List<float[]> embedBatch(List<String> inputs) {
+        if (inputs.size() != 1)
+            throw new io.cloudweave.common.Fault(422, "BATCH_UNSUPPORTED", "模型不支持批量向量");
+        return List.of(embed(inputs.getFirst()));
+    }
+
     String embeddingModel();
 
     /** A fresh observer for this attempt only. Providers without usage keep the estimate. */

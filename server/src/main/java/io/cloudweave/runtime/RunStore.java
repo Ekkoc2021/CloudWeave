@@ -87,7 +87,7 @@ public class RunStore {
         // Serialize the handoff with a release switch. Never run a model under this lock.
         if (db.queryForList(
                         "select active_id from cw_agent where project=? and agent_key=? and"
-                            + " active_id=? for share",
+                                + " active_id=? for share",
                         UUID.class,
                         actor.project(),
                         binding.agent(),
@@ -457,17 +457,24 @@ returning id,seq
     }
 
     @Transactional
-    public void complete(UUID id, String text, List<Run.Citation> citations) {
+    public void complete(UUID id, String answer, List<Run.Citation> citations) {
+        complete(id, answer, citations, null);
+    }
+
+    @Transactional
+    public void complete(UUID id, String text, List<Run.Citation> citations, List<String> path) {
         if (text == null || text.isBlank()) throw new Fault(502, "EMPTY_RESPONSE", "没有收到有效回答");
         var questions =
                 db.queryForList(
                         """
-update cw_run set status='completed',finished_at=clock_timestamp(),answer=?,citations=?::jsonb
+update cw_run set status='completed',finished_at=clock_timestamp(),answer=?,citations=?::jsonb,worker_metrics=?::jsonb,learning_path=?
 where id=? and status='running' and (flow_id is null or cw_flow_active(flow_id)) and due_at>clock_timestamp() and (idle_seconds=0 or progress_at+idle_seconds*interval '1 second'>clock_timestamp()) returning request->>'message'
 """,
                         String.class,
                         text,
                         json.write(citations),
+                        json.write(io.cloudweave.governance.RunProbe.snapshot()),
+                        path == null ? null : String.join(",", path),
                         id);
         if (questions.isEmpty()) return;
         if (!io.cloudweave.context.MemoryGuard.eligible(questions.getFirst())

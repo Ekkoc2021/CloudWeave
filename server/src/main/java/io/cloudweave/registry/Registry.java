@@ -136,11 +136,40 @@ values(?,?,?,?,?::jsonb,?)
         return find(a, kind, ref, type, true).config();
     }
 
-    private <T> Item<T> find(
-            Actor a, Kind kind, String ref, Class<T> type, boolean requireEnabled) {
+    /** Read the live emergency switches and pinned contents in one snapshot. */
+    public <T> Map<String, T> resolveAll(Actor a, Kind kind, List<String> refs, Class<T> type) {
+        if (refs.isEmpty()) return Map.of();
+        if (refs.size() > 32) throw Fault.invalid("一次最多读取 32 个引用");
+        var tuples = new StringJoiner(",");
+        var args = new ArrayList<Object>(List.of(a.project(), kind.name()));
+        for (String ref : refs) {
+            int at = separator(ref);
+            tuples.add("(?,?)");
+            args.add(ref.substring(0, at));
+            args.add(Long.parseLong(ref.substring(at + 1)));
+        }
+        var result = new HashMap<String, T>();
+        for (var item :
+                db.query(
+                        SELECT + " and (v.resource_key,v.revision) in (" + tuples + ")",
+                        mapper(type),
+                        args.toArray())) {
+            if (!item.enabled()) throw new Fault(409, "RESOURCE_DISABLED", "引用的资源已停用");
+            result.put(item.ref(), item.config());
+        }
+        if (!result.keySet().containsAll(refs)) throw Fault.missing();
+        return result;
+    }
+
+    private static int separator(String ref) {
         if (ref == null || !ref.matches("[a-z][a-z0-9._-]{0,63}@[1-9][0-9]{0,17}"))
             throw Fault.invalid("请使用标识@版本号");
-        int at = ref.indexOf('@');
+        return ref.indexOf('@');
+    }
+
+    private <T> Item<T> find(
+            Actor a, Kind kind, String ref, Class<T> type, boolean requireEnabled) {
+        int at = separator(ref);
         var item =
                 db
                         .query(

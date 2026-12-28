@@ -32,26 +32,64 @@ public class Ledger {
 
     private final QuotaWindows windows;
     private final boolean compact;
+    private final boolean fused;
+    private final io.cloudweave.common.Json json;
+
+    private record Balance(
+            long revision,
+            Quota config,
+            Timestamp at,
+            long used,
+            long daily,
+            long waitUs,
+            Long dbLockUs) {}
 
     Ledger(
             JdbcTemplate db,
             ProjectRules rules,
             QuotaWindows windows,
             @org.springframework.beans.factory.annotation.Value("${cw.admission.compact:true}")
-                    boolean compact) {
+                    boolean compact,
+            io.cloudweave.common.Json json,
+            @org.springframework.beans.factory.annotation.Value("${cw.billing.fused:true}")
+                    boolean fused) {
+        this.fused = fused;
+        this.json = json;
         this.windows = windows;
         this.compact = compact;
         this.db = db;
         this.rules = rules;
     }
 
-    @Transactional
-    public Reservation reserve(Request req, Reservation previous) {
-        String project = req.project();
+    private Balance balance(String project) {
+        if (fused) {
+            long start = System.nanoTime();
+            return db.queryForObject(
+                    "select * from cw_meter_snapshot(?,?)",
+                    (rs, n) -> {
+                        String cfg = rs.getString("cfg");
+                        Quota q = cfg == null ? Quota.defaults() : json.read(cfg, Quota.class);
+                        long used =
+                                QuotaWindows.checked(
+                                        windows.effective(q),
+                                        rs.getLong("used"),
+                                        rs.getLong("detail"));
+                        return new Balance(
+                                rs.getLong("rev"),
+                                q,
+                                rs.getTimestamp("at_time"),
+                                used,
+                                rs.getLong("daily"),
+                                (System.nanoTime() - start) / 1000,
+                                rs.getLong("wait_us"));
+                    },
+                    project,
+                    windows.deployment().name());
+        }
         long wait = rules.billingLock(project);
         var version = rules.current(project);
         Quota q = version.config();
-        var rate = q.prices().getOrDefault(req.model(), UNKNOWN);
+
         var window =
                 windows.tokens(
                         project,
@@ -61,7 +99,7 @@ public class Ledger {
                         windows.effective(q));
         var now = window.at();
         LocalDate day = now.toInstant().atZone(ZoneOffset.UTC).toLocalDate();
-        long cost = rate.cost(req.input(), req.output());
+
         long minute = window.used();
         long daily =
                 q.dailyCents() == 0
@@ -72,20 +110,34 @@ public class Ledger {
                                 Long.class,
                                 project,
                                 day);
+        return new Balance(version.revision(), q, now, minute, daily, wait, null);
+    }
+
+    @Transactional
+    public Reservation reserve(Request req, Reservation previous) {
+        String project = req.project();
+        long start = System.nanoTime();
+        var balance = balance(project);
+        Quota q = balance.config();
+        var rate = q.prices().getOrDefault(req.model(), UNKNOWN);
+        var now = balance.at();
+        LocalDate day = now.toInstant().atZone(ZoneOffset.UTC).toLocalDate();
+        long cost = rate.cost(req.input(), req.output());
+        long daily = balance.daily(), minute = balance.used();
         String denial = check(q, req, rate, minute, daily, previous);
         boolean allowed = denial == null;
         var id = UUID.randomUUID();
         db.update(
                 """
 insert into cw_usage(id,project,run_id,origin,model,revision,decision,input_rate,output_rate,reserved_input,reserved_output,
-input_tokens,output_tokens,cost_nano,basis,outcome,lock_us,created_at) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+input_tokens,output_tokens,cost_nano,basis,outcome,lock_us,created_at,db_lock_us) values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 """,
                 id,
                 project,
                 req.runId(),
                 req.origin(),
                 req.model(),
-                version.revision(),
+                balance.revision(),
                 !allowed ? denial : previous == null ? "ALLOW" : "DOWNGRADE",
                 rate.input(),
                 rate.output(),
@@ -96,9 +148,11 @@ input_tokens,output_tokens,cost_nano,basis,outcome,lock_us,created_at) values(?,
                 allowed ? cost : 0,
                 allowed ? "RESERVED" : "NONE",
                 allowed ? "PENDING" : "REJECTED",
-                wait,
-                now);
+                balance.waitUs(),
+                now,
+                balance.dbLockUs());
         if (allowed) adjust(project, day, cost);
+        RunProbe.billing(System.nanoTime() - start);
         return new Reservation(id, req, rate, day, cost, denial, q.allowDowngrade());
     }
 
@@ -136,22 +190,36 @@ on conflict(project,day) do update set cost_nano=cw_daily_cost.cost_nano+exclude
     @Transactional
     public void settle(
             Reservation r, int input, int output, boolean reported, boolean ok, long ms) {
-        rules.billingLock(r.request().project());
+        long start = System.nanoTime();
+        if (!fused) rules.billingLock(r.request().project());
         long cost = r.rate().cost(input, output);
         int changed =
-                db.update(
-                        """
+                fused
+                        ? db.queryForObject(
+                                "select cw_meter_settle(?,?,?,?,?,?,?,?)",
+                                Integer.class,
+                                r.request().project(),
+                                r.id(),
+                                input,
+                                output,
+                                cost,
+                                reported ? "REPORTED" : "ESTIMATED",
+                                ok ? "OK" : "ERROR",
+                                ms)
+                        : db.update(
+                                """
 update cw_usage set input_tokens=?,output_tokens=?,cost_nano=?,basis=?,outcome=?,elapsed_ms=?
 where id=? and project=? and basis='RESERVED'
 """,
-                        input,
-                        output,
-                        cost,
-                        reported ? "REPORTED" : "ESTIMATED",
-                        ok ? "OK" : "ERROR",
-                        ms,
-                        r.id(),
-                        r.request().project());
+                                input,
+                                output,
+                                cost,
+                                reported ? "REPORTED" : "ESTIMATED",
+                                ok ? "OK" : "ERROR",
+                                ms,
+                                r.id(),
+                                r.request().project());
         if (changed == 1) adjust(r.request().project(), r.day(), cost - r.reserved());
+        RunProbe.billing(System.nanoTime() - start);
     }
 }

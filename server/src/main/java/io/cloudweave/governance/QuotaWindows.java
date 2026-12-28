@@ -140,7 +140,11 @@ from instant
                         : new Object[] {now, project, mode == Mode.VERIFY, project});
     }
 
-    private static long checked(Mode mode, long summed, long detail) {
+    Mode deployment() {
+        return deployment;
+    }
+
+    static long checked(Mode mode, long summed, long detail) {
         if (summed < 0 || mode == Mode.VERIFY && summed != detail)
             throw new Fault(503, "WINDOW_MISMATCH", "资源统计不一致，已暂停本次准入");
         return summed;

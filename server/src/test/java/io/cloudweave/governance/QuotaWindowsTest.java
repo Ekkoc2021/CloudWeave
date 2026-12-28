@@ -85,6 +85,74 @@ select gen_random_uuid(),?,'owner','SEARCH','ALLOW',1,0,statement_timestamp()-i*
     @Autowired ProjectRules rules;
     @Autowired TransactionTemplate tx;
 
+    @Autowired Ledger ledger;
+
+    @Test
+    void settlementIsIdempotentAndPreservesWindow() {
+        var req = new Ledger.Request(project, null, "TEST", "a/b", 12, 30);
+        var r = ledger.reserve(req, null);
+        assertNull(r.denial());
+        ledger.settle(r, 5, 6, true, true, 3);
+        ledger.settle(r, 88, 99, true, true, 4);
+        assertEquals(
+                11L,
+                db.queryForObject(
+                        "select used from cw_meter_snapshot(?,'VERIFY')", Long.class, project));
+        assertTrue(new WindowAudit(db).inspect(project).consistent());
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void blockedReaderUsesSnapshotAfterLock() throws Exception {
+        var held = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var writer =
+                    executor.submit(
+                            () ->
+                                    tx.executeWithoutResult(
+                                            status -> {
+                                                rules.billingLock(project);
+                                                ledger.reserve(
+                                                        new Ledger.Request(
+                                                                project, null, "TEST", "a/b", 9, 2),
+                                                        null);
+                                                held.countDown();
+                                                try {
+                                                    release.await(8, TimeUnit.SECONDS);
+                                                } catch (InterruptedException e) {
+                                                    throw new AssertionError(e);
+                                                }
+                                            }));
+            assertTrue(held.await(5, TimeUnit.SECONDS));
+            var reader =
+                    executor.submit(
+                            () ->
+                                    db.queryForObject(
+                                            "select used from cw_meter_snapshot(?,'VERIFY')",
+                                            Long.class,
+                                            project));
+            try {
+                long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(4);
+                while (!Boolean.TRUE.equals(
+                        db.queryForObject(
+                                "select exists(select from pg_locks where locktype='advisory' and"
+                                    + " not granted and database=(select oid from pg_database where"
+                                    + " datname=current_database()))",
+                                Boolean.class))) {
+                    assertTrue(System.nanoTime() < deadline);
+                    Thread.sleep(10);
+                }
+            } finally {
+                release.countDown();
+            }
+            writer.get(8, TimeUnit.SECONDS);
+            assertEquals(11L, reader.get(8, TimeUnit.SECONDS));
+        } finally {
+            db.update("delete from cw_usage where project=?", project);
+        }
+    }
+
     // The two projects do not contend on a project lock. Serialize only the final cluster slot.
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)

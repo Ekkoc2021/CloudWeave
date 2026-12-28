@@ -12,7 +12,12 @@ public record DiscoveryPlan(
         @DecimalMin("0.01") @DecimalMax("1") double minScore,
         @Min(1) @Max(6) int skillTopK,
         @Min(1) @Max(6) int toolTopK,
-        boolean keywordFallback) {
+        boolean keywordFallback,
+        @Min(1) @Max(16) Integer batchSize) {
+    public int batch() {
+        return batchSize == null ? 1 : batchSize;
+    }
+
     public enum Match {
         KEYWORD,
         VECTOR,

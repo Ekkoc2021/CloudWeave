@@ -157,6 +157,11 @@ and cw_live_sources(project,citations) and cw_live_sources(project,context_sourc
                 agent,
                 release.id());
         var all = records.entries(a, agent, release.id());
+        if (change.kind() == Kind.PREFERENCE
+                && Boolean.TRUE.equals(policy.singlePreference())
+                && all.stream()
+                        .anyMatch(e -> e.kind() == Kind.PREFERENCE && !e.slot().equals(slot)))
+            throw Fault.conflict("模板只允许一个偏好槽位，请核对并更正原槽位");
         var old = all.stream().filter(e -> e.slot.equals(slot)).findFirst();
         if (!Objects.equals(old.map(Entry::id).orElse(null), change.expectedId)
                 || old.map(Entry::revision).orElse(0L) != change.expectedRevision)
@@ -226,6 +231,50 @@ values(?,?,?,?,?,?,?,?,?,?,?,statement_timestamp()+?::int*interval '1 day')
                 .orElseThrow(Fault::missing);
     }
 
+    /**
+     * Isolate the original statement, not just one alias of it. Dependent answers fail
+     * cw_live_sources.
+     */
+    @Transactional
+    public void quarantine(Actor a, String agent, String slot, UUID id, long revision) {
+        authorize(a);
+        rules.lock(a.project());
+        identities.fresh(a);
+        var release = catalog.version(a, Json.key(agent), null);
+        var entry =
+                records.entries(a, agent, release.id()).stream()
+                        .filter(
+                                e ->
+                                        e.slot().equals(slot)
+                                                && e.id().equals(id)
+                                                && e.revision() == revision)
+                        .findFirst()
+                        .orElseThrow(Fault::missing);
+        int changed =
+                db.update(
+                        "update cw_run set memory_eligible=false,learning_path=null where id=? and "
+                                + PersonalEntries.SCOPE
+                                + " and forgotten_at is null and memory_eligible is not false",
+                        entry.sourceRun(),
+                        a.project(),
+                        a.client(),
+                        a.user(),
+                        agent,
+                        release.id());
+        if (changed != 1) throw Fault.conflict("记忆已失效");
+        db.update(
+                "update cw_personal_memory set removed_at=clock_timestamp() where source_run=? and "
+                        + PersonalEntries.SCOPE
+                        + " and removed_at is null",
+                entry.sourceRun(),
+                a.project(),
+                a.client(),
+                a.user(),
+                agent,
+                release.id());
+        audit.record(a, "memory.quarantined", id.toString());
+    }
+
     @Transactional
     public void remove(Actor a, UUID id, long revision) {
         authorize(a);
@@ -274,6 +323,18 @@ record PersonalMemoryApi(PersonalMemory personal) {
             @PathVariable String slot,
             @Valid @RequestBody PersonalMemory.Review request) {
         return personal.review(a, agent, slot, request);
+    }
+
+    record Quarantine(@NotNull UUID id, @Positive long expectedRevision) {}
+
+    @PostMapping("/v1/agents/{agent}/memories/{slot}/quarantine")
+    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    void quarantine(
+            @Caller Actor a,
+            @PathVariable String agent,
+            @PathVariable String slot,
+            @Valid @RequestBody Quarantine request) {
+        personal.quarantine(a, agent, slot, request.id(), request.expectedRevision());
     }
 
     @DeleteMapping("/v1/memories/{id}")

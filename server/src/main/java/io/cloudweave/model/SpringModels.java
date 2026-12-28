@@ -147,18 +147,29 @@ class SpringModels implements ModelPort {
 
     @Override
     public float[] embed(String input) {
+        return embedBatch(List.of(input)).getFirst();
+    }
+
+    @Override
+    public List<float[]> embedBatch(List<String> inputs) {
         if (vectors == null) throw new Fault(503, "EMBED_NOT_CONFIGURED", "未配置向量模型");
         try {
             var response =
                     vectors.call(
-                            new org.springframework.ai.embedding.EmbeddingRequest(
-                                    List.of(input), null));
+                            new org.springframework.ai.embedding.EmbeddingRequest(inputs, null));
             var usage = response.getMetadata().getUsage();
             if (usage != null) receipt.accept(usage.getPromptTokens(), 0);
-            float[] result = response.getResult().getOutput();
-            if (result.length != 1024)
-                throw new IllegalStateException("Embedding dimension mismatch");
-            return result;
+            float[][] result = new float[inputs.size()][];
+            for (var item : response.getResults()) {
+                int i = item.getIndex();
+                if (i < 0
+                        || i >= result.length
+                        || result[i] != null
+                        || item.getOutput().length != 1024)
+                    throw new IllegalStateException("Embedding index or dimension mismatch");
+                result[i] = item.getOutput();
+            }
+            return List.of(result);
         } catch (RuntimeException ex) {
             if (ProviderErrors.classify(ex).reason() == null)
                 throw new Fault(502, "EMBEDDING_REJECTED", "向量请求被拒绝或响应无效");

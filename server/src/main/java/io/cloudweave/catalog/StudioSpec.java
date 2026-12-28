@@ -20,7 +20,11 @@ public record StudioSpec(
         @Min(1) @Max(8192) Integer perSkillTokens,
         @Min(1) @Max(16384) Integer totalSkillTokens,
         @Valid DiscoveryPlan discovery,
-        @Valid Delegate delegate) {
+        @Valid Delegate delegate,
+        Boolean compactSkills,
+        @Valid Learning learning) {
+    public record Learning(@Min(2) @Max(100) int minRuns, @Min(2) @Max(400) int minCalls) {}
+
     public StudioSpec(
             JsonNode input,
             JsonNode output,
@@ -28,7 +32,17 @@ public record StudioSpec(
             List<Route> skills,
             Integer perSkillTokens,
             Integer totalSkillTokens) {
-        this(input, output, template, skills, perSkillTokens, totalSkillTokens, null, null);
+        this(
+                input,
+                output,
+                template,
+                skills,
+                perSkillTokens,
+                totalSkillTokens,
+                null,
+                null,
+                null,
+                null);
     }
 
     private static final Pattern VAR =
@@ -80,6 +94,10 @@ public record StudioSpec(
     public void check(AgentSpec spec) {
         if (discovery != null) discovery.check(spec);
         if (delegate != null) delegate.check(spec);
+        if (Boolean.TRUE.equals(compactSkills) && skills.isEmpty())
+            throw Fault.invalid("精简需要绑定组合技能");
+        if (learning != null && (!spec.usesTools() || spec.tools().isEmpty() || delegate != null))
+            throw Fault.invalid("经验学习仅适用于不含委托的工具应用");
         if (input != null) {
             ContractSchema.check(input);
             if (!ContractSchema.names(input).equals(new HashSet<>(spec.inputNames())))

@@ -22,15 +22,7 @@ public final class SemanticRouter {
 
     private record Hit(String id, double score) {}
 
-    private record Key(String project, String model, ModelProfile profile, String description) {}
-
-    private final Map<Key, float[]> cache =
-            Collections.synchronizedMap(
-                    new LinkedHashMap<>(256, .75f, true) {
-                        protected boolean removeEldestEntry(Map.Entry<Key, float[]> eldest) {
-                            return size() > 512;
-                        }
-                    });
+    private final CandidateVectors cache = new CandidateVectors();
     private final ModelDirectory models;
     private final InferenceMeter meter;
     private final Identities identities;
@@ -76,23 +68,22 @@ public final class SemanticRouter {
         try {
             var q = embed(e, origin, target, query);
             cosine(q, q);
-            var ranked =
-                    rank(
-                            mode,
-                            limit,
-                            plan.minScore(),
-                            q,
-                            allowed,
-                            text -> {
-                                Key k = new Key(project, plan.embeddingRef(), profile, text);
-                                var vector = cache.get(k);
-                                if (vector == null) {
-                                    vector = embed(e, origin, target, text);
-                                    cosine(q, vector);
-                                    cache.put(k, vector);
-                                }
-                                return vector;
-                            });
+            var texts =
+                    allowed.stream()
+                            .filter(c -> mode != Match.HYBRID || !c.literal())
+                            .map(Candidate::description)
+                            .toList();
+            var vectors =
+                    candidates(
+                            e.actor,
+                            e.task.run().runId(),
+                            origin,
+                            target,
+                            plan,
+                            texts,
+                            e::checkActive);
+            e.checkActive();
+            var ranked = rank(mode, limit, plan.minScore(), q, allowed, vectors::get);
             breaker.finish(permit.get(), false, policy.threshold(), policy.cooldownSeconds());
             return ranked;
         } catch (RuntimeException ex) {
@@ -103,6 +94,52 @@ public final class SemanticRouter {
                 return fallback(e, allowed, limit, origin, fault);
             }
             breaker.abandon(permit.get());
+            throw ex;
+        }
+    }
+
+    private Map<String, float[]> candidates(
+            Actor a,
+            UUID run,
+            String origin,
+            ModelDirectory.Target target,
+            DiscoveryPlan plan,
+            List<String> texts,
+            Runnable check) {
+        var space =
+                new CandidateVectors.Namespace(a.project(), plan.embeddingRef(), target.profile());
+        return cache.get(
+                space,
+                texts,
+                plan.batch(),
+                batch -> {
+                    check.run();
+                    identities.fresh(a);
+                    return meter.embedBatch(a, run, origin, target, batch);
+                });
+    }
+
+    public int warm(Actor a, DiscoveryPlan plan, List<String> texts) {
+        a.manage();
+        var target = models.target(a, plan.embeddingRef(), ModelProfile.Kind.EMBEDDING);
+        var profile = target.profile();
+        var policy = rules.current(a.project()).config().mcp();
+        var permit =
+                breaker.acquire(
+                                new CircuitBreaker.Key(
+                                        a.project(),
+                                        "!discovery",
+                                        profile.provider(),
+                                        profile.model()))
+                        .orElseThrow(() -> new Fault(503, "DISCOVERY_OPEN", "语义检索服务冷却中"));
+        try {
+            var result = candidates(a, null, "SKILL_WARM", target, plan, texts, () -> {});
+            breaker.finish(permit, false, policy.threshold(), policy.cooldownSeconds());
+            return result.size();
+        } catch (RuntimeException ex) {
+            if (ex instanceof Fault f && f.code.equals("EMBEDDING_FAILED"))
+                breaker.finish(permit, true, policy.threshold(), policy.cooldownSeconds());
+            else breaker.abandon(permit);
             throw ex;
         }
     }

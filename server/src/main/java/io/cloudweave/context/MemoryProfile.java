@@ -30,7 +30,8 @@ public record MemoryProfile(
             @Min(1) @Max(365) int days,
             boolean preferences,
             @Min(1) @Max(8) Integer minTerms,
-            @Min(1) @Max(364) Integer reviewDays) {}
+            @Min(1) @Max(364) Integer reviewDays,
+            Boolean singlePreference) {}
 
     public enum Search {
         KEYWORD,

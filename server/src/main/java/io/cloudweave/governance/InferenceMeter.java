@@ -101,6 +101,15 @@ public class InferenceMeter {
                 c -> c.embed(input));
     }
 
+    public List<float[]> embedBatch(
+            Actor actor, UUID run, String origin, ModelDirectory.Target t, List<String> texts) {
+        int tokens = texts.stream().mapToInt(InferenceMeter::count).sum();
+        return call(
+                book(actor, run, origin, t.profile(), tokens, null),
+                t.client(),
+                c -> c.embedBatch(texts));
+    }
+
     private <T> T measure(Ledger.Reservation ticket, Function<Receipt, T> action) {
         if (ticket.denial() != null) throw rejection(ticket);
         long start = System.nanoTime();

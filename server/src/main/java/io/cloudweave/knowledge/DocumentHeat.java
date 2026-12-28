@@ -26,7 +26,8 @@ public class DocumentHeat {
             @NotBlank @Size(max = 80) String cron,
             @Min(1) @Max(168) int hours,
             @Min(1) @Max(100) int topN,
-            @Min(0) @Max(480) int previewChars) {
+            @Min(0) @Max(480) int previewChars,
+            @Min(0) @Max(480) Integer summaryChars) {
         Timestamp next() {
             try {
                 var next = CronExpression.parse(cron).next(ZonedDateTime.now(ZoneOffset.UTC));
@@ -193,8 +194,8 @@ where project=? and kb=? and revision=?
                 kb);
         db.update(
                 """
-insert into cw_hot(project,kb,source,hits,preview)
-select t.project,t.kb,t.source,t.hits,nullif(left(c.content,?),'') from (
+insert into cw_hot(project,kb,source,hits,preview,source_revision)
+select t.project,t.kb,t.source,t.hits,nullif(left(c.content,?),''),c.revision from (
 select project,kb,source,sum(hits) hits from cw_heat_hour
 where project=? and kb=? and bucket>=date_trunc('hour',now())-?*interval '1 hour'
 group by project,kb,source order by hits desc,source limit ?
@@ -205,6 +206,8 @@ group by project,kb,source order by hits desc,source limit ?
                 kb,
                 plan.hours - 1,
                 plan.topN);
+        if (plan.summaryChars() != null && plan.summaryChars() > 0)
+            summarize(project, kb, plan.summaryChars());
         db.update(
                 "update cw_heat set refreshed_at=clock_timestamp(),due_at=? where project=? and"
                         + " kb=?",
@@ -213,15 +216,38 @@ group by project,kb,source order by hits desc,source limit ?
                 kb);
     }
 
+    private void summarize(String project, String kb, int cap) {
+        var batch =
+                db.query(
+                        """
+select h.source,c.content from cw_hot h join cw_chunk c
+on h.project=c.project and h.kb=c.kb and h.source=c.id and h.source_revision=c.revision
+where h.project=? and h.kb=? and c.active
+""",
+                        (r, i) ->
+                                new Object[] {
+                                    HotSummary.extract(r.getString(2), cap),
+                                    project,
+                                    kb,
+                                    r.getObject(1)
+                                },
+                        project,
+                        kb);
+        if (!batch.isEmpty())
+            db.batchUpdate(
+                    "update cw_hot set summary=? where project=? and kb=? and source=?", batch);
+    }
+
     List<Map<String, Object>> list(Actor a, String kb) {
         a.manage();
         return db.queryForList(
                 """
-                select h.source,c.title,c.document_key,c.revision,c.locator,h.preview,h.hits
-                from cw_hot h join cw_chunk c on h.source=c.id and h.kb=c.kb and h.project=c.project
-                join cw_heat p on p.project=h.project and p.kb=h.kb
-                where h.project=? and h.kb=? and p.enabled and c.active order by hits desc,source
-                """,
+select h.source,c.title,c.document_key,c.revision,c.locator,h.preview,h.hits,
+case when h.source_revision=c.revision and position(h.summary in c.content)>0 then h.summary end summary
+from cw_hot h join cw_chunk c on h.source=c.id and h.kb=c.kb and h.project=c.project
+join cw_heat p on p.project=h.project and p.kb=h.kb
+where h.project=? and h.kb=? and p.enabled and c.active order by hits desc,source
+""",
                 a.project(),
                 kb);
     }
