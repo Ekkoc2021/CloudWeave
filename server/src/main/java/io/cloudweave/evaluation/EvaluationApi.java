@@ -105,6 +105,12 @@ public class EvaluationApi {
         return service.cancel(a, id);
     }
 
+    @PostMapping(value = "/insights", consumes = "application/json")
+    public EvalTrends.Result insights(@Caller Actor a, HttpServletRequest request) {
+        a.manage();
+        return service.insights(a, read(request, EvalTrends.Request.class).checked());
+    }
+
     @GetMapping("/jobs/{id}/compare")
     public EvalReports.Comparison compare(
             @Caller Actor a, @PathVariable UUID id, @RequestParam UUID baseline) {

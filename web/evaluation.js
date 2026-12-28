@@ -656,6 +656,7 @@ const loadEvaluations = (() => {
     ++compareId;
     const {job,report,samples,reviews=[]}=details;
     const s=source(job.suiteId);
+    renderEvaluationInsights({details,jobs,suite:s,data,metrics});
     el('evResults').hidden=false;
     text('evJobTitle',job.name);
     el('evCancel').hidden=!active(job);

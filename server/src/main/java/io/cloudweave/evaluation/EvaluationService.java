@@ -170,6 +170,23 @@ public class EvaluationService {
                 effectivePolicy(a, after));
     }
 
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public EvalTrends.Result insights(Actor a, EvalTrends.Request request) {
+        check(a);
+        var jobs = request.jobs().stream().map(id -> store.job(a, id, false)).toList();
+        Job first = jobs.getFirst();
+        if (jobs.stream()
+                .anyMatch(
+                        j ->
+                                !j.complete()
+                                        || !j.suiteId().equals(first.suiteId())
+                                        || !first.sameSource(j)
+                                        || !Objects.equals(
+                                                j.judgeReleaseId(), first.judgeReleaseId())))
+            throw Fault.conflict("请选择题集、采集方式、裁判版本都一致的完成批次");
+        return EvalTrends.analyze(request, jobs.stream().map(job -> readJob(a, job)).toList());
+    }
+
     @Transactional
     public Review review(Actor a, UUID id, Decision d) {
         check(a);

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 36 复合指标与趋势告警</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153632;--pine:#0b302e;--jade:#126e5c;--slate:#44605b;--edge:#dbe7df;--pale:#edf6ef;--warn:#914121;--sand:#fff0dc}
+html{scroll-padding-top:20px}
+body{margin:0;background:#f4f7f5;color:var(--ink);font:16px/1.78 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;overflow-wrap:anywhere}
+a{color:#0b695c;text-underline-offset:4px}
+button,input{font:inherit}
+button{background:#fff;color:#155848;border:1px solid #aecbc1;border-radius:9px;padding:8px 14px;font-size:14px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#146655;color:white;border-color:#146655}
+:focus-visible{outline:3px solid #db992f;outline-offset:3px}
+aside{position:fixed;inset:0 auto 0 0;width:244px;background:var(--pine);padding:30px 19px;color:#e4f4ec;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.7px;font-weight:700}
+aside small{display:block;margin:12px 0 28px;color:#b1ccb9;letter-spacing:.1em}
+aside a{display:block;color:#deeee5;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
+aside a:hover,aside a[aria-current]{background:#22544d;color:white}
+aside a span{color:#bde78e;margin-right:12px;font:600 13px Consolas,monospace}
+aside hr{margin:22px 0;border:0;border-top:1px solid #35554d}
+main{margin-left:244px;padding:36px clamp(18px,4vw,74px) 70px}
+.paper{max-width:1024px;margin:auto}
+header{position:relative;padding:38px clamp(22px,4.3vw,52px) 36px;background:linear-gradient(115deg,#0f3936,#176458);color:white;border-radius:22px;overflow:hidden}
+header>*{position:relative}
+header svg{position:absolute;width:36%;right:-15px;top:19px;opacity:.65}
+.label{font:600 12px/1.7 Consolas,monospace;letter-spacing:.11em;color:#147461}
+header .label{color:#c7ef9e}
+h1,h2,h3{line-height:1.42;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.25vw,46px);margin:18px 0;max-width:80%}
+header p{color:#e1f3e7;max-width:71%;margin:0}
+header .facts{display:flex;margin-top:27px;gap:14px 34px;flex-wrap:wrap}
+.facts span{font-size:13px;color:#dbeee7}
+.facts b{display:block;font-size:24px;color:#ceef9d;line-height:1.35;letter-spacing:-.03em}
+.facts .stop{color:#ffcd97}
+section{margin:24px 0;background:white;border-radius:18px;border:1px solid var(--edge);padding:clamp(20px,3.3vw,42px);box-shadow:0 3px 9px #092b210c}
+h2{font-size:clamp(23px,2.15vw,32px);margin:9px 0 14px}
+h3{font-size:19px;margin:24px 0 9px}
+p{margin:10px 0 15px}
+code,pre{font:14px/1.6 Consolas,monospace}
+code{background:#ecf4ef;color:#18564d;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px 18px;color:#e7f4f0;background:#113b38;border-radius:9px}
+.note,.lesson{padding:17px 20px;background:var(--pale);border-radius:12px;margin:16px 0}
+.note{font-size:15px;border-left:4px solid #1a8168}
+.warning{background:var(--sand);color:#6f361c;border-color:#c76929}
+.lesson h3{margin:0 0 10px}
+.lesson p:last-child{margin-bottom:0}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 16px}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;list-style:none;padding:0;margin:22px 0}
+.track li{position:relative;border:1px solid #d2e5de;border-radius:12px;background:#f1f9f5;padding:14px}
+.track li:nth-child(even){background:#ecf5fd;border-color:#d5e8f4}
+.track li:last-child{background:#fff5df;border-color:#f2e4c4}
+.track li:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:calc(50% - 18px);font-size:20px;color:#678478}
+.track i{font:600 12px Consolas,monospace;letter-spacing:.04em;color:#387368}
+.track b,.track small{display:block}
+.track small,.minor{font-size:14px;color:var(--slate);line-height:1.6}
+.jump{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--edge);padding-top:14px;margin:18px 0 0}
+.scroll{overflow:auto;max-width:100%;border:1px solid var(--edge);border-radius:12px;margin:15px 0}
+table{border-collapse:collapse;width:100%;min-width:610px;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--edge)}
+th{background:#ecf5f0}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;color:#195648;min-width:120px}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.numbers span{display:block;background:white;border-radius:9px;padding:10px 12px;font-size:13px;color:var(--slate)}
+.numbers b{display:block;font:600 19px/1.6 Consolas,monospace;color:#176451}
+.decision{background:white;border-left:4px solid var(--jade);padding:13px 16px;font-size:15px;border-radius:7px}
+.decision[data-state=bad]{border-color:#ce702c;color:#713d1c}
+details{border:1px solid var(--edge);border-radius:10px;padding:13px 17px;margin:10px 0}
+summary{cursor:pointer;color:#12594d;font-weight:650}
+details p{font-size:15px}
+@media(max-width:1100px){.track{grid-template-columns:1fr 1fr;gap:12px}.track li:not(:last-child)::after{display:none}}
+@media(max-width:850px){aside{position:static;width:auto;padding:14px 18px}.brand{font-size:18px}aside small,aside hr,aside>a{display:none}nav{display:flex;flex-wrap:wrap;margin-top:9px}nav a{font-size:13px;padding:5px 10px 5px 0}aside a span{margin-right:4px}main{margin:0;padding:16px 12px 42px}header{padding:26px}header p,h1{max-width:none}header svg{opacity:.22}header .facts{gap:10px 18px}.facts b{font-size:21px}}
+@media(max-width:530px){.track{grid-template-columns:1fr;gap:22px}.track li:not(:last-child)::after{display:block;content:"↓";left:50%;right:auto;top:auto;bottom:-29px}.numbers{grid-template-columns:1fr 1fr}.lesson{padding:15px;margin-inline:-6px}.reading{grid-template-columns:36px 1fr 85px;gap:8px}.note{padding:13px 15px}.ranking{gap:6px}.controls button{padding:8px 10px}}
+@media print{aside,.controls,input,header svg,footer{display:none}body,main{background:white;margin:0;padding:0;color:#102f2b}header,section{background:white;box-shadow:none;color:inherit;padding:12px}header *,.facts b,.facts .stop{color:#123b31!important}details,pre,.lesson,tr{break-inside:avoid}details>p{display:block}a{color:#153632}table{min-width:auto}.scroll{overflow:visible}}
+.diagram{display:block;width:100%;min-width:625px;font:16px "Microsoft YaHei UI",sans-serif;text-anchor:middle}
+.diagram rect{fill:#e3f2ec;stroke:#aed3c1}
+.diagram text{fill:#1d483e}
+.diagram .sub{font-size:13px;fill:#355e55}
+.diagram .join rect{fill:#ebf4fb;stroke:#bad5e5}
+.diagram .no rect{fill:#ffead8;stroke:#d29f79}
+.diagram .gap rect{fill:#edf0f3;stroke:#aab6c1;stroke-dasharray:5 3}
+.diagram .yes rect{fill:#dff1d9;stroke:#8abb89}
+.diagram path.route{fill:none;stroke:#73958b;stroke-width:1.7;marker-end:url(#arrow)}
+#tolerance{width:100%;accent-color:#1a7562}
+#series{display:block;width:100%;max-width:570px;margin:12px auto;text-anchor:middle;font-family:"Microsoft YaHei UI",sans-serif}
+#series text{fill:#244d45;font-size:16px}
+#series .strong{font-size:19px;font-weight:600}
+#series circle{fill:#fff;stroke:#19806b;stroke-width:4}
+#series circle.alert{stroke:#b75425}
+</style></head><body>
+<aside>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#bde68e"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#143e38" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
+<small>评测中心　/　第 36 阶段</small>
+<nav aria-label="本课目录">
+<a href="#start"><span>01</span>拆开业务要求</a>
+<a href="#dag"><span>02</span>推演决策图</a>
+<a href="#trend"><span>03</span>追踪连续退化</a>
+<a href="#practice"><span>04</span>工作台与源码</a>
+<a href="#bench"><span>05</span>单批与多批对比</a>
+<a href="#oral"><span>06</span>面试与反例</a>
+</nav><hr><a href="evaluation-35.html">← 第 35 阶段</a><a href="evaluation-32.html">配对评分原理</a><a href="guide.html">返回学习手册</a></aside>
+<main><div class="paper"><header>
+<svg viewBox="0 0 300 200" aria-hidden="true"><path d="M20 34L130 108L240 42M20 156L130 108L240 164" stroke="#afebce" stroke-width="2" fill="none"/><g fill="#c3f192"><circle cx="20" cy="34" r="10"/><circle cx="20" cy="156" r="10"/><circle cx="240" cy="42" r="10"/><circle cx="240" cy="164" r="10"/><circle cx="130" cy="108" r="16"/></g></svg>
+<div class="label">CLOUDWEAVE　/　EVALUATION　36</div>
+<h1>每次只退一点，<br>为什么第三批要提醒？</h1>
+<p>一条线看业务组合条件，一条线看同一批题随版本的变化。用三次记忆召回回归，练习识别平均分掩盖的问题。</p>
+<div class="facts"><span>第一批<b>0.90</b></span><span>第二批<b>0.80</b></span><span>第三批<b class="stop">0.74</b></span></div>
+</header>
+<section id="start"><div class="label">01　/　拆开业务要求</div>
+<h2>先问两个独立的问题</h2>
+<p>客服助手需要正确拒答，还要能记住约定的回访标签。升级后，95% 的任务仍有答复，却有更多工单漏掉标签。排查时先分清当前表现与持续变化。</p>
+<ol class="track"><li><i>01　条件</i><b>怎样算合格</b><small>拆成执行、拒答、任务达成等原子判断。</small></li>
+<li><i>02　组合</i><b>依赖谁的结论</b><small>写成有向无环图，从叶子算到根。</small></li>
+<li><i>03　变化</i><b>哪一题在退步</b><small>分别与前一批和首批按题号配对。</small></li>
+<li><i>04　复核</i><b>要不要放量</b><small>回看原门禁和具体证据，由有权人员评审。</small></li></ol>
+<div class="note warning"><b>分析只有建议权。</b> 图中的条件、趋势提醒和原报告的验收结论各自显示。即使把图的阈值调低，原来因费用超限、禁词或错误拒答被拦截的批次仍会被拦截。分析接口不提交评审，也不切换线上版本。</div>
+</section>
+<section id="dag">
+<div class="label">02　/　图上实验</div>
+<h2>四个分数，为什么要画一张图？</h2>
+<p>把一条要求写成四个可查证的判断。执行与拒答必须达标，任务达成或记忆召回至少一项达到本次诊断目标。这个例子专门演示规则组合。真实业务如果要求两项都通过，应该选择 ALL。</p>
+<div class="lesson">
+<h3>切换记忆证据，先猜总结果</h3>
+<div class="controls" id="evidence"><button data-case="high" aria-pressed="true">记忆充分</button><button data-case="low" aria-pressed="false">两项都偏低</button><button data-case="gap" aria-pressed="false">达成高，记忆缺测</button><button data-case="cost" aria-pressed="false">质量达标，费用超限</button></div>
+<div class="scroll">
+<svg viewBox="0 0 800 350" class="diagram" role="img" aria-label="执行与拒答两个指标都达标，任务达成与记忆召回满足任一，最后再合取，中间遇到缺测时向上传递">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#73958b"/></marker></defs>
+<path class="route" d="M190 48H220Q244 48 244 80V90H288"/>
+<path class="route" d="M190 132H220Q244 132 244 100V90H288"/>
+<path class="route" d="M190 218H220Q244 218 244 250V260H288"/>
+<path class="route" d="M190 302H220Q244 302 244 270V260H288"/>
+<path class="route" d="M486 90H510Q535 90 535 120V150Q535 175 570 175H601"/>
+<path class="route" d="M486 260H510Q535 260 535 230V200Q535 175 570 175H601"/>
+<g id="box-exec" transform="translate(14 15)" class="yes"><rect x="0" y="0" width="176" height="66" rx="12"/><text x="88" y="27">执行 ≥ 1</text><text class="sub" x="88" y="50" id="value-exec">1.00</text></g>
+<g id="box-abstain" transform="translate(14 99)" class="yes"><rect x="0" y="0" width="176" height="66" rx="12"/><text x="88" y="27">拒答 ≥ 1</text><text class="sub" x="88" y="50" id="value-abstain">1.00</text></g>
+<g id="box-task" transform="translate(14 185)" class="no"><rect x="0" y="0" width="176" height="66" rx="12"/><text x="88" y="27">任务达成 ≥ 0.80</text><text class="sub" x="88" y="50" id="value-task">0.72</text></g>
+<g id="box-memory" transform="translate(14 269)" class="yes"><rect x="0" y="0" width="176" height="66" rx="12"/><text x="88" y="27">记忆召回 ≥ 0.80</text><text class="sub" x="88" y="50" id="value-memory">0.90</text></g>
+<g id="box-basic" transform="translate(290 57)" class="yes"><rect x="0" y="0" width="176" height="66" rx="12"/><text x="88" y="27">ALL · 基础行为</text><text class="sub" x="88" y="50" id="value-basic">满足</text></g>
+<g id="box-quality" transform="translate(290 227)" class="yes"><rect x="0" y="0" width="176" height="66" rx="12"/><text x="88" y="27">ANY · 质量目标</text><text class="sub" x="88" y="50" id="value-quality">满足</text></g>
+<g id="box-root" transform="translate(603 142)" class="yes"><rect x="0" y="0" width="176" height="66" rx="12"/><text x="88" y="27">ALL · 组合判断</text><text class="sub" x="88" y="50" id="value-root">满足</text></g>
+</svg></div>
+<div role="status" class="decision" id="verdict">组合条件满足。记忆召回达标，两个分支都有完整观测。</div>
+</div>
+<p>箭头从被依赖的判断指向使用它的节点。单个指标达到阈值就满足。<code>ALL</code> 要求所有输入都满足，<code>ANY</code> 要求至少一个满足。计算这两个布尔条件之前，先检查所有输入是否都有证据。</p>
+<div class="note"><b>为什么 ANY 不能短路？</b> 任务达成率很高，却没采集到记忆轨迹。如果直接显示“满足”，读者会误以为两种能力都评过。这张诊断图对叶子采用全题实测要求。任一叶子缺测，所有依赖它的节点都显示缺测。混合题集可以先拆出有记忆标注的一组，或者只用下方趋势表查看覆盖情况。</div>
+<h3>两个节点都引用同一项，还会重复算吗？</h3>
+<p>有向无环图简称 DAG。同一输入能被多个分支复用。服务端从根沿依赖向下检查，先记录子节点，再记录使用它的节点。图里若有两条路径通向“执行”，只需记录一次它的结论。还要保存子树高度，防止短路径先访问后，另一条路径突破六层上限。</p>
+<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/EvalDecisions.java">检查节点、缓存高度和逐步解释</a><a href="../server/src/test/java/io/cloudweave/evaluation/EvalTrendsTest.java">共享依赖与缺测反例</a></div>
+</section>
+<section id="trend">
+<div class="label">03　/　时间与分母</div>
+<h2>第三批比上批低 0.06，比首批低 0.16</h2>
+<p>同一组题按完成时间排成三批。为了先练算法，假设每题都有记忆召回实测值，三批均分分别为 0.90、0.80、0.74。最低分为 0.70。拖动最大允许降幅，观察哪些比较触发提醒。</p>
+<div class="lesson">
+<label for="tolerance"><b>最大绝对降幅　<output id="limit">0.10</output></b></label>
+<input type="range" id="tolerance" min="0" max="20" step="1" value="10">
+<svg id="series" viewBox="0 0 480 226" role="img" aria-label="三批均分从 0.90 到 0.80 再到 0.74，最低分为 0.70">
+<path d="M44 60H455M44 115H455" stroke="#c1dacc" stroke-dasharray="3 4"/>
+<path d="M44 170H455" stroke="#c28f4b" stroke-dasharray="6 3"/>
+<path d="M75 60L240 115L405 148" fill="none" stroke-width="3" stroke="#167960"/>
+<circle cx="75" cy="60" r="7"/><circle id="point2" cx="240" cy="115" r="7"/><circle class="alert" id="point3" cx="405" cy="148" r="7"/>
+<text x="75" y="37" class="strong">0.90</text><text x="240" y="92" class="strong">0.80</text><text x="405" y="125" class="strong">0.74</text>
+<text x="75" y="205">第一批</text><text x="240" y="205">第二批</text><text x="405" y="205">第三批</text><text x="22" y="175">0.70</text></svg>
+<div class="numbers"><span>第 2 批较第 1 批<b id="second">−0.10</b></span><span>第 3 批较第 2 批<b id="recent">−0.06</b></span><span>第 3 批较第 1 批<b id="overall">−0.16</b></span></div>
+<div class="decision" id="drift" role="status">只看相邻批次会漏报。第三批相对首批累计下降 0.16，超过 0.10。</div>
+</div>
+<p>最低分看这一批已有实测的均分。最大降幅看同一指标在两个批次的配对均分变化。下降 0.10 表示减少十个百分点。恰好达到允许降幅不告警，超过才告警。把每一批和首批再比一次，能看见连续小幅下滑。</p>
+<details><summary>如果乙题的轨迹丢了，均分会上涨吗？</summary>
+<p>甲、乙的原分是 1 和 0.2，整批均分 0.6。新一批只有甲还有分，依旧是 1，整批实测均分变成 1。两轮能比较的只有甲，变化实际为 0。结果列出乙的题号、1/2 覆盖和配对数。若交集为空，变化值留空并提醒，不能解读为持平。</p>
+<p>有时是正确拒答后原指标不再适用。趋势提醒保留这类分母变化。再点开<a href="evaluation-32.html#gate">原配对门禁</a>核对不适用条件，区分修正后的正常缺测和取证失败。</p></details>
+<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/EvalTrends.java">按题号配对与累计告警</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalRecords.java">相同采集来源判断</a></div>
+</section>
+<section id="practice">
+<div class="label">04　/　动手验证</div>
+<h2>把这张图放进评测中心</h2>
+<ol>
+<li>在「报告与复测」打开一份已完成报告，展开「复合指标与多批趋势」。保留当前任务，勾选其他可比批次。最多 12 批。第一次练习只选当前一批即可。</li>
+<li>趋势指标选任务达成，最低分 0.80，最大绝对降幅 0.05。按「运行辅助分析」，逐批展开判断依据。原报告状态、图根结论、趋势提醒要分开读。</li>
+<li>在「复用决策图 JSON」中粘贴下面的例子，导入表单后再运行。没有给每题采集记忆时，预期根节点显示缺测。用包含完整记忆轨迹的同类题重新验证。</li>
+<li>把根节点的一个输入改成根自己，预期被服务端拒绝。恢复示例图，下载 JSON，核对文件中只有判断规则。题目、答案、身份和请求地址不属于图。</li>
+</ol>
+<details><summary>展开可直接粘贴的图定义</summary>
+<pre id="config">{
+  "root": "check",
+  "nodes": [
+    {"id":"check","op":"ALL","inputs":["base","quality"]},
+    {"id":"base","op":"ALL","inputs":["run","refuse"]},
+    {"id":"quality","op":"ANY","inputs":["task","memory"]},
+    {"id":"run","op":"SCORE","metric":"execution","threshold":1},
+    {"id":"refuse","op":"SCORE","metric":"abstention","threshold":1},
+    {"id":"task","op":"SCORE","metric":"task","threshold":0.8},
+    {"id":"memory","op":"SCORE","metric":"memory","threshold":0.8}
+  ]
+}</pre>
+<p>图可以本地下载和导入，运行时提交，服务端不另存策略。趋势阈值和批次选择独立于图。导入表单只能证明格式可读，服务端仍要校验引用与层级。</p>
+</details>
+<div class="scroll"><table><thead><tr><th>检查位置</th><th>要守住什么</th><th>为什么</th></tr></thead><tbody>
+<tr><td>分析入口</td><td>同项目下有权读取的已完成任务。题集版本、模式、外部适配协议和裁判版本一致。</td><td>能打开两份报告，不代表能比较。外部自报轨迹还需人工核对来源和计量是否完整。</td></tr>
+<tr><td>配置</td><td>1–24 个节点，最多 6 层。SCORE 只引用已登记的指标。ALL 与 ANY 接受 2–6 个不同子节点。拒绝环、孤立、重名和未知引用。</td><td>限制计算规模，不执行任意表达式或上传脚本。</td></tr>
+<tr><td>比较</td><td>按完成时间排序，相同时间再按任务标识排序。逐项对齐题号并单列退化和缺测题。批次费用未知时显示未知。</td><td>提交顺序与完成顺序可能不同。缺失的费用不能当成零成本。</td></tr>
+</tbody></table></div>
+<p class="note"><code>POST /admin/evaluations/insights</code> 只收任务标识列表、图和趋势设置。服务端读取已有记录，响应中的 <code>advisoryOnly</code> 为真。告警在本次报告内展示，没有后台定时采样、通知推送或自动发布。</p>
+<div class="jump"><a href="../web/evaluation-insights.js">独立前端模块</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java">接口</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvaluationService.java">权限与报告加载</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalInputs.java">指标白名单</a></div>
+</section>
+<section id="bench">
+<div class="label">05　/　交错微基准</div>
+<h2>一次比较 12 批，额外计算有多少？</h2>
+<p>每批 64 道合成题。使用一张六节点图，基础执行判断同时被两条分支复用。固定观测值，比较 1、4、12 批，单独测分析代码。每次计时连续执行 64 次分析，取均摊值。</p>
+<div class="scroll"><table><thead><tr><th>方案</th><th>题目记录</th><th>中位数 · 微秒 / 次</th><th>P95 · 微秒 / 次</th></tr></thead><tbody>
+<tr><td>A · 单批</td><td>64</td><td>12.151</td><td>18.152</td></tr>
+<tr><td>B · 四批</td><td>256</td><td>43.118</td><td>55.517</td></tr>
+<tr><td>C · 十二批</td><td>768</td><td>145.445</td><td>242.702</td></tr>
+</tbody></table></div>
+<p>本机 JDK 21，预热 12 轮，正式 18 轮，六种顺序交错。P95 用最近秩，⌈18 × 0.95⌉ = 18，恰好是最大的轮均值。这个样本量很容易受机器负载影响。三组表明需要处理的记录更多时，计算时间也在增加。</p>
+<p class="note warning">这组实验只有 JVM 内的图校验、排序、逐项判定和趋势分析。已准备好批次报告与评分，未计入权限检查、数据库查询、模型调用、HTTP 和页面渲染。要判断真实上线能力，还须测目标环境中的完整请求。</p>
+<div class="jump"><a href="verification/36-lab.txt">原始计时、自测与审查</a><a href="../server/src/test/java/io/cloudweave/evaluation/EvalInsightsBench.java">重跑实验</a></div>
+</section>
+<section id="oral">
+<div class="label">06　/　面试追问</div>
+<h2>用一次漏报讲清设计</h2>
+<p>先画三批均分，给出 0.10 的允许降幅。说明只看相邻批次会漏掉第三批的累计退化。再画一张两层图，解释缺测为什么会向上传递。最后指出一次报警后需要人工核验的证据。</p>
+<details><summary>直接对批次均分作差为什么不够？</summary><p>题目中有的原来有分，后来缺测。先按题号求有分交集，用同一批题算两边均分，同时展示整批覆盖和丢失题号。交集为空，保留未知。</p></details>
+<details><summary>已经有工作流引擎，为什么还要一张决策图？</summary><p>工作流调度应用、管理审批和外部副作用。这里的图只有受限的只读指标判断，输入是已有分数。每个节点能解释，配置无外部调用，规则也不会持有发布权限。</p></details>
+<details><summary>出现退化提醒就应立即回滚吗？</summary><p>先确认原门禁和安全告警，再核对版本变化、被测环境、题目覆盖和判分一致性。用同一题集复现，固定其他变量并只修改一个因素。趋势可以指出哪几题变了，不能证明唯一原因。</p></details>
+<p class="minor">知识路线对应参考资料 ext10 的原子判断与依赖、ext06 的效果劣化、ch10 的归因与复测。当前实现提供白名单条件、逐节点解释与按需比较。题集覆盖和人工判断仍决定分析是否可靠。</p>
+</section>
+<footer><a href="evaluation-35.html">← 第 35 阶段</a><a href="evaluation-32.html">回看配对门禁</a><a href="guide.html">返回主手册</a><a href="evaluation-37.html">第 37 阶段 →</a></footer>
+</div></main>
+<script>
+(() => {
+  const get=id=>document.getElementById(id);
+  const examples = {
+    high:[.72,.9,'组合条件满足。记忆召回达标，两个分支都有完整观测。'],
+    low:[.72,.6,'组合条件未满足。任务达成与记忆召回都没有达到 0.80，ANY 分支失败。'],
+    gap:[.95,null,'组合条件缺测。任务达成已达到阈值，记忆证据仍需补齐。先查记忆标注和观测记录。'],
+    cost:[.95,.9,'组合条件满足，但原门禁因费用超限而未通过。降低图的阈值也不能撤销费用限制。']
+  };
+  const graph=JSON.parse(get('config').textContent);
+  const buttons=Array.from(get('evidence').querySelectorAll('button'));
+  const view={check:'root',base:'basic',quality:'quality',run:'exec',refuse:'abstain',task:'task',memory:'memory'};
+  const words={yes:'满足',no:'未满足',gap:'缺测'};
+  function show(key) {
+    const [task,memory,explain]=examples[key];
+    const values={task,memory,execution:1,abstention:1};
+    const states=new Map();
+    function visit(id) {
+      if(states.has(id))return states.get(id);
+      const node=graph.nodes.find(n=>n.id===id);
+      let state,caption;
+      if(node.op==='SCORE'){
+        const score=values[node.metric];
+        state=score===null?'gap':score>=node.threshold?'yes':'no';
+        caption=score===null?'缺测':score.toFixed(2);
+      } else {
+        const children=node.inputs.map(visit);
+        state=children.includes('gap')?'gap':
+          (node.op==='ALL'?!children.includes('no'):children.includes('yes'))?'yes':'no';
+        caption=words[state];
+      }
+      states.set(id,state);
+      get('box-'+view[id]).setAttribute('class',state);
+      get('value-'+view[id]).textContent=caption;
+      return state;
+    }
+    const state=visit(graph.root);
+    get('verdict').textContent=explain;
+    get('verdict').dataset.state=state==='yes'&&key!=='cost'?'ok':'bad';
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===key)));
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>show(b.dataset.case)));
+  show('high');
+  function trend(){
+    const limit=Number(get('tolerance').value);
+    const labels=['第二批较首批','第三批较上批','第三批较首批'];
+    const losses=[10,6,16];
+    const alerts=labels.filter((_,i)=>losses[i]>limit);
+    get('limit').textContent=(limit/100).toFixed(2);
+    get('point2').classList.toggle('alert',10>limit);
+    get('point3').classList.toggle('alert',16>limit);
+    for(const [i,id] of ['second','recent','overall'].entries()){
+      const alert=losses[i]>limit;
+      get(id).textContent='−'+(losses[i]/100).toFixed(2)+(alert?' • 提醒':'');
+    }
+    get('drift').textContent=alerts.length ? alerts.join('、')+'的降幅超过 '+(limit/100).toFixed(2)+'。'+
+      (alerts.length===1?'只看相邻批次会漏掉累计退化。':'先核对比较分母，再排查变差的题。') :
+      '没有超过设定降幅。曲线仍在下降，判断业务后果还需要回看逐题记录。';
+    get('drift').dataset.state=alerts.length?'bad':'ok';
+  }
+  get('tolerance').addEventListener('input',trend);
+  trend();
+})();
+</script></body></html>

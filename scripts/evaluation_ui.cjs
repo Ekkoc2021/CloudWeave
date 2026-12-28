@@ -28,7 +28,7 @@ async function mock(page, errors) {
     const createdAt=new Date().toISOString();
     try {
       assert.equal(url.origin,endpoint);
-      if(p==='/' || /^\/[a-z]+\.(css|js)$/.test(p)) {
+      if(p==='/' || /^\/[a-z0-9-]+\.(css|js)$/.test(p)) {
         return route.fulfill({
           path:resolve(__dirname,'../web',p==='/'?'index.html':p.slice(1)),
           headers:{'Content-Security-Policy':"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"}
