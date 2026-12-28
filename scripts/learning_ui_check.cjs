@@ -20,6 +20,9 @@ const root = 'http://127.0.0.1:8186';
   }
   try {
     await page.goto(root);
+    assert.equal(await page.locator('[id]').evaluateAll(nodes=>new Set(nodes.map(n=>n.id)).size===nodes.length),true);
+    assert.equal(await by('heatSummaryChars').getAttribute('max'),'480');
+    assert.equal(await by('summaryChars').getAttribute('max'),'1600');
     await by('token').fill(process.env.CW_ADMIN_TOKEN);
     await page.click('#login button');
     await page.click('nav [data-go=edit]');
@@ -48,8 +51,22 @@ const root = 'http://127.0.0.1:8186';
     await page.waitForFunction(()=>document.querySelector('#compactResult').textContent.includes('Token'));
     assert.equal((await by('compactResult').textContent()).split('重复示例').length,2);
     await fits();
+    await page.click('nav [data-go=business]');
+    await page.waitForFunction(()=>[...document.querySelector('#heatKb').options].some(o=>o.value.startsWith('summary-')));
+    const kb=await by('heatKb').evaluate(e=>[...e.options].find(o=>o.value.startsWith('summary-')).value);
+    await by('heatKb').selectOption(kb);
+    await page.waitForFunction(()=>document.querySelector('#heatSummaryChars').value==='60');
+    await page.waitForFunction(()=>document.querySelector('#hotList').textContent.includes('新修订'));
+    const unchanged=await by('summaryChars').inputValue();
+    await by('heatSummaryChars').fill('48');
+    const submitted=page.waitForRequest(r=>r.method()==='PUT'&&r.url().endsWith('/admin/heat/'+kb));
+    await by('heatForm').locator('button').first().click();
+    const put=await submitted;
+    assert.equal(put.postDataJSON().config.summaryChars,48);
+    assert.equal((await put.response()).status(),204);
+    assert.equal(await by('summaryChars').inputValue(),unchanged);
     assert.deepEqual(errors,[]);
-    console.log('PASS learning, published binding, warm, tail panel, compaction preview, desktop/mobile');
+    console.log('PASS learning, published binding, warm, tail panel, compaction preview, independent summary inputs, desktop/mobile');
   } catch(error) {
     console.error(errors, (await by('notice').textContent()).slice(0,140), await by('studioStatus').textContent());
     throw error;
