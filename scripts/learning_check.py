@@ -58,7 +58,10 @@ def experience(chat,vector,rounds):
             refs=next(e["skills"] for e in stream if e["type"]=="studio.prepare")
             assert refs[1]==routes[2 if n%2==0 else 1]["ref"]
             assert [e["name"] for e in stream if e["type"]=="studio.tool"]==["current_date"]
-            records.append(dict(variant=label,ms=t,success=True))
+            usage=request("/v1/runs/"+stream[0]["runId"]+"/trace")["usage"]
+            prompt=sum(r["reserved_input"] for r in usage if r["origin"]=="CHAT")
+            assert prompt>0 and all(r["outcome"]=="OK" for r in usage)
+            records.append(dict(variant=label,ms=t,success=True,promptEstimate=prompt))
         if n==1:
             assert not request(url)
     row,=alternate(url)
@@ -79,6 +82,58 @@ def experience(chat,vector,rounds):
     assert any(s["db_us"] is not None and s["acquire_us"] is not None for s in request("/admin/governance/tails"))
     print("PASS exact path, threshold, tenant, approval CAS, publication, token preview, warm, reversed batch, tails")
     return dict(samples=records,originalTokens=pre["original"],retainedTokens=pre["retained"],warmMs=warm)
+
+
+def workflow(chat):
+    import workflow_check as f
+    key=app("learnflow",chat,None,mode="AGENT",tools=["current_date"],requiredTools=["current_date"],
+            studio=dict(learning=dict(minRuns=2,minCalls=2)))
+    url="/admin/agents/"+key+"/experience"
+    flow=f.publish("learnreview",[f.call("time",key,next="confirm"),
+        f.node("confirm","APPROVAL",review="ADMIN",text="复核营业日")])
+    manager=f.manager()
+    events(key,"S22")
+    events(key,"S22 ALTER22",expected="failed")
+    for choice in ("REJECT","APPROVE"):
+        fid=f.start(flow,"S22")["id"]
+        approval=f.wait(fid,"APPROVAL")["execution"]
+        assert not request(url)
+        f.decision(approval,choice,"synthetic check",manager)
+        f.wait(fid,"REJECTED" if choice=="REJECT" else "COMPLETED")
+    row,=request(url)
+    assert row["samples"]==2
+    op=dict(path=row["path"],release=row["release"],action="REJECT")
+    request(url,op,token=manager,status=403)
+    assert request(url,op)["state"]=="REJECTED"
+    request(url,dict(op,action="PUBLISH",skillKey="blocked-"+TAG),status=409)
+    print("PASS failed run excluded, pending and rejected flow excluded, approval required, candidate rejected")
+
+
+def cold(chat,vector,rounds):
+    samples=[]
+    for n in range(rounds):
+        for i in range(3):
+            mode=("single","batch","warm")[(n+i)%3]
+            routes=[]
+            for j,term in enumerate(("抢修","计费","故障","天气")):
+                name="cold"+str(n)+mode+str(j)+"-"+TAG
+                version(name,skill([],name=term,summary=term+name,instructions="测试 "+term))
+                routes.append(dict(ref=name+"@1",any=[term]))
+            settings=dict(skills="VECTOR",tools="KEYWORD",embeddingRef=vector,minScore=.75,
+                          skillTopK=1,toolTopK=1,keywordFallback=False,batchSize=1 if mode=="single" else 4)
+            key=app("cold"+mode+str(n),chat,None,studio=dict(skills=routes,discovery=settings))
+            warm=0
+            if mode=="warm":
+                release=request("/v1/agents/"+key+"/contract")["releaseId"]
+                _,warm=millis(lambda:request("/admin/agents/"+key+"/warm",dict(release=release)))
+            stream,t=millis(lambda:events(key,"S22 月租"))
+            assert next(e["skills"] for e in stream if e["type"]=="studio.prepare")==[routes[1]["ref"]]
+            usage=request("/v1/runs/"+stream[0]["runId"]+"/trace")["usage"]
+            calls=sum(r["origin"]=="SKILL_ROUTE" for r in usage)
+            assert calls=={"single":5,"batch":2,"warm":1}[mode],(mode,calls)
+            samples.append(dict(round=n,mode=mode,ms=t,warmMs=warm,onlineCalls=calls))
+    print("PASS cold single, cold batch and metered prewarm, equal route and measured request counts")
+    return samples
 
 
 def personal():
@@ -144,7 +199,10 @@ if __name__=="__main__":
     if BASE!="http://127.0.0.1:8186" or not 3<=args.rounds<=32:
         raise SystemExit("Use local isolated lab, 3 to 32 rounds")
     vector=model("index-only")
-    data=experience(model("no-tool",tools=True),vector,args.rounds)
+    chat=model("no-tool",tools=True)
+    data=experience(chat,vector,args.rounds)
+    workflow(chat)
+    data["cold"]=cold(chat,vector,min(6,args.rounds))
     personal()
     heat(vector)
     if args.output:

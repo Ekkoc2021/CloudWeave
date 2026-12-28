@@ -38,7 +38,7 @@ with events as (
          round(1000*percentile_disc(.95) within group(order by extract(epoch from finished_at-started_at)),2) execution_p95_ms
   from cw_run
 ), service as (
-  select run_id,max(elapsed_ms) as max_service_ms,max(lock_us) as max_usage_wait_us
+  select run_id,max(db_lock_us) as max_db_us,max(elapsed_ms) as max_service_ms,max(lock_us) as max_usage_wait_us
   from cw_usage group by run_id
 ), strata as (
   select floor(extract(epoch from finished_at - min(r.created_at) over())/60)::int+1 as minute,
@@ -46,12 +46,43 @@ with events as (
       extract(epoch from r.finished_at - r.started_at) as executing,
       max_service_ms,max_usage_wait_us
   from cw_run r left join service on r.id=service.run_id
+), correlated as (
+  select r.id, a.lock_us admission_us, worker_metrics,
+     extract(epoch from r.started_at-r.created_at)*1000 queue_ms,
+     extract(epoch from r.finished_at-r.started_at)*1000 exec_ms,
+     extract(epoch from r.finished_at-r.created_at)*1000 internal_ms,
+     floor(extract(epoch from r.finished_at-min(r.created_at) over())/60)::int+1 as minute,
+     (worker_metrics->>'gcMs')::bigint gc_ms,
+     (worker_metrics->>'maxAcquireUs')::bigint acquire_us,
+     (worker_metrics->>'billingUs')::bigint billing_us,
+     (worker_metrics->>'maxBillingUs')::bigint billing_peak_us,
+     (worker_metrics->>'acquires')::int leases, (worker_metrics->>'billingOps')::int billing_ops,
+     service.max_service_ms, service.max_usage_wait_us, service.max_db_us
+   from cw_run r join cw_admission a on a.id=r.id and a.project=r.project
+   join service on service.run_id=r.id
+), worst as (
+  select minute,round(queue_ms,1) queue_ms, round(exec_ms,1) exec_ms,round(internal_ms,1) internal_ms,
+         admission_us, acquire_us, billing_us, billing_peak_us, max_db_us, max_usage_wait_us,
+         max_service_ms,gc_ms,leases,billing_ops
+   from correlated order by internal_ms desc limit 25
+), components as (
+  select count(*) as tasks,count(max_db_us) as server_samples,
+    count(*) filter(where worker_metrics is null or billing_ops<10 or leases<1) missing,
+    percentile_disc(.95) within group(order by billing_us) billing_p95_us,
+    percentile_disc(.99) within group(order by billing_us) billing_p99_us,
+    percentile_disc(.99) within group(order by max_db_us) db_lock_peak_p99_us,
+    percentile_disc(.99) within group(order by acquire_us) acquire_peak_p99_us,
+    percentile_disc(.99) within group(order by gc_ms) gc_overlap_p99_ms,
+    percentile_disc(.5) within group(order by leases) median_acquires,
+    round(percentile_disc(.99) within group(order by queue_ms),1) queue_p99_ms,
+    round(percentile_disc(.99) within group(order by exec_ms),1) exec_p99_ms
+   from correlated
 ), timeline as (
   select minute, count(*) as finished,round(1000*max(queue),1) as max_queue_ms,
       round(1000*max(executing),1) as max_running_ms,max(max_service_ms) as max_inference_ms,
       max(max_usage_wait_us) as max_billing_lock_us from strata group by minute
 )
-select json_build_object('timeline',(select json_agg(timeline order by minute) from timeline),'timings',(select row_to_json(timings) from timings),'runs',(select row_to_json(runs) from runs),
+select json_build_object('components',(select row_to_json(components) from components),'worst',(select json_agg(worst order by internal_ms desc) from worst),'timeline',(select json_agg(timeline order by minute) from timeline),'timings',(select row_to_json(timings) from timings),'runs',(select row_to_json(runs) from runs),
     'usage',(select json_agg(metrics order by origin,outcome) from metrics),
     'waits',(select json_agg(waits order by label) from waits),
     'deadlocks',deadlocks,'bytes',pg_database_size(current_database())) from pg_stat_database
