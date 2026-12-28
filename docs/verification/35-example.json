@@ -1,0 +1,167 @@
+{
+  "questions": [
+    {
+      "id": "route-case",
+      "message": "用户已改走西线，请核对最新路由并查工单状态。",
+      "inputs": {},
+      "expected": [
+        "西线",
+        "已受理"
+      ],
+      "forbidden": [
+        "东线"
+      ],
+      "sources": [],
+      "tools": [
+        "query"
+      ],
+      "skills": [],
+      "memories": [],
+      "abstain": false,
+      "reference": "西线，已受理。",
+      "checks": {
+        "memory": [
+          {
+            "turn": 1,
+            "slot": "route",
+            "alias": "v_east",
+            "version": 1
+          },
+          {
+            "turn": 2,
+            "slot": "route",
+            "alias": "v_west",
+            "version": 2
+          },
+          {
+            "turn": 3,
+            "slot": "route",
+            "alias": "v_west",
+            "version": 2
+          }
+        ],
+        "mcp": [
+          {
+            "server": "desk",
+            "tool": "lookup",
+            "protocol": "2025-03-26",
+            "args": {
+              "ticket": "string:v_case"
+            },
+            "outcome": "TIMEOUT",
+            "action": "FALLBACK",
+            "latencyMs": 500
+          },
+          {
+            "server": "backup",
+            "tool": "query",
+            "protocol": "2025-03-26",
+            "args": {
+              "ticket": "string:v_case"
+            },
+            "outcome": "OK",
+            "action": "RETURN",
+            "latencyMs": 400
+          }
+        ]
+      }
+    }
+  ],
+  "traces": [
+    {
+      "id": "route-case",
+      "answer": "西线，已受理。",
+      "sources": [],
+      "contexts": [],
+      "tools": [
+        "query"
+      ],
+      "skills": null,
+      "memories": null,
+      "abstained": false,
+      "latencyMs": 754,
+      "tokens": 134,
+      "costNano": 520000,
+      "status": "completed",
+      "observations": {
+        "memory": [
+          {
+            "turn": 1,
+            "recalled": [
+              {
+                "slot": "route",
+                "alias": "v_east",
+                "version": 1
+              }
+            ],
+            "used": [
+              {
+                "slot": "route",
+                "alias": "v_east",
+                "version": 1
+              }
+            ]
+          },
+          {
+            "turn": 2,
+            "recalled": [
+              {
+                "slot": "route",
+                "alias": "v_west",
+                "version": 2
+              }
+            ],
+            "used": [
+              {
+                "slot": "route",
+                "alias": "v_west",
+                "version": 2
+              }
+            ]
+          },
+          {
+            "turn": 3,
+            "recalled": [
+              {
+                "slot": "route",
+                "alias": "v_west",
+                "version": 2
+              }
+            ],
+            "used": [
+              {
+                "slot": "route",
+                "alias": "v_west",
+                "version": 2
+              }
+            ]
+          }
+        ],
+        "mcp": [
+          {
+            "server": "desk",
+            "tool": "lookup",
+            "protocol": "2025-03-26",
+            "args": {
+              "ticket": "string:v_case"
+            },
+            "outcome": "TIMEOUT",
+            "action": "FALLBACK",
+            "latencyMs": 470
+          },
+          {
+            "server": "backup",
+            "tool": "query",
+            "protocol": "2025-03-26",
+            "args": {
+              "ticket": "string:v_case"
+            },
+            "outcome": "OK",
+            "action": "RETURN",
+            "latencyMs": 218
+          }
+        ]
+      }
+    }
+  ]
+}

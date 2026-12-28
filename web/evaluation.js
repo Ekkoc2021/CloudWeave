@@ -5,14 +5,16 @@ const loadEvaluations = (() => {
   const root = '/admin/evaluations';
   const maxBytes = 1024 * 1024;
   const listFields = ['expected','forbidden','sources','tools','skills','memories'];
-  const questionFields = ['id','message','reference','abstain','inputs',...listFields];
+  const questionFields = ['id','message','reference','abstain','inputs','checks',...listFields];
   const metrics = new Map(Object.entries({
     execution:'执行完成', task:'任务达成', abstention:'拒答判断', expected:'短语命中',
     safety:'禁词检查', reference:'参考相似度', hit:'来源命中', mrr:'首个命中排名 MRR',
     wcp:'检索排序 WCP', ap:'平均精度 AP', recall:'来源召回', contextRelevance:'片段相关性',
     faithfulness:'片段支持代理', hallucinationFree:'无矛盾率代理', noiseResistance:'抗噪代理',
     tools:'工具选择', planning:'调用顺序', skills:'技能选择', memory:'记忆召回',
-    memoryUse:'记忆使用', judge:'独立裁判'
+    memoryUse:'记忆使用', judge:'独立裁判',
+    memoryAccuracy:'记忆准确性', memoryRelevance:'记忆相关性', memoryRecency:'记忆时效', memoryConflict:'冲突处理', memoryConsistency:'连续一致性',
+    mcpSelection:'MCP 工具选择', mcpArguments:'MCP 参数', mcpRecovery:'MCP 异常处理', mcpProtocol:'MCP 协议', mcpSequence:'MCP 顺序'
   }));
   const required = new Set(['execution','task','abstention']);
   const labels = {QUEUED:'排队',RUNNING:'执行中',FAILED:'失败',CANCELLED:'已取消',COMPLETED:'已完成',
@@ -172,6 +174,7 @@ const loadEvaluations = (() => {
     q.reference=value('evReference');
     q.inputs=parse(value('evInputs')||'{}','业务参数');
     q.abstain=el('evAbstain').checked;
+    if(value('evChecks')) q.checks=parse(value('evChecks'),'结构化检查');
     for(const k of listFields) q[k]=value(field(k)).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
     checkInputs(q);
     questions[selected]=q;
@@ -224,6 +227,7 @@ const loadEvaluations = (() => {
     const q=questions[i];
     for (const k of ['id','message','reference']) el(field(k)).value=q[k]||'';
     el('evAbstain').checked=q.abstain;
+    el('evChecks').value=q.checks ? pretty(q.checks) : '';
     el('evInputs').value=pretty(q.inputs||{});
     for (const k of listFields) el(field(k)).value=(q[k]||[]).join('\n');
     drawQuestionList();
@@ -417,6 +421,7 @@ const loadEvaluations = (() => {
     if(!suite) throw Error('请先选择已保存的版本。');
     const body={suiteId:suite.id,name:value('evJobName'),priority:Number(value('evPriority'))};
     if(value('evMode')==='LIVE') {
+      if(suite.questions.some(q=>q.checks)) throw Error('记忆和 MCP 结构化题目必须导入观测证据。');
       body.agentKey=value('evAgent');
       if(!body.agentKey || !el('evConsent').checked) throw Error('核对在线应用和费用确认。');
       if(value('evJudge')) body.judgeKey=value('evJudge');

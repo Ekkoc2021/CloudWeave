@@ -14,7 +14,12 @@ public final class EvalEngine {
     private final List<Evaluator> evaluators;
 
     public EvalEngine() {
-        this(List.of(new OutcomeEvaluator(), new RagEvaluator(), new BehaviorEvaluator()));
+        this(
+                List.of(
+                        new OutcomeEvaluator(),
+                        new RagEvaluator(),
+                        new BehaviorEvaluator(),
+                        new EvidenceEvaluator()));
     }
 
     public EvalEngine(List<Evaluator> evaluators) {

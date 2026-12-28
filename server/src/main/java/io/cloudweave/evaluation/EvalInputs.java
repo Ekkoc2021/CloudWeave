@@ -10,7 +10,7 @@ final class EvalInputs {
     private EvalInputs() {}
 
     static final Set<String> BASE = Set.of("execution", "task", "abstention");
-    private static final Set<String> METRICS =
+    static final Set<String> METRICS =
             Set.of(
                     "execution",
                     "task",
@@ -32,6 +32,16 @@ final class EvalInputs {
                     "skills",
                     "memory",
                     "memoryUse",
+                    "memoryAccuracy",
+                    "memoryRelevance",
+                    "memoryRecency",
+                    "memoryConflict",
+                    "memoryConsistency",
+                    "mcpSelection",
+                    "mcpArguments",
+                    "mcpRecovery",
+                    "mcpProtocol",
+                    "mcpSequence",
                     "judge");
 
     record Draft(
@@ -67,6 +77,7 @@ final class EvalInputs {
             var metrics = labels(policy.requiredMetrics());
             if (!metrics.containsAll(BASE) || !METRICS.containsAll(metrics))
                 throw Fault.invalid("必测指标应包含 execution、task、abstention，且仅能使用已注册指标");
+            EvidenceEvaluator.checkPolicy(result, metrics);
             return new Draft(
                     key,
                     name.strip(),
@@ -111,6 +122,8 @@ final class EvalInputs {
             if (priority < 0 || priority > 9 || suiteId == null) throw Fault.invalid("无效的评测优先级或题集");
             if (!replay()) {
                 if (external != null) throw Fault.invalid("外部采集只能作为回放，不能指定平台助手");
+                if (questions.stream().anyMatch(q -> q.checks() != null))
+                    throw Fault.invalid("细分记忆与 MCP 仅支持带结构化观测的离线回放");
                 Json.key(agentKey);
                 if (judgeKey != null) {
                     Json.key(judgeKey);
@@ -128,6 +141,12 @@ final class EvalInputs {
             }
             var sorted = questions.stream().map(q -> rows.get(q.id())).toList();
             if (sorted.contains(null)) throw Fault.invalid("轨迹与题号不匹配");
+            for (int i = 0; i < questions.size(); i++)
+                EvidenceEvaluator.pair(questions.get(i), sorted.get(i));
+            if (external != null
+                    && "OPENAI_CHAT".equals(external.adapter())
+                    && questions.stream().anyMatch(q -> q.checks() != null))
+                throw Fault.invalid("纯对话无法提供记忆和 MCP 观测");
             if (external != null) external.validate(questions, sorted);
             return new Launch(suiteId, name.strip(), null, null, sorted, priority, external);
         }
@@ -161,7 +180,8 @@ final class EvalInputs {
                 actions(q.skills()),
                 phrases(q.memories()),
                 q.abstain(),
-                q.reference() == null ? "" : text(q.reference(), 2000));
+                q.reference() == null ? "" : text(q.reference(), 2000),
+                EvidenceEvaluator.checks(q.checks()));
     }
 
     private static Trace trace(Trace t, boolean preserveUnknown) {
@@ -194,7 +214,8 @@ final class EvalInputs {
                 t.tokens(),
                 t.costNano(),
                 t.status(),
-                null);
+                null,
+                EvidenceEvaluator.observations(t.observations()));
     }
 
     private static boolean ratio(double value) {

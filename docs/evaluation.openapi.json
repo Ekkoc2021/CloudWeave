@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "CloudWeave 评测中心",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "项目管理员使用。资源限当前项目、客户端授权代次和本人。JSON 请求体最大 1 MiB。"
   },
   "servers": [
@@ -363,6 +363,15 @@
           },
           "reference": {
             "type": "string"
+          },
+          "checks": {
+            "type": "object",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Checks"
+              }
+            ]
           }
         },
         "required": [
@@ -437,6 +446,15 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "observations": {
+            "type": "object",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Observations"
+              }
+            ]
           }
         },
         "required": [
@@ -1031,6 +1049,153 @@
           "costKnown"
         ],
         "description": "外部仅作回放。未知用量或费用按 0 占位，结合两个 Known 标记阅读。来源为操作者声明。"
+      },
+      "Checks": {
+        "type": "object",
+        "properties": {
+          "memory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemoryTarget"
+            }
+          },
+          "mcp": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpStep"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "仅回放。memory、mcp 至少一项，分别与 observations 同维度成对。记忆更新与保持均需标注。"
+      },
+      "Observations": {
+        "type": "object",
+        "properties": {
+          "memory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemoryTurn"
+            }
+          },
+          "mcp": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpStep"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "MemoryTarget": {
+        "type": "object",
+        "properties": {
+          "turn": {
+            "type": "integer"
+          },
+          "slot": {
+            "type": "string"
+          },
+          "alias": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "turn",
+          "slot",
+          "alias",
+          "version"
+        ]
+      },
+      "MemoryFact": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "string"
+          },
+          "alias": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "slot",
+          "alias",
+          "version"
+        ]
+      },
+      "MemoryTurn": {
+        "type": "object",
+        "properties": {
+          "turn": {
+            "type": "integer"
+          },
+          "recalled": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemoryFact"
+            }
+          },
+          "used": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemoryFact"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "turn",
+          "recalled",
+          "used"
+        ]
+      },
+      "McpStep": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "string"
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "args": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "latencyMs": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "server",
+          "tool",
+          "protocol",
+          "args",
+          "outcome",
+          "action",
+          "latencyMs"
+        ],
+        "description": "按调用顺序，参数使用类型和合成别名，例如 string:v_case。latencyMs 在题集为上限，在轨迹为实测。"
       }
     }
   }
