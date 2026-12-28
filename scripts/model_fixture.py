@@ -79,10 +79,15 @@ class Handler(BaseHTTPRequestHandler):
                 # Synthetic concept labels. Exercise the actual embedding protocol, not model quality.
                 groups = (("抢修", "复通", "恢复网络", "断网", "专线", "故障"),
                           ("计费", "账单", "收费", "月租", "话费"),("current_date",))
-                index = next((i for i, words in enumerate(groups) if any(w in text for w in words)), 3)
-                vector = [float(i == index) for i in range(1024)]
-                return self.reply(dict(object="list",model=model,data=[dict(object="embedding",index=0,embedding=vector)],
-                                       usage=dict(prompt_tokens=2,total_tokens=2)))
+                items = body["input"] if isinstance(body["input"], list) else [text]
+                vectors = []
+                for n, item in enumerate(items):
+                    index = next((i for i, words in enumerate(groups) if any(w in item for w in words)), 3)
+                    vector = [float(i == index) for i in range(1024)]
+                    vectors.append(dict(object="embedding", index=n, embedding=vector))
+                total = 2 * len(items)
+                return self.reply(dict(object="list", model=model, data=vectors[::-1],
+                                       usage=dict(prompt_tokens=total, total_tokens=total)))
             if "INDEX_MARK" not in str(body["input"]):
                 return self.reply({}, 503)
             return self.reply(dict(object="list", model=model, data=[dict(object="embedding",

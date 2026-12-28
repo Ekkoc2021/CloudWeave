@@ -38,6 +38,7 @@ function editMemory(item){
   if(personal){
     el('personalEnabled').checked=true;
     el('pinTerms').value=personal.minTerms??1;
+    el('singlePreference').checked=!!personal.singlePreference;
     el('pinReview').value=personal.reviewDays??0;
     el('pinCapacity').value=personal.capacity;
     el('pinK').value=personal.topK;
@@ -91,7 +92,7 @@ listen(el('memoryForm'),'submit',async()=>{
     minSimilarity:mode==='HYBRID'?+value('archiveThreshold'):null,
     embeddingRef:mode==='HYBRID'?value('archiveModel'):null,fallback:mode==='HYBRID'&&el('archiveFallback').checked};
   if(el('personalEnabled').checked)config.personal={
-    reviewDays:+value('pinReview')||null,minTerms:+value('pinTerms'),capacity:+value('pinCapacity'),topK:+value('pinK'),tokens:+value('pinTokens'),
+    singlePreference:el('singlePreference').checked,reviewDays:+value('pinReview')||null,minTerms:+value('pinTerms'),capacity:+value('pinCapacity'),topK:+value('pinK'),tokens:+value('pinTokens'),
     days:+value('pinDays'),preferences:el('pinPreferences').checked};
   const enabled=el('memoryEnabled').checked;
   if(!enabled && !confirm('停用所有版本？已绑定的应用会停止提供服务。'))return;
@@ -160,6 +161,11 @@ async function openPersonal(app){
           await api('/v1/memories/'+item.id+'?revision='+item.revision,'DELETE');
           if(view===personalView)await openPersonal(app);
         }));
+      row.append(action('隔离错误来源',async()=>{
+        if(view!==personalView||!confirm('停止使用同一来源的全部记忆并禁止重新保存。确定隔离？'))return;
+        await api(view.url+'/'+item.slot+'/quarantine','POST',{id:item.id,expectedRevision:item.revision});
+        if(view===personalView)await openPersonal(app);
+      }));
       const due=item.reviewRequired;
       if(due)row.append(make('strong','已暂停 · 待本人核对'));
       else if(item.reviewAt&&Date.parse(item.reviewAt)<Date.parse(item.expiresAt))

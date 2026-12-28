@@ -74,6 +74,7 @@
 <div class="grid"><label>技能选择<select id="skillMatch"><option value="KEYWORD">关键词</option><option value="VECTOR">向量</option><option value="HYBRID">混合 · 字面优先</option></select></label>
 <label>工具发现<select id="toolMatch"><option value="KEYWORD">关键词</option><option value="VECTOR">向量</option><option value="HYBRID">混合 · 字面优先</option></select></label>
 <label>向量模型版本<select id="routeEmbedding"></select></label>
+<label>候选向量每批条数<input type="number" min="1" max="16" value="1" id="routeBatch"></label>
 <label>最低余弦相似度<input type="number" min="0.01" max="1" step="0.01" id="routeScore" value="0.72"></label>
 <label>条件技能最多命中<input type="number" min="1" max="6" value="2" id="skillLimit"></label>
 <label>工具检索返回上限<input type="number" min="1" max="6" value="3" id="toolLimit"></label></div>
@@ -86,6 +87,14 @@
 <label>用途和不适用场景<input maxlength="200" id="childPurpose" placeholder="仅用于请求专家复核，不用于变更业务"></label>
 <label>传递字段<input id="childFields" placeholder="填写已声明的参数，逗号分隔。留空只传问题"></label>
 </fieldset>
+<fieldset class="cwStudio stack" id="experiencePanel"><legend>经验学习与预热</legend>
+<label><input type="checkbox" id="compactSkills">精简组合技能中连续重复的说明、背景和参考行</label>
+<label><input type="checkbox" id="learnEnabled">记录成功返回的业务工具顺序，生成待审候选</label>
+<div class="grid"><label>最少成功任务<input type="number" id="learnRuns" min="2" max="100" value="3"></label>
+<label>最少业务调用<input type="number" id="learnCalls" min="2" max="400" value="5"></label></div>
+<small>只统计当前发布版近 30 天最多 2000 条有效样本。发布经验后需重新绑定。预热仅处理本节点的条件技能，会计入模型用量。</small>
+<div class="row"><button type="button" id="warmPublished">预热已发布版本</button><button type="button" id="readExperience">查看候选</button></div>
+<output id="warmResult"></output><div id="experienceList" class="stack"></div></fieldset>
 <fieldset id="studioContracts" class="cwStudio"><legend>提示模板与数据契约</legend>
 <label>用户消息模板<textarea rows="3" maxlength="4000" id="promptTemplate" placeholder="请处理 {{input.workOrderId}} 的查询请求。{{message}}"></textarea></label>
 <small>保留一个 {{message}}。业务变量只放入用户消息，未填写模板则保留原消息。</small><div class="row" id="variables"></div>
@@ -167,6 +176,7 @@
 <label>UTC 定时刷新 · 秒 分 时 日 月 周<input id="heatCron" required maxlength="80" value="0 */15 * * * *"></label>
 <label>统计时长 · 小时<input id="heatHours" type="number" required min="1" max="168" value="24"></label>
 <label>热门片段数<input id="heatTop" type="number" required min="1" max="100" value="10"></label>
+<label>抽取式摘要字数 · 0 关闭<input id="summaryChars" type="number" min="0" max="480" value="0" required></label>
 <label>节选字数 · 0 关闭<input id="heatChars" type="number" min="0" max="480" value="120" required></label></div>
 <div class="row"><label><input type="checkbox" id="heatEnabled">记录授权检索返回的片段</label>
 <button>保存策略</button><button id="heatNow" type="button">立即聚合</button></div>
@@ -233,6 +243,9 @@
 <div class="panel stack"><div class="row"><h2>按日核算</h2><div class="actions"><input type="date" aria-label="UTC 账单日" id="opsDay"><button id="opsQuery">核对</button><button id="opsExport">导出 JSON</button></div></div>
 <p id="opsReconcile"></p><small>按预留时刻归入 UTC 自然日。费率按元 / 百万 Token 展示。缺价按 0 展示，未回执保留预留金额。差额只核对内部账本，供应商折扣、缓存价格及发票需另行核对。</small>
 <div id="opsBill" class="opsTable"></div></div>
+<details class="panel stack"><summary>慢任务 · 最近 500 条完成任务的前 20 条</summary>
+<small>按排队加执行时长排序。各项最大值来自同一任务，可能重叠。GC 是同一时段的进程累计增量。</small>
+<button id="readTails" type="button">刷新慢任务</button><div id="tailRows" class="stack"></div></details>
 <form id="opsForm" class="panel stack"><div class="row"><h2 id="opsTitle"></h2><button type="button" data-go="governance">重新载入</button></div>
 <small id="opsRole"></small>
 <div class="row"><button id="opsVerify" type="button">核对最近一分钟分桶</button><span id="opsAudit" role="status">按需核对，不修改策略。</span></div>
@@ -288,6 +301,7 @@
 <label>情景最低匹配词数<input id="pinTerms" type="number" required min="1" max="8" value="1"></label>
 <label>复核间隔 · 天，0 仅手动<input id="pinReview" type="number" required min="0" max="364" value="0"></label>
 <label>有效天数<input id="pinDays" type="number" required min="1" max="365" value="7"></label>
+<label><input type="checkbox" id="singlePreference">只允许一个偏好槽位，冲突须本人更正</label>
 <label><input id="pinPreferences" type="checkbox">允许跨会话优先携带偏好</label></div>
 <small>有效期从原始提问开始，不能超过保留天数。到复核日自动暂停，重新确认不延长原有效期。共用历史预算。影子模式不开放此功能。</small></fieldset>
 <div id="structuredFields" class="grid">
@@ -476,6 +490,7 @@
 <div class="grid"><label>技能标识<input required id="skillKey" maxlength="64"></label><label>名称<input required id="skillName" maxlength="80"></label></div>
 <label>摘要<input required id="skillSummary" maxlength="240"></label>
 <label>操作步骤<textarea required id="skillBody" rows="6" maxlength="4000"></textarea></label>
+<button id="previewCompact" type="button">预览精简与 Token 用量</button><pre id="compactResult"></pre>
 <label>允许绑定的应用标识<input id="skillAgents" placeholder="逗号分隔，留空允许项目内所有应用"></label>
 <div class="grid"><label>加载方式<select id="skillLoading"><option value="INLINE">直接注入操作步骤</option><option value="ON_DEMAND">先给摘要，按需读取</option></select></label>
 <label><input type="checkbox" id="skillSearch">先搜索，再提供匹配的工具</label></div>

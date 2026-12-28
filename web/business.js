@@ -40,6 +40,7 @@ async function showHeat(){
   el('heatCron').value=row?.config.cron||'0 */15 * * * *';
   el('heatHours').value=row?.config.hours??24;
   el('heatTop').value=row?.config.topN??10;
+  el('summaryChars').value=row?.config.summaryChars??0;
   el('heatChars').value=row?.config.previewChars??120;
   text('heatLabel',row?'v'+row.revision+' · '+(row.refreshedAt?'上次刷新 '+dateLabel(row.refreshedAt):'暂无快照'):'尚未启用。停用将清除统计和节选。');
   const list=el('hotList');
@@ -50,6 +51,7 @@ async function showHeat(){
   for(const item of items){
     const card=make('div','','stack');
     card.append(make('strong',item.hits+' 次 · '+item.title+' / '+item.locator+' · v'+item.revision));
+    if(item.summary)card.append(make('strong','原文摘要 · '+item.summary));
     if(item.preview)card.append(make('small',item.preview));
     list.append(card);
   }
@@ -142,7 +144,7 @@ listen(el('heatForm'),'submit',async()=>{
   const row=business.heat.find(x=>x.kb===value('heatKb'));
   const enabled=el('heatEnabled').checked;
   if(!enabled&&!confirm('关闭本库热区并清除统计与节选？'))return;
-  const config={cron:value('heatCron'),hours:+value('heatHours'),topN:+value('heatTop'),previewChars:+value('heatChars')};
+  const config={cron:value('heatCron'),hours:+value('heatHours'),topN:+value('heatTop'),previewChars:+value('heatChars'),summaryChars:+value('summaryChars')};
   await api(heatPath(),'PUT',{config,enabled,expectedRevision:row?.revision||0});
   await loadBusiness();
   notify('策略已保存');

@@ -47,8 +47,10 @@ const studio=(()=>{
     if(skills.length&&(value('skill')||value('skillRef')))throw Error('使用多技能前请清空单技能绑定与内联规范');
     const input=parse('inputSchema'),output=parse('outputSchema'),template=value('promptTemplate');
     const discovery=readDiscovery(),delegate=readChild();
-    if(!discovery&&!delegate&&!skills.length&&!input&&!output&&!template&&!value('oneSkill')&&!value('allSkills'))return null;
-    return {input,output,template,skills,discovery,delegate,perSkillTokens:+value('oneSkill')||null,totalSkillTokens:+value('allSkills')||null};
+    const learning=el('learnEnabled').checked?{minRuns:+value('learnRuns'),minCalls:+value('learnCalls')}:null;
+    const compactSkills=el('compactSkills').checked;
+    if(!learning&&!compactSkills&&!discovery&&!delegate&&!skills.length&&!input&&!output&&!template&&!value('oneSkill')&&!value('allSkills'))return null;
+    return {input,output,template,skills,discovery,delegate,learning,compactSkills,perSkillTokens:+value('oneSkill')||null,totalSkillTokens:+value('allSkills')||null};
   }
   function reset(){
     epoch++;currentRun=null;el('studioCancel').hidden=true;
@@ -59,7 +61,7 @@ const studio=(()=>{
     const skills=value('skillMatch'),tools=value('toolMatch');
     if(skills==='KEYWORD'&&tools==='KEYWORD')return null;
     if(!value('routeEmbedding'))throw Error('语义匹配需要已发布的向量模型版本');
-    return {skills,tools,embeddingRef:value('routeEmbedding'),minScore:+value('routeScore'),
+    return {skills,tools,batchSize:+value('routeBatch'),embeddingRef:value('routeEmbedding'),minScore:+value('routeScore'),
       skillTopK:+value('skillLimit'),toolTopK:+value('toolLimit'),keywordFallback:el('routeFallback').checked};
   }
   function readChild(){
@@ -78,6 +80,12 @@ const studio=(()=>{
   function load(spec,skills,active,drafts){
     reset();const plan=spec?.studio;
     const match=plan?.discovery,child=plan?.delegate;
+    el('experienceList').replaceChildren();text('warmResult','');
+    el('routeBatch').value=match?.batchSize??1;
+    el('learnEnabled').checked=!!plan?.learning;
+    el('learnRuns').value=plan?.learning?.minRuns??3;
+    el('learnCalls').value=plan?.learning?.minCalls??5;
+    el('compactSkills').checked=!!plan?.compactSkills;
     el('skillMatch').value=match?.skills||'KEYWORD';el('toolMatch').value=match?.tools||'KEYWORD';
     optionList('routeEmbedding',[['','请选择模型'],...modelOptions('EMBEDDING')],match?.embeddingRef||'');
     el('routeScore').value=match?.minScore??0.72;el('skillLimit').value=match?.skillTopK??2;
@@ -165,7 +173,7 @@ const studio=(()=>{
     }catch(e){if(n===epoch)text('studioStatus',e.message);}
   }
   const click=(id,fn)=>listen(el(id),'click',fn);
-  for(const [label,id] of [['基础与模型','studioSummary'],['指令与工具','instructions'],['技能路由','studioSkills'],['语义检索','smartRouting'],['子任务','agentTool'],['输入与输出','studioContracts'],['调试与记录','studioDebug']])
+  for(const [label,id] of [['基础与模型','studioSummary'],['指令与工具','instructions'],['技能路由','studioSkills'],['语义检索','smartRouting'],['经验学习','experiencePanel'],['子任务','agentTool'],['输入与输出','studioContracts'],['调试与记录','studioDebug']])
     el('studioJump').append(action(label,()=>el(id).scrollIntoView({block:'center'}),'quiet'));
   el('inputNames').addEventListener('input',variables);
   el('settings').addEventListener('change',refresh);
@@ -183,5 +191,63 @@ const studio=(()=>{
   });
   click('studioPreview',()=>debug('preview'));click('studioRun',()=>debug('run'));click('studioReplay',()=>debug('replay'));
   click('studioCancel',async()=>{if(currentRun)await api('/v1/runs/'+currentRun+'/cancel','POST');});
+  function agentKey(){
+    const key=value('key');
+    if(!/^[a-z][a-z0-9._-]{0,63}$/.test(key))throw Error('请先选择已发布应用');
+    return key;
+  }
+  click('previewCompact',async()=>{
+    const instructions=value('skillBody');
+    const report=await api('/admin/skills/compact','POST',{instructions});
+    if(value('skillBody')===instructions)text('compactResult',report.original+' → '+report.retained+' Token\n'+report.text);
+  });
+  click('warmPublished',async()=>{
+    const key=agentKey(),visit=epoch;
+    const contract=await api('/v1/agents/'+key+'/contract');
+    if(key!==value('key')||visit!==epoch)return;
+    const result=await api('/admin/agents/'+key+'/warm','POST',{release:contract.releaseId});
+    if(key===value('key')&&visit===epoch)text('warmResult',result.candidates+' 个候选已就绪 · '+result.release);
+  });
+  async function candidates(){
+    const key=agentKey(),visit=epoch,box=el('experienceList'),url='/admin/agents/'+key+'/experience';
+    const rows=await api(url);
+    const valid=()=>key===value('key')&&visit===epoch;
+    if(!valid())return;
+    box.replaceChildren();
+    if(!rows.length)box.append(make('small','暂无达标候选，请检查已发布的学习配置与成功样本数。'));
+    for(const row of rows){
+      const card=make('article','','stack');
+      const state={APPROVED:'已批准',REJECTED:'已拒绝',PUBLISHED:'已发布',PENDING:'待审'}[row.state];
+      card.append(make('strong',row.path+' · '+state),make('small',row.samples+' 条成功任务 · '+row.calls+' 次调用 · '+row.release),
+        make('p',row.skill.instructions));
+      const decide=(label,actionName)=>action(label,async()=>{
+        if(!valid())return;
+        let skillKey;
+        if(actionName==='PUBLISH'){
+          skillKey=prompt('填写新技能标识，发布后仍需手动绑定。');
+          if(!skillKey)return;
+        }else if(!confirm(label+'该路径？仅项目所有者可操作。'))return;
+        await api(url,'POST',{release:row.release,path:row.path,action:actionName,skillKey});
+        if(valid())await candidates();
+      });
+      if(row.state==='PENDING')card.append(decide('批准','APPROVE'),decide('拒绝','REJECT'));
+      if(row.state==='APPROVED')card.append(decide('发布为独立 Skill','PUBLISH'));
+      if(row.publishedRef)card.append(make('strong',row.publishedRef+' · 刷新工作台后可绑定'));
+      box.append(card);
+    }
+  }
+  click('readExperience',candidates);
+  click('readTails',async()=>{
+    const rows=await api('/admin/governance/tails');
+    const ms=v=>v==null?'—':(v/1000).toFixed(1);
+    el('tailRows').replaceChildren(...rows.map(r=>{
+      const card=make('article','','stack');
+      card.append(make('strong',r.id+' · 排队 '+r.queue_ms+' ms · 执行 '+r.execution_ms+' ms'),
+        make('small','单位 ms ｜准入 '+ms(r.admission_us)+' ｜取连接 '+ms(r.acquire_us)+' ｜计费 '+ms(r.billing_us)+
+        ' ｜库内预留等锁 '+ms(r.db_us)+' ｜推理 '+(r.service_ms??'—')+' ｜进程 GC '+(r.gc_ms??'—')));
+      return card;
+    }));
+    if(!rows.length)text('tailRows','暂无完成任务');
+  });
   return {read,load};
 })();
