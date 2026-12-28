@@ -1,0 +1,1170 @@
+{
+  "synthetic": true,
+  "warmup": 3,
+  "rounds": 30,
+  "jarSha256": "c2dbc6a09e51a84027aa8409acc871a3f4b67745ca4ba835523c0d82f9e15e91",
+  "samples": {
+    "http_get": [
+      {
+        "ms": 354.455,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 358.347,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 352.312,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 354.584,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 364.505,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 349.554,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 390.155,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 342.802,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 349.736,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 363.363,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 340.328,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 333.902,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 410.055,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 349.242,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 342.726,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 332.223,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 330.946,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 364.947,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 366.611,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 340.978,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 332.875,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 350.685,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 358.017,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 363.787,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 349.3,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 348.632,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 340.917,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 348.557,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 348.456,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 354.582,
+        "calls": [
+          "biz_ticket"
+        ],
+        "events": 8
+      }
+    ],
+    "http_json": [
+      {
+        "ms": 340.888,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 377.838,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 400.023,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 352.21,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 370.059,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 338.536,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 375.955,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 370.447,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 380.864,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 340.723,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 348.317,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 350.222,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 351.745,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 385.583,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 343.942,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 384.743,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 335.786,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 343.316,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 348.387,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 338.739,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 340.475,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 343.145,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 338.129,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 340.818,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 352.149,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 336.867,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 379.357,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 337.312,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 338.876,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 344.661,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      }
+    ],
+    "mcp": [
+      {
+        "ms": 387.711,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 364.918,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 360.889,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 363.777,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 355.789,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 353.901,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 359.53,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 365.196,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 342.678,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 339.854,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 338.038,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 338.962,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 345.588,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 344.17,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 352.387,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 342.863,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 375.876,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 374.134,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 386.527,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 340.844,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 346.573,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 341.548,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 353.658,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 340.192,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 355.156,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 337.939,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 340.255,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 341.262,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 376.126,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 371.384,
+        "calls": [
+          "combo_lookup_bundle"
+        ],
+        "events": 8
+      }
+    ],
+    "routed": [
+      {
+        "ms": 360.322,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 359.416,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 363.234,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 365.438,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 359.927,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 362.613,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 398.914,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 380.253,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 415.842,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 389.492,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 359.866,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 345.66,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 366.079,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 373.307,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 358.249,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 374.808,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 369.567,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 376.372,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 371.318,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 361.288,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 377.311,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 359.713,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 359.265,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 359.176,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 364.265,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 376.176,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 359.293,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 357.363,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 344.234,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      },
+      {
+        "ms": 369.378,
+        "calls": [
+          "biz_bundle"
+        ],
+        "events": 8
+      }
+    ],
+    "deferred": [
+      {
+        "ms": 613.656,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 645.333,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 629.986,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 627.539,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 628.38,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 647.66,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 617.173,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 659.023,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 626.204,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 624.801,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 618.827,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 663.615,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 620.797,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 616.622,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 626.065,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 631.164,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 617.572,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 615.644,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 636.176,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 633.499,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 615.903,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 630.151,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 675.651,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 600.225,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 625.122,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 603.528,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 625.971,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 621.578,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 618.645,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      },
+      {
+        "ms": 645.254,
+        "calls": [
+          "load_skill",
+          "search_tools",
+          "biz_bundle"
+        ],
+        "events": 14
+      }
+    ]
+  },
+  "applicationRevision": "4e99f2d",
+  "legacyMcp": {
+    "static": {
+      "firstSchemaBytes": 316,
+      "ms": [
+        330.86,
+        328.76,
+        355.21,
+        345.75,
+        364.02,
+        333.44,
+        352.03,
+        343.37
+      ]
+    },
+    "dynamic": {
+      "firstSchemaBytes": 392,
+      "ms": [
+        362.29,
+        347.4,
+        351.29,
+        347.67,
+        369.25,
+        371.21,
+        406.36,
+        375.86
+      ]
+    },
+    "deferred": {
+      "firstSchemaBytes": 221,
+      "ms": [
+        611.57,
+        621.35,
+        617.51,
+        606.16,
+        620.31,
+        599.08,
+        706.25,
+        677.76
+      ]
+    }
+  }
+}

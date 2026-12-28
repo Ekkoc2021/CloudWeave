@@ -1,0 +1,61 @@
+CloudWeave  |  第 21 阶段自测与复现  |  2026-12-28
+
+一  受控环境与版本
+
+基线 1d7fa1b。计划 427f124。契约、变量和多技能 5ef11d7。工具接入及诊断隔离 1b79520。工作台与配套联调 4e99f2d。
+应用使用正式仓库离线构建，JDK 21，Spring AI 1.1.5。最终 JAR SHA-256 为 c2dbc6a09e51a84027aa8409acc871a3f4b67745ca4ba835523c0d82f9e15e91。性能和最终回归使用同一个包。
+Windows 本机 8186、8187 两副本，4 个执行位，轮询 80 ms，滚动配额 VERIFY。Linux 主机只使用本阶段临时 Docker 网络及 PostgreSQL 16 / pgvector。四个专用数据库分别用于预构建、正式构建、试联调和正式联调。使用原有 V1–V18 迁移。没有导入生产题单、访问企业工单、使用真实模型或向第三方提交资料。
+模型替身 18194，MCP 替身 18193，新 HTTP 替身 18196，均在本机回环。下游返回合成工单，工具与模型走真实 HTTP，不能据此评价线上模型决策质量。
+
+二  可复现步骤
+
+1. 新建独立数据库和项目身份，按前序测试环境设置管理、其他项目、普通成员令牌与 CW_DB_TEST=true。不要在共享业务环境运行。构建和应用使用不同数据库。
+   mvn -o -f server/pom.xml clean package
+2. 启动 scripts/model_fixture.py、scripts/mcp_fixture.py、scripts/http_fixture.py。按键将 deploy/test-studio.json 的 cw.enterprise 和 cw.mcp.servers 合并到 deploy/test-resilience.json，原有静态 tools 和 inference 保留。CW_RERANK_PROJECTS=line-a，测试端口 18194，使用本地替身测试凭证。合并后的配置交给 SPRING_APPLICATION_JSON。两个进程指向同一新空库，CW_TEST_URL 指向 http://127.0.0.1:8186。
+3. 启动两个 JAR 后依次运行下列脚本。Python 3.11 以上，浏览器测试使用本机 Chrome、Node 与 Playwright。CW_CHROME 指向浏览器。工具注册会永久保留历史别名，完整重跑请另建临时库。脚本写入合成项目，不要使用业务身份。
+   python scripts/studio_check.py --output bench21.json
+   node scripts/studio_ui_check.cjs
+   python scripts/capability_check.py --samples cap21.json
+   node scripts/capability_ui_check.cjs
+   python scripts/studio_cross_check.py
+4. 正式归档将 bench21.json 原有字段保留并补入 applicationRevision 和 legacyMcp，后者来自 cap21.json。脚本用 --quick 做过预验收，正式对照没有使用该参数。数据见 21-performance.json。浏览器复算全部 150 次主对照的最近秩分位。
+5. node scripts/coverage_check.cjs 使用 yaml 2.x 在本地解析参考目录，可通过 CW_KNOWLEDGE 指向这批只读资料。脚本核对 11 份 YAML 的末级键集合、各行分类与源文件、19 个 AgentSpec 顶层字段、52 道基础题与 25 道扩展题编号。
+   node scripts/guide_check.cjs docs/guide.html 检查离线交互和布局。
+
+三  构建与修复记录
+
+初次接入契约保留旧版构造器，原有 114 项全部通过。增加输入、模板与输出用例后为 119 项。接入 HTTP 控制器时曾引用错误的 Registration 所属类，改为 McpDirectory.Registration。限制管理诊断后，RequiredToolTest 使用无身份的最小执行对象触发空指针。改为先判断是否有工作台配置，再检查当前身份。
+最终预构建和正式构建均通过 124 项，失败、错误、跳过均为 0。StudioSpecTest 新增 5 项，EnterpriseToolsTest 新增 5 项。包含嵌套必填、类型错误、数值边界、未知字段、重复键、模板单次替换、未声明变量、错误输出、同技能多版本、只读方法、路径、白名单、YAML、引用、投影、查询编码及模型改写参数。
+Chrome 首轮发现新增技能按钮与生产路由使用同一 ID。改为 studioAddSkill 并在浏览器检查所有 ID 唯一。复测时测试库同时存在新旧版本 deferred 草稿，修正测试按技能路由数量与完整应用编号定位。最终在正式包验证通过。
+
+四  八项 P0 专项
+
+01 配置工作台    新建、字段编辑、生成输入与输出结构、保存、重新读取、两个已绑定技能回填。确认同屏可用，1366 与 390 像素宽度无页面溢出。
+02 HTTP 工具     受信 GET 将工单号放路径，页码进入查询串。只读 POST 收到嵌套地区数组。替身逐项核对方法、路径、参数和对象结构。未审批不可用，禁止自批，注销后已发布应用不能再次发起该查询。
+03 OpenAPI       预览只返回两个批准操作，未登记路径被排除。文档中的地址不作为目标。外部引用不可导入。独立核对预览前后替身计数。浏览器验证 Swagger 2.0，单元测试覆盖 YAML。未覆盖全部规范方言。
+04 MCP 多参数    只读复杂契约有工单号、整数页码、嵌套地区数组，按部署指定工单号为授权对象。注册后更改契约无法批准，恢复后通过。实际协议端点收到正确的嵌套值。单参历史场景继续通过。
+05 多 Skill      常驻与专线触发两项。普通问题只执行查询。专线问题依次执行 load_skill、search_tools 和查询。预检检查单项上限。撤回旧技能、跨应用绑定、委托及对象权限也已回归。
+06 Schema        缺少过滤器、超出页码限制或嵌套未知字段均在准入前拒绝。用户仅有 WO-21 却提交 WO-22 得到 403。模型把页码从 2 改为合法的 3 仍被锁定参数检查拦截，无 HTTP 调用。无效回答得到 OUTPUT_CONTRACT，无 answer.delta。
+07 提示模板      预检展开工单号与消息。必填变量缺失、表达式和未声明字段被拒绝。变量内容中的占位符不再递归展开。普通成员读取线上契约看不到指令和技能，其他项目得到 404。
+08 调试工作台    草稿预检前后 HTTP 计数相等。正式调用按序跟随 SSE，检查步骤、技能、工具、最终 JSON、引用与模型尝试。回看按运行 ID 读记录。普通成员不接收 studio.* 事件。工作流真实派发上述应用并汇聚已验证的 JSON 回答。
+补充检查          studio_cross_check.py 验证结构化 RAG 的合法引用，缺少证据时得到 NO_EVIDENCE 并且无回答片段。主模型失败后备用模型成功，模型尝试两条、回答仅一次。技能超过单项预算时预检返回 SKILL_CONTENT_LIMIT。
+
+五  既有模块交叉回归
+
+capability_check.py / capability_ui_check.cjs    分页、异常游标、审批并发只有一人胜出、模型可见的工具范围、重连一次、调用发出后不重放、超限、发现期间撤销、导入及注销。
+window_check.py    DIRECT、VERIFY、SECOND 各重放八次只产生一笔任务。双副本八请求争一名额恰好一个获准，分钟频率、版本冲突和权限检查通过。
+entity_check.py / evidence_check.py    四种检索、别名、歧义、未知实体、缓存、重排与向量回退、无证据不调用模型、编号精确校验、事件续接与 204。
+governance_ui_check.cjs / retrieval_ui_check.cjs    费率、额度、告警、账单导出、实体配置、切片预览、异步入库、热缓存、发布和撤回，桌面与移动布局。
+governance_check.py    预算降档、缺价和 TPM 保护、静默超时、预留、并发共享、UTC 日账差为 0。
+access_check.py    角色、委托、授权收窄、跨项目阻断、排序前排除 45 条未授权候选。令牌轮换后 248 ms 内关闭本次 SSE。
+resilience_check.py    首批输出前切换、认证停止、429 预算、熔断半开、工具成功后不重放、终态取消和时限。
+workflow_check.py / production_race.py    条件路由、顺序汇聚、四路审批竞争、检查点过期、撤销、子任务失败、共享容错和 TPM。36 个并发父流程中 12 个取消，24 个完成汇聚，未出现重复或遗漏分支。
+retrieval_check.py / admission_check.py    版本失效、来源撤销、索引重建和并发写、多库预算、工具熔断、可信入口和团队路由、幂等与摘流。
+
+以上正式包 17 组脚本均通过。测试只覆盖所列场景。没有进行真实生产线访问或日级负载验证。
+
+六  归档与环境回收
+
+运行 python scripts/studio_report.py --jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar，已有受测包的摘要与归档相同。以后重新构建的包可能因打包时间不同而摘要不同。省略 --jar 可只复算原始数据。5 组各 30 次的操作名称、调用顺序、事件数和最近秩分位全部通过。旧 MCP 三组各 8 次的中位数为 344.56、365.77、618.91 ms，P95 为 364.02、406.36、706.25 ms。
+coverage_check.cjs 核对 118 行、11 个专题、19 个顶层字段、606 个链接、52 + 25 道原题。guide_check.cjs 发现 RunStore.admit 教学代码未同步新增的输入校验和模板检查，已更新摘录并标明旧草稿假设。复跑通过两段 Java 一致性、41 节、42 幅图、7 个判断场景、预算交互、8 道新增面试练习、筛选与 CSV、1366 和 390 像素布局。
+停止本轮两个应用、三个替身和专用数据库转发，清理 cw21-pg 和 cw21-test。Docker 按本轮标识核对无容器、镜像或网络遗留。

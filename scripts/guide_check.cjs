@@ -95,17 +95,17 @@ async function inspect(browser) {
   }
   console.log('PASS two Java teaching excerpts match delivery sources');
   const spec=fs.readFileSync(resolve(__dirname,'../server/src/main/java/io/cloudweave/catalog/AgentSpec.java'),'utf8');
-  const fields=[...spec.split('public AgentSpec(')[0].matchAll(/(?:String|Mode|RunLimits|int| String>) (\w+)[,)]/g)].map(x=>x[1]);
+  const fields=[...spec.split('public AgentSpec(')[0].matchAll(/(?:String|Mode|RunLimits|StudioSpec|int| String>) (\w+)[,)]/g)].map(x=>x[1]);
   const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
   assert.deepEqual(documented.sort(),fields.sort());
   console.log('PASS AgentSpec fields',fields.length,'links',links.length);
-  assert.equal(await p.locator('section').count(),40);
+  assert.equal(await p.locator('section').count(),41);
   assert.equal(await p.locator('#tenancy .aclDrill').count(),6);
   for(const [key,label] of Object.entries({allow:'允许',same:'403',swap:'ACCESS_DENIED',doc:'403',scope:'404',revoke:'401'})){
     await p.locator('#aclCase').selectOption(key, {force:true});
     assert.ok((await p.textContent('#aclOutcome')).startsWith(label));
   }
-  assert.equal(await p.locator('figure').count(),40);
+  assert.equal(await p.locator('figure').count(),42);
   assert.equal(await p.locator('#capabilities .aclDrill').count(),6);
   for(const [scenario,last] of Object.entries({ok:'CW_PENDING',inline:'CW_PENDING',deny:'拒绝',drift:'CONFLICT',retire:'ACCESS_DENIED',drop:'MCP_UNAVAILABLE'})){
     await p.selectOption('#mcpCase',scenario);
@@ -514,6 +514,28 @@ async function inspect(browser) {
   await p.click('nav [href="#tests"]');
   await p.locator('#tests summary').last().click();
   assert.equal(await p.locator('details[open]').count(),1);
+  {
+    await p.click('nav [href="#studioLab"]');
+    assert.equal(await p.locator('#studioLab .aclDrill').count(),8);
+    const sample=require('../docs/verification/21-performance.json');
+    const rows=await p.locator('#bench21 tbody tr').evaluateAll(items=>items.map(r=>[...r.cells].slice(1).map(c=>Number(c.textContent))));
+    assert.equal(rows.length,5);
+    for(const [i,arm] of ['http_get','http_json','mcp','routed','deferred'].entries()){
+      const trials=sample.samples[arm];
+      const sorted=trials.map(x=>x.ms).sort((a,b)=>a-b);
+      assert.ok(trials.every(t=>t.events===(i===4?14:8)&&t.calls.length===(i===4?3:1)));
+      assert.deepEqual(rows[i],[trials.length,trials[0].calls.length,trials[0].events,sorted[14],sorted[28]]);
+    }
+    for(const [index,term] of ['通过','对象授权','参数锁定','封闭对象','契约漂移','工具结果','输出契约'].entries()){
+      await p.selectOption('#case21',{index});await p.click('#reason21');
+      assert.ok((await p.textContent('#result21')).includes(term));
+    }
+    await p.locator('#count21').evaluate(el=>{el.value=3;el.dispatchEvent(new Event('input'));});
+    assert.match(await p.textContent('#budget21'),/超出/);
+    await p.uncheck('#search21');
+    assert.match(await p.textContent('#budget21'),/剩余 0/);
+    console.log('PASS 7 contract decisions, skill costs, 8 interview drills, 150 measured requests');
+  }
   const figures=await p.evaluate(()=>[...document.querySelectorAll('figure svg')].map(svg=>[...svg.querySelectorAll('g')].every(g=>{
   const rect=g.querySelector('rect').getBoundingClientRect();
   return [...g.querySelectorAll('text')].every(t=>t.getBoundingClientRect().left>=rect.left-1 && t.getBoundingClientRect().right<=rect.right+1);
@@ -536,7 +558,7 @@ async function inspect(browser) {
   assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),0);
   assert.equal(await p.locator('#cwEmpty').isVisible(),true);
   await p.click('#cwClear');
-  for(const [s,n] of Object.entries({P:49,D:8,F:24,L:21,N:16})){
+  for(const [s,n] of Object.entries({P:49,D:8,F:24,L:23,N:14})){
    await p.click('[data-pick="'+s+'"]');
    assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),n);
   }
@@ -560,7 +582,7 @@ async function inspect(browser) {
    await p.locator('#'+id).scrollIntoViewIfNeeded();await fits();
   }
   assert.deepEqual(problems,[]);
-  console.log('PASS 40 sections, 40 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
+  console.log('PASS 41 sections, 42 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
 }
 
 async function main() {

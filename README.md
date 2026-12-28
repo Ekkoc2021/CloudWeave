@@ -2,12 +2,20 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–32 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–33 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
-- [应用 18 个字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
+- [应用 19 个顶层字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
 - [运行 API](docs/agent-runtime.openapi.json) · [迭代顺序](docs/plan.md) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
+
+## 第 21 阶段 · Agent 配置工作台与企业工具接入
+
+- [面试推演](docs/guide.html#studioLab) · [118 项映射](docs/guide.html#matrix) · [自测](docs/verification/21-tests.txt) · [审查](docs/verification/21-review.txt) · [五组对照](docs/verification/21-performance.json) · [部署与回退](deploy/production/runbook.md)
+- 在「配置与发布」定义业务参数、结构化回答和用户消息模板，按常驻或关键词绑定最多六个技能。先用样例预检。发布后调试会真实调用工具、占用额度，并按当前身份展示执行记录。
+- 接入企业只读查询时，先由部署人员限定操作与授权对象。在「MCP 与 Skill → HTTP 工具中心」手动登记或导入本地 OpenAPI 文件。由另一位项目所有者审核后，才可绑定到应用。
+- 调用方通过 `GET /v1/agents/{agentKey}/contract` 获取已发布契约。业务输入保持字符串映射，数组和对象传 JSON 文本。需要结构化回答时，完整校验通过才发送回答内容。
+- 执行 `python scripts/studio_report.py` 可离线复算 150 次工作台对照与 24 次旧协议对照。部署示例和验证均使用合成数据。
 
 ## 第 20 阶段 · 准入与滚动配额、实体证据
 
