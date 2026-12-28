@@ -126,6 +126,7 @@ count(*) filter(where status in ('queued','running')) from cw_run where trial=? 
         return a.mode() == b.mode()
                 && Objects.equals(a.knowledgeBase(), b.knowledgeBase())
                 && a.inputNames().equals(b.inputNames())
+                && Objects.equals(a.studio(), b.studio())
                 && a.tools().equals(b.tools())
                 && a.requiredTools().equals(b.requiredTools())
                 && Objects.equals(a.skillRef(), b.skillRef())

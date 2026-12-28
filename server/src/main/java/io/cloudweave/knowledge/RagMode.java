@@ -61,6 +61,7 @@ public record RagMode(
             context.append("[").append(citations.size()).append("] ").append(excerpt).append("\n");
         }
         if (citations.isEmpty()) {
+            if (e.spec.structured()) throw new Fault(422, "NO_EVIDENCE", "缺少可用资料，未生成结构化回答");
             e.answer = REFUSAL;
             return;
         }
@@ -106,12 +107,71 @@ public record RagMode(
         return List.copyOf(used);
     }
 
+    private static void collectStrings(
+            com.fasterxml.jackson.databind.JsonNode node, StringBuilder text) {
+        if (node.isTextual()) text.append(node.textValue()).append('\n');
+        else node.forEach(child -> collectStrings(child, text));
+    }
+
+    private static void renumber(
+            com.fasterxml.jackson.databind.JsonNode node,
+            List<Run.Citation> original,
+            List<Run.Citation> selected) {
+        if (!node.isContainerNode()) return;
+        node.fields()
+                .forEachRemaining(
+                        entry -> {
+                            var value = entry.getValue();
+                            if (value.isTextual())
+                                entry.setValue(
+                                        com.fasterxml.jackson.databind.node.TextNode.valueOf(
+                                                relabel(value.textValue(), original, selected)));
+                            else renumber(value, original, selected);
+                        });
+        if (node instanceof com.fasterxml.jackson.databind.node.ArrayNode array)
+            for (int i = 0; i < array.size(); i++) {
+                var value = array.get(i);
+                if (value.isTextual())
+                    array.set(
+                            i,
+                            com.fasterxml.jackson.databind.node.TextNode.valueOf(
+                                    relabel(value.textValue(), original, selected)));
+                else renumber(value, original, selected);
+            }
+    }
+
+    private static String relabel(
+            String text, List<Run.Citation> original, List<Run.Citation> selected) {
+        return REFERENCE
+                .matcher(text)
+                .replaceAll(
+                        m ->
+                                "["
+                                        + (selected.indexOf(
+                                                        original.get(
+                                                                Integer.parseInt(m.group(1)) - 1))
+                                                + 1)
+                                        + "]");
+    }
+
     public void verify(Execution e) {
         if (e.answer.strip().equals("NO_EVIDENCE") || e.citations.isEmpty()) {
+            if (e.spec.structured()) throw new Fault(422, "NO_EVIDENCE", "缺少可用资料，未生成结构化回答");
             e.answer = REFUSAL;
             e.citations = List.of();
         } else {
             var original = e.citations;
+            if (e.spec.structured()) {
+                var object = io.cloudweave.common.ContractSchema.parse(e.answer);
+                // Numeric JSON arrays are data, never citation markers.
+                var text = new StringBuilder();
+                collectStrings(object, text);
+                e.citations = select(text.toString(), original);
+                for (var c : e.citations) knowledge.source(e.actor, UUID.fromString(c.sourceId()));
+                renumber(object, original, e.citations);
+                e.answer = object.toString();
+                return;
+            }
             e.citations = select(e.answer, original);
             for (var citation : e.citations)
                 knowledge.source(e.actor, UUID.fromString(citation.sourceId()));

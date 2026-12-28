@@ -86,7 +86,8 @@ public class ToolCatalog implements ToolInputContract {
 
     @Override
     public void verify(Actor a, String key, AgentSpec spec) {
-        if (spec.skillRef() != null || !spec.skill().isBlank()) skills.resolve(a, key, spec);
+        if (spec.routed() || spec.skillRef() != null || !spec.skill().isBlank())
+            skills.resolve(a, key, spec);
         if (spec.usesTools()) {
             validate(a, spec);
             var policy = guard.current(a.project()).config();
@@ -133,7 +134,8 @@ public class ToolCatalog implements ToolInputContract {
      * grants.
      */
     public List<ToolCallback> bind(Execution e) {
-        var skill = skills.resolve(e.actor, e.task.run().agentKey(), e.spec);
+        var skill =
+                skills.select(e.actor, e.task.run().agentKey(), e.spec, e.task.input().message());
         if (skill != null
                 && skill.loading() == SkillProfile.Loading.ON_DEMAND
                 && !e.completed("load_skill"))

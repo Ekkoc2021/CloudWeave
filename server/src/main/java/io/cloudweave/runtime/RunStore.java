@@ -110,6 +110,8 @@ public class RunStore {
         if (input.inputs() != null
                 && !published.spec().inputNames().containsAll(input.inputs().keySet()))
             throw Fault.invalid("包含应用版本未声明的参数");
+        if (published.spec().studio() != null)
+            published.spec().studio().validate(input.message(), input.inputs());
         toolInputs.validateInputs(a, published.spec(), input.inputs());
         UUID convo = input.conversationId();
         if (convo == null) {

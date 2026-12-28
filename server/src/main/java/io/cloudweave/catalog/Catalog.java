@@ -64,6 +64,19 @@ public class Catalog {
         this.checks = checks;
     }
 
+    void preflight(Actor a, String key, AgentSpec spec, io.cloudweave.runtime.Run.Input input) {
+        a.manage();
+        Json.key(key);
+        a.edit(key);
+        spec.check();
+        if (input.inputs() != null && !spec.inputNames().containsAll(input.inputs().keySet()))
+            throw Fault.invalid("包含未声明参数");
+        if (spec.studio() != null) spec.studio().validate(input.message(), input.inputs());
+        toolInputs.verify(a, key, spec);
+        toolInputs.validateInputs(a, spec, input.inputs());
+        checks.forEach(check -> check.validate(a, spec));
+    }
+
     @Transactional
     public Draft save(Actor actor, String key, long expected, AgentSpec spec) {
         actor.edit(key);
@@ -248,7 +261,9 @@ select a.agent_key, r.spec->>'name', r.spec->>'description', r.spec->>'mode',
         and (r.spec->>'knowledgeBase' is null
              or jsonb_exists(?::jsonb,r.spec->>'knowledgeBase'))))
  and not exists (select 1 from cw_resource s where s.project=a.project and s.kind='SKILL'
- and s.resource_key=split_part(r.spec->>'skillRef','@',1) and not s.enabled)
+ and not s.enabled and (s.resource_key=split_part(r.spec->>'skillRef','@',1)
+or exists(select 1 from jsonb_array_elements(r.spec #> '{studio,skills}') route
+where s.resource_key=split_part(route->>'ref','@',1))))
 and (r.spec->>'memoryRef' is null or exists(
  select 1 from cw_resource h join cw_resource_version v using(project,kind,resource_key)
  where h.project=a.project and h.kind='MEMORY' and h.enabled

@@ -48,7 +48,12 @@ public final class Execution {
         return completedTools.contains(tool);
     }
 
+    public void diagnostic(String phase, Map<String, ?> data) {
+        if (spec.studio() != null) events.accept("studio." + phase, data);
+    }
+
     public void toolReturned(String name) {
+        diagnostic("tool", Map.of("name", name));
         completedTools.add(name);
     }
 
@@ -128,7 +133,14 @@ public final class Execution {
                                     + " 步，请尽快收束，仍须满足工具及证据要求。"));
     }
 
+    public void verifyOutput() {
+        if (spec.structured()) {
+            spec.studio().verify(answer);
+            events.accept("answer.delta", Map.of("text", answer));
+        }
+    }
+
     public void delta(String text) {
-        events.accept("answer.delta", Map.of("text", text));
+        if (!spec.structured()) events.accept("answer.delta", Map.of("text", text));
     }
 }

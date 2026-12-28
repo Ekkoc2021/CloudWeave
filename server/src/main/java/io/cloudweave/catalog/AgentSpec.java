@@ -26,7 +26,57 @@ public record AgentSpec(
         @Valid RunLimits limits,
         @Size(max = 86) String skillRef,
         @Size(max = 86) String retrievalRef,
-        @Size(max = 86) String memoryRef) {
+        @Size(max = 86) String memoryRef,
+        @Valid StudioSpec studio) {
+    public AgentSpec(
+            @NotBlank @Size(max = 80) String name,
+            @NotNull @Size(max = 400) String description,
+            @NotBlank @Size(max = 8000) String instructions,
+            @NotNull Mode mode,
+            String knowledgeBase,
+            @Min(1) @Max(10) int topK,
+            @Min(0) @Max(10) int historyTurns,
+            @Min(5) @Max(100) int timeoutSeconds,
+            @Size(max = 6) List<@NotBlank String> tools,
+            @Size(max = 4000) String skill,
+            @Size(max = 32) List<@NotBlank String> inputNames,
+            @Size(max = 86) String modelRef,
+            @Size(max = 4) List<@NotBlank String> requiredTools,
+            @Size(max = 86) String policyRef,
+            @Valid RunLimits limits,
+            @Size(max = 86) String skillRef,
+            @Size(max = 86) String retrievalRef,
+            @Size(max = 86) String memoryRef) {
+        this(
+                name,
+                description,
+                instructions,
+                mode,
+                knowledgeBase,
+                topK,
+                historyTurns,
+                timeoutSeconds,
+                tools,
+                skill,
+                inputNames,
+                modelRef,
+                requiredTools,
+                policyRef,
+                limits,
+                skillRef,
+                retrievalRef,
+                memoryRef,
+                null);
+    }
+
+    public boolean routed() {
+        return studio != null && !studio.skills().isEmpty();
+    }
+
+    public boolean structured() {
+        return studio != null && studio.structured();
+    }
+
     public AgentSpec(
             String name,
             String description,
@@ -88,6 +138,7 @@ public record AgentSpec(
     }
 
     void check() {
+        if (studio != null) studio.check(this);
         if (memoryRef != null
                 && (!usesHistory()
                         || !memoryRef.matches("[a-z][a-z0-9._-]{0,63}@[1-9][0-9]{0,17}")))
