@@ -1,0 +1,80 @@
+CloudWeave  |  第 23 阶段自测与复现  |  2026-12-28
+
+一、构建与部署
+起点 8e725e5。计划 6a3a7ad。应用 804e447 与 6f5e490，定版页面修正 aed96f3。三组对照与校验脚本 27c2835。
+正式包 server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
+定版 SHA-256 e6385e77c16ef6e9411d1a1dca51129caca6e386e055c72268bf90feb2988820
+首版 SHA-256 6f8a7e906c01f53841e4b4498d8ac3b8fe0d4f50af9d1aacd8b20986cecc3b56
+Windows 本机 JDK 21、Spring AI 1.1.5、Maven 本地依赖。Linux 小主机只用 Docker 私有网络中的临时 PostgreSQL / pgvector，端口转发仅监听本地 127.0.0.1:55480。全程使用合成身份、语料和工单。未向真实模型或业务系统发送数据。
+1. 在各独立空库启用 vector，指定 CW_DB_URL、CW_DB_USER、CW_DB_PASSWORD 和 CW_DB_TEST=true。运行 mvn -o -f server/pom.xml clean package。正式构建成功，执行 141 项，0 失败、0 错误、0 跳过，V1–V20 从空库迁移。
+2. 单元与真实数据库回归增加 8 项。QuotaWindowsTest 验证二次结算不会覆盖首笔，真实数据库确认读事务在 advisory lock 等待后读取 11 Token。LearningTest 验证说明去重、代码块与步骤保留、路径顺序约束、24 个并发加载合并、跨项目及模型版本分离和失败后重取。MemoryGateTest 查全角角色、隐形字符、双向控制、伪造标记、敏感字段和正常偏好。HotSummaryTest 查完整否定条件、无合适原句、关闭和可疑输入。
+3. Python 启动 scripts/model_fixture.py、mcp_fixture.py、http_fixture.py，端口 18194、18193、18196。第二个 HTTP 替身用 CW_EXTRA_LAB=1 的 18197。部署沿用第 22 阶段 22-tests.txt 的回环配置与合成身份，业务查询走实际 HTTP。功能对用 scripts/intelligence_lab.py 中 configure(18197)，负载对用 18196。应用各 4 个执行位，队列轮询 80 ms，-Xmx438m，CW_QUOTA_WINDOW=VERIFY。两个副本共享同组数据库，各组互不共享业务记录。
+4. 功能对 CW_TEST_URL=http://127.0.0.1:8186，CW_TEST_URL_B=http://127.0.0.1:8187，CW_LOAD_PAIR=local，CW_EXTRA_LAB=1。使用 Python、Node、Playwright、本机 Chrome。仅在专用环境配置合成令牌。演练库不复用生产账号。
+
+二、两次构建的新增验收
+python scripts/learning_check.py --rounds 12 --output learning23.json
+node scripts/learning_ui_check.cjs
+首版两组通过。learning23.json 原始记录收录于 23-performance.json 的 learning。模型返回批次索引顺序与输入相反，合成向量按定义的概念词组给出。以下均实际执行。
+01 发布三个配置版本，固定常驻技能和四个条件技能，轮换单条、合批、合批加精简。各 12 次验证工具序列与技能引用。以 trace 中所有 CHAT 预留输入求和。精简预览保留禁止条件及编号步骤。
+02 预热校验权限及版本，旧版本拒绝，重复预热可重用候选。普通成员不能读慢任务。合成请求具备库内预留等锁与取连接数据。冷启动另轮换 6 次，每轮三种路径，使用不同候选正文避免命中。通过真实计量检查在线向量调用 5 / 2 / 1，且目标技能一致。
+03 候选同路径、同版达到两项门槛才可见。两次成功但调用数不足时为空。跨项目不可读，伪造路径、普通成员审批、未审先发、重复批准和重复发布均拒绝。发布后能导出，原 Agent 发布 UUID 未变化。
+04 一个直接成功任务、一个参数违规失败任务，再分别派发一个被驳回和一个批准的工作流。人工审批前没有候选，拒绝后仍为空。批准成功后样本数为 2。非 owner 拒绝无权，owner 拒绝后不能发布。
+05 跨会话偏好，原话完整匹配，冲突换槽被拒，另存同源情景后召回验证。可疑指令不允许写入。其他人、旧修订不能隔离。本人隔离后同源别名退出，旧依赖回答拒读，原始来源无法重新固定，新会话不携带错误偏好。
+06 设置热区原文摘要、关闭前缀节选。跨副本核对原句与否定条件，摘要前后检索结果相同。换版旧热区消失，重新聚合只出现新来源。
+07 页面回填批量 4、门槛 2 与 3、精简开关和已发布经验。验证人工预热、慢任务、精简预览、1366 与 390 像素宽度，无页面脚本错误。
+
+三、首版同包性能对照与两轮长压方法
+单次业务为混合技能选择、混合工具发现、授权合成工单查询、返回回答。包含三次模型决策、两个语义查询、跨副本 SSE 追踪和最终结果核对。替身返回 OK [1]，断言选定的技能为 core 和 repair，调用依次为 search_tools 与 biz_joint。每个任务恰好一个完成事件。使用项目所有者测试，普通用户授权拒绝另由功能组覆盖。
+1. 先启动 8196 和 8197 两副本，设置 CW_TEST_URL=http://127.0.0.1:8196、CW_LOAD_PAIR=smart、CW_SOAK=isolated。每轮清空环境的方式是新建测试数据库。相同 JAR，按顺序依次设置 CW_BILLING_FUSED / CW_SKILLS_BULK 为 false / false、true / false、true / true，每轮 120 秒，最后使用 true / true 运行 3600 秒。
+2. python scripts/intelligence_soak.py --seconds 3600 --clients 12 --jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar --output smart23.json
+3. 首分钟完成后按两台负载 JVM 的真实 PID 执行 scripts/intelligence_resources.ps1 -Processes <PID1>,<PID2> -Driver smart23.json -Output resource23.jsonl。第 2 分钟开始采样。驱动临时设 QPS 300、RPM 15000，结束核查原额度。每个客户端等待完成再提交下一次，非固定速率。
+4. 每组停止发压后在对应库执行 scripts/intelligence_proof.sql，使用只读一致快照。关联同一运行的准入、用量、任务和事件。保存最慢 25 个内部任务，不含身份、请求原文、答案和操作对象。客户端分钟按完成统计，数据库分钟以首条任务入队对齐，边界不同。各分钟的 max 值不可视为同一任务。二次复算请用 python scripts/learning_report.py，校验原包时可附加 --jar 路径。重新构建的包字节可能不同。
+5. 三组短压共 5263 个成功任务，SQL 核对 73682 个事件，路由、终态和计量无遗漏。结果在 23-performance.json 的 arms 和 computed 中。三组的冷启动波动未剔除，报告单列第二分钟。
+
+四、问题与修正
+- 扩展完成接口后首次编译发现两个原有调用点仍使用三参数方法。恢复兼容入口后全套重跑通过。
+- 原型待审样本只有路径及状态。复核发现审批后若生成模板升级可能出现审核与发布不一致。定版存储 JSON 审核快照，发布时原子比对，不匹配则回滚。
+- 数据库独立核查脚本初次把 minute 当成隐式别名导致只读 SQL 语法错误。已改成显式 AS 并在未改动原始样本的同库重查。
+
+- 在兼容回归 studio_ui_check.cjs 的 DOM 唯一性断言发现热区摘要和检索摘录共用 summaryChars ID。热区改为 heatSummaryChars，API 按各自的配置对象保留原字段名。新增页面提交验收，验证 480 / 1600 两个上限、真实保存及互不覆盖。定版构建后用 ZIP 条目内容逐一比对，630 个非目录项只有 static/index.html 和 static/business.js 不同。参见 23-delivery.json。
+
+五、首版结果与尖峰复核
+首版运行 3600.551 秒，57683 次全部通过。P50 666、P95 1154、P99 1423 ms，16.02 次/秒。21 次超过 2 秒。数据库 807562 条事件，288423 条计量，0 条未完成、0 路由错误、0 事件错误、0 死锁。配额复原。首版数据保存在 23-initial.json。
+另用 scripts/tail_gaps.sql 从已完成的隔离库只读分析。按数据库时间合并任务、准入、事件与预留写入标记，跳过最初五秒。第 24 分钟 P99 3493 ms，12 次超过 2 秒。最大写入间隔 328.84 ms，对应 8 个运行、4 个排队。该时段同组任务的预留锁峰值 1007259 微秒，最长单笔计费操作 1485106 微秒，最长取连接 1 微秒，最大进程 GC 增量 0 ms。多个间隔覆盖同一批任务，不能重复计算。SQL 标记间隔不是数据库不可用时长。
+对照两个具体样本，任务 A 排队 286.7 ms、执行 3222.7 ms、预留库内等锁最高 1007.259 ms。任务 B 排队 2768.6 ms、执行 497.9 ms、预留库内等锁最高 46.440 ms。说明执行阻塞伴随排队放大。第一个版本缺少独立链路探针，无法反推出最早的阻塞源。
+
+六、定版功能复验与兼容回归
+修正后的 aed96f3 另用全新 cw23_release 库通过全部 141 项，再用 cw23_lab 运行以下 22 组脚本，每个脚本退出码均为 0。应用与替身只监听回环地址。首次回归仅第 04 项因控件 ID 重复失败，该项已在修正后重跑。使用 scripts 下对应文件名，Python 执行 .py，Node 执行 .cjs。
+01 learning_check.py --rounds 12 --output verified23.json   通过。36 次命中、18 次冷路由重跑，计量与授权断言全部成立。原始值见 23-delivery.json 的 finalLearning。
+02 learning_ui_check.cjs   通过。含新增的热区保存场景，真实 PUT 成功，检查检索摘录未改动。
+03 studio_check.py --quick   通过。参数、按需技能、工具撤销、结构化输出及工作流。
+04 studio_ui_check.cjs   通过。全页面 ID 唯一、草稿、预检、调试、回放、接口导入和双宽度。
+05 studio_cross_check.py   通过。引用、无答案、模型回退、预检预算。
+06 intelligence_check.py --quick   通过。四项对象约束、工具改参拒绝、子应用授权、幂等、跨项目和故障降级。
+07 intelligence_ui_check.cjs   通过。语义选择、版本重绑和子任务回执。
+08 capability_check.py --samples rerun23.json   通过。MCP 分页、漂移、撤销和重连不重放。
+09 capability_ui_check.cjs   通过。双人复核及 Skill 导入导出和停用。
+10 window_check.py   通过。DIRECT、VERIFY、SECOND 读法分别验证并发占位、幂等、窗口、CAS 和 ACL。
+11 entity_check.py   通过。四种检索、别名、未知实体和拒答。
+12 governance_ui_check.cjs   通过。13 项治理字段、账单导出和移动端。
+13 retrieval_ui_check.cjs   通过。上传预览、队列入库、热命中、发布和删除。
+14 evidence_check.py   通过。混合意图、编号不符、证据不足和续读。
+15 governance_check.py   通过。循环预算、降级梯度和日账差额为零。
+16 access_check.py   通过。授权收窄、委托级联、历史失效和审计边界。
+17 resilience_check.py   通过。切换、熔断、限流、取消、截止和首片段后禁止重放。
+18 workflow_check.py   通过。人工复核、汇聚、恢复、备用模型计费和共享 TPM。
+19 production_race.py   通过。36 个父流程，12 取消，24 汇聚，分支无重复或缺失。
+20 retrieval_check.py   通过。重排、回退、版本并发和存储替换。
+21 admission_check.py   通过。多库原子预留、技能预算、动态发现和半开恢复。
+22 intelligence_edges.py --quick   通过。嵌套对象授权、跨版本阻断、2/8/32 候选、关闭降级及缺价拦截。
+
+七、定版复测附加观测
+沿用上述 3600 秒脚本和 12 个客户端，改用独立 cw23_recheck 库，应用任务开始前关闭功能组。新建专用测试库前确保不是生产实例。两个 JVM 各加 -Xlog:safepoint:file=cw23-<端口>.gc:utctime,level,tags。额外以同一 JDBC 驱动执行 java --class-path <pgjdbc.jar> scripts/LabHeartbeat.java ping23.csv，固定连接本机回环测试库，每秒独立执行 SELECT 1，应用表零访问，密码取已有环境变量。scripts/tail_probe.py 用驱动 JSON、探针 CSV、两份 JVM 日志、输出 JSON 依次作为参数。它按 UTC 对齐，记录分钟级往返与暂停最大值，不能证明同一笔请求受该暂停影响。
+
+定版运行 3600.893 秒。56406 次全部成功，P50 / P95 / P99 为 806 / 1174 / 1466 ms，吞吐 15.66 次/秒。60 个完整窗口均无连接池超时，3601 个独立探针样本。数据库核对 56406 条任务，789684 条事件，169218 笔 CHAT 与 SKILL_ROUTE、TOOL_SEARCH 各 56410 笔计量。每个任务包含三个模型决策以及两种检索，每种检索另有 4 次冷候选计量。终态、路由、事件、死锁和未完成全部通过。配额复原。P99 超过 2 秒的分钟为 6、16、39、43、53，P99 分别为 2291、3778、4776、2150、2036 ms，已在审查报告分析。源码复算仅使用 Python 标准库。
+
+八、手册和接口
+scripts/coverage_check.cjs 对照原文 11 章的 118 个字段，不缺项。57 项页面可配、8 项部署可配、26 项固定、20 项部分对应、7 项没有对应。AgentSpec 一级字段 19 项。参考面试题 Q 系列 52 与 S 系列 25 题齐全。scripts/guide_check.cjs 用 Chrome 离线验证 43 个章节、46 幅图、审核门槛及版本变更练习、矩阵筛选导出和双宽度布局。OpenAPI 52 条路径、56 个唯一操作和 445 个可解析内部引用。
+
+九、收尾
+回环应用、模型、MCP、两个 HTTP 替身、轻查询进程及私有端口转发均已停止。仅清理本阶段 Docker 容器 cw23-pg 与网络 cw23-test，按专用名称复核无遗留。源码库不保存真实账号、密钥或会话正文。
