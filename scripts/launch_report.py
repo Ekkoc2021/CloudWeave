@@ -33,7 +33,7 @@ def report(stage):
     d=json.loads((ARCHIVE/f"{stage}-capacity.json").read_text("utf8"))
     check(d["synthetic"] and d["quotaRestored"] and d["stage"]==stage,"environment")
     runs=d["runs"]
-    check(len(runs)=={25:17,26:8,30:4}[stage],"arms")
+    check(len(runs)=={25:17,26:8,30:5}[stage],"arms")
     for r in runs:
         replay(r["rows"],r["summary"],r["seconds"])
         check(set(r["byRoute"])=={row["mode"] for row in r["rows"]},"tenant scope")

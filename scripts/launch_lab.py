@@ -34,7 +34,13 @@ def prepare(smart=None):
         smart, _ = configure()
     tag=uuid.uuid4().hex[:9]
     kb, strategy = "kb-"+tag, "lex-"+tag
-    put(kb,"policy","CWREF25 受理专线报障后，先核验工单归属，确认授权后再查询进展。",model("index-only"))
+    # configure() has already registered index-only for this process tag.
+    # Reuse its pinned revision instead of trying to insert that key twice.
+    spec=request("/admin/agents/"+smart)["spec"]
+    vector=spec["studio"]["discovery"]["embeddingRef"]
+    if not vector.startswith("index-only-") or not vector.endswith("@1"):
+        raise ValueError("expected the isolated vector fixture")
+    put(kb,"policy","CWREF25 受理专线报障后，先核验工单归属，确认授权后再查询进展。",vector)
     plan(strategy,config("KEYWORD"))
     simple=app("short",model("ok"),None)
     peer="peer-"+tag

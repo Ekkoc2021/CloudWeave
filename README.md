@@ -2,12 +2,27 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–41 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–42 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
 - [应用 19 个顶层字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
 - [运行 API](docs/agent-runtime.openapi.json) · [第 25–30 阶段路线与容量、成本试算](docs/plan.md#从零到模拟上线) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
+
+## 第 25–30 阶段 · 从零到模拟上线
+
+[从一个需求走到发布评审](docs/guide.html#launch30) · [交付判定与剩余风险](docs/verification/30-lab.txt) · [启动、观测与回退](deploy/production/runbook.md)
+
+| 学习问题 | 学习与演练 | 自测与审查 |
+|---|---|---|
+| 25 能承接多少业务、怎样估算预算 | [容量计算器](docs/guide.html#launch25) | [998 次限流和容量样本](docs/verification/25-lab.txt) |
+| 26 调优如何避免误判 | [连接与 SQL](docs/guide.html#launch26) | [对照实验](docs/verification/26-lab.txt) |
+| 27 如何证明服务真的可用 | [应用与代理](docs/guide.html#launch27) | [部署证据](docs/verification/27-lab.txt) |
+| 28 如何验证没有越权执行 | [模拟业务验收](docs/guide.html#launch28) | [两类业务](docs/verification/28-lab.txt) |
+| 29 故障时怎样保住服务和数据 | [灰度与恢复](docs/guide.html#launch29) | [故障演练](docs/verification/29-lab.txt) |
+| 30 是否满足放量要求 | [评审练习](docs/guide.html#launch30) | [最终回测](docs/verification/30-capacity.json) |
+
+离线运行 `python scripts/go_live_report.py`、`python scripts/go_live_test.py`、`python scripts/transport_compare.py`。单机合成演练通过，保留早期过载与重启后波动。尚未在真实生产线放量。
 
 ## 第 24 阶段 · 极端尾延迟与经验质量
 

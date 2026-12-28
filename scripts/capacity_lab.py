@@ -148,6 +148,7 @@ def exercise(keys, stage):
             runs.append(measure(keys,"short",8,48))
             runs.append(measure(keys,"smart",8,48))
             runs.append(measure(keys,"smart",24,90,15))
+            runs.append(measure(keys,"smart",24,600,10))
         else:
             raise ValueError("unknown stage")
     finally:

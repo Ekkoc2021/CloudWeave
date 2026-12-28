@@ -99,13 +99,13 @@ async function inspect(browser) {
   const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
   assert.deepEqual(documented.sort(),fields.sort());
   console.log('PASS AgentSpec fields',fields.length,'links',links.length);
-  assert.equal(await p.locator('section').count(),49);
+  assert.equal(await p.locator('section').count(),50);
   assert.equal(await p.locator('#tenancy .aclDrill').count(),6);
   for(const [key,label] of Object.entries({allow:'允许',same:'403',swap:'ACCESS_DENIED',doc:'403',scope:'404',revoke:'401'})){
     await p.locator('#aclCase').selectOption(key, {force:true});
     assert.ok((await p.textContent('#aclOutcome')).startsWith(label));
   }
-  assert.equal(await p.locator('figure').count(),53);
+  assert.equal(await p.locator('figure').count(),54);
   assert.equal(await p.locator('#capabilities .aclDrill').count(),6);
   for(const [scenario,last] of Object.entries({ok:'CW_PENDING',inline:'CW_PENDING',deny:'拒绝',drift:'CONFLICT',retire:'ACCESS_DENIED',drop:'MCP_UNAVAILABLE'})){
     await p.selectOption('#mcpCase',scenario);
@@ -627,6 +627,15 @@ async function inspect(browser) {
   assert.match(await p.textContent('#out29'),/重复副作用/);
   await p.click('#hold29');
   assert.match(await p.textContent('#out29'),/3 笔/);
+  await p.click('nav [href="#launch30"]');
+  assert.match(await p.textContent('#verdict30'),/暂缓放量/);
+  const choices30=p.locator('#gate30 input');
+  await choices30.nth(0).uncheck();
+  assert.match(await p.textContent('#verdict30'),/停止放量/);
+  await choices30.nth(0).check();
+  await choices30.nth(2).check();
+  await choices30.nth(3).check();
+  assert.match(await p.textContent('#verdict30'),/人工上线评审/);
   const figures=await p.evaluate(()=>[...document.querySelectorAll('figure svg')].map(svg=>[...svg.querySelectorAll('g')].every(g=>{
   const rect=g.querySelector('rect').getBoundingClientRect();
   return [...g.querySelectorAll('text')].every(t=>t.getBoundingClientRect().left>=rect.left-1 && t.getBoundingClientRect().right<=rect.right+1);
@@ -673,7 +682,7 @@ async function inspect(browser) {
    await p.locator('#'+id).scrollIntoViewIfNeeded();await fits();
   }
   assert.deepEqual(problems,[]);
-  console.log('PASS 49 sections, 53 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
+  console.log('PASS 50 sections, 54 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
 }
 
 async function main() {
