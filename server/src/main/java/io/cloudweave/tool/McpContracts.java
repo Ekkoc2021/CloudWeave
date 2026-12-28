@@ -9,9 +9,7 @@ import jakarta.validation.constraints.*;
 
 import java.util.*;
 
-/**
- * Deliberately narrow contract. Adding another input type requires a corresponding ACL resolver.
- */
+/** Only a required, deployment-approved string field can identify the protected business object. */
 final class McpContracts {
     private McpContracts() {}
 
@@ -50,7 +48,7 @@ final class McpContracts {
 
     record Decision(@NotNull Status status, @NotBlank @Size(max = 300) String reason) {}
 
-    record Preview(String remote, String parameter, String description) {}
+    record Preview(String remote, String parameter, String description, JsonNode schema) {}
 
     record Verified(Preview preview, JsonNode contract) {}
 
@@ -61,6 +59,14 @@ final class McpContracts {
             boolean reconnect,
             JsonNode contract,
             String server) {
+        JsonNode schema() {
+            return contract == null ? null : contract.path("inputSchema");
+        }
+
+        boolean http() {
+            return contract != null && contract.has("http");
+        }
+
         static Target fixed(McpSettings.Binding b) {
             return new Target(b, b.name(), 4000, false, null, b.name());
         }
@@ -74,24 +80,45 @@ final class McpContracts {
                 || schema == null
                 || !"object".equals(schema.type())
                 || schema.properties() == null
-                || schema.properties().size() != 1) return Optional.empty();
-        var field = schema.properties().entrySet().iterator().next();
-        var arg = field.getKey();
-        if (!arg.matches("[A-Za-z][A-Za-z0-9_]{0,47}")
-                || !(field.getValue() instanceof Map<?, ?> attributes)
-                || !"string".equals(attributes.get("type"))) return Optional.empty();
-        if (strict
-                && (!Boolean.FALSE.equals(tool.annotations().destructiveHint())
-                        || !Boolean.FALSE.equals(schema.additionalProperties())
-                        || !List.of(arg).equals(schema.required())
-                        || !tool.name().matches("[a-z][a-z0-9_-]{0,42}"))) return Optional.empty();
+                || schema.properties().isEmpty()
+                || schema.properties().size() > 32
+                || (!strict && schema.properties().size() != 1)) return Optional.empty();
+        var contract = json.mapper().<JsonNode>valueToTree(tool);
+        var input = contract.path("inputSchema");
+        var arg = schema.properties().keySet().iterator().next();
+        if (strict) {
+            if (!Boolean.FALSE.equals(tool.annotations().destructiveHint())
+                    || !tool.name().matches("[a-z][a-z0-9_-]{0,42}")) return Optional.empty();
+            try {
+                ContractSchema.check(input);
+            } catch (Fault bad) {
+                return Optional.empty();
+            }
+            arg =
+                    ContractSchema.names(input).stream()
+                            .filter(name -> objectKey(input, name))
+                            .sorted()
+                            .findFirst()
+                            .orElse(null);
+            if (arg == null) return Optional.empty();
+        } else if (!"string".equals(input.path("properties").path(arg).path("type").asText()))
+            return Optional.empty();
         var label = Objects.toString(tool.description(), "");
         return Optional.of(
                 new Verified(
                         new Preview(
                                 tool.name(),
                                 arg,
-                                label.substring(0, Math.min(256, label.length()))),
-                        json.mapper().valueToTree(tool)));
+                                label.substring(0, Math.min(256, label.length())),
+                                input),
+                        contract));
+    }
+
+    static boolean objectKey(JsonNode schema, String name) {
+        if (!"string".equals(schema.path("properties").path(name).path("type").asText()))
+            return false;
+        for (var required : schema.path("required"))
+            if (name.equals(required.asText())) return true;
+        return false;
     }
 }

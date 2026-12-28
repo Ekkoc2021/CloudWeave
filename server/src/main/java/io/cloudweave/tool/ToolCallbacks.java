@@ -11,6 +11,30 @@ import java.util.function.Function;
 
 /** Generate the schema and validate the actual arguments from the same local contract. */
 record ToolCallbacks(Json json) {
+    ToolCallback bound(
+            McpContracts.Target target,
+            com.fasterxml.jackson.databind.JsonNode expected,
+            Function<com.fasterxml.jackson.databind.JsonNode, String> handler) {
+        var meta =
+                ToolDefinition.builder()
+                        .name(target.binding().name())
+                        .description(target.binding().description())
+                        .inputSchema(json.write(target.schema()))
+                        .build();
+        return new ToolCallback() {
+            public ToolDefinition getToolDefinition() {
+                return meta;
+            }
+
+            public String call(String args) {
+                var values = ContractSchema.parse(args);
+                ContractSchema.validate(target.schema(), values, "tool");
+                if (!values.equals(expected)) throw Fault.forbidden();
+                return handler.apply(expected);
+            }
+        };
+    }
+
     private boolean validArgument(String name, String value) {
         return name.equals("search_tools")
                 ? !value.isBlank() && value.length() <= 128

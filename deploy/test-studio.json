@@ -1,0 +1,90 @@
+{
+  "cw": {
+    "enterprise": {
+      "http": [
+        {
+          "project": "line-a",
+          "server": "biz",
+          "field": "workOrderId",
+          "origin": "http://127.0.0.1:18196",
+          "readOnly": true,
+          "timeoutMs": 2500,
+          "method": "GET",
+          "path": "/tickets/{workOrderId}",
+          "remote": "ticket",
+          "fields": [
+            "workOrderId",
+            "page"
+          ]
+        },
+        {
+          "project": "line-a",
+          "server": "biz",
+          "field": "workOrderId",
+          "origin": "http://127.0.0.1:18196",
+          "readOnly": true,
+          "timeoutMs": 2500,
+          "method": "POST",
+          "path": "/search",
+          "remote": "bundle",
+          "fields": [
+            "workOrderId",
+            "page",
+            "filter"
+          ]
+        }
+      ],
+      "resources": [
+        {
+          "project": "line-a",
+          "server": "combo",
+          "remote": "lookup_bundle",
+          "field": "workOrderId"
+        }
+      ]
+    },
+    "mcp": {
+      "servers": [
+        {
+          "project": "line-a",
+          "alias": "desk",
+          "endpoint": "http://127.0.0.1:18193/v2",
+          "allowedTools": [
+            "lookup_ticket",
+            "write_ticket",
+            "lookup_1",
+            "lookup_2",
+            "lookup_3",
+            "lookup_4",
+            "lookup_5",
+            "lookup_6",
+            "lookup_7",
+            "lookup_8",
+            "lookup_9",
+            "lookup_10",
+            "lookup_11",
+            "lookup_12",
+            "lookup_13",
+            "lookup_14",
+            "lookup_15",
+            "lookup_16",
+            "lookup_17",
+            "lookup_18",
+            "lookup_19",
+            "lookup_20",
+            "lookup_21",
+            "lookup_22"
+          ]
+        },
+        {
+          "project": "line-a",
+          "alias": "combo",
+          "endpoint": "http://127.0.0.1:18193/v2",
+          "allowedTools": [
+            "lookup_bundle"
+          ]
+        }
+      ]
+    }
+  }
+}

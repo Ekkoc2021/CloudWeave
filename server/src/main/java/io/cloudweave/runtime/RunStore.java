@@ -112,6 +112,9 @@ public class RunStore {
             throw Fault.invalid("包含应用版本未声明的参数");
         if (published.spec().studio() != null)
             published.spec().studio().validate(input.message(), input.inputs());
+        var plan = published.spec().studio();
+        if (plan != null && !plan.template().isEmpty())
+            guard.check(a, plan.render(input.message(), input.inputs()), null);
         toolInputs.validateInputs(a, published.spec(), input.inputs());
         UUID convo = input.conversationId();
         if (convo == null) {

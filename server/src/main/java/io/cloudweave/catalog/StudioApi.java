@@ -15,6 +15,24 @@ import java.util.*;
 record StudioApi(Catalog catalog, Guard guard, Identities identities) {
     record Preview(@NotNull @Valid AgentSpec spec, @NotNull @Valid Run.Input sample) {}
 
+    record Contract(
+            UUID releaseId,
+            List<String> fields,
+            com.fasterxml.jackson.databind.JsonNode input,
+            com.fasterxml.jackson.databind.JsonNode output) {}
+
+    @GetMapping("/v1/agents/{key}/contract")
+    Contract contract(@Caller Actor actor, @PathVariable String key) {
+        var release = catalog.version(actor, io.cloudweave.common.Json.key(key), null);
+        var studio = release.spec().studio();
+        identities.fresh(actor);
+        return new Contract(
+                release.id(),
+                release.spec().inputNames(),
+                studio == null ? null : studio.input(),
+                studio == null ? null : studio.output());
+    }
+
     @PostMapping("/admin/agents/{key}/preflight")
     Map<String, ?> preview(
             @Caller Actor a, @PathVariable String key, @Valid @RequestBody Preview preview) {
@@ -23,6 +41,8 @@ record StudioApi(Catalog catalog, Guard guard, Identities identities) {
         var input = preview.sample();
         catalog.preflight(a, key, spec, input);
         guard.check(a, input.message(), input.inputs());
+        if (spec.studio() != null && !spec.studio().template().isEmpty())
+            guard.check(a, spec.studio().render(input.message(), input.inputs()), null);
         identities.fresh(a);
         var plan = spec.studio();
         return Map.of(

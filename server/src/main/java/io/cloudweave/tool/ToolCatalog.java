@@ -19,7 +19,7 @@ public class ToolCatalog implements ToolInputContract {
     private final McpSettings settings;
     private final Json json;
     private final ToolCallbacks callbacks;
-    private final ReadOnlyMcp remote;
+    private final ToolDispatch remote;
     private final McpDirectory directory;
     private final SkillLibrary skills;
     private final Identities identities;
@@ -28,7 +28,7 @@ public class ToolCatalog implements ToolInputContract {
     ToolCatalog(
             McpSettings settings,
             Json json,
-            ReadOnlyMcp remote,
+            ToolDispatch remote,
             McpDirectory directory,
             SkillLibrary skills,
             Identities identities,
@@ -109,6 +109,7 @@ public class ToolCatalog implements ToolInputContract {
             if (!Rights.validValue(value))
                 throw Fault.invalid("必调工具参数 " + b.parameter() + " 需填写 1–128 位字母、数字、点、横线或下划线");
             if (!actor.canCall(b.name(), value)) throw Fault.forbidden();
+            if (target.schema() != null) ContractSchema.arguments(target.schema(), inputs, true);
         }
         if (spec.requiredTools().contains("current_date") && !actor.canCall("current_date", null))
             throw Fault.forbidden();
@@ -122,6 +123,12 @@ public class ToolCatalog implements ToolInputContract {
         for (var target : targets) {
             var b = target.binding();
             allowed.add(b.name());
+            if (target.schema() != null) {
+                ContractSchema.check(target.schema());
+                for (var field : target.schema().path("required"))
+                    if (!spec.inputNames().contains(field.asText()))
+                        throw Fault.invalid("请声明必填工具参数 " + field.asText());
+            }
             if (!spec.inputNames().contains(b.parameter()))
                 throw Fault.invalid("请声明工具所需参数 " + b.parameter());
         }
@@ -180,6 +187,34 @@ public class ToolCatalog implements ToolInputContract {
             var b = target.binding();
             var value = inputs == null ? null : inputs.get(b.parameter());
             if (!Rights.validValue(value) || !e.actor.canCall(b.name(), value)) continue;
+            if (target.schema() != null) {
+                com.fasterxml.jackson.databind.JsonNode expected;
+                try {
+                    expected = ContractSchema.arguments(target.schema(), inputs, true);
+                } catch (Fault bad) {
+                    if (e.spec.requiredTools().contains(b.name())) throw bad;
+                    continue;
+                }
+                choices.add(
+                        callbacks.bound(
+                                target,
+                                expected,
+                                args ->
+                                        remote.execute(
+                                                target,
+                                                args,
+                                                () -> {
+                                                    identities.fresh(e.actor);
+                                                    verify(
+                                                            e.actor,
+                                                            e.task.run().agentKey(),
+                                                            e.spec);
+                                                    if (!e.actor.canCall(b.name(), value))
+                                                        throw Fault.forbidden();
+                                                    guard.before(e, b.name());
+                                                })));
+                continue;
+            }
             choices.add(
                     callbacks.create(
                             b.name(),

@@ -23,20 +23,26 @@ class McpDirectory {
             Proposal config,
             String parameter,
             String submittedBy,
-            Instant createdAt) {}
+            Instant createdAt,
+            com.fasterxml.jackson.databind.JsonNode contract) {}
 
     record Review(
             String alias, Status status, String decidedBy, String reason, Instant decidedAt) {}
 
     record Page(List<Preview> items, int total) {}
 
-    private record Stored(
-            Registration row, com.fasterxml.jackson.databind.JsonNode contract, String endpoint) {}
+    private record Stored(Registration row, String endpoint) {
+        com.fasterxml.jackson.databind.JsonNode contract() {
+            return row.contract();
+        }
+    }
 
     private final JdbcTemplate db;
     private final Json json;
     private final TransactionTemplate tx;
     private final McpSettings settings;
+    private final EnterpriseSettings enterprise;
+    private final HttpTools http;
     private final ReadOnlyMcp remote;
     private final Audit audit;
     private final Identities identities;
@@ -46,6 +52,8 @@ class McpDirectory {
             Json json,
             TransactionTemplate tx,
             McpSettings settings,
+            EnterpriseSettings enterprise,
+            HttpTools http,
             ReadOnlyMcp remote,
             Audit audit,
             Identities identities) {
@@ -53,6 +61,21 @@ class McpDirectory {
         this.json = json;
         this.tx = tx;
         this.settings = settings;
+        this.enterprise = enterprise;
+        this.http = http;
+        for (var op : enterprise.http()) {
+            if (settings.servers().stream()
+                            .anyMatch(
+                                    m ->
+                                            m.project().equals(op.project())
+                                                    && m.alias().equals(op.server()))
+                    || settings.tools().stream()
+                            .anyMatch(
+                                    b ->
+                                            b.project().equals(op.project())
+                                                    && b.name().equals(op.alias())))
+                throw Fault.invalid("HTTP 与 MCP 连接重名");
+        }
         this.remote = remote;
         this.audit = audit;
         this.identities = identities;
@@ -118,7 +141,7 @@ class McpDirectory {
         if (offset < 0 || limit < 1 || limit > 50 || q.length() > 120)
             throw Fault.invalid("分页或搜索条件超限");
         var result =
-                remote.discover(server(actor, alias)).stream()
+                discoverable(server(actor, alias)).stream()
                         .map(Verified::preview)
                         .filter(
                                 t ->
@@ -131,8 +154,28 @@ class McpDirectory {
         return new Page(result.stream().skip(offset).limit(limit).toList(), result.size());
     }
 
+    private List<Verified> discoverable(McpSettings.Server server) {
+        var list = new ArrayList<Verified>();
+        for (var tool : remote.discover(server)) {
+            var v = tool.preview();
+            var field = v.parameter();
+            if (v.schema().path("properties").size() > 1) {
+                field =
+                        enterprise
+                                .objectField(server.project(), server.alias(), v.remote())
+                                .orElse(null);
+                if (field == null || !McpContracts.objectKey(v.schema(), field)) continue;
+            }
+            list.add(
+                    new Verified(
+                            new Preview(v.remote(), field, v.description(), v.schema()),
+                            tool.contract()));
+        }
+        return list;
+    }
+
     private Verified inspect(McpSettings.Server server, String name) {
-        return remote.discover(server).stream()
+        return discoverable(server).stream()
                 .filter(t -> t.preview().remote().equals(name))
                 .findFirst()
                 .orElseThrow(Fault::missing);
@@ -142,6 +185,18 @@ class McpDirectory {
         a.manage();
         var s = server(a, p.server());
         var verified = inspect(s, p.remote());
+        return register(a, p, verified, s.endpoint());
+    }
+
+    Registration submitHttp(
+            Actor a, Proposal p, com.fasterxml.jackson.databind.JsonNode input, String pointer) {
+        a.manage();
+        var op = enterprise.find(a.project(), p.server(), p.remote()).orElseThrow(Fault::forbidden);
+        if (p.reconnect()) throw Fault.invalid("HTTP 操作不支持自动重放");
+        return register(a, p, http.verify(op, input, pointer), op.address());
+    }
+
+    private Registration register(Actor a, Proposal p, Verified verified, String endpoint) {
         return tx.execute(
                 status -> {
                     identities.fresh(a);
@@ -154,7 +209,7 @@ values(?,?,'PENDING',?::jsonb,?::jsonb,?,?,?) on conflict do nothing
                                     p.alias(),
                                     json.write(p),
                                     json.write(verified.contract()),
-                                    s.endpoint(),
+                                    endpoint,
                                     a.user(),
                                     verified.preview().parameter())
                             != 1) throw Fault.conflict("该工具标识已登记或已封存");
@@ -173,10 +228,24 @@ values(?,?,'PENDING',?::jsonb,?::jsonb,?,?,?) on conflict do nothing
         if (next == Status.APPROVED) {
             if (current.row().submittedBy().equals(a.user())) throw Fault.forbidden();
             var p = current.row().config();
-            var s = server(a, p.server());
-            if (!s.endpoint().equals(current.endpoint())
-                    || !inspect(s, p.remote()).contract().equals(current.contract()))
-                throw Fault.conflict("连接或工具定义已改变，请重新审核");
+            boolean changed;
+            if (current.contract().has("http")) {
+                var op =
+                        enterprise
+                                .find(a.project(), p.server(), p.remote())
+                                .orElseThrow(Fault::forbidden);
+                changed =
+                        !op.address().equals(current.endpoint())
+                                || !http.current(op, current.contract());
+            } else {
+                var s = server(a, p.server());
+                var live = inspect(s, p.remote());
+                changed =
+                        !s.endpoint().equals(current.endpoint())
+                                || !live.contract().equals(current.contract())
+                                || !live.preview().parameter().equals(current.row().parameter());
+            }
+            if (changed) throw Fault.conflict("连接或工具定义已改变，请重新审核");
         }
         return tx.execute(
                 status -> {
@@ -241,10 +310,10 @@ values(?,?,'PENDING',?::jsonb,?::jsonb,?,?,?) on conflict do nothing
                                         json.read(r.getString("config"), Proposal.class),
                                         r.getString("parameter"),
                                         r.getString("submitted_by"),
-                                        r.getTimestamp("created_at").toInstant()),
-                                json.read(
-                                        r.getString("contract"),
-                                        com.fasterxml.jackson.databind.JsonNode.class),
+                                        r.getTimestamp("created_at").toInstant(),
+                                        json.read(
+                                                r.getString("contract"),
+                                                com.fasterxml.jackson.databind.JsonNode.class)),
                                 r.getString("endpoint")),
                 params.toArray());
     }
@@ -254,6 +323,8 @@ values(?,?,'PENDING',?::jsonb,?::jsonb,?,?,?) on conflict do nothing
         for (var s : settings.servers())
             if (s.project().equals(a.project()))
                 for (String t : s.allowedTools()) permitted.put(s.alias() + "_" + t, s.endpoint());
+        for (var op : enterprise.http())
+            if (op.project().equals(a.project())) permitted.put(op.alias(), op.address());
         if (permitted.isEmpty()) return Map.of();
         return db.query(
                 "select alias,endpoint,parameter from cw_mcp_registration where project=? and"
@@ -281,6 +352,31 @@ values(?,?,'PENDING',?::jsonb,?::jsonb,?,?,?) on conflict do nothing
         for (var item : records) {
             var row = item.row();
             var p = row.config();
+            if (item.contract().has("http")) {
+                var op =
+                        enterprise
+                                .find(a.project(), p.server(), p.remote())
+                                .orElseThrow(Fault::forbidden);
+                if (!op.address().equals(item.endpoint()) || !http.current(op, item.contract()))
+                    throw Fault.conflict("已批准的 HTTP 工具配置已变化");
+                var b =
+                        new McpSettings.Binding(
+                                a.project(),
+                                row.alias(),
+                                p.description(row.parameter()),
+                                item.endpoint(),
+                                row.parameter(),
+                                null);
+                targets.add(
+                        new Target(
+                                b, p.remote(), p.maxChars(), false, item.contract(), op.server()));
+                continue;
+            }
+            if (item.contract().path("inputSchema").path("properties").size() > 1
+                    && !enterprise
+                            .objectField(a.project(), p.server(), p.remote())
+                            .filter(row.parameter()::equals)
+                            .isPresent()) throw Fault.forbidden();
             for (var server : settings.servers()) {
                 if (server.project().equals(a.project())
                         && server.alias().equals(p.server())

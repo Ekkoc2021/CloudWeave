@@ -162,6 +162,7 @@ public record RagMode(
         } else {
             var original = e.citations;
             if (e.spec.structured()) {
+                e.spec.studio().verify(e.answer);
                 var object = io.cloudweave.common.ContractSchema.parse(e.answer);
                 // Numeric JSON arrays are data, never citation markers.
                 var text = new StringBuilder();

@@ -49,7 +49,8 @@ public final class Execution {
     }
 
     public void diagnostic(String phase, Map<String, ?> data) {
-        if (spec.studio() != null) events.accept("studio." + phase, data);
+        if (spec.studio() != null && actor != null && actor.admin())
+            events.accept("studio." + phase, data);
     }
 
     public void toolReturned(String name) {
