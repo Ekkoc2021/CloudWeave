@@ -2798,6 +2798,520 @@
           }
         }
       }
+    },
+    "/v1/agents/{agentKey}/memories/{slot}/quarantine": {
+      "post": {
+        "operationId": "quarantineSource",
+        "summary": "本人隔离记忆来源，同源槽位和依赖回答一并失效",
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "204": {
+            "description": "本人隔离记忆来源，同源槽位和依赖回答一并失效"
+          }
+        },
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          },
+          {
+            "name": "slot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "expectedRevision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "id",
+                  "expectedRevision"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/agents/{agentKey}/experience": {
+      "get": {
+        "operationId": "listCandidates",
+        "summary": "管理身份查看当前发布版的达标经验",
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "200": {
+            "description": "管理身份查看当前发布版的达标经验",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "release": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "path": {
+                        "type": "string"
+                      },
+                      "samples": {
+                        "type": "integer"
+                      },
+                      "calls": {
+                        "type": "integer"
+                      },
+                      "skill": {
+                        "type": "object"
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "APPROVED",
+                          "REJECTED",
+                          "PUBLISHED",
+                          "PENDING"
+                        ]
+                      },
+                      "publishedRef": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          }
+        ]
+      },
+      "post": {
+        "operationId": "reviewCandidate",
+        "summary": "项目所有者审核或单独发布新技能，发布时必填 skillKey",
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "200": {
+            "description": "项目所有者审核或单独发布新技能，发布时必填 skillKey",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "release": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "samples": {
+                      "type": "integer"
+                    },
+                    "calls": {
+                      "type": "integer"
+                    },
+                    "skill": {
+                      "type": "object"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "APPROVED",
+                        "REJECTED",
+                        "PUBLISHED",
+                        "PENDING"
+                      ]
+                    },
+                    "publishedRef": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "release": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "APPROVE",
+                      "REJECT",
+                      "PUBLISH"
+                    ]
+                  },
+                  "skillKey": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "release",
+                  "path",
+                  "action"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/agents/{agentKey}/warm": {
+      "post": {
+        "operationId": "warmSkills",
+        "summary": "管理身份计费预热当前副本的条件技能",
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "200": {
+            "description": "管理身份计费预热当前副本的条件技能",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "release": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "candidates": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "release": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "release"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/skills/compact": {
+      "post": {
+        "operationId": "previewCompact",
+        "summary": "管理身份预览保守精简效果",
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "200": {
+            "description": "管理身份预览保守精简效果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    },
+                    "original": {
+                      "type": "integer"
+                    },
+                    "retained": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "instructions": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "required": [
+                  "instructions"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/governance/tails": {
+      "get": {
+        "operationId": "tailSamples",
+        "summary": "管理身份查看本项目最近 500 次完成中排队加执行最久的 20 条",
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "200": {
+            "description": "管理身份查看本项目最近 500 次完成中排队加执行最久的 20 条",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "queue_ms": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "execution_ms": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "admission_us": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "db_us": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "service_ms": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "reserve_us": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "acquire_us": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "billing_us": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "gc_ms": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4581,6 +5095,15 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 480
+          },
+          "summaryChars": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 480,
+            "description": "完整原句的最大长度，0 或省略关闭"
           }
         },
         "required": [
@@ -4671,6 +5194,13 @@
           "hits": {
             "type": "integer",
             "minimum": 1
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "仅取当前来源原文。不可当作新证据"
           }
         }
       },

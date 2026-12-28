@@ -2,12 +2,19 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–34 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–35 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
 - [应用 19 个顶层字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
 - [运行 API](docs/agent-runtime.openapi.json) · [迭代顺序](docs/plan.md) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
+
+## 第 23 阶段 · 性能与 Agent 经验学习
+
+- 由「配置与发布 → 经验学习与预热」启用成功任务路径聚合，设置最低样本数和业务调用数。发布后生成待审候选，所有者核准并发布独立技能后还需绑定应用。学习仅发生在配置层。
+- 语义路由可设候选每批 1–16 条，管理员可预热已发布的条件技能。组合技能可精简重复说明。业务助手页按库打开原文摘要。个人记忆可限制单一偏好并隔离错误来源。
+- 「资源与运营 → 慢任务」可查看同一任务的排队、执行、连接、计费和进程 GC 信号。[部署开关与回退](deploy/production/runbook.md) · [面试推演](docs/guide.html#experienceLab) · [118 项现状](docs/guide.html#matrix)
+- [自测与复现](docs/verification/23-tests.txt) · [审查与局限](docs/verification/23-review.txt) · [同包三组对照](docs/verification/23-performance.json) · [最终包长压](docs/verification/23-saturation.json)。离线核对使用 `python scripts/learning_report.py`。
 
 ## 第 22 阶段 · 语义路由、异步子任务与联合授权
 

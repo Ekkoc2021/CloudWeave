@@ -99,13 +99,13 @@ async function inspect(browser) {
   const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
   assert.deepEqual(documented.sort(),fields.sort());
   console.log('PASS AgentSpec fields',fields.length,'links',links.length);
-  assert.equal(await p.locator('section').count(),42);
+  assert.equal(await p.locator('section').count(),43);
   assert.equal(await p.locator('#tenancy .aclDrill').count(),6);
   for(const [key,label] of Object.entries({allow:'允许',same:'403',swap:'ACCESS_DENIED',doc:'403',scope:'404',revoke:'401'})){
     await p.locator('#aclCase').selectOption(key, {force:true});
     assert.ok((await p.textContent('#aclOutcome')).startsWith(label));
   }
-  assert.equal(await p.locator('figure').count(),44);
+  assert.equal(await p.locator('figure').count(),46);
   assert.equal(await p.locator('#capabilities .aclDrill').count(),6);
   for(const [scenario,last] of Object.entries({ok:'CW_PENDING',inline:'CW_PENDING',deny:'拒绝',drift:'CONFLICT',retire:'ACCESS_DENIED',drop:'MCP_UNAVAILABLE'})){
     await p.selectOption('#mcpCase',scenario);
@@ -571,6 +571,15 @@ async function inspect(browser) {
     assert.equal(load.database.runs.bad_route,0);
     console.log('PASS semantic threshold, literal precedence, 9 decisions, 10 drills, two comparison sets and 60 minutes');
   }
+  await p.click('nav [href="#experienceLab"]');
+  assert.equal(await p.locator('#experienceLab .aclDrill').count(),10);
+  assert.match(await p.textContent('#candidate23'),/证据不足/);
+  await p.fill('#count23','3');
+  assert.match(await p.textContent('#candidate23'),/等待所有者审核/);
+  await p.check('#review23');
+  assert.match(await p.textContent('#candidate23'),/允许申请发布/);
+  await p.check('#change23');
+  assert.match(await p.textContent('#candidate23'),/拒绝沿用/);
   const figures=await p.evaluate(()=>[...document.querySelectorAll('figure svg')].map(svg=>[...svg.querySelectorAll('g')].every(g=>{
   const rect=g.querySelector('rect').getBoundingClientRect();
   return [...g.querySelectorAll('text')].every(t=>t.getBoundingClientRect().left>=rect.left-1 && t.getBoundingClientRect().right<=rect.right+1);
@@ -593,7 +602,7 @@ async function inspect(browser) {
   assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),0);
   assert.equal(await p.locator('#cwEmpty').isVisible(),true);
   await p.click('#cwClear');
-  for(const [s,n] of Object.entries({P:51,D:8,F:24,L:22,N:13})){
+  for(const [s,n] of Object.entries({P:57,D:8,F:26,L:20,N:7})){
    await p.click('[data-pick="'+s+'"]');
    assert.equal(await p.locator('#cwCompare tbody tr:visible').count(),n);
   }
@@ -617,7 +626,7 @@ async function inspect(browser) {
    await p.locator('#'+id).scrollIntoViewIfNeeded();await fits();
   }
   assert.deepEqual(problems,[]);
-  console.log('PASS 42 sections, 44 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
+  console.log('PASS 43 sections, 46 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
 }
 
 async function main() {

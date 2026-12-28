@@ -27,7 +27,7 @@ for(const [,state,group,title,field,note,source] of rows){
   assert.ok(keys.has(field) && fs.existsSync(path.resolve(root,'docs',source)),field);
   totals[state]++;
 }
-assert.deepEqual(totals,{P:51,D:8,F:24,L:22,N:13});
+assert.deepEqual(totals,{P:57,D:8,F:26,L:20,N:7});
 console.log('PASS rows, states and links',totals);
 const links=[...html.matchAll(/<a href="([^"]+)"/g)].map(x=>x[1]);
 for(const f of links){if(f.startsWith('#'))assert.ok(html.includes('id="'+f.slice(1)+'"'),f);else assert.ok(fs.existsSync(path.resolve(root+'/docs',f)),f)}
