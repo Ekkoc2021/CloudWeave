@@ -1,0 +1,33 @@
+38　真实模型、合成业务题与评分校准　自测与审查
+
+一、范围与数据
+用户授权在合成数据上使用真实模型 API。使用 lblog 配置对应的 DeepSeek V4 Flash，仅传入四个合成业务问题及相应的裁判输入。独立概率实验另发四个固定合成回答。运营商题单、真实工单和个人记忆均未参与。没有对企业系统执行任何操作。
+平台运行环境沿用第 33 阶段。Windows JDK 21.0.8 本机 Spring Boot，独立临时 PostgreSQL 在小主机 Docker 中，凭证由进程环境提供。用可用的 chat 提供方创建 CHAT 版本，温度 0.1、maxTokens 1024、关闭流式和工具、历史 0、单题超时 65 秒。独立评审使用另一应用，相同供应方和模型，评分使用 GradeMath.judge 的单分协议。没有配置真实价格，不推算费用。
+数据口径分四组。34-external.json 是外部对话采集。平台先做一题探针和一次四题预跑，均不进入正式表。38-balanced.json 只含随后一套新的版本和题集上的平衡顺序实验。server/src/test/resources/evaluation/38-digits.json 是独立评分实验，保留数字候选及用量，去掉非分值候选、完整响应、密钥和身份。文件可供审计，但单凭 JSON 不能证明第三方的身份。
+
+二、复现步骤
+无需付费。运行 node scripts/evaluation_docs.cjs 复算课程中的数据，再运行 mvn -f server/pom.xml -Dtest=GradeReplayTest test 验证 Java 概率计算与原始读数。CLI 需要 Node 可加载 playwright 和本机 CW_CHROME。
+实际调用会付费。隔离环境与三个身份见 33-lab.txt，部署方在应用进程中设置 CW_CHAT_URL=https://api.deepseek.com、CW_MODEL=deepseek-v4-flash、CW_CHAT_KEY。不要把密钥写入命令行和仓库。确认 CW_TEST_URL 是本机隔离地址，CW_SOAK=isolated。不要给在线项目运行测试脚本。
+  python scripts/evaluation_real.py --allow-paid-synthetic --probe probe.json
+  python scripts/evaluation_real.py --allow-paid-synthetic --balanced balanced.json
+前者创建一题目标和一次裁判，后者创建 A、B 和裁判的版本，并按 ABC、BCA、CAB 依次执行九批。预计 36 个目标和 12 个裁判运行，异常时查平台账本，不要盲重试。输出路径需不存在。客户端轮询超时不会撤销上游请求。
+独立概率实验需在本机单独为该脚本提供 DeepSeek 的 CW_CHAT_KEY，脚本固定请求 api.deepseek.com。只接受经授权的对应凭证。
+  python scripts/evaluation_digits.py --allow-paid-synthetic digits.json
+四次独立请求，温度 0.5，关闭思考，输出限制 2 Token，请求 top_logprobs=10。若供应方不支持或输出格式不符，停止并检查，不伪造概率。
+管理员实连界面复核用 node scripts/evaluation_integration.cjs。需同一隔离项目已完成上述平衡轮次。读取三个有裁判的任务，经 /v1/runs 取回回答，使用脚本设置的 5 分仅测试 UI 流程，再下载无标答清单并导入一次纯合成外部结果，执行图分析。未产生新增模型调用。
+
+三、正式轮次结果
+方案                 每轮达标题  四题耗时毫秒           三轮 Token   目标 P50 / P95 毫秒
+A 通用提示            1、2、2    4302 4302 4340         2097          711 / 947
+B 输出约束            4、4、4    3712 3725 3731         1743          590 / 1120
+C 同 B 加独立裁判     4、4、4    7477 6787 6759         4324          642 / 950
+正式表按方案合计 8164 Token。目标延迟按该方案的 12 次记录取最近秩。批耗时含排队、目标与可选裁判、调度和轮询。A 与 B 的目标输出要求不同，A 在 36 个目标回答中贡献全部 7 次禁词失败。数字和旧状态的重复在解释性回答中可能合理，业务需要严格答案格式时才应使用此约束。B 和 C 的 12 条结果各自重新生成，裁判条件不同，不以此声称同条件门禁通过。
+首轮前的探针与预跑、外部采集、独立评分的计量不计入 8164。平台实测阶段只读 evaluation_audit.sql 核账时共 13 个完成 LIVE 批次 49 条目标样本，11 个回放批次 24 条样本（含界面复测）。子运行归属、样本顺序、版本、账本和学习隔离异常查询均为空。
+
+四、概率与偏差
+四条简短样例的设计分为 5、3、1、3。实际单分为 5、3、1、1，数字候选条件期望除以 5 得 1.0000、0.6367、0.2000、0.2109。最后一题按设计缺一项但没有答错另一项。裁判低估，概率归一化没有消除偏差。未将本组作为真人一致性实证。GradeReplayTest 已对供应方元数据脱敏片段逐条验证。
+
+五、审查结论
+只把按题可查的现象纳入结论。每个方案 12 次观测来自四道独立题的重复，P95 为最大值，无法外推生产准确率或 SLA。限额、账本、故障处理与既有运行器共用。额外裁判明显增加 Token 和批耗时，先用规则覆盖结构化约束，对疑难题抽样复核。当前在线模式不会自动对单题分层路由。下一步优先扩大获准独立标注、引入异构裁判并分开检验语义事实和输出格式。
+
+最终联调　JDK 21.0.8 执行 mvn -f server/pom.xml package，209 项通过，失败、异常、跳过均为 0。另检查浏览器 mock、真实隔离应用回放、第 35/36 阶段联合 HTTP、实验室交互和实连界面。node scripts/evaluation_docs.cjs 已验证九份评测页面的链接、离线交互和三档宽度，核对四项数字概率、九批正式数据、22 篇材料和 39 行审查状态。

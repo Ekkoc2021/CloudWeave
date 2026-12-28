@@ -83,6 +83,60 @@ async function inspect(page, phase) {
       await slide('#round', i + 1);
       assert.ok((await text('#timeMath')).includes((row.elapsedNs.C / 768000).toFixed(2)));
     }
+  } else if (phase === 34) {
+    await find('#origin').selectOption({index:1});
+    assert.match(await text('#answer'),/缺测/);
+    await find('#observed').check();
+    assert.match(await text('#answer'),/顺序/);
+    await find('#origin').selectOption({index:2});
+    assert.match(await text('#answer'),/评审/);
+  } else if (phase === 35) {
+    const before = await text('#memoryScores');
+    await find('#memoryOptions [data-mode="stale"]').click();
+    assert.notEqual(await text('#memoryScores'),before);
+  } else if (phase === 36) {
+    const results = new Set();
+    for (const btn of await find('button[data-case]').all()) {
+      await btn.click();
+      results.add(await text('#verdict'));
+    }
+    assert.ok(results.size >= 3);
+  } else if (phase === 37) {
+    const before = await text('#judgeResult');
+    await slide('#repeat',5);
+    assert.notEqual(await text('#judgeResult'),before);
+  } else if (phase === 'audit') {
+    const rows = find('tbody tr');
+    assert.equal(await rows.count(),39);
+    assert.equal(new Set(await find('tbody tr td:first-child').allInnerTexts()).size,22);
+    for (const [value,n] of [['有',18],['部分',12],['无',9],['本轮补齐',7]]) {
+      await find('#state').selectOption(value);
+      assert.equal(await find('tbody tr:visible').count(),n);
+    }
+    await find('#state').selectOption({index:0});
+  } else if (phase === 38) {
+    const sample = require('../docs/verification/38-balanced.json');
+    const grades = require('../server/src/test/resources/evaluation/38-digits.json');
+    assert.deepEqual(JSON.parse(await find('#observations').textContent()),sample);
+    assert.deepEqual(JSON.parse(await find('#candidates').textContent()),grades);
+    assert.equal(sample.batches.map(r=>r.arm).join(''),'ABC'+'BCA'+'CAB');
+    for (const [i, arm] of [...'ABC'].entries()) {
+      const runs=sample.batches.filter(x=>x.arm===arm);
+      for (const r of runs) assert.equal(r.samples.reduce((v,x)=>v+x.tokens,0),r.tokens);
+      const samples=runs.flatMap(r=>r.samples);
+      const total=k=>samples.reduce((v,x)=>v+x[k],0);
+      const ms=samples.map(x=>x.latencyMs).sort((a,b)=>a-b);
+      const elapsed=runs.map(x=>x.elapsedMs).sort((a,b)=>a-b)[1];
+      assert.deepEqual(await find('#rows tr').nth(i).locator('td').allInnerTexts(),
+        [arm,total('task')+'/12',ms[5]+' / '+ms[11]+' ms',elapsed+' ms',String(total('tokens'))]);
+    }
+    assert.match(await text('#estimate'),/0\.211/);
+    for (let i=0;i<3;i++) {
+      await find('#round').selectOption({index:i+1});
+      await find('#measure').selectOption({index:i});
+      await find('#grade').selectOption({index:i});
+      assert.match(await text('#rows'),/\/4/);
+    }
   } else {
     const verdict = async passed => assert.match(await text('#verdict'), passed ? /^通过/ : /^拦截/);
     await verdict(false);
@@ -114,7 +168,7 @@ async function main() {
     page.on('request', request => {
       if (!request.url().startsWith('file:')) problems.push('Network access');
     });
-    for (const phase of [31, 32, 33]) await inspect(page, phase);
+    for (const phase of [31, 32, 33, 34, 35, 36, 37, 38, "audit"]) await inspect(page, phase);
     assert.deepEqual(problems, []);
   } finally {
     await browser.close();

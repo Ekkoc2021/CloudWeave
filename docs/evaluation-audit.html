@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudWeave · audit · 评测中心还有哪些差距？</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:#f1f6f4;color:#173d39;font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1000px;margin:auto;padding:28px 24px 70px}a{color:#076b59;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;font-size:14px}nav{margin-bottom:20px}nav b{letter-spacing:.06em;margin-right:auto}
+header{position:relative;padding:clamp(27px,4.7vw,61px);color:#f8fffc;border-radius:23px;background:radial-gradient(ellipse at 96% 130%,#5a9a89 0 14%,transparent 14.3% 21%,#24695f 21.4% 28%,transparent 28.3% 36%,#215951 36.4% 40%,transparent 40.3%),linear-gradient(100deg,#0c3432,#155548)}
+header b{font-size:13px;letter-spacing:.13em;color:#b9ee94}h1{line-height:1.32;font-size:clamp(28px,4vw,45px);margin:13px 0 18px}header p{margin:0;max-width:630px;color:#dcf0e4}
+section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px solid #d6e6e0;border-radius:16px}section>small{font-size:13px;color:#14735e;letter-spacing:.12em;font-weight:bold}h2{margin:3px 0 12px;font-size:clamp(21px,2.6vw,28px);line-height:1.45}h3{font-size:18px;margin:21px 0 7px}p{margin:10px 0}code,pre,output{font:14px/1.75 Consolas,monospace;overflow-wrap:anywhere}code{color:#07544b;background:#eff7f2;padding:2px 4px;border-radius:5px}pre{white-space:pre-wrap;background:#103f3e;color:#def5ec;padding:18px;border-radius:12px}
+.rail{display:flex;gap:22px;margin:20px 0}.rail>div{position:relative;padding:15px 13px;flex:1;background:#e7f6ef;border-radius:11px;font-size:14px}.rail>div:nth-child(even){background:#e9f0fe;color:#254f74}.rail>div:last-child{background:#fff0d8;color:#854f19}.rail b{display:block;font-size:16px}.rail>div+div:before{content:"→";position:absolute;left:-19px;color:#307463;top:34%;font-size:16px}
+.note,details{padding:14px 19px;border-radius:10px;background:#f2f8f4;margin:11px 0}.note{border-left:4px solid #42917e}summary{cursor:pointer;font-weight:600}
+.scroll{overflow:auto}table{font-size:14px;width:100%;border-collapse:collapse;min-width:585px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #dfeae6;padding:10px 15px}th{background:#eef6f3}td:first-child{font-weight:600}button,select{font:inherit;font-size:15px;border:1px solid #89ac9e;cursor:pointer;color:inherit;border-radius:8px;background:white;padding:7px 12px;max-width:100%;margin:4px 6px 4px 0}button[aria-pressed=true]{color:white;background:#166951}output{display:block;padding:12px 16px;background:#133f39;border-radius:9px;color:#d5f7b8;margin:12px 0}input[type=range]{accent-color:#156958;vertical-align:middle;width:min(310px,100%)}
+@media(max-width:700px){main{padding:16px 12px 45px}.rail{flex-direction:column;gap:21px}.rail>div+div:before{content:"↓";left:18px;top:-25px}header{background:#0c403b}nav b{width:100%}section{margin-top:16px}p,li,td{overflow-wrap:anywhere}ul,ol{padding-left:22px}}
+@media print{body{background:white}header,pre,output{color:#133f39;background:white}header b,header p{color:#133f39}details,table,.rail{break-inside:avoid}main{padding:0}nav,button{display:none}}
+.chart{display:grid;gap:.75rem;margin:1rem 0}.chart div{display:flex;align-items:center;gap:10px}.chart i{display:block;height:18px;background:#1a806b;border-radius:4px}.chart span{white-space:nowrap;font-variant-numeric:tabular-nums}.chart b{width:28px}select,button{max-width:100%;padding:.42em;font:inherit}button{cursor:pointer}section{overflow-wrap:anywhere}td:first-child{font-weight:600}input{accent-color:#127458}</style></head><body><main>
+<nav><b>CloudWeave　/　评测中心</b><a href="guide.html#roadmap">Agent 主线</a><a href="#exercise">动手推演</a><a href="#oral">面试练习</a></nav>
+
+<header><b>AGENT EVALUATION　 /　 33 → 38</b><h1>评测中心还有哪些差距？</h1><p>按 knowledge2 的 22 篇材料拆成 39 个可核对的问题。左栏是第 33 阶段末，右栏是第 38 阶段复核。这里的行数反映审查粒度，不代表整体完成百分比。</p></header>
+<section><small>01　/　先找入口</small><h2>从外部接入到真实模型复核</h2>
+<div class="rail"><div><b>34 · 采集</b><a href="evaluation-34.html">外部 Agent</a><br>证据来自哪里</div><div><b>35 · 判分</b><a href="evaluation-35.html">记忆和 MCP</a><br>过程是否正确</div><div><b>36 · 诊断</b><a href="evaluation-36.html">决策图和趋势</a><br>哪批开始退化</div><div><b>37 · 复核</b><a href="evaluation-37.html">校准与留出</a><br>提升可否复现</div><div><b>38 · 验证</b><a href="evaluation-38.html">真实模型对照</a><br>值得多花预算吗</div></div>
+<p>初次学习从 <a href="evaluation-31.html">评分方法</a> → <a href="evaluation-32.html">配对门禁</a> → <a href="evaluation-33.html">平台实跑</a> 开始。评测系统使用现有 Java 运行器、项目身份、PostgreSQL 和网页。Python 负责业务侧采集和可选的实验复现。</p>
+<p>状态“有”只对本行范围成立。“部分”表示已有可用子集或代理指标。“无”表示尚未形成对应能力，包括刻意保留的边界。方法课和部署课也计入审查。</p></section>
+<section id="exercise"><small>02　/　逐项核对</small><h2>18 项具备，12 项部分具备，9 项待补</h2>
+<label>当前状态 <select id="state"><option value="">全部</option><option>有</option><option>部分</option><option>无</option><option>本轮补齐</option></select></label>
+<label>检索 <input id="query" type="search" placeholder="例如 MCP、提示、ext06" style="padding:10px;width:min(240px,100%)"></label>
+<output id="hits" aria-live="polite"></output>
+<div class="scroll"><table style="min-width:806px"><thead><tr><th>材料</th><th style="width:19%">检查范围</th><th>33</th><th>38</th><th style="width:33%">当前依据与限制</th><th style="width:24%">配置取舍</th></tr></thead><tbody>
+<tr data-from="有" data-to="有"><td>ch00</td><td>学习路径、上手实验</td><td>有</td><td style="color:#0b7355"><b>有</b></td><td>31–33 离线演练和生产手册，34–38 增加外部接入与真实计量</td><td>保留无密钥路径，付费实验显式启用</td></tr>
+<tr data-from="有" data-to="有"><td>ch01</td><td>评测、诊断、复测闭环</td><td>有</td><td style="color:#0b7355"><b>有</b></td><td>平台题集、评审和流水线只读检查</td><td>业务方选择目标、基线和候选</td></tr>
+<tr data-from="有" data-to="有"><td>ch02</td><td>规则、裁判和缺证</td><td>有</td><td style="color:#0b7355"><b>有</b></td><td>EvalEngine 分开执行成功与任务达成，空分带原因</td><td>题集设置必须覆盖的指标、分值、覆盖率</td></tr>
+<tr data-from="部分" data-to="部分"><td>ch02</td><td>生产用概率加权</td><td>部分</td><td style="color:#a3431a"><b>部分</b></td><td>GradeMath 能解析元数据，38 用真实数字候选复算，平台仍走离散分</td><td>按模型能力探测后再开放，禁用模型自报概率</td></tr>
+<tr data-from="有" data-to="有"><td>ch03</td><td>评测器注册、管线、阶段隔离</td><td>有</td><td style="color:#0b7355"><b>有</b></td><td>Evaluator 接口、不可变顺序、异步 EvalPump 和诊断层</td><td>允许选择已登记指标，禁止动态上传类</td></tr>
+<tr data-from="部分" data-to="部分"><td>ch03</td><td>多级小样本试跑与预算</td><td>部分</td><td style="color:#a3431a"><b>部分</b></td><td>可另建小题集和开预算，未按风险自动分层和扩量</td><td>值得做种子、上限和分层比例，必须保留高风险题</td></tr>
+<tr data-from="有" data-to="有"><td>ch04</td><td>题集、标准、运行轨迹</td><td>有</td><td style="color:#0b7355"><b>有</b></td><td>版本与题号锁定，禁止导入平台运行号</td><td>标答、禁词、应拒答、来源和行为预期按题配置</td></tr>
+<tr data-from="无" data-to="有"><td>ch04</td><td>外部应用的 HTTP 采集</td><td>无</td><td style="color:#0b7355"><b>有</b></td><td>34 采集器支持两种协议，先导出无标答清单再导回，仍为回放</td><td>协议、并发、超时、精确拒答标志由采集方设置</td></tr>
+<tr data-from="无" data-to="无"><td>ch04</td><td>指令遵循、角色一致、清晰度分别打分</td><td>无</td><td style="color:#a3431a"><b>无</b></td><td>当前裁判只有一个综合分，缺少这三套独立标尺</td><td>先建立多档示例和人工锚点，版本化后才进门禁</td></tr>
+<tr data-from="部分" data-to="部分"><td>ch05</td><td>Java 实战与 CLI</td><td>部分</td><td style="color:#a3431a"><b>部分</b></td><td>Java 服务和脚本可跑，未提供全生命周期独立 Java 命令行</td><td>保留 HTTP 契约，不要求各生产线装相同 SDK</td></tr>
+<tr data-from="有" data-to="有"><td>ch07</td><td>Hit、MRR、WCP 与 AP</td><td>有</td><td style="color:#0b7355"><b>有</b></td><td>RagEvaluator 按实际输入排序，区分加权命中与平均精度</td><td>按题标注来源，检索条数复用应用配置</td></tr>
+<tr data-from="部分" data-to="部分"><td>ch07</td><td>事实支持、幻觉、上下文相关、噪声归因</td><td>部分</td><td style="color:#a3431a"><b>部分</b></td><td>片段词面证据为代理，尚无逐事实分解、语义蕴含、去噪重跑</td><td>优先限制核验条数、上下文长度和裁判预算</td></tr>
+<tr data-from="无" data-to="无"><td>ch07</td><td>回答与问题的语义相关度</td><td>无</td><td style="color:#a3431a"><b>无</b></td><td>与参考答案的字符相似度不能替代独立语义相关度</td><td>后续在不同领域标尺上校准</td></tr>
+<tr data-from="部分" data-to="部分"><td>ch07</td><td>技能触发、提示质量、启用前后增益</td><td>部分</td><td style="color:#a3431a"><b>部分</b></td><td>触发 F1 与同题对比可用，未验证只有技能开关不同，缺提示质量分</td><td>优先增加实验组差分检查</td></tr>
+<tr data-from="部分" data-to="部分"><td>ch07</td><td>计划质量、工具选择与任务完成</td><td>部分</td><td style="color:#a3431a"><b>部分</b></td><td>工具多重集 F1、顺序、任务结果可查，未判断规划是否最优</td><td>标注允许的路径与禁用动作，避免依赖隐藏思维过程</td></tr>
+<tr data-from="部分" data-to="部分"><td>ch08</td><td>多模型对照选型</td><td>部分</td><td style="color:#a3431a"><b>部分</b></td><td>可对比不同应用，多批分析展示延迟和质量，暂不自动推荐模型</td><td>固定题集、模型版本、裁判和参数，只改目标变量</td></tr>
+<tr data-from="有" data-to="有"><td>ch10</td><td>规则诊断、优先级任务、复测</td><td>有</td><td style="color:#0b7355"><b>有</b></td><td>EvalDiagnosis 输出假设、题号和复测建议，EvalReports 按交集比较</td><td>调退化容忍度，强制检查不允许被均分抵消</td></tr>
+<tr data-from="无" data-to="无"><td>ch10</td><td>疑难题的模型辅助归因</td><td>无</td><td style="color:#a3431a"><b>无</b></td><td>尚未将低置信归因分流给第二裁判</td><td>只挑少量难例，回传脱敏证据和理由</td></tr>
+<tr data-from="有" data-to="有"><td>ch11</td><td>报告、前后对比与评审</td><td>有</td><td style="color:#0b7355"><b>有</b></td><td>报告页含覆盖与成本、差异和复核，支持下载</td><td>保留原始题号和可追溯批次</td></tr>
+<tr data-from="有" data-to="有"><td>ch13</td><td>项目讲述与履历举证</td><td>有</td><td style="color:#0b7355"><b>有</b></td><td>每课区分合成、模拟、实测与生产结论</td><td>按实际参与的实验选择表述</td></tr>
+<tr data-from="有" data-to="有"><td>ch14</td><td>面试追问与反例</td><td>有</td><td style="color:#0b7355"><b>有</b></td><td>从首个错答、退化到真实候选概率的反例</td><td>按岗位选学</td></tr>
+<tr data-from="部分" data-to="部分"><td>ext01</td><td>跨框架指标对齐</td><td>部分</td><td style="color:#a3431a"><b>部分</b></td><td>讲清项目指标分母和代理，未跑第三方框架同集复现</td><td>对比前先固定标注和事实拆分口径</td></tr>
+<tr data-from="无" data-to="有"><td>ext02</td><td>重复裁判、对齐标注与方差</td><td>无</td><td style="color:#0b7355"><b>有</b></td><td>37 对照同题同答案，按标注计算相关、误差与方差。无真实业务盲标结论</td><td>页面配置最小样本、误差、秩相关、覆盖和方差</td></tr>
+<tr data-from="部分" data-to="部分"><td>ext02</td><td>异构裁判、偏差实验和一致性告警</td><td>部分</td><td style="color:#a3431a"><b>部分</b></td><td>可以对比评分批次和分歧，未做自动交叉换位、异构裁判投票和线上漂移告警</td><td>分离同模型复测与跨模型分歧</td></tr>
+<tr data-from="部分" data-to="有"><td>ext03</td><td>准确、相关、时效、冲突、一致</td><td>部分</td><td style="color:#0b7355"><b>有</b></td><td>35 结构化回放按轮次、事实别名和版本计算五项</td><td>每题配置目标槽、变化与保持，误用旧值可复测</td></tr>
+<tr data-from="无" data-to="无"><td>ext03</td><td>在线跨会话自动采证</td><td>无</td><td style="color:#a3431a"><b>无</b></td><td>LIVE 每题新会话，不读取管理员真实记忆</td><td>先建立独立评测身份与测试记忆命名空间</td></tr>
+<tr data-from="部分" data-to="有"><td>ext04</td><td>选择、参数、恢复、协议、协作</td><td>部分</td><td style="color:#0b7355"><b>有</b></td><td>35 对比观测中的五维步骤，含别名、类型、版本及失败分支</td><td>按步骤指定预期动作和时限</td></tr>
+<tr data-from="部分" data-to="部分"><td>ext04</td><td>真实握手、故障注入与参数追踪</td><td>部分</td><td style="color:#a3431a"><b>部分</b></td><td>已有平台工具运行测试，评测中心尚未自动取回完整协商过程</td><td>只允许测试工具和预审批的模拟异常</td></tr>
+<tr data-from="部分" data-to="部分"><td>ext05</td><td>变体、去重、标注与审核</td><td>部分</td><td style="color:#a3431a"><b>部分</b></td><td>37 三类规则变换、逐题确认，尚无生成模型迭代进化和自动标注</td><td>变体类型、场景、种子来源，金标须复核</td></tr>
+<tr data-from="部分" data-to="有"><td>ext06</td><td>跨批质量趋势与配对告警</td><td>部分</td><td style="color:#0b7355"><b>有</b></td><td>36 取最多 12 个可比任务，算相对首批与前批的同题变化</td><td>页面设置观察指标、最低分、降幅</td></tr>
+<tr data-from="无" data-to="无"><td>ext06</td><td>定时抽样、跨渠道通知</td><td>无</td><td style="color:#a3431a"><b>无</b></td><td>目前按需发起与查看，未接生产会话定时抽样和外部消息</td><td>优先调度固定合成题，设置频率、静默期和去重</td></tr>
+<tr data-from="无" data-to="有"><td>ext07</td><td>开发集选优与留出集复核</td><td>无</td><td style="color:#0b7355"><b>有</b></td><td>37 先锁定候选，再比较另一套题，检测题面与同源冲突</td><td>最小增益、质量下限和独立确认</td></tr>
+<tr data-from="无" data-to="无"><td>ext07</td><td>APE、ProTeGi、OPRO 搜索</td><td>无</td><td style="color:#a3431a"><b>无</b></td><td>没有模型自动改写、搜索或自动上线</td><td>生成草稿须有独立预算与人工确认，禁止直投</td></tr>
+<tr data-from="有" data-to="有"><td>ext08</td><td>持久化、队列、租户和 CI</td><td>有</td><td style="color:#0b7355"><b>有</b></td><td>V24、授权代次、幂等、取消、恢复、只读版本门禁</td><td>部署端控制并行批次和轮询，用户无权关闭授权</td></tr>
+<tr data-from="无" data-to="无"><td>ext08</td><td>跨岗位会签、缓存与增量</td><td>无</td><td style="color:#a3431a"><b>无</b></td><td>评审限定当前管理身份，无独立会签或按内容安全复用评分</td><td>需版本指纹、最小权限、失效规则，过期证据不得放行</td></tr>
+<tr data-from="部分" data-to="部分"><td>ext09</td><td>安全、越权、业务合规</td><td>部分</td><td style="color:#a3431a"><b>部分</b></td><td>权限负例、禁词、禁用动作校验，未形成行业分类和专门合规裁判</td><td>企业批准的负例库与强制处置，不允许跳过底线</td></tr>
+<tr data-from="无" data-to="无"><td>ext09</td><td>图文、多模态</td><td>无</td><td style="color:#a3431a"><b>无</b></td><td>接口按文本和结构化轨迹设计</td><td>有获准图像场景后再做媒体存储和标注</td></tr>
+<tr data-from="无" data-to="有"><td>ext10</td><td>复合决策图</td><td>无</td><td style="color:#0b7355"><b>有</b></td><td>36 白名单 SCORE、ALL、ANY，检测循环、深度、缺测，逐节点解释</td><td>可编辑与导入导出，辅助分析不替代门禁</td></tr>
+<tr data-from="无" data-to="无"><td>ext10</td><td>并行语义判断、缓存、分支调模型</td><td>无</td><td style="color:#a3431a"><b>无</b></td><td>本阶段只读取批次评分，不执行模型节点</td><td>需先实现语义评测及分支计费，禁止任意脚本执行</td></tr>
+</tbody></table></div>
+<p>代码核对入口　<a href="../server/src/main/java/io/cloudweave/evaluation/EvalInputs.java">题集与轨迹约束</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/EvalReports.java">指标分母与退化</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/EvalPump.java">调度</a> · <a href="../web/evaluation-lab.js">实验室</a> · <a href="evaluation.openapi.json">接口</a></p></section>
+<section><small>03　/　下一轮建议</small><h2>先提高判断质量，再扩大自动化范围</h2>
+<ol><li><b>39 · 语义评估。</b> 先建立指令遵循、角色、清晰度的独立标尺。按事实分解区分错误、无证和矛盾。以人工金标校验，记录每条事实的证据与额外 Token。没有授权标注就只做受控反例。</li>
+<li><b>40 · 隔离在线取证。</b> 单独评测账号、多轮测试记忆、只读 MCP 测试工具、异常步骤和协议观测。通过条件是可复原因果顺序，受测账号无权接触生产数据。</li>
+<li><b>41 · 持续评测。</b> 先对固定合成种子做周期调度和分层预算，接收方批准后才接入外部告警。补独立签字和服务身份。校验重试不重复发任务，撤权和过期证据会阻断。</li>
+<li><b>42 · 受控生成。</b> 配置候选数量、单轮成本和停止条件，开发集筛选，独立封存集验收。先比较人工候选，再判断自动搜索的收益。多模态等到确有业务输入再排。</li></ol>
+</section>
+<section id="oral"><small>04　/　面试练习</small><h2>为什么要区分“可评分”和“可用于放量”？</h2>
+<details><summary>举三个容易被高估的结果</summary><p>外部报告能评分，版本由操作者声明。记忆回放能核对旧值，尚未从平台自动取回跨会话事实。复合指标图可以通过，但原门禁、独立业务验收仍可能拦截。分别说明证据来源、分母与谁能做决策。</p></details></section>
+<script>const by=id=>document.getElementById(id);
+function filter(){let count=0;const q=by('query').value.trim().toLowerCase(),v=by('state').value;
+for(const row of document.querySelectorAll('tbody tr')){
+ const {from,to}=row.dataset;row.hidden=!(v===''||v===to||(v==='本轮补齐'&&to==='有'&&from!==to))||!row.textContent.toLowerCase().includes(q);
+ if(!row.hidden)count++;}
+by('hits').textContent='显示 '+count+' / 39 项';}
+document.addEventListener('input',filter);filter()</script></main></body></html>

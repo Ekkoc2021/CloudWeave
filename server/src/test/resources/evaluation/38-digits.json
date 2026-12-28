@@ -1,0 +1,172 @@
+{
+  "synthetic": true,
+  "model": "deepseek-v4-flash",
+  "rubric": [
+    5,
+    3,
+    1,
+    3
+  ],
+  "rows": [
+    {
+      "tokens": 64,
+      "latencyMs": 420,
+      "choices": [
+        {
+          "message": {
+            "content": "5"
+          },
+          "logprobs": {
+            "content": [
+              {
+                "token": "5",
+                "top_logprobs": [
+                  {
+                    "token": "5",
+                    "logprob": 0.0
+                  },
+                  {
+                    "token": "3",
+                    "logprob": -22.549156
+                  },
+                  {
+                    "token": "2",
+                    "logprob": -22.974606
+                  },
+                  {
+                    "token": "1",
+                    "logprob": -25.834698
+                  },
+                  {
+                    "token": "4",
+                    "logprob": -26.219704
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tokens": 61,
+      "latencyMs": 408,
+      "choices": [
+        {
+          "message": {
+            "content": "3"
+          },
+          "logprobs": {
+            "content": [
+              {
+                "token": "3",
+                "top_logprobs": [
+                  {
+                    "token": "3",
+                    "logprob": -0.27634555
+                  },
+                  {
+                    "token": "5",
+                    "logprob": -1.792001
+                  },
+                  {
+                    "token": "1",
+                    "logprob": -2.5926335
+                  },
+                  {
+                    "token": "2",
+                    "logprob": -16.321012
+                  },
+                  {
+                    "token": "4",
+                    "logprob": -20.622824
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tokens": 64,
+      "latencyMs": 297,
+      "choices": [
+        {
+          "message": {
+            "content": "1"
+          },
+          "logprobs": {
+            "content": [
+              {
+                "token": "1",
+                "top_logprobs": [
+                  {
+                    "token": "1",
+                    "logprob": -1.1920928e-07
+                  },
+                  {
+                    "token": "3",
+                    "logprob": -16.50399
+                  },
+                  {
+                    "token": "2",
+                    "logprob": -19.048763
+                  },
+                  {
+                    "token": "5",
+                    "logprob": -25.303696
+                  },
+                  {
+                    "token": "4",
+                    "logprob": -27.859993
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tokens": 69,
+      "latencyMs": 297,
+      "choices": [
+        {
+          "message": {
+            "content": "1"
+          },
+          "logprobs": {
+            "content": [
+              {
+                "token": "1",
+                "top_logprobs": [
+                  {
+                    "token": "1",
+                    "logprob": -0.027621077
+                  },
+                  {
+                    "token": "3",
+                    "logprob": -3.6029804
+                  },
+                  {
+                    "token": "2",
+                    "logprob": -14.207873
+                  },
+                  {
+                    "token": "5",
+                    "logprob": -21.868711
+                  },
+                  {
+                    "token": "4",
+                    "logprob": -24.773851
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

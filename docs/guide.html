@@ -176,7 +176,7 @@ section>.label .unitTag{color:#506b64;border-left:1px solid #afc4bd;padding-left
 <div class="label">CLOUDWEAVE &nbsp; / &nbsp; AGENT ENGINEERING</div>
 <h1>Agent 从入门到模拟上线</h1><p>跟着一张工单，从模型第一次请求工具，到上线前最后一次核账。用源码解释架构，用实验回答面试追问。</p>
 <div class="tags"><span>Java 21</span><span>Spring AI 1.1.5</span><span>Graph Core 1.1.2.2</span><span>PostgreSQL + pgvector</span></div></header>
-<div class="cwTop"><b>快捷入口</b><a href="#roadmap">学习路线</a><a href="#dryRun">离线实验</a><a href="#basics">概念入门</a><a href="#loop">逐步推演</a><a href="#patterns">设计模式</a><a href="#pitch">项目介绍</a><a href="#interview">77 题</a><a href="#traceMap">源码走读</a><a href="#launch30">上线评审</a><a href="evaluation-31.html">评测中心</a><a href="#matrix">118 项对照</a></div>
+<div class="cwTop"><b>快捷入口</b><a href="#roadmap">学习路线</a><a href="#dryRun">离线实验</a><a href="#basics">概念入门</a><a href="#loop">逐步推演</a><a href="#patterns">设计模式</a><a href="#pitch">项目介绍</a><a href="#interview">77 题</a><a href="#traceMap">源码走读</a><a href="#launch30">上线评审</a><a href="evaluation-31.html">评测入门</a><a href="evaluation-audit.html">评测全图</a><a href="#matrix">118 项对照</a></div>
 <section id="learn"><div class="label">A / 学习路线<span class="unitTag">单元 01 · 理解助手</span></div><h2>同一个工单问题，为什么要找三种证据？</h2><p>同事问：“青禾工单 WO-21 怎么升级？现在办到哪一步了？再带上我上轮说的标签。” 先别看代码。前两个问题分别需要办理规范和实时状态，第三个问题要回忆这位用户刚说过的话。试着找到每个答案的出处。</p>
 <div class="cwCase"><div><small>手册能证明</small><b>升级代号 QH73</b><span>知识库 · 可点开原文</span></div><div><small>业务系统能证明</small><b>状态 CW_PENDING_375</b><span>只读工具 · 本轮查询</span></div><div><small>上轮用户告诉你</small><b>标签 RIVER-93</b><span>会话记忆 · 不能当实时状态</span></div></div>
 <p>三项都来自合成用例。假设今天业务系统维护，手册能查、上轮对话也还在。你会怎么回答？</p>
@@ -1674,7 +1674,7 @@ document.getElementById('retry29').onclick=()=>document.getElementById('out29').
 <h3>模拟追问 · 把一个案例追到底</h3>
 <details><summary>“既然用表单拦了，为什么还要后端校验？”</summary><p>业务系统可直接用 HTTP 创建运行。表单主要减少输入错误，服务端根据该发布版本强制检查。错误请求不创建任务，避免进入推理阶段。</p></details>
 <details><summary>“工单号格式对了，怎么证明它属于当前员工？”</summary><p>格式匹配、实参与本轮输入一致、对这张工单有访问权是三种检查。平台校验格式、输入一致性与成员的工具对象清单。真实归属还需工单系统核准。</p></details>
-<details><summary>“工具查完了，模型又失败，能不能切个便宜模型？”</summary><p>当前保守处理，工具返回后不换模型、不重试。跨服务传输工具返回涉及数据出域、协议兼容及重复动作。若要放宽，需限定可重放的只读场景并单独验收。</p></details><p class="note"><b>再准备一个质量案例</b>　如果面试官问“请求全成功就能上线吗”，打开<a href="evaluation-31.html">第 31 课 · 评测方法</a>，再看<a href="evaluation-32.html">按题诊断与配对门禁</a>、<a href="evaluation-33.html">工作台与上线评审</a>。三课是第 30 阶段之后独立交付的评测专题。</p>
+<details><summary>“工具查完了，模型又失败，能不能切个便宜模型？”</summary><p>当前保守处理，工具返回后不换模型、不重试。跨服务传输工具返回涉及数据出域、协议兼容及重复动作。若要放宽，需限定可重放的只读场景并单独验收。</p></details><p class="note"><b>再准备一个质量案例</b>　如果面试官问“请求全成功就能上线吗”，打开<a href="evaluation-31.html">第 31 课 · 评测方法</a>，再看<a href="evaluation-32.html">按题诊断与配对门禁</a>、<a href="evaluation-33.html">工作台与上线评审</a>。接着做<a href="evaluation-34.html">外部采集</a>、<a href="evaluation-35.html">记忆与 MCP</a>、<a href="evaluation-36.html">决策图</a>、<a href="evaluation-37.html">校准和留出</a>，最后复盘<a href="evaluation-38.html">真实模型实验</a>，分别说清有几道不同的题、运行了几次、付出了多少额外 Token。</p>
 <h3 id="incidentStory">讲深一个难点 · 从第 39 分钟讲到上线判断</h3>
 <p>面试官问“上线前做过哪些优化？”先说你亲自复现到哪一步。下面给出仓库实验能支持的答法。只做过复算，可以说“我重算了这组数据，以下是我的判断”。</p>
 <div class="cause">

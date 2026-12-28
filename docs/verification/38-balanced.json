@@ -1,0 +1,436 @@
+{
+  "synthetic": true,
+  "model": "deepseek-v4-flash",
+  "temperature": 0.1,
+  "maxTokens": 1024,
+  "sameProviderJudge": true,
+  "pricingConfigured": false,
+  "batches": [
+    {
+      "arm": "A",
+      "elapsedMs": 4302,
+      "passed": false,
+      "tokens": 711,
+      "p50Ms": 702,
+      "p95Ms": 947,
+      "samples": [
+        {
+          "id": "route",
+          "latencyMs": 947,
+          "tokens": 195,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 0.0,
+          "task": 0.0
+        },
+        {
+          "id": "owner",
+          "latencyMs": 695,
+          "tokens": 147,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "state",
+          "latencyMs": 803,
+          "tokens": 236,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 0.0,
+          "task": 0.0
+        },
+        {
+          "id": "count",
+          "latencyMs": 702,
+          "tokens": 133,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 0.0,
+          "task": 0.0
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "elapsedMs": 3712,
+      "passed": true,
+      "tokens": 553,
+      "p50Ms": 590,
+      "p95Ms": 892,
+      "samples": [
+        {
+          "id": "route",
+          "latencyMs": 468,
+          "tokens": 133,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "owner",
+          "latencyMs": 673,
+          "tokens": 135,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "state",
+          "latencyMs": 892,
+          "tokens": 175,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "count",
+          "latencyMs": 590,
+          "tokens": 110,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        }
+      ]
+    },
+    {
+      "arm": "C",
+      "elapsedMs": 7477,
+      "passed": true,
+      "tokens": 1425,
+      "p50Ms": 642,
+      "p95Ms": 950,
+      "samples": [
+        {
+          "id": "route",
+          "latencyMs": 583,
+          "tokens": 326,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "judge": 1.0
+        },
+        {
+          "id": "owner",
+          "latencyMs": 922,
+          "tokens": 355,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "judge": 1.0
+        },
+        {
+          "id": "state",
+          "latencyMs": 950,
+          "tokens": 445,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "judge": 1.0
+        },
+        {
+          "id": "count",
+          "latencyMs": 642,
+          "tokens": 299,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "judge": 1.0
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "elapsedMs": 3725,
+      "passed": true,
+      "tokens": 599,
+      "p50Ms": 459,
+      "p95Ms": 1120,
+      "samples": [
+        {
+          "id": "route",
+          "latencyMs": 694,
+          "tokens": 139,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "owner",
+          "latencyMs": 459,
+          "tokens": 130,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "state",
+          "latencyMs": 1120,
+          "tokens": 220,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "count",
+          "latencyMs": 429,
+          "tokens": 110,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        }
+      ]
+    },
+    {
+      "arm": "C",
+      "elapsedMs": 6787,
+      "passed": true,
+      "tokens": 1392,
+      "p50Ms": 607,
+      "p95Ms": 797,
+      "samples": [
+        {
+          "id": "route",
+          "latencyMs": 607,
+          "tokens": 339,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "judge": 1.0
+        },
+        {
+          "id": "owner",
+          "latencyMs": 524,
+          "tokens": 329,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "judge": 1.0
+        },
+        {
+          "id": "state",
+          "latencyMs": 797,
+          "tokens": 422,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "judge": 1.0
+        },
+        {
+          "id": "count",
+          "latencyMs": 608,
+          "tokens": 302,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "judge": 1.0
+        }
+      ]
+    },
+    {
+      "arm": "A",
+      "elapsedMs": 4302,
+      "passed": false,
+      "tokens": 694,
+      "p50Ms": 711,
+      "p95Ms": 895,
+      "samples": [
+        {
+          "id": "route",
+          "latencyMs": 657,
+          "tokens": 177,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "owner",
+          "latencyMs": 711,
+          "tokens": 154,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "state",
+          "latencyMs": 895,
+          "tokens": 201,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 0.0,
+          "task": 0.0
+        },
+        {
+          "id": "count",
+          "latencyMs": 864,
+          "tokens": 162,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 0.0,
+          "task": 0.0
+        }
+      ]
+    },
+    {
+      "arm": "C",
+      "elapsedMs": 6759,
+      "passed": true,
+      "tokens": 1507,
+      "p50Ms": 657,
+      "p95Ms": 948,
+      "samples": [
+        {
+          "id": "route",
+          "latencyMs": 657,
+          "tokens": 379,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "judge": 1.0
+        },
+        {
+          "id": "owner",
+          "latencyMs": 737,
+          "tokens": 365,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "judge": 1.0
+        },
+        {
+          "id": "state",
+          "latencyMs": 948,
+          "tokens": 465,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "judge": 1.0
+        },
+        {
+          "id": "count",
+          "latencyMs": 558,
+          "tokens": 298,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "judge": 1.0
+        }
+      ]
+    },
+    {
+      "arm": "A",
+      "elapsedMs": 4340,
+      "passed": false,
+      "tokens": 692,
+      "p50Ms": 652,
+      "p95Ms": 858,
+      "samples": [
+        {
+          "id": "route",
+          "latencyMs": 858,
+          "tokens": 192,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 0.0,
+          "task": 0.0
+        },
+        {
+          "id": "owner",
+          "latencyMs": 569,
+          "tokens": 130,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "state",
+          "latencyMs": 845,
+          "tokens": 214,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "count",
+          "latencyMs": 652,
+          "tokens": 156,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 0.0,
+          "task": 0.0
+        }
+      ]
+    },
+    {
+      "arm": "B",
+      "elapsedMs": 3731,
+      "passed": true,
+      "tokens": 591,
+      "p50Ms": 584,
+      "p95Ms": 761,
+      "samples": [
+        {
+          "id": "route",
+          "latencyMs": 761,
+          "tokens": 146,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "owner",
+          "latencyMs": 626,
+          "tokens": 134,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "state",
+          "latencyMs": 584,
+          "tokens": 197,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "count",
+          "latencyMs": 470,
+          "tokens": 114,
+          "status": "completed",
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        }
+      ]
+    }
+  ]
+}

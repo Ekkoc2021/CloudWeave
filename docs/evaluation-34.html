@@ -53,7 +53,7 @@ python scripts/evaluation_external.py manifest.json chat.json --adapter OPENAI_C
 <details><summary>为什么不直接在浏览器里输入 API Key？</summary><p>调用凭证归业务系统管理，采集器运行在获准的网络中。浏览器只操作清单与结果。代价是多一步交接，且受测方能修改自报文件，需要把证据级别标清楚。</p></details>
 <details><summary>工具没有上报，为什么不能给“没有违规调用”满分？</summary><p>缺测和零次调用是两种观测。前者无法判断，后者才能与禁止调用的标注配对。遇到要求行为证据的题目，要补采或另设纯答案题集。</p></details>
 <p>源码顺序　<a href="../scripts/evaluation_external.py">采集器</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/ExternalCapture.java">来源契约</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/EvaluationService.java">配对限制</a></p></section>
-<footer><a href="evaluation-33.html">上一课</a><a href="verification/34-lab.txt">自测与审查</a><a href="verification/34-external.json">真实接口的合成观测</a><a href="evaluation.openapi.json">API</a></footer>
+<footer><a href="evaluation-33.html">上一课</a><a href="verification/34-lab.txt">自测与审查</a><a href="verification/34-external.json">真实接口的合成观测</a><a href="evaluation.openapi.json">API</a><a href="evaluation-35.html">下一课 · 记忆与 MCP →</a></footer>
 <script>
 const by=id=>document.getElementById(id);
 function explain(){const i=by('origin').selectedIndex;
