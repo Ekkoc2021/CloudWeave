@@ -2,7 +2,6 @@ package io.cloudweave.governance;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.time.*;
@@ -29,6 +28,7 @@ public class Ledger {
     private static final Quota.Rate UNKNOWN = new Quota.Rate(0, 0);
     private final JdbcTemplate db;
     private final ProjectRules rules;
+    private final AtomicBilling atomic;
 
     private final QuotaWindows windows;
     private final boolean compact;
@@ -52,7 +52,9 @@ public class Ledger {
                     boolean compact,
             io.cloudweave.common.Json json,
             @org.springframework.beans.factory.annotation.Value("${cw.billing.fused:true}")
-                    boolean fused) {
+                    boolean fused,
+            AtomicBilling atomic) {
+        this.atomic = atomic;
         this.fused = fused;
         this.json = json;
         this.windows = windows;
@@ -113,8 +115,12 @@ public class Ledger {
         return new Balance(version.revision(), q, now, minute, daily, wait, null);
     }
 
-    @Transactional
     public Reservation reserve(Request req, Reservation previous) {
+        if (previous == null && !atomic.compatible()) return atomic.reserve(req);
+        return atomic.transactional(() -> reserveCompatible(req, previous));
+    }
+
+    private Reservation reserveCompatible(Request req, Reservation previous) {
         String project = req.project();
         long start = System.nanoTime();
         var balance = balance(project);
@@ -187,8 +193,20 @@ on conflict(project,day) do update set cost_nano=cw_daily_cost.cost_nano+exclude
                 by);
     }
 
-    @Transactional
     public void settle(
+            Reservation r, int input, int output, boolean reported, boolean ok, long ms) {
+        if (!atomic.compatible()) {
+            atomic.settle(r, input, output, reported, ok, ms);
+            return;
+        }
+        atomic.transactional(
+                () -> {
+                    settleCompatible(r, input, output, reported, ok, ms);
+                    return null;
+                });
+    }
+
+    private void settleCompatible(
             Reservation r, int input, int output, boolean reported, boolean ok, long ms) {
         long start = System.nanoTime();
         if (!fused) rules.billingLock(r.request().project());

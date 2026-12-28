@@ -41,24 +41,63 @@ public final class RunProbe implements AutoCloseable {
         p.peakMeter = Math.max(p.peakMeter, nanos);
     }
 
+    private final Phase reserve = new Phase(), settle = new Phase();
+
+    private static final class Phase {
+        long count, lock, server, client, commit, peakLock, peakExtra;
+
+        void record(long elapsed, long wait, long db, long finish) {
+            count++;
+            lock += wait;
+            server += db;
+            client += elapsed;
+            commit += finish;
+            peakLock = Math.max(peakLock, wait);
+            peakExtra = Math.max(peakExtra, (elapsed - finish) / 1000 - db);
+        }
+
+        void append(Map<String, Long> map, String prefix) {
+            if (count == 0) return;
+            map.put(prefix + "Count", count);
+            map.put(prefix + "LockUs", lock);
+            map.put(prefix + "ServerUs", server);
+            map.put(prefix + "ClientUs", client / 1000);
+            map.put(prefix + "CommitUs", commit / 1000);
+            map.put(prefix + "PeakLockUs", peakLock);
+            map.put(prefix + "PeakExtraUs", peakExtra);
+        }
+    }
+
+    static void measure(boolean book, long elapsed, long lockUs, long serverUs, long finish) {
+        var probe = LIVE.get();
+        if (probe == null) return;
+        billing(elapsed);
+        (book ? probe.reserve : probe.settle).record(elapsed, lockUs, serverUs, finish);
+    }
+
     public static Map<String, Long> snapshot() {
         RunProbe p = LIVE.get();
         if (p == null) return Map.of();
-        return Map.of(
-                "gcMs",
-                Math.max(0, gcMillis() - p.startGc),
-                "acquires",
-                p.leases,
-                "acquireUs",
-                p.borrow / 1000,
-                "maxAcquireUs",
-                p.peakBorrow / 1000,
-                "billingOps",
-                p.operations,
-                "billingUs",
-                p.meter / 1000,
-                "maxBillingUs",
-                p.peakMeter / 1000);
+        Map<String, Long> metrics =
+                new LinkedHashMap<>(
+                        Map.of(
+                                "gcMs",
+                                Math.max(0, gcMillis() - p.startGc),
+                                "acquires",
+                                p.leases,
+                                "acquireUs",
+                                p.borrow / 1000,
+                                "maxAcquireUs",
+                                p.peakBorrow / 1000,
+                                "billingOps",
+                                p.operations,
+                                "billingUs",
+                                p.meter / 1000,
+                                "maxBillingUs",
+                                p.peakMeter / 1000));
+        p.reserve.append(metrics, "reserve");
+        p.settle.append(metrics, "settle");
+        return metrics;
     }
 
     public void close() {

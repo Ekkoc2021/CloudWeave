@@ -86,6 +86,116 @@ select gen_random_uuid(),?,'owner','SEARCH','ALLOW',1,0,statement_timestamp()-i*
     @Autowired TransactionTemplate tx;
 
     @Autowired Ledger ledger;
+    @Autowired io.cloudweave.common.Json json;
+
+    private Ledger ledger(AtomicBilling.Mode mode) {
+        var windows = new QuotaWindows(db, QuotaWindows.Mode.VERIFY);
+        return new Ledger(
+                db,
+                rules,
+                windows,
+                true,
+                json,
+                true,
+                new AtomicBilling(db, tx, windows, mode, false, true));
+    }
+
+    @Test
+    void threeModesRespectPricePriorityDowngradeAndSingleSettlement() {
+        for (var mode : AtomicBilling.Mode.values()) {
+            String p = project + "-" + mode;
+            var a = new Actor(p, "test", "owner", true, Set.of(), Set.of());
+            var quota =
+                    new Quota(
+                            1,
+                            100,
+                            4,
+                            12,
+                            1,
+                            true,
+                            10,
+                            30,
+                            0,
+                            0,
+                            0,
+                            0,
+                            80,
+                            10000,
+                            java.util.Map.of("a/b", new Quota.Rate(1000000, 1000000)),
+                            QuotaWindows.Mode.VERIFY);
+            rules.update(a, new io.cloudweave.registry.Registry.Change<>(0L, true, quota));
+            var l = ledger(mode);
+            assertEquals(
+                    "PRICE_MISSING",
+                    l.reserve(new Ledger.Request(p, null, "TEST", "a/c", 13, 0), null).denial());
+            assertEquals(
+                    "TPM_LIMIT",
+                    l.reserve(new Ledger.Request(p, null, "TEST", "a/b", 13, 0), null).denial());
+            var expensive = l.reserve(new Ledger.Request(p, null, "TEST", "a/b", 6, 5), null);
+            assertEquals("COST_LIMIT", expensive.denial());
+            var r = l.reserve(new Ledger.Request(p, null, "TEST", "a/b", 5, 5), expensive);
+            assertNull(r.denial());
+            l.settle(r, 3, 2, true, true, 5);
+            l.settle(r, 5, 5, true, true, 7);
+            var exactly = l.reserve(new Ledger.Request(p, null, "TEST", "a/b", 2, 3), null);
+            assertNull(exactly.denial());
+            l.settle(exactly, 1, 1, false, false, 20);
+            assertEquals(
+                    7000000L,
+                    db.queryForObject(
+                            "select cost_nano from cw_daily_cost where project=?", Long.class, p));
+            db.update("update cw_quota_second set amount=0 where project=?", p);
+            assertEquals(
+                    "WINDOW_MISMATCH",
+                    assertThrows(
+                                    Fault.class,
+                                    () ->
+                                            l.reserve(
+                                                    new Ledger.Request(
+                                                            p, null, "TEST", "a/b", 1, 1),
+                                                    null))
+                            .code);
+        }
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void mixedVersionRaceForLastTokens() throws Exception {
+        var go = new CountDownLatch(1);
+        var calls = new ArrayList<Future<Ledger.Reservation>>();
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (var mode : AtomicBilling.Mode.values()) {
+                var l = ledger(mode);
+                for (int i = 0; i < 3; i++)
+                    calls.add(
+                            pool.submit(
+                                    () -> {
+                                        go.await();
+                                        return l.reserve(
+                                                new Ledger.Request(
+                                                        project,
+                                                        null,
+                                                        "TEST",
+                                                        "a/b",
+                                                        Quota.defaults().tpm(),
+                                                        0),
+                                                null);
+                                    }));
+            }
+            go.countDown();
+            int accepted = 0;
+            for (var call : calls) {
+                var denial = call.get(15, TimeUnit.SECONDS).denial();
+                if (denial == null) accepted++;
+                else assertEquals("TPM_LIMIT", denial);
+            }
+            assertEquals(1, accepted);
+            assertTrue(new WindowAudit(db).inspect(project).consistent());
+        } finally {
+            db.update("delete from cw_usage where project=?", project);
+            db.update("delete from cw_quota_second where project=?", project);
+        }
+    }
 
     @Test
     void settlementIsIdempotentAndPreservesWindow() {
