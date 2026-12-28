@@ -341,3 +341,46 @@ cw:
 1. 两类模型替身二选一。短连接沿用 `python scripts/model_fixture.py`。长连接用 `python scripts/phase24_transport.py --persistent`，仅监听本机 18194。合成替身在第一次 POST 计连接。读取 `GET /transport24` 核对请求和账本，不含查证服务。只在独立测试时追加 `--inject` 和 `python scripts/phase24_disconnect.py --out fault.json`。切勿给已执行写工具的任务整体重试。
 2. 专用 PostgreSQL 16 实验库开启 `track_commit_timestamp` 和 `pg_stat_statements`。复测另开 [WAL 与 I/O 计时](https://www.postgresql.org/docs/16/runtime-config-statistics.html#GUC-TRACK-WAL-IO-TIMING)，分别在独立空库用默认设置和 `ALTER DATABASE cw24_batch SET commit_delay=400`、`ALTER DATABASE cw24_batch SET commit_siblings=2`，新建连接后核实。仅作为[同步提交实验](https://www.postgresql.org/docs/16/runtime-config-wal.html#GUC-COMMIT-DELAY)，另外至少两个活跃事务时才考虑额外等待 400 微秒以合并刷盘。低并发或存储较快时可能增加时延。不修改集群默认值。保持 fsync、synchronous_commit 开启。回退时对该库分别 RESET 两个参数并重建连接。
 3. 优先核对失败终态、工具是否已执行、重复计费和未决预留。按完成分钟找客户端超时密度，结合起始分钟、同一任务阶段、应用写入间隙、独立心跳与 pg_stat_activity 同步看。锁等待同时出现提交等待时再查存储、检查点和写入放大。独立心跳正常也要看业务连接。聚合数据不够时仅在隔离环境捕获受控任务的逐段耗时，避免记录请求正文。
+
+## 25–30 单机上线演练
+
+本节只适用于可销毁 Docker 测试环境。命令在有权访问 Linux Docker 的控制端执行。正式部署继续用上方的发布要求。实验使用临时令牌、内部 HTTP 和固定模型，无需供应商凭证。不要把实验网络暴露在公网。仓库根目录为工作目录。
+
+### 准备与启动
+
+1. 准备 JDK 21、Maven、Python 3.11+。构建 `mvn -f server/pom.xml clean package`。取该 JAR 的 SHA256。按批准来源准备本地 JRE 21、pgvector PG16、Python 3.13 slim 和 Nginx 镜像，分别把镜像引用放入 CW_JRE_IMAGE、CW_LAB_PG、CW_LAB_PY、CW_LAB_NGINX。构建使用 JRE 摘要引用，另三者通过 --pull=never 使用本地镜像。镜像 ID 与仓库摘要分别留档。
+2. 从安全环境注入四个互异的随机临时值 CW_DB_PASSWORD、CW_ADMIN_TOKEN、CW_SECOND_TOKEN、CW_USER_TOKEN，令牌至少 32 随机字节编码。避免将值写入命令行和日志。演练会将临时值经标准输入传给 Docker，具有 Docker 管理权限的人仍可查看。仅使用隔离测试账号。
+3. 确认 cw2530-test 网络、cw2530-* 容器、cw2530-app:drill 标签没有与现有资源重名。确认至少能容纳本次资源上限，内存不足先停演练。脚本创建新库，不挂接既有数据卷。
+
+```sh
+docker build --network=none --build-arg CW_JRE_IMAGE="$CW_JRE_IMAGE" -t cw2530-app:drill -f deploy/production/Dockerfile .
+python scripts/rehearsal.py database
+python scripts/rehearsal.py a
+```
+
+先确认 A 的 readiness 为 UP、Flyway 成功，再执行 `python scripts/rehearsal.py b`。B 不运行迁移。应用在 8186，模型和查证进程与各自应用共用网络命名空间的回环地址，外部计数只给总数。不要在任一业务应用容器上运行这些替身。
+
+```sh
+docker run --pull=never -d --label cloudweave.lab=stages25-30 --name cw2530-nginx --network cw2530-test \
+  --user 65532:65532 --read-only --security-opt no-new-privileges --cap-drop ALL --memory 48m --cpus 0.15 \
+  --tmpfs /tmp:rw,nosuid,nodev,size=8m,mode=1777 --entrypoint /bin/sh "$CW_LAB_NGINX" \
+  -c 'printf "%s" "$1" > /tmp/cw.conf && exec nginx -c /tmp/cw.conf -g "daemon off;"' cw "$(cat deploy/production/rehearsal-nginx.conf)"
+```
+
+### 端口与验收
+
+通过受控回环转发把 cw2530-a、b 的 8186 分别连到本机 8196、8197。两个副本 18198 分别连到 18196、18197，网关 8080 连到 18270。数据库微基准另需转发 5432 至 55480。可用 Docker inspect 的 NetworkSettings.Networks 确认测试地址，勿输出全量环境。SSH 仅用已有受信主机和本地端口转发。容器重建后地址可能改变，需重连转发和重新加载网关。
+
+发压端设置 CW_SOAK=isolated、CW_LOAD_PAIR=smart、CW_TEST_URL=http://127.0.0.1:8196 和对应临时凭据。以下路径指向新建的私有临时目录。先做第 25 阶段，再传同一份别名给其他阶段。计数器与数据库仅在本轮专用环境有效。
+
+```sh
+python scripts/capacity_lab.py 25 "$LAB/aliases.json" "$LAB/capacity.json"
+python scripts/deployment_probe.py "$LAB/snapshot.json"
+python scripts/deployment_probe.py "$LAB/snapshot.json" --keys "$LAB/aliases.json" --jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar --out "$LAB/check.json"
+```
+
+第一条脚本会改动实验项目配额且使用修订号恢复，禁止并发修改配置。后两条分别对 Docker 环境取证和在发压端核验。查看 /actuator/health/liveness、/actuator/health/readiness、受保护的 /admin/instance/runtime 和 /admin/governance/tails。预期网关拒绝管理面，任务有连续事件、唯一成功终态和可读结果。一次异常时保留时间、版本、项目、脱敏运行标识、拒绝码、阶段耗时和账本状态。不要将认证头或完整问答发到告警渠道。
+
+### 退出演练
+
+先停止发压，确认队列排空、无待结算并保留汇总。只处理 label 为 cloudweave.lab=stages25-30 且本轮创建的固定容器。按网关、替身、应用、最后数据库的顺序停止并移除，数据库匿名卷只在确认属于本次可销毁实例时一起移除。移除专用网络和本轮新增的临时应用镜像标签。不要全局 prune。最后停回环转发，销毁临时令牌。

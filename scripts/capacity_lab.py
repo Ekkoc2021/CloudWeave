@@ -47,14 +47,18 @@ class Refusal(Exception):
     pass
 
 
-def sample(index, mode, keys, reuse, scheduled=None):
+def sample(index, mode, keys, reuse, scheduled=None, proxy=False):
     start = clock()
     ms = lambda s: round(1000*s, 3)
     row = dict(mode=mode, replica=index%2, lag=ms(start-scheduled) if scheduled else 0)
     if scheduled and start-scheduled > .25:
         return dict(row, outcome="missed")
-    if not hasattr(local, "clients"):
-        local.clients = [http.client.HTTPConnection("127.0.0.1", port, timeout=15) for port in PORTS]
+    targets = (18270,18270) if proxy else PORTS
+    if getattr(local, "targets", None) != targets:
+        for connection in getattr(local, "clients", []):
+            connection.close()
+        local.clients = [http.client.HTTPConnection("127.0.0.1", port, timeout=15) for port in targets]
+        local.targets = targets
     slot = index%2
     try:
         if mode == "search":
