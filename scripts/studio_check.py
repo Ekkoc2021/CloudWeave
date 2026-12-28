@@ -28,7 +28,9 @@ SCHEMA={"type":"object","additionalProperties":False,"required":["workOrderId","
 SPEC["components"]={"schemas":{"Bundle":SCHEMA}}
 
 def count():
-    with urlopen("http://127.0.0.1:18196/count",timeout=3) as r:
+    import os
+    port = 18197 if os.getenv("CW_EXTRA_LAB")=="1" else 18196
+    with urlopen(f"http://127.0.0.1:{port}/count",timeout=3) as r:
         return json.load(r)
 
 def provision():

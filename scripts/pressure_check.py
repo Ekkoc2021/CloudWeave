@@ -16,7 +16,7 @@ import admission_soak as soak
 from resilience_check import app, model
 from smoke import BASE, ADMIN
 
-PORTS = (8186, 8187) if os.getenv("CW_LOAD_PAIR") == "local" else (18187, 18188)
+PORTS = {"local": (8186, 8187), "smart": (8196, 8197)}.get(os.getenv("CW_LOAD_PAIR"), (18187, 18188))
 ORIGINS = tuple("http://127.0.0.1:"+str(port) for port in PORTS)
 
 
@@ -56,7 +56,7 @@ def send(origin, path, payload=None, idem=None):
     return json.loads(body)
 
 
-def sample(i, path, agent, reuse, slots):
+def sample(i, path, agent, reuse, slots, payload=None):
     local.reuse = reuse
     origin = i % 2
     idem = uuid.uuid4().hex
@@ -64,13 +64,17 @@ def sample(i, path, agent, reuse, slots):
     if slots:
         slots.acquire()
     try:
-        run = send(origin, path, dict(message="合成验收 测试专线 "+idem[:8]), idem)
+        body = payload(idem) if payload else dict(message="合成验收 测试专线 "+idem[:8])
+        run = send(origin, path, body, idem)
         submitted = time.perf_counter()
         assert run["agentKey"] == agent
         location = "/v1/runs/"+run["runId"]
         events = send(1-origin, location+"/events")
         delivered = time.perf_counter()
         assert events[-1] == "run.completed" and events.count("run.completed") == 1
+        if payload:
+            assert events.count("studio.tool") == 2 and events.count("studio.search") == 1
+            assert "studio.fallback" not in events and events.count("studio.prepare") == 1
         result = send(origin, location)
         assert result["status"] == "completed" and result["answer"] == "OK [1]"
         done = time.perf_counter()

@@ -116,7 +116,7 @@ def plan(ref,mode,tools=False):
                 minScore=.72,skillTopK=1,toolTopK=1,keywordFallback=True)
 
 
-def skills(ref):
+def skills():
     routes=[]
     for label,word in [("fix","抢修"),("pay","计费")]:
         key=label+"-"+TAG
@@ -126,7 +126,7 @@ def skills(ref):
 
 
 def setup(chat,vector):
-    routes = skills(vector)
+    routes = skills()
     group = {}
     search = "picker-"+TAG
     version(search,skill(["biz_joint","current_date"],search=True))

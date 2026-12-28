@@ -28,14 +28,17 @@ def summarize(histogram):
     return result
 
 
-def run(seconds, clients, output, collect=lambda: {}, expected_revision=0):
+def run(seconds, clients, output, collect=lambda: {}, expected_revision=0, workload=None):
     if (BASE != pressure.ORIGINS[0] or os.getenv("CW_SOAK") != "isolated"
             or not 60 <= seconds <= 7200 or not 1 <= clients <= 12 or output.exists()):
         raise SystemExit("Use dedicated loopback replicas, 1-12 clients and a new output file")
     before = request(QUOTA)
     if before["revision"] != expected_revision:
         raise SystemExit("Lab quota revision differs from expected value")
-    agent = pressure.app("saturate", pressure.model("ok"), None, timeoutSeconds=25)
+    if workload:
+        agent, payload = workload()
+    else:
+        agent, payload = pressure.app("saturate", pressure.model("ok"), None, timeoutSeconds=25), None
     uri = "/v1/agents/"+agent+"/runs"
     # Keep the original concurrency ceiling. Avoid benchmarking the minute-rate limiter.
     config = dict(before["config"], qps=300, rpm=15000)
@@ -49,7 +52,7 @@ def run(seconds, clients, output, collect=lambda: {}, expected_revision=0):
 
     def client(i):
         while not stop.is_set() and time.monotonic() < end:
-            row = pressure.sample(i, uri, agent, True, None)
+            row = pressure.sample(i, uri, agent, True, None, payload)
             with lock:
                 status = row[1] if len(row) < 7 else row[1] + '/' + row[6]
                 local_rows.append((status, round(row[2])))

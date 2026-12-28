@@ -40,4 +40,6 @@ class Fixture(BaseHTTPRequestHandler):
         self.reply({"data":{"status":"SYNTHETIC_OK"},"ignored":"PRIVATE_FIXTURE"})
 
 if __name__=="__main__":
-    ThreadingHTTPServer(("127.0.0.1",18196),Fixture).serve_forever()
+    import os
+    port = 18197 if os.getenv("CW_EXTRA_LAB")=="1" else 18196
+    ThreadingHTTPServer(("127.0.0.1",port),Fixture).serve_forever()
