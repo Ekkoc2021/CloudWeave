@@ -23,7 +23,18 @@ public record StudioSpec(
         @Valid Delegate delegate,
         Boolean compactSkills,
         @Valid Learning learning) {
-    public record Learning(@Min(2) @Max(100) int minRuns, @Min(2) @Max(400) int minCalls) {}
+    public record Learning(
+            @Min(2) @Max(100) int minRuns,
+            @Min(2) @Max(400) int minCalls,
+            @Min(4) @Max(12) Integer minCases,
+            @Min(60) @Max(100) Integer minPercent,
+            @Min(2) @Max(4) Integer reviewers) {
+        public Learning {
+            if (minCases == null) minCases = 4;
+            if (minPercent == null) minPercent = 90;
+            if (reviewers == null) reviewers = 2;
+        }
+    }
 
     public StudioSpec(
             JsonNode input,

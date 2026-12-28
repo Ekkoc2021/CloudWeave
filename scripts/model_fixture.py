@@ -105,6 +105,16 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({},503)
         if model in ("auth","quota"):
             return self.reply({},401 if model=="auth" else 429)
+        if "CW_QUALITY_V1" in str(body["messages"][0]):
+            exam = json.loads(prompt)
+            if body.get("tools") or set(exam) != {"questions", "path", "instructions"}:
+                return self.reply({}, 400)
+            # Intentionally fallible word matching. No label, history or tool result is supplied.
+            output = [exam["path"] if "日期" in q or "营业日" in q else "" for q in exam["questions"]]
+            text = "invalid" if "异常格式" in prompt else json.dumps(output)
+            return self.reply(dict(id="synthetic-grade",model=model,object="chat.completion",created=12345,
+                choices=[dict(index=0,message=dict(role="assistant",content=text),finish_reason="stop")],
+                usage=dict(prompt_tokens=110,completion_tokens=21,total_tokens=131)))
         if model == "no-tool" and "BOX14" in str(body["messages"]):
             names = [item["function"]["name"] for item in (body.get("tools") or [])]
             if not any(m["role"]=="tool" for m in body["messages"]):
@@ -219,6 +229,16 @@ class Handler(BaseHTTPRequestHandler):
             import re
             history = " ".join(str(m["content"]) for m in body["messages"][:-1])
             answer = ",".join(sorted(set(re.findall(r"CWM[0-9]{3}", history)))) or "NONE"
+        if "CW_QUALITY_V1" in str(body["messages"][0]):
+            exam = json.loads(prompt)
+            if body.get("tools") or set(exam) != {"questions", "path", "instructions"}:
+                return self.reply({}, 400)
+            # Intentionally fallible word matching. No label, history or tool result is supplied.
+            output = [exam["path"] if "日期" in q or "营业日" in q else "" for q in exam["questions"]]
+            text = "invalid" if "异常格式" in prompt else json.dumps(output)
+            return self.reply(dict(id="synthetic-grade",model=model,object="chat.completion",created=12345,
+                choices=[dict(index=0,message=dict(role="assistant",content=text),finish_reason="stop")],
+                usage=dict(prompt_tokens=110,completion_tokens=21,total_tokens=131)))
         if model == "no-tool" and "BOX14" in str(body["messages"]) and body["messages"][-1]["role"]=="tool":
             answer = "BOX_CHARS="+str(len(prompt))
         if model == "ok" and prompt == "HISTORY_CHECK":

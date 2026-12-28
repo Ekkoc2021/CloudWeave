@@ -108,6 +108,22 @@ public class RunStore {
         return child;
     }
 
+    /** Reserved namespace. Public run keys never contain a colon. */
+    @Transactional
+    public Run assess(Actor a, String key, UUID release, UUID test, String questions) {
+        a.manage();
+        if (questions.length() > 16000) throw Fault.invalid("题集过长");
+        return admit(
+                a,
+                key,
+                "qa:" + test,
+                new Run.Input(questions, null, null),
+                Objects.requireNonNull(release),
+                null,
+                null,
+                null);
+    }
+
     private Run admit(
             Actor a,
             String key,
@@ -153,15 +169,18 @@ public class RunStore {
                     published = catalog.version(a, key, route.release());
             }
         }
-        if (input.inputs() != null
-                && !published.spec().inputNames().containsAll(input.inputs().keySet()))
-            throw Fault.invalid("包含应用版本未声明的参数");
-        if (published.spec().studio() != null)
-            published.spec().studio().validate(input.message(), input.inputs());
-        var plan = published.spec().studio();
-        if (plan != null && !plan.template().isEmpty())
-            guard.check(a, plan.render(input.message(), input.inputs()), null);
-        toolInputs.validateInputs(a, published.spec(), input.inputs());
+        boolean assessment = idem.startsWith("qa:");
+        if (!assessment) {
+            if (input.inputs() != null
+                    && !published.spec().inputNames().containsAll(input.inputs().keySet()))
+                throw Fault.invalid("包含应用版本未声明的参数");
+            if (published.spec().studio() != null)
+                published.spec().studio().validate(input.message(), input.inputs());
+            var plan = published.spec().studio();
+            if (plan != null && !plan.template().isEmpty())
+                guard.check(a, plan.render(input.message(), input.inputs()), null);
+            toolInputs.validateInputs(a, published.spec(), input.inputs());
+        }
         UUID convo = input.conversationId();
         if (convo == null) {
             convo = UUID.randomUUID();
@@ -176,7 +195,7 @@ public class RunStore {
         } else if (!Boolean.TRUE.equals(
                 db.queryForObject(
                         """
-select exists(select 1 from cw_conversation c where id=? and project=? and client=? and actor=? and agent_key=? and not exists(select from cw_run r where r.conversation_id=c.id and r.flow_id is not null))
+select exists(select 1 from cw_conversation c where id=? and project=? and client=? and actor=? and agent_key=? and not exists(select from cw_run r where r.conversation_id=c.id and (r.flow_id is not null or r.assessment)))
 """,
                         Boolean.class,
                         convo,
@@ -224,6 +243,8 @@ and (task_release is null or (task_release=? and bound_run is null))
                             published.id());
             if (bound != 1) throw Fault.conflict("任务授权已失效、已绑定或版本不一致");
         }
+        if (assessment)
+            db.update("update cw_run set assessment=true,memory_eligible=false where id=?", id);
         if (trial != null) db.update("update cw_run set trial=? where id=?", trial, id);
         if (flow != null)
             db.update(
@@ -380,7 +401,7 @@ join cw_release v on v.id=r.release_id and v.project=r.project and v.agent_key=r
                 db
                         .query(
                                 """
-update cw_run set status='running',progress_at=clock_timestamp(),started_at=clock_timestamp() where id=(
+update cw_run set status='running',assessment_claimed=assessment,progress_at=clock_timestamp(),started_at=clock_timestamp() where id=(
    select id from cw_run where status='queued' and due_at>clock_timestamp() and (flow_id is null or cw_flow_active(flow_id))
    order by created_at for update skip locked limit 1
 ) returning *
@@ -395,8 +416,8 @@ update cw_run set status='running',progress_at=clock_timestamp(),started_at=cloc
                                                 rs.getTimestamp("due_at").toInstant(),
                                                 rs.getTimestamp("auth_until") == null
                                                         ? null
-                                                        : rs.getTimestamp("auth_until")
-                                                                .toInstant()))
+                                                        : rs.getTimestamp("auth_until").toInstant(),
+                                                rs.getBoolean("assessment")))
                         .stream()
                         .findFirst();
         next.ifPresent(task -> append(task.run().runId(), "run.started", Map.of()));

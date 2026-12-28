@@ -42,7 +42,19 @@ public record Run(
             String user,
             Input input,
             Instant due,
-            Instant authUntil) {}
+            Instant authUntil,
+            boolean assessment) {
+        public Task(
+                Run run,
+                String project,
+                String client,
+                String user,
+                Input input,
+                Instant due,
+                Instant authUntil) {
+            this(run, project, client, user, input, due, authUntil, false);
+        }
+    }
 
     public record Event(int seq, String kind, String data) {}
 }

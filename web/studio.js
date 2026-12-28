@@ -47,7 +47,7 @@ const studio=(()=>{
     if(skills.length&&(value('skill')||value('skillRef')))throw Error('使用多技能前请清空单技能绑定与内联规范');
     const input=parse('inputSchema'),output=parse('outputSchema'),template=value('promptTemplate');
     const discovery=readDiscovery(),delegate=readChild();
-    const learning=el('learnEnabled').checked?{minRuns:+value('learnRuns'),minCalls:+value('learnCalls')}:null;
+    const learning=el('learnEnabled').checked?{minRuns:+value('learnRuns'),minCalls:+value('learnCalls'),minCases:+value('learnCases'),minPercent:+value('learnPercent'),reviewers:+value('learnReviewers')}:null;
     const compactSkills=el('compactSkills').checked;
     if(!learning&&!compactSkills&&!discovery&&!delegate&&!skills.length&&!input&&!output&&!template&&!value('oneSkill')&&!value('allSkills'))return null;
     return {input,output,template,skills,discovery,delegate,learning,compactSkills,perSkillTokens:+value('oneSkill')||null,totalSkillTokens:+value('allSkills')||null};
@@ -83,6 +83,10 @@ const studio=(()=>{
     el('experienceList').replaceChildren();text('warmResult','');
     el('routeBatch').value=match?.batchSize??1;
     el('learnEnabled').checked=!!plan?.learning;
+    el('learnCases').value=plan?.learning?.minCases??4;
+    el('learnPercent').value=plan?.learning?.minPercent??90;
+    el('learnReviewers').value=plan?.learning?.reviewers??2;
+    el('feedbackList').replaceChildren();el('feedbackRun').value='';
     el('learnRuns').value=plan?.learning?.minRuns??3;
     el('learnCalls').value=plan?.learning?.minCalls??5;
     el('compactSkills').checked=!!plan?.compactSkills;
@@ -208,31 +212,84 @@ const studio=(()=>{
     const result=await api('/admin/agents/'+key+'/warm','POST',{release:contract.releaseId});
     if(key===value('key')&&visit===epoch)text('warmResult',result.candidates+' 个候选已就绪 · '+result.release);
   });
+  click('reportIssue',async()=>{
+    const id=value('feedbackRun'),visit=epoch;
+    if(!/^[0-9a-f-]{36}$/i.test(id))throw Error('请填写运行 ID');
+    await api('/v1/runs/'+id+'/feedback','POST',{reason:value('feedbackReason')});
+    if(visit===epoch){el('feedbackRun').value='';await candidates();}
+  });
+
+  function examControls(card,row,url,valid){
+    const cases=make('textarea');
+    cases.rows=5;
+    cases.placeholder='每行一道独立题，行首 + 表示适用，- 表示不适用。正反各至少两道，最多 12 道。';
+    card.append(make('small','仅填可向项目管理员共享的测试题。题目会送给当前配置的模型，标签留在本项目。'),cases,action('发起独立评测',async()=>{
+      if(!valid())return;
+      const items=cases.value.trim().split(/\r?\n/).map(line=>{
+        const m=line.trim().match(/^([+-])\s*(.+)$/);
+        if(!m)throw Error('每行以 + 或 - 开头');
+        return {question:m[2],apply:m[1]==='+'};
+      });
+      await api(url+'/tests','POST',{release:row.release,path:row.path,previous:row.quality.exam,cases:items});
+      if(valid())await candidates();
+    }));
+  }
+
+  function feedbackCards(issues,url,valid){
+    const box=el('feedbackList');
+    box.replaceChildren();
+    for(const issue of issues){
+      const card=make('article','','stack');
+      const resolve=(text,resolution)=>action(text,async()=>{
+        if(!valid()||!confirm(text+'？确认问题将隔离样本，关联技能仍为原版时也会停用。'))return;
+        await api(url+'/'+issue.run+'/resolve','POST',{resolution});
+        if(valid())await candidates();
+      });
+      card.append(make('strong','待处置 · '+issue.reason+' · '+issue.path),
+        make('small',issue.run+' · '+(issue.publishedRef||'未发布')),
+        resolve('确认问题','CONFIRMED'),resolve('驳回反馈','DISMISSED'));
+      box.append(card);
+    }
+  }
   async function candidates(){
     const key=agentKey(),visit=epoch,box=el('experienceList'),url='/admin/agents/'+key+'/experience';
-    const rows=await api(url);
+    const feedback='/admin/agents/'+key+'/feedback';
+    const [rows,issues]=await Promise.all([api(url),api(feedback)]);
     const valid=()=>key===value('key')&&visit===epoch;
     if(!valid())return;
     box.replaceChildren();
+    feedbackCards(issues,feedback,valid);
     if(!rows.length)box.append(make('small','暂无达标候选，请检查已发布的学习配置与成功样本数。'));
     for(const row of rows){
       const card=make('article','','stack');
-      const state={APPROVED:'已批准',REJECTED:'已拒绝',PUBLISHED:'已发布',PENDING:'待审'}[row.state];
+      const state={APPROVED:'已批准',REJECTED:'已拒绝',PUBLISHED:'已发布',SUSPENDED:'已停用',PENDING:'待评测',EVALUATING:'评测中，请刷新',PAUSED:'负反馈待处理',FAILED:'未通过评测',STALE:'证据已变化',REVIEW:'待复核'}[row.state];
       card.append(make('strong',row.path+' · '+state),make('small',row.samples+' 条成功任务 · '+row.calls+' 次调用 · '+row.release),
         make('p',row.skill.instructions));
+      const q=row.quality,score=q.score;
+      card.append(make('small','复核赞成票 '+q.approvals+'/'+q.required+' · 待处置 '+q.unresolved+' · 发布时重新验权'));
+      if(score)card.append(make('small','正确 '+score.correct+'/'+score.cases+' · 误触发 '+score.falsePositives+' · 漏选 '+score.misses+' · 无效 '+score.invalid));
+      if(['PENDING','STALE','FAILED'].includes(row.state))examControls(card,row,url,valid);
+      if(q.exam&&['PUBLISHED','REVIEW','APPROVED','REJECTED','SUSPENDED'].includes(row.state)||score){
+        const detail=make('ol');
+        card.append(action('逐题查看',async()=>{
+          if(!valid())return;
+          const cases=await api(url+'/tests/'+q.exam);
+          if(valid())detail.replaceChildren(...cases.map(c=>make('li',c.question+' · 标注 '+(c.apply?'适用':'跳过')+' · 预测 '+(c.predicted||'跳过'))));
+        }),detail);
+      }
       const decide=(label,actionName)=>action(label,async()=>{
         if(!valid())return;
         let skillKey;
         if(actionName==='PUBLISH'){
           skillKey=prompt('填写新技能标识，发布后仍需手动绑定。');
           if(!skillKey)return;
-        }else if(!confirm(label+'该路径？仅项目所有者可操作。'))return;
-        await api(url,'POST',{release:row.release,path:row.path,action:actionName,skillKey});
+        }else if(!confirm(label+'该路径？请核对评测结果，拒绝后本版本不可发布。'))return;
+        await api(url,'POST',{release:row.release,path:row.path,action:actionName,exam:q.exam,skillKey});
         if(valid())await candidates();
       });
-      if(row.state==='PENDING')card.append(decide('批准','APPROVE'),decide('拒绝','REJECT'));
+      if(['REVIEW','APPROVED'].includes(row.state))card.append(decide('批准','APPROVE'),decide('拒绝','REJECT'));
       if(row.state==='APPROVED')card.append(decide('发布为独立 Skill','PUBLISH'));
-      if(row.publishedRef)card.append(make('strong',row.publishedRef+' · 刷新工作台后可绑定'));
+      if(row.publishedRef)card.append(make('strong',row.publishedRef+(row.state==='SUSPENDED'?' · 已隔离':' · 刷新工作台后可绑定')));
       box.append(card);
     }
   }
@@ -244,7 +301,7 @@ const studio=(()=>{
       const card=make('article','','stack');
       card.append(make('strong',r.id+' · 排队 '+r.queue_ms+' ms · 执行 '+r.execution_ms+' ms'),
         make('small','单位 ms ｜准入 '+ms(r.admission_us)+' ｜取连接 '+ms(r.acquire_us)+' ｜计费 '+ms(r.billing_us)+
-        ' ｜库内预留等锁 '+ms(r.db_us)+' ｜推理 '+(r.service_ms??'—')+' ｜进程 GC '+(r.gc_ms??'—')));
+        ' ｜库内预留等锁 '+ms(r.db_us)+' ｜结算等锁 '+ms(r.settle_lock_us)+' ｜预留 / 结算额外耗时 '+ms(r.reserve_extra_us)+' / '+ms(r.settle_extra_us)+' ｜推理 '+(r.service_ms??'—')+' ｜进程 GC '+(r.gc_ms??'—')));
       return card;
     }));
     if(!rows.length)text('tailRows','暂无完成任务');

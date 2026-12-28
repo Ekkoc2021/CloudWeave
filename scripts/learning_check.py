@@ -50,11 +50,13 @@ def experience(chat,vector,rounds):
         assert res["candidates"]==4
         warm.append(t)
     records=[]
+    ids=[]
     for n in range(rounds):
         for offset in range(len(variants)):
             label=list(variants)[(n+offset)%len(variants)]
             word="月租" if n%2==0 else "复通"
             stream,t=millis(lambda:events(variants[label],"S22 "+word))
+            if label=="compact": ids.append(stream[0]["runId"])
             refs=next(e["skills"] for e in stream if e["type"]=="studio.prepare")
             assert refs[1]==routes[2 if n%2==0 else 1]["ref"]
             assert [e["name"] for e in stream if e["type"]=="studio.tool"]==["current_date"]
@@ -67,21 +69,14 @@ def experience(chat,vector,rounds):
     row,=alternate(url)
     assert row["samples"]==rounds and row["state"]=="PENDING" and row["path"]=="current_date"
     assert "S22" not in json.dumps(row) and row["skill"]["agents"]==[key]
-    action=dict(release=release,path=row["path"],action="APPROVE")
-    publish=dict(action,action="PUBLISH",skillKey="exp-"+TAG)
-    request(url,publish,status=409)
-    request(url,dict(action,path="biz_joint"),status=409)
-    request(url,action,token=VIEWER,status=403)
-    assert request(url,action)["state"]=="APPROVED"
-    request(url,action,status=409)
-    assert request(url,publish)["state"]=="PUBLISHED"
-    request(url,publish,status=409)
+    from quality_check import verify
+    grades=verify(url,row,ids[0],TAG)
     assert request("/admin/skills/exp-"+TAG+"@1/export")["config"]["tools"]==["current_date"]
     assert request("/v1/agents/"+key+"/contract")["releaseId"]==release
     request("/admin/governance/tails",token=VIEWER,status=403)
     assert any(s["db_us"] is not None and s["acquire_us"] is not None for s in request("/admin/governance/tails"))
     print("PASS exact path, threshold, tenant, approval CAS, publication, token preview, warm, reversed batch, tails")
-    return dict(samples=records,originalTokens=pre["original"],retainedTokens=pre["retained"],warmMs=warm)
+    return dict(quality=grades,samples=records,originalTokens=pre["original"],retainedTokens=pre["retained"],warmMs=warm)
 
 
 def workflow(chat):
@@ -102,9 +97,12 @@ def workflow(chat):
         f.wait(fid,"REJECTED" if choice=="REJECT" else "COMPLETED")
     row,=request(url)
     assert row["samples"]==2
-    op=dict(path=row["path"],release=row["release"],action="REJECT")
-    request(url,op,token=manager,status=403)
-    assert request(url,op)["state"]=="REJECTED"
+    import quality_check
+    examiner=quality_check.manager("flowexam")
+    row,_=quality_check.assess(url,row,examiner)
+    op=dict(path=row["path"],release=row["release"],action="REJECT",exam=row["quality"]["exam"])
+    request(url,op,token=examiner,status=403)
+    assert request(url,op,token=manager)["state"]=="REJECTED"
     request(url,dict(op,action="PUBLISH",skillKey="blocked-"+TAG),status=409)
     print("PASS failed run excluded, pending and rejected flow excluded, approval required, candidate rejected")
 
@@ -202,6 +200,8 @@ if __name__=="__main__":
     chat=model("no-tool",tools=True)
     data=experience(chat,vector,args.rounds)
     workflow(chat)
+    from quality_check import suspension
+    suspension(chat)
     data["cold"]=cold(chat,vector,min(6,args.rounds))
     personal()
     heat(vector)

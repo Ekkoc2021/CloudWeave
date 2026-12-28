@@ -22,6 +22,7 @@ public class Worker {
     private final ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
     private final Semaphore capacity;
     private final GraphRunner runner;
+    private final QualityJudge judge;
     private final Identities access;
     private final RunStore store;
     private final Catalog catalog;
@@ -33,6 +34,7 @@ public class Worker {
 
     Worker(
             GraphRunner runner,
+            QualityJudge judge,
             Identities access,
             RunStore store,
             io.cloudweave.production.Drain drain,
@@ -44,6 +46,7 @@ public class Worker {
             @Value("${cw.worker-metrics:true}") boolean metrics) {
         this.metrics = metrics;
         this.runner = runner;
+        this.judge = judge;
         this.drain = drain;
         this.access = access;
         this.store = store;
@@ -104,7 +107,8 @@ public class Worker {
             var spec = catalog.version(actor, run.agentKey(), run.releaseId()).spec();
             var e = new Execution(task, actor, spec, (k, p) -> store.emit(id, k, p));
             e.configure(rules.current(actor.project()).config());
-            runner.run(e);
+            if (task.assessment()) judge.evaluate(e);
+            else runner.run(e);
             access.fresh(actor);
             catalog.version(actor, run.agentKey(), run.releaseId());
             store.complete(id, e.answer, e.citations, e.learningPath());

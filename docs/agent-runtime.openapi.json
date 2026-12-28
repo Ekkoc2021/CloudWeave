@@ -2903,40 +2903,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "release": {
-                        "type": "string",
-                        "format": "uuid"
-                      },
-                      "path": {
-                        "type": "string"
-                      },
-                      "samples": {
-                        "type": "integer"
-                      },
-                      "calls": {
-                        "type": "integer"
-                      },
-                      "skill": {
-                        "type": "object"
-                      },
-                      "state": {
-                        "type": "string",
-                        "enum": [
-                          "APPROVED",
-                          "REJECTED",
-                          "PUBLISHED",
-                          "PENDING"
-                        ]
-                      },
-                      "publishedRef": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      }
-                    }
+                    "$ref": "#/components/schemas/ExperienceCandidate"
                   }
                 }
               }
@@ -2957,7 +2924,7 @@
       },
       "post": {
         "operationId": "reviewCandidate",
-        "summary": "项目所有者审核或单独发布新技能，发布时必填 skillKey",
+        "summary": "其他管理成员复核本批次，所有者按有效票数发布，发布必填 skillKey",
         "responses": {
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -2978,44 +2945,11 @@
             "$ref": "#/components/responses/Unavailable"
           },
           "200": {
-            "description": "项目所有者审核或单独发布新技能，发布时必填 skillKey",
+            "description": "其他管理成员复核本批次，所有者按有效票数发布，发布必填 skillKey",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "release": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "path": {
-                      "type": "string"
-                    },
-                    "samples": {
-                      "type": "integer"
-                    },
-                    "calls": {
-                      "type": "integer"
-                    },
-                    "skill": {
-                      "type": "object"
-                    },
-                    "state": {
-                      "type": "string",
-                      "enum": [
-                        "APPROVED",
-                        "REJECTED",
-                        "PUBLISHED",
-                        "PENDING"
-                      ]
-                    },
-                    "publishedRef": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ExperienceCandidate"
                 }
               }
             }
@@ -3056,12 +2990,17 @@
                   },
                   "skillKey": {
                     "type": "string"
+                  },
+                  "exam": {
+                    "type": "string",
+                    "format": "uuid"
                   }
                 },
                 "required": [
                   "release",
                   "path",
-                  "action"
+                  "action",
+                  "exam"
                 ],
                 "additionalProperties": false
               }
@@ -3307,6 +3246,393 @@
                     }
                   }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/agents/{agentKey}/experience/tests": {
+      "post": {
+        "operationId": "startSkillExam",
+        "summary": "独立管理员提交项目内共享题集，正反各至少两题。首次省略 previous，重测填前一批次。异步完成后刷新候选。",
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "200": {
+            "description": "独立管理员提交项目内共享题集，正反各至少两题。首次省略 previous，重测填前一批次。异步完成后刷新候选。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperienceCandidate"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "release": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "previous": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid"
+                  },
+                  "cases": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "question": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 400
+                        },
+                        "apply": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "question",
+                        "apply"
+                      ]
+                    },
+                    "minItems": 4,
+                    "maxItems": 12
+                  }
+                },
+                "required": [
+                  "path",
+                  "release",
+                  "cases"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/agents/{agentKey}/experience/tests/{exam}": {
+      "get": {
+        "operationId": "readSkillExam",
+        "summary": "管理成员查看当前批次的共享题目和预测",
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          },
+          {
+            "name": "exam",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "200": {
+            "description": "管理成员查看当前批次的共享题目和预测",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "question": {
+                        "type": "string"
+                      },
+                      "apply": {
+                        "type": "boolean"
+                      },
+                      "predicted": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/runs/{runId}/feedback": {
+      "post": {
+        "operationId": "reportSkillIssue",
+        "summary": "对本人的已完成学习样本提交一次负反馈",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "204": {
+            "description": "已受理"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "UNSAFE",
+                      "IRRELEVANT",
+                      "WRONG_RESULT"
+                    ]
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/agents/{agentKey}/feedback": {
+      "get": {
+        "operationId": "openSkillIssues",
+        "summary": "按时间列出最多 100 条待处置负反馈",
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "200": {
+            "description": "按时间列出最多 100 条待处置负反馈",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "run": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "release": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "path": {
+                        "type": "string"
+                      },
+                      "reason": {
+                        "type": "string",
+                        "enum": [
+                          "UNSAFE",
+                          "IRRELEVANT",
+                          "WRONG_RESULT"
+                        ]
+                      },
+                      "publishedRef": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/agents/{agentKey}/feedback/{runId}/resolve": {
+      "post": {
+        "operationId": "resolveSkillIssue",
+        "summary": "其他管理成员处置。确认时剔除样本，并停用版本未变的已发布技能。",
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          },
+          {
+            "name": "runId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "204": {
+            "description": "已受理"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "resolution": {
+                    "type": "string",
+                    "enum": [
+                      "CONFIRMED",
+                      "DISMISSED"
+                    ]
+                  }
+                },
+                "required": [
+                  "resolution"
+                ],
+                "additionalProperties": false
               }
             }
           }
@@ -5656,6 +5982,108 @@
           "releaseId",
           "fields"
         ]
+      },
+      "ExperienceCandidate": {
+        "type": "object",
+        "properties": {
+          "release": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "path": {
+            "type": "string"
+          },
+          "samples": {
+            "type": "integer"
+          },
+          "calls": {
+            "type": "integer"
+          },
+          "skill": {
+            "type": "object"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED",
+              "PUBLISHED",
+              "PENDING",
+              "FAILED",
+              "EVALUATING",
+              "REVIEW",
+              "PAUSED",
+              "STALE",
+              "SUSPENDED"
+            ]
+          },
+          "publishedRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quality": {
+            "type": "object",
+            "properties": {
+              "exam": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "runId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "approvals": {
+                "type": "integer"
+              },
+              "required": {
+                "type": "integer"
+              },
+              "unresolved": {
+                "type": "integer"
+              },
+              "score": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "cases": {
+                    "type": "integer"
+                  },
+                  "correct": {
+                    "type": "integer"
+                  },
+                  "hits": {
+                    "type": "integer"
+                  },
+                  "misses": {
+                    "type": "integer"
+                  },
+                  "falsePositives": {
+                    "type": "integer"
+                  },
+                  "invalid": {
+                    "type": "integer"
+                  },
+                  "percent": {
+                    "type": "integer"
+                  },
+                  "passed": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "responses": {

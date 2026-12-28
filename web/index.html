@@ -92,9 +92,17 @@
 <label><input type="checkbox" id="learnEnabled">记录成功返回的业务工具顺序，生成待审候选</label>
 <div class="grid"><label>最少成功任务<input type="number" id="learnRuns" min="2" max="100" value="3"></label>
 <label>最少业务调用<input type="number" id="learnCalls" min="2" max="400" value="5"></label></div>
+<div class="grid"><label>独立题量下限<input id="learnCases" type="number" min="4" max="12" value="4"></label>
+<label>最低正确率 %<input id="learnPercent" type="number" min="60" max="100" value="90"></label>
+<label>复核人数<input id="learnReviewers" type="number" min="2" max="4" value="2"></label></div>
+<small>由未贡献该路径样本的管理员出题。正反例各至少两道，误触发一票否决。其他独立管理员复核，所有者发布。修改阈值后需重新发布应用。</small>
 <small>只统计当前发布版近 30 天最多 2000 条有效样本。发布经验后需重新绑定。预热仅处理本节点的条件技能，会计入模型用量。</small>
 <div class="row"><button type="button" id="warmPublished">预热已发布版本</button><button type="button" id="readExperience">查看候选</button></div>
-<output id="warmResult"></output><div id="experienceList" class="stack"></div></fieldset>
+<details><summary>对本人的学习样本提交负反馈</summary>
+<label>任务 ID<input id="feedbackRun" placeholder="已完成的运行 ID"></label>
+<label>问题类型<select id="feedbackReason"><option value="WRONG_RESULT">结果有误</option><option value="UNSAFE">操作风险</option><option value="IRRELEVANT">工具不相关</option></select></label>
+<button type="button" id="reportIssue">提交并暂停晋级</button></details>
+<div id="feedbackList" class="stack"></div><output id="warmResult"></output><div id="experienceList" class="stack"></div></fieldset>
 <fieldset id="studioContracts" class="cwStudio"><legend>提示模板与数据契约</legend>
 <label>用户消息模板<textarea rows="3" maxlength="4000" id="promptTemplate" placeholder="请处理 {{input.workOrderId}} 的查询请求。{{message}}"></textarea></label>
 <small>保留一个 {{message}}。业务变量只放入用户消息，未填写模板则保留原消息。</small><div class="row" id="variables"></div>

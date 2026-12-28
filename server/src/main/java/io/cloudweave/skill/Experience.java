@@ -1,9 +1,10 @@
 package io.cloudweave.skill;
 
-import io.cloudweave.catalog.*;
 import io.cloudweave.common.*;
+import io.cloudweave.governance.ProjectRules;
 import io.cloudweave.identity.*;
 import io.cloudweave.registry.Registry;
+import io.cloudweave.runtime.RunStore;
 import io.cloudweave.tool.ToolCatalog;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -25,7 +26,8 @@ public class Experience {
             int calls,
             SkillProfile skill,
             String state,
-            String publishedRef) {}
+            String publishedRef,
+            SkillQuality.Result quality) {}
 
     public enum Action {
         APPROVE,
@@ -34,7 +36,9 @@ public class Experience {
     }
 
     private final JdbcTemplate db;
-    private final Catalog catalog;
+    private final CandidateQuery query;
+    private final RunStore runs;
+    private final ProjectRules rules;
     private final Identities identities;
     private final Registry registry;
     private final ToolCatalog tools;
@@ -43,7 +47,9 @@ public class Experience {
 
     public Experience(
             JdbcTemplate db,
-            Catalog catalog,
+            CandidateQuery query,
+            RunStore runs,
+            ProjectRules rules,
             Identities identities,
             Registry registry,
             ToolCatalog tools,
@@ -51,7 +57,9 @@ public class Experience {
             Json json) {
         this.json = json;
         this.db = db;
-        this.catalog = catalog;
+        this.query = query;
+        this.runs = runs;
+        this.rules = rules;
         this.identities = identities;
         this.registry = registry;
         this.tools = tools;
@@ -59,53 +67,7 @@ public class Experience {
     }
 
     List<Candidate> list(Actor a, String key) {
-        a.manage();
-        identities.fresh(a);
-        var release = catalog.version(a, Json.key(key), null);
-        var spec = release.spec();
-        var plan = spec.studio() == null ? null : spec.studio().learning();
-        if (plan == null) return List.of();
-        return db.query(
-                """
-with recent as (
-    select r.learning_path as path from cw_run r
-    where r.project=? and r.agent_key=? and r.release_id=? and r.status='completed'
-      and r.learning_path is not null and r.forgotten_at is null and r.memory_eligible is not false
-      and r.finished_at>now()-interval '30 days'
-      and (r.flow_id is null or exists(select from cw_flow f where f.id=r.flow_id
-           and f.project=r.project and f.status='COMPLETED' and f.erased_at is null))
-      and cw_live_sources(r.project,r.citations) and cw_live_sources(r.project,r.context_sources)
-    order by r.finished_at desc,r.id limit 2000
-), evidence as (
-    select path,count(*) n from recent group by path
-    having count(*)>=? and count(*)*cardinality(string_to_array(path,','))>=?
-)
-select e.path,e.n,coalesce(d.state,'PENDING'),d.published_ref from evidence e
-left join cw_skill_review d on d.project=? and d.release_id=? and d.path=e.path
-order by e.n desc,e.path limit 100
-""",
-                (rs, i) -> {
-                    String path = rs.getString(1);
-                    int n = rs.getInt(2);
-                    var steps = List.of(path.split(","));
-                    var profile = derive(key, steps);
-                    profile.validate(key, spec);
-                    return new Candidate(
-                            release.id(),
-                            path,
-                            n,
-                            n * steps.size(),
-                            profile,
-                            rs.getString(3),
-                            rs.getString(4));
-                },
-                a.project(),
-                key,
-                release.id(),
-                plan.minRuns(),
-                plan.minCalls(),
-                a.project(),
-                release.id());
+        return query.load(a, key).stream().map(CandidateQuery.Evidence::row).toList();
     }
 
     static SkillProfile derive(String agent, List<String> steps) {
@@ -126,9 +88,70 @@ order by e.n desc,e.path limit 100
     }
 
     @Transactional
-    public Candidate decide(
-            Actor a, String key, UUID release, String path, Action action, String skillKey) {
-        a.own();
+    public Candidate start(
+            Actor a,
+            String key,
+            UUID release,
+            String path,
+            List<SkillQuality.Example> cases,
+            UUID previous) {
+        var evidence = lock(a, key, release, path);
+        Candidate row = evidence.row();
+        if (!Objects.equals(row.quality().exam(), previous)
+                || !Set.of("PENDING", "FAILED", "STALE").contains(row.state()))
+            throw Fault.conflict("当前候选不能发起评测");
+        if (evidence.contributors().contains(a.user())) throw Fault.forbidden();
+        SkillQuality.validate(cases, evidence.plan());
+        var questions = cases.stream().map(SkillQuality.Example::question).toList();
+        if (Boolean.TRUE.equals(
+                db.queryForObject(
+                        """
+select exists(select from cw_run where project=? and release_id=? and learning_path is not null
+and finished_at>now()-interval '30 days' and forgotten_at is null and
+regexp_replace(lower(normalize(request->>'message',NFKC)),'[[:space:]]','','g')
+in(select jsonb_array_elements_text(?::jsonb)))
+""",
+                        Boolean.class,
+                        a.project(),
+                        release,
+                        json.write(questions.stream().map(SkillQuality::canonical).toList()))))
+            throw Fault.invalid("评测题与近期学习样本重复");
+        if (previous != null)
+            db.update("update cw_skill_exam set current_exam=false where id=?", previous);
+        UUID id = UUID.randomUUID();
+        String prompt =
+                json.write(
+                        Map.of(
+                                "questions",
+                                questions,
+                                "path",
+                                path,
+                                "instructions",
+                                row.skill.instructions()));
+        var run = runs.assess(a, key, release, id, prompt);
+        db.update(
+                """
+insert into cw_skill_exam(id,project,release_id,path,evaluator,client,auth_until,run_id,labels,snapshot,sources)
+values(?,?,?,?,?,?,?,?,?::jsonb,?::jsonb,?::jsonb)
+""",
+                id,
+                a.project(),
+                release,
+                path,
+                a.user(),
+                a.client(),
+                expiry(a),
+                run.runId(),
+                json.write(cases.stream().map(SkillQuality.Example::apply).toList()),
+                json.write(row.skill()),
+                evidence.sources());
+        audit.record(a, "skill.assess", id.toString());
+        return current(a, key, release, path).row();
+    }
+
+    private CandidateQuery.Evidence lock(Actor a, String key, UUID release, String path) {
+        a.manage();
+        rules.lock(a.project());
         if (db.queryForList(
                         "select active_id from cw_agent where project=? and agent_key=? and"
                                 + " active_id=? for share",
@@ -137,60 +160,114 @@ order by e.n desc,e.path limit 100
                         Json.key(key),
                         release)
                 .isEmpty()) throw Fault.conflict("应用版本已变化");
-        var row =
-                list(a, key).stream()
-                        .filter(c -> c.path().equals(path) && c.release().equals(release))
-                        .findFirst()
-                        .orElseThrow(() -> Fault.conflict("样本已失效或未过质量门槛"));
-        if (action == Action.PUBLISH) {
-            if (!"APPROVED".equals(row.state())) throw Fault.conflict("候选未获批准或已发布");
-            if (skillKey == null || !tools.allowed(a).containsAll(row.skill().tools()))
-                throw Fault.invalid("请填写新技能标识并确认工具仍开放");
-            identities.fresh(a);
-            var saved =
-                    registry.save(
-                            a,
-                            Registry.Kind.SKILL,
-                            Json.key(skillKey),
-                            new Registry.Change<>(0L, true, row.skill()),
-                            SkillProfile.class);
-            if (db.update(
-                            """
-update cw_skill_review set state='PUBLISHED',published_ref=?
-where project=? and release_id=? and path=? and state='APPROVED' and reviewed_skill=?::jsonb
-""",
-                            saved.ref(),
-                            a.project(),
-                            release,
-                            path,
-                            json.write(row.skill()))
-                    != 1) throw Fault.conflict("候选状态已变化");
-        } else {
-            String state = action == Action.APPROVE ? "APPROVED" : "REJECTED";
-            if (db.update(
-                            """
-insert into cw_skill_review(project,release_id,path,state,reviewer,samples,reviewed_skill)
-values(?,?,?,?,?,?,?::jsonb) on conflict do nothing
-""",
-                            a.project(),
-                            release,
-                            path,
-                            state,
-                            a.user(),
-                            row.samples(),
-                            json.write(row.skill()))
-                    != 1) throw Fault.conflict("候选已处理");
-        }
-        audit.record(
-                a,
-                "skill." + action.name().toLowerCase(Locale.ROOT),
-                release
-                        + "/"
-                        + UUID.nameUUIDFromBytes(
-                                path.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
-        return list(a, key).stream()
-                .filter(c -> c.path().equals(path))
+        return current(a, key, release, path);
+    }
+
+    private CandidateQuery.Evidence current(Actor a, String key, UUID release, String path) {
+        return query.load(a, key).stream()
+                .filter(c -> c.row().path().equals(path) && c.row().release().equals(release))
                 .findFirst()
-                .orElseThrow(() -> Fault.conflict("候选已失效"));
+                .orElseThrow(() -> Fault.conflict("样本已失效或未过质量门槛"));
+    }
+
+    private static java.sql.Timestamp expiry(Actor a) {
+        return a.validUntil() == null ? null : java.sql.Timestamp.from(a.validUntil());
+    }
+
+    @Transactional
+    public Candidate decide(
+            Actor a,
+            String key,
+            UUID release,
+            String path,
+            Action action,
+            String skillKey,
+            UUID exam) {
+        if (action == Action.PUBLISH) a.own();
+        var evidence = lock(a, key, release, path);
+        var row = evidence.row();
+        if (exam == null
+                || !exam.equals(row.quality.exam())
+                || !Set.of("REVIEW", "APPROVED").contains(row.state()))
+            throw Fault.conflict("请核对评测批次、得分和复核状态");
+        if (a.user().equals(evidence.evaluator())) throw Fault.forbidden();
+        if (action == Action.PUBLISH) {
+            if (!"APPROVED".equals(row.state())) throw Fault.conflict("尚未通过复核");
+            publish(a, evidence, skillKey);
+        } else {
+            if (evidence.contributors().contains(a.user())) throw Fault.forbidden();
+            if (db.update(
+                            """
+insert into cw_skill_vote(exam,member,client,auth_until,approve) values(?,?,?,?,?) on conflict do nothing
+""",
+                            exam,
+                            a.user(),
+                            a.client(),
+                            expiry(a),
+                            action == Action.APPROVE)
+                    != 1) throw Fault.conflict("本人已复核");
+        }
+        audit.record(a, "skill." + action.name().toLowerCase(Locale.ROOT), exam.toString());
+        return current(a, key, release, path).row();
+    }
+
+    private void publish(Actor a, CandidateQuery.Evidence evidence, String skillKey) {
+        var row = evidence.row();
+        if (skillKey == null || !tools.allowed(a).containsAll(row.skill().tools()))
+            throw Fault.invalid("请填写新技能标识并确认工具仍开放");
+        UUID exam = row.quality.exam();
+        var valid =
+                db.query(
+                        "select member,client,auth_until from cw_skill_vote where exam=? and"
+                                + " approve",
+                        (rs, n) -> {
+                            String member = rs.getString(1);
+                            if (member.equals(a.user())) throw Fault.forbidden();
+                            if (evidence.contributors().contains(member)) return false;
+                            var until = rs.getTimestamp(3);
+                            try {
+                                identities
+                                        .resolve(
+                                                a.project(),
+                                                rs.getString(2),
+                                                member,
+                                                until == null ? null : until.toInstant())
+                                        .manage();
+                                return true;
+                            } catch (Fault denied) {
+                                if (denied.status == 403
+                                        || denied.status == 404
+                                        || denied.status == 401) return false;
+                                throw denied;
+                            }
+                        },
+                        exam);
+        if (valid.stream().filter(Boolean::booleanValue).count() < row.quality.required())
+            throw Fault.conflict("有效票数不足，需其他管理成员复核");
+        identities.fresh(a);
+        var saved =
+                registry.save(
+                        a,
+                        Registry.Kind.SKILL,
+                        Json.key(skillKey),
+                        new Registry.Change<>(0L, true, row.skill()),
+                        SkillProfile.class);
+        if (db.update(
+                        """
+insert into cw_skill_review(project,release_id,path,state,reviewer,samples,reviewed_skill,published_ref,exam)
+values(?,?,?,'PUBLISHED',?,?,?::jsonb,?,?) on conflict(project,release_id,path)
+do update set state='PUBLISHED',reviewer=excluded.reviewer,samples=excluded.samples,
+reviewed_skill=excluded.reviewed_skill,published_ref=excluded.published_ref,exam=excluded.exam,
+reviewed_at=clock_timestamp() where cw_skill_review.state='APPROVED'
+""",
+                        a.project(),
+                        row.release(),
+                        row.path(),
+                        a.user(),
+                        row.samples(),
+                        json.write(row.skill()),
+                        saved.ref(),
+                        exam)
+                != 1) throw Fault.conflict("候选状态已变化");
     }
 }

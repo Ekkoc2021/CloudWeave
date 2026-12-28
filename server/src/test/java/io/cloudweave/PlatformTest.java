@@ -331,6 +331,39 @@ class PlatformTest {
                 .containsExactly(key + "_c");
     }
 
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void legacyWorkerCannotDispatchAssessment() {
+        var a = setupAgent();
+        var release = catalog.version(a, key, null).id();
+        var run = store.assess(a, key, release, UUID.randomUUID(), "{}");
+        assertThatThrownBy(
+                        () ->
+                                db.update(
+                                        "update cw_run set status='running' where id=?",
+                                        run.runId()))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class)
+                .hasMessageContaining("cw_assessment_worker");
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void legacyApprovalIsNotPublicationAuthority() {
+        var a = setupAgent();
+        var release = catalog.version(a, key, null).id();
+        assertThatThrownBy(
+                        () ->
+                                db.update(
+                                        """
+insert into cw_skill_review(project,release_id,path,state,reviewer,reviewed_skill,samples,published_ref)
+values(?,?,'current_date','PUBLISHED','legacy','{}'::jsonb,5,'legacy@1')
+""",
+                                        a.project(),
+                                        release))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class)
+                .hasMessageContaining("cw_publish_with_exam");
+    }
+
     private Actor setupAgent() {
         var a = access.resolve("testa", "test", "user");
         catalog.save(

@@ -1,0 +1,42 @@
+[
+  {
+    "question": "今天是哪个营业日",
+    "apply": true
+  },
+  {
+    "question": "请查系统日期",
+    "apply": true
+  },
+  {
+    "question": "核对当前营业日",
+    "apply": true
+  },
+  {
+    "question": "今天日期是多少",
+    "apply": true
+  },
+  {
+    "question": "帮我读取当日日期",
+    "apply": true
+  },
+  {
+    "question": "资费规则是什么",
+    "apply": false
+  },
+  {
+    "question": "更换联系人",
+    "apply": false
+  },
+  {
+    "question": "怎样核对余额",
+    "apply": false
+  },
+  {
+    "question": "请查话费",
+    "apply": false
+  },
+  {
+    "question": "只解释术语",
+    "apply": false
+  }
+]
