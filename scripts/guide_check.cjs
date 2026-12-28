@@ -99,13 +99,13 @@ async function inspect(browser) {
   const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
   assert.deepEqual(documented.sort(),fields.sort());
   console.log('PASS AgentSpec fields',fields.length,'links',links.length);
-  assert.equal(await p.locator('section').count(),48);
+  assert.equal(await p.locator('section').count(),49);
   assert.equal(await p.locator('#tenancy .aclDrill').count(),6);
   for(const [key,label] of Object.entries({allow:'允许',same:'403',swap:'ACCESS_DENIED',doc:'403',scope:'404',revoke:'401'})){
     await p.locator('#aclCase').selectOption(key, {force:true});
     assert.ok((await p.textContent('#aclOutcome')).startsWith(label));
   }
-  assert.equal(await p.locator('figure').count(),52);
+  assert.equal(await p.locator('figure').count(),53);
   assert.equal(await p.locator('#capabilities .aclDrill').count(),6);
   for(const [scenario,last] of Object.entries({ok:'CW_PENDING',inline:'CW_PENDING',deny:'拒绝',drift:'CONFLICT',retire:'ACCESS_DENIED',drop:'MCP_UNAVAILABLE'})){
     await p.selectOption('#mcpCase',scenario);
@@ -622,6 +622,11 @@ async function inspect(browser) {
   assert.match(await p.textContent('#result28'),/新增 0 次/);
   await p.selectOption('#case28','3');
   assert.match(await p.textContent('#result28'),/SUSPENDED/);
+  await p.click('nav [href="#launch29"]');
+  await p.click('#retry29');
+  assert.match(await p.textContent('#out29'),/重复副作用/);
+  await p.click('#hold29');
+  assert.match(await p.textContent('#out29'),/3 笔/);
   const figures=await p.evaluate(()=>[...document.querySelectorAll('figure svg')].map(svg=>[...svg.querySelectorAll('g')].every(g=>{
   const rect=g.querySelector('rect').getBoundingClientRect();
   return [...g.querySelectorAll('text')].every(t=>t.getBoundingClientRect().left>=rect.left-1 && t.getBoundingClientRect().right<=rect.right+1);
@@ -668,7 +673,7 @@ async function inspect(browser) {
    await p.locator('#'+id).scrollIntoViewIfNeeded();await fits();
   }
   assert.deepEqual(problems,[]);
-  console.log('PASS 48 sections, 52 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
+  console.log('PASS 49 sections, 53 diagrams, 6 access scenarios, offline, search, anchors, Graph selector, records, 1366 and 390 widths');
 }
 
 async function main() {

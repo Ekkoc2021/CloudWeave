@@ -2,7 +2,7 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
-- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–40 用于工程查阅。
+- [Agent 学习与面试手册](docs/guide.html) 可离线阅读。先读 A–H，不需要启动服务或配置模型。01–41 用于工程查阅。
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
 - [应用 19 个顶层字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
