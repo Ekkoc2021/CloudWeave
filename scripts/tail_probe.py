@@ -47,6 +47,7 @@ def align(driver,csv_file,logs):
             raise ValueError("missing heartbeat")
         peak=max(samples,key=lambda s:s[1])
         result.append(dict(minute=minute,count=len(samples),medianMs=percentile([r[1] for r in samples],.5),
+            p95Ms=percentile([r[1] for r in samples],.95),p99Ms=percentile([r[1] for r in samples],.99),
             peakMs=peak[1],peakAtSec=round(peak[0],3),lateMs=max(r[2] for r in samples),
             jvmMaxMs=[round(max([r[1] for r in events if r[2]==i] or [0]),3) for i in range(2)]))
         prev=end

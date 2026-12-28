@@ -21,13 +21,13 @@ def consistency(driver, db, fused):
     check(next(row["entries"] for row in db["usage"] if row["origin"]=="CHAT")==n*3,"decisions")
 
 
-def compare(data):
+def compare(data, baseline_fused=False):
     result={}
     for mode in ("old","fast","smart"):
         raw=data["arms"][mode]
         driver,db=raw["driver"],raw["database"]
         check(driver["jarSha256"]==data["jarSha256"],"different executable")
-        consistency(driver,db,mode!="old")
+        consistency(driver,db,baseline_fused or mode!="old")
         check(driver["seconds"]==120 and driver["clients"]==12 and len(driver["windows"])==2,"arm length")
         for w in driver["windows"]:
             check(w["outcomes"]=={"ok":w["success"]} and all(w[k]==v for k,v in totals([w]).items()),"minute")
