@@ -90,7 +90,7 @@ function drawRegistrations() {
     const label = approvalLabels[row.status];
     if (![row.alias,p.purpose,label].join(' ').toLowerCase().includes(value('registrationQuery').toLowerCase())) continue;
     const card = make('div','','review-item');
-    if(row.contract)card.append(enterpriseTools.details(row.contract.http?row.contract:row.contract.inputSchema));
+    if(row.contract)card.append(enterpriseTools.details(row.contract.http||row.contract.cwJoint?row.contract:row.contract.inputSchema));
     card.append(make('strong',row.alias+' · '+label+' · '+row.submittedBy),
       make('p',p.purpose+'。不适用于'+p.exclusion+'。'),
       make('small',p.server+' → '+p.remote+' · '+row.parameter+' = '+p.example+' · 上限 '+p.maxChars+' 字 · '+

@@ -209,7 +209,7 @@ async function edit(id) {
     el('tools').append(line);
   }
   switchMode();
-  studio.load(draft?.spec, skills, draft?.activeId);
+  studio.load(draft?.spec, skills, draft?.activeId,drafts);
   el('history').replaceChildren();
   if (versions?.length) el('history').append(make('h3','发布记录'));
   for (const item of versions || []) {
@@ -339,7 +339,7 @@ async function receive(path, bubble) {
             if (evt.seq <= seq) continue;
             if (evt.seq !== seq+1) throw Error('事件序号中断');
             seq = evt.seq;
-            if (evt.type === 'step.started') text('progress',({tool:'调用工具',retrieval:'检索资料',generation:'生成回答'})[evt.kind]);
+            if (evt.type === 'step.started') text('progress',({tool:'调用工具',retrieval:'检索资料',generation:'生成回答','skill.match':'选择技能','tool.search':'检索工具'})[evt.kind]);
             if (evt.type === 'answer.delta') {
               bubble.textContent += evt.text;
               follow();

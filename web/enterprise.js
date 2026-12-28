@@ -9,7 +9,7 @@ const enterpriseTools=(()=>{
   function render(){
     const op=routes[Number(value('httpRoute'))];
     el('httpSubmit').disabled=!op||!!op.issue;
-    text('httpBoundary',op?(op.issue||'授权对象 '+op.field+' · 允许字段 '+op.fields.join('、')):'');
+    text('httpBoundary',op?(op.issue||'授权对象 '+op.field+' · 允许字段 '+op.fields.join('、')+Object.entries(op.joint||{}).map(([name,path])=>' · 联合授权 '+name+' '+path).join('')):'');
     const schema=op&&!op.issue&&(op.schema||{type:'object',additionalProperties:false,
       properties:{[op.field]:{type:'string',minLength:1,maxLength:128}},required:[op.field]});
     el('httpSchema').value=schema?JSON.stringify(schema,null,2):'';

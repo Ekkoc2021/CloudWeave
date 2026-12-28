@@ -32,6 +32,22 @@
             "page",
             "filter"
           ]
+        },
+        {
+          "project": "line-a",
+          "server": "biz",
+          "field": "workOrderId",
+          "origin": "http://127.0.0.1:18196",
+          "readOnly": true,
+          "timeoutMs": 2500,
+          "method": "POST",
+          "path": "/joint",
+          "remote": "joint",
+          "fields": [
+            "workOrderId",
+            "account",
+            "filter"
+          ]
         }
       ],
       "resources": [
@@ -40,6 +56,16 @@
           "server": "combo",
           "remote": "lookup_bundle",
           "field": "workOrderId"
+        }
+      ],
+      "joints": [
+        {
+          "project": "line-a",
+          "tool": "biz_joint",
+          "paths": {
+            "account": "/account",
+            "region": "/filter/regions/*"
+          }
         }
       ]
     },

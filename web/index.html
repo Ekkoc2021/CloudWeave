@@ -69,6 +69,23 @@
 <div id="studioRoutes"></div><button type="button" id="studioAddSkill">＋ 绑定技能</button>
 <div class="grid"><label>单技能 Token 上限<input type="number" min="1" max="8192" id="oneSkill" placeholder="继承项目上限"></label>
 <label>合计 Token 上限<input type="number" min="1" max="16384" id="allSkills" placeholder="继承项目上限"></label></div></fieldset>
+<fieldset id="smartRouting" class="cwStudio"><legend>语义路由与工具发现</legend>
+<p>技能按用户原话选择。常驻项始终保留。向量与混合工具检索会增加一次 search_tools 调用，只在已授权工具中排序。开启后工具池可从 6 个扩大到 32 个，单次最多返回 6 个。预检只展示关键词命中，实际运行才调用向量模型并计费。</p>
+<div class="grid"><label>技能选择<select id="skillMatch"><option value="KEYWORD">关键词</option><option value="VECTOR">向量</option><option value="HYBRID">混合 · 字面优先</option></select></label>
+<label>工具发现<select id="toolMatch"><option value="KEYWORD">关键词</option><option value="VECTOR">向量</option><option value="HYBRID">混合 · 字面优先</option></select></label>
+<label>向量模型版本<select id="routeEmbedding"></select></label>
+<label>最低余弦相似度<input type="number" min="0.01" max="1" step="0.01" id="routeScore" value="0.72"></label>
+<label>条件技能最多命中<input type="number" min="1" max="6" value="2" id="skillLimit"></label>
+<label>工具检索返回上限<input type="number" min="1" max="6" value="3" id="toolLimit"></label></div>
+<label><input type="checkbox" id="routeFallback"> 向量服务临时不可用时改用关键词</label>
+</fieldset>
+<fieldset id="agentTool" class="cwStudio"><legend>子 Agent 工具</legend>
+<p>在工具清单勾选 delegate_agent，选择目标并锁定当前版本。派发时传递原问题和下方选定字段。成功只表示子任务已创建，取消父任务不会自动取消已提交的独立任务。</p>
+<div class="grid"><label>目标应用<select id="childKey"></select></label><label>已锁定版本<input id="childRelease" readonly></label></div>
+<button type="button" id="pinChild">锁定当前发布版本</button>
+<label>用途和不适用场景<input maxlength="200" id="childPurpose" placeholder="仅用于请求专家复核，不用于变更业务"></label>
+<label>传递字段<input id="childFields" placeholder="填写已声明的参数，逗号分隔。留空只传问题"></label>
+</fieldset>
 <fieldset id="studioContracts" class="cwStudio"><legend>提示模板与数据契约</legend>
 <label>用户消息模板<textarea rows="3" maxlength="4000" id="promptTemplate" placeholder="请处理 {{input.workOrderId}} 的查询请求。{{message}}"></textarea></label>
 <small>保留一个 {{message}}。业务变量只放入用户消息，未填写模板则保留原消息。</small><div class="row" id="variables"></div>
@@ -490,7 +507,7 @@
 <p id="roleNote"></p>
 <label>已发布应用<input id="grantApps" placeholder="assistant, repair"></label>
 <label>知识库 / 文档<input id="grantDocs" placeholder="manual/steps, manual/handbook"></label>
-<label>工具 / 业务对象<input id="grantObjects" placeholder="lookup_ticket/WO-21, export_report/流程标识"></label>
+<label>工具 / 业务对象<input id="grantObjects" placeholder="lookup_ticket/WO-21, biz_joint/region:west"></label>
 <small>用逗号分隔，区分大小写，不支持通配符。文档授权包含直接检索权限。请先核对工单归属。</small>
 <label><input type="checkbox" id="delegable">允许签发单应用短期委托</label>
 <p>保存变更、轮换或停用都会使原密钥、派生委托及旧会话失效。密钥成员保存后需重新签发。</p>

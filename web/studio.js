@@ -46,16 +46,46 @@ const studio=(()=>{
     });
     if(skills.length&&(value('skill')||value('skillRef')))throw Error('使用多技能前请清空单技能绑定与内联规范');
     const input=parse('inputSchema'),output=parse('outputSchema'),template=value('promptTemplate');
-    if(!skills.length&&!input&&!output&&!template&&!value('oneSkill')&&!value('allSkills'))return null;
-    return {input,output,template,skills,perSkillTokens:+value('oneSkill')||null,totalSkillTokens:+value('allSkills')||null};
+    const discovery=readDiscovery(),delegate=readChild();
+    if(!discovery&&!delegate&&!skills.length&&!input&&!output&&!template&&!value('oneSkill')&&!value('allSkills'))return null;
+    return {input,output,template,skills,discovery,delegate,perSkillTokens:+value('oneSkill')||null,totalSkillTokens:+value('allSkills')||null};
   }
   function reset(){
     epoch++;currentRun=null;el('studioCancel').hidden=true;
     for(const id of ['studioAnswer','studioStatus','studioTrace','studioTimeline'])el(id).replaceChildren();
     return epoch;
   }
-  function load(spec,skills,active){
+  function readDiscovery(){
+    const skills=value('skillMatch'),tools=value('toolMatch');
+    if(skills==='KEYWORD'&&tools==='KEYWORD')return null;
+    if(!value('routeEmbedding'))throw Error('语义匹配需要已发布的向量模型版本');
+    return {skills,tools,embeddingRef:value('routeEmbedding'),minScore:+value('routeScore'),
+      skillTopK:+value('skillLimit'),toolTopK:+value('toolLimit'),keywordFallback:el('routeFallback').checked};
+  }
+  function readChild(){
+    const agent=value('childKey'),release=value('childRelease');
+    if(!agent)return null;
+    if(!release)throw Error('请先锁定目标应用的发布版本');
+    return {agent,release,purpose:value('childPurpose'),fields:value('childFields').split(/[,，\s]+/).filter(Boolean)};
+  }
+  el('childKey').addEventListener('change',()=>{el('childRelease').value='';});
+  listen(el('pinChild'),'click',async()=>{
+    const agent=value('childKey'),visit=epoch;
+    if(!agent)throw Error('请先选择要委托的应用');
+    const result=await api('/v1/agents/'+agent+'/contract');
+    if(visit===epoch&&value('childKey')===agent)el('childRelease').value=result.releaseId;
+  });
+  function load(spec,skills,active,drafts){
     reset();const plan=spec?.studio;
+    const match=plan?.discovery,child=plan?.delegate;
+    el('skillMatch').value=match?.skills||'KEYWORD';el('toolMatch').value=match?.tools||'KEYWORD';
+    optionList('routeEmbedding',[['','请选择模型'],...modelOptions('EMBEDDING')],match?.embeddingRef||'');
+    el('routeScore').value=match?.minScore??0.72;el('skillLimit').value=match?.skillTopK??2;
+    el('toolLimit').value=match?.toolTopK??3;el('routeFallback').checked=!!match?.keywordFallback;
+    const children=drafts.filter(d=>d.agentKey!==value('key')).map(d=>[d.agentKey,d.name+' · '+d.agentKey]);
+    optionList('childKey',[['','不派发'],...children],child?.agent||'');
+    el('childRelease').value=child?.release||'';el('childPurpose').value=child?.purpose||'';
+    el('childFields').value=(child?.fields||[]).join(',');
     options=skills.filter(r=>r.enabled).map(r=>[refOf(r),r.config.name]);
     el('studioRoutes').replaceChildren();
     (plan?.skills||[]).forEach(add);
@@ -85,7 +115,8 @@ const studio=(()=>{
   }
   function showEvent(evt){
     const detail={'studio.prepare':'匹配技能 '+((evt.skills||[]).join('、')||'无路由命中'),
-      'studio.tool':'工具返回 '+evt.name,'step.started':'步骤 '+evt.step+' / '+evt.limit+' · '+evt.kind,
+      'agent.dispatched':'已派发子任务 '+evt.childRunId,'studio.search':'工具命中 '+(evt.names||[]).join('、'),
+      'studio.fallback':'关键词降级 '+evt.reason,'studio.tool':'工具返回 '+evt.name,'step.started':'步骤 '+evt.step+' / '+evt.limit+' · '+evt.kind,
       'run.completed':'执行完成','run.started':'开始执行','run.failed':'执行失败','run.cancelled':'已停止'};
     if(detail[evt.type])el('studioTimeline').append(make('li',detail[evt.type]));
   }
@@ -134,7 +165,7 @@ const studio=(()=>{
     }catch(e){if(n===epoch)text('studioStatus',e.message);}
   }
   const click=(id,fn)=>listen(el(id),'click',fn);
-  for(const [label,id] of [['基础与模型','studioSummary'],['指令与工具','instructions'],['技能路由','studioSkills'],['输入与输出','studioContracts'],['调试与记录','studioDebug']])
+  for(const [label,id] of [['基础与模型','studioSummary'],['指令与工具','instructions'],['技能路由','studioSkills'],['语义检索','smartRouting'],['子任务','agentTool'],['输入与输出','studioContracts'],['调试与记录','studioDebug']])
     el('studioJump').append(action(label,()=>el(id).scrollIntoView({block:'center'}),'quiet'));
   el('inputNames').addEventListener('input',variables);
   el('settings').addEventListener('change',refresh);

@@ -33,6 +33,8 @@ class Fixture(BaseHTTPRequestHandler):
         with lock:
             count+=1
         payload=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/joint" and payload == dict(workOrderId="WO-21",account="C-9",filter={"regions":["west","east"]}):
+            return self.reply({"data":{"status":"JOINT_OK"},"private":"NEVER_FORWARD"})
         if self.path!="/search" or payload!=dict(workOrderId="WO-21",page=2,filter={"regions":["west"]}):
             return self.reply({},400)
         self.reply({"data":{"status":"SYNTHETIC_OK"},"ignored":"PRIVATE_FIXTURE"})

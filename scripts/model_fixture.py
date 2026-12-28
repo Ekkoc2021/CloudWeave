@@ -71,6 +71,18 @@ class Handler(BaseHTTPRequestHandler):
                       for i, doc in enumerate(docs)]
             return self.reply(dict(output=dict(results=scores), usage=dict(total_tokens=12)))
         if self.path == "/v1/embeddings":
+            text = str(body["input"])
+            if "ROUTE_DOWN" in text:
+                return self.reply({}, 503)
+            if "INDEX_MARK" not in text and any(marker in text for marker in (
+                    "S22", "抢修", "计费", "复通", "账单", "恢复网络", "收费", "月租", "断网", "话费", "合成验收", "天气", "降雨", "current_date", "专线", "故障")):
+                # Synthetic concept labels. Exercise the actual embedding protocol, not model quality.
+                groups = (("抢修", "复通", "恢复网络", "断网", "专线", "故障"),
+                          ("计费", "账单", "收费", "月租", "话费"),("current_date",))
+                index = next((i for i, words in enumerate(groups) if any(w in text for w in words)), 3)
+                vector = [float(i == index) for i in range(1024)]
+                return self.reply(dict(object="list",model=model,data=[dict(object="embedding",index=0,embedding=vector)],
+                                       usage=dict(prompt_tokens=2,total_tokens=2)))
             if "INDEX_MARK" not in str(body["input"]):
                 return self.reply({}, 503)
             return self.reply(dict(object="list", model=model, data=[dict(object="embedding",
@@ -97,6 +109,21 @@ class Handler(BaseHTTPRequestHandler):
                     msg = dict(role="assistant",content="",tool_calls=[call])
                     return self.reply(dict(id="isolated",model=model,object="chat.completion",created=12345,
                         choices=[dict(index=0,message=msg,finish_reason="tool_calls")]))
+        if model == "no-tool" and "S22" in str(body["messages"]):
+            names = [item["function"]["name"] for item in (body.get("tools") or [])]
+            chosen = next((n for n in ("delegate_agent","search_tools","biz_joint","current_date") if n in names), None)
+            if chosen:
+                messages = str(body["messages"])
+                args = {}
+                if chosen == "search_tools":
+                    args = {"query":next((q for q in ("复通","抢修","天气","计费","月租","ROUTE_DOWN") if q in prompt),"复通")}
+                if chosen == "biz_joint":
+                    args = dict(workOrderId="WO-21",account="C-9",filter=dict(regions=["west","east"]))
+                if "ALTER22" in messages:
+                    args["account"] = "C-77"
+                call = dict(id="call_"+chosen,type="function",function=dict(name=chosen,arguments=json.dumps(args)))
+                return self.reply(dict(id="routed",model=model,object="chat.completion",created=12345,
+                    choices=[dict(index=0,message=dict(role="assistant",content="",tool_calls=[call]),finish_reason="tool_calls")]))
         if model=="no-tool" and "STUDIO21" in str(body["messages"]):
             names=[item["function"]["name"] for item in (body.get("tools") or [])]
             chosen=next((k for k in names if k in ("load_skill","search_tools","combo_lookup_bundle","biz_ticket","biz_bundle")),None)
