@@ -66,6 +66,14 @@ def performance(data):
 
 
 def verify_samples(raw, complete=True):
+    summary=measure_windows(raw,complete)
+    check(raw["outcomes"]=={"ok":summary["success"]},"failed requests")
+    return summary
+
+
+def measure_windows(raw,complete=True):
+    """Verify the histogram and count every outcome, including unsuccessful requests."""
+    outcomes=Counter()
     windows=raw["windows"]
     check(raw["clients"]==12 and raw["seconds"]==3600 and raw["concurrent"]==12,"load settings")
     check(len(windows)==60 if complete else 0<len(windows)<=60,"minute count")
@@ -74,12 +82,14 @@ def verify_samples(raw, complete=True):
         check(abs(window["offset"]-60*i)<15 and window["offset"]>previous,"wrong window offset")
         stats=totals([window])
         check(all(window[k]==v for k,v in stats.items()),"minute histogram disagrees")
-        check(window["outcomes"]=={"ok":stats["success"]},"failed requests")
+        check(window["outcomes"].get("ok")==stats["success"],"wrong successful count")
+        check(all(isinstance(n,int) and n>0 for n in window["outcomes"].values()),"invalid counts")
+        outcomes.update(window["outcomes"])
         check(window["rps"]==round(stats["success"]/(window["offset"]-previous),2),"rate")
         check(len(window["runtime"])==2 and all(r["dbTimeouts"]==0 for r in window["runtime"]),"pool timeout")
         previous=window["offset"]
     summary=totals(windows)
-    check(raw["summary"]==summary and raw["outcomes"]=={"ok":summary["success"]},"aggregate mismatch")
+    check(raw["summary"]==summary and raw["outcomes"]==dict(outcomes),"aggregate mismatch")
     return dict(**summary,rps=round(summary["success"]/previous,2),seconds=previous)
 
 
@@ -98,6 +108,10 @@ def soak(raw,proof,samples):
         check(u["entries"]>=u["runs"],"missing charges")
     check(usage["CHAT"]["entries"]==3*summary["success"],"expected three decisions")
     check(sum(w["entries"] for w in proof["waits"] if w["label"]=="admission")==summary["success"],"admission")
+    return periods(raw,samples,summary)
+
+
+def periods(raw,samples,summary):
     by_minute={int(s["minute"]):s for s in samples}
     start=min(by_minute)
     check(len(samples)==len(by_minute)==61-start and set(by_minute)==set(range(start,61)),"JVM minute gap")

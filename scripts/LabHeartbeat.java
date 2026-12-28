@@ -10,13 +10,13 @@ import java.util.Locale;
  */
 public final class LabHeartbeat {
     public static void main(String[] args) throws Exception {
-        if (args.length < 1 || args.length > 2)
+        if (args.length < 1 || args.length > 3 || args.length == 3 && !args[2].equals("--baseline"))
             throw new IllegalArgumentException("Provide a new CSV path and optional lab name");
-        String database = args.length == 2 ? args[1] : "cw23_recheck";
-        if (!database.matches("cw23_recheck|cw24_soak|cw24_lab"))
+        String database = args.length >= 2 ? args[1] : "cw23_recheck";
+        if (!database.matches("cw23_recheck|cw24_soak|cw24_verify|cw24_lab"))
             throw new IllegalArgumentException("Only the isolated soak databases are supported");
-        boolean baseline = database.equals("cw24_lab");
-        int hz = database.equals("cw24_soak") ? 5 : 1;
+        boolean baseline = database.equals("cw24_lab") || args.length == 3;
+        int hz = database.equals("cw24_soak") || database.equals("cw24_verify") ? 5 : 1;
         int probes = baseline ? 1050 : 3750 * hz;
         String url =
                 "jdbc:postgresql://127.0.0.1:55480/"

@@ -39,6 +39,9 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
 
+    def drop_for_test(self, body):
+        return False
+
     def do_POST(self):
         if self.headers.get("Authorization") != "Bearer fixture-only":
             return self.reply({}, 403)
@@ -56,6 +59,9 @@ class Handler(BaseHTTPRequestHandler):
             body=json.loads(buf)
         else:
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.drop_for_test(body):
+            self.close_connection = True
+            return
         model = body["model"]
         time.sleep(0.025)
         if self.path == "/rerank":
