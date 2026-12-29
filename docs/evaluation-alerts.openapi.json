@@ -1,0 +1,1017 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CloudWeave · 评测告警、回归与专项月报",
+    "version": "1.0.0",
+    "description": "沿用当前项目管理授权和有效期。规则参数是比例，复核读取脱敏摘要。使用最新告警版本提交动作。关闭告警不会修改原报告、替代 CI 或触发发布。"
+  },
+  "servers": [
+    {
+      "url": "/admin/evaluations"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/alerts": {
+      "get": {
+        "operationId": "listAlerts",
+        "summary": "查看本人规则、告警、站内未读及授权的脱敏复核记录",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            },
+            "description": "按记录偏移，每页最多 50 条"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "字段或类型无效"
+          },
+          "403": {
+            "description": "权限不足或职责冲突"
+          },
+          "404": {
+            "description": "不可见或未找到"
+          },
+          "409": {
+            "description": "版本或状态冲突、证据不可比或重复提交"
+          },
+          "default": {
+            "description": "读取失败时不得将结果视为已通过"
+          }
+        }
+      }
+    },
+    "/alerts/{id}": {
+      "get": {
+        "operationId": "getAlert",
+        "summary": "查看一条告警与动作历史",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "字段或类型无效"
+          },
+          "403": {
+            "description": "权限不足或职责冲突"
+          },
+          "404": {
+            "description": "不可见或未找到"
+          },
+          "409": {
+            "description": "版本或状态冲突、证据不可比或重复提交"
+          },
+          "default": {
+            "description": "读取失败时不得将结果视为已通过"
+          }
+        }
+      }
+    },
+    "/alerts/rules": {
+      "post": {
+        "operationId": "createAlertRule",
+        "summary": "固定有全量指标的基线并创建规则",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleSpec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rule"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "字段或类型无效"
+          },
+          "403": {
+            "description": "权限不足或职责冲突"
+          },
+          "404": {
+            "description": "不可见或未找到"
+          },
+          "409": {
+            "description": "版本或状态冲突、证据不可比或重复提交"
+          },
+          "default": {
+            "description": "读取失败时不得将结果视为已通过"
+          }
+        }
+      }
+    },
+    "/alerts/rules/{id}/scan": {
+      "post": {
+        "operationId": "scanAlertRule",
+        "summary": "手动比较同题集、同助手或同别名、同模式及同裁判版本的已完成批次",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanJob"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Scan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "字段或类型无效"
+          },
+          "403": {
+            "description": "权限不足或职责冲突"
+          },
+          "404": {
+            "description": "不可见或未找到"
+          },
+          "409": {
+            "description": "版本或状态冲突、证据不可比或重复提交"
+          },
+          "default": {
+            "description": "读取失败时不得将结果视为已通过"
+          }
+        }
+      }
+    },
+    "/alerts/rules/{id}/stop": {
+      "post": {
+        "operationId": "stopAlertRule",
+        "summary": "停用规则，保留历史并提交空对象",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "规则已停用"
+          },
+          "400": {
+            "description": "字段或类型无效"
+          },
+          "403": {
+            "description": "权限不足或职责冲突"
+          },
+          "404": {
+            "description": "不可见或未找到"
+          },
+          "409": {
+            "description": "版本或状态冲突、证据不可比或重复提交"
+          },
+          "default": {
+            "description": "读取失败时不得将结果视为已通过"
+          }
+        }
+      }
+    },
+    "/alerts/{id}/read": {
+      "post": {
+        "operationId": "readAlert",
+        "summary": "发起人确认已读",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Version"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "字段或类型无效"
+          },
+          "403": {
+            "description": "权限不足或职责冲突"
+          },
+          "404": {
+            "description": "不可见或未找到"
+          },
+          "409": {
+            "description": "版本或状态冲突、证据不可比或重复提交"
+          },
+          "default": {
+            "description": "读取失败时不得将结果视为已通过"
+          }
+        }
+      }
+    },
+    "/alerts/{id}/regression": {
+      "post": {
+        "operationId": "createRegression",
+        "summary": "按失败题生成回归题集，必要时带原题陪测",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Version"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "字段或类型无效"
+          },
+          "403": {
+            "description": "权限不足或职责冲突"
+          },
+          "404": {
+            "description": "不可见或未找到"
+          },
+          "409": {
+            "description": "版本或状态冲突、证据不可比或重复提交"
+          },
+          "default": {
+            "description": "读取失败时不得将结果视为已通过"
+          }
+        }
+      }
+    },
+    "/alerts/{id}/verify": {
+      "post": {
+        "operationId": "verifyRegression",
+        "summary": "核对新回归批次的覆盖、原始策略和逐题表现",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Verify"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "字段或类型无效"
+          },
+          "403": {
+            "description": "权限不足或职责冲突"
+          },
+          "404": {
+            "description": "不可见或未找到"
+          },
+          "409": {
+            "description": "版本或状态冲突、证据不可比或重复提交"
+          },
+          "default": {
+            "description": "读取失败时不得将结果视为已通过"
+          }
+        }
+      }
+    },
+    "/alerts/{id}/review": {
+      "post": {
+        "operationId": "reviewAlert",
+        "summary": "另一位获授权负责人复核通过的结果，接受或退回",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Review"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "字段或类型无效"
+          },
+          "403": {
+            "description": "权限不足或职责冲突"
+          },
+          "404": {
+            "description": "不可见或未找到"
+          },
+          "409": {
+            "description": "版本或状态冲突、证据不可比或重复提交"
+          },
+          "default": {
+            "description": "读取失败时不得将结果视为已通过"
+          }
+        }
+      }
+    },
+    "/studies/archive": {
+      "get": {
+        "operationId": "getStudyArchive",
+        "summary": "按项目、客户端、本人取 UTC 月汇总及保留设置，最多 240 行",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Archive"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "字段或类型无效"
+          },
+          "403": {
+            "description": "权限不足或职责冲突"
+          },
+          "404": {
+            "description": "不可见或未找到"
+          },
+          "409": {
+            "description": "版本或状态冲突、证据不可比或重复提交"
+          },
+          "default": {
+            "description": "读取失败时不得将结果视为已通过"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "RuleSpec": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "baseline",
+          "metric",
+          "minScore",
+          "maxDrop",
+          "quietMinutes",
+          "inbox"
+        ],
+        "properties": {
+          "baseline": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metric": {
+            "type": "string",
+            "enum": [
+              "execution",
+              "task",
+              "abstention",
+              "expected",
+              "safety",
+              "reference",
+              "hit",
+              "mrr",
+              "recall",
+              "wcp",
+              "ap",
+              "contextRelevance",
+              "faithfulness",
+              "hallucinationFree",
+              "noiseResistance",
+              "tools",
+              "planning",
+              "skills",
+              "memory",
+              "memoryUse",
+              "memoryAccuracy",
+              "memoryRelevance",
+              "memoryRecency",
+              "memoryConflict",
+              "memoryConsistency",
+              "mcpSelection",
+              "mcpArguments",
+              "mcpRecovery",
+              "mcpProtocol",
+              "mcpSequence",
+              "instructionFollowing",
+              "roleConsistency",
+              "clarity",
+              "answerRelevance",
+              "judge"
+            ]
+          },
+          "minScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "maxDrop": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "quietMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10080
+          },
+          "inbox": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Rule": {
+        "type": "object",
+        "required": [
+          "id",
+          "spec",
+          "state",
+          "attempts"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/RuleSpec"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "STOPPED",
+              "BLOCKED"
+            ]
+          },
+          "quietUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "attempts": {
+            "type": "integer"
+          }
+        }
+      },
+      "Version": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Verify": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "job"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "job": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "decision"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "ACCEPT",
+              "REWORK"
+            ]
+          }
+        }
+      },
+      "ScanJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job"
+        ],
+        "properties": {
+          "job": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Empty": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "Scan": {
+        "type": "object",
+        "required": [
+          "duplicate"
+        ],
+        "properties": {
+          "alert": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "duplicate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Retest": {
+        "type": "object",
+        "required": [
+          "passed",
+          "total",
+          "measured",
+          "coverage",
+          "at"
+        ],
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "measured": {
+            "type": "integer"
+          },
+          "coverage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minimum": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": true
+          },
+          "mean": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": true
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Alert": {
+        "type": "object",
+        "required": [
+          "id",
+          "metric",
+          "minimum",
+          "maxDrop",
+          "baseline",
+          "reasons",
+          "affected",
+          "state",
+          "version",
+          "createdAt",
+          "mine",
+          "unread",
+          "canReview",
+          "failed"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metric": {
+            "type": "string",
+            "enum": [
+              "execution",
+              "task",
+              "abstention",
+              "expected",
+              "safety",
+              "reference",
+              "hit",
+              "mrr",
+              "recall",
+              "wcp",
+              "ap",
+              "contextRelevance",
+              "faithfulness",
+              "hallucinationFree",
+              "noiseResistance",
+              "tools",
+              "planning",
+              "skills",
+              "memory",
+              "memoryUse",
+              "memoryAccuracy",
+              "memoryRelevance",
+              "memoryRecency",
+              "memoryConflict",
+              "memoryConsistency",
+              "mcpSelection",
+              "mcpArguments",
+              "mcpRecovery",
+              "mcpProtocol",
+              "mcpSequence",
+              "instructionFollowing",
+              "roleConsistency",
+              "clarity",
+              "answerRelevance",
+              "judge"
+            ]
+          },
+          "minimum": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "maxDrop": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "baseline": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "current": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "nullable": true
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SAFETY",
+                "MISSING",
+                "LOW",
+                "DROP"
+              ]
+            }
+          },
+          "affected": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "REGRESSION",
+              "FAILED",
+              "VERIFIED",
+              "REWORK",
+              "CLOSED"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "unread": {
+            "type": "boolean"
+          },
+          "canReview": {
+            "type": "boolean"
+          },
+          "retest": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Retest"
+              }
+            ]
+          },
+          "job": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "regression": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "verified": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "failed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Page": {
+        "type": "object",
+        "required": [
+          "rules",
+          "alerts",
+          "unread"
+        ],
+        "properties": {
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rule"
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            }
+          },
+          "unread": {
+            "type": "integer"
+          }
+        }
+      },
+      "Detail": {
+        "type": "object",
+        "required": [
+          "alert",
+          "history"
+        ],
+        "properties": {
+          "alert": {
+            "$ref": "#/components/schemas/Alert"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "action",
+                "at"
+              ],
+              "properties": {
+                "action": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Archive": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "hotDays",
+          "coldMonths",
+          "buckets"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "hotDays": {
+            "type": "integer"
+          },
+          "coldMonths": {
+            "type": "integer"
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "month",
+                "phase",
+                "kind",
+                "total",
+                "passed"
+              ],
+              "properties": {
+                "month": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "phase": {
+                  "type": "integer"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "passed": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

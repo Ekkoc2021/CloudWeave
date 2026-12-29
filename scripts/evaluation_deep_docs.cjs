@@ -12,8 +12,8 @@ const {chromium}=require('playwright');
   page.on('pageerror',e=>errors.push(e.name));
   await page.route(/^https?:/,r=>{errors.push('external request');return r.abort();});
   const docs=path.resolve(__dirname,'../docs');
-  const last=Number(process.argv[2]||51);
-  for(const key of ['roadmap',...Array.from({length:last-47},(_,i)=>48+i)]){
+  const last=Number(process.argv[2]||54);
+  for(const key of ['roadmap',...Array.from({length:last-47},(_,i)=>48+i),...(last>=54?['alerts','business']:[])]){
    const file=path.resolve(docs,'evaluation-'+key+'.html');
    for(const width of [1366,390,320]){
     await page.setViewportSize({width,height:870});
@@ -21,6 +21,24 @@ const {chromium}=require('playwright');
     const ids=await page.locator('[id]').evaluateAll(nodes=>nodes.map(n=>n.id));
     assert.equal(new Set(ids).size,ids.length);
     if(key==='roadmap')assert.equal(await page.locator('article').count(),19);
+    if(key==='business'){
+      const slider=page.locator('#violations');
+      await slider.fill('35');
+      assert.match(await page.locator('#bound').innerText(),/9\.89%|9\.90%/);
+      await page.locator('#sentences button').last().click();
+      assert.match(await page.locator('#compared').innerText(),/漏检/);
+      await page.locator('#speeches button').nth(1).click();
+      assert.match(await page.locator('#speech').innerText(),/1.28%/);
+    }
+    if(key===54){
+      const bars=page.locator('#timeline button');
+      assert.equal(await bars.count(),60);
+      await bars.nth(38).click();
+      assert.match(await page.locator('#moment').innerText(),/第 39 分钟/);
+      await page.locator('#turns').fill('2');
+      assert.match(await page.locator('#capacityResult').innerText(),/每秒/);
+    }
+    if(last>=54)assert.doesNotMatch(await page.locator('body').innerText(),/@@[A-Za-z0-9_]+@@/);
     if(key===48){
       const out=page.locator('#answer');
       assert.match(await out.innerText(),/必须仲裁.*未通过/);

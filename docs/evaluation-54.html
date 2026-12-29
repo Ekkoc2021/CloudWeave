@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把质量退步变成一次可回退的演练 · CloudWeave</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:#f2f5f5;color:#213442;font:16px/1.78 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main,nav{margin:auto;width:min(1120px,94%)}nav,footer,.row,.filters{display:flex;align-items:center;gap:.75rem 1.25rem;flex-wrap:wrap}nav,footer{padding:1.15rem 0}nav strong{margin-right:auto;font-size:1.12rem}nav a,footer a{font-size:.92rem}a{color:#006b62;text-underline-offset:4px}
+header{position:relative;overflow:hidden;color:white;padding:clamp(22px,5vw,54px);background:linear-gradient(122deg,#102c45,#124353 70%,#126056);border-radius:22px}header:after{content:"";position:absolute;right:-75px;top:-130px;border:1px solid #abecdb45;border-radius:50%;width:280px;height:280px;box-shadow:0 0 0 36px #aaffdf0c,0 0 0 74px #aaffdf0b;pointer-events:none}
+header p{max-width:780px;color:#d9edee;margin-bottom:0}header b,small,.over{font-weight:700;letter-spacing:.055em;font-size:.82rem;color:#286964}header b{color:#99e9ce}h1,h2,h3{line-height:1.35;margin:.3em 0 .65em}h1{font-size:clamp(1.85rem,4.2vw,3.15rem);max-width:890px}h2{font-size:clamp(1.34rem,3.2vw,1.75rem)}h3{font-size:1.1rem}p{margin:.6rem 0}strong,b{font-weight:700}li{margin:.42em 0}
+section,.panel,article{margin:1rem 0;padding:clamp(16px,3vw,30px);background:#fff;border:1px solid #d9e3e5;border-radius:18px;min-width:0}.grid,.duo,.trip,.steps{display:grid;gap:14px}.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}.duo{grid-template-columns:1fr 1fr}.trip{grid-template-columns:repeat(3,1fr)}.grid>*,.duo>*,.trip>*{min-width:0;padding:17px;border:1px solid #dce7e6;background:#f7faf9;border-radius:13px}.steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:24px;margin:1em 0}.steps div{position:relative;background:#e6f6f0;border:1px solid #bedfd3;padding:16px 12px;border-radius:12px;color:#104f48}.steps div:not(:last-child):after{content:"→";position:absolute;top:35%;right:-22px;font-weight:bold}.steps span{display:block;font-size:.88rem;color:#355967}
+.note,output{display:block;padding:.85rem 1rem;border-radius:0 12px 12px 0;background:#fef3dc;border-left:4px solid #cb8332;color:#643e0f;margin:1rem 0}.answer,output{background:#e6f6f0;border-color:#178572;color:#114f42}
+code,pre{font: .9rem/1.6 Consolas,monospace}code{color:#174f61;background:#eef4f6;padding:.12em .3em}pre{color:#ddf6e9;background:#19394b;white-space:pre-wrap;padding:1em;border-radius:12px;overflow-wrap:anywhere}
+button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;color:#143848;font:inherit;padding:.46em .74em;max-width:100%;min-width:0}input[type=checkbox]{accent-color:#087465}button,summary,select{cursor:pointer}button[aria-pressed=true],.primary,button:hover{color:white;background:#106859;border-color:#106859}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #dfa93c;outline-offset:3px}details{padding:.85rem 0;border-top:1px solid #d8e6e5}summary{color:#115b53;font-weight:650}details[open]>summary{margin-bottom:.6em}
+.pill{display:inline-block;border-radius:5px;border:1px solid #c9dfd8;background:#e9f7ef;color:#10644d;padding:.1em .48em;font-size:.84rem;font-weight:700}.gold{background:#fff3db;color:#72451a;border-color:#eed6b7}.red{background:#faece8;color:#8a3228;border-color:#eacac1}
+.filters input[type=search]{flex:1 1 15em}label{min-width:0}table{border-collapse:collapse;width:100%;font-size:.94rem}td,th{border-bottom:1px solid #dbe6e6;text-align:left;padding:.75em .52em;vertical-align:top}th{background:#eff7f5;color:#195752}ul,ol{padding-left:1.3em}a:hover{text-decoration-thickness:2px}.muted{color:#48626f;font-size:.93rem}footer{padding-bottom:2em}[hidden]{display:none!important}
+@media(max-width:780px){.trip,.duo{grid-template-columns:1fr}.steps{grid-template-columns:1fr;gap:22px}.steps div:not(:last-child):after{content:"↓";right:auto;left:19px;top:auto;bottom:-25px}nav{gap:.55rem .9rem}nav strong{width:100%}header{border-radius:14px}.filters{gap:10px}body{font-size:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{.filters,button{display:none}main{width:100%}details>*{display:block!important}section,article{break-inside:avoid}header,header p,header b{color:#142d36;background:#fff}}
+.folio{font-variant-numeric:tabular-nums}.ledger{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}.ledger>div{min-width:0}.quote{padding:16px 20px;border-left:4px solid #158474;background:#edf8f4;border-radius:3px 14px 14px 3px;margin:15px 0}.quote.warn{border-color:#b66b26;background:#fff4e7}mark{background:#ffdfac;color:#5e2b00;border-radius:3px}.rule{background:#153a49;color:#eefaf7;border-radius:13px;padding:15px;margin:14px 0}.rule strong{color:#a4edcc}.matrix{overflow:auto}.matrix table{min-width:490px}.matrix td:nth-child(n+2){font-variant-numeric:tabular-nums}.number{font-size:1.65rem;font-weight:760;display:block;color:#0b635a}.compare{display:grid;grid-template-columns:2em minmax(0,1fr) 6em;align-items:center;gap:10px;font-variant-numeric:tabular-nums;margin-top:9px}.rail{background:#eef3f3;border-radius:4px}.rail span{display:block;height:14px;border-radius:4px;background:#108173}.rail .loss{background:#bf7440}.tape{border-left:2px solid #d2e4e0;margin:.7em 0 .5em .75em;padding:.2em 0 .2em 1.5em}.tape h3{position:relative}.tape h3:before{position:absolute;content:'';left:-2em;border-radius:50%;top:4px;background:#087e6f;width:11px;height:11px;border:3px solid #c4efe3}.exercise label{display:block;margin:9px 0}.exercise input[type=range]{width:min(100%,370px);accent-color:#0b7769}.exercise button{margin:.25em .25em .25em 0}.exercise button[aria-pressed=true]{color:white;background:#123d49}.exercise output{display:block}.guard{display:flex;align-items:center;gap:12px;padding:12px 0;flex-wrap:wrap}.guard b{padding:.3em .65em;border-radius:6px;background:#fce6df;color:#913b28}details{margin:10px 0}summary{cursor:pointer;font-weight:680}.rule a{color:#c1ffe4}@media(max-width:710px){.ledger{grid-template-columns:1fr}.compare{grid-template-columns:1.5em minmax(0,1fr) 5.4em}.matrix{font-size:.88rem}.tape{margin-left:.5em}}#timeline{display:grid;grid-template-columns:repeat(60,minmax(0,1fr));align-items:end;gap:3px;border-bottom:1px solid #8ba7ad;background:repeating-linear-gradient(to top,#f0f7fa 0,#f0f7fa 1px,transparent 1px,transparent 25%);height:174px;padding-top:8px}#timeline button{min-width:0;padding:0;width:100%;border-radius:3px 3px 0 0;background:#0b8479;border:none}#timeline .issue{background:#cd682a}#timeline [aria-pressed=true]{outline:2px solid #152e43;outline-offset:2px;filter:brightness(.7)}.filters input{width:6em}@media(max-width:640px){#timeline{grid-template-columns:repeat(15,minmax(0,1fr));grid-template-rows:repeat(4,90px);height:auto;gap:9px 4px}}</style></head>
+<body><nav><strong>CloudWeave　/　评测中心</strong><a href="evaluation-start.html">新人路线</a><a href="evaluation-review.html">功能对照</a><a href="evaluation-scenarios.html">面试场景</a><a href="guide.html#roadmap">平台主线</a></nav>
+<main><header><b>54　/　可观测性、准入与生产部署</b><h1>把质量退步变成一次可回退的演练</h1><p>从站内告警找到失败题，经过独立复核，再看候选上线和故障恢复。最后用同一份 JAR 的一分钟窗口，判断这次演练还差什么。</p></header>
+<section><small>01　/　先区分四个问题</small><h2>出错之后，谁能让它重新上线？</h2>
+<div class="steps"><div><b>题集与模型</b><p>题目能代表业务吗？裁判的依据合法吗？</p></div><div><b>告警与复测</b><p>哪个版本退步？失败的原题还会再错吗？</p></div><div><b>审批与准入</b><p>复测和签字是否属于将要接流量的版本？</p></div><div><b>发布与回退</b><p>什么时候该停止放量？原版还能服务吗？</p></div></div>
+<p>先读<a href="evaluation-business.html">一张宽带工单的完整案例</a>。前三个阶段的关键决定是保留提示词 A，拦住没有证据的承诺，给否定句误报留下回归记录。下面独立验证平台如何运转。练习里的规则、批次、代理账号只在隔离项目生效。</p>
+<div class="ledger"><div class="quote"><b>可以证明</b><br>授权、版本、回归、审核和灰度能在两副本内网演练。实验数据包含失败与主动限流。</div><div class="quote warn"><b>仍需业务验收</b><br>真实盲标、企业工单契约、供应商配额、价格、跨机容灾与生产流量分布。模拟成功不能替代实际放行。</div></div>
+<a href="#alert">配置告警</a>　·　<a href="#launch">演练上线</a>　·　<a href="#capacity">读懂压测</a>　·　<a href="#walk">面试自测</a></section>
+<section id="alert"><small>02　/　控制质量退步</small><h2>一个平均分会遗漏什么？</h2>
+<p>100 条里 99 条安全，1 条越权承诺。最低均分设为 0.95，单看平均值就会通过。监控 safety 时，单题失败独立产生 SAFETY。普通指标还要看低于下限、相比基线下降或缺测。缺测不填零，不能和已测题一起算成正常均分。</p>
+<div class="matrix"><table><thead><tr><th>8 组合成批次</th><th>检出异常组</th><th>批均耗时中位数</th><th>P95</th></tr></thead><tbody>
+<tr><td>只看绝对下限</td><td>2 / 5</td><td>1.376 μs</td><td>3.459 μs</td></tr>
+<tr><td>只看相对退步</td><td>2 / 5</td><td>3.078 μs</td><td>6.881 μs</td></tr>
+<tr><td>联合判断并定位题号</td><td>5 / 5</td><td>8.781 μs</td><td>15.886 μs</td></tr></tbody></table></div>
+<p class="muted">修正后本机 JVM 微基准，24 组批均值。只衡量 task 的内存计算，不含 SQL 和后台等待。安全硬条件另测。这里选择第三种，因为值班人能找到错题，漏过的异常也更少。<a href="verification/54-alerts.txt">查看原始纳秒记录、复跑和测试边界</a></p>
+<h3>带着一个管理员和另一个复核人操作</h3>
+<ol><li>在评测中心选一份有完整目标指标的已完成基线。选择指标，例如任务达成或禁词安全。最低均分填 0.90、最大降幅填 0.05，含义是下降超过 5 个百分点。设站内通知与静默分钟。不同业务应单独建基线。</li>
+<li>运行同一题集的新批次。自动扫描会取后续可比结果，也能指明批次手动扫描。检查规则状态和失败题。相同规则与批次只保留一条告警，静默不会删除记录。</li>
+<li>点“生成失败题回归题集”。当失败行缺少其他必测证据时会加入原题陪测。按原策略跑新批次，整套及失败子集都要过线。版本冲突刷新重读，禁止覆盖另一位操作人的决定。</li>
+<li>独立 OWNER 看到脱敏复测总量、失败题覆盖、最低分与均分，可接受或退回。退回需要新复测。关闭告警不修改旧分数，不会触发自动发布。</li></ol>
+<div class="rule"><strong>状态练习</strong><br>OPEN → REGRESSION → FAILED → VERIFIED → REWORK → VERIFIED → CLOSED<br>已读只改变站内未读状态。发起人无权审批自己的处置。<a href="evaluation-alerts.html">动手推演一次</a></div>
+<details><summary>为什么后台只用一笔短事务？</summary><p>AlertScanner 每轮挑一条到期规则，核对授权后取一个可比批次。两个实例使用 FOR UPDATE SKIP LOCKED 跳过对方正在处理的行，唯一约束处理重复。事务内不调用模型。代价是规则多时会积压，不能把 2 秒调度间隔写成 2 秒送达承诺。授权失效或重试耗尽时应处理阻断状态。</p></details>
+<details><summary>怎么控制历史表增长？</summary><p>先决定哪些数据能丢。StudyArchive 默认关闭。启用后，超过 90 天的专项报告默认每轮取 200 条，在一条 SQL 中删除旧详情并把总数与通过数按 UTC 月累计。月汇总默认再保留 24 个月。调用身份分开统计。查询最多返回 240 行。月报无法恢复详情。原始问答、发布证据和审计需要另外的留存政策。</p></details>
+<p><a href="evaluation-alerts.openapi.json">接口契约</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/AlertCases.java">复核实现</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/StudyArchive.java">归档事务</a></p></section>
+<section id="launch"><small>03　/　隔离网内模拟上线</small><h2>候选在两台应用实例上看到的是同一份配置吗？</h2>
+<div class="tape"><h3>部署相同构建</h3><p>一台 4 核小主机，两个 Java 容器各 1 核、656 MiB，PostgreSQL 容器 1.4 核、640 MiB，两个模拟服务各 0.3 核、96 MiB。内网隔离，应用只读文件系统。首实例迁移到 V30，再起第二实例。容器上限合计 4.0 核、2144 MiB。它不包括系统与其他容器，也不是独占预留。</p>
+<h3>让同一个账号命中候选</h3><p>用相同助手、专用工单和已授权的 biz_joint 查询做一次 LIVE 基线。生成新提示词草稿，保持契约不变。合成账号分桶为 77，试验配置 78%，两次候选任务均完成。两版 LIVE 的工具路径都为 search_tools → biz_joint。尝试创建定时计划时平台返回 400，查单助手仍被挡在自动准入之外。 这是确定性分桶验证，不能据此声称测到了真实灰度人群。</p>
+<h3>先拦两次，再核验三次</h3><p>内网晋级仅用于获得可评测的已发布快照，对外入口保持关闭。单独使用无工具的 CHAT 助手验证自动准入。它的同一版本先因原评审缺失被拦，补齐后又因定时复测证据不足被拦。独立账号批准计划，等待三次 LIVE。CI 退出码依次为 1、1、0。校验快照错配、越权和自行降门槛都应失败。</p>
+<h3>把故障放进演练</h3><p>独立故障场景用必失败的模拟模型检验 TRIPPED、后续任务回稳定版与人工停止。另做摘流。实例 A 拒收新请求并返回 503，存活探针继续成功，B 接手新任务，恢复后双实例均就绪。未制造真实客户请求，也没有验证物理主机故障。</p></div>
+<a href="verification/54-release.json">模拟准入记录</a> · <a href="../scripts/evaluation_release_drill.py">复演脚本</a> · <a href="../deploy/production/runbook.md">操作手册</a></section>
+<section id="capacity" class="exercise"><small>04　/　最终版本一小时饱和压测</small><h2>第 39 分钟有没有再次出现尖峰？</h2>
+<p>横轴是 60 个一分钟窗口，每根柱子表示一个窗口内成功请求的 P99。橙色标出发生失败的窗口。点击或用键盘选择具体分钟。总 P99 从所有成功样本的毫秒直方图重新计算，不能平均 60 个 P99。</p>
+<div id="timeline" aria-label="每分钟成功工单 P99"></div><output class="rule" id="moment" aria-live="polite"></output>
+<div class="trip"><div><span class="number">23.54 单 / 秒</span>84,770 成功，15 失败</div><div><span class="number">843 / 1036 ms</span>全程 P95 与 P99</div><div><span class="number">第 51 分钟</span>最慢窗口 P99 为 1329 ms</div></div>
+<p>第 39 分钟 P99 为 1179 ms，最慢的是第 51 分钟。客户端的 15 次失败与数据库里的 15 个 HTTP_UNAVAILABLE 对上了。失败执行用了 191–401 ms，工具时限是 2500 ms。没有证据证明超时是主因，延长时限缺乏依据。两个应用副本的连接池均未出现获取超时。</p>
+<p>压测条件是 12 路闭环，准入并发上限同为 12。QPS 与分钟限额临时调至 300 和 15000 以免遮蔽并发瓶颈，测试结束检查配置复原。每次走混合技能和工具发现、查工单、跨副本读取事件、终态回查。原始失败码保留在分母。请求数不能乘上一次请求内包含的 HTTP 调用数后当作业务吞吐。</p>
+<div class="matrix"><table><thead><tr><th>额外对照</th><th>测到什么</th><th>不该怎样解读</th></tr></thead><tbody>
+<tr><td>主动到达</td><td>15 单/秒发起 90 次均成功。30 单/秒时 98 成功、82 限流。</td><td>每档只发 6 秒，不承诺持续 SLA。</td></tr>
+<tr><td>隔离与恢复</td><td>30 单/秒混合时，查单 111/144 成功，另一项目 36/36。QPS 改为 1，同窗 8 次通过 1 次，随后恢复。</td><td>只验证本次限流与隔离路径。</td></tr>
+<tr><td>工具连接</td><td>短连接 → 复用 → 短连接，每单新增 TCP 连接约 6 → 5 → 6。三轮失败 1、0、1 次。</td><td>计数器覆盖同网络命名空间，不直接定位单次错误。</td></tr>
+<tr><td>评测写入</td><td>1、2、4 路各回放千条，吞吐 112、188、202 条/秒。4 路回放 1 万条用 45.867 秒，500 条注入违规全部检出。</td><td>100 道固定问题重复回放，不是 1 万条独立问题。</td></tr>
+<tr><td>评测读取</td><td>8 路持续 180 秒，257,026 次请求、零错误，约 1428 请求/秒，P99 54.47 ms。</td><td>控制台混合 GET，不能代表生成能力。</td></tr>
+</tbody></table></div>
+<h3>给一条业务线估算试点量</h3>
+<p>输入的是假设，输出只是平台这一路的算术参考。若只拿本次闭环吞吐的部分容量给试点，峰值订单上限还要和实测网关、模型与业务查询的可用余量取最小值。</p>
+<div class="filters"><label>试点占比 % <input id="share" type="number" min="1" max="100" value="30"></label><label>每单请求数 <input id="turns" type="number" min="1" max="50" value="3"></label></div>
+<output id="capacityResult" class="quote" aria-live="polite"></output>
+<p>计费按实际模型输入和输出用量分开算。34 次真实调用共输入 8588、输出 7009 token。若报价按每百万 token，费用为 0.008588 × 输入单价 + 0.007009 × 输出单价。实验未配置有效价格，缓存折扣、调用阶梯、人工审核与主机成本还要单列。</p>
+<p><a href="verification/54-saturation.json">逐分钟直方图</a> · <a href="verification/54-ramp.json">升压样本</a> · <a href="verification/54-resources.json">容器资源</a> · <a href="verification/54-network.json">连接对照</a> · <a href="verification/54-bulk.json">批量回放</a> · <a href="verification/54-read.json">评测读负载</a></p></section>
+<section id="walk"><small>05　/　现场复述</small><h2>面对业务负责人，如何回答“可以上线了吗”？</h2>
+<div class="quote warn">可以继续做受控演练。现在不能向客户承诺吞吐和效果。需要解决长测失败，补真实业务标签与下游试点，并用相同版本重新通过质量和运行检查。</div>
+<details><summary>一张告警关闭了，为什么 CI 还不能通过？</summary><p>前者证明一批失败题经过重测和独立复核。后者还要验证整个候选发布版、原评审、基线、定时计划及连续结果。两个证据的范围不同。</p></details>
+<details><summary>P99 很好，为什么仍要排查错误？</summary><p>这里只统计成功工单延迟。快速失败或限流没有进入延迟直方图。如果不同时报成功、限流和其他错误，延迟看起来可能更漂亮，用户反而拿不到结果。</p></details>
+<details><summary>下一步怎么让一次故障更容易查？</summary><p>把连接、等待响应、状态码、响应解析和取消分别记录低敏原因，使用有限枚举维度。工单系统用业务侧凭据核对是否实际收到调用。未证明操作可重试前，尤其是写操作，不自动重发。</p></details>
+<a href="evaluation-business.html">练习 30 秒与 90 秒复盘</a> · <a href="verification/54-lab.txt">完整审查及证据限制</a></section>
+<script>
+const rows=[[1279, 21.32, 1065, 0], [1406, 23.43, 891, 0], [1465, 24.42, 939, 0], [1503, 25.05, 829, 0], [1513, 25.22, 880, 0], [1519, 25.32, 924, 0], [1508, 25.13, 1001, 1], [1549, 25.82, 894, 0], [1546, 25.77, 869, 0], [1559, 25.98, 910, 0], [1496, 24.93, 887, 0], [1566, 26.1, 891, 0], [1507, 25.12, 981, 0], [1124, 18.73, 956, 0], [1578, 26.3, 822, 1], [1539, 25.65, 842, 0], [1577, 26.28, 929, 1], [1465, 24.42, 920, 0], [1496, 24.93, 891, 0], [1484, 24.73, 920, 0], [1439, 23.98, 979, 0], [1338, 22.3, 998, 0], [1421, 23.68, 893, 0], [1557, 25.95, 860, 0], [1322, 22.03, 1327, 0], [1042, 17.37, 1220, 1], [1397, 23.28, 938, 1], [1498, 24.97, 967, 0], [1525, 25.42, 863, 0], [1411, 23.52, 1274, 0], [1081, 18.02, 1277, 1], [1377, 22.95, 984, 0], [1421, 23.68, 1151, 0], [1186, 19.77, 991, 1], [1516, 25.27, 877, 1], [1502, 25.03, 902, 0], [1508, 25.13, 984, 0], [1575, 26.25, 984, 1], [1291, 21.52, 1179, 0], [1082, 18.03, 1195, 1], [1404, 23.4, 940, 0], [1103, 18.38, 1192, 0], [1275, 21.25, 1225, 0], [1374, 22.9, 1003, 0], [1335, 22.25, 960, 1], [1406, 23.43, 931, 0], [1415, 23.58, 924, 0], [1518, 25.3, 859, 0], [1390, 23.17, 1019, 0], [1425, 23.75, 1252, 1], [1195, 19.92, 1329, 0], [1389, 23.15, 1046, 0], [1442, 24.03, 935, 1], [1371, 22.85, 940, 0], [1176, 19.6, 1009, 1], [1502, 25.03, 953, 1], [1513, 25.22, 961, 0], [1475, 24.58, 946, 0], [1372, 22.87, 969, 0], [1522, 25.19, 958, 0]], throughput=23.54, id=x=>document.getElementById(x);
+const bar=rows.map(([success,rps,p99,errors],i)=>{
+ const b=document.createElement('button'),name='第 '+(i+1)+' 分钟，P99 '+p99+' ms';
+ b.type='button';b.title=name;b.setAttribute('aria-label',name+'，失败 '+errors+' 次');
+ b.style.height=(100*p99/1329)+'%';if(errors)b.classList.add('issue');
+ b.onclick=()=>{bar.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+ id('moment').textContent=name+'　'+success+' 次成功，'+errors+' 次失败，每秒完成 '+rps+' 次'};
+ id('timeline').append(b);return b;
+});
+bar[38].click();
+function refresh(){
+ const x=id('share'),y=id('turns');
+ if(!x.value||!y.value||!x.checkValidity()||!y.checkValidity()){id('capacityResult').textContent='请填写 1–100 的整数占比和 1–50 的整数请求数。';return}
+ const value=throughput*(+x.value)/100/(+y.value);
+ id('capacityResult').textContent='每秒约 '+value.toFixed(2)+' 单。若持续 10 分钟约 '+Math.floor(600*value)+' 单。这里只做假设换算，不是生产承诺。';
+}
+id('share').oninput=refresh;id('turns').oninput=refresh;refresh();
+</script>
+<footer><a href="evaluation-start.html">学习入口</a><a href="evaluation-review.html">39 项对照</a><a href="evaluation-scenarios.html">面试场景库</a><a href="verification/54-lab.txt">本轮自测与审查</a><a href="../deploy/production/runbook.md">运行手册</a></footer></main></body></html>

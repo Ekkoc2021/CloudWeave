@@ -1,0 +1,82 @@
+{
+  "synthetic": true,
+  "externalTraffic": false,
+  "jarSha256": "2facc8fb54dadf7f128908974e1d158a33b8d397b6d26124486cfe02b3f04191",
+  "ticket": {
+    "sameAgent": true,
+    "sameSuite": true,
+    "distinctReleases": true,
+    "canaryOk": 2,
+    "fixtureBucket": 77,
+    "fixturePercent": 78,
+    "tools": [
+      "search_tools",
+      "biz_joint"
+    ],
+    "earlyPromotionBlocked": true,
+    "scheduledStatus": 400,
+    "admission": "BLOCKED"
+  },
+  "chat": {
+    "sameAgent": true,
+    "sameSuite": true,
+    "distinctReleases": true,
+    "tools": [],
+    "ciExitCodes": [
+      1,
+      1,
+      0
+    ],
+    "repeatedLive": 3
+  },
+  "independentRollbackDrill": "TRIPPED then stable, manual STOP",
+  "pinnedWorkflow": true,
+  "replayPinned": true,
+  "drain": [
+    503,
+    200
+  ],
+  "bothReady": true,
+  "assembly": "Rechecked persisted baseline, promoted tool release and original job pair after the scheduled-plan rejection. Then ran the separate CHAT gate and drain.",
+  "freshCopyFullRun": {
+    "synthetic": true,
+    "externalTraffic": false,
+    "jarSha256": "2facc8fb54dadf7f128908974e1d158a33b8d397b6d26124486cfe02b3f04191",
+    "ticket": {
+      "sameAgent": true,
+      "sameSuite": true,
+      "distinctReleases": true,
+      "canaryOk": 2,
+      "fixtureBucket": 91,
+      "fixturePercent": 92,
+      "tools": [
+        "search_tools",
+        "biz_joint"
+      ],
+      "earlyPromotionBlocked": true,
+      "scheduledStatus": 400,
+      "admission": "BLOCKED"
+    },
+    "chat": {
+      "sameAgent": true,
+      "sameSuite": true,
+      "distinctReleases": true,
+      "tools": [],
+      "ciExitCodes": [
+        1,
+        1,
+        0
+      ],
+      "repeatedLive": 3
+    },
+    "independentRollbackDrill": "TRIPPED then stable, manual STOP",
+    "pinnedWorkflow": true,
+    "replayPinned": true,
+    "drain": [
+      503,
+      200
+    ],
+    "bothReady": true,
+    "elapsedSeconds": 14.243
+  }
+}

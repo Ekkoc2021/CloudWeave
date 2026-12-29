@@ -17,6 +17,7 @@
 <script defer src="/evaluation-lab.js"></script>
 <script defer src="/studies.js"></script>
 <script defer src="/probes.js"></script>
+<script defer src="/evaluation-alerts.js"></script>
 <script defer src="/evaluation-blind.js"></script>
 <script defer src="/continuity.js"></script>
 <script defer src="/workflows.js"></script>
@@ -527,6 +528,7 @@
       <button data-step="evPlans" aria-pressed="false">6　持续评测</button>
       <button data-step="evBlind" aria-pressed="false">7　独立盲标</button>
       <button data-step="evProbes" aria-pressed="false">8　独立研判</button>
+      <button type="button" data-step="evAlerts" aria-pressed="false">9　质量告警</button>
     </div>
   </div>
   <div class="actions" id="evPaging" hidden>
@@ -696,6 +698,7 @@
       </form>
     </details>
   </div>
+  <section id="evAlerts" hidden class="stack"></section>
   <div id="evProbes" hidden class="stack">
     <form id="evProbeForm" class="panel stack">
       <div class="actions"><label>研判类型<select required id="evProbeKind"></select></label>
@@ -729,6 +732,10 @@
       <div class="actions"><button id="studySubmit" class="primary">执行分析</button><button id="studyExport" type="button" hidden>下载本次报告</button></div>
     </form>
     <div id="studyResult" class="panel stack" hidden aria-live="polite"></div>
+    <details class="panel"><summary>专项保留策略与历史月报</summary>
+      <button type="button" id="studyRollupOpen">读取月报</button>
+      <div id="studyRollup" class="stack"></div>
+    </details>
     <details id="studyPast" class="panel"><summary>本人最近 40 份摘要</summary><div class="stack" id="studyHistory"></div></details>
   </div>
   <div id="evPlans" class="stack" hidden>

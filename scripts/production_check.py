@@ -27,7 +27,8 @@ def submit(key, text, code=202, token=ADMIN, idem=None):
 
 
 def alternate(path, body=None, code=200, token=ADMIN, method=None):
-    url="http://127.0.0.1:8187"+path
+    port = 8197 if os.getenv("CW_LAB_SERIES") == "54" and BASE == "http://127.0.0.1:8196" else 8187
+    url = f"http://127.0.0.1:{port}" + path
     req=urllib.request.Request(url,json.dumps(body).encode() if body else None,method=method,
               headers={"Authorization":"Bearer "+token,"Content-Type":"application/json",
               "Idempotency-Key":uuid.uuid4().hex})
@@ -52,7 +53,7 @@ def candidate(key, ref, revision=1, **extra):
     request(path,dict(expectedRevision=revision,spec=spec),"PUT")
 
 
-def canary(ok):
+def canary(ok, observe=None):
     import zlib
     def choose(prefix):
         # Make the owner's bucket usable for both stable and canary checks.
@@ -62,6 +63,8 @@ def canary(ok):
             if 1<=b<99:return app(name,ok,None)
     key=choose("pilot")
     before=request("/admin/agents/"+key)["activeId"]
+    if observe:
+        observe(key, before)
     fixed=publish("fixed",[call("writer",key)])
     candidate(key,ok)
     view=configure(key,"START")
@@ -85,6 +88,8 @@ def canary(ok):
     promoted=configure(key,"PROMOTE",2)
     assert promoted["candidate"]["ok"]==2 and promoted["stable"]["ok"]==1
     assert request("/admin/agents/"+key)["activeId"]==choice
+    if observe:
+        observe(key, choice)
     candidate(key,ok,revision=2,inputNames=["unexpected"])
     configure(key,"START",3,revision=3,status=400)
     down=choose("trip")

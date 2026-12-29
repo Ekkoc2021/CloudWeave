@@ -1,0 +1,153 @@
+{
+  "status": "pilot stopped after review, exclude from release soak",
+  "synthetic": true,
+  "jar": "2cea4a753f80e35facc0e03d0428a6a839fb58237c14206972419764dd62fe9f",
+  "ramp": [
+    {
+      "mode": "search",
+      "clients": 1,
+      "offered": 0,
+      "outcomes": {
+        "ok": 24
+      }
+    },
+    {
+      "mode": "search",
+      "clients": 4,
+      "offered": 0,
+      "outcomes": {
+        "ok": 48
+      }
+    },
+    {
+      "mode": "search",
+      "clients": 8,
+      "offered": 0,
+      "outcomes": {
+        "ok": 48
+      }
+    },
+    {
+      "mode": "search",
+      "clients": 12,
+      "offered": 0,
+      "outcomes": {
+        "ok": 48
+      }
+    },
+    {
+      "mode": "short",
+      "clients": 1,
+      "offered": 0,
+      "outcomes": {
+        "ok": 24
+      }
+    },
+    {
+      "mode": "short",
+      "clients": 4,
+      "offered": 0,
+      "outcomes": {
+        "ok": 48
+      }
+    },
+    {
+      "mode": "short",
+      "clients": 8,
+      "offered": 0,
+      "outcomes": {
+        "ok": 48
+      }
+    },
+    {
+      "mode": "short",
+      "clients": 12,
+      "offered": 0,
+      "outcomes": {
+        "ok": 48
+      }
+    },
+    {
+      "mode": "smart",
+      "clients": 1,
+      "offered": 0,
+      "outcomes": {
+        "ok": 24
+      }
+    },
+    {
+      "mode": "smart",
+      "clients": 4,
+      "offered": 0,
+      "outcomes": {
+        "ok": 48
+      }
+    },
+    {
+      "mode": "smart",
+      "clients": 8,
+      "offered": 0,
+      "outcomes": {
+        "ok": 48
+      }
+    },
+    {
+      "mode": "smart",
+      "clients": 12,
+      "offered": 0,
+      "outcomes": {
+        "ok": 48
+      }
+    },
+    {
+      "mode": "smart",
+      "clients": 24,
+      "offered": 6,
+      "outcomes": {
+        "ok": 36
+      }
+    },
+    {
+      "mode": "smart",
+      "clients": 24,
+      "offered": 15,
+      "outcomes": {
+        "ok": 90
+      }
+    },
+    {
+      "mode": "smart",
+      "clients": 24,
+      "offered": 30,
+      "outcomes": {
+        "ok": 110,
+        "429/RATE_LIMITED": 70
+      }
+    },
+    {
+      "mode": "smart",
+      "clients": 24,
+      "offered": 30,
+      "outcomes": {
+        "ok": 144,
+        "429/RATE_LIMITED": 36
+      }
+    },
+    {
+      "mode": "short",
+      "clients": 8,
+      "offered": 0,
+      "outcomes": {
+        "429/QPS_LIMIT": 7,
+        "ok": 1
+      }
+    }
+  ],
+  "completed": {
+    "success": 2659,
+    "p50": 496,
+    "p95": 857,
+    "p99": 1133
+  },
+  "seconds": 120.0
+}

@@ -1,0 +1,422 @@
+[
+  {
+    "utc": "2026-12-29T02:32:18.115503+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 74.82,
+        "memory": "333.2MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-b": {
+        "cpuPercent": 73.54,
+        "memory": "323.7MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-pg": {
+        "cpuPercent": 90.99,
+        "memory": "183.1MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 7.76,
+        "memory": "13.68MiB / 96MiB",
+        "pids": 4
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 6.84,
+        "memory": "13.68MiB / 96MiB",
+        "pids": 4
+      }
+    }
+  },
+  {
+    "utc": "2026-12-29T02:37:16.667181+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 51.24,
+        "memory": "354.4MiB / 656MiB",
+        "pids": 65
+      },
+      "cw54-b": {
+        "cpuPercent": 51.82,
+        "memory": "345MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-pg": {
+        "cpuPercent": 109.18,
+        "memory": "263.7MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 9.48,
+        "memory": "15.09MiB / 96MiB",
+        "pids": 3
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 9.43,
+        "memory": "15.15MiB / 96MiB",
+        "pids": 5
+      }
+    }
+  },
+  {
+    "utc": "2026-12-29T02:42:14.843806+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 32.62,
+        "memory": "370.8MiB / 656MiB",
+        "pids": 65
+      },
+      "cw54-b": {
+        "cpuPercent": 31.86,
+        "memory": "356MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-pg": {
+        "cpuPercent": 70.33,
+        "memory": "321MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 5.37,
+        "memory": "17.14MiB / 96MiB",
+        "pids": 5
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 5.21,
+        "memory": "17.21MiB / 96MiB",
+        "pids": 5
+      }
+    }
+  },
+  {
+    "utc": "2026-12-29T02:47:13.042003+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 49.74,
+        "memory": "378.4MiB / 656MiB",
+        "pids": 63
+      },
+      "cw54-b": {
+        "cpuPercent": 48.95,
+        "memory": "364.2MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-pg": {
+        "cpuPercent": 109.27,
+        "memory": "325.7MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 9.74,
+        "memory": "19.41MiB / 96MiB",
+        "pids": 5
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 9.67,
+        "memory": "19.41MiB / 96MiB",
+        "pids": 3
+      }
+    }
+  },
+  {
+    "utc": "2026-12-29T02:52:11.228007+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 45.7,
+        "memory": "386.1MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-b": {
+        "cpuPercent": 45.7,
+        "memory": "371.8MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-pg": {
+        "cpuPercent": 99.84,
+        "memory": "362.4MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 8.29,
+        "memory": "21.12MiB / 96MiB",
+        "pids": 3
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 9.74,
+        "memory": "21.2MiB / 96MiB",
+        "pids": 4
+      }
+    }
+  },
+  {
+    "utc": "2026-12-29T02:57:09.458165+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 23.95,
+        "memory": "386.5MiB / 656MiB",
+        "pids": 65
+      },
+      "cw54-b": {
+        "cpuPercent": 25.3,
+        "memory": "379.7MiB / 656MiB",
+        "pids": 66
+      },
+      "cw54-pg": {
+        "cpuPercent": 53.26,
+        "memory": "290.6MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 3.78,
+        "memory": "22.75MiB / 96MiB",
+        "pids": 4
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 4.68,
+        "memory": "22.79MiB / 96MiB",
+        "pids": 4
+      }
+    }
+  },
+  {
+    "utc": "2026-12-29T03:02:07.677508+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 40.96,
+        "memory": "386.6MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-b": {
+        "cpuPercent": 41.27,
+        "memory": "382MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-pg": {
+        "cpuPercent": 90.27,
+        "memory": "336.4MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 7.18,
+        "memory": "25MiB / 96MiB",
+        "pids": 3
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 5.33,
+        "memory": "25.07MiB / 96MiB",
+        "pids": 4
+      }
+    }
+  },
+  {
+    "utc": "2026-12-29T03:07:05.892991+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 44.58,
+        "memory": "388.5MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-b": {
+        "cpuPercent": 46.27,
+        "memory": "381.7MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-pg": {
+        "cpuPercent": 99.75,
+        "memory": "437.3MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 8.16,
+        "memory": "26.64MiB / 96MiB",
+        "pids": 6
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 9.22,
+        "memory": "26.57MiB / 96MiB",
+        "pids": 3
+      }
+    }
+  },
+  {
+    "utc": "2026-12-29T03:12:04.078378+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 28.04,
+        "memory": "388.5MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-b": {
+        "cpuPercent": 29.42,
+        "memory": "381.8MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-pg": {
+        "cpuPercent": 63.59,
+        "memory": "301.2MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 4.86,
+        "memory": "28.19MiB / 96MiB",
+        "pids": 5
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 5.37,
+        "memory": "28.18MiB / 96MiB",
+        "pids": 4
+      }
+    }
+  },
+  {
+    "utc": "2026-12-29T03:17:02.261264+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 30.6,
+        "memory": "388.6MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-b": {
+        "cpuPercent": 28.72,
+        "memory": "381.8MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-pg": {
+        "cpuPercent": 66.4,
+        "memory": "363.2MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 5.13,
+        "memory": "29.67MiB / 96MiB",
+        "pids": 4
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 4.97,
+        "memory": "29.66MiB / 96MiB",
+        "pids": 3
+      }
+    }
+  },
+  {
+    "utc": "2026-12-29T03:22:00.458492+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 46.45,
+        "memory": "388.6MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-b": {
+        "cpuPercent": 46.92,
+        "memory": "381.9MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-pg": {
+        "cpuPercent": 105.01,
+        "memory": "498.2MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 8.82,
+        "memory": "31.3MiB / 96MiB",
+        "pids": 4
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 9.25,
+        "memory": "31.33MiB / 96MiB",
+        "pids": 4
+      }
+    }
+  },
+  {
+    "utc": "2026-12-29T03:26:58.645169+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 46.48,
+        "memory": "385.4MiB / 656MiB",
+        "pids": 65
+      },
+      "cw54-b": {
+        "cpuPercent": 46.26,
+        "memory": "377.1MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-pg": {
+        "cpuPercent": 102.58,
+        "memory": "352.5MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 9.03,
+        "memory": "31.64MiB / 96MiB",
+        "pids": 3
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 9.42,
+        "memory": "31.34MiB / 96MiB",
+        "pids": 4
+      }
+    }
+  },
+  {
+    "utc": "2026-12-29T03:31:56.853798+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 49.08,
+        "memory": "385.5MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-b": {
+        "cpuPercent": 49.99,
+        "memory": "377.6MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-pg": {
+        "cpuPercent": 110.55,
+        "memory": "497.6MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 9.55,
+        "memory": "33.34MiB / 96MiB",
+        "pids": 4
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 9.68,
+        "memory": "33.07MiB / 96MiB",
+        "pids": 5
+      }
+    }
+  },
+  {
+    "utc": "2026-12-29T03:32:12.913374+00:00",
+    "metrics": {
+      "cw54-a": {
+        "cpuPercent": 2.51,
+        "memory": "385.6MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-b": {
+        "cpuPercent": 2.51,
+        "memory": "377.3MiB / 656MiB",
+        "pids": 64
+      },
+      "cw54-pg": {
+        "cpuPercent": 7.66,
+        "memory": "497.5MiB / 640MiB",
+        "pids": 34
+      },
+      "cw54-a-fixture": {
+        "cpuPercent": 0.04,
+        "memory": "33.34MiB / 96MiB",
+        "pids": 3
+      },
+      "cw54-b-fixture": {
+        "cpuPercent": 0.03,
+        "memory": "33.04MiB / 96MiB",
+        "pids": 3
+      }
+    }
+  }
+]

@@ -13,13 +13,22 @@ from evaluation_live import make_suite, submit, wait
 def main():
     port, tokens = local_environment()
     from resilience_check import app, model
-    admin, member, other = [Client(port, token) for token in tokens]
-    reviewer = Client(port, os.environ["CW_REVIEW_TOKEN"])
+    admin = Client(port, tokens[0])
     assert admin.call("/plans")["minimum"] == 1
     ref = model("ok")
     suite = make_suite(admin, [dict(id="q1", message="synthetic", expected=["OK"])])
     before, current = [wait(admin, submit(admin, suite, app(key, ref, None)))["job"]
                        for key in ("base", "current")]
+    verify_pinned(suite, before, current)
+
+
+def verify_pinned(suite, before, current):
+    """Reuse the CI gate against a pair of completed LIVE jobs on the same synthetic suite."""
+    port, tokens = local_environment()
+    admin, member, other = [Client(port, token) for token in tokens]
+    reviewer = Client(port, os.environ["CW_REVIEW_TOKEN"])
+    assert admin.call("/plans")["minimum"] == 1
+    assert before["releaseId"] != current["releaseId"]
     spec = dict(baseline=current["id"], risk="HIGH", intervalSeconds=1,
                 slots=3, samplePercent=100, tokenBudget=1000)
     plan = admin.call("/plans", spec)

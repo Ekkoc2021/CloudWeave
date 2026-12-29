@@ -1,0 +1,32 @@
+{
+  "synthetic": true,
+  "method": "PostgreSQL cw_run, smartload helper, segment by consecutive creation gap > 1.6 s. Client minute buckets use monotonic completion time.",
+  "appBuild": "2facc8fb54dadf7f128908974e1d158a33b8d397b6d26124486cfe02b3f04191",
+  "dockerImage": "sha256:5bdb86beee9718c55850e5d144a60f58c38bb24674287bf9cedece6359b71a70",
+  "client": {
+    "startUtc": "2026-12-29T02:32:02.435391Z",
+    "elapsedSeconds": 3600.413,
+    "success": 84770,
+    "assertionFailures": 15
+  },
+  "server": {
+    "rampLastUtc": "2026-12-29T02:31:58.701804Z",
+    "firstUtc": "2026-12-29T02:32:03.569971Z",
+    "lastUtc": "2026-12-29T03:32:03.543463Z",
+    "completed": 84770,
+    "failed": 15,
+    "reservedAfter": 0,
+    "code": "HTTP_UNAVAILABLE",
+    "rangeWorkerMs": [
+      191,
+      401
+    ],
+    "toolTimeoutMs": 2500,
+    "databaseSizeAfter": "762 MB",
+    "warnByReplica": [
+      8,
+      7
+    ]
+  },
+  "timingNote": "使用客户端开始时间加 3600 秒直接截取服务端创建时间，少算 32 条成功。在追加对照负载之前，按两批间隔独立核对数据库分组。结果只作批级核对，不包含逐请求关联键或原文。"
+}

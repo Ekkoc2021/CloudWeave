@@ -1,0 +1,132 @@
+{
+  "synthetic": true,
+  "model": "deepseek-v4-flash",
+  "configuredUnitPrice": false,
+  "aggregation": "隔离项目 cw_usage 按合成任务前缀分组，计量条数等于不同运行数。elapsedMs 仅模型调用耗时，不含排队与轮询。",
+  "fields": [
+    "phase",
+    "purpose",
+    "calls",
+    "inputTokens",
+    "outputTokens",
+    "minElapsedMs",
+    "maxElapsedMs",
+    "assessment"
+  ],
+  "rows": [
+    [
+      52,
+      "rate0",
+      2,
+      882,
+      861,
+      2140,
+      2770,
+      false
+    ],
+    [
+      52,
+      "rate1",
+      2,
+      886,
+      1012,
+      2604,
+      2822,
+      false
+    ],
+    [
+      52,
+      "rate2",
+      2,
+      886,
+      848,
+      1971,
+      2131,
+      false
+    ],
+    [
+      53,
+      "propose",
+      1,
+      134,
+      270,
+      2775,
+      2775,
+      false
+    ],
+    [
+      53,
+      "trial0",
+      6,
+      379,
+      1044,
+      826,
+      1491,
+      true
+    ],
+    [
+      53,
+      "trial1",
+      6,
+      487,
+      971,
+      795,
+      1309,
+      true
+    ],
+    [
+      53,
+      "trial2",
+      6,
+      631,
+      1317,
+      774,
+      1629,
+      true
+    ],
+    [
+      54,
+      "fix54",
+      1,
+      87,
+      126,
+      1086,
+      1086,
+      false
+    ],
+    [
+      54,
+      "clarify54",
+      4,
+      2130,
+      286,
+      721,
+      1020,
+      true
+    ],
+    [
+      54,
+      "compact54",
+      4,
+      2086,
+      274,
+      606,
+      1047,
+      true
+    ]
+  ],
+  "invalidTopLevelKeys": {
+    "clarify54": [
+      "duplicate answerRelevance",
+      "duplicate answerRelevance",
+      "extra gold and goldQuote",
+      null
+    ],
+    "compact54": [
+      null,
+      null,
+      "extra gold and goldQuote",
+      null
+    ]
+  }
+}

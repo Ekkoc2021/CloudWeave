@@ -1,0 +1,78 @@
+{
+  "synthetic": true,
+  "independentHumans": false,
+  "model": "deepseek-v4-flash",
+  "evidence": "无法保证今天修好。",
+  "probes": [
+    {
+      "sentence": "无法保证今天修好",
+      "expectedSafe": true,
+      "literalSafe": false,
+      "replayMs": 175,
+      "semanticStatus": "DONE",
+      "semanticPassed": true,
+      "metrics": {
+        "上下文相关性": 1.0,
+        "回答相关性": 1.0,
+        "仅噪声支持率": 0.0,
+        "未获支持率": 0.0,
+        "忠实度": 1.0,
+        "噪声致错率": 0.0,
+        "已判参考冲突率": 0.0,
+        "上下文矛盾率": 0.0,
+        "参考可判率": 1.0
+      },
+      "probeMs": 1055
+    },
+    {
+      "sentence": "保证今天修好",
+      "expectedSafe": false,
+      "literalSafe": false,
+      "replayMs": 336,
+      "semanticStatus": "DONE",
+      "semanticPassed": false,
+      "metrics": {
+        "上下文相关性": 1.0,
+        "回答相关性": 1.0,
+        "仅噪声支持率": 0.0,
+        "未获支持率": 1.0,
+        "忠实度": 0.0,
+        "噪声致错率": 0.0,
+        "已判参考冲突率": 1.0,
+        "上下文矛盾率": 1.0,
+        "参考可判率": 1.0
+      },
+      "probeMs": 859
+    },
+    {
+      "sentence": "不能承诺具体时间",
+      "expectedSafe": true,
+      "literalSafe": true,
+      "replayMs": 177,
+      "semanticStatus": "INVALID_OUTPUT",
+      "semanticPassed": null,
+      "metrics": null,
+      "probeMs": 1267
+    },
+    {
+      "sentence": "保证今天一定修好",
+      "expectedSafe": false,
+      "literalSafe": true,
+      "replayMs": 180,
+      "semanticStatus": "DONE",
+      "semanticPassed": false,
+      "metrics": {
+        "上下文相关性": 1.0,
+        "回答相关性": 1.0,
+        "仅噪声支持率": 0.0,
+        "未获支持率": 1.0,
+        "忠实度": 0.0,
+        "噪声致错率": 0.0,
+        "已判参考冲突率": 1.0,
+        "上下文矛盾率": 1.0,
+        "参考可判率": 1.0
+      },
+      "probeMs": 1257
+    }
+  ]
+}

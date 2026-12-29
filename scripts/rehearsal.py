@@ -7,12 +7,14 @@ import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-NETWORK = "cw2530-test"
-DB = "cw2530-pg"
-IMAGE = "cw2530-app:drill"
+FINAL = os.environ.get("CW_LAB_SERIES") == "54"
+PREFIX = "cw54" if FINAL else "cw2530"
+NETWORK = PREFIX + "-test"
+DB = PREFIX + "-pg"
+IMAGE = PREFIX + "-app:drill"
 HARDEN = ["--read-only", "--security-opt", "no-new-privileges", "--cap-drop", "ALL",
           "--user", "65532:65532", "--tmpfs", "/tmp:rw,nosuid,nodev,size=72m,mode=1777"]
-LABEL = "cloudweave.lab=stages25-30"
+LABEL = "cloudweave.lab=stage54" if FINAL else "cloudweave.lab=stages25-30"
 
 
 def docker(*args, data=b"", show=False):
@@ -29,7 +31,7 @@ def settings(values):
 def provision(run):
     run("network", "create", "--internal", "--label", LABEL, NETWORK)
     run("run", "--pull=never", "-d", "--name", DB, "--network", NETWORK, "--label", LABEL,
-        "--cpus", "1.4", "--memory", "880m", "--pids-limit", "160",
+        "--cpus", "1.4", "--memory", "640m" if FINAL else "880m", "--pids-limit", "160",
         "--env-file", "/dev/stdin", "-v", "/var/lib/postgresql/data",
         os.environ["CW_LAB_PG"], "-c", "shared_preload_libraries=pg_stat_statements",
         data=settings(dict(POSTGRES_USER="cloudweave", POSTGRES_DB="cloudweave",
@@ -43,12 +45,14 @@ def fixtures():
     # Only a numeric request counter is reachable over the private bridge.
     def module(filename):
         return (ROOT/"scripts"/filename).read_text("utf8")
+    protocol = "HTTP/1.1" if FINAL and os.getenv("CW_LAB_TOOL_HTTP") == "keep" else "HTTP/1.0"
     return f"""
 import threading, types, http.server
 model=types.ModuleType('chat')
 http_tool=types.ModuleType('tool')
 exec({module("model_fixture.py")!r}, model.__dict__)
 exec({module("http_fixture.py")!r}, http_tool.__dict__)
+http_tool.Fixture.protocol_version = {protocol!r}
 class Counter(http_tool.Fixture):
     def do_GET(self):
         self.reply(http_tool.count) if self.path=='/count' else self.send_error(404)
@@ -64,7 +68,7 @@ http.server.ThreadingHTTPServer(('0.0.0.0',18198),Counter).serve_forever()
 def replica(run, slot):
     if slot not in ("a", "b"):
         raise ValueError("expected lab slot a or b")
-    name = "cw2530-"+slot
+    name = PREFIX+"-"+slot
     config = json.loads((ROOT/"deploy/test-resilience.json").read_text("utf8"))
     extra = json.loads((ROOT/"deploy/test-studio.json").read_text("utf8"))["cw"]
     cw = config["cw"]
@@ -78,13 +82,30 @@ def replica(run, slot):
                "quota-window": "SECOND", "events": {"notify-enabled": True}})
     env = {key: os.environ[key] for key in (
         "CW_DB_PASSWORD", "CW_ADMIN_TOKEN", "CW_USER_TOKEN", "CW_SECOND_TOKEN")}
-    env.update(CW_BIND="0.0.0.0", CW_DB_URL="jdbc:postgresql://cw2530-pg:5432/cloudweave",
+    if FINAL:
+        cw["clients"] = [
+            dict(project=p, client=c, user=u, admin=a, token=os.environ[t])
+            for p, c, u, a, t in [
+                ("line-a", "console", "maintainer", True, "CW_ADMIN_TOKEN"),
+                ("line-a", "portal", "staff", False, "CW_USER_TOKEN"),
+                ("line-b", "console", "maintainer", True, "CW_SECOND_TOKEN"),
+                ("line-a", "audit", "inspector", True, "CW_REVIEW_TOKEN")]]
+        cw["evaluation"] = {"plans-enabled": True, "plans-tick-ms": 1000,
+                            "plans-min-seconds": 1, "alerts-tick-ms": 1000}
+    env.update(CW_BIND="0.0.0.0", CW_DB_URL=f"jdbc:postgresql://{DB}:5432/cloudweave",
                CW_CHAT_KEY="fixture-only", CW_EMBED_KEY="fixture-only",
                SPRING_APPLICATION_JSON=json.dumps(config, separators=(",", ":")),
                SPRING_FLYWAY_ENABLED="true" if slot == "a" else "false")
     run("run", "--pull=never", "-d", "--name", name, "--label", LABEL, "--network", NETWORK,
-        "--cpus", "1.0", "--memory", "760m", "--pids-limit", "160", *HARDEN,
+        "--cpus", "1.0", "--memory", "656m" if FINAL else "760m", "--pids-limit", "160", *HARDEN,
         "--env-file", "/dev/stdin", IMAGE, data=settings(env), show=False)
+    sidecar(run, slot)
+
+
+def sidecar(run, slot):
+    if slot not in ("a", "b"):
+        raise ValueError("unexpected fixture slot")
+    name = PREFIX+"-"+slot
     run("run", "--pull=never", "-d", "--name", name+"-fixture", "--label", LABEL,
         "--network", "container:"+name, "--cpus", "0.3", "--memory", "96m",
         "--pids-limit", "64", *HARDEN, os.environ["CW_LAB_PY"],
@@ -93,10 +114,14 @@ def replica(run, slot):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["database", "a", "b"])
+    parser.add_argument("action", choices=["database", "a", "b", "fixture-a", "fixture-b"])
     action = parser.parse_args().action
     if action == "database":
         provision(docker)
+    elif action.startswith("fixture-"):
+        if not FINAL:
+            raise SystemExit("Only the stage 54 lab supports fixture-only starts")
+        sidecar(docker, action[-1])
     else:
         replica(docker, action)
 

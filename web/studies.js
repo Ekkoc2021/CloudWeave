@@ -26,7 +26,7 @@
     ++epoch;
     catalog=[]; candidates=[]; chosen=[]; reset();
     input.value=el('studyFile').value='';
-    for(const key of ['studyKind','studyJob','studyHistory','studyChosen','studySettings','studyHint']) el(key).replaceChildren();
+    for(const key of ['studyKind','studyJob','studyHistory','studyChosen','studySettings','studyHint','studyRollup']) el(key).replaceChildren();
   }
   function parse(){
     if(new Blob([input.value]).size>1048576) throw Error('请拆分输入，单次总请求不得超过 1 MiB');
@@ -107,6 +107,16 @@
       populate(jobs);example();await history(seq);
     }catch(e){if(current(seq))notify(e.message);}
   }
+  listen(el('studyRollupOpen'),'click',async()=>{
+    const n=epoch, data=await read('/studies/archive');
+    if(!current(n))return;
+    const box=el('studyRollup');
+    box.replaceChildren(make('p',data.enabled
+      ?'专项摘要保留 '+data.hotDays+' 天，之后仅保留 UTC 月度统计 '+data.coldMonths+' 个月。'
+      :'专项月报自动归档未启用。'));
+    box.append(make('small','仅含本人授权范围，最多列出最近 240 项。原始评测、研判、审计与计量另行保管。'));
+    for(const row of data.buckets)box.append(make('p',row.month.slice(0,7)+' · '+row.kind+' · 通过 '+row.passed+' / '+row.total));
+  });
   const watch=new MutationObserver(load);
   for(const node of [tab,el('evaluations')])watch.observe(node,{attributes:true,attributeFilter:['hidden']});
   el('studyKind').onchange=example;

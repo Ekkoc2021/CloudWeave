@@ -1,0 +1,410 @@
+{
+  "schema": 1,
+  "mix": {
+    "studies": 2,
+    "modules": 1,
+    "plans": 1
+  },
+  "windowSeconds": 15.0,
+  "attribution": "request start; all attempts, including errors; nearest rank",
+  "runs": [
+    {
+      "mode": "sweep",
+      "workers": 1,
+      "seconds": 10.0,
+      "requests": 2278,
+      "errors": 0,
+      "rps": 227.8,
+      "successRps": 227.8,
+      "p50Ms": 2.5545,
+      "p95Ms": 7.684,
+      "p99Ms": 45.2374,
+      "maxMs": 113.2549,
+      "byRoute": {
+        "studies": 1139,
+        "modules": 570,
+        "plans": 569
+      },
+      "errorTypes": {},
+      "windows": [
+        {
+          "startSecond": 0.0,
+          "seconds": 10.0,
+          "requests": 2278,
+          "errors": 0,
+          "rps": 227.8,
+          "successRps": 227.8,
+          "p50Ms": 2.5545,
+          "p95Ms": 7.684,
+          "p99Ms": 45.2374,
+          "maxMs": 113.2549,
+          "byRoute": {
+            "studies": 1139,
+            "modules": 570,
+            "plans": 569
+          },
+          "errorTypes": {}
+        }
+      ],
+      "drainMs": 2.184
+    },
+    {
+      "mode": "sweep",
+      "workers": 2,
+      "seconds": 10.0,
+      "requests": 5027,
+      "errors": 0,
+      "rps": 502.7,
+      "successRps": 502.7,
+      "p50Ms": 2.7824,
+      "p95Ms": 8.3619,
+      "p99Ms": 43.2011,
+      "maxMs": 50.2375,
+      "byRoute": {
+        "studies": 2513,
+        "modules": 1257,
+        "plans": 1257
+      },
+      "errorTypes": {},
+      "windows": [
+        {
+          "startSecond": 0.0,
+          "seconds": 10.0,
+          "requests": 5027,
+          "errors": 0,
+          "rps": 502.7,
+          "successRps": 502.7,
+          "p50Ms": 2.7824,
+          "p95Ms": 8.3619,
+          "p99Ms": 43.2011,
+          "maxMs": 50.2375,
+          "byRoute": {
+            "studies": 2513,
+            "modules": 1257,
+            "plans": 1257
+          },
+          "errorTypes": {}
+        }
+      ],
+      "drainMs": 6.479
+    },
+    {
+      "mode": "sweep",
+      "workers": 4,
+      "seconds": 10.0,
+      "requests": 10785,
+      "errors": 0,
+      "rps": 1078.5,
+      "successRps": 1078.5,
+      "p50Ms": 2.2242,
+      "p95Ms": 9.387,
+      "p99Ms": 36.0365,
+      "maxMs": 66.6284,
+      "byRoute": {
+        "studies": 5393,
+        "modules": 2696,
+        "plans": 2696
+      },
+      "errorTypes": {},
+      "windows": [
+        {
+          "startSecond": 0.0,
+          "seconds": 10.0,
+          "requests": 10785,
+          "errors": 0,
+          "rps": 1078.5,
+          "successRps": 1078.5,
+          "p50Ms": 2.2242,
+          "p95Ms": 9.387,
+          "p99Ms": 36.0365,
+          "maxMs": 66.6284,
+          "byRoute": {
+            "studies": 5393,
+            "modules": 2696,
+            "plans": 2696
+          },
+          "errorTypes": {}
+        }
+      ],
+      "drainMs": 36.396
+    },
+    {
+      "mode": "sweep",
+      "workers": 8,
+      "seconds": 10.0,
+      "requests": 11865,
+      "errors": 0,
+      "rps": 1186.5,
+      "successRps": 1186.5,
+      "p50Ms": 2.9772,
+      "p95Ms": 48.1479,
+      "p99Ms": 63.1482,
+      "maxMs": 81.9838,
+      "byRoute": {
+        "studies": 5933,
+        "modules": 2966,
+        "plans": 2966
+      },
+      "errorTypes": {},
+      "windows": [
+        {
+          "startSecond": 0.0,
+          "seconds": 10.0,
+          "requests": 11865,
+          "errors": 0,
+          "rps": 1186.5,
+          "successRps": 1186.5,
+          "p50Ms": 2.9772,
+          "p95Ms": 48.1479,
+          "p99Ms": 63.1482,
+          "maxMs": 81.9838,
+          "byRoute": {
+            "studies": 5933,
+            "modules": 2966,
+            "plans": 2966
+          },
+          "errorTypes": {}
+        }
+      ],
+      "drainMs": 3.831
+    },
+    {
+      "mode": "soak",
+      "workers": 8,
+      "seconds": 180.0,
+      "requests": 257026,
+      "errors": 0,
+      "rps": 1427.922,
+      "successRps": 1427.922,
+      "p50Ms": 2.9325,
+      "p95Ms": 23.8222,
+      "p99Ms": 54.4709,
+      "maxMs": 75.7594,
+      "byRoute": {
+        "studies": 128514,
+        "modules": 64255,
+        "plans": 64257
+      },
+      "errorTypes": {},
+      "windows": [
+        {
+          "startSecond": 0.0,
+          "seconds": 15.0,
+          "requests": 21682,
+          "errors": 0,
+          "rps": 1445.467,
+          "successRps": 1445.467,
+          "p50Ms": 2.5526,
+          "p95Ms": 40.5185,
+          "p99Ms": 57.3603,
+          "maxMs": 69.6404,
+          "byRoute": {
+            "studies": 10842,
+            "modules": 5420,
+            "plans": 5420
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 15.0,
+          "seconds": 15.0,
+          "requests": 21752,
+          "errors": 0,
+          "rps": 1450.133,
+          "successRps": 1450.133,
+          "p50Ms": 2.6097,
+          "p95Ms": 33.9772,
+          "p99Ms": 56.8828,
+          "maxMs": 74.7828,
+          "byRoute": {
+            "modules": 5438,
+            "studies": 10875,
+            "plans": 5439
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 30.0,
+          "seconds": 15.0,
+          "requests": 21477,
+          "errors": 0,
+          "rps": 1431.8,
+          "successRps": 1431.8,
+          "p50Ms": 2.9884,
+          "p95Ms": 26.9217,
+          "p99Ms": 51.6138,
+          "maxMs": 75.7594,
+          "byRoute": {
+            "studies": 10738,
+            "modules": 5370,
+            "plans": 5369
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 45.0,
+          "seconds": 15.0,
+          "requests": 21240,
+          "errors": 0,
+          "rps": 1416.0,
+          "successRps": 1416.0,
+          "p50Ms": 3.3528,
+          "p95Ms": 19.9951,
+          "p99Ms": 46.4677,
+          "maxMs": 59.2826,
+          "byRoute": {
+            "plans": 5309,
+            "studies": 10620,
+            "modules": 5311
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 60.0,
+          "seconds": 15.0,
+          "requests": 20789,
+          "errors": 0,
+          "rps": 1385.933,
+          "successRps": 1385.933,
+          "p50Ms": 3.6398,
+          "p95Ms": 16.0672,
+          "p99Ms": 43.0252,
+          "maxMs": 62.3223,
+          "byRoute": {
+            "modules": 5197,
+            "studies": 10395,
+            "plans": 5197
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 75.0,
+          "seconds": 15.0,
+          "requests": 21777,
+          "errors": 0,
+          "rps": 1451.8,
+          "successRps": 1451.8,
+          "p50Ms": 2.616,
+          "p95Ms": 40.5448,
+          "p99Ms": 56.6217,
+          "maxMs": 64.4415,
+          "byRoute": {
+            "studies": 10889,
+            "plans": 5445,
+            "modules": 5443
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 90.0,
+          "seconds": 15.0,
+          "requests": 21871,
+          "errors": 0,
+          "rps": 1458.067,
+          "successRps": 1458.067,
+          "p50Ms": 2.5811,
+          "p95Ms": 37.2236,
+          "p99Ms": 56.7495,
+          "maxMs": 70.806,
+          "byRoute": {
+            "studies": 10935,
+            "plans": 5468,
+            "modules": 5468
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 105.0,
+          "seconds": 15.0,
+          "requests": 21289,
+          "errors": 0,
+          "rps": 1419.267,
+          "successRps": 1419.267,
+          "p50Ms": 2.8715,
+          "p95Ms": 28.0154,
+          "p99Ms": 53.9275,
+          "maxMs": 66.2562,
+          "byRoute": {
+            "studies": 10646,
+            "modules": 5320,
+            "plans": 5323
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 120.0,
+          "seconds": 15.0,
+          "requests": 21394,
+          "errors": 0,
+          "rps": 1426.267,
+          "successRps": 1426.267,
+          "p50Ms": 3.1533,
+          "p95Ms": 19.0099,
+          "p99Ms": 50.9395,
+          "maxMs": 71.3339,
+          "byRoute": {
+            "studies": 10696,
+            "modules": 5350,
+            "plans": 5348
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 135.0,
+          "seconds": 15.0,
+          "requests": 21274,
+          "errors": 0,
+          "rps": 1418.267,
+          "successRps": 1418.267,
+          "p50Ms": 3.2891,
+          "p95Ms": 23.7998,
+          "p99Ms": 47.8255,
+          "maxMs": 60.8363,
+          "byRoute": {
+            "modules": 5319,
+            "studies": 10637,
+            "plans": 5318
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 150.0,
+          "seconds": 15.0,
+          "requests": 21428,
+          "errors": 0,
+          "rps": 1428.533,
+          "successRps": 1428.533,
+          "p50Ms": 3.1661,
+          "p95Ms": 19.3645,
+          "p99Ms": 49.3146,
+          "maxMs": 61.3802,
+          "byRoute": {
+            "studies": 10715,
+            "modules": 5357,
+            "plans": 5356
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 165.0,
+          "seconds": 15.0,
+          "requests": 21053,
+          "errors": 0,
+          "rps": 1403.533,
+          "successRps": 1403.533,
+          "p50Ms": 3.0594,
+          "p95Ms": 24.1083,
+          "p99Ms": 51.5724,
+          "maxMs": 63.3834,
+          "byRoute": {
+            "modules": 5262,
+            "studies": 10526,
+            "plans": 5265
+          },
+          "errorTypes": {}
+        }
+      ],
+      "drainMs": 40.69
+    }
+  ]
+}

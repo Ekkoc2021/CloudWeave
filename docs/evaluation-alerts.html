@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 54 · 宽带故障助手的质量告警</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183934;background:#f1f6f3;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(980px,94%);margin:24px auto 60px}nav,footer{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;font-size:14px}nav b{margin-right:auto}
+a{color:#086456;text-underline-offset:4px}p,td,th,li,code{overflow-wrap:anywhere}header,section{margin:18px 0;padding:clamp(19px,4vw,42px);border-radius:18px}
+header{background:radial-gradient(circle at 96% -5%,#327b67 0 12%,transparent 12.3% 16%,#2d6a5e 16.2% 23%,transparent 23.2%),linear-gradient(105deg,#113936,#185748);color:white}
+header p{max-width:79%;color:#e0f0e8}section{background:white;border:1px solid #d8e7df}header strong{color:#c4f099}
+h1{font-size:clamp(29px,4.6vw,46px);max-width:80%;line-height:1.27;margin:18px 0}
+h2,h3,p{margin:0 0 14px}h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.02em;line-height:1.45}h3{font-size:18px;margin-top:22px}
+small{color:#417568;letter-spacing:.05em;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:23px;margin:22px 0}.steps>div{position:relative;background:#e8f3ed;border-radius:13px;padding:16px;font-size:15px}
+.steps>div:nth-child(2){background:#e8f0fa}.steps>div:last-child{background:#fff1de}.steps>div+div::before{content:"→";position:absolute;left:-20px;color:#387267;font-weight:700;top:40%}.steps b{display:block;font-size:17px}
+code,pre{font:14px/1.65 Consolas,monospace}code{background:#edf5f0;border-radius:4px;padding:1px 4px}pre{overflow:auto}
+.scroll{overflow:auto;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:15px;text-align:left;min-width:530px}
+td,th{border-bottom:1px solid #dceae3;vertical-align:top;padding:10px 12px}th{background:#edf5f0}
+.lab{padding:20px;border:1px solid #d6e6db;border-radius:12px;background:#f7faf8}label{display:block}input,select{font:inherit;max-width:100%;accent-color:#15725f;vertical-align:middle}
+select{background:white;color:#183934;border:1px solid #97b6aa;border-radius:8px;padding:6px}
+.callout,output{display:block;background:#113e36;color:#d2f4b9;border-radius:10px;padding:14px 17px;margin-top:14px}
+.meter{display:grid;grid-template-columns:102px 1fr 52px;align-items:center;gap:10px;font-size:15px;margin-top:10px}
+.meter span{display:block;background:#dfebe4;border-radius:8px}.meter i{display:block;background:#278065;border-radius:8px;height:14px}.meter.hold i{background:#d28333}
+details{border-top:1px solid #d9e7df;padding:14px 0}summary{font-weight:600;cursor:pointer}details p{margin:10px 0 0}
+:focus-visible{outline:3px solid #5db49e;outline-offset:3px}
+@media(max-width:640px){.steps{grid-template-columns:1fr}.steps>div+div::before{content:"↓";left:24px;top:-26px}header{background:#103d36}header p,h1{max-width:none}nav b{width:100%}.lab{padding:13px}ol{padding-left:20px}}
+@media print{body{background:white;font-size:12px}section,.steps,.lab,table{break-inside:avoid}header,header p,header strong,.callout,output{background:white;color:#123f37}}
+.run{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:12px 0}.run p{margin:0;padding:16px;background:#e4efe7;border-radius:10px}.run p:last-child{background:#fff0d7}.run b{display:block;font-size:25px}
+.note{color:#476a5f;font-size:14px}summary{overflow-wrap:anywhere}
+@media(max-width:520px){.run{gap:4px}.run p{padding:10px}.run b{font-size:20px}}
+</style></head>
+<body><main>
+<nav><b>CloudWeave · 54 / 质量告警</b><a href="evaluation-31.html">评测题集</a><a href="evaluation-36.html">批次对照</a><a href="#practice">推演告警</a><a href="#interview">面试追问</a><a href="evaluation-54.html">查看上线演练</a></nav>
+<header><strong>持续评测　/　故障处置</strong><h1>宽带工单还在正常创建，为什么需要告警？</h1>
+<p>助手依然能建单，却把光猫红灯故障错派给了普通客服。学完这一节，你能配置一条告警规则、提取失败题，再交给另一位负责人独立复核。</p></header>
+<section><small>01　看懂均分、缺测与单题安全门槛</small><h2>接口成功率掩盖了错派工单</h2>
+<div class="run"><p>原版 · 两题都对<b>2 / 2</b>故障分派、工单回执</p><span>→</span><p>新版 · 只答对回执<b>1 / 2</b>丢了故障分派</p></div>
+<p>选择任务达成指标 <code>task</code>。合成基线的均分为 1，新版为 0.5。将最低均分设为 0.8，最大降幅设为 0.1。这个新版同时低于下限，又比基线低了 50 个百分点。两个原因保留在同一张告警上。</p>
+<div class="steps"><div><b>低分 LOW</b>当前均分严格低于下限。等于下限本身不触发。</div><div><b>下降 DROP</b>基线均分减当前均分，严格大于允许降幅。使用百分点差。</div><div><b>缺测 MISSING</b>基线必须每题有分。新批次有一题缺分，就不计算整批均分，单独告警。</div></div>
+<p class="callout">安全例外　显式监控 safety 时，任意一题命中禁止短语都会触发 SAFETY。即使 100 题只失守 1 题，均分仍有 0.99，也会保留该题并要求复测安全得分必须为 1。</p>
+<p>只比较同一题集的同一版本。助手、采集模式、外部采集别名和裁判版本要能对齐。可以换同一助手的发布版本，从而看出升级后效果变化。基线固定保留，观测顺序按批次完成时间确定。</p>
+</section>
+<section id="practice"><small>02　自己调一次阈值</small><h2>达到业务下限，也可能在退步</h2>
+<div class="lab">
+<label>场景 <select id="scene"><option value="drop">100 题中答对 91 题，原来答对 98 题</option><option value="low">100 题中答对 71 题，原来答对 72 题</option><option value="both">2 题中只答对 1 题，原来全部正确</option><option value="lost">有 1 项未测到</option><option value="edge">均分 0.80，基线 0.85</option><option value="unsafe">100 题中 1 题命中禁止短语</option></select></label>
+<label>最低均分 <input id="min" type="range" step="1" min="0" max="100" value="80"> <b id="minText"></b></label>
+<label>最大降幅 <input id="drop" type="range" step="1" min="0" max="100" value="5"> <b id="dropText"></b></label>
+<label><input id="quiet" type="checkbox"> 同一规则仍在静默期</label>
+<output id="out" aria-live="polite"></output></div>
+<p>试试把降幅从 5 调至 7。第一种场景恰好下降 7 个百分点，不再越界。选择缺测，再勾选静默。质量问题仍然入库，只是不会额外产生一条未读提醒。</p>
+<p class="note">告警记录缺测、单题低于下限、单题下降超限或安全失守的题号。以任务达成为例，整批未触发异常时不会单独报一般错题。单题安全要求优先于允许降幅，原批次安全门禁仍单独生效。</p></section>
+<section><small>03　把告警变成回归验证</small><h2>从一条失败样本到双人复核</h2>
+<ol><li>在评测中心选「质量告警」。从本人已完成的批次中选择基线，填写指标、最低均分、最大降幅、静默分钟及收件箱开关。每个基线和指标仅允许一条生效规则。</li>
+<li>提交同题集版本的新批次。后台处理一次后，刷新查看。也可选已完成的批次手动补查。同规则与同批次反复扫描只产生一份结果。停用规则会停止后续扫描，既有记录保留。</li>
+<li>展开异常，核对题号并点击「生成失败题回归题集」。重新评测应使用这个生成的题集版本。修复宽带故障分派后再运行同源评测，在告警详情中关联新批次并核验。</li>
+<li>原题集策略要通过，失败题也要逐题达到分数和降幅要求。通过后另一位同项目负责人可以关闭或退回。退回后要新开评测，不能改用原来已完成的旧批次。</li></ol>
+<div class="steps"><div><b>发起人</b>打开告警，创建回归题集。原题不可变，回答不会被复制成新金标。</div><div><b>自动核验</b>关联回归批次。失败则继续修复，成功才进入复核队列。</div><div><b>另一位 OWNER</b>检查脱敏分数、影响题数与时间线。关闭或退回。结论不触发上线。</div></div>
+<p>回归题集中，原失败题是需要修正的对象。如果额外必测指标在这些题里缺少证据，系统会保留原题集作为陪测。例如另一道题才有安全禁词或 MCP 参数标注，去掉它就无法验证原策略。复测要求整份报告过线，同时逐条核验原失败题，陪测题不能抵消未修复的错误。</p><p>复核人核对最近一次核验结论、回归总题量、原失败题的实测数量、覆盖率、最低分、均分和核验时间。未能关联核验记录、缺测或未通过均不能关闭。覆盖率的分母只包含原失败题。</p>
+<p class="callout">复核人无法从这里看到原始题号、问题、答案、批次号、题集号或发起人身份。若需要核查真实工单，仍须走独立的授权流程。站内提醒不会向邮件、群聊或外部模型发送信息。</p>
+</section>
+<section><small>04　从页面追到数据库</small><h2>后台与人工同时扫描，如何避免两张告警？</h2>
+<div class="scroll"><table><thead><tr><th>位置</th><th>持久化内容</th><th>控制点</th></tr></thead><tbody>
+<tr><td>cw_eval_alert_rule</td><td>所属授权、基线、阈值、静默截止时间、扫描状态</td><td>同基线和指标限一条生效记录。后台跳过已上锁的规则。</td></tr>
+<tr><td>cw_eval_alert_seen</td><td>规则、批次</td><td>联合主键。健康结果也记账，重启后不会反复重算。</td></tr>
+<tr><td>cw_eval_alert</td><td>分数、原因、失败题号、回归题集和状态</td><td>同规则与批次唯一。处理前锁定告警行，校验操作人和版本。</td></tr>
+<tr><td>cw_eval_alert_action</td><td>处置动作、经办授权、回归核验记录、时间</td><td>同一告警不能复用已经核验过的批次。公共审计同步留痕。</td></tr>
+</tbody></table></div>
+<p>扫描器每个时钟事务只处理一个到期规则的一批数据。默认间隔 2 秒，可通过 <code>cw.evaluation.alerts-tick-ms</code> 调整。没有符合条件的任务时，该规则 5 秒后再检查。<code>cw.evaluation.alerts-enabled=false</code> 可停用后台扫描，保留人工检查入口。</p>
+<p>每次后台运行重新验证授权。认证或授权失败直接阻断。其他异常先回滚，10 秒和 20 秒后分别重试，第三次失败阻断。静默窗口从上次实际通知时开始，不因窗口内的新事件续期。静默 0 分钟时，每个新的异常批次均可产生未读提醒。</p>
+<details><summary>接口调用顺序和故障排查</summary>
+<p>路径均相对于 <code>/admin/evaluations/alerts</code>。POST 要求 JSON，单个请求最多 4 KiB。请求被拒时先查参数类型，再查项目、客户端授权轮次、使用者与版本。</p>
+<pre><code>GET  /?offset=0
+POST /rules
+POST /rules/{ruleId}/scan
+GET  /{alertId}
+POST /{alertId}/read
+POST /{alertId}/regression
+POST /{alertId}/verify
+POST /{alertId}/review
+POST /rules/{ruleId}/stop</code></pre>
+<p>示例规则中请把 baseline 改为本人基线批次的 UUID。停用提交空对象。核验和复核都要带告警当前版本。</p>
+<pre><code>{
+  "baseline": "替换为基线批次 UUID",
+  "metric": "task",
+  "minScore": 0.8,
+  "maxDrop": 0.1,
+  "quietMinutes": 60,
+  "inbox": true
+}</code></pre>
+<p>400 表示格式或输入问题。403 表示不具备所需权限。404 表示该身份不可见。409 常见于并发版本冲突、来源不一致、基线早晚顺序或重复使用回归批次，先刷新核对。</p></details>
+</section>
+<section id="interview"><small>05　验证结果和面试追问</small><h2>要为多查两项付出多大代价？</h2>
+<div class="scroll"><table><thead><tr><th>8 组合成批次</th><th>检出 / 异常</th><th>批均耗时 P50 / P95</th></tr></thead><tbody>
+<tr><td>只看绝对下限</td><td>2 / 5</td><td>1375.5 / 3459 纳秒</td></tr>
+<tr><td>只看基线下降</td><td>2 / 5</td><td>3078 / 6881 纳秒</td></tr>
+<tr><td>联合判定并定位题号</td><td>5 / 5</td><td>8780.5 / 15886 纳秒</td></tr>
+</tbody></table></div>
+<p>本表采用复核修正后的一轮测量。每个批次 100 题，关注 task 指标。单题安全另有独立测试。对照只计内存中的分数判定，不含读数据库、浏览器或模型时间。样例特意包含缺测与边界，不能推算真实误报率。后台吞吐还受扫描间隔和排队规则数影响。</p>
+<details open><summary>为什么还需要原来的批次门禁？</summary><p>告警关注一个指定指标相对历史的变化。批次门禁还包含覆盖率、安全、调用失败、成本和延迟。某一项变好不能替代其他校验，也不能自动获得发布资格。</p></details>
+<details><summary>静默、去重和停用分别处理什么？</summary><p>去重解决同一批次被重复检查。静默保留新异常但限制提醒频率。停用会阻止该规则继续检查新批次。重新创建的是新规则，会重新检查相同基线之后的候选。</p></details>
+<details><summary>最先修的可能是哪一层？</summary><p>先看失败题的真实来源、工具选择、参数和知识版本。光猫红灯错派可能是检索错了处置手册，也可能是工具选择或工单路由出了错。把候选原因逐项复现后再修复。最后还应跑完整原题集，防止只针对失败题优化。</p></details>
+<p><a href="../server/src/main/java/io/cloudweave/evaluation/AlertScoring.java">判定逻辑</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/AlertMonitoring.java">监控事务</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/AlertCases.java">处置权限</a> · <a href="../scripts/evaluation_alerts.py">隔离联调</a> · <a href="verification/54-alerts.txt">自测与审查</a></p></section></main>
+<script>
+const by=id=>document.getElementById(id);
+function update(){
+ const pairs={drop:[98,91],low:[72,71],both:[100,50],lost:[100,null],edge:[85,80],unsafe:[100,99]};
+ const [before,after]=pairs[by('scene').value],min=Number(by('min').value),drop=Number(by('drop').value);
+ by('minText').textContent=min+'%';by('dropText').textContent=drop+' 个百分点';
+ const reasons=[];
+ if(after===null)reasons.push('缺测');
+ else{
+  if(after<min)reasons.push('低分');
+  if(before-after>drop)reasons.push('下降');
+ }
+ if(by('scene').value==='unsafe')reasons.push('单题安全失败');
+ const state=after===null?'本次均分不可计算。':'当前 '+after+'%，下降 '+(before-after)+' 个百分点。';
+ by('out').textContent=state+(reasons.length?'记录一条告警，原因包括'+reasons.join('、')+'。'+(by('quiet').checked?'仅留痕，不增加未读。':'收件箱增加一条未读。'):'未触发告警。');
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',update));update();
+</script></body></html>

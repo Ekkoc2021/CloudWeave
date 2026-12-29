@@ -481,3 +481,51 @@ python scripts/evaluation_admission.py --baseline "$A" --candidate "$B" --plan "
 1. 请只在一次性本机隔离部署执行采证脚本，沿用第 48 阶段的 OWNER、成员、其他项目三种身份环境变量。参阅 [51 实验记录](../../docs/verification/51-lab.txt)。关闭对外访问，配置合成夹具，禁止生产个人会话与企业工单进入练习环境。
 2. 验证临时成员仅能访问新建助手，无转授权。脚本每次生成独立题集、8 个独立会话、两份带标识的回放和两次专项评测。为输出传入新的本机路径。它保留观测、实验计时与批次标识，需要按实验策略保管。费用以原平台账本为准。页面仅复算，不启用付费采集。
 3. 结束后检查会话擦除、临时成员与令牌失效、记忆配置禁用。强制终止可能阻断自动回收，按本次标签在隔离环境逐项核对并撤销残留授权。应用发布、模型、题集、回放、专项与审计留在测试库，按试验保留期处置。禁止用生产历史补齐缺测。
+
+### 52–54　从题集到上线演练
+
+**上线前的证据**
+
+1. 固定业务、题族、向量版本、开发集与留出集版本。先用 QUALITY_CONTROL 检查跨区题簇和高风险配额。去重与拆分需人工落实到下一版题集。JUDGE_CALIBRATION 由负责人核对裁判来源和标注来源。遇到同源、缺测、上界越线或无效输出时转人工。单源换位不增加独立模型数。
+2. 对每个业务分组只改一个因素。保留原发布快照、费用快照和同题轨迹。锁定开发集选择后再查独立留出集。留出集一经查看就不能用于下一轮调参后的独立验证。旧版同样要检查安全硬条件。实验不会发布，也不会阻止调用前已产生的费用，执行前设置模型预算与调用限额。
+3. V29 增加告警规则、进度和历史，V30 增加专项汇总。先备份并在隔离库演练迁移。单实例执行 Flyway，第二实例禁用迁移，确认版本与准备探针后再接流量。升级期间避免旧实例解析不认识的新专项类型。回退时先停止新增、排空任务、暂停规则和归档，保留兼容的读端、所有表以及原始备份。
+
+**值班与职责**
+
+- 评测中心 → 告警。以完成的批次建规则。最低均分、最大下降幅度使用 0 到 1 的比例，静默为 0 到 10080 分钟。同项目、客户端与本人可见范围内，同题集、同模式、同助手或采集别名及裁判版本才可比较。单题安全失败、缺测必须跟进。低分和降幅可同时出现。静默只影响通知。站内未读不保证邮件或工单送达。
+- 关注规则的 ACTIVE、BLOCKED 和 STOPPED 状态、积压、最长等待、授权有效期与重复失败。每节点每轮最多取 1 条到期规则并处理 1 个批次，cw.evaluation.alerts-tick-ms 默认 2000。多实例通过行锁避让，不提供固定的送达时限。核实原始授权后再重建阻断规则，必要时在原有权限内手动扫描。规则不会自动处理生产会话。
+- 生成失败题回归题集，必须指标缺少标注时带原题陪测。复测应使用新批次。由另一位有权限的 OWNER 核对脱敏证据，退回后需更新复测。关闭不改原报告。若要进入业务流量，单独执行原报告复核、计划批准、同发布版反复验证、CI 以及发布会签。CI 非零一律关闭入口。告警 API 见 [补充契约](../../docs/evaluation-alerts.openapi.json)。
+- cw.evaluation.archive-enabled 默认 false。启用前先确认留存授权、备份与恢复。cw.evaluation.study-hot-days 默认 90（7–3650），study-cold-months 默认 24（1–240），archive-batch 默认 200（1–1000），archive-ms 默认 600000，均使用 cw.evaluation 前缀。按 UTC 月、项目、客户端、调用人、阶段、类型汇总专项总数和通过数。月报最多返回 240 行。删除专项详情与写入汇总同事务，只保留计数，不能逆推详情。关闭开关只能阻止后续处理。评测原文、运行、审批、计量及审计记录需独立保留与清理。
+
+**隔离复演**
+
+使用仓库根目录、JDK 21、Python 3、一次性项目和全新输出路径。禁止在共享库照抄演练。以下命令中 LAB 表示仅本机可读的临时目录，JAR 为本次打包产物。运行脚本时开启断言。只选合成素材。专属费控、令牌、数据库密码和模型密钥均由运行环境注入。
+
+- 本地实验先执行 scripts/evaluation_quality_check.py，复用 52-real.json 的评分不调用模型。执行 scripts/evaluation_optimize.py --fixture 只连接隔离模型。调用真实模型需独立的受控测试环境、明确授权和 --allow-paid-synthetic。使用不同的输出路径执行 scripts/evaluation_incident.py 和同命令加 --compact-only 比较证据。新结果即使不同也要保留。原批次清单含内部标识，不要提交。
+- 远端只运行 Docker。在专用网络使用 deploy/production/Dockerfile 和同一 JAR 构建 cw54-app:drill。设置 CW_LAB_SERIES=54，CW_LAB_PG 和 CW_LAB_PY 指向已批准并预置的 pgvector PG16 和 Python 3.13 镜像，先确认同名资源不存在。脚本 scripts/rehearsal.py 依次执行 database、a、b。等待首实例完成迁移，再启动第二实例。仅向本机回环转发应用到 8196/8197，计数器到 18196/18197。使用 CW_SOAK=isolated、CW_LOAD_PAIR=smart、CW_TEST_URL=http://127.0.0.1:8196 及 CW_ADMIN_TOKEN、CW_USER_TOKEN、CW_SECOND_TOKEN、CW_REVIEW_TOKEN 四个不同的夹具身份。禁用真实模型与外部工具出口。定时计划 1 秒等参数只供演练。
+
+```sh
+python -B scripts/evaluation_endurance.py ramp "$LAB/aliases.json" "$LAB/ramp.json" --jar "$JAR"
+python -B scripts/evaluation_endurance.py endurance "$LAB/aliases.json" "$LAB/soak.json" --jar "$JAR" --minutes 60
+```
+
+长测中断可在输出目录创建同名 .stop 文件，下一分钟检查。正常或异常均需核对配额恢复、任务终态、未结算、事件完整性和实例状态。任何失败将使零错误检查返回非零。先封存每分钟原文件、探针记录与错误类型。严禁绕过检查向生产放量。后续演练只在无真实流量的独立实验中执行，验证故障时也能退回。
+
+```sh
+python -B scripts/evaluation_release_drill.py "$LAB/aliases.json" "$LAB/release.json" --jar "$JAR"
+python -B scripts/evaluation_alerts.py
+python -B scripts/evaluation_bulk.py "$LAB/bulk.json"
+python -B scripts/evaluation_pressure.py --seconds 10 --workers 1,2,4,8 --soak 180 --window 15 --output "$LAB/read.json"
+```
+
+演练内部晋级只为取得同一助手的新发布快照，外部入口保持关闭。合成账号按固定桶验证，不代表人口比例。检验风险放行条件时使用实际接入网关、业务标注和已批准预算。若出现 HTTP_UNAVAILABLE，先按时间和任务核对开始、结束、最后成功事件、调用次数、外部台账及可重试标识。区分超时、断连、429、5xx 与线程中断需要下游或传输层证据。不能根据通用错误码放大超时或重放写操作。归档前去掉别名、令牌、内部标识和响应正文。清理时核验专属标签 cloudweave.lab=stage54、容器、卷和镜像 ID，严禁全局清理。
+
+**工单 HTTP 连接对照**
+
+只用于上述第 54 阶段专用模拟网络。长测结束后先确认没有运行中任务、配额已还原。保留原 JAR、数据库、项目配置和客户端数。初始工具夹具为 HTTP/1.0。在同一隔离网络，确认专属标签和镜像后，仅停止并移除两个无状态模拟服务容器，分别执行 CW_LAB_TOOL_HTTP=keep 下的 scripts/rehearsal.py fixture-a 和 fixture-b。确认两者就绪，重复同一 endurance 命令并改用新的输出路径。最后按相同方式去掉开关恢复 HTTP/1.0。CW_LAB_SERIES 始终为 54。每轮前后读取两组网络命名空间的 TCP ActiveOpens、EstabResets 等累计值，按轮取差。A、B、A 实验窗口分别为 2、6、2 分钟。保留含失败的完整主窗口，短对照不能替代正式复验。
+
+离线运行 python -B scripts/evaluation_evidence.py 可复核仓库内实际数据。该脚本只验证统计与文件的一致性。输出中的 Zero-error gate 决定本次长测是否满足零错误，生产流水线仍要使用单独的准入 CLI 和运行门禁。
+
+**上线验收分两条路径**
+
+ContinuousEvaluation.create 仅允许不带工作台扩展、工具和长期记忆的 CHAT 或 RAG。带工具的查单助手只能在本次授权的隔离环境中按需做 LIVE，定时计划创建预期返回 400，因此不能依赖这一自动准入流程放行。另一个无工具 CHAT 的准入通过记录仅对该助手的指定发布版生效。没有获批的只读操作清单、独立执行身份、业务回放数据与副作用验证前，保留该限制。
