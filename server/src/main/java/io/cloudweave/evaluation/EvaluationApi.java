@@ -26,8 +26,14 @@ public class EvaluationApi {
     private final EvaluationService service;
 
     private final StudyService studies;
+    private final ContinuousEvaluation plans;
 
-    EvaluationApi(EvaluationService service, Json json, StudyService studies) {
+    EvaluationApi(
+            EvaluationService service,
+            Json json,
+            StudyService studies,
+            ContinuousEvaluation plans) {
+        this.plans = plans;
         this.studies = studies;
         this.service = service;
         this.strict =
@@ -67,6 +73,28 @@ public class EvaluationApi {
 
     private static Fault large() {
         return new Fault(413, "EVAL_SIZE", "单次提交最多 1 MiB");
+    }
+
+    @GetMapping("/plans")
+    public ContinuousEvaluation.Page plans(
+            @Caller Actor a, @RequestParam(defaultValue = "0") int offset) {
+        return plans.list(a, offset);
+    }
+
+    @PostMapping(value = "/plans", consumes = "application/json")
+    public ContinuousEvaluation.Entry propose(@Caller Actor a, HttpServletRequest request) {
+        a.manage();
+        return plans.create(a, read(request, ContinuousEvaluation.Spec.class));
+    }
+
+    @PostMapping("/plans/{id}/approve")
+    public ContinuousEvaluation.Entry approve(@Caller Actor a, @PathVariable UUID id) {
+        return plans.decide(a, id, true);
+    }
+
+    @PostMapping("/plans/{id}/stop")
+    public ContinuousEvaluation.Entry stop(@Caller Actor a, @PathVariable UUID id) {
+        return plans.decide(a, id, false);
     }
 
     @GetMapping("/studies/modules")

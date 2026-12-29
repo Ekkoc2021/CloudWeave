@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudWeave · 44 · 谁可以让评测每天自动跑？</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:#f1f6f4;color:#173d39;font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1000px;margin:auto;padding:28px 24px 70px}a{color:#076b59;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;font-size:14px}nav{margin-bottom:20px}nav b{letter-spacing:.06em;margin-right:auto}
+header{position:relative;padding:clamp(27px,4.7vw,61px);color:#f8fffc;border-radius:23px;background:radial-gradient(ellipse at 96% 130%,#5a9a89 0 14%,transparent 14.3% 21%,#24695f 21.4% 28%,transparent 28.3% 36%,#215951 36.4% 40%,transparent 40.3%),linear-gradient(100deg,#0c3432,#155548)}
+header b{font-size:13px;letter-spacing:.13em;color:#b9ee94}h1{line-height:1.32;font-size:clamp(28px,4vw,45px);margin:13px 0 18px}header p{margin:0;max-width:630px;color:#dcf0e4}
+section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px solid #d6e6e0;border-radius:16px}section>small{font-size:13px;color:#14735e;letter-spacing:.12em;font-weight:bold}h2{margin:3px 0 12px;font-size:clamp(21px,2.6vw,28px);line-height:1.45}h3{font-size:18px;margin:21px 0 7px}p{margin:10px 0}code,pre,output{font:14px/1.75 Consolas,monospace;overflow-wrap:anywhere}code{color:#07544b;background:#eff7f2;padding:2px 4px;border-radius:5px}pre{white-space:pre-wrap;background:#103f3e;color:#def5ec;padding:18px;border-radius:12px}
+.rail{display:flex;gap:22px;margin:20px 0}.rail>div{position:relative;padding:15px 13px;flex:1;background:#e7f6ef;border-radius:11px;font-size:14px}.rail>div:nth-child(even){background:#e9f0fe;color:#254f74}.rail>div:last-child{background:#fff0d8;color:#854f19}.rail b{display:block;font-size:16px}.rail>div+div:before{content:"→";position:absolute;left:-19px;color:#307463;top:34%;font-size:16px}
+.note,details{padding:14px 19px;border-radius:10px;background:#f2f8f4;margin:11px 0}.note{border-left:4px solid #42917e}summary{cursor:pointer;font-weight:600}
+.scroll{overflow:auto}table{font-size:14px;width:100%;border-collapse:collapse;min-width:585px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #dfeae6;padding:10px 15px}th{background:#eef6f3}td:first-child{font-weight:600}button,select{font:inherit;font-size:15px;border:1px solid #89ac9e;cursor:pointer;color:inherit;border-radius:8px;background:white;padding:7px 12px;max-width:100%;margin:4px 6px 4px 0}button[aria-pressed=true]{color:white;background:#166951}output{display:block;padding:12px 16px;background:#133f39;border-radius:9px;color:#d5f7b8;margin:12px 0}input[type=range]{accent-color:#156958;vertical-align:middle;width:min(310px,100%)}
+@media(max-width:700px){main{padding:16px 12px 45px}.rail{flex-direction:column;gap:21px}.rail>div+div:before{content:"↓";left:18px;top:-25px}header{background:#0c403b}nav b{width:100%}section{margin-top:16px}p,li,td{overflow-wrap:anywhere}ul,ol{padding-left:22px}}
+@media print{body{background:white}header,pre,output{color:#133f39;background:white}header b,header p{color:#133f39}details,table,.rail{break-inside:avoid}main{padding:0}nav,button{display:none}}
+.chart{display:grid;gap:.75rem;margin:1rem 0}.chart div{display:flex;align-items:center;gap:10px}.chart i{display:block;height:18px;background:#1a806b;border-radius:4px}.chart span{white-space:nowrap;font-variant-numeric:tabular-nums}.chart b{width:28px}select,button{max-width:100%;padding:.42em;font:inherit}button{cursor:pointer}section{overflow-wrap:anywhere}td:first-child{font-weight:600}input{accent-color:#127458}</style></head><body><main>
+<nav><b>CloudWeave　/　评测中心</b><a href="guide.html#roadmap">Agent 主线</a><a href="#exercise">动手推演</a><a href="#oral">面试练习</a></nav>
+
+<header><b>AGENT EVALUATION　 /　 44</b><h1>谁可以让评测每天自动跑？</h1><p>从一份已通过的在线批次出发，判断为什么巡检需要授权、预算和停发机制。用四个时段实测采样对费用与发现机会的影响。</p></header>
+<section><small>01　/　从一项变更说起</small><h2>业务线想每天复测客服助手</h2>
+<p>手动跑一次只消耗一批。配置定时后，即使提交人下班，系统仍能连续调用目标与裁判。先确认送往模型的题集已获授权，再决定谁批准、跑哪版、何时停。</p>
+<div class="rail"><div>创建<br>本人成功基线</div><div>独立审批<br>另一位 OWNER</div><div>按时段派发<br>提交同版任务</div><div>复核<br>对比、结算、停发</div></div>
+<p>进入“评测中心 → 持续评测”，选择不含工具、长期记忆及工作台扩展的 CHAT 或 RAG 批次。负责人看到题集、题量、版本、预估消耗和申请人，不会因此获得他人的回答。审批的是整份计划。要改变预算，应停下并重新申请。</p></section>
+<section id="exercise"><small>02　/　算一算</small><h2>一半采样到底跳过哪几次？</h2>
+<label>策略 <select id="rate"><option value="100">全量 100%</option><option value="50">常规 50%</option><option value="25">常规 25%</option></select></label>
+<label>Token 预算 <input type="range" id="limit" min="6" max="24" step="6" value="24"></label>
+<div class="rail" id="slots"></div><output id="result"></output>
+<script>
+const rate=document.getElementById('rate'),limit=document.getElementById('limit');
+function simulate(){
+ let sum=0,stopped=false;const rows=[];
+ for(let i=1;i<=4;i++){
+ const selected=Math.ceil(i*rate.value/100)>Math.ceil((i-1)*rate.value/100);
+ if(selected&&sum+6>limit.value)stopped=true;
+ if(selected&&!stopped)sum+=6;
+ rows.push('<div>'+i+' 号时段<br>'+(stopped?'预算停发':selected?'整批执行':'跳过')+'</div>');}
+ document.getElementById('slots').innerHTML=rows.join('');
+ document.getElementById('result').textContent='预算 '+limit.value+' · 执行 '+sum/6+' 批 · 固定用量 '+sum+' Token';
+}rate.onchange=limit.oninput=simulate;simulate();
+</script>
+<p>累计派发目标为向上取整的“过去时段数 × 采样率”。首批必跑，短计划的实际比例可能偏高。高风险要求 100%。采样对象是计划的执行时段，题集按整批运行，不读取生产会话。固定节奏可能漏掉周期性异常。</p>
+<div class="scroll"><table><tr><th>实测</th><th>派发</th><th>消耗</th><th>完成时间</th></tr><tr><td>100%</td><td>4</td><td>24</td><td>10.414 s</td></tr><tr><td>50%</td><td>2</td><td>12</td><td>7.945 s</td></tr><tr><td>25%</td><td>1</td><td>6</td><td>6.419 s</td></tr></table></div>
+<p>单题桩每次 6 Token。实验把最短间隔降到一秒，完成时间含等待和轮询。低采样减少消费，也减少发现故障的机会。</p></section>
+<section><small>03　/　沿代码走一遍</small><h2>两个实例会把同一批发两遍吗？</h2><ol>
+<li>ContinuousEvaluation 创建不可变规格。数据库部分唯一索引保证同一基线只有一个待审或执行中的计划。审批、停止使用行锁。</li>
+<li>PlanDispatcher 在短事务中取到期记录，使用 FOR UPDATE SKIP LOCKED 跳过另一个节点锁定的计划。按计划号和时段生成幂等键。模型执行留给已有队列。</li>
+<li>每次派发复核双方授权。当前发布与基线版本不一致时回滚整个提交，记录告警。重新发布需要重新建立基线。出现质量回退、计量缺失或执行失败即停止。</li>
+<li>预检只用基线估算。大回答仍可能超支，独立的资源治理负责调用级限制。手动停止只停后续派发，在途任务仍需到任务页取消。此时累计量仅含已结算批次。</li></ol>
+<p class="note">默认 <code>cw.evaluation.plans-enabled=false</code>。最小间隔 <code>plans-min-seconds=300</code>，扫描间隔 <code>plans-tick-ms=10000</code>，均在 cw.evaluation 下。多副本保持一致。停用调度不删除计划，重新启用前核查旧任务。当前告警保存在计划列表，未接企业通知渠道。</p></section>
+<section id="oral"><small>04　/　面试</small><h2>定时任务如何证明没有绕过权限？</h2>
+<details open><summary>从授权失效和重复审批两条路径回答</summary><p>服务不保存登录令牌，记录授权代次和有效期。派发时重新获取创建人及复核人身份。原权限失效就停止，工作线程继续沿用原来的执行鉴权。测试让两次批准并发到达，只有一次状态转换成功。发布版本改变时，即使进入了提交事务，回滚后也不能留下新版本任务。</p></details>
+<details><summary>系统还有什么吞吐限制？</summary><p>每次调度推进一个到期计划，按完成后间隔再排期，不能用作秒级精确定时。关注最老到期时间和积压，再按数据库与模型配额调整扫描间隔、实例数或队列分区。</p></details></section>
+<footer><a href="evaluation-43.html">上一课 · 外部轨迹</a><a href="evaluation-45.html">下一课 · 候选优化</a><a href="verification/44-lab.txt">自测与审查</a></footer></main></body></html>

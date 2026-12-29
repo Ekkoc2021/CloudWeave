@@ -1,0 +1,23 @@
+第 44 阶段 | 计划审批、采样、预算、告警
+
+构建和自测
+JDK 21 + PostgreSQL 16。ContinuousEvaluationTest 两项通过，穷举 1–100% × 1–96 时段的累计取整与首批，验证高风险降采样、间隔、次数和零预算拒绝。
+回环部署，CW_SOAK=isolated，使用本地 ok 模型桩，独立第四身份 CW_REVIEW_TOKEN 为同项目另一位 OWNER。
+cw.evaluation 下 plans-enabled=true、plans-min-seconds=1、plans-tick-ms=700 仅供实验。
+python scripts/evaluation_plans.py
+覆盖普通成员 403、跨项目 404、同一人自批 403、重复开放 409、撤回后不能批准、未知类型、预算不足、第二负责人看不到原始运行。并发审批两请求只有一次 200，另一次 409。
+同版单题采样 100/50/25%，每批用量 6。下列墙钟从批准后开始，包含队列调度和 300ms 轮询，不用于推算每秒模型能力。
+初次运行分别 10382、7934、6401 ms。增加目标版本和题集的审批元数据后复测如下。
+DONE None slots 4 batches 4 tokens 24 wallMs 10414
+DONE None slots 4 batches 2 tokens 12 wallMs 7945
+DONE None slots 4 batches 1 tokens 6 wallMs 6419
+ALERT BUDGET_RESERVE slots 1 batches 1 tokens 6 wallMs 3364
+ALERT BLOCKED_409 slots 0 batches 0 tokens 0 wallMs 613
+PASS two-person control, sampling, role, ownership, stop, race, reserve and version rollback
+
+
+审查与风险
+复用服务版本锁、配对门禁、身份、排空、队列、幂等和审计。计划仅保存授权引用及必要元数据。审批接口与后台再次校验授权；允许第二负责人查看计划元数据但没有任意读取他人批次的路径。
+发布换版在创建队列项后检查，发现不同在同一事务回滚，查任务列表无残留。捕获故障按时段和到期时间保护写入，不覆盖其后已停止或推进的计划。
+页面初测发现与检索策略同名的 planForm，修为 evPlanForm。Chrome 1366 和 390 复测通过，实查全量选项锁定及已完成计划。
+未做多实例宕机或企业告警渠道联调。计划预算是批前估算与批后结算，在途、失败或手工停止仍以原资源账本为准。状态 ALERT 需人工处置。使用前需明确发往模型的授权与业务风险，关闭开关不会自动删除或撤销待审计划。

@@ -16,6 +16,7 @@
 <script defer src="/evaluation-insights.js"></script>
 <script defer src="/evaluation-lab.js"></script>
 <script defer src="/studies.js"></script>
+<script defer src="/continuity.js"></script>
 <script defer src="/workflows.js"></script>
 <script defer src="/production.js"></script>
 <script defer src="/business.js"></script>
@@ -521,6 +522,7 @@
       <button data-step="evDesk" aria-pressed="false">3　报告与复测</button>
       <button data-step="evLab" aria-pressed="false">4　评测实验室</button>
       <button data-step="evStudies" aria-pressed="false">5　专项评测</button>
+      <button data-step="evPlans" aria-pressed="false">6　持续评测</button>
     </div>
   </div>
   <div class="actions" id="evPaging" hidden>
@@ -681,6 +683,26 @@
     </form>
     <div id="studyResult" class="panel stack" hidden aria-live="polite"></div>
     <details id="studyPast" class="panel"><summary>本人最近 40 份摘要</summary><div class="stack" id="studyHistory"></div></details>
+  </div>
+  <div id="evPlans" class="stack" hidden>
+    <section class="stack panel">
+      <div class="row"><h2>持续评测</h2><button id="planRefresh">刷新</button></div>
+      <p id="planHelp" class="evCue"></p>
+      <form id="evPlanForm" class="stack" hidden autocomplete="off">
+        <label>本人在线基线<select id="planBase" required></select></label>
+        <div class="grid">
+          <label>风险<select id="planRisk"><option value="STANDARD">常规</option><option value="HIGH">高风险 · 全量</option></select></label>
+          <label>时段间隔（秒）<input id="planInterval" type="number" required max="604800" value="3600"></label>
+          <label>时段总数<input id="planSlots" type="number" required min="1" max="96" value="4"></label>
+          <label>时段采样（%）<input id="planRate" type="number" required min="1" max="100" value="50"></label>
+          <label>累计 Token 预算<input id="planBudget" type="number" required min="1" max="1000000000" value="5000"></label>
+        </div>
+        <small>仅使用已授权、通过门禁的无工具和长期记忆的基础 CHAT / RAG。按整批采样，首批必跑，按基线用量预估。实际可能超出一批，使用资源策略限制单次开销。</small>
+        <div class="actions"><button class="primary">申请执行</button><button id="planMoreJobs" type="button">更多基线</button></div>
+      </form>
+    </section>
+    <div class="panel stack" id="planRows" aria-live="polite"></div>
+    <div class="actions"><button id="planPrev">上一页</button><button id="planNext">下一页</button></div>
   </div>
   <div id="evLab" class="stack" hidden></div>
   <div id="evDesk" class="stack" hidden>
