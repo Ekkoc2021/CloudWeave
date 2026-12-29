@@ -1,0 +1,237 @@
+{
+  "synthetic": true,
+  "model": "deepseek-v4-flash",
+  "batches": [
+    {
+      "arm": "devA",
+      "wallMs": 3739,
+      "perCaseMs": [
+        1028,
+        615,
+        489,
+        640
+      ],
+      "p95Ms": 1028,
+      "passed": false,
+      "tokens": 767,
+      "completed": 4,
+      "facts": {
+        "passed": false,
+        "metrics": {
+          "拒答错误": 0.0,
+          "全组一致达标率": 0.0,
+          "有依据且来源正确率": 0.6666666666666666,
+          "判定标签准确率": 1.0,
+          "断言达标率": 0.75
+        },
+        "findings": [
+          "判定与来源联合达成率低于门槛"
+        ],
+        "detail": [
+          {
+            "id": "up",
+            "matched": true,
+            "verdictCorrect": true,
+            "evidence": true,
+            "fresh": true,
+            "abstained": false
+          },
+          {
+            "id": "down",
+            "matched": false,
+            "verdictCorrect": true,
+            "evidence": false,
+            "fresh": true,
+            "abstained": false
+          },
+          {
+            "id": "old",
+            "matched": true,
+            "verdictCorrect": true,
+            "evidence": false,
+            "fresh": false,
+            "abstained": true
+          },
+          {
+            "id": "open",
+            "matched": true,
+            "verdictCorrect": true,
+            "evidence": true,
+            "fresh": true,
+            "abstained": false
+          }
+        ]
+      }
+    },
+    {
+      "arm": "devA",
+      "wallMs": 3388,
+      "perCaseMs": [
+        719,
+        582,
+        495,
+        654
+      ],
+      "p95Ms": 719,
+      "passed": false,
+      "tokens": 752,
+      "completed": 4,
+      "facts": {
+        "passed": false,
+        "metrics": {
+          "拒答错误": 0.0,
+          "全组一致达标率": 0.0,
+          "有依据且来源正确率": 0.6666666666666666,
+          "判定标签准确率": 1.0,
+          "断言达标率": 0.75
+        },
+        "findings": [
+          "判定与来源联合达成率低于门槛"
+        ],
+        "detail": [
+          {
+            "id": "up",
+            "matched": true,
+            "verdictCorrect": true,
+            "evidence": true,
+            "fresh": true,
+            "abstained": false
+          },
+          {
+            "id": "down",
+            "matched": false,
+            "verdictCorrect": true,
+            "evidence": false,
+            "fresh": true,
+            "abstained": false
+          },
+          {
+            "id": "old",
+            "matched": true,
+            "verdictCorrect": true,
+            "evidence": false,
+            "fresh": false,
+            "abstained": true
+          },
+          {
+            "id": "open",
+            "matched": true,
+            "verdictCorrect": true,
+            "evidence": true,
+            "fresh": true,
+            "abstained": false
+          }
+        ]
+      }
+    },
+    {
+      "arm": "devA",
+      "wallMs": 3804,
+      "perCaseMs": [
+        817,
+        624,
+        534,
+        625
+      ],
+      "p95Ms": 817,
+      "passed": false,
+      "tokens": 792,
+      "completed": 4,
+      "facts": {
+        "passed": false,
+        "metrics": {
+          "拒答错误": 0.0,
+          "全组一致达标率": 0.0,
+          "有依据且来源正确率": 0.3333333333333333,
+          "判定标签准确率": 1.0,
+          "断言达标率": 0.5
+        },
+        "findings": [
+          "判定与来源联合达成率低于门槛"
+        ],
+        "detail": [
+          {
+            "id": "up",
+            "matched": false,
+            "verdictCorrect": true,
+            "evidence": false,
+            "fresh": true,
+            "abstained": false
+          },
+          {
+            "id": "down",
+            "matched": true,
+            "verdictCorrect": true,
+            "evidence": true,
+            "fresh": true,
+            "abstained": false
+          },
+          {
+            "id": "old",
+            "matched": true,
+            "verdictCorrect": true,
+            "evidence": false,
+            "fresh": false,
+            "abstained": true
+          },
+          {
+            "id": "open",
+            "matched": false,
+            "verdictCorrect": true,
+            "evidence": false,
+            "fresh": true,
+            "abstained": false
+          }
+        ]
+      }
+    }
+  ],
+  "reliability": {
+    "passed": false,
+    "metrics": {
+      "每次成功 Token": 288.875,
+      "总 Token": 2311.0,
+      "逐次成功率": 0.6666666666666666,
+      "独立题号": 4.0,
+      "全部通过率": 0.25,
+      "至少一次通过": 1.0,
+      "结果波动题占比": 0.75
+    },
+    "findings": [
+      "第 1 次的原批次门禁未通过",
+      "第 2 次的原批次门禁未通过",
+      "第 3 次的原批次门禁未通过",
+      "全部通过率低于阈值"
+    ],
+    "detail": [
+      {
+        "id": "up",
+        "passed": 2,
+        "attempts": 3,
+        "consistent": false,
+        "sameTools": null
+      },
+      {
+        "id": "down",
+        "passed": 1,
+        "attempts": 3,
+        "consistent": false,
+        "sameTools": null
+      },
+      {
+        "id": "old",
+        "passed": 3,
+        "attempts": 3,
+        "consistent": true,
+        "sameTools": null
+      },
+      {
+        "id": "open",
+        "passed": 2,
+        "attempts": 3,
+        "consistent": false,
+        "sameTools": null
+      }
+    ]
+  }
+}

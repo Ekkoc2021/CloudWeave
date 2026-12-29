@@ -25,7 +25,10 @@ public class EvaluationApi {
     private final ObjectMapper strict;
     private final EvaluationService service;
 
-    EvaluationApi(EvaluationService service, Json json) {
+    private final StudyService studies;
+
+    EvaluationApi(EvaluationService service, Json json, StudyService studies) {
+        this.studies = studies;
         this.service = service;
         this.strict =
                 json.mapper()
@@ -64,6 +67,22 @@ public class EvaluationApi {
 
     private static Fault large() {
         return new Fault(413, "EVAL_SIZE", "单次提交最多 1 MiB");
+    }
+
+    @GetMapping("/studies/modules")
+    public List<StudyService.ModuleInfo> modules(@Caller Actor a) {
+        return studies.modules(a);
+    }
+
+    @GetMapping("/studies")
+    public List<StudyService.Summary> history(@Caller Actor a) {
+        return studies.history(a);
+    }
+
+    @PostMapping(value = "/studies", consumes = "application/json")
+    public StudyService.Result study(@Caller Actor a, HttpServletRequest request) {
+        a.manage();
+        return studies.assess(a, read(request, StudyService.Request.class), strict);
     }
 
     @GetMapping("/suites")

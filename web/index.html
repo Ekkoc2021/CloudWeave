@@ -15,6 +15,7 @@
 <script defer src="/evaluation.js"></script>
 <script defer src="/evaluation-insights.js"></script>
 <script defer src="/evaluation-lab.js"></script>
+<script defer src="/studies.js"></script>
 <script defer src="/workflows.js"></script>
 <script defer src="/production.js"></script>
 <script defer src="/business.js"></script>
@@ -519,6 +520,7 @@
       <button data-step="evRun" aria-pressed="false">2　发起评测</button>
       <button data-step="evDesk" aria-pressed="false">3　报告与复测</button>
       <button data-step="evLab" aria-pressed="false">4　评测实验室</button>
+      <button data-step="evStudies" aria-pressed="false">5　专项评测</button>
     </div>
   </div>
   <div class="actions" id="evPaging" hidden>
@@ -659,6 +661,27 @@
       <button class="primary" type="submit" id="evSubmit">提交评测</button>
     </div>
   </form>
+  <div id="evStudies" hidden class="stack">
+    <form id="studyForm" class="stack panel" autocomplete="off">
+      <h2>专项评测</h2>
+      <label>分析类型<select id="studyKind" required></select></label>
+      <p class="evCue" id="studyHint"></p>
+      <details id="studySources">
+        <summary>引用本人已完成批次 · 按添加顺序</summary>
+        <label>选择批次<select id="studyJob"></select></label>
+        <div class="actions"><button id="studyAdd" type="button">加入对照</button><button id="studyMore" type="button">载入更多</button><button type="button" id="studyReset">清空对照</button></div>
+      </details>
+      <div class="stack" id="studyChosen"></div>
+      <div class="evLimits" id="studySettings"></div>
+      <label>专项输入 · 可编辑 JSON<textarea id="studyInput" required rows="11" spellcheck="false"></textarea></label>
+      <div class="actions"><button type="button" id="studyExample">恢复示例</button><button type="button" id="studyFormat">检查格式</button>
+      <label>导入配置<input id="studyFile" type="file" accept=".json,application/json"></label></div>
+      <small>提交后仅保留指标摘要与所选批次号。不要提交密码、原始业务参数或未获授权的资料。外部和手工证据仅供分析。</small>
+      <div class="actions"><button id="studySubmit" class="primary">执行分析</button><button id="studyExport" type="button" hidden>下载本次报告</button></div>
+    </form>
+    <div id="studyResult" class="panel stack" hidden aria-live="polite"></div>
+    <details id="studyPast" class="panel"><summary>本人最近 40 份摘要</summary><div class="stack" id="studyHistory"></div></details>
+  </div>
   <div id="evLab" class="stack" hidden></div>
   <div id="evDesk" class="stack" hidden>
     <div class="panel stack">

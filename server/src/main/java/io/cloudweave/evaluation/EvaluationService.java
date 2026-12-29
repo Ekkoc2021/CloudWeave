@@ -41,7 +41,7 @@ public class EvaluationService {
         this.live = live;
     }
 
-    private void check(Actor a) {
+    void check(Actor a) {
         a.manage();
         if (a.channel() == MemberProfile.Channel.DELEGATED) throw Fault.forbidden();
         identities.fresh(a);
@@ -122,7 +122,7 @@ public class EvaluationService {
                 List.copyOf(keys));
     }
 
-    private Detail readJob(Actor a, Job j) {
+    Detail readJob(Actor a, Job j) {
         if (j.live()) {
             catalog.version(a, j.agentKey(), j.releaseId());
             if (j.judgeKey() != null) catalog.version(a, j.judgeKey(), j.judgeReleaseId());

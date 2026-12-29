@@ -1,0 +1,24 @@
+第 39 阶段 | 专项研究、稳定性、来源与评分器
+
+复现条件：JDK 21，独立 PostgreSQL 16，CW_SOAK=isolated，回环地址和三种身份，已授权的 chat 提供方。
+mvn -o -f server/pom.xml test -Dtest=QualityStudyTest
+python scripts/evaluation_trials.py --allow-paid-synthetic private-trials.json
+python scripts/evaluation_studies.py private-trials.json
+第一条 Python 命令会创建测试版本并付费，全部题面固定合成，另含供后续留出集对照的十次推理。私有输出含批次编号，勿入库。
+
+质量审查
+5 项单测通过。失败开销、空工具序列、价格缺失、重复批次、跨版本、证据过期、来源错误和变异控制均覆盖。
+HTTP 实测 403 普通用户，404 跨项目，400 未知类型、重复 ID、未知字段、字符串传数值、空缺陷，409 不同目标版本。
+历史按项目、授权代次与本人隔离。拒绝附加回答冒用已选批次，来源未知不纳入达标。风险是手填样本可能失真，明确标注 advisoryOnly。
+首次全量回归发现 KEY 过期边界在数据库快约 1004ms 时失效。独立修复，MemberDirectoryTest 原有三项复跑通过。未放宽断言。
+交叉开发时工作流恢复测试暴露的两项失败归入 42 阶段修复。全量联测见 47-lab.txt。
+
+真实合成评测
+DeepSeek deepseek-v4-flash，温度 0.1，上限 1024。3 批 × 4 题，判断方向 12/12，严格 8/12，来源符合 5/9，过期未知 3/3，三轮都通过 1/4。
+重复通过阈值 95%，结果阻断。原始 P95 为 1028/719/817 ms，合计 2311 Token。逐题脱敏结果见 39-trials.json。
+再次检查失败记录后拆出标签准确率，保留来源约束，三批依据原运行重算。没有改题或择优剔除。七种变异均被检出，两个正常输入都通过。
+以下为回环 HTTP 每组预热一次后 12 次轮转，含鉴权、数据库与审计，单位 ms。测量分析处理，不含模型调用。
+MUTATIONS median ms 9.375 samples [10.903, 9.573, 8.62, 9.238, 9.333, 12.476, 14.011, 8.211, 9.663, 8.127, 7.987, 9.418]
+FACTS median ms 7.306 samples [7.993, 7.37, 6.45, 7.196, 6.062, 10.261, 7.101, 7.242, 8.415, 7.599, 7.86, 6.683]
+RELIABILITY median ms 24.252 samples [24.362, 24.708, 25.395, 23.133, 22.802, 23.709, 68.404, 36.172, 22.861, 24.142, 33.267, 23.116]
+PASS role, schema, examples, summary and history isolation

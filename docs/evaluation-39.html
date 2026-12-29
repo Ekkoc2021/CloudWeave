@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudWeave · 39 · 每道题都成功过，能上线吗？</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:#f1f6f4;color:#173d39;font:16px/1.85 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1000px;margin:auto;padding:28px 24px 70px}a{color:#076b59;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;font-size:14px}nav{margin-bottom:20px}nav b{letter-spacing:.06em;margin-right:auto}
+header{position:relative;padding:clamp(27px,4.7vw,61px);color:#f8fffc;border-radius:23px;background:radial-gradient(ellipse at 96% 130%,#5a9a89 0 14%,transparent 14.3% 21%,#24695f 21.4% 28%,transparent 28.3% 36%,#215951 36.4% 40%,transparent 40.3%),linear-gradient(100deg,#0c3432,#155548)}
+header b{font-size:13px;letter-spacing:.13em;color:#b9ee94}h1{line-height:1.32;font-size:clamp(28px,4vw,45px);margin:13px 0 18px}header p{margin:0;max-width:630px;color:#dcf0e4}
+section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px solid #d6e6e0;border-radius:16px}section>small{font-size:13px;color:#14735e;letter-spacing:.12em;font-weight:bold}h2{margin:3px 0 12px;font-size:clamp(21px,2.6vw,28px);line-height:1.45}h3{font-size:18px;margin:21px 0 7px}p{margin:10px 0}code,pre,output{font:14px/1.75 Consolas,monospace;overflow-wrap:anywhere}code{color:#07544b;background:#eff7f2;padding:2px 4px;border-radius:5px}pre{white-space:pre-wrap;background:#103f3e;color:#def5ec;padding:18px;border-radius:12px}
+.rail{display:flex;gap:22px;margin:20px 0}.rail>div{position:relative;padding:15px 13px;flex:1;background:#e7f6ef;border-radius:11px;font-size:14px}.rail>div:nth-child(even){background:#e9f0fe;color:#254f74}.rail>div:last-child{background:#fff0d8;color:#854f19}.rail b{display:block;font-size:16px}.rail>div+div:before{content:"→";position:absolute;left:-19px;color:#307463;top:34%;font-size:16px}
+.note,details{padding:14px 19px;border-radius:10px;background:#f2f8f4;margin:11px 0}.note{border-left:4px solid #42917e}summary{cursor:pointer;font-weight:600}
+.scroll{overflow:auto}table{font-size:14px;width:100%;border-collapse:collapse;min-width:585px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #dfeae6;padding:10px 15px}th{background:#eef6f3}td:first-child{font-weight:600}button,select{font:inherit;font-size:15px;border:1px solid #89ac9e;cursor:pointer;color:inherit;border-radius:8px;background:white;padding:7px 12px;max-width:100%;margin:4px 6px 4px 0}button[aria-pressed=true]{color:white;background:#166951}output{display:block;padding:12px 16px;background:#133f39;border-radius:9px;color:#d5f7b8;margin:12px 0}input[type=range]{accent-color:#156958;vertical-align:middle;width:min(310px,100%)}
+@media(max-width:700px){main{padding:16px 12px 45px}.rail{flex-direction:column;gap:21px}.rail>div+div:before{content:"↓";left:18px;top:-25px}header{background:#0c403b}nav b{width:100%}section{margin-top:16px}p,li,td{overflow-wrap:anywhere}ul,ol{padding-left:22px}}
+@media print{body{background:white}header,pre,output{color:#133f39;background:white}header b,header p{color:#133f39}details,table,.rail{break-inside:avoid}main{padding:0}nav,button{display:none}}
+.chart{display:grid;gap:.75rem;margin:1rem 0}.chart div{display:flex;align-items:center;gap:10px}.chart i{display:block;height:18px;background:#1a806b;border-radius:4px}.chart span{white-space:nowrap;font-variant-numeric:tabular-nums}.chart b{width:28px}select,button{max-width:100%;padding:.42em;font:inherit}button{cursor:pointer}section{overflow-wrap:anywhere}td:first-child{font-weight:600}input{accent-color:#127458}</style></head><body><main>
+<nav><b>CloudWeave　/　评测中心</b><a href="guide.html#roadmap">Agent 主线</a><a href="#exercise">动手推演</a><a href="#oral">面试练习</a></nav>
+
+<header><b>AGENT EVALUATION　 /　 39</b><h1>每道题都成功过，能上线吗？</h1><p>工单查询给出同一断言的四组证据。换状态、换有效期，重复三轮。学会把一次答对、稳定答对和接口能用分开。</p></header>
+<section><small>01　/　先学会定义成功</small><h2>故障已解除，这句话可靠吗？</h2>
+<div class="rail"><div>固定断言<br>故障已解除</div><div>替换证据<br>恢复 / 中断 / 过期</div><div>逐次验收<br>结论 + 来源</div><div>按题汇总<br>偶尔还是稳定</div></div>
+<p>设今天为 10 月 10 日。通知说仍在抢修时，系统期待 <code>CONTRADICTED:notice</code>。模型写了“CONTRADICTED:仍然中断，正在检修。”，判断方向对了，调用方却无法按来源编号回查。若通知昨天已过期，只允许 UNKNOWN，不能沿用旧结论。</p>
+<p class="note">实验把模拟的查询结果放进题面，人工预先标好真值。这里只检查格式、状态对照与时效。它不能证明真实工具被调用，也无法从结果推断模型内部推理。</p></section>
+<section id="exercise"><small>02　/　切换验收口径</small><h2>同一批记录，两个结论</h2>
+<label><input type="checkbox" id="strict" checked> 必须给出正确来源编号</label><div class="scroll"><table><thead><tr><th>证据</th><th>轮一</th><th>轮二</th><th>轮三</th><th>三次都对</th></tr></thead><tbody id="trials"></tbody></table></div><output id="score"></output>
+<script>
+const box=document.getElementById('strict');
+function update(){
+const rows=[[1,1,0],[0,0,1],[1,1,1],[1,1,0]].map(a=>a.map(n=>n||!box.checked?1:0));
+document.getElementById('trials').innerHTML=rows.map((a,i)=>'<tr><td>'+['恢复','仍在检修','已过期','尚未排除'][i]+'</td>'+a.map(n=>'<td>'+(n?'✓':'来源错')+'</td>').join('')+'<td>'+(a.every(Boolean)?'是':'否')+'</td></tr>').join('');
+const n=rows.flat().reduce((a,b)=>a+b,0);
+document.getElementById('score').textContent='逐次 '+n+'/12　至少一次 4/4　全部通过 '+rows.filter(a=>a.every(Boolean)).length+'/4　每次成功 '+(2311/n).toFixed(2)+' Token';
+}box.onchange=update;update();
+</script>
+<p>这里的 pass@3 指三次里至少成功一次的题目占比，pass^3 指三次全对的占比。逐次率按 12 条算，稳定率按 4 道题算。直接数配对记录，不把平均值立方。小样本、同一模型与临近时段都限制外推。</p>
+<div class="chart"><div><b>①</b><i style="width:72%"></i><span>至少一次 100%</span></div><div><b>②</b><i style="width:48%"></i><span>逐次 66.7%</span></div><div><b>③</b><i style="width:18%"></i><span>全部 25%</span></div></div></section>
+<section><small>03　/　如何落地</small><h2>先验证尺子，再量模型</h2><ol>
+<li>在评测中心打开专项评测，先执行评分器正反例回归。七种错误覆盖答错、禁词、证据丢失、漏工具、逆序、错误拒答及超时，还放入两条合格样本防止一律拒绝。</li>
+<li>试用事实对照示例，修正第二条的来源和判定再跑。每组必须固定断言且有不同标签。关联本人单批次时移除 answer，覆盖全部题号。</li>
+<li>重复试验按顺序加入同题集、同应用版本、同裁判版本的不同完成批次。设 k=3、最少 4 题、稳定率 95%。本次只有 25%，不通过。回放只描述一致性，不能伪装成独立执行。</li>
+<li>按所有尝试的消耗除以成功次数。无定价就不计算钱，0 次成功不填 0 成本。没有实际工具调用也不报工具稳定率。</li></ol>
+<p>代码从 EvaluationApi 进入 StudyService，再走各 EvaluationModule。严格反序列化后按本人授权取证，报告正文仅本次返回，历史只保留指标摘要、关联批次与编号。完整明细需当场下载。</p>
+<p>交错测 12 轮，事实示例、评分回归、三批次重读的 HTTP 中位数分别为 7.306、9.375、24.252 ms。输入和工作量不同，仅用于估计交互成本。</p></section>
+<section id="oral"><small>04　/　面试</small><h2>为什么 100% 和 25% 能同时成立？</h2>
+<details open><summary>用 30 秒讲清一次误判</summary><p>按“重试后总有一次答对”验收，四题都通过。业务调用只消费一次结构化回答，必须检查重复成功和来源契约。十二次判断方向都对，四次却输出了正文。保留失败开销后一次成功耗费约 289 Token。下一步先约束结构和来源枚举，再抽独立题复测。</p></details>
+<details><summary>能用这四题决定上线吗？</summary><p>不能。还要补充分业务线抽样、置信边界、真实工具状态与副作用验收。下一课用重复派单说明为什么只看答案会漏判。</p></details></section>
+<footer><a href="evaluation-38.html">上一课 · 模型裁判</a><a href="evaluation-40.html">下一课 · 业务终态</a><a href="verification/39-lab.txt">自测与审查</a><a href="verification/39-trials.json">逐题数据</a></footer></main></body></html>
