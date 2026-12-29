@@ -2,7 +2,6 @@ package io.cloudweave.production;
 
 import io.cloudweave.catalog.*;
 import io.cloudweave.common.*;
-import io.cloudweave.governance.ProjectRules;
 import io.cloudweave.identity.*;
 
 import jakarta.validation.Valid;
@@ -32,7 +31,9 @@ public class Rollouts {
             @Positive long draftRevision,
             @Min(1) @Max(99) int percent,
             @Min(1) @Max(10000) int minimum,
-            @Min(1) @Max(100) int maxError) {}
+            @Min(1) @Max(100) int maxError,
+            @PositiveOrZero Long expectedDeploymentVersion,
+            ReleasePolicy.Evidence evidence) {}
 
     public record Route(UUID trial, UUID release) {}
 
@@ -61,15 +62,22 @@ public class Rollouts {
 
     private final JdbcTemplate db;
     private final Catalog apps;
-    private final ProjectRules rules;
+    private final DeploymentGuard deployments;
+    private final ReleasePolicy policy;
     private final Audit audit;
     private final Identities access;
 
     public Rollouts(
-            JdbcTemplate db, Catalog apps, ProjectRules rules, Audit audit, Identities access) {
+            JdbcTemplate db,
+            Catalog apps,
+            DeploymentGuard deployments,
+            ReleasePolicy policy,
+            Audit audit,
+            Identities access) {
         this.db = db;
         this.apps = apps;
-        this.rules = rules;
+        this.deployments = deployments;
+        this.policy = policy;
         this.audit = audit;
         this.access = access;
     }
@@ -140,8 +148,11 @@ count(*) filter(where status in ('queued','running')) from cw_run where trial=? 
         var t = find(a.project(), key);
         if (t == null || !t.status.equals("ACTIVE")) return null;
         if (!t.stable.equals(active)) throw Fault.conflict("应用版本变化，请重试");
-        if (stats(t.trial, t.candidate).trips(t.minimum, t.maxError)) {
+        // A stricter deployment policy can also invalidate a trial started by an older replica.
+        if (!policy.permitsCanary(a, key, t.minimum, t.maxError, t.percent)
+                || stats(t.trial, t.candidate).trips(t.minimum, t.maxError)) {
             close(a, t, "TRIPPED");
+            deployments.routeChanged(a, key, t.stable);
             return null;
         }
         return new Route(
@@ -150,27 +161,20 @@ count(*) filter(where status in ('queued','running')) from cw_run where trial=? 
 
     @Transactional
     public View change(Actor a, String key, Change c) {
-        a.manage();
-        Json.key(key);
-        rules.lock(a.project());
-        access.fresh(a);
-        if (db.queryForList(
-                        "select revision from cw_agent where project=? and agent_key=? for update",
-                        Long.class,
-                        a.project(),
-                        key)
-                .isEmpty()) throw Fault.missing();
+        var state = deployments.lock(a, key, c.expectedDeploymentVersion());
         var t = find(a.project(), key);
         if ((t == null ? 0 : t.version) != c.expectedVersion()) throw Fault.conflict("灰度版本已变更");
         boolean active = t != null && t.status.equals("ACTIVE");
         if (c.action == Action.START) {
             if (active) throw Fault.conflict("请先结束当前灰度");
+            policy.checkCanary(a, key, c.minimum, c.maxError, c.percent);
             var stable = apps.version(a, key, null);
             var draft = apps.draft(a, key);
             if (!compatible(stable.spec(), draft.spec()))
                 throw Fault.invalid("灰度需保持应用能力、输入、工具、知识、记忆与技能契约不变");
             var next = apps.stage(a, key, c.draftRevision);
             if (next.id().equals(stable.id())) throw Fault.invalid("请先保存新草稿");
+            deployments.verifyEvidence(a, key, next.id(), c.evidence());
             db.update(
                     """
 insert into cw_rollout(project,agent_key,version,stable,candidate,trial,percent,minimum,max_error,status)
@@ -194,6 +198,7 @@ max_error=excluded.max_error,status='ACTIVE',changed_at=clock_timestamp()
             switch (c.action) {
                 case STOP -> close(a, t, "STOPPED");
                 case WEIGHT -> {
+                    policy.checkCanary(a, key, t.minimum, t.maxError, c.percent);
                     db.update(
                             "update cw_rollout set"
                                 + " percent=?,version=version+1,changed_at=clock_timestamp() where"
@@ -204,15 +209,17 @@ max_error=excluded.max_error,status='ACTIVE',changed_at=clock_timestamp()
                     audit.record(a, "rollout.weight", key + "/" + c.percent);
                 }
                 case PROMOTE -> {
+                    policy.checkCanary(a, key, t.minimum, t.maxError, t.percent);
                     var s = stats(t.trial, t.candidate);
                     if (s.total() < t.minimum || s.running > 0 || s.trips(t.minimum, t.maxError))
                         throw Fault.conflict("样本不足、有在途任务或错误率过高");
                     close(a, t, "PROMOTED");
-                    apps.rollback(a, key, t.candidate);
+                    apps.promote(a, key, t.candidate, state, c.evidence());
                 }
                 default -> throw Fault.invalid("不能执行该操作");
             }
         }
+        if (c.action() != Action.PROMOTE) deployments.routeChanged(a, key, state.active());
         return view(a, key);
     }
 

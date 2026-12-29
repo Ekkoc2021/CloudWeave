@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回滚为什么被重试覆盖？｜CloudWeave 整改一</title>
+<style>
+:root{--bg:#f4f6f8;--ink:#172e43;--muted:#496075;--paper:#fff;--rule:#dce4eb;--accent:#067067;--good:#e7f7f1;--red:#a03d20;--bad:#fff1e8;--blue:#1f548e;--night:#122c44}
+*{box-sizing:border-box}html{scroll-padding-top:25px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}
+header,main,footer{max-width:1100px;margin:auto;padding:0 clamp(16px,4vw,50px)}.hero{background:var(--night);color:#fff;border-top:5px solid #68d8ba;padding:42px 0 36px}
+small{font-size:13px;letter-spacing:.13em;font-weight:700;color:#9ee4d3}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(28px,4.8vw,46px);line-height:1.25;letter-spacing:-.04em;margin:10px 0 16px}
+h2{font-size:clamp(21px,3vw,27px);line-height:1.5;letter-spacing:-.02em;margin-bottom:18px}h2 span{font-size:15px;display:inline-block;min-width:40px;color:var(--accent);letter-spacing:.06em}
+h3{font-size:18px;line-height:1.5}header p{color:#d5e6ee;max-width:790px;margin:0}nav{display:flex;flex-wrap:wrap;gap:8px 26px;padding:16px 0;border-bottom:1px solid var(--rule)}
+a{color:var(--blue);text-underline-offset:4px}nav a{font-weight:650;text-decoration:none;font-size:15px}a:hover{text-decoration:underline}
+section{margin:36px 0 42px}article,figure,details,.table{margin:0 0 16px;background:var(--paper);border:1px solid var(--rule);border-radius:15px}
+article,figure{padding:clamp(15px,2.6vw,25px)}figure{padding:16px}figcaption,.note,footer{font-size:14px;color:var(--muted)}figcaption{padding-top:6px;text-align:center}
+strong{color:var(--accent)}em{font-style:normal;color:var(--red);font-weight:700}p:last-child,article>:last-child{margin-bottom:0}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.cols article{height:auto;margin-bottom:0}.table{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{vertical-align:top;text-align:left;border-bottom:1px solid var(--rule);padding:13px 16px}th{background:#e9eff4;font-size:14px}td:first-child{font-weight:650;width:20%}tr:last-child td{border-bottom:0}
+svg{display:block;width:100%;height:auto}svg text{font:16px system-ui,"Microsoft YaHei",sans-serif;fill:var(--ink);text-anchor:middle}
+svg .hd{font-size:18px;font-weight:700}svg .sub{font-size:14px;fill:var(--muted)}.diagram{overflow:auto} .diagram svg{min-width:730px}
+code,pre{font:14px/1.65 Consolas,monospace;overflow-wrap:anywhere}code{padding:1px 4px;background:#eaf0f5;color:#164d79;border-radius:4px}
+pre{background:var(--night);color:#e8f5fa;padding:16px;border-radius:10px;white-space:pre-wrap;margin:10px 0 16px}
+.try{background:var(--night);color:#fff}.try .note{color:#cae1ef}.try strong{color:#8ce8d0}.try em{color:#ffb795}
+.moves{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 18px}button{font:inherit;font-size:14px;padding:8px 12px;border:1px solid #557187;border-radius:7px;background:#193952;color:white;cursor:pointer}
+button[aria-pressed=true]{background:#b4f0df;color:#103943;border-color:#b4f0df}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #eaa044;outline-offset:3px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}.compare>div{background:#1b405c;color:#d5e6ee;padding:12px 16px;border-radius:8px}
+.compare b{display:block;color:white;font-size:24px;font-weight:600;line-height:1.4}.compare span{font-size:14px}.try #why{margin:15px 0 2px}
+.hint{padding:13px 17px;border-left:4px solid var(--accent);background:var(--good);margin:12px 0 14px;font-size:15px}
+li{margin-bottom:9px}ol,ul{padding-left:24px;margin:0 0 13px}details{margin-bottom:10px}
+summary{cursor:pointer;font-weight:650;padding:14px 18px}details>p{padding:0 18px 18px}footer{padding-bottom:32px}footer a{margin-left:10px}
+@media(max-width:675px){.cols{grid-template-columns:1fr}th,td{padding:10px 9px;font-size:14px}td:first-child{width:24%}.try .compare{grid-template-columns:1fr}.hero{padding-block:30px}nav{gap:6px 14px}.diagram:after{content:"横向滑动可查看完整流程";display:block;color:var(--muted);font-size:13px;margin-top:8px}}
+@media print{html,body,.hero,article.try,.compare>div{background:white;color:black}header p,header small,.try p,.compare b,.compare span,.try .note,.try strong,.try em{color:black}nav,.moves{display:none}h2,h3{break-after:avoid}article,details,figure{break-inside:avoid}pre{background:#eef2f4;color:black}.diagram svg{min-width:0}details>p{display:block}}
+</style></head>
+<body id="top">
+<div class="hero"><header><small>CLOUDWEAVE　 /　整改一　·　发布与运营一致性</small>
+<h1>回滚为什么会被一次重试覆盖？</h1>
+<p>一线客服发现专线助手 v2 给错了排障顺序，值班人已经切回 v1。几秒后，另一位同事的发布请求因超时重发，客服又看到了 v2。怎样让旧请求永远无法覆盖新的操作意图？</p>
+</header></div>
+<main><nav aria-label="本页目录"><a href="#state">看懂发布</a><a href="#gate">灰度与评测</a><a href="#api">操作与接口</a><a href="#ops">值守与排查</a><a href="#proof">验收</a><a href="#interview">面试</a></nav>
+<section id="state"><h2><span>01</span>先区分三份状态</h2>
+<p>开头是合成业务推演。代码审查以提交 <code>5cbb7b9</code> 为基线，在隔离库手动重发相同请求，复现了线上指针回到 v2。没有模拟真实网络丢包。</p>
+<div class="table"><table><thead><tr><th>概念</th><th>它回答的问题</th><th>什么时候变化</th></tr></thead><tbody>
+<tr><td>草稿<br><code>revision</code></td><td>现在编辑的是第几稿？</td><td>保存成功就递增。草稿可以领先线上多版。</td></tr>
+<tr><td>发布快照<br><code>releaseId</code></td><td>这次运行用哪份固定配置？</td><td>每个应用、每个修订号最多生成一份快照。仅生成候选不会切换全量流量。</td></tr>
+<tr><td>线上状态<br><code>deploymentVersion</code></td><td>我看到的线上状态还有效吗？</td><td>切换线上指针、开始灰度、调权、停止、熔断和晋级都会向前递增。回滚同样递增。</td></tr>
+</tbody></table></div>
+<article class="try"><h3>动手推演一次发布</h3><p class="note">选择任一步，对照旧实现和新实现。这里是浏览器内的状态演示，不会调用后端。</p>
+<div class="moves" id="controls"><button aria-pressed="false">① 上线 v1</button><button aria-pressed="false">② 发布 v2</button><button aria-pressed="false">③ 回滚 v1</button><button aria-pressed="true">④ 旧请求重发</button><button aria-pressed="false">⑤ 确认后重发</button></div>
+<div aria-live="polite"><div class="compare"><div>只检查草稿版本<b id="old">线上 v2</b><span id="oldNote">200 · 又切回故障版本</span></div><div>同时检查线上状态版本<b id="now">线上 v1 · 代次 3</b><span id="newNote">409 · 保留回滚结果</span></div></div>
+<p id="why">旧请求携带代次 1，数据库已是代次 3。虽然线上指针同为 v1，服务端仍识别出中间发生过两次切换。</p></div></article>
+<p>这里的陷阱叫 <b>ABA</b>。同一指针先从 A 变成 B，再回到 A。只比较指针值，看不出这段历史。数据库唯一约束负责避免重复快照，行锁负责串行写入，<strong>比较并交换（CAS）</strong>负责拒绝已经过时的变更。三者解决的问题不同。</p>
+<figure><div class="diagram"><svg viewBox="0 0 940 255" role="img" aria-label="同项目的发布操作先获取项目锁与应用行锁，核验代次、灰度和评测后在同一事务切流，失败则回滚">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#47738d"/></marker></defs>
+<rect x="185" y="10" width="745" height="230" fill="#f1f7f9" stroke="#b2c9d2" rx="15" stroke-dasharray="5 4"/>
+<text x="559" y="39" class="sub">同一数据库事务　·　失败一起回滚</text>
+<g stroke="#47738d" stroke-width="2" fill="none" marker-end="url(#arrow)"><path d="M160 97H204"/><path d="M385 97H435"/><path d="M636 97H706"/><path d="M535 138V172"/></g>
+<rect x="8" y="55" width="151" height="83" rx="11" fill="#edf2fc" stroke="#ced8eb"/>
+<text class="hd" x="84" y="88">管理员确认</text><text class="sub" x="84" y="114">草稿号 + 线上代次</text>
+<rect x="205" y="55" width="180" height="83" rx="11" fill="#fff" stroke="#b2c9d2"/>
+<text class="hd" x="295" y="88">按固定顺序加锁</text><text class="sub" x="295" y="114">项目 → 应用行</text>
+<rect x="437" y="55" width="199" height="83" rx="11" fill="#fff" stroke="#b2c9d2"/>
+<text class="hd" x="536" y="88">核对上线条件</text><text class="sub" x="536" y="114">代次、权限、灰度、证据</text>
+<text x="670" y="84" class="sub">通过</text>
+<rect x="708" y="55" width="203" height="83" rx="11" fill="#dcf4eb" stroke="#93cbbc"/>
+<text class="hd" x="810" y="88">切换并留痕</text><text class="sub" x="810" y="114">代次 +1，记录快照与审计</text>
+<rect x="348" y="174" width="375" height="46" rx="10" fill="#fff1e8" stroke="#edbba6"/>
+<text x="536" y="203">代次冲突 → HTTP 409，保留原线上版本</text>
+</svg></div><figcaption>版本冲突后由操作者重新确认。网页若自动获取最新代次并重试，会把旧意图包装成新决定。</figcaption></figure>
+<p class="note">源码路径　catalog/Catalog.java、catalog/DeploymentGuard.java、production/Rollouts.java、runtime/RunStore.java。发布按修订号精确读取候选，避免在持锁期间把全部历史加载到 Java。</p>
+</section><section id="gate"><h2><span>02</span>上线前，把两道检查分开</h2>
+<div class="cols"><article><h3>灰度回答服务是否稳定</h3>
+<p>用固定用户分桶，只让部分流量进入候选。晋级前核对已完成样本数、错误占比和在途任务。取消不进分母。若下一次直调发现错误比例达到阈值，自动切回稳定版。</p>
+<p><b>算一遍</b>　最低 20 条、错误阈值 5%。19 成功、1 失败恰好 5%，不允许晋级。20 成功、1 失败约 4.76%，若仍有任务运行也不能晋级。</p>
+</article><article><h3>评测回答业务质量是否过关</h3>
+<p>使用同题集 LIVE 基线、候选、配对对比和人工意见。候选再由另一位负责人批准计划，执行全量复测。默认至少 3 轮、候选与末次复测须在 24 小时内。</p>
+<p>上线时重新查询评测中心，校验计划、权限、预算、有效期和最终裁判版本。浏览器传来的“通过”标记不能作为依据。</p>
+</article></div>
+<p class="hint"><b>旧行为的代价</b>　基线实测最低样本数为 20，实际为 0。正常晋级返回 409，直接发布却返回 200，灰度变为 SUPERSEDED。新约束下，活动灰度期间直接发布和回滚均被拒绝，先停止灰度，或让候选满足晋级条件。</p>
+<article><h3>如何在不提前切换生产流量的情况下做 LIVE 评测？</h3>
+<p>评测中心在线任务默认取应用当前生效的版本。可以在同一个项目内设定独立影子应用 <code>release-shadow</code>，用它运行与生产候选完全一致的配置。拿到证据后，再提交生产应用 <code>release-main</code> 的变更。</p>
+<ol>
+<li>给影子应用独立授权，限制访问者。将生产候选的 <code>spec</code> 原样复制到影子应用并发布。应用键可以不同，名称、模型引用、指令等配置都要一致。</li>
+<li>同一位管理员用同一套题提交两个 LIVE 批次。首版选另一个有效 LIVE 基线，后续升级的基线必须对应生产当前发布 UUID。候选绑定影子当前发布 UUID。</li>
+<li>记录对比接受意见，创建以候选为基线的全量复测计划，由另一位 OWNER 复核。等待计划完成，检查预算、告警与复测结果。</li>
+<li>发布时提交五个标识。服务端核验影子当前快照与候选的 JSONB 内容相等，再调用原有准入逻辑。受保护的灰度在开始和晋级时都要提交证据，期间换版或过期会阻止晋级。</li>
+</ol>
+<p><em>适用边界</em>　定时复测目前适用于无工具、无工作台扩展、未绑定记忆模板的 CHAT 或 RAG。工具型应用应单独验收授权、实际动作和回执，可启用强制灰度。不可用其他助手的分数代替工具型应用的验收。相同配置也无法保证外部数据、访问身份与生产负载完全一致。</p>
+<p class="note">源码路径　evaluation/DeploymentEvidence.java、evaluation/ReleaseAdmission.java、evaluation/ContinuousEvaluation.java、catalog/ReleasePolicy.java。</p></article>
+</section>
+<section id="api"><h2><span>03</span>按这个顺序接入和上线</h2>
+<article><h3>先由运维设置环境策略</h3>
+<pre>CW_RELEASE_REQUIRE_VERSION=true
+CW_RELEASE_EVALUATION_GATES=line-a/release-main=release-shadow
+CW_RELEASE_CANARY_ONLY=line-a/release-main,line-a/ticket-assistant
+CW_RELEASE_CANARY_MINIMUM=20
+CW_RELEASE_CANARY_MAX_ERROR=5
+CW_RELEASE_CANARY_MAX_PERCENT=10</pre>
+<p>以上是示例。第一项强制显式传递线上状态版本。第二项是项目内目标到影子的映射，多个映射用逗号分隔。第三项要求指定应用首版之后走灰度。强制评测和强制灰度的目标都要求显式版本。最后三项只对强制灰度生效，默认要求至少 20 个样本、错误阈值不高于 5%、候选流量不高于 10%。开始、调权和晋级都会核验，调权不能改写原有的样本与失败门槛。上线新策略后，若已有灰度超出边界，下一次直调会终止该灰度。</p>
+<p>强制评测前先启用 <code>cw.evaluation.plans-enabled</code>，确认已配置独立复核人，目标有可用的合成试题。计划最小间隔默认 300 秒，实验中的 1 秒不可直接照搬。</p>
+<p><strong>迁移顺序</strong>　先冻结切流操作。V31 从历史发布与回滚审计、现有线上指针导入真实上线记录，V32 补台账查询。确认所有副本使用相同策略和新版本，检查上线历史再开放变更。缺少原准入证据的历史版本不能作为受保护目标的回退版本，切换策略前要准备可验证的回退方案。</p>
+</article>
+<article><h3>一次普通发布与回滚</h3>
+<p>打开应用详情，保存前核对 <code>revision</code>，发布前核对 <code>deploymentVersion</code>。下例以 v1 已上线、第二稿已保存的普通应用为例。</p>
+<pre>GET /admin/agents/line-help
+→ revision = 2, deploymentVersion = 1
+
+POST /admin/agents/line-help/publish
+{"revision":2,"expectedDeploymentVersion":1}
+
+GET /admin/agents/line-help/releases
+→ 选择 rollbackAllowed 为 true 的 v1，记录它的 UUID
+
+POST /admin/agents/line-help/rollback
+{"releaseId":"&lt;v1 的 UUID&gt;","expectedDeploymentVersion":2}</pre>
+<p>每次成功变更后重新获取应用状态。回滚只允许以前真正上线过的更早快照。停掉的灰度候选若从未正式上线，不能借回滚接口晋级。恢复较新的内容须经过新的发布操作。</p>
+<p class="note">兼容约束　普通应用未强制策略、未发生回滚或灰度分叉时，仍允许旧客户端线性发布。分叉后需显式提交代次。HTTP 回滚始终要求版本。生产建议直接开启全局严格模式。</p></article>
+<article><h3>升级受保护应用</h3>
+<p>下例演示开启灰度的参数，UUID 占位符需用真实评测标识替换。<code>expectedVersion</code> 对应灰度记录自身版本，首次为 0。<code>draftRevision</code> 指向候选草稿。</p>
+<pre>PUT /admin/rollouts/release-main
+{
+  "action": "START", "expectedVersion": 0,
+  "expectedDeploymentVersion": 1, "draftRevision": 2,
+  "percent": 10, "minimum": 20, "maxError": 5,
+  "evidence": {
+    "plan": "&lt;复测计划 ID&gt;",
+    "baseline": "&lt;生产基线批次 ID&gt;",
+    "candidate": "&lt;影子候选批次 ID&gt;",
+    "suite": "&lt;题集版本 ID&gt;",
+    "release": "&lt;影子应用发布 UUID&gt;"
+  }
+}</pre>
+<p>用 <code>GET /admin/rollouts/release-main</code> 查看样本。晋级时改为 <code>PROMOTE</code>，刷新两个版本再确认。<code>WEIGHT</code> 改流量比例，<code>STOP</code> 只停止灰度并保留稳定版本。普通应用不传 evidence。首版保护应用通过 publish 请求附带同样的 evidence 字段。</p>
+</article></section>
+<section id="ops"><h2><span>04</span>值班人员还要回答三个问题</h2>
+<div class="table"><table><thead><tr><th>业务现象</th><th>基线实测</th><th>现在如何排查</th></tr></thead><tbody>
+<tr><td>找不到待办</td><td>1 条旧 MANUAL 加 100 条较新已补偿工单，旧列表只返回 100 条已补偿。</td><td>OWNER 使用 <code>GET /admin/dispatches/page?state=MANUAL&amp;limit=25</code>。看 <code>manualCount</code> 和 <code>oldestManualSeconds</code>。若 <code>ageEstimated</code> 为真，旧记录等待时长按审批时间估算。</td></tr>
+<tr><td>开发者无法自查</td><td>已授权应用的读取和保存均返回 200，预检返回 403。</td><td>对有编辑权的应用提交 <code>POST /admin/agents/{key}/preflight</code>，携带 spec 和 sample。<code>STRUCTURE_ONLY</code> 只检查结构与样例。模型、工具和资源许可仍由管理员核验。</td></tr>
+<tr><td>模型停用仍能接单</td><td>预检 409，契约 200，运行 202，最终 RESOURCE_DISABLED。</td><td>目录、契约和新请求共享主模型和容错策略开关。停用时避免新任务入队，使用原幂等键读取已有结果仍要检查读取权限。模型临时超时另走运行期容错。</td></tr>
+</tbody></table></div>
+<p><b>台账为何用游标？</b>　若刚读完前 25 条又插入 1 条新工单，按偏移量取下一页可能重复。新接口将审批时间与 UUID 一起排序。下一页原样携带 <code>nextCursor</code>，切换状态回到第一页。每次翻页都会重新校验项目，不能把游标当作授权。跨页期间状态仍会变化，值守时需要定期刷新。</p>
+<p class="note">源码路径　workflow/DispatchLedger.java、catalog/StudioApi.java、catalog/Catalog.java、runtime/RunStore.java。</p></section><section id="proof"><h2><span>05</span>拿什么证明整改有效</h2>
+<article><h3>先保留反例，再比较性能</h3>
+<p>整改前的隔离测试中，8 路相同调用只创建一次运行，4 路工作流审批只有一条成功。但发布请求走另一个状态机，不能拿运行幂等来推断发布安全。回归时要检查最终指针、候选状态和台账可见性。</p>
+<p>本地复验需要独立数据库、项目自带的模型模拟器、隔离身份和本机测试地址。先运行 <code>scripts/deployment_check.py</code>。新测试库配置好影子映射、计划最小间隔 1 秒和独立复核人后，加 <code>--gate</code> 验证合成题 LIVE 调用、评测复核及配置不匹配拒绝。若测试服务另设 <code>CW_RELEASE_CANARY_ONLY=line-a/release-canary</code>，可加 <code>--canary</code> 复验样本下限、调权上限和停止灰度后禁止直发。LIVE 表示经过实际执行链路，模型仍是本机模拟器。</p>
+<p>比较发布耗时时，固定同一个数据库、并发度与草稿内容。按历史版本规模分组，比较旧的全历史扫描与按唯一键取一条。分别记录 SQL 耗时和端到端耗时，尤其留意新锁与评测查验对同项目运行准入的影响。</p>
+</article>
+<article><h3>隔离实测与取舍</h3><p>第一阶段独立构建 544 项全部通过。集成环境四路同时发布及四路同时回滚均只有一次成功。回滚后迟到的原请求返回 409。强制评测用同项目影子版本执行 3 轮模拟模型复测，核对证据后才能上线。模型停用后目录隐藏、契约和新运行均 409，历史请求仍可查询。原来无法找到的第 101 条待办已可检索。</p><p>1000 个版本时，JDBC 取行和映射 P95 从 50.71 降至 5.30 毫秒。只有 10 个版本时旧方案 4.34 毫秒，新方案 6.95 毫秒，不能声称每种规模都更快。10 万条台账按同一条件筛选，数据库执行 P95 从 23.029 降到 0.134 毫秒。每组 21 轮。这些值不包含完整发布事务或 HTTP 请求。</p><p><a href="verification/remediation-1.txt">审查和复验</a> · <a href="verification/release-lookup.json">发布原始样本</a> · <a href="verification/dispatch-ledger.json">台账原始样本</a></p></article>
+</section>
+<section id="interview"><h2><span>06</span>面试时从一次故障讲起</h2>
+<article><h3>一分钟主线</h3>
+<p>“我在隔离环境复现了一个发布故障。值班人把助手从 v2 回滚到 v1，旧的 v2 发布请求又把线上指针改回去了。数据库里始终只有两份快照，这说明快照去重没有保护切流意图。我们单独维护线上代次，每次切换或调整灰度都递增，在事务里检查代次并写审计。再把直接发布、灰度晋级和回退纳入同一套约束。验收既看返回码，也看最终线上版本和回退历史。生产上线还需要真实业务样本、授权名单与回退演练。”</p>
+</article>
+<details><summary>有行锁为什么还要版本号？</summary><p>锁确保更新排队执行，但迟到请求可能合法地排在回滚之后。代次用于表达操作者确认时看到的状态。只有数据仍匹配，排到它时才允许写入。</p></details>
+<details><summary>为什么不直接把评测分数放在发布请求里？</summary><p>分数无法证明使用了哪个题集、哪个配置和哪位审核人。只接收标识，服务端重新查询判定，检查影子快照与生产候选相同。还要考虑题集代表性，不能把合成题通过当作真实准确率。</p></details>
+<details><summary>灰度表现正常，为什么还要测业务质量？</summary><p>回答“已派单”可能在协议层完全成功，但工单系统并未受理。稳定性需要看运行失败率和尾延迟，业务正确性需要看预期答案、引用、工具参数和下游回执。工作流完成也不能替代工单的 APPLIED 状态。</p></details>
+<details><summary>这个方案付出了什么代价？</summary><p>代次冲突时用户需要重新确认。发布会短时占用同项目锁，评测查询也会增加耗时。影子应用需要额外资源与严格授权。若实测持锁时间过长，可将耗时验证放到锁外，切流事务中再复核不可变证据与最新资源状态。</p></details>
+</section>
+</main>
+<footer>CloudWeave　·　整改学习手册 01　·　离线阅读，交互完全在浏览器内运行。<a href="#top">返回顶部</a></footer>
+<script>
+(()=>{
+ const stages=[
+ ['v1','首次切流','v1 · 代次 1','期望代次 0，提交成功','草稿 v1 对应一份确定快照。生产指针从空变为 v1，线上代次从 0 变为 1。'],
+ ['v2','草稿修订号为 2','v2 · 代次 2','期望代次 1，提交成功','第二稿已保存。请求携带草稿修订号 2 和线上代次 1。假设服务端成功切换，但客户端没及时收到响应。'],
+ ['v1','草稿仍停留在 v2','v1 · 代次 3','期望代次 2，回退成功','值班人选择已上线过的 v1。指针回到 v1，草稿仍为第二稿。线上代次向前递增到 3。'],
+ ['v2','200 · 又切回故障版本','v1 · 代次 3','409 · 保留回滚结果','旧请求携带代次 1，数据库已是代次 3。虽然线上指针同为 v1，服务端仍识别出中间发生过两次切换。'],
+ ['v2','无法区分重试意图','v2 · 代次 4','管理员重新核对后主动切换','只有确认故障已解除并重新核对发布条件后，才提交带代次 3 的新请求。演示假设普通应用允许直发。']
+ ];
+ const controls=[...document.querySelectorAll('#controls button')];
+ controls.forEach((button,index)=>button.addEventListener('click',()=>{
+  controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  const [old,oldNote,now,newNote,why]=stages[index];
+  Object.entries({old:'线上 '+old,oldNote,now:'线上 '+now,newNote,why}).forEach(([id,value])=>document.getElementById(id).textContent=value);
+ }));
+})();
+</script></body></html>

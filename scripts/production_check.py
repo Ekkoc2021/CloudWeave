@@ -42,7 +42,9 @@ def alternate(path, body=None, code=200, token=ADMIN, method=None):
 
 
 def configure(key, action, version=0, percent=99, minimum=1, limit=50, revision=2, status=200):
+    deployment = request("/admin/agents/"+key)["deploymentVersion"]
     return request("/admin/rollouts/"+key,dict(action=action,expectedVersion=version,
+             expectedDeploymentVersion=deployment,
              percent=percent,minimum=minimum,maxError=limit,draftRevision=revision),"PUT",status=status)
 
 

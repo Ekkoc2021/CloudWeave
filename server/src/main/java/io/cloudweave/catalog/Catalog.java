@@ -21,9 +21,19 @@ public class Catalog {
     private final io.cloudweave.knowledge.RetrievalPlans retrieval;
     private final io.cloudweave.context.MemoryPlans memory;
 
-    public record Draft(long revision, AgentSpec spec, UUID activeId) {}
+    private final DeploymentGuard deployments;
+    private final ReleasePolicy releasePolicy;
 
-    public record Release(UUID id, long revision, Instant createdAt) {}
+    public record Draft(
+            long revision,
+            AgentSpec spec,
+            UUID activeId,
+            long deploymentVersion,
+            boolean requiresEvaluation,
+            boolean requiresCanary,
+            ReleasePolicy.CanaryLimits canaryLimits) {}
+
+    public record Release(UUID id, long revision, Instant createdAt, boolean rollbackAllowed) {}
 
     public record Entry(
             String agentKey,
@@ -53,7 +63,11 @@ public class Catalog {
             List<ReleaseCheck> checks,
             ToolInputContract toolInputs,
             io.cloudweave.knowledge.RetrievalPlans retrieval,
-            io.cloudweave.context.MemoryPlans memory) {
+            io.cloudweave.context.MemoryPlans memory,
+            DeploymentGuard deployments,
+            ReleasePolicy releasePolicy) {
+        this.deployments = deployments;
+        this.releasePolicy = releasePolicy;
         this.memory = memory;
         this.retrieval = retrieval;
         this.toolInputs = toolInputs;
@@ -65,13 +79,14 @@ public class Catalog {
     }
 
     void preflight(Actor a, String key, AgentSpec spec, io.cloudweave.runtime.Run.Input input) {
-        a.manage();
         Json.key(key);
         a.edit(key);
         spec.check();
         if (input.inputs() != null && !spec.inputNames().containsAll(input.inputs().keySet()))
             throw Fault.invalid("包含未声明参数");
         if (spec.studio() != null) spec.studio().validate(input.message(), input.inputs());
+        // Developers can validate their own draft and sample without probing admin resources.
+        if (!a.admin()) return;
         validateDelegate(a, key, spec);
         toolInputs.verify(a, key, spec);
         toolInputs.validateInputs(a, spec, input.inputs());
@@ -119,7 +134,11 @@ public class Catalog {
                                 new Draft(
                                         r.getLong("revision"),
                                         json.read(r.getString("draft"), AgentSpec.class),
-                                        r.getObject("active_id", UUID.class)),
+                                        r.getObject("active_id", UUID.class),
+                                        r.getLong("deployment_version"),
+                                        releasePolicy.shadow(actor, key) != null,
+                                        releasePolicy.requiresCanary(actor, key),
+                                        releasePolicy.canaryLimits(actor, key)),
                         actor.project(),
                         key)
                 .stream()
@@ -129,9 +148,19 @@ public class Catalog {
 
     @Transactional
     public Release publish(Actor actor, String key, long expected) {
-        actor.manage();
+        return publish(actor, key, expected, null, null);
+    }
+
+    @Transactional
+    public Release publish(
+            Actor actor,
+            String key,
+            long expected,
+            Long deploymentVersion,
+            ReleasePolicy.Evidence evidence) {
+        var state = deployments.lock(actor, key, deploymentVersion);
         var chosen = stage(actor, key, expected);
-        switchTo(actor, key, chosen.id(), "agent.published");
+        deployments.publish(actor, key, state, chosen.id(), evidence);
         return chosen;
     }
 
@@ -156,10 +185,18 @@ public class Catalog {
                 json.write(draft.spec()),
                 actor.user());
         var chosen =
-                history(actor, key).stream()
-                        .filter(r -> r.revision() == expected)
-                        .findFirst()
-                        .orElseThrow();
+                db.queryForObject(
+                        "select id,revision,created_at from cw_release where project=? and"
+                            + " agent_key=? and revision=?",
+                        (r, n) ->
+                                new Release(
+                                        r.getObject(1, UUID.class),
+                                        r.getLong(2),
+                                        r.getTimestamp(3).toInstant(),
+                                        false),
+                        actor.project(),
+                        key,
+                        expected);
         audit.record(actor, "agent.staged", key + "/" + chosen.id());
         return chosen;
     }
@@ -176,54 +213,93 @@ public class Catalog {
     public List<Release> history(Actor actor, String key) {
         actor.manage();
         return db.query(
-                "select id,revision,created_at from cw_release where project=? and agent_key=?"
-                        + " order by revision desc",
+                """
+                select r.id,r.revision,r.created_at,
+                    live.revision is not null and r.revision < live.revision and exists(
+                        select from cw_deployment d where d.release_id=r.id
+                            and (not ? or d.evidence is not null))
+                from cw_release r join cw_agent a using(project,agent_key)
+                left join cw_release live on live.id=a.active_id
+                where r.project=? and r.agent_key=? order by r.revision desc
+                """,
                 (r, n) ->
                         new Release(
                                 r.getObject(1, UUID.class),
                                 r.getLong(2),
-                                r.getTimestamp(3).toInstant()),
+                                r.getTimestamp(3).toInstant(),
+                                r.getBoolean(4)),
+                releasePolicy.shadow(actor, key) != null,
                 actor.project(),
                 key);
     }
 
     @Transactional
     public void rollback(Actor actor, String key, UUID id) {
+        rollback(actor, key, id, null);
+    }
+
+    @Transactional
+    public Draft rollback(Actor actor, String key, UUID id, Long deploymentVersion) {
+        var state = deployments.lock(actor, key, deploymentVersion);
+        revalidate(actor, key, id);
+        deployments.rollback(actor, key, state, id);
+        return draft(actor, key);
+    }
+
+    @Transactional
+    public void promote(
+            Actor actor,
+            String key,
+            UUID id,
+            DeploymentGuard.State state,
+            ReleasePolicy.Evidence evidence) {
         actor.manage();
-        lock(actor, key);
+        revalidate(actor, key, id);
+        deployments.promote(actor, key, state, id, evidence);
+    }
+
+    private void revalidate(Actor actor, String key, UUID id) {
         var spec = version(actor, key, id).spec();
         validateDelegate(actor, key, spec);
         checks.forEach(c -> c.validate(actor, spec));
-        switchTo(actor, key, id, "agent.rollback");
     }
 
-    private void switchTo(Actor actor, String key, UUID id, String action) {
-        db.update(
-                "update cw_agent set active_id=? where project=? and agent_key=?",
-                id,
-                actor.project(),
-                key);
-        db.update(
-                "update cw_rollout set"
-                    + " status='SUPERSEDED',version=version+1,changed_at=clock_timestamp() where"
-                    + " project=? and agent_key=? and status='ACTIVE'",
-                actor.project(),
-                key);
-        audit.record(actor, action, key + "/" + id);
+    // Public discovery and new runs share a single snapshot of the route switches.
+    // Historical reads must remain available even after a model is retired.
+    private static final String ROUTE_ENABLED =
+            """
+not exists (
+    select 1 from cw_resource blocked
+     where blocked.project=a.project and not blocked.enabled
+       and ((blocked.kind='MODEL' and blocked.resource_key=split_part(r.spec->>'modelRef','@',1))
+         or (blocked.kind='POLICY' and blocked.resource_key=split_part(r.spec->>'policyRef','@',1)))
+)
+""";
+
+    public Published availableVersion(Actor actor, String key, UUID id) {
+        return version(actor, key, id, true);
     }
 
     public Published version(Actor actor, String key, UUID id) {
+        return version(actor, key, id, false);
+    }
+
+    private Published version(Actor actor, String key, UUID id, boolean admission) {
         if (!actor.canUse(key)) throw Fault.missing();
         String sql =
                 """
-select r.id,r.spec from cw_agent a join cw_release r using(project,agent_key)
+select r.id,r.spec, %s from cw_agent a join cw_release r using(project,agent_key)
 where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,a.active_id)
-""";
+"""
+                        .formatted(admission ? ROUTE_ENABLED : "true");
         var result =
                 db
                         .query(
                                 sql,
                                 (r, n) -> {
+                                    if (!r.getBoolean(3))
+                                        throw new Fault(
+                                                409, "RESOURCE_DISABLED", "应用依赖的模型或容错策略已停用");
                                     var release = r.getObject(1, UUID.class);
                                     return new Published(
                                             release,
@@ -312,8 +388,10 @@ and (r.spec->>'retrievalRef' is null or exists(
  and v.resource_key||'@'||v.revision::text=r.spec->>'retrievalRef'
  and (? or v.config->'additionalBases' <@ ?::jsonb)))
 and coalesce(r.spec->'tools','[]'::jsonb) <@ ?::jsonb
+and %s
 order by a.agent_key collate "C" limit ?
-""",
+"""
+                        .formatted(ROUTE_ENABLED),
                 (r, n) ->
                         new Entry(
                                 r.getString(1),

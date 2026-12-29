@@ -1,0 +1,25 @@
+第一阶段　发布、资源和工单值守
+基线 5cbb7b9。JDK 21、Maven、独立 Docker PostgreSQL 16 + pgvector。仅合成身份与本地模型。
+独立阶段构建 CW_DB_TEST=true clean package，544 / 544 通过，跳过 0。首次台账测试夹具漏填 cw_flow.due_at，修正为测试时间后重跑。
+下面为整合时 HTTP 复验结果。模型来自本机模拟器。最初评测等待 45 秒短于第三轮结束时间，已改为按计划状态等待，最长 180 秒。
+PASS four-way publish and rollback, ABA, omitted generation, rejected roll-forward
+PASS active rollout, early promotion, stale generation after STOP, staged-only rollback denied
+PASS protected publication, independent plan, exact mirror, invalid release and stale baseline
+PASS mandatory canary, sample floor, error and weight caps, persistent thresholds and STOP
+fixture {"identities": 3, "projects": 2, "mcpTools": 23}
+toolExecution {"callsBeforeRevoke": 1, "afterRevokeStatus": 403, "callsAfterRevoke": 1}
+mcp {"initial": "PENDING", "listedPending": false, "selfApprove": 403, "otherProject": 404, "simultaneous": [200, 409], "approved": true, "revoke": 200, "listedRevoked": false, "resubmit": 409}
+draft {"preflight": 200, "staleSave": 409, "crossProject": 404, "userPublish": 403, "sameRelease": true}
+admission {"concurrency": 8, "uniqueRunIds": 1, "attempts": 1, "terminal": "completed", "changedInput": 409, "otherProject": 404}
+export {"before": 404, "missingReason": 400, "requester": 200, "reviewer": 404}
+workflow {"selfApprove": 403, "otherProject": 404, "peerRace": [200, 409, 409, 409], "terminal": "COMPLETED", "staleReplay": 409}
+developer {"get": 200, "edit": 200, "preflight": 200, "publish": 403}
+disabledModel {"preflight": 409, "listed": false, "contract": 409, "admit": 409, "terminal": null, "error": null}
+history {"idempotentReplay": true, "previousRunReadable": true}
+
+审查
+部署状态与草稿修订分开，状态版本防丢失更新。旧客户端仅可在未发生分叉且未强制保护时不带版本发布，生产应启用 CW_RELEASE_REQUIRE_VERSION。
+曾上线记录和同配置评测证据在切流事务内核对，工作流仍用锁定版本。仅支持完整评测计划的应用才能用影子准入。
+数据库台账按状态和时间、ID 复合游标，跨项目与状态切换拒绝旧游标。待办独立统计，旧记录无法还原何时转人工则显示估算。
+启用 V31、V32 前应冻结变更并排空旧节点，低峰留出索引写锁时间。大表应另做带生产规模的迁移演练。
+性能用脚本 ReleaseLookupBench.java 与 DispatchLedgerBench.java，CW_SOAK=isolated，仅临时表，预热后 21 轮。JDBC 与 EXPLAIN 口径不同，不能相减推算网络耗时。

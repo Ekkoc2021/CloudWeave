@@ -259,17 +259,6 @@ join cw_dispatch d on d.id=e.dispatch_id where d.project=? and d.id=? order by e
                 id);
     }
 
-    List<Map<String, Object>> list(Actor a) {
-        a.own();
-        access.fresh(a);
-        return db.queryForList(
-                """
-select id,flow_id,node,ticket,expected,state,version,checks,detail,reviewer,approvals_at,undo_by,reason
-from cw_dispatch where project=? order by approvals_at desc limit 100
-""",
-                a.project());
-    }
-
     @Transactional
     public void decide(Actor a, UUID id, Decision d, boolean undo) {
         a.own();
@@ -315,10 +304,15 @@ insert into cw_dispatch_decision(dispatch_id,version,actor,operation,reason) val
 
 @RestController
 @RequestMapping("/admin/dispatches")
-record TicketApi(TicketOutbox tickets) {
+record TicketApi(TicketOutbox tickets, DispatchLedger ledger) {
     @GetMapping
-    List<Map<String, Object>> list(@Caller Actor a) {
-        return tickets.list(a);
+    List<Map<String, Object>> list(@Caller Actor a, @RequestParam Map<String, String> filters) {
+        return ledger.list(a, filters);
+    }
+
+    @GetMapping("/page")
+    DispatchLedger.Page page(@Caller Actor a, @RequestParam Map<String, String> filters) {
+        return ledger.page(a, filters);
     }
 
     @GetMapping("/{id}/decisions")

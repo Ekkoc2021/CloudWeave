@@ -23,7 +23,7 @@ record StudioApi(Catalog catalog, Guard guard, Identities identities) {
 
     @GetMapping("/v1/agents/{key}/contract")
     Contract contract(@Caller Actor actor, @PathVariable String key) {
-        var release = catalog.version(actor, io.cloudweave.common.Json.key(key), null);
+        var release = catalog.availableVersion(actor, io.cloudweave.common.Json.key(key), null);
         var studio = release.spec().studio();
         identities.fresh(actor);
         return new Contract(
@@ -36,10 +36,14 @@ record StudioApi(Catalog catalog, Guard guard, Identities identities) {
     @PostMapping("/admin/agents/{key}/preflight")
     Map<String, ?> preview(
             @Caller Actor a, @PathVariable String key, @Valid @RequestBody Preview preview) {
-        a.manage();
+        a.edit(key);
         var spec = preview.spec();
         var input = preview.sample();
         catalog.preflight(a, key, spec, input);
+        if (!a.admin()) {
+            identities.fresh(a);
+            return Map.of("scope", "STRUCTURE_ONLY", "mode", spec.mode());
+        }
         guard.check(a, input.message(), input.inputs());
         if (spec.studio() != null && !spec.studio().template().isEmpty())
             guard.check(a, spec.studio().render(input.message(), input.inputs()), null);

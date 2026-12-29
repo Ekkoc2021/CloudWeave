@@ -159,7 +159,6 @@ public class RunStore {
             Integer slot) {
         if (release == null && !idem.matches("[a-zA-Z0-9._-]{8,128}"))
             throw Fault.invalid("幂等键应为 8 至 128 个字符");
-        var published = catalog.version(a, key, release);
         String request = json.write(input);
         long wait = admission.lock(a);
         identities.fresh(a);
@@ -183,6 +182,8 @@ public class RunStore {
                         idem);
         if (!old.isEmpty()) return require(a, old.getFirst().runId());
 
+        // Replays still require read access, but do not need the model to remain enabled.
+        var published = catalog.availableVersion(a, key, release);
         guard.check(a, input.message(), input.inputs());
         UUID trial = null;
         if (release == null) {
@@ -190,7 +191,7 @@ public class RunStore {
             if (route != null) {
                 trial = route.trial();
                 if (!route.release().equals(published.id()))
-                    published = catalog.version(a, key, route.release());
+                    published = catalog.availableVersion(a, key, route.release());
             }
         }
         var purpose = Run.Purpose.resolve(idem);

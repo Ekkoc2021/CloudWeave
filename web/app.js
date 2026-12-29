@@ -218,7 +218,7 @@ async function edit(id) {
     row.append(make('span','v'+item.revision+' · '+new Date(item.createdAt).toLocaleString()));
     row.append(item.id === draft.activeId ? make('strong','线上版本') : action('切换至此版',async () => {
       if (!confirm('确认切换线上版本？当前草稿会保留。')) return;
-      await api(path+'/rollback','POST',{releaseId:item.id});
+      await api(path+'/rollback','POST',{releaseId:item.id,expectedDeploymentVersion:draft.deploymentVersion});
       await edit(id);
       notify('已切换线上版本');
     }));

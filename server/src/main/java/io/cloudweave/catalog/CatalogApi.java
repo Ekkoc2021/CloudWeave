@@ -20,9 +20,13 @@ public class CatalogApi {
 
     record Change(@PositiveOrZero long expectedRevision, @NotNull @Valid AgentSpec spec) {}
 
-    record Publish(@Positive long revision) {}
+    record Publish(
+            @Positive long revision,
+            @PositiveOrZero Long expectedDeploymentVersion,
+            ReleasePolicy.Evidence evidence) {}
 
-    record Rollback(@NotNull UUID releaseId) {}
+    record Rollback(
+            @NotNull UUID releaseId, @NotNull @PositiveOrZero Long expectedDeploymentVersion) {}
 
     @GetMapping("/v1/me")
     Actor me(@Caller Actor actor) {
@@ -61,7 +65,12 @@ public class CatalogApi {
     @PostMapping("/admin/agents/{key}/publish")
     Catalog.Release publish(
             @Caller Actor actor, @PathVariable String key, @Valid @RequestBody Publish request) {
-        return catalog.publish(actor, key, request.revision());
+        return catalog.publish(
+                actor,
+                key,
+                request.revision(),
+                request.expectedDeploymentVersion(),
+                request.evidence());
     }
 
     @GetMapping("/admin/agents/{key}/releases")
@@ -72,7 +81,7 @@ public class CatalogApi {
     @PostMapping("/admin/agents/{key}/rollback")
     Catalog.Draft rollback(
             @Caller Actor actor, @PathVariable String key, @Valid @RequestBody Rollback request) {
-        catalog.rollback(actor, key, request.releaseId());
-        return catalog.draft(actor, key);
+        return catalog.rollback(
+                actor, key, request.releaseId(), request.expectedDeploymentVersion());
     }
 }
