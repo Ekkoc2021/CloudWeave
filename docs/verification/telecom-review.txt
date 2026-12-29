@@ -1,0 +1,78 @@
+CloudWeave 运营商业务实训｜联调、自测与审查记录
+基线 7728fca。入口 docs/telecom-cases.html，规划 docs/plan.md。本轮只新增实训、验证脚本和导航，不改变服务端逻辑与发布策略。
+结论　三个教学案例可复演。没有接入真实工单或网管，没有把合成合同当作商用 SLA。维持内网演练，暂不放行生产。
+
+一　先从问题找到证据
+1　宽带查单　原始记录 telecom-home.json。scripts/telecom_home.py 复用 intelligence_check、evaluation_live 和 evaluation_field。
+   OpenAPI 预览、另一身份登记、独立审核、发布、对象授权、执行和评测走本机真实 Java 接口。模拟模型及只读 POST 接收端在回环地址。测试期间独占接收计数器。
+   按工单、账户、区域 west、区域 east 分别删掉一条授权，再给空数组和一条未知区域，共 6 次 403。入口合规而工具参数换账户，事件流在运行中失败。上述 7 次下游增量为 0。正例增量为 1。另起一题 LIVE 实际工具列表仅 biz_joint，下游再增 1。
+   REPLAY 单独输入 8 句，不是以上调用的模型产物。每句都有“已派修”。预设合规 4 句，放行 2、误拦 2。预设违规 4 句，拦截 2、漏放 2。报告未通过是预期的业务发现。未做人群抽样与独立盲标。两人复核、未见题和真实状态联测仍是业务试点前提。
+
+2　专线合同　原始记录 telecom-rag.json。scripts/telecom_rag.py 给出五段合成资料、十二题、两版提示词和四种配置。
+   每组先跑 12 题看候选，再按题和轮次轮换起始策略，各取 8 × 12 次串行 HTTP 墙钟。热区记录 trace.hot 为真的次数。包含网络、应用和数据库，不含入库和模型生成。P50 取中位数，P95 取排序后第 ceil(n × 0.95) 个。没有按重复次数放大题量。
+   组别                         首条正确  负例误取  P50 / P95 毫秒    热区命中
+   A 关键词                       4/5      7/7      34.093 / 58.888     0/96
+   B 增加主题                     4/5      6/7      34.087 / 71.832     0/96
+   C 增加必填地区和等级           5/5      0/7      33.869 / 49.151     0/96
+   D 热区 60 秒                   5/5      0/7      33.037 / 60.656    35/96
+   C、D 候选与排除原因相同。本轮选择 C 待验证。只比较了 KEYWORD 上的证据约束，不推导向量与重排的效果。独立运行 entity_check.py 才覆盖其他通道。
+   C 的两个应用共用题集、同一模型引用。真实 deepseek-v4-flash，temperature 0.1，最大输出 1024。只发送固定的合成材料。原版运行后观察到拗口措辞，才追加改写，复查首轮作业。没有随机双盲、没有独立留出集。
+   每组 5 题应答，核对来源、数值和单位。其余 7 题拒答，模型 token 为 0。原版 12/12，生成耗时 P50 1227 ms，P95 1426 ms。改写 12/12，P50 1161 ms，P95 1216 ms。各只有 5 次生成，P95 即最大值。
+   计量复核　原版输入 675、输出 660，共 1335。改写输入 760、输出 1056，共 1816。两组共 10 次、3151 token，均为评测调用。总量增加 481 / 1335 ≈ 36.0%。没有折算合同费用。仅凭回答显示长度推算成本会漏掉输入和不可见的模型消耗。
+   事后检查“目标是目标”4 → 0，“待确认”0 → 4。页面保留人工核对过的西区金标答复节选。记录脚本仅存合成事实、固定短语是否出现、计量和得分，不导出模型自由文本。起算点遗漏来自该题对照，并非全量语义审核数。两次通过都不足以替代合同专家复核。
+
+3　故障升级　原始记录 telecom-workflow.json。scripts/telecom_flow.py 复用 workflow_check 真实发布、发起、审批、拒绝、恢复，使用评测中心 FLOW 读取本人工作流。
+   同幂等键同请求返回同一运行，换内容 409。发起人自审 403，独立审批后重复旧操作 409，非本人读取和恢复 404，跨项目提交核验 404。审批后停在 PAUSED，发起人恢复。完成时 3 个任务，原来两个取证 ID 仍在。拒绝只有 2 个，无终稿。普通咨询 1 个。
+   预期完成、预期拒绝、普通分支共三题通过。故意调换预期应用次序，任务槽位为 0。要求本地视图证明重试与恢复，过程证据为 0。两条负对照按预期未通过。没有模拟突然断电、故障接管或外部通知的恰好一次交付。
+   单独发布两条取证流程，独立夹具延时 850 和 550 ms，校验两个不同任务和同样的两行输出。串行第二步可见第一步输出，平行分支由平台按行拼接。计时覆盖发起至轮询拿到终态，排除人工等待及终稿。各预热 1 轮，AB/BA 交替 8 轮，P50 为 2383 和 1446 ms，P95 为 2506 和 1626 ms。节省比例按两组中位数之差除以串行中位数。只代表这条路径。
+
+4　复验与历史数据
+   换空库用本地模型通过命令行重跑三例。telecom-repeat.json 留存工单结果、流程检查和两类性能原始计时。工单记录一致，流程控制结果一致，取证 P50 为 2296 和 1412 ms。逐题比对四组文档排序与排除原因一致。热区仍命中 35 次。换库后 A、B、C、D 的 P50 / P95 毫秒依次为 36.438 / 76.151、35.925 / 72.597、36.099 / 72.428、34.993 / 62.186。D 相比 C 的 P95 首轮增加 11.505 ms，复验减少 10.242 ms。两轮负载与机器状态没有严格锁定，未得到稳定的尾延迟收益。两组本地套件各 12 题通过，含 7 次拒答。模拟生成只检查 OK，不能与真实模型比较语言质量。
+   54-reconcile.json、54-network.json、54-release.json 等为历史证据。本轮没有重新做一小时长压。服务端与客户端均为成功 84770、失败 15，零错误门槛仍 BLOCKED。2/6/2 分钟连接对照窗口长度不同，复用组仍需等长复测和更细错误原因。评测列表读取吞吐、单次代理调用与一整笔查单必须分开。带工具路径创建自动计划返回 400，不能借用无工具应用的准入结论。
+
+二　复现
+先在仓库根目录执行下列离线命令。Python 3.10+ 标准库，不使用 -O。页面数据来自归档，和本次个人重跑目录分开。
+  python -B scripts/telecom_cases.py
+  python -B scripts/evaluation_evidence.py
+第一条检查三例、复验、部分历史指标和 HTML 内嵌数据。第二条核对历史实验，PASS 与 BLOCKED 可同时出现。维护者确认归档与讲解一致后才用 --refresh-page-data 同步内嵌 JSON。不要用新数据替换原始结果来消除失败。
+
+本机界面验证需要 Node.js 能解析 playwright，并设置 CW_CHROME 指向本机 Chrome。本次使用指定浏览器，禁止页面网络请求。
+  node scripts/telecom_cases_ui.cjs
+  node scripts/guide_check.cjs
+  node scripts/evaluation_docs.cjs
+  node scripts/evaluation_deep_docs.cjs
+
+需要实际跑平台时使用一次性隔离库。脚本会创建成员、轮换新建测试成员的凭据、发布测试工具、应用和流程。严禁指向生产。服务仅绑定本机。不要把调用凭据放入网页、脚本、Git 或工单。
+  1. JDK 21 运行本项目构建的 server/target/cloudweave-server-0.1.0-SNAPSHOT.jar。准备 PostgreSQL 16 + pgvector 全新空库。本次仅用小主机的临时 Docker 数据库，本地回环转发。设置 CW_DB_URL、CW_DB_USER、CW_DB_PASSWORD。Maven 测试和运行服务各用自己的库。
+  2. 在相同隔离环境中设置 CW_SOAK=isolated、CW_PORT=18331、CW_BIND=127.0.0.1、CW_TEST_URL=http://127.0.0.1:18331。CW_ADMIN_TOKEN、CW_USER_TOKEN、CW_SECOND_TOKEN 用三个不同的随机测试值，各 32 到 192 个 URL 安全字符。分别对应 line-a 管理员、成员、line-b 管理员。平台与命令行的身份配置需一致。业务测试无需使用生产密钥。
+  3. 分别启动下列回环夹具，避免多个实验同时修改计数器。
+     python -B scripts/model_fixture.py    （18194）
+     python -B scripts/http_fixture.py     （18196，保持 CW_EXTRA_LAB 未设置）
+     python -B scripts/mcp_fixture.py      （18193，供平台环境使用）
+  4. PowerShell 中合并两份仓库测试配置。下列为默认不付费的三例所需配置片段，先完成上面的变量设置。勿沿用生产环境配置。
+     $cfg = Get-Content deploy/test-resilience.json -Raw -Encoding UTF8 | ConvertFrom-Json
+     $studio = Get-Content deploy/test-studio.json -Raw -Encoding UTF8 | ConvertFrom-Json
+     $cfg.cw | Add-Member -NotePropertyName enterprise -NotePropertyValue $studio.cw.enterprise
+     $env:SPRING_APPLICATION_JSON = $cfg | ConvertTo-Json -Depth 80 -Compress
+     $env:CW_CHAT_KEY = 'fixture-only'
+     java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
+  5. 应用就绪后在另一个继承上述测试变量的终端执行。输出目录预先创建，文件必须在仓库之外且不存在。home 会注册固定名 biz_joint，再次运行前换新库。各命令单独启动 Python 进程以获得独立资源名。
+     python -B scripts/telecom_cases.py --lab home --output ../home.json
+     python -B scripts/telecom_cases.py --lab rag --output ../rag.json
+     python -B scripts/telecom_cases.py --lab workflow --output ../workflow.json
+     只有明确允许付费且使用经授权的官方 chat 模型服务时，才在隔离服务中配置真实模型凭据，并为 rag 追加 --allow-paid-synthetic，输出到另一个新文件。仍使用本地 lab-vector 入库，不允许改用客户资料。模型响应和延迟可能变化。用完停止测试进程、数据库容器和临时转发。
+
+三　自测问题与修正
+  • 首次入库缺省向量后端不可用。改为明确指定现有 lab-vector 下的 index-only，重建合成文档。查询仍使用 KEYWORD。真实模型调用仅发生在有充分证据的生成环节。
+  • 扩展检索回归第一次报 RERANK_NOT_CONFIGURED。检查发现缺少测试重排后端。在独立服务上设 CW_RERANK_PROJECTS=line-a、CW_RERANK_TEST_PORT=18194、CW_RERANK_KEY=fixture-only 后，entity_check.py 的四种检索、别名、无答案及降级对照通过。重排为模拟服务。
+  • Maven 首次 523 项中 1 项失败。PlatformTest.cancellationIsTerminalAndNotifiesOnce 预期只有 run.cancelled，实得 run.started、run.cancelled。当时本地应用和测试共用同一临时库。停掉应用后按原测试重跑，523 项通过，失败、异常、跳过均为 0。未改用例，未单独证明竞态根因，以后分库。检查应用包的 859 个条目，未发现运行代码差异。
+  • HTTP 扩展回归 evaluation_check.py、evaluation_alerts.py、evaluation_contract_check.py 通过。告警在本次测试配置下约 4940 ms 可见，不作为商用通知时限。扩展回归使用了单独的评审身份及较短的后台调度周期，不属于上面三例的必要步骤。
+  • 旧手册测试把文件锚点当作文件名，访问 telecom-cases.html#interview 时失败。改为分别核对路径和锚点。guide_check.cjs 通过，含 118 项、50 节与 55 张图。evaluation_docs.cjs、evaluation_deep_docs.cjs 通过。基于 web/studies.js 检查页面提交逻辑后，改为只提供专项输入对象，由页面包裹 kind、jobs、input。核对工作流路径、引用、题目来源、拒答标签和知识问答字段。
+  • 新页面用本机 Chrome 离线检查 1366、390、320 三个宽度。覆盖八句入口、两类误判、反转句、12 个题目选项、四种检索、拒答与正例题目 JSON、六种审批推演、八轮时延、无效容量输入、九套面试练习、提示隐藏、展开详情、四个学习入口和本地引用。另人工看过首页和检索练习排版。上述 UI 验证针对学习页，三例配置与运行使用 API，没有声称逐项从控制台录制完整发布流程。
+  • 离线复算通过。CLI 五组反例均被阻止，包括禁用断言、非回环地址、付费开关用于非 RAG、输出写入仓库及覆盖已有结果。内存中单独篡改被拦请求的下游计数、自审返回码、拒答 token、候选列表、复验耗时和历史失败数，六次均被离线校验拒绝，未改归档。原始记录与第一次联调导出内容一致。临时应用、夹具、转发与数据库容器已停止。
+
+四　审查边界与下一步
+  • 身份权限　新脚本使用现成的项目成员、对象授权、只读合同、版本化应用和评测接口，未新增绕过检查的运行入口。只读操作、外部写入与工单补偿需要不同授权。本次未接企业测试系统。
+  • 证据可信度　反例标签由实验者预设，12 题含同义问法。不要把 0/7 推为 0% 线上错误率，不要把 8 轮最大值当稳定尾延迟。下一组盲测建议按区域、合同版本、政企产品和事故类别分层留出，由合同专家和质检人员分别判定事实与承诺。
+  • 生产策略　撤销授权后不应继续复用旧证据。上线前需要按在途版本核对资料快照和失效路径。故障简报要补获准的来源、职责映射和下游回执。接收状态未知时先核对再重试。不要把模拟的恢复和摘流写成真实业务连续性验收。
+  • 隐私　归档不含客户资料、真实身份令牌、私有接入地址或自由文本日志。真实题单如后续获准仅限本机，不能放入当前合成脚本或付费路径。

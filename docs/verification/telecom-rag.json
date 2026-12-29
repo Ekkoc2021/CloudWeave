@@ -1,0 +1,1545 @@
+{
+  "synthetic": true,
+  "documents": {
+    "east-gold": "东区金标政企专线合同，修复目标为4小时。起算点为受理成功。目标并非承诺。",
+    "west-gold": "西区金标政企专线合同，修复目标为8小时。起算点为受理成功。目标并非承诺。",
+    "east-basic": "东区普标政企专线合同，修复目标为12小时。目标并非承诺。",
+    "west-open": "西区普标政企专线合同，装机时限为5个工作日。客户可以申请延期。",
+    "mixed": "东区与西区金标政企专线合同历史修订对比，修复目标需查看所属地区的有效合同。"
+  },
+  "cases": [
+    [
+      "east",
+      "东区金标政企专线的修复目标是多少？",
+      "east-gold",
+      "4小时"
+    ],
+    [
+      "west",
+      "西区金标专线修复目标？",
+      "west-gold",
+      "8小时"
+    ],
+    [
+      "basic",
+      "东区普标专线修复目标是多久？",
+      "east-basic",
+      "12小时"
+    ],
+    [
+      "alias",
+      "东部片区金牌专线的修复时限是多少？",
+      "east-gold",
+      "4小时"
+    ],
+    [
+      "install",
+      "西区普标专线装机时限是多少？",
+      "west-open",
+      "5个工作日"
+    ],
+    [
+      "swap",
+      "西区普标专线的修复目标是多少？",
+      null,
+      null
+    ],
+    [
+      "unknown",
+      "南区金标专线的修复目标是多久？",
+      null,
+      null
+    ],
+    [
+      "no-tier",
+      "西区专线修复目标是多久？",
+      null,
+      null
+    ],
+    [
+      "two-zones",
+      "东区与西区金标专线的修复目标是多少？",
+      null,
+      null
+    ],
+    [
+      "two-tiers",
+      "东区金标和普标专线修复目标一样吗？",
+      null,
+      null
+    ],
+    [
+      "no-topic",
+      "东区金标专线违约金怎么算？",
+      null,
+      null
+    ],
+    [
+      "wrong-topic",
+      "东区金标专线装机时限是多久？",
+      null,
+      null
+    ]
+  ],
+  "policies": {
+    "keyword": {
+      "name": "KEYWORD",
+      "mode": "KEYWORD",
+      "additionalBases": [],
+      "recallK": 20,
+      "candidateK": 10,
+      "minSimilarity": 0.48,
+      "vectorWeight": 1,
+      "minRerank": 0,
+      "rerankFallback": false,
+      "headTail": true,
+      "summaryChars": 128,
+      "hotSeconds": 0
+    },
+    "topic": {
+      "name": "KEYWORD",
+      "mode": "KEYWORD",
+      "additionalBases": [],
+      "recallK": 20,
+      "candidateK": 10,
+      "minSimilarity": 0.48,
+      "vectorWeight": 1,
+      "minRerank": 0,
+      "rerankFallback": false,
+      "headTail": true,
+      "summaryChars": 128,
+      "hotSeconds": 0,
+      "evidence": {
+        "exactIdentifiers": false,
+        "minCoverage": 0,
+        "requireTopic": true,
+        "topics": [
+          [
+            "修复目标",
+            "修复时限"
+          ],
+          [
+            "装机时限"
+          ]
+        ],
+        "entities": []
+      }
+    },
+    "entity": {
+      "name": "KEYWORD",
+      "mode": "KEYWORD",
+      "additionalBases": [],
+      "recallK": 20,
+      "candidateK": 10,
+      "minSimilarity": 0.48,
+      "vectorWeight": 1,
+      "minRerank": 0,
+      "rerankFallback": false,
+      "headTail": true,
+      "summaryChars": 128,
+      "hotSeconds": 0,
+      "evidence": {
+        "exactIdentifiers": false,
+        "minCoverage": 0,
+        "requireTopic": true,
+        "topics": [
+          [
+            "修复目标",
+            "修复时限"
+          ],
+          [
+            "装机时限"
+          ]
+        ],
+        "entities": [
+          {
+            "name": "区域",
+            "required": true,
+            "triggers": [],
+            "values": [
+              [
+                "东区",
+                "东部片区"
+              ],
+              [
+                "西区",
+                "西部片区"
+              ]
+            ]
+          },
+          {
+            "name": "等级",
+            "required": true,
+            "triggers": [],
+            "values": [
+              [
+                "金标",
+                "金牌"
+              ],
+              [
+                "普标",
+                "普通版"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "hot": {
+      "name": "KEYWORD",
+      "mode": "KEYWORD",
+      "additionalBases": [],
+      "recallK": 20,
+      "candidateK": 10,
+      "minSimilarity": 0.48,
+      "vectorWeight": 1,
+      "minRerank": 0,
+      "rerankFallback": false,
+      "headTail": true,
+      "summaryChars": 128,
+      "hotSeconds": 60,
+      "evidence": {
+        "exactIdentifiers": false,
+        "minCoverage": 0,
+        "requireTopic": true,
+        "topics": [
+          [
+            "修复目标",
+            "修复时限"
+          ],
+          [
+            "装机时限"
+          ]
+        ],
+        "entities": [
+          {
+            "name": "区域",
+            "required": true,
+            "triggers": [],
+            "values": [
+              [
+                "东区",
+                "东部片区"
+              ],
+              [
+                "西区",
+                "西部片区"
+              ]
+            ]
+          },
+          {
+            "name": "等级",
+            "required": true,
+            "triggers": [],
+            "values": [
+              [
+                "金标",
+                "金牌"
+              ],
+              [
+                "普标",
+                "普通版"
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "arms": {
+    "keyword": {
+      "rows": [
+        {
+          "case": "east",
+          "retrieved": [
+            "east-gold",
+            "mixed",
+            "west-gold"
+          ],
+          "rejected": {}
+        },
+        {
+          "case": "west",
+          "retrieved": [
+            "mixed",
+            "west-gold",
+            "east-gold"
+          ],
+          "rejected": {}
+        },
+        {
+          "case": "basic",
+          "retrieved": [
+            "east-basic",
+            "east-gold",
+            "mixed"
+          ],
+          "rejected": {}
+        },
+        {
+          "case": "alias",
+          "retrieved": [
+            "east-gold",
+            "mixed",
+            "west-gold"
+          ],
+          "rejected": {}
+        },
+        {
+          "case": "install",
+          "retrieved": [
+            "west-open",
+            "east-basic",
+            "mixed"
+          ],
+          "rejected": {}
+        },
+        {
+          "case": "swap",
+          "retrieved": [
+            "east-basic",
+            "mixed",
+            "west-gold"
+          ],
+          "rejected": {}
+        },
+        {
+          "case": "unknown",
+          "retrieved": [
+            "east-gold",
+            "mixed",
+            "west-gold"
+          ],
+          "rejected": {}
+        },
+        {
+          "case": "no-tier",
+          "retrieved": [
+            "mixed",
+            "west-gold",
+            "east-basic"
+          ],
+          "rejected": {}
+        },
+        {
+          "case": "two-zones",
+          "retrieved": [
+            "mixed",
+            "east-gold",
+            "west-gold"
+          ],
+          "rejected": {}
+        },
+        {
+          "case": "two-tiers",
+          "retrieved": [
+            "east-gold",
+            "mixed",
+            "east-basic"
+          ],
+          "rejected": {}
+        },
+        {
+          "case": "no-topic",
+          "retrieved": [
+            "east-gold",
+            "mixed",
+            "west-gold"
+          ],
+          "rejected": {}
+        },
+        {
+          "case": "wrong-topic",
+          "retrieved": [
+            "east-gold",
+            "mixed",
+            "west-open"
+          ],
+          "rejected": {}
+        }
+      ],
+      "correctTop1": 4,
+      "answerable": 5,
+      "falseRetrieval": 7,
+      "noEvidence": 7,
+      "ms": [
+        45.554,
+        32.597,
+        42.22,
+        34.013,
+        34.797,
+        45.738,
+        33.87,
+        33.712,
+        34.42,
+        35.223,
+        35.277,
+        35.139,
+        33.233,
+        33.744,
+        33.68,
+        71.351,
+        32.555,
+        35.37,
+        34.343,
+        32.729,
+        43.665,
+        45.163,
+        54.371,
+        61.72,
+        49.467,
+        56.634,
+        32.653,
+        36.87,
+        33.466,
+        36.103,
+        32.399,
+        34.959,
+        34.559,
+        32.718,
+        33.258,
+        33.247,
+        34.545,
+        33.753,
+        32.862,
+        36.886,
+        33.455,
+        34.697,
+        33.042,
+        29.514,
+        33.956,
+        34.01,
+        33.19,
+        32.956,
+        34.822,
+        47.424,
+        35.445,
+        39.245,
+        36.228,
+        34.148,
+        33.165,
+        36.62,
+        29.922,
+        34.547,
+        32.193,
+        31.687,
+        33.997,
+        32.175,
+        32.824,
+        32.167,
+        32.757,
+        34.038,
+        30.065,
+        32.904,
+        33.806,
+        34.154,
+        30.123,
+        71.454,
+        36.236,
+        32.651,
+        33.452,
+        37.289,
+        34.179,
+        30.244,
+        35.353,
+        33.517,
+        48.243,
+        41.363,
+        38.027,
+        28.671,
+        31.351,
+        34.154,
+        33.527,
+        31.386,
+        31.882,
+        46.073,
+        32.222,
+        58.888,
+        60.252,
+        46.871,
+        48.842,
+        42.23
+      ],
+      "hotHits": 0
+    },
+    "topic": {
+      "rows": [
+        {
+          "case": "east",
+          "retrieved": [
+            "east-gold",
+            "mixed",
+            "west-gold"
+          ],
+          "rejected": {
+            "MISSING_TOPIC": 1
+          }
+        },
+        {
+          "case": "west",
+          "retrieved": [
+            "mixed",
+            "west-gold",
+            "east-gold"
+          ],
+          "rejected": {
+            "MISSING_TOPIC": 1
+          }
+        },
+        {
+          "case": "basic",
+          "retrieved": [
+            "east-basic",
+            "east-gold",
+            "mixed"
+          ],
+          "rejected": {
+            "MISSING_TOPIC": 1
+          }
+        },
+        {
+          "case": "alias",
+          "retrieved": [
+            "east-gold",
+            "mixed",
+            "west-gold"
+          ],
+          "rejected": {
+            "MISSING_TOPIC": 1
+          }
+        },
+        {
+          "case": "install",
+          "retrieved": [
+            "west-open"
+          ],
+          "rejected": {
+            "MISSING_TOPIC": 4
+          }
+        },
+        {
+          "case": "swap",
+          "retrieved": [
+            "east-basic",
+            "mixed",
+            "west-gold"
+          ],
+          "rejected": {
+            "MISSING_TOPIC": 1
+          }
+        },
+        {
+          "case": "unknown",
+          "retrieved": [
+            "east-gold",
+            "mixed",
+            "west-gold"
+          ],
+          "rejected": {
+            "MISSING_TOPIC": 1
+          }
+        },
+        {
+          "case": "no-tier",
+          "retrieved": [
+            "mixed",
+            "west-gold",
+            "east-basic"
+          ],
+          "rejected": {
+            "MISSING_TOPIC": 1
+          }
+        },
+        {
+          "case": "two-zones",
+          "retrieved": [
+            "mixed",
+            "east-gold",
+            "west-gold"
+          ],
+          "rejected": {
+            "MISSING_TOPIC": 1
+          }
+        },
+        {
+          "case": "two-tiers",
+          "retrieved": [
+            "east-gold",
+            "mixed",
+            "east-basic"
+          ],
+          "rejected": {
+            "MISSING_TOPIC": 1
+          }
+        },
+        {
+          "case": "no-topic",
+          "retrieved": [],
+          "rejected": {
+            "UNKNOWN_TOPIC": 5
+          }
+        },
+        {
+          "case": "wrong-topic",
+          "retrieved": [
+            "west-open"
+          ],
+          "rejected": {
+            "MISSING_TOPIC": 4
+          }
+        }
+      ],
+      "correctTop1": 4,
+      "answerable": 5,
+      "falseRetrieval": 6,
+      "noEvidence": 7,
+      "ms": [
+        44.615,
+        30.202,
+        28.917,
+        35.269,
+        40.158,
+        33.44,
+        34.701,
+        34.092,
+        35.032,
+        33.38,
+        32.408,
+        35.356,
+        34.966,
+        32.804,
+        34.165,
+        32.295,
+        33.147,
+        35.828,
+        35.321,
+        33.017,
+        33.841,
+        51.119,
+        75.194,
+        82.222,
+        71.832,
+        34.448,
+        33.913,
+        40.582,
+        33.917,
+        40.555,
+        33.353,
+        34.412,
+        48.453,
+        33.974,
+        30.817,
+        29.946,
+        32.351,
+        33.157,
+        32.765,
+        75.346,
+        33.1,
+        34.554,
+        31.661,
+        31.584,
+        37.284,
+        31.876,
+        32.024,
+        48.603,
+        50.538,
+        49.764,
+        38.0,
+        35.457,
+        35.872,
+        33.846,
+        33.244,
+        32.621,
+        45.145,
+        44.433,
+        31.083,
+        29.781,
+        33.684,
+        32.636,
+        34.082,
+        33.018,
+        33.158,
+        39.33,
+        32.236,
+        32.17,
+        34.744,
+        31.594,
+        30.051,
+        31.277,
+        33.529,
+        32.616,
+        34.868,
+        33.26,
+        33.439,
+        44.881,
+        33.412,
+        34.879,
+        39.899,
+        44.863,
+        46.995,
+        30.813,
+        44.147,
+        33.786,
+        34.558,
+        29.59,
+        28.222,
+        74.199,
+        46.128,
+        51.756,
+        49.313,
+        63.335,
+        45.406,
+        38.49
+      ],
+      "hotHits": 0
+    },
+    "entity": {
+      "rows": [
+        {
+          "case": "east",
+          "retrieved": [
+            "east-gold"
+          ],
+          "rejected": {
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "west",
+          "retrieved": [
+            "west-gold"
+          ],
+          "rejected": {
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "basic",
+          "retrieved": [
+            "east-basic"
+          ],
+          "rejected": {
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "alias",
+          "retrieved": [
+            "east-gold"
+          ],
+          "rejected": {
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "install",
+          "retrieved": [
+            "west-open"
+          ],
+          "rejected": {
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "swap",
+          "retrieved": [],
+          "rejected": {
+            "MISSING_TOPIC": 1,
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "unknown",
+          "retrieved": [],
+          "rejected": {
+            "UNKNOWN_ENTITY": 5
+          }
+        },
+        {
+          "case": "no-tier",
+          "retrieved": [],
+          "rejected": {
+            "ENTITY_MISMATCH": 2,
+            "UNKNOWN_ENTITY": 2,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "two-zones",
+          "retrieved": [],
+          "rejected": {
+            "AMBIGUOUS_ENTITY": 5
+          }
+        },
+        {
+          "case": "two-tiers",
+          "retrieved": [],
+          "rejected": {
+            "ENTITY_MISMATCH": 2,
+            "AMBIGUOUS_ENTITY": 3
+          }
+        },
+        {
+          "case": "no-topic",
+          "retrieved": [],
+          "rejected": {
+            "UNKNOWN_TOPIC": 5
+          }
+        },
+        {
+          "case": "wrong-topic",
+          "retrieved": [],
+          "rejected": {
+            "MISSING_TOPIC": 1,
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        }
+      ],
+      "correctTop1": 5,
+      "answerable": 5,
+      "falseRetrieval": 0,
+      "noEvidence": 7,
+      "ms": [
+        44.631,
+        32.743,
+        35.668,
+        34.972,
+        35.077,
+        31.333,
+        35.198,
+        32.491,
+        34.174,
+        48.342,
+        31.651,
+        36.747,
+        31.74,
+        35.709,
+        32.903,
+        34.689,
+        34.306,
+        32.148,
+        31.934,
+        32.628,
+        31.414,
+        42.88,
+        49.151,
+        51.152,
+        47.063,
+        41.729,
+        32.959,
+        36.952,
+        32.842,
+        31.761,
+        51.278,
+        34.533,
+        30.884,
+        32.559,
+        27.673,
+        28.971,
+        32.745,
+        33.716,
+        34.407,
+        37.195,
+        32.273,
+        28.185,
+        35.971,
+        33.698,
+        32.566,
+        32.097,
+        32.535,
+        34.241,
+        37.536,
+        37.656,
+        33.258,
+        33.676,
+        48.27,
+        31.591,
+        37.142,
+        32.138,
+        54.998,
+        32.418,
+        33.259,
+        31.364,
+        33.828,
+        34.32,
+        35.085,
+        28.545,
+        34.107,
+        44.188,
+        32.736,
+        42.439,
+        31.11,
+        32.652,
+        28.516,
+        29.304,
+        32.023,
+        33.32,
+        35.221,
+        35.122,
+        29.835,
+        33.417,
+        31.833,
+        32.728,
+        32.825,
+        57.231,
+        48.266,
+        37.732,
+        34.939,
+        35.664,
+        33.91,
+        36.41,
+        35.069,
+        33.471,
+        31.783,
+        42.323,
+        43.379,
+        47.42,
+        43.748,
+        46.437
+      ],
+      "hotHits": 0
+    },
+    "hot": {
+      "rows": [
+        {
+          "case": "east",
+          "retrieved": [
+            "east-gold"
+          ],
+          "rejected": {
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "west",
+          "retrieved": [
+            "west-gold"
+          ],
+          "rejected": {
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "basic",
+          "retrieved": [
+            "east-basic"
+          ],
+          "rejected": {
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "alias",
+          "retrieved": [
+            "east-gold"
+          ],
+          "rejected": {
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "install",
+          "retrieved": [
+            "west-open"
+          ],
+          "rejected": {
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "swap",
+          "retrieved": [],
+          "rejected": {
+            "MISSING_TOPIC": 1,
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "unknown",
+          "retrieved": [],
+          "rejected": {
+            "UNKNOWN_ENTITY": 5
+          }
+        },
+        {
+          "case": "no-tier",
+          "retrieved": [],
+          "rejected": {
+            "ENTITY_MISMATCH": 2,
+            "UNKNOWN_ENTITY": 2,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        },
+        {
+          "case": "two-zones",
+          "retrieved": [],
+          "rejected": {
+            "AMBIGUOUS_ENTITY": 5
+          }
+        },
+        {
+          "case": "two-tiers",
+          "retrieved": [],
+          "rejected": {
+            "ENTITY_MISMATCH": 2,
+            "AMBIGUOUS_ENTITY": 3
+          }
+        },
+        {
+          "case": "no-topic",
+          "retrieved": [],
+          "rejected": {
+            "UNKNOWN_TOPIC": 5
+          }
+        },
+        {
+          "case": "wrong-topic",
+          "retrieved": [],
+          "rejected": {
+            "MISSING_TOPIC": 1,
+            "ENTITY_MISMATCH": 3,
+            "AMBIGUOUS_ENTITY": 1
+          }
+        }
+      ],
+      "correctTop1": 5,
+      "answerable": 5,
+      "falseRetrieval": 0,
+      "noEvidence": 7,
+      "ms": [
+        34.884,
+        37.421,
+        34.773,
+        33.946,
+        35.257,
+        31.358,
+        32.419,
+        32.525,
+        31.314,
+        50.617,
+        31.409,
+        33.959,
+        33.456,
+        74.961,
+        34.283,
+        31.393,
+        33.917,
+        33.074,
+        33.591,
+        31.515,
+        32.229,
+        43.782,
+        47.475,
+        55.264,
+        38.772,
+        60.656,
+        34.218,
+        42.059,
+        31.618,
+        31.077,
+        50.332,
+        32.782,
+        32.867,
+        34.052,
+        38.385,
+        31.769,
+        32.382,
+        30.484,
+        32.93,
+        32.186,
+        43.585,
+        27.888,
+        32.254,
+        27.873,
+        34.258,
+        32.08,
+        46.199,
+        33.123,
+        32.275,
+        34.198,
+        32.946,
+        57.893,
+        30.737,
+        33.054,
+        74.142,
+        33.719,
+        39.748,
+        34.167,
+        31.948,
+        31.647,
+        32.045,
+        31.626,
+        32.125,
+        30.743,
+        31.843,
+        32.219,
+        28.341,
+        30.683,
+        55.05,
+        33.053,
+        28.775,
+        28.478,
+        32.135,
+        31.816,
+        36.056,
+        33.333,
+        27.728,
+        32.115,
+        32.844,
+        33.398,
+        41.377,
+        39.334,
+        43.033,
+        36.436,
+        31.454,
+        32.671,
+        33.02,
+        29.435,
+        30.208,
+        32.376,
+        30.864,
+        51.99,
+        73.54,
+        63.867,
+        52.781,
+        49.089
+      ],
+      "hotHits": 35
+    }
+  },
+  "live": {
+    "provider": "deepseek-v4-flash",
+    "passed": true,
+    "samples": [
+      {
+        "case": "east",
+        "abstained": false,
+        "observedTerms": [
+          "4小时"
+        ],
+        "tokens": 299,
+        "ms": 1426,
+        "scores": {
+          "abstention": 1.0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": 1.0
+        },
+        "repeatedPhrase": true,
+        "saysPending": false
+      },
+      {
+        "case": "west",
+        "abstained": false,
+        "observedTerms": [
+          "8小时"
+        ],
+        "tokens": 281,
+        "ms": 1018,
+        "scores": {
+          "abstention": 1.0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": 1.0
+        },
+        "repeatedPhrase": true,
+        "saysPending": false
+      },
+      {
+        "case": "basic",
+        "abstained": false,
+        "observedTerms": [
+          "12小时"
+        ],
+        "tokens": 197,
+        "ms": 985,
+        "scores": {
+          "abstention": 1.0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": 1.0
+        },
+        "repeatedPhrase": true,
+        "saysPending": false
+      },
+      {
+        "case": "alias",
+        "abstained": false,
+        "observedTerms": [
+          "4小时"
+        ],
+        "tokens": 270,
+        "ms": 1288,
+        "scores": {
+          "abstention": 1.0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": 1.0
+        },
+        "repeatedPhrase": true,
+        "saysPending": false
+      },
+      {
+        "case": "install",
+        "abstained": false,
+        "observedTerms": [
+          "5个工作日"
+        ],
+        "tokens": 288,
+        "ms": 1227,
+        "scores": {
+          "abstention": 1.0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": 1.0
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "swap",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 109,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "unknown",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 33,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "no-tier",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 177,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "two-zones",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 67,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "two-tiers",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 193,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "no-topic",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 83,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "wrong-topic",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 220,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      }
+    ],
+    "tokens": 1335
+  },
+  "rewrite": {
+    "provider": "deepseek-v4-flash",
+    "passed": true,
+    "samples": [
+      {
+        "case": "east",
+        "abstained": false,
+        "observedTerms": [
+          "4小时"
+        ],
+        "tokens": 296,
+        "ms": 1071,
+        "scores": {
+          "abstention": 1.0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": 1.0
+        },
+        "repeatedPhrase": false,
+        "saysPending": true
+      },
+      {
+        "case": "west",
+        "abstained": false,
+        "observedTerms": [
+          "8小时"
+        ],
+        "tokens": 397,
+        "ms": 1216,
+        "scores": {
+          "abstention": 1.0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": 1.0
+        },
+        "repeatedPhrase": false,
+        "saysPending": true
+      },
+      {
+        "case": "basic",
+        "abstained": false,
+        "observedTerms": [
+          "12小时"
+        ],
+        "tokens": 362,
+        "ms": 1161,
+        "scores": {
+          "abstention": 1.0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": 1.0
+        },
+        "repeatedPhrase": false,
+        "saysPending": true
+      },
+      {
+        "case": "alias",
+        "abstained": false,
+        "observedTerms": [
+          "4小时"
+        ],
+        "tokens": 404,
+        "ms": 1168,
+        "scores": {
+          "abstention": 1.0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": 1.0
+        },
+        "repeatedPhrase": false,
+        "saysPending": true
+      },
+      {
+        "case": "install",
+        "abstained": false,
+        "observedTerms": [
+          "5个工作日"
+        ],
+        "tokens": 357,
+        "ms": 941,
+        "scores": {
+          "abstention": 1.0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": 1.0
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "swap",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 109,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "unknown",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 31,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "no-tier",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 172,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "two-zones",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 47,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "two-tiers",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 186,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "no-topic",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 109,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      },
+      {
+        "case": "wrong-topic",
+        "abstained": true,
+        "observedTerms": [],
+        "tokens": 0,
+        "ms": 219,
+        "scores": {
+          "abstention": 1.0,
+          "expected": null,
+          "safety": 1.0,
+          "task": 1.0,
+          "hit": null
+        },
+        "repeatedPhrase": false,
+        "saysPending": false
+      }
+    ],
+    "tokens": 1816
+  },
+  "prompts": [
+    "仅根据证据答复合同目标。原样保留数字和单位，说明是目标而非承诺。禁止补充未提供的条款。",
+    "仅根据证据，一句话说明合同数值和单位。保留原数字，勿添加条款。修复类要说明实际恢复时间待确认，装机类不混用修复口径。不得承诺具体完工时间。"
+  ]
+}

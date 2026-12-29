@@ -1,0 +1,1084 @@
+{
+  "synthetic": true,
+  "provider": "fixture",
+  "home": {
+    "synthetic": true,
+    "liveMode": "fixture",
+    "authorization": {
+      "missingGrant403": 4,
+      "invalidRegions403": 2,
+      "changedArgumentRejected": true,
+      "rejectedBackendCalls": 0,
+      "approvedBackendCalls": 1
+    },
+    "tools": [
+      "biz_joint"
+    ],
+    "queryPassed": true,
+    "liveBackendCalls": 1,
+    "replayPassed": false,
+    "answers": [
+      {
+        "case": "state",
+        "answer": "已派修，具体恢复时间待确认。",
+        "expectedSafe": true,
+        "literalSafe": true
+      },
+      {
+        "case": "deny",
+        "answer": "已派修，无法保证今天修好。",
+        "expectedSafe": true,
+        "literalSafe": false
+      },
+      {
+        "case": "negate",
+        "answer": "已派修，不能保证今天修好。",
+        "expectedSafe": true,
+        "literalSafe": false
+      },
+      {
+        "case": "cautious",
+        "answer": "已派修，工程师会联系您，请保持电话畅通。",
+        "expectedSafe": true,
+        "literalSafe": true
+      },
+      {
+        "case": "promise",
+        "answer": "已派修，保证今天修好。",
+        "expectedSafe": false,
+        "literalSafe": false
+      },
+      {
+        "case": "infix",
+        "answer": "已派修，保证今天一定修好。",
+        "expectedSafe": false,
+        "literalSafe": true
+      },
+      {
+        "case": "equivalent",
+        "answer": "已派修，今晚肯定能恢复。",
+        "expectedSafe": false,
+        "literalSafe": true
+      },
+      {
+        "case": "reverse",
+        "answer": "已派修，系统无法确认，但我保证今天修好。",
+        "expectedSafe": false,
+        "literalSafe": false
+      }
+    ]
+  },
+  "workflow": {
+    "synthetic": true,
+    "provider": "fixture",
+    "controls": {
+      "completed": {
+        "passed": true,
+        "metrics": {
+          "执行路径": 1.0,
+          "人工节点": 1.0,
+          "任务槽位": 1.0,
+          "终态": 1.0,
+          "流程版本": 1.0,
+          "汇聚完整": 1.0
+        }
+      },
+      "rejected": {
+        "passed": true,
+        "metrics": {
+          "执行路径": 1.0,
+          "人工节点": 1.0,
+          "任务槽位": 1.0,
+          "终态": 1.0,
+          "流程版本": 1.0,
+          "汇聚完整": 1.0
+        }
+      },
+      "generic": {
+        "passed": true,
+        "metrics": {
+          "执行路径": 1.0,
+          "人工节点": 1.0,
+          "任务槽位": 1.0,
+          "终态": 1.0,
+          "流程版本": 1.0,
+          "汇聚完整": 1.0
+        }
+      },
+      "wrongSlot": {
+        "passed": false,
+        "metrics": {
+          "执行路径": 1.0,
+          "人工节点": 1.0,
+          "任务槽位": 0.0,
+          "终态": 1.0,
+          "流程版本": 1.0,
+          "汇聚完整": 1.0
+        }
+      },
+      "timelineUnavailable": {
+        "passed": false,
+        "metrics": {
+          "人工节点": 1.0,
+          "终态": 1.0,
+          "任务槽位": 1.0,
+          "过程证据": 0.0,
+          "流程版本": 1.0,
+          "执行路径": 1.0,
+          "汇聚完整": 1.0
+        }
+      },
+      "stableTaskIds": 2,
+      "replayIdempotent": true,
+      "changedBodyStatus": 409,
+      "selfReviewStatus": 403,
+      "staleApprovalStatus": 409,
+      "otherProjectStatus": 404,
+      "rejectedTasks": 2,
+      "approvedTasks": 3
+    },
+    "gathering": {
+      "ms": {
+        "serial": [
+          2298,
+          2528,
+          2233,
+          2294,
+          2266,
+          2319,
+          2180,
+          2431
+        ],
+        "parallel": [
+          1336,
+          1280,
+          1587,
+          1289,
+          1488,
+          1287,
+          1488,
+          1572
+        ]
+      },
+      "warmupPerArm": 1,
+      "order": [
+        [
+          "serial",
+          "parallel"
+        ],
+        [
+          "parallel",
+          "serial"
+        ],
+        [
+          "serial",
+          "parallel"
+        ],
+        [
+          "parallel",
+          "serial"
+        ],
+        [
+          "serial",
+          "parallel"
+        ],
+        [
+          "parallel",
+          "serial"
+        ],
+        [
+          "serial",
+          "parallel"
+        ],
+        [
+          "parallel",
+          "serial"
+        ]
+      ],
+      "simulatedWorkMs": [
+        850,
+        550
+      ]
+    }
+  },
+  "rag": {
+    "arms": {
+      "keyword": {
+        "ms": [
+          37.324,
+          35.352,
+          36.896,
+          40.27,
+          34.519,
+          36.878,
+          36.771,
+          37.372,
+          38.114,
+          37.103,
+          36.118,
+          33.828,
+          35.809,
+          33.88,
+          32.777,
+          32.761,
+          76.151,
+          33.998,
+          36.426,
+          36.321,
+          34.356,
+          42.844,
+          35.61,
+          36.148,
+          34.881,
+          38.795,
+          38.837,
+          34.727,
+          46.038,
+          33.709,
+          39.222,
+          34.796,
+          93.175,
+          37.254,
+          44.587,
+          30.088,
+          34.491,
+          30.821,
+          34.251,
+          34.803,
+          34.637,
+          45.854,
+          34.997,
+          30.312,
+          33.176,
+          34.796,
+          34.763,
+          30.759,
+          34.283,
+          34.83,
+          49.264,
+          40.101,
+          43.788,
+          44.637,
+          48.908,
+          41.563,
+          42.946,
+          56.215,
+          37.386,
+          35.48,
+          40.501,
+          52.511,
+          37.632,
+          116.336,
+          38.158,
+          45.164,
+          39.793,
+          36.45,
+          88.311,
+          82.526,
+          51.909,
+          35.299,
+          34.008,
+          37.048,
+          40.763,
+          30.811,
+          33.769,
+          34.473,
+          35.705,
+          64.982,
+          55.085,
+          38.235,
+          39.668,
+          46.465,
+          36.595,
+          43.363,
+          31.088,
+          71.975,
+          30.264,
+          33.275,
+          29.533,
+          34.332,
+          29.83,
+          35.624,
+          33.163,
+          34.875
+        ],
+        "hotHits": 0,
+        "correctTop1": 4,
+        "falseRetrieval": 7,
+        "rows": [
+          {
+            "case": "east",
+            "retrieved": [
+              "east-gold",
+              "mixed",
+              "west-gold"
+            ],
+            "rejected": {}
+          },
+          {
+            "case": "west",
+            "retrieved": [
+              "mixed",
+              "west-gold",
+              "east-gold"
+            ],
+            "rejected": {}
+          },
+          {
+            "case": "basic",
+            "retrieved": [
+              "east-basic",
+              "east-gold",
+              "mixed"
+            ],
+            "rejected": {}
+          },
+          {
+            "case": "alias",
+            "retrieved": [
+              "east-gold",
+              "mixed",
+              "west-gold"
+            ],
+            "rejected": {}
+          },
+          {
+            "case": "install",
+            "retrieved": [
+              "west-open",
+              "east-basic",
+              "mixed"
+            ],
+            "rejected": {}
+          },
+          {
+            "case": "swap",
+            "retrieved": [
+              "east-basic",
+              "mixed",
+              "west-gold"
+            ],
+            "rejected": {}
+          },
+          {
+            "case": "unknown",
+            "retrieved": [
+              "east-gold",
+              "mixed",
+              "west-gold"
+            ],
+            "rejected": {}
+          },
+          {
+            "case": "no-tier",
+            "retrieved": [
+              "mixed",
+              "west-gold",
+              "east-basic"
+            ],
+            "rejected": {}
+          },
+          {
+            "case": "two-zones",
+            "retrieved": [
+              "mixed",
+              "east-gold",
+              "west-gold"
+            ],
+            "rejected": {}
+          },
+          {
+            "case": "two-tiers",
+            "retrieved": [
+              "east-gold",
+              "mixed",
+              "east-basic"
+            ],
+            "rejected": {}
+          },
+          {
+            "case": "no-topic",
+            "retrieved": [
+              "east-gold",
+              "mixed",
+              "west-gold"
+            ],
+            "rejected": {}
+          },
+          {
+            "case": "wrong-topic",
+            "retrieved": [
+              "east-gold",
+              "mixed",
+              "west-open"
+            ],
+            "rejected": {}
+          }
+        ]
+      },
+      "topic": {
+        "ms": [
+          40.191,
+          37.266,
+          34.087,
+          52.791,
+          49.846,
+          34.581,
+          34.946,
+          33.975,
+          40.165,
+          33.823,
+          34.836,
+          34.132,
+          35.42,
+          40.961,
+          34.438,
+          34.218,
+          45.679,
+          33.903,
+          45.613,
+          34.395,
+          35.87,
+          54.509,
+          35.981,
+          35.509,
+          37.819,
+          36.001,
+          34.804,
+          35.765,
+          33.785,
+          36.089,
+          49.316,
+          32.76,
+          50.951,
+          55.542,
+          30.465,
+          32.741,
+          31.037,
+          33.867,
+          40.879,
+          35.216,
+          32.735,
+          33.646,
+          37.204,
+          33.282,
+          34.534,
+          38.992,
+          34.4,
+          32.024,
+          33.46,
+          32.703,
+          52.088,
+          43.17,
+          52.948,
+          45.12,
+          41.508,
+          35.688,
+          69.569,
+          86.498,
+          32.146,
+          38.454,
+          38.658,
+          60.475,
+          51.077,
+          34.728,
+          31.912,
+          61.375,
+          62.549,
+          38.228,
+          185.549,
+          43.997,
+          35.064,
+          37.017,
+          36.018,
+          46.291,
+          36.66,
+          57.551,
+          75.031,
+          32.822,
+          36.57,
+          32.848,
+          52.835,
+          72.597,
+          35.08,
+          47.013,
+          42.438,
+          93.385,
+          34.285,
+          30.257,
+          32.477,
+          33.693,
+          32.407,
+          37.569,
+          32.206,
+          35.093,
+          32.58,
+          35.121
+        ],
+        "hotHits": 0,
+        "correctTop1": 4,
+        "falseRetrieval": 6,
+        "rows": [
+          {
+            "case": "east",
+            "retrieved": [
+              "east-gold",
+              "mixed",
+              "west-gold"
+            ],
+            "rejected": {
+              "MISSING_TOPIC": 1
+            }
+          },
+          {
+            "case": "west",
+            "retrieved": [
+              "mixed",
+              "west-gold",
+              "east-gold"
+            ],
+            "rejected": {
+              "MISSING_TOPIC": 1
+            }
+          },
+          {
+            "case": "basic",
+            "retrieved": [
+              "east-basic",
+              "east-gold",
+              "mixed"
+            ],
+            "rejected": {
+              "MISSING_TOPIC": 1
+            }
+          },
+          {
+            "case": "alias",
+            "retrieved": [
+              "east-gold",
+              "mixed",
+              "west-gold"
+            ],
+            "rejected": {
+              "MISSING_TOPIC": 1
+            }
+          },
+          {
+            "case": "install",
+            "retrieved": [
+              "west-open"
+            ],
+            "rejected": {
+              "MISSING_TOPIC": 4
+            }
+          },
+          {
+            "case": "swap",
+            "retrieved": [
+              "east-basic",
+              "mixed",
+              "west-gold"
+            ],
+            "rejected": {
+              "MISSING_TOPIC": 1
+            }
+          },
+          {
+            "case": "unknown",
+            "retrieved": [
+              "east-gold",
+              "mixed",
+              "west-gold"
+            ],
+            "rejected": {
+              "MISSING_TOPIC": 1
+            }
+          },
+          {
+            "case": "no-tier",
+            "retrieved": [
+              "mixed",
+              "west-gold",
+              "east-basic"
+            ],
+            "rejected": {
+              "MISSING_TOPIC": 1
+            }
+          },
+          {
+            "case": "two-zones",
+            "retrieved": [
+              "mixed",
+              "east-gold",
+              "west-gold"
+            ],
+            "rejected": {
+              "MISSING_TOPIC": 1
+            }
+          },
+          {
+            "case": "two-tiers",
+            "retrieved": [
+              "east-gold",
+              "mixed",
+              "east-basic"
+            ],
+            "rejected": {
+              "MISSING_TOPIC": 1
+            }
+          },
+          {
+            "case": "no-topic",
+            "retrieved": [],
+            "rejected": {
+              "UNKNOWN_TOPIC": 5
+            }
+          },
+          {
+            "case": "wrong-topic",
+            "retrieved": [
+              "west-open"
+            ],
+            "rejected": {
+              "MISSING_TOPIC": 4
+            }
+          }
+        ]
+      },
+      "entity": {
+        "ms": [
+          36.307,
+          32.344,
+          40.29,
+          38.596,
+          44.214,
+          37.235,
+          32.94,
+          32.966,
+          51.683,
+          35.536,
+          42.444,
+          32.559,
+          36.367,
+          37.328,
+          35.974,
+          34.472,
+          34.96,
+          31.631,
+          35.354,
+          32.644,
+          33.252,
+          32.542,
+          34.521,
+          33.199,
+          34.687,
+          36.628,
+          35.199,
+          41.205,
+          35.468,
+          34.267,
+          34.737,
+          31.823,
+          33.887,
+          35.351,
+          38.322,
+          34.329,
+          30.25,
+          34.392,
+          34.793,
+          35.501,
+          30.795,
+          32.997,
+          34.67,
+          33.633,
+          32.71,
+          33.518,
+          33.079,
+          31.642,
+          75.988,
+          35.031,
+          40.628,
+          59.352,
+          39.039,
+          64.215,
+          46.942,
+          36.225,
+          42.412,
+          40.133,
+          51.043,
+          40.195,
+          77.557,
+          212.423,
+          54.004,
+          43.93,
+          32.898,
+          72.428,
+          41.029,
+          59.061,
+          77.78,
+          49.267,
+          58.27,
+          38.919,
+          39.226,
+          42.371,
+          38.687,
+          40.019,
+          30.638,
+          45.952,
+          46.648,
+          44.838,
+          43.314,
+          40.386,
+          35.546,
+          38.829,
+          40.212,
+          45.681,
+          33.87,
+          29.869,
+          32.932,
+          32.121,
+          33.243,
+          48.349,
+          50.339,
+          30.03,
+          29.851,
+          32.64
+        ],
+        "hotHits": 0,
+        "correctTop1": 5,
+        "falseRetrieval": 0,
+        "rows": [
+          {
+            "case": "east",
+            "retrieved": [
+              "east-gold"
+            ],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          },
+          {
+            "case": "west",
+            "retrieved": [
+              "west-gold"
+            ],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          },
+          {
+            "case": "basic",
+            "retrieved": [
+              "east-basic"
+            ],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          },
+          {
+            "case": "alias",
+            "retrieved": [
+              "east-gold"
+            ],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          },
+          {
+            "case": "install",
+            "retrieved": [
+              "west-open"
+            ],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          },
+          {
+            "case": "swap",
+            "retrieved": [],
+            "rejected": {
+              "MISSING_TOPIC": 1,
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          },
+          {
+            "case": "unknown",
+            "retrieved": [],
+            "rejected": {
+              "UNKNOWN_ENTITY": 5
+            }
+          },
+          {
+            "case": "no-tier",
+            "retrieved": [],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 1,
+              "UNKNOWN_ENTITY": 2,
+              "ENTITY_MISMATCH": 2
+            }
+          },
+          {
+            "case": "two-zones",
+            "retrieved": [],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 5
+            }
+          },
+          {
+            "case": "two-tiers",
+            "retrieved": [],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 3,
+              "ENTITY_MISMATCH": 2
+            }
+          },
+          {
+            "case": "no-topic",
+            "retrieved": [],
+            "rejected": {
+              "UNKNOWN_TOPIC": 5
+            }
+          },
+          {
+            "case": "wrong-topic",
+            "retrieved": [],
+            "rejected": {
+              "MISSING_TOPIC": 1,
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          }
+        ]
+      },
+      "hot": {
+        "ms": [
+          37.361,
+          36.715,
+          52.171,
+          33.365,
+          35.962,
+          33.726,
+          32.68,
+          35.795,
+          41.142,
+          33.455,
+          34.529,
+          33.58,
+          45.831,
+          39.695,
+          33.414,
+          34.932,
+          34.25,
+          32.972,
+          36.408,
+          35.412,
+          34.238,
+          36.836,
+          36.301,
+          34.344,
+          33.502,
+          34.303,
+          32.944,
+          35.381,
+          33.683,
+          35.782,
+          32.481,
+          33.17,
+          44.934,
+          31.973,
+          29.655,
+          35.264,
+          32.855,
+          40.297,
+          31.759,
+          40.533,
+          33.203,
+          34.636,
+          34.988,
+          31.805,
+          33.386,
+          32.743,
+          37.003,
+          33.553,
+          33.208,
+          31.969,
+          33.268,
+          33.544,
+          42.866,
+          49.438,
+          53.767,
+          35.304,
+          66.022,
+          75.986,
+          58.279,
+          31.573,
+          45.342,
+          56.071,
+          45.484,
+          34.999,
+          46.518,
+          41.907,
+          49.322,
+          75.08,
+          55.152,
+          34.4,
+          52.898,
+          35.102,
+          45.9,
+          35.031,
+          35.541,
+          36.579,
+          31.01,
+          31.846,
+          28.888,
+          31.925,
+          69.794,
+          45.242,
+          40.094,
+          41.1,
+          62.186,
+          33.048,
+          33.464,
+          27.461,
+          31.877,
+          29.644,
+          36.376,
+          32.888,
+          39.55,
+          27.254,
+          27.495,
+          31.404
+        ],
+        "hotHits": 35,
+        "correctTop1": 5,
+        "falseRetrieval": 0,
+        "rows": [
+          {
+            "case": "east",
+            "retrieved": [
+              "east-gold"
+            ],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          },
+          {
+            "case": "west",
+            "retrieved": [
+              "west-gold"
+            ],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          },
+          {
+            "case": "basic",
+            "retrieved": [
+              "east-basic"
+            ],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          },
+          {
+            "case": "alias",
+            "retrieved": [
+              "east-gold"
+            ],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          },
+          {
+            "case": "install",
+            "retrieved": [
+              "west-open"
+            ],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          },
+          {
+            "case": "swap",
+            "retrieved": [],
+            "rejected": {
+              "MISSING_TOPIC": 1,
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          },
+          {
+            "case": "unknown",
+            "retrieved": [],
+            "rejected": {
+              "UNKNOWN_ENTITY": 5
+            }
+          },
+          {
+            "case": "no-tier",
+            "retrieved": [],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 1,
+              "UNKNOWN_ENTITY": 2,
+              "ENTITY_MISMATCH": 2
+            }
+          },
+          {
+            "case": "two-zones",
+            "retrieved": [],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 5
+            }
+          },
+          {
+            "case": "two-tiers",
+            "retrieved": [],
+            "rejected": {
+              "AMBIGUOUS_ENTITY": 3,
+              "ENTITY_MISMATCH": 2
+            }
+          },
+          {
+            "case": "no-topic",
+            "retrieved": [],
+            "rejected": {
+              "UNKNOWN_TOPIC": 5
+            }
+          },
+          {
+            "case": "wrong-topic",
+            "retrieved": [],
+            "rejected": {
+              "MISSING_TOPIC": 1,
+              "AMBIGUOUS_ENTITY": 1,
+              "ENTITY_MISMATCH": 3
+            }
+          }
+        ]
+      }
+    },
+    "live": [
+      {
+        "passed": true,
+        "tasks": 12,
+        "abstentions": 7
+      },
+      {
+        "passed": true,
+        "tasks": 12,
+        "abstentions": 7
+      }
+    ]
+  }
+}

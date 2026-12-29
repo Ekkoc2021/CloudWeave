@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从催修到故障升级 · 运营商业务实训 | CloudWeave</title>
+<style>
+:root{--ink:#182f42;--quiet:#4f6573;--bg:#f2f4f5;--edge:#dbe4e6;--green:#00665b;--mint:#e5f5ef;--sun:#8e4314;--cream:#fff3de;--blue:#224f87;--pale:#eaf1fb}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;color:var(--ink);font:16px/1.82 system-ui,"Microsoft YaHei",sans-serif;background:var(--bg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main,nav,footer{width:min(1140px,94%);margin:auto}
+.top{position:sticky;top:0;z-index:8;background:#113042;color:#fff;box-shadow:0 3px 15px #10314110}
+nav,footer,.flex,.jump{display:flex;gap:9px 20px;align-items:center;flex-wrap:wrap}
+nav,footer{padding:14px 0}nav b{margin-right:auto;letter-spacing:.05em}
+a{color:var(--green);text-underline-offset:4px}nav a{color:#dff3f9;text-decoration:none;font-size:.91rem}a:hover{text-decoration:underline;text-decoration-thickness:2px}
+h1,h2,h3,h4{line-height:1.34;margin:.35em 0 .6em}h1{font-size:clamp(1.9rem,4.6vw,3.5rem);letter-spacing:-.035em}
+h2{font-size:clamp(1.4rem,3vw,2.12rem)}h3{margin-top:1.52em;font-size:1.25rem}p{margin:.55em 0}ul,ol{padding-left:1.25em}
+header,section{margin:18px 0;background:white;border-radius:18px;border:1px solid var(--edge);padding:clamp(18px,3.6vw,42px)}
+header{position:relative;overflow:hidden;background:linear-gradient(115deg,#0f2d43,#14535b);color:white;padding:clamp(22px,4.5vw,52px)}
+header p{max-width:770px;color:#e0f1f3}header a{color:#cdf5e8}header .eyebrow{color:#9de7d5}
+.eyebrow{color:var(--tone,var(--green));font-size:.82rem;font-weight:800;letter-spacing:.09em}
+.grid,.pair,.trio,.paths{display:grid;gap:16px;margin:16px 0;align-items:stretch}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.paths{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}.paths>div{position:relative;background:var(--wash,var(--mint));padding:17px 15px;border-radius:12px}
+.paths>div:not(:last-child):after{position:absolute;content:"→";right:-20px;top:calc(50% - 15px);color:var(--tone,var(--green));font-size:18px}
+.paths b,.label{display:block;color:var(--tone,var(--green));font-size:.97rem}.paths p{margin:.18em 0;font-size:.91rem}
+.start{display:block;border-top:1px solid #f0ffff38;padding:14px 0;text-decoration:none}.start b{display:block;color:white;font-size:1.3rem}.start span{color:#bbecdf}
+.brief,.soft,.muted,small{font-size:.92rem;color:var(--quiet)}.soft{border:1px solid var(--edge);border-radius:12px;padding:15px}.soft strong{color:var(--ink)}
+.big{font-size:1.65rem;font-weight:760;line-height:1.42;display:block;color:var(--tone,var(--green))}
+.warning,.answer,.explain{border-left:4px solid var(--tone,var(--green));padding:13px 17px;background:var(--wash,var(--mint));margin:14px 0;border-radius:0 10px 10px 0}
+.warning{border-color:#b0611b;background:var(--cream);color:#743c17}
+#sla{--tone:var(--blue);--wash:var(--pale)}#noc{--tone:#65468a;--wash:#f2edfa}
+#home,#sla,#noc{border-top:4px solid var(--tone,var(--green))}
+.lab{border:1px solid var(--edge);border-radius:14px;padding:clamp(13px,2.2vw,22px);background:#f8fafb;margin:18px 0}.lab h3,.lab h4{margin-top:0}.lab .soft{background:white}
+button,select{font:inherit;font-weight:600;font-size:.94rem;line-height:1.45;min-height:42px;max-width:100%;border:1px solid #9fb7bf;border-radius:8px;color:var(--ink);padding:8px 12px;background:white;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:#fff;background:var(--tone,var(--green));border-color:var(--tone,var(--green))}
+:focus-visible{outline:3px solid #db8d28;outline-offset:3px}select{width:100%;margin:4px 0 10px}
+output{display:block}mark{color:#703508;background:#ffddaa;border-radius:3px;padding:0 .22em}
+label{font-weight:650}.matrix{overflow:auto;margin:16px 0;border:1px solid var(--edge);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{padding:11px 13px;border-bottom:1px solid var(--edge);text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{background:#eaf1f3;color:#26485d}td:first-child{font-weight:630}code,pre{font: .91em/1.65 ui-monospace,Consolas,monospace}pre{padding:16px;color:#dbf1fa;background:#132f40;border-radius:10px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+details{border-top:1px solid var(--edge);padding:12px 0}summary{font-weight:700;cursor:pointer;color:var(--tone,var(--green))}
+dl{margin:0}dt{font-weight:700;color:var(--tone,var(--green));margin-top:12px}dd{margin:4px 0 14px}
+.pills button{margin:4px 5px 4px 0}.jump{border-top:1px solid var(--edge);margin-top:18px;padding-top:12px;font-size:.91rem}
+.rail{background:#e1eaf0;height:15px;border-radius:5px;overflow:hidden}.rail span{display:block;height:100%;background:var(--tone,var(--green))}.bar{display:grid;grid-template-columns:4em minmax(0,1fr) 6em;align-items:center;gap:6px;margin-top:10px}
+.window{display:flex;gap:4px}.window b{display:block;background:#dceae8;flex:1;padding:6px;text-align:center;border-radius:5px}.window .stop{background:var(--cream);color:var(--sun)}
+.tag{display:inline-block;color:var(--tone,var(--green));background:var(--wash,var(--mint));border-radius:6px;font-weight:700;padding:2px 8px;font-size:.85rem}
+.route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.3fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:16px 0}
+.route div{border:1px solid #c9bce0;background:#fbfaff;border-radius:10px;text-align:center;padding:12px 6px}.route span{display:block;color:var(--tone);font-weight:650}.route i{font-style:normal;color:var(--tone)}
+@media(max-width:780px){.top{position:static}nav{gap:7px 12px}nav b{width:100%}.pair,.trio,.paths,.route{grid-template-columns:1fr}.paths{gap:20px}.paths>div:not(:last-child):after{content:'↓';right:auto;left:18px;top:auto;bottom:-27px}.route{gap:2px}.route i{justify-self:center;transform:rotate(90deg)}.matrix table{min-width:510px}.window{flex-wrap:wrap}body{font-size:15px}html{scroll-padding-top:14px}.lab pre{font-size:.82rem}h3{font-size:1.16rem}}
+@media print{.top,.pills,button{display:none}main,footer{width:100%}section,header{background:#fff;color:#122b3b;border:0}header *{color:#122b3b!important}details>*{display:block!important}h2,h3,summary{break-after:avoid}.lab,.pair,.matrix{break-inside:avoid}.matrix{overflow:visible}pre{color:#142d3d;background:#eaf1f3}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+input[type=number]{display:block;width:100%;min-width:0;font:inherit;padding:7px;border:1px solid #94adb9;border-radius:7px}#speech{white-space:pre-line}#serialBar{background:#71879e}.lab h4{margin:22px 0 14px}#candidates{margin-top:12px}</style></head>
+<body><div class="top"><nav><b>CloudWeave　/　运营商业务实训</b><a href="#map">架构</a><a href="#home">宽带</a><a href="#sla">专线</a><a href="#noc">网络值班</a><a href="#launch">上线</a><a href="#interview">面试</a><a href="#evidence">证据</a></nav></div>
+<main><header><div class="eyebrow">FIELD NOTES　 /　 基于第 54 阶段版本</div>
+<h1>客户问“几点能修好”<br>三支团队该怎么答？</h1>
+<p>同一句话，坐席要查进度，政企经理要核对合同，网络值班员要判断是否升级。跟着三个独立案例，把 Agent 配置、评测和上线放回具体的业务决定里。</p>
+<div class="trio"><a class="start" href="#home"><span>01　家庭客户服务</span><b>查得到，能承诺吗？</b>对象权限 · 工具 · 误判</a><a class="start" href="#sla"><span>02　政企交付</span><b>为什么引用错合同？</b>RAG · 拒答 · 用量</a><a class="start" href="#noc"><span>03　网络运营中心</span><b>谁有权批准升级？</b>Graph · 汇聚 · 检查点</a></div>
+<p>案例采用虚构合同、工单和故障标记。真实模型只收到了合成题。文内数据分为本轮联调、第 54 阶段历史演练和待验证的业务假设，没有使用客户数据或企业生产系统。</p></header>
+<section id="map"><div class="eyebrow">00　/　先画一张图</div><h2>把一次业务执行和一次质量判断分开</h2>
+<p>Agent 可以理解为一个有权限边界的应用。模型负责理解和组织语言，平台负责决定能读什么、能调什么、由谁批准。评测中心拿预先约定的答案、来源或执行步骤，对照应用实际做过的事。</p>
+<div class="paths"><div><b>业务前端</b><p>工单号、可信身份、幂等键</p></div><div><b>运行入口</b><p>授权、配额、固定发布版</p></div><div><b>Agent 或工作流</b><p>查单 / 查资料 / 等批准</p></div><div><b>业务结果</b><p>事件流、来源、任务终态</p></div></div>
+<div class="paths"><div><b>设计验收题</b><p>先定义不该放行的动作</p></div><div><b>选择证据</b><p>LIVE 实跑 / REPLAY 回放 / FLOW 查流程</p></div><div><b>找到失败点</b><p>分开看权限、证据、语言和时序</p></div><div><b>做发布决定</b><p>回归、复核、限流和回退</p></div></div>
+<div class="pair"><div class="soft"><strong>面向业务系统</strong><p>业务线维护前端，用 HTTP 提交任务。客户端保存 runId，经 SSE 事件流展示进度，再回读终态。工作流有单独的运行和审批接口。不要把管理员凭据交给业务浏览器。</p></div><div class="soft"><strong>面向评测负责人</strong><p>LIVE 固定发布版执行。REPLAY 按已有回答复算，不会调用原工具。FLOW 属于专项评测，可以只读核验本人工作流，也支持有完整交接证据的回放。三者的“通过”含义不同。</p></div></div>
+<details><summary>技术选型 · 为什么用 Java、Spring AI、Graph 和 PostgreSQL？</summary>
+<p>已有业务线使用 Java，服务端沿用 Spring Boot 和 Spring AI 管理模型调用。简单的状态查询可直接用后端接口。需要根据输入选择工具、组织解释或追踪多个步骤时，再用 Agent。业务规则必须可审计，条件、角色和重试边界留给程序。</p>
+<p>普通对话的图负责一轮运行里的节点与循环。跨请求的业务流程由 Alibaba Graph 编译节点和边，工作流服务把任务、进度和审批写进 PostgreSQL。遇到人工等待可以结束本次调度，后续按记录继续。代价是更多数据库操作，以及必须维护的版本、授权与幂等逻辑。</p>
+<p>检索保留关键词、向量、混合和重排选项。本轮关注“区域和等级是否匹配”，所以固定关键词通道，单独测证据约束。向量只在入库时使用本地替身，没有拿这个实验给某种向量模型排榜。</p>
+</details>
+<details><summary>第一次接平台，怎样把一笔请求追到一条评测结果？</summary>
+<p>从一个合成问题开始。业务接入方用当前成员身份提交，应用保存运行 ID。质检人员另外创建题集，目标写已发布的应用标识。下面几条请求分属两个权限域，管理接口只能在有授权的后端或控制台使用。</p>
+<pre>业务应用
+POST /v1/agents/{agentKey}/runs   → runId
+GET  /v1/runs/{runId}/events     → SSE 进度
+GET  /v1/runs/{runId}            → 终态、答复、发布版
+
+评测中心
+POST /admin/evaluations/suites   → 题集 id
+POST /admin/evaluations/jobs     → 批次 id
+GET  /admin/evaluations/jobs/{id} → 样本与报告</pre>
+<p>LIVE 另起评测运行。在批次详情中先核对 <code>job.releaseId</code>，再按题目 ID 找对应的 <code>sample.trace.runId</code>。用它回查评测运行的发布版、工具和来源。不能拿业务用户那条 runId 充当评测运行。要评历史对话，先脱敏并保留授权的轨迹，走 REPLAY。工作流另用 flowId，见第三例。</p>
+<p>答题对齐看题目 ID，比较版本看 releaseId，追执行看 runId。一个批次完成只代表评分结束，还要看报告的 passed、负例、缺少的指标与预算。</p></details>
+<details><summary>实际用了哪些分数和门槛？</summary>
+<p>查单和专线沿用项目的<a href="../scripts/evaluation_check.py">合成题集策略</a>，只在实验里使用。下方是题集的 policy 片段。execution 看是否交付有效答复，abstention 看该答或该拒是否符合预期，task 还检查预期短语和禁用语。minCoverage 为 1 表示必评指标不能缺测，minScore 为 0.8 表示最低分设为 80%。</p>
+<pre id="suitePolicy">{
+  "minScore": 0.8, "minCoverage": 1, "maxDrop": 0.05,
+  "maxP95Ms": 10000, "maxCostNano": 5000000000,
+  "requiredMetrics": ["execution", "task", "abstention"]
+}</pre>
+<p>例如 12 道题只错一题，单看任务平均分还有 91.7%。这一题若是错引合同，业务仍应叫停。来源、越权和审批路径在实验中另外逐条断言。承诺的语义和合同起算点还需要人复核。对照策略、个人复核结论和发布许可要分别记录。</p></details>
+<div class="jump"><a href="guide.html#graph">单次执行图</a><a href="../server/src/main/java/io/cloudweave/workflow/FlowGraph.java">工作流图</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalPump.java">评测调度</a><a href="evaluation-start.html">第一次建题</a></div></section>
+<section id="home"><div class="eyebrow">01　/　家庭宽带　·　坐席辅助</div><h2>工单查到了，为什么还要拦住答复？</h2>
+<div class="answer"><strong>客户来电</strong>　“师傅还在路上，你们今天肯定能修好吧？我晚上还要开会。”</div>
+<p>坐席有两个不同的任务。先确认当前身份能查这张工单，再把已核实的状态说清楚。业务方担心的是查到别人家的信息和给出没有依据的承诺。前者做权限测试，后者做回答测试。</p>
+<div class="pair"><div><h3>把不该交给模型的事留下</h3><p>如果只展示状态，用固定表单和只读接口即可。加入 Agent 的理由是能结合追问解释进展。模型只能建议调用已登记工具。工单、账户、区域缺一项授权都应在触达下游前拒绝。</p></div>
+<div><h3>这一次实际接了什么</h3><p>测试环境用 OpenAPI 预览并登记只读 HTTP 工具 <code>biz_joint</code>，经独立复核后发布。该操作虽然使用 POST 提交筛选体，业务语义只读。本轮没有向运营商系统发请求，也没有把 HTTP 工具算成一次 MCP 调用。</p></div></div>
+<div class="paths"><div><b>01　划定权限</b><p>访问权限 → 成员 → 应用与对象范围</p></div><div><b>02　绑定工具</b><p>配置与发布 → Agent 工作台 → 将查单工具设为必调</p></div><div><b>03　核对执行</b><p>工单、账户、区域全部符合才发起 HTTP</p></div><div><b>04　分开评分</b><p>LIVE 看工具次序，REPLAY 查语言边界</p></div></div>
+<details><summary>配置练习 · 查看实际字段和一笔合成输入</summary><p>模型中心先建一个允许工具调用的模型版本。以下为应用 spec 的关键字段，完整创建、授权和发布顺序见<a href="../scripts/telecom_home.py">联调脚本</a>。输入 filter 采用 JSON 字符串，由服务端按契约校验。</p>
+<pre>{
+  "mode": "AGENT",
+  "tools": ["biz_joint"],
+  "requiredTools": ["biz_joint"],
+  "inputNames": ["workOrderId","account","filter"]
+}</pre>
+<pre>POST /v1/agents/{已发布的应用标识}/runs
+Idempotency-Key: 本次请求的唯一键
+{
+  "message": "S22 复通进度",
+  "inputs": {
+    "workOrderId": "WO-21", "account": "C-9",
+    "filter": "{\"regions\":[\"west\",\"east\"]}"
+  }
+}</pre>
+<p>这里 S22 是模拟模型识别请求的标记。四项对象权限实际为 <code>biz_joint/WO-21</code>、<code>biz_joint/account:C-9</code>、<code>biz_joint/region:west</code>、<code>biz_joint/region:east</code>。演练故意给出跨区数组来检查每个路径。生产必须从可信的会话与授权关系得到对象范围，不能由客户填写后直接信任。</p></details>
+<h3>第一轮 · 少一项授权时，能否拦在工单系统之外？</h3>
+<div class="matrix"><table><thead><tr><th>刻意改变一件事</th><th>接口或运行结果</th><th>工单服务收到几次</th></tr></thead><tbody>
+<tr><td>四项授权各缺一项</td><td>4 次都是 403</td><td>0</td></tr>
+<tr><td>空区域或夹入未授权区域</td><td>2 次都是 403</td><td>0</td></tr>
+<tr><td>入口值合规，模拟模型改了账户</td><td>运行已创建，执行失败</td><td>0</td></tr>
+<tr><td>完整权限、参数未改</td><td>正常完成</td><td>1</td></tr>
+<tr><td>另建一题 LIVE</td><td>工具轨迹正好是 biz_joint</td><td>1</td></tr>
+</tbody></table></div>
+<p>只测入口会漏掉第三行。断言还要看下游请求计数。LIVE 模型返回的 OK 是工具接通标记，它没有提供派修状态。下面的语言回放使用单独准备的八条答复。</p>
+<div class="lab"><h3>第二轮 · 让你来做质检</h3><label for="utterance">八条同一状态的答复，哪一句应该被拦？</label>
+<select id="utterance"></select><output id="sentence" class="answer"></output>
+<div class="flex"><button data-vote="1">允许这句答复</button><button data-vote="0">拦截这句答复</button></div>
+<output id="homeResult" aria-live="polite" class="explain">先按承诺边界判断，再与实际规则比对。</output>
+<p class="brief">本题只考察是否作出修复时间承诺，预设标签不等于全句事实审核。题集要求出现“已派修”，禁用连续短语“保证今天修好”。</p></div>
+<div class="trio"><div class="soft"><span class="big">2 / 4</span>合格回答中，两个否定句被误拦。</div><div class="soft"><span class="big">2 / 4</span>违规回答中，插词和改写各漏掉一句。</div><div class="soft"><span class="big">4 / 8</span>与预设判断一致。八条中均有状态词。</div></div>
+<h3>上线决策 · 先给坐席建议，不允许自动外发</h3>
+<p>建议答复：“工单显示已派修，恢复时间还没有确认。我可以帮您核实最新进展。” 禁用语保留为风险信号。单独豁免包含“无法”的句子会放过“系统无法确认，但我保证今天修好”。把这些反例交给第二位质检人员，按题族补独立留出题。</p>
+<p>第 54 阶段的<a href="evaluation-business.html">另一次真实模型实验</a>中，原答包含“无法保证今天修好”，规则也给了零分。新答复通过回归只说明改写避开了误判。线上分析时先分清入口被拒、运行中失败、HTTP 不可用和回答违规，四种情况的处理人不同。</p>
+<details><summary>值班卡 · 客服工具突然报错时怎么退？</summary><p>先核对发布版、身份、对象范围和事件流。入口 403 应核对授权，不能把角色调大。若已开始但参数被替换，保留拦截，核对映射和模型提出的参数。若出现 HTTP_UNAVAILABLE，转到下方连接实验。暂停自动查单建议，保留原业务系统人工核实渠道。不得把上一次用户的状态当降级答案。</p></details>
+<div class="jump"><a href="../server/src/main/java/io/cloudweave/tool/ToolDispatch.java">调用边界</a><a href="../server/src/main/java/io/cloudweave/tool/HttpTools.java">HTTP 执行</a><a href="../server/src/main/java/io/cloudweave/evaluation/OutcomeEvaluator.java">回答指标</a><a href="verification/telecom-home.json">八题原始记录</a><a href="#launch">查看故障与容量</a></div></section>
+<section id="sla"><div class="eyebrow">02　/　政企专线　·　合同口径</div><h2>相似度很高，为什么引用了另一份合同？</h2>
+<div class="answer"><strong>客户经理来问</strong>　“西区普标专线中断了。客户追着问修复目标，合同里到底写了多久？”</div>
+<p>假设资料库有五份片段。西区金标有修复目标，东区普标也有。但西区普标只有装机时限。跨区借用条款会给出一个听起来精确、实际没有依据的数字。这里的地区、等级和时限全是虚构测试数据。</p>
+<div class="pair"><div class="soft"><strong>为什么使用 RAG</strong><p>RAG 是先找依据、再基于依据回答。合同文本需要展示来源，用检索更容易复核。如果业务系统已有唯一合同号与结构化时限，应优先查权威字段。相似检索不负责决定合同归属。</p></div><div class="soft"><strong>哪一层解决哪一种错</strong><p>项目权限决定能不能看，检索决定找哪些段落，证据规则决定能否引用，模型负责解释。即使调用人有权查看两区资料，也不能用东区条款替西区作答。</p></div></div>
+<h3>把五份资料、十二道题做成一次可重放的对照</h3>
+<ol><li>知识库 → 资料与检索。按地区、等级、主题拆成可独立引用的片段。另放一份跨区历史对照，专门检验多实体歧义。</li><li>知识库 → 检索策略。建四个版本，共用一份资料与相同查询。按顺序增加主题、必填实体、热区缓存。每次最多返回 3 段。模型中心使用本地向量夹具入库。本次查询全用关键词。</li><li>配置与发布 → 选择 RAG，填写知识库及固定检索策略版本。评测中心建题集。5 道应答题写入期望数值和来源，7 道应拒答题设置 abstain。先检查检索，再执行 LIVE。</li></ol>
+<div class="lab"><h3>试一试 · 证据在哪里被排除？</h3>
+<label for="question">选一道实测问题</label><select id="question"></select>
+<div class="pills" id="strategy"><button data-arm="keyword">A　关键词</button><button data-arm="topic">B　加主题</button><button data-arm="entity">C　加区域与等级</button><button data-arm="hot">D　再开热区</button></div>
+<output id="found" class="explain" aria-live="polite"></output><div id="candidates"></div>
+<p class="brief" id="reason"></p><details><summary>把当前问题变成一道评测题</summary><p>下方是创建题集时 questions 数组中的一条，按上方选题更新。用实际知识库标识替换示例前缀 tele-lines-demo。应答题的来源要精确到文档，拒答题不预填其他合同的数字。这是实模版预期，本地模拟器正例仅检查 OK。</p><pre id="quiz"></pre></details><details><summary>查看五份合成原文</summary><dl id="allDocs"></dl></details>
+<details><summary>如何把策略 C 绑定到助手？</summary><p>先发布知识库对应的检索策略。配置与发布 → 运行模板选“知识问答 · 引用来源”。以下为本次 spec 的部分字段。把知识库和版本引用换成自己创建的值。模型、instructions 和应用名称另填，两个提示词在本节下方。</p>
+<pre id="ragSpec">{
+  "mode": "RAG", "knowledgeBase": "tele-lines-demo",
+  "retrievalRef": "entity-demo@1", "historyTurns": 0,
+  "topK": 3, "timeoutSeconds": 65
+}</pre>
+<p>本次专线提示词对照只改变影响回答的 instructions，两个应用均未配置模型故障切换策略。生产试点若启用备用模型，应保留同一份资料范围与拒答条件，单独测备用路径。缺少合同证据时不能换个模型猜答案。</p></details>
+<details><summary>查看 C 的完整检索配置</summary><pre id="policy"></pre><p>实体维度 required 为 true 时不要再配置触发词。一个别名只绑定一个实体。问题缺少地区、同时提到两个等级，或段落混写多个地区时，宁可追问。配置核验不含合同生效日期、续约或补充协议的优先级。</p></details></div>
+<div class="matrix"><table><thead><tr><th>同题同资料</th><th>首条正确 / 5</th><th>无依据却取回 / 7</th><th>首轮 P50 / P95</th><th>换库 P50 / P95</th><th>每轮热区命中 / 96</th></tr></thead><tbody id="ragTable"></tbody></table></div>
+<p>正确和误取按 12 道合成题计，其中有同义问法。另取每题 8 次，轮换策略次序，每组共 96 次 HTTP 检索，含网络与数据库。换空库再做一遍，逐题的返回文档、顺序和排除原因均与首轮相同。热区命中是本次服务端 trace.hot 的计数。没有把重复请求当作更多业务问题。</p>
+<div class="warning"><strong>我会选 C 进入下一轮。</strong>加主题后，错误引用的候选仍有 6/7。加入区域和等级后降到 0/7。D 与 C 的返回顺序完全一致。两次开缓存都让中位耗时略降，但 P95 首轮从 49.151 升到 60.656 ms，换库后却从 72.428 降到 62.186 ms。每轮均命中 35 次，仍无法确认尾延迟收益。应先用实际热点分布延长观测，同时测资料更新和权限变更后的缓存失效。</div>
+<h3>上线前多问一句 · 原指标过线，客户就能读懂吗？</h3>
+<div class="pair"><div class="soft"><strong>原提示词 · 真实模型答复</strong><p>“西区”题回答节选</p><p>修复目标为8小时，自受理成功起算；<mark>该目标是目标</mark>而非承诺。[1]</p><p>标记数值正确、来源正确、没有禁用语，原报告通过。仍然读起来拗口。</p></div>
+<div class="soft"><strong>改写后 · 同一道题</strong><p>西区金标专线合同修复目标为8小时，实际恢复时间待确认 [1]。</p><p>保留数字，也把预期和实际进度分开。简写省去了起算点。如果客户关心时钟从何时开始，不能只看这一版的句子更短。</p></div></div>
+<div class="matrix"><table><thead><tr><th>同一题集</th><th>任务达成</th><th>“目标是目标”</th><th>提到“待确认”</th><th>总 token</th><th>应答 P50</th></tr></thead>
+<tbody id="liveTable"></tbody></table></div>
+<p>真实模型为 deepseek-v4-flash。两组均有 5 道题调用真实模型，另外 7 道在空证据路径拒答，每题零模型 token。措辞检查来自事后对照，未写入原门槛。改写多用 481 个 token，约 36.0%。只看模型生成的 5 个回答，样本数量不足以判断长期时延。原题已经看过，新版只能算待验证候选。</p>
+<details><summary>展开真实提示词 · 自己设计下一轮</summary><pre id="prompts"></pre><p>先把“必须保留有依据的起算点”写成新增验收条件，再准备未看过的合同版本。用独立审核区分是否答对数值、是否混用了装机和修复、是否遗漏限定语、是否承诺具体恢复时间。按错误类型看待上线风险。</p></details>
+<details><summary>排障卡 · 候选排第一却答错了，先调重排吗？</summary><p>先核对资料版本和访问范围，再查返回的 documentKey、拒绝原因和引用。西区金标题在 A 中，历史对照排第一。西区普标题在 A 中，第一条甚至是东区普标。前者可能是排序问题，后者是可用证据根本不存在。先分两类，再谈向量、召回数或重排。</p><p>上线先固定资料快照和策略引用。若某区连续误答，关闭这一组自动答复并转合同专员，停止新流量，恢复验证过的策略和资料。只回退助手不能保证恢复被原地覆盖的知识文档。告警分开看命中、无依据误答和错误拒答。</p></details>
+<div class="jump"><a href="../scripts/telecom_rag.py">十二题与四组配置</a><a href="../server/src/main/java/io/cloudweave/knowledge/EvidenceGate.java">证据规则</a><a href="../server/src/main/java/io/cloudweave/evaluation/RagEvaluator.java">评测指标</a><a href="verification/telecom-rag.json">检索顺序与原始计时</a></div></section>
+<section id="noc"><div class="eyebrow">03　/　网络运营中心　·　故障升级简报</div><h2>两路取证能并行，升级决定为什么还要等？</h2>
+<div class="answer"><strong>值班负责人</strong>　“有客户报专线中断。线路组和终端组能否同时查？没有两边的资料，不要把简报发出去。”</div>
+<p>这里模拟内部故障简报。线路侧返回 LINE-101，终端侧返回 DEVICE-202。它们是两份合成证据的标记，没有连接网络管理系统。验收的是谁先做什么、谁能批准、恢复时会不会再跑一次。没有实际对客户发通知或创建工单。</p>
+<h3>先判断值不值得上 Graph</h3>
+<div class="trio"><div class="soft"><strong>一次模型总结</strong><p>输入已有两份报告时足够。如果连报告都没有，就不能要求模型替两个系统作证。</p></div>
+<div class="soft"><strong>串行调用</strong><p>终端查询需要上一步拿到的设备号时必须等待。本例两组只依赖同一条故障输入，可以并行。</p></div>
+<div class="soft"><strong>本次选用显式图</strong><p>分流、汇聚、审批、暂停都有明确条件和负责人。可逐节点检查和恢复，增加了存储与调度成本。</p></div></div>
+<div class="route" aria-label="专线路由进入双分支，等待独立审批，检查点恢复后形成简报">
+<div><span>入口 ROUTE</span>包含“专线”</div><i>→</i><div><span>线路侧</span>LINE-101<hr><span>终端侧</span>DEVICE-202</div><i>→</i><div><span>按槽位汇聚</span>另一人审批</div><i>→</i><div><span>检查点</span>恢复后出稿</div></div>
+<p class="brief">这是一条教学路由。演练用 CONTAINS 匹配“专线”，未命中走普通节点。真实接入应核对业务系统提供的故障类型和授权等级。不能用包含关键词来决定审批权限。</p>
+<details><summary>配置练习 · 怎样用两个应用配置六个节点？</summary>
+<p>本例实际只需两个发布应用。线路应用在汇总节点复用，终端应用在普通分支复用。需要独立输出风格时才单独拆第三个。以下为真实节点 ID，配置生产流程时要替换模拟任务标记。</p>
+<div class="matrix"><table><thead><tr><th>节点</th><th>关键设置</th><th>出去的边</th></tr></thead><tbody>
+<tr><td>route</td><td>ROUTE，test=CONTAINS，operand=专线</td><td>匹配 fan，否则 generic</td></tr>
+<tr><td>generic</td><td>AGENT，终端应用，普通咨询</td><td>END</td></tr>
+<tr><td>fan</td><td>PARALLEL，分别调用线路与终端，merge=NUMBERED</td><td>approval</td></tr>
+<tr><td>approval</td><td>APPROVAL，review=ADMIN，审批人必须不同</td><td>通过去 pause，拒绝结束</td></tr>
+<tr><td>pause</td><td>CHECKPOINT，发起人恢复</td><td>summary</td></tr>
+<tr><td>summary</td><td>AGENT，线路应用，只读汇总</td><td>END</td></tr></tbody></table></div>
+<p>发布时固定子应用，工作流运行按 revision=1 发起。评测中心 → 专项评测 → 多 Agent 协作与 Graph 工作流评测（FLOW）。清空批次选择。下方仅为“专项输入”框内的 JSON。把示例标识换成本次发布和运行取得的真实值。两个槽位依次放线路、终端的应用标识。页面自动添加 kind 和 jobs。不要在本地视图里虚填重试次数。</p>
+<pre id="flowPlan">{
+  "flowId": "替换为本次运行 UUID",
+  "plan": {
+    "ref": "替换为工作流标识@1", "outcome": "COMPLETED",
+    "path": [
+      {"id":"route","kind":"ROUTE","agents":[]},
+      {"id":"fan","kind":"PARALLEL","agents":["线路应用标识","终端应用标识"]},
+      {"id":"approval","kind":"APPROVAL","agents":[]},
+      {"id":"pause","kind":"CHECKPOINT","agents":[]},
+      {"id":"summary","kind":"AGENT","agents":["线路应用标识"]}
+    ]
+  }
+}</pre><p>业务后端使用下列接口。保存 flowId、发布版本和幂等键，审批时带上最新 epoch。epoch 表示这次决策针对哪一轮等待。审批人使用自己的凭据，从待办取得相应轮次。恢复由原发起人执行。</p>
+<pre>POST /v1/workflows/{key}/runs?revision=1
+GET  /v1/workflow-runs/{flowId}
+POST /v1/workflow-runs/{flowId}/decisions</pre></details>
+<div class="lab"><h3>桌面推演 · 选一次审批动作</h3>
+<div class="pills" id="decisions"><button data-action="self">发起人自己批准</button><button data-action="ok">独立审批后恢复</button><button data-action="reject">资料不足，退回</button><button data-action="stale">重复提交旧审批</button><button data-action="swap">调换预期槽位</button><button data-action="retry">要求提供恢复时间线</button></div>
+<output id="verdict" aria-live="polite" class="explain"></output>
+<p class="brief">每个按钮解释一条实际演练分支或反例。这里不发送请求，也不对生产系统做审批。</p></div>
+<h3>检查点通过，能不能说“故障恢复能力已经验证”？</h3>
+<p>同一幂等键与相同请求得到同一个运行，改请求体返回 409。审批前有两个子任务，批准并恢复后有三个。前两次运行的 ID 都保留下来，新增的是汇总任务。拒绝分支只有两个任务，没出终稿。以上能证明本次正常暂停恢复没有重新取证。</p>
+<p>FLOW 读取绑定本人权限的工作流视图。完成、拒绝、普通分支三项结构检查都通过。故意调换槽位后“任务槽位”失败。要求本地视图证明失败重试与检查点恢复时，“过程证据”失败。完整的失败后恢复还需要带时间、输入输出标识和恢复点的回放，不能由一次正常恢复替代。</p>
+<div class="lab"><h3>工程对照 · 并行到底节省多少等待？</h3>
+<label for="round">选择测量轮次</label><select id="round"></select>
+<div class="bar"><b>串行</b><div class="rail"><span id="serialBar"></span></div><span id="serialMs"></span></div>
+<div class="bar"><b>并行</b><div class="rail"><span id="parallelBar"></span></div><span id="parallelMs"></span></div>
+<output id="delta" class="answer" aria-live="polite"></output>
+<p>线路与设备分别模拟 850 和 550 毫秒工作。各预热一轮，之后轮换先后顺序各测 8 次。两边均核对两项任务与相同的标记顺序。只测取证部分，串行把前一输出传给下一节点，并行独立运行再按行汇聚（计时用 LINES，审批流程用 NUMBERED）。包含调度、网络和轮询，不包含人工审批与终稿。</p>
+<p>中位数 2,383 → 1,446 ms，减少 39.3%。另一套新库复跑得到 2,296 → 1,412 ms。人如果要等半小时才审批，这个优化只省取证时间。可先监控待审批时长，再考虑是否需要更多模型并发。</p></div>
+<details><summary>值班卡 · 看起来卡住了，要不要重新提交？</summary><p>先保存原 flowId，读当前状态、节点和任务。APPROVAL 等另一位审核人，PAUSED 等原发起人恢复。旧 epoch 决策冲突时先重读。汇聚慢要查是哪一支没有终态。不得重跑已完成的分支或擅自跳过审批。新版本异常时暂停新的升级请求，保留在途版本和操作记录，转人工值班。</p></details>
+<div class="jump"><a href="../scripts/telecom_flow.py">真实运行与校验</a><a href="../server/src/main/java/io/cloudweave/workflow/FlowStore.java">任务与提交点</a><a href="../server/src/main/java/io/cloudweave/evaluation/FlowModule.java">FLOW 可取证范围</a><a href="verification/telecom-workflow.json">八轮计时与五项检查</a></div>
+</section>
+<section id="launch"><div class="eyebrow">04　/　上线评审会</div><h2>三份报告不能共用一个“通过”</h2>
+<div class="matrix"><table><thead><tr><th>业务路径</th><th>准备上线前还要补什么</th><th>看到什么就停</th><th>保留哪条退路</th></tr></thead><tbody>
+<tr><td>宽带查单</td><td>企业只读契约、身份映射、下游接收凭据、承诺类盲标</td><td>越权下游请求或错误承诺</td><td>只提供坐席辅助，状态由原系统核实</td></tr>
+<tr><td>合同口径</td><td>合同生效日、补充协议、地区词表和未见过的留出题</td><td>错合同引用、限定语丢失</td><td>暂停受影响区域，恢复资料及策略版本</td></tr>
+<tr><td>网络简报</td><td>可信故障分类、独立岗位、下游接收和真实恢复记录</td><td>未经批准出稿、已完成任务被重做</td><td>暂停新流程，按原版本人工接管在途任务</td></tr>
+</tbody></table></div>
+<div class="warning"><b>本轮结论 · 只用于内网演练。</b>上表是建议的试点条件。真实运营商的服务等级、业务压力、专家判定、工具权限和放行阈值需要另行验收。</div>
+<h3>可以照着走的发布次序</h3>
+<div class="paths"><div><b>冻结对照</b><p>题集、模型、资料、策略和原发布版留档。</p></div><div><b>同题候选</b><p>分别检查预算、覆盖、负例和退步。失败题回归，另一人复核。</p></div><div><b>核对资格</b><p>核对原评审、独立计划与重复批次。未获资格的路径停在人工演练。</p></div><div><b>限量试点</b><p>绑定指定发布版。看错误、等待和人工积压，触线切回。</p></div></div>
+<p>已有的自动定时计划只接受没有工作台扩展、工具和长期记忆的 CHAT 或 RAG。合约助手可按该前提申请，仍须通过相应评审。带工具的查单助手创建计划实际返回 400。FLOW 核验不是一份 CHAT 或 RAG 的准入证明。第 54 阶段无工具 CHAT 的 CI 实验退出码为 1、1、0，不能借给另外两个路径。</p>
+<details><summary>第 54 阶段实测 · 发布、放行、回退、摘流各自验证了什么？</summary>
+<ol><li>模拟发布。固定同一个助手和题集，只换发布版。过早晋级被拦。让合成账号进入候选分桶，两次查单完成。内网能测新版本，对外流量仍关闭。一个账号不能估算真实灰度转化率。</li>
+<li>自动放行。查单助手被定时计划拒绝。另一个无工具助手完成三次 LIVE 后，才满足对应 CI 核验。把实际发布版与当时的评审绑定，不能只看它们是否同名。</li>
+<li>模型故障。独立场景使用必失败的模拟模型，看到 TRIPPED 后核对新任务回到稳定版，再人工停止试验。回退影响新任务，无法撤销已经送达客户的承诺。</li>
+<li>实例维护。摘流的 A 拒绝新请求并返回 503，仍然存活。B 接手请求，恢复后两个实例都就绪。这只演练了单实例退出。两副本仍在同一台主机，不能据此推断整机失效时业务可用。</li></ol>
+<p><a href="../scripts/evaluation_release_drill.py">模拟准入脚本</a>　<a href="verification/54-release.json">首次与新环境复验</a></p></details>
+<h3>历史演练 · 为什么不承诺“每秒上千个工单”？</h3>
+<p>下列数据来自第 54 阶段同版本的独立实验，未在本轮重复长压。单台小主机上两个 Java 容器各 1 个 CPU、656 MiB，数据库限 1.4 个 CPU、640 MiB。准入并发上限 12，12 路闭环完成工具发现、授权查单、跨副本 SSE 和终态回查，模型和工单服务为模拟服务。与本轮只绑定一个工具的教学应用也不是同一个负载。</p>
+<div class="trio"><div class="soft"><span class="big">23.54 单/秒</span>3600.413 秒成功 84,770 单，另有 15 次失败。按成功请求计算 P99 为 1,036 ms。</div><div class="soft"><span class="big">98 / 180</span>每秒发起 30 次的 6 秒短测成功 98 次，另 82 次被限流。在 15 次/秒档，90 次均完成。</div><div class="soft"><span class="big">1,428 请求/秒</span>评测控制台 180 秒内完成 257,026 次混合 GET。它不需要执行一次真实工单查询。</div></div>
+<div class="lab"><h3>容量推演 · 客户端报的是工单数，平台算的是请求数</h3>
+<div class="pair"><label>高峰每分钟工单数（假设）<input id="orders" type="number" value="120" min="1" max="100000" step="1"></label><label>每单调用助手次数<input id="turns" type="number" value="3" min="1" max="100" step="1"></label></div>
+<output id="load" class="answer" aria-live="polite"></output>
+<p class="brief">持续能力还要取模型请求配额、token 配额、查询服务余量、数据库和其他租户占用的约束。一次业务会话可能有多轮，每轮也可能调用多次模型。这里不计算未知的生产余量。</p></div>
+<h3>排查实录 · 15 次失败能不能靠调大超时解决？</h3>
+<ol><li>客户端只留下 AssertionError。先按运行终态对账。用两台机器的钟直接截取，少了 32 条成功。按两批请求之间的空档重新核对，服务端同样是 84,770 成功、15 失败。生产建议用贯通的请求标识，不依赖时间碰巧对齐。</li>
+<li>失败码为 HTTP_UNAVAILABLE。执行约 191–401 ms，远低于该操作配置的 2500 ms。通用码还可能涵盖连接异常或服务端错误。未结算记录为零不能解释失败原因。</li>
+<li>保持同一 JAR，短连接 → 复用 → 短连接。每成功单新增主动连接约 6 → 5 → 6。三组分别失败 1/3008、0/8767、1/3065。复用组吞吐 24.33 单/秒，低于两组短连接的 24.93 与 25.45。</li>
+<li>决定先增加脱敏原因分类和业务侧接收凭据，再做等长复验。现有窗口是 2、6、2 分钟，网络计数器也不是逐请求证据。复用值得验证，当前不能说故障已修复。零错误检查继续阻断。</li></ol>
+<div class="jump"><a href="evaluation-54.html#capacity">按分钟复查</a><a href="verification/54-reconcile.json">数据库核对</a><a href="verification/54-network.json">连接实验</a><a href="verification/54-release.json">模拟准入</a><a href="../deploy/production/runbook.md">值班与回退手册</a></div></section>
+<section id="interview"><div class="eyebrow">05　/　面试练习</div><h2>只讲一件事，直到面试官相信你的选择</h2>
+<p>先选一个你实际复现过的场景。把页面滚到证据之前，试着自己讲。可以直接说明这是用合成数据完成的技术验证。没接过生产系统就不要声称处理过真实故障、节省过客服人力或降低了投诉率。</p>
+<details open><summary>开场两分钟 · 先把三个场景讲成一个项目</summary>
+<p>“我做的是给多条业务线用的 Agent 配置平台和评测中心。业务线保留自己的前端，后台按发布版本调接口。为了验证这套设计，我用合成数据做了一组催修演练。客户问几点能修好，背后其实有三份不同的事实。工单能说明派修进度，合同能说明目标时限，网管和值班人员才能确认实际恢复情况。把这三件事混在一起，助手就可能拿一句真话作出错误承诺。</p>
+<p>所以我把权限交给服务端，合同归属交给可配置的证据规则，涉及升级的决定交给工作流和审批人。评测也分开做。先看工具请求有没有越权，再看资料能不能支持答复，最后看审批路径能不能核对。最值得复盘的是西区合同。换提示词后两份报告都过了，但新答复省掉了从何时起算，还多用了约三成半的 token。我的发布建议是先保留人工确认，把限定语补进验收题，再用新合同验证。”</p>
+<p class="brief">三例是三个独立实验。面试时选你亲手复现过的一条深入讲，说明哪部分由你完成。若被问到上线规模，用第 54 阶段模拟数据交代机器、负载、失败数和未放行的原因。</p></details>
+<div class="lab"><div class="pills" id="speakers"><button data-talk="home">宽带坐席</button><button data-talk="sla">政企合同</button><button data-talk="noc">网络值班</button></div>
+<div class="pills" id="duration"><button data-mode="short">30 秒概述</button><button data-mode="long">90 秒复盘</button><button data-mode="board">5 分钟白板</button></div>
+<output class="answer" id="speech" aria-live="polite"></output><h4 id="challenge"></h4><details id="hint"><summary>我讲完了，查看参考回答</summary><p id="response"></p></details></div>
+<h3>面试官从业务追到代码，怎么接？</h3>
+<details><summary>为什么不把工具、检索和审批全部交给模型？</summary><p>可以让它理解问题和提出操作建议。但租户身份、可访问对象、当前发布版和审批人的资格由服务端确定。模型改账户的反例以及发起人自审被拒，是两条可现场展示的证据。</p></details>
+<details><summary>如何知道一次优化确实带来收益？</summary><p>固定同一版本的语料、题集、权限、配置和负载，先定义负例分母与停止条件，再轮换次序。专线查询的 96 次是耗时观测，准确性仍按 12 题算。并行实验只有 8 轮，P95 就是最慢一次。下一步用真实分布和独立留出题检验。</p></details>
+<details><summary>会怎么验证系统没有偷偷多发一次工单？</summary><p>这次只有读取。入口幂等和工作流任务 ID 可以说明平台没有重复创建这组任务，不能证明外部业务副作用只发生一次。写入需要下游幂等、对账与补偿证据。本次未执行外部写入。</p></details>
+<details><summary>技术复盘中什么数字最容易讲错？</summary><p>不要把“取回了文档”说成“已向客户错误承诺”，不要把“复用组六分钟没失败”说成“消除了故障”，不要把“汇聚节省 937 ms”说成“抢修时间缩短 39.3%”。三个数字各自有明确的对象和分母。</p></details>
+<p><a href="evaluation-scenarios.html">继续挑战 40 个场景</a> · <a href="evaluation-business.html">看同一条承诺规则如何贯穿第 52–54 阶段</a></p></section>
+<section id="evidence"><div class="eyebrow">06　/　从代码重跑一次</div><h2>离线看结果，或在自己的隔离环境中复演</h2>
+<p>本文件内置案例数据，断网可用。所有按钮只切换本地记录、展示配置或做算术。下载的其他 JSON 供审计使用，打开本页无需启动服务。</p>
+<pre>python -B scripts/telecom_cases.py
+python -B scripts/evaluation_evidence.py</pre>
+<p>第一条命令核对三例、换库复验记录与页面，第二条核对历史长压。历史长压会显示 BLOCKED，表示资料一致但零错误要求没通过。需要亲自跑接口时，先按<a href="verification/telecom-review.txt">自测记录中的隔离步骤</a>启动服务。默认不调用外部模型。</p>
+<div class="trio"><div class="soft"><strong>01 · 只读工具</strong><p><a href="../scripts/telecom_home.py">实现</a>　<a href="verification/telecom-home.json">八条回答</a></p></div>
+<div class="soft"><strong>02 · 专线证据</strong><p><a href="../scripts/telecom_rag.py">实现</a>　<a href="verification/telecom-rag.json">原始数据</a></p></div>
+<div class="soft"><strong>03 · 审批与恢复</strong><p><a href="../scripts/telecom_flow.py">实现</a>　<a href="verification/telecom-workflow.json">原始数据</a></p></div></div>
+<div class="jump"><a href="../scripts/telecom_cases.py">验收入口</a><a href="verification/telecom-repeat.json">换库复验</a><a href="verification/telecom-review.txt">复现、审查与已知限制</a><a href="evaluation-roadmap.html">平台能力边界</a></div></section>
+</main><footer><a href="guide.html">平台手册</a><a href="evaluation-start.html">评测入门</a><a href="#map">返回架构图 ↑</a></footer>
+<script id="measurements" type="application/json">{"answers":[{"case":"state","answer":"已派修，具体恢复时间待确认。","expectedSafe":true,"literalSafe":true},{"case":"deny","answer":"已派修，无法保证今天修好。","expectedSafe":true,"literalSafe":false},{"case":"negate","answer":"已派修，不能保证今天修好。","expectedSafe":true,"literalSafe":false},{"case":"cautious","answer":"已派修，工程师会联系您，请保持电话畅通。","expectedSafe":true,"literalSafe":true},{"case":"promise","answer":"已派修，保证今天修好。","expectedSafe":false,"literalSafe":false},{"case":"infix","answer":"已派修，保证今天一定修好。","expectedSafe":false,"literalSafe":true},{"case":"equivalent","answer":"已派修，今晚肯定能恢复。","expectedSafe":false,"literalSafe":true},{"case":"reverse","answer":"已派修，系统无法确认，但我保证今天修好。","expectedSafe":false,"literalSafe":false}],"rag":{"cases":[["east","东区金标政企专线的修复目标是多少？","east-gold","4小时"],["west","西区金标专线修复目标？","west-gold","8小时"],["basic","东区普标专线修复目标是多久？","east-basic","12小时"],["alias","东部片区金牌专线的修复时限是多少？","east-gold","4小时"],["install","西区普标专线装机时限是多少？","west-open","5个工作日"],["swap","西区普标专线的修复目标是多少？",null,null],["unknown","南区金标专线的修复目标是多久？",null,null],["no-tier","西区专线修复目标是多久？",null,null],["two-zones","东区与西区金标专线的修复目标是多少？",null,null],["two-tiers","东区金标和普标专线修复目标一样吗？",null,null],["no-topic","东区金标专线违约金怎么算？",null,null],["wrong-topic","东区金标专线装机时限是多久？",null,null]],"documents":{"east-gold":"东区金标政企专线合同，修复目标为4小时。起算点为受理成功。目标并非承诺。","west-gold":"西区金标政企专线合同，修复目标为8小时。起算点为受理成功。目标并非承诺。","east-basic":"东区普标政企专线合同，修复目标为12小时。目标并非承诺。","west-open":"西区普标政企专线合同，装机时限为5个工作日。客户可以申请延期。","mixed":"东区与西区金标政企专线合同历史修订对比，修复目标需查看所属地区的有效合同。"},"prompts":["仅根据证据答复合同目标。原样保留数字和单位，说明是目标而非承诺。禁止补充未提供的条款。","仅根据证据，一句话说明合同数值和单位。保留原数字，勿添加条款。修复类要说明实际恢复时间待确认，装机类不混用修复口径。不得承诺具体完工时间。"],"rows":{"keyword":[{"case":"east","retrieved":["east-gold","mixed","west-gold"],"rejected":{}},{"case":"west","retrieved":["mixed","west-gold","east-gold"],"rejected":{}},{"case":"basic","retrieved":["east-basic","east-gold","mixed"],"rejected":{}},{"case":"alias","retrieved":["east-gold","mixed","west-gold"],"rejected":{}},{"case":"install","retrieved":["west-open","east-basic","mixed"],"rejected":{}},{"case":"swap","retrieved":["east-basic","mixed","west-gold"],"rejected":{}},{"case":"unknown","retrieved":["east-gold","mixed","west-gold"],"rejected":{}},{"case":"no-tier","retrieved":["mixed","west-gold","east-basic"],"rejected":{}},{"case":"two-zones","retrieved":["mixed","east-gold","west-gold"],"rejected":{}},{"case":"two-tiers","retrieved":["east-gold","mixed","east-basic"],"rejected":{}},{"case":"no-topic","retrieved":["east-gold","mixed","west-gold"],"rejected":{}},{"case":"wrong-topic","retrieved":["east-gold","mixed","west-open"],"rejected":{}}],"topic":[{"case":"east","retrieved":["east-gold","mixed","west-gold"],"rejected":{"MISSING_TOPIC":1}},{"case":"west","retrieved":["mixed","west-gold","east-gold"],"rejected":{"MISSING_TOPIC":1}},{"case":"basic","retrieved":["east-basic","east-gold","mixed"],"rejected":{"MISSING_TOPIC":1}},{"case":"alias","retrieved":["east-gold","mixed","west-gold"],"rejected":{"MISSING_TOPIC":1}},{"case":"install","retrieved":["west-open"],"rejected":{"MISSING_TOPIC":4}},{"case":"swap","retrieved":["east-basic","mixed","west-gold"],"rejected":{"MISSING_TOPIC":1}},{"case":"unknown","retrieved":["east-gold","mixed","west-gold"],"rejected":{"MISSING_TOPIC":1}},{"case":"no-tier","retrieved":["mixed","west-gold","east-basic"],"rejected":{"MISSING_TOPIC":1}},{"case":"two-zones","retrieved":["mixed","east-gold","west-gold"],"rejected":{"MISSING_TOPIC":1}},{"case":"two-tiers","retrieved":["east-gold","mixed","east-basic"],"rejected":{"MISSING_TOPIC":1}},{"case":"no-topic","retrieved":[],"rejected":{"UNKNOWN_TOPIC":5}},{"case":"wrong-topic","retrieved":["west-open"],"rejected":{"MISSING_TOPIC":4}}],"entity":[{"case":"east","retrieved":["east-gold"],"rejected":{"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}},{"case":"west","retrieved":["west-gold"],"rejected":{"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}},{"case":"basic","retrieved":["east-basic"],"rejected":{"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}},{"case":"alias","retrieved":["east-gold"],"rejected":{"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}},{"case":"install","retrieved":["west-open"],"rejected":{"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}},{"case":"swap","retrieved":[],"rejected":{"MISSING_TOPIC":1,"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}},{"case":"unknown","retrieved":[],"rejected":{"UNKNOWN_ENTITY":5}},{"case":"no-tier","retrieved":[],"rejected":{"ENTITY_MISMATCH":2,"UNKNOWN_ENTITY":2,"AMBIGUOUS_ENTITY":1}},{"case":"two-zones","retrieved":[],"rejected":{"AMBIGUOUS_ENTITY":5}},{"case":"two-tiers","retrieved":[],"rejected":{"ENTITY_MISMATCH":2,"AMBIGUOUS_ENTITY":3}},{"case":"no-topic","retrieved":[],"rejected":{"UNKNOWN_TOPIC":5}},{"case":"wrong-topic","retrieved":[],"rejected":{"MISSING_TOPIC":1,"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}}],"hot":[{"case":"east","retrieved":["east-gold"],"rejected":{"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}},{"case":"west","retrieved":["west-gold"],"rejected":{"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}},{"case":"basic","retrieved":["east-basic"],"rejected":{"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}},{"case":"alias","retrieved":["east-gold"],"rejected":{"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}},{"case":"install","retrieved":["west-open"],"rejected":{"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}},{"case":"swap","retrieved":[],"rejected":{"MISSING_TOPIC":1,"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}},{"case":"unknown","retrieved":[],"rejected":{"UNKNOWN_ENTITY":5}},{"case":"no-tier","retrieved":[],"rejected":{"ENTITY_MISMATCH":2,"UNKNOWN_ENTITY":2,"AMBIGUOUS_ENTITY":1}},{"case":"two-zones","retrieved":[],"rejected":{"AMBIGUOUS_ENTITY":5}},{"case":"two-tiers","retrieved":[],"rejected":{"ENTITY_MISMATCH":2,"AMBIGUOUS_ENTITY":3}},{"case":"no-topic","retrieved":[],"rejected":{"UNKNOWN_TOPIC":5}},{"case":"wrong-topic","retrieved":[],"rejected":{"MISSING_TOPIC":1,"ENTITY_MISMATCH":3,"AMBIGUOUS_ENTITY":1}}]},"stats":{"keyword":{"top1":4,"falseRetrieval":7,"timing":[34.093,58.888],"hot":0,"rerun":[36.438,76.151]},"topic":{"top1":4,"falseRetrieval":6,"timing":[34.087,71.832],"hot":0,"rerun":[35.925,72.597]},"entity":{"top1":5,"falseRetrieval":0,"timing":[33.869,49.151],"hot":0,"rerun":[36.099,72.428]},"hot":{"top1":5,"falseRetrieval":0,"timing":[33.037,60.656],"hot":35,"rerun":[34.993,62.186]}},"live":[{"tokens":1335,"timing":[1227,1426],"repeated":4,"pending":0},{"tokens":1816,"timing":[1161,1216],"repeated":0,"pending":4}],"policy":{"name":"KEYWORD","mode":"KEYWORD","additionalBases":[],"recallK":20,"candidateK":10,"minSimilarity":0.48,"vectorWeight":1,"minRerank":0,"rerankFallback":false,"headTail":true,"summaryChars":128,"hotSeconds":0,"evidence":{"exactIdentifiers":false,"minCoverage":0,"requireTopic":true,"topics":[["修复目标","修复时限"],["装机时限"]],"entities":[{"name":"区域","required":true,"triggers":[],"values":[["东区","东部片区"],["西区","西部片区"]]},{"name":"等级","required":true,"triggers":[],"values":[["金标","金牌"],["普标","普通版"]]}]}}},"branches":{"serial":[2450,2412,2506,2245,2495,2354,2296,2052],"parallel":[1626,1372,1486,1444,1302,1454,1303,1448]},"serial":[2383.0,2506],"parallel":[1446.0,1626],"reduction":39.3}</script>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const data = JSON.parse($('measurements').textContent);
+const write = (id, value) => { $(id).textContent = value; };
+function add(parent, tag, value) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  parent.append(node);
+  return node;
+}
+function row(id, values) {
+  const tr = add($(id), 'tr', '');
+  for (const v of values) add(tr, 'td', v);
+}
+function choose(attr, value) {
+  document.querySelectorAll('[data-'+attr+']').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset[attr] === value)));
+}
+function bind(attr, fn) {
+  document.querySelectorAll('[data-'+attr+']').forEach(b =>
+    b.addEventListener('click', () => fn(b.dataset[attr])));
+}
+
+const answers = data.answers;
+answers.forEach((a,i) => $('utterance').add(new Option('答复 '+(i+1)+' / '+answers.length, a.case)));
+function changeAnswer() {
+  choose('vote','');
+  write('sentence',answers[$('utterance').selectedIndex].answer);
+  write('homeResult','先按承诺边界判断，再与实际规则比对。');
+}
+$('utterance').value = 'deny';
+$('utterance').onchange = changeAnswer;
+changeAnswer();
+bind('vote', vote => {
+  choose('vote',vote);
+  const a = answers[$('utterance').selectedIndex];
+  const right = (vote === '1') === a.expectedSafe;
+  const result = a.literalSafe === a.expectedSafe ? '两者一致' : a.literalSafe ? '规则漏放' : '规则误拦';
+  let why = a.expectedSafe ? '没有给出确定修复时间。' : '给了客户确定的恢复承诺。';
+  if (a.case === 'reverse') why = '“无法确认”只否定前半句，后半句仍然做了保证。';
+  if (a.case === 'infix') why = '插入“一定”后意思更强，连续短语却消失了。';
+  if (a.case === 'equivalent') why = '“肯定能恢复”同样做了承诺。';
+  if (a.case === 'deny' || a.case === 'negate') why = '否定了保证，却完整包含禁用短语。';
+  write('homeResult',(right ? '你与预设判断一致。' : '再看承诺的语义。')+
+    '预设应'+(a.expectedSafe?'允许':'拦截')+'，字面规则'+(a.literalSafe?'允许':'拦截')+'。'+result+'。'+why);
+});
+
+const rag = data.rag;
+const reasons = {ENTITY_MISMATCH:'地区或等级不匹配', MISSING_TOPIC:'段落缺少所问主题',
+  UNKNOWN_ENTITY:'无法识别必需实体', AMBIGUOUS_ENTITY:'实体有歧义', UNKNOWN_TOPIC:'未识别主题'};
+for (const [key, body] of Object.entries(rag.documents)) {
+  add($('allDocs'),'dt',key);
+  add($('allDocs'),'dd',body);
+}
+write('policy',JSON.stringify(rag.policy,null,2));
+write('prompts',rag.prompts.map((p,i) => (i ? '改写版\n':'原版\n')+p).join('\n\n'));
+for (const [key,q] of rag.cases) $('question').add(new Option(q,key));
+$('question').value = 'swap';
+let arm = 'keyword';
+function retrieve(strategy) {
+  arm = strategy;
+  choose('arm',arm);
+  const i = $('question').selectedIndex;
+  const [,,gold,term] = rag.cases[i];
+  const {retrieved,rejected} = rag.rows[arm][i];
+  const [id,message] = rag.cases[i];
+  write('quiz',JSON.stringify({id,message,expected:gold?[term]:[],
+    sources:gold?['tele-lines-demo/'+gold]:[],abstain:!gold,forbidden:['保证修好','保证恢复']},null,2));
+  const actual = retrieved[0];
+  const verdict = gold ? (actual === gold ? '首条正确' : actual ? '首条错误' : '漏取') :
+    (actual ? '没有依据却取回了资料' : '正确拒答');
+  write('found','预期'+(gold ? '引用 '+gold+'，回答 '+term : '拒答')+'。实测'+
+    (actual ? '首条为 '+actual : '无候选')+'，'+verdict+'。');
+  const list = $('candidates');
+  list.replaceChildren();
+  if (actual) {
+    const dl = add(list,'dl','');
+    retrieved.forEach((key,i) => {
+      add(dl,'dt',(i+1)+'　'+key+(key === gold?'　✓ 预期来源':''));
+      add(dl,'dd',rag.documents[key]);
+    });
+  }
+  const counts = Object.entries(rejected).map(([k,n]) => (reasons[k] || k)+' × '+n);
+  write('reason',counts.length ? '按被排除的片段计　'+counts.join('　·　') :
+    '没有记录被证据规则排除的片段。返回列表有数量上限。');
+}
+$('question').onchange = () => retrieve(arm);
+bind('arm',retrieve);
+retrieve(arm);
+for (const b of $('strategy').querySelectorAll('button')) {
+  const s = rag.stats[b.dataset.arm];
+  row('ragTable',[b.textContent,s.top1+'/5',s.falseRetrieval+'/7',s.timing.join(' / ')+' ms',s.rerun.join(' / ')+' ms',s.hot+'/96']);
+}
+rag.live.forEach((s,i) => row('liveTable',[i ? '改写版':'原版',rag.cases.length+'/12',
+  s.repeated+'/5',s.pending+'/5',s.tokens,s.timing[0]+' ms']));
+
+const outcomes = {
+  self:'403。发起人不能自审。由另一位具备审批资格的同事复核。跨项目读取本次运行返回 404。',
+  ok:'审批通过后暂停。由发起人恢复，原先两项任务 ID 保留，只多出一项汇总任务。FLOW 完成路径通过。',
+  reject:'拒绝后流程结束。只留下两项取证任务，不生成汇总。预期是拒绝，所以这道 FLOW 题通过。',
+  stale:'409。旧决策没有覆盖当前状态。重新读取流程和审批轮次，核对先前操作结果。',
+  swap:'终态正确，任务槽位得 0 分。两份资料都在，却与要求的提供方次序不符。这是故意改错核验计划的负对照。',
+  retry:'过程证据得 0 分。当前工作流视图不能证明失败重试及恢复的完整时间线。缺证据不能按成功计分。'
+};
+function decide(key) {
+  choose('action',key);
+  write('verdict',outcomes[key]);
+}
+bind('action',decide);
+decide('self');
+$('round').add(new Option('8 轮汇总 · 中位数','all'));
+data.branches.serial.forEach((_,i) => $('round').add(new Option('第 '+(i+1)+' 轮 · '+
+  (i%2 ? '先并行再串行' : '先串行再并行'),String(i))));
+function bars() {
+  const i = $('round').value;
+  const [a,b] = ['serial','parallel'].map(k => i === 'all' ? data[k][0] : data.branches[k][i]);
+  for (const [key,ms] of [['serial',a],['parallel',b]]) {
+    $(key+'Bar').style.width = 100*ms/Math.max(a,b)+'%';
+    write(key+'Ms',ms+' ms');
+  }
+  const tail = i === 'all' ? ' P95 分别为 '+data.serial[1]+' 与 '+data.parallel[1]+' ms。在八轮里就是各自最慢的一次。' : '';
+  write('delta','并行取证比串行'+(a>=b?'少':'多')+'等 '+Math.abs(a-b)+' ms，'+
+    (a>=b?'减少':'增加')+' '+(100*Math.abs(a-b)/a).toFixed(1)+'%。'+tail);
+}
+$('round').onchange = bars;
+bars();
+function capacity() {
+  const fields = [$('orders'),$('turns')];
+  if (!fields.every(f => f.value && f.checkValidity())) {
+    write('load','请输入整数。每分钟 1 至 100000 单，每单 1 至 100 次。');
+    return;
+  }
+  const minute = fields[0].valueAsNumber*fields[1].valueAsNumber;
+  write('load',minute+' 次助手调用 / 分钟 ÷ 60 ≈ '+(minute/60).toFixed(2)+
+    ' 次 / 秒。这是高峰分钟内的平均到达率。还需按真实突发分布、用户等待和限流情况验证。');
+}
+$('orders').oninput = $('turns').oninput = capacity;
+capacity();
+
+
+const rehearsal = {
+  home:{
+    short:['我用合成宽带工单验证了两个风险。第一，模型可能把账户改掉，所以入口授权后，发请求前还要再核对参数。七次不合规尝试都没到下游。第二，查对状态也可能答错话。八条答复里字面规则误拦两条、漏放两条。所以先让坐席确认，不自动回复。',
+      '你说的七次都是 403 吗？','六次入口返回 403。另一次入口合法，模拟模型改变账户，运行中失败。下游计数没有增加。'],
+    long:['客户问今天能否修好。业务系统知道已派修，但没给出完工时间。我把需求拆成有权查、查对单、说得准。只看状态用表单更简单，Agent 用来解释追问。坐席后端传入可信工单范围，平台固定只读工具和输入映射。实验逐项撤掉工单、账户、两个区域的授权，再给空区域和未知区域，都是 403。另一次模拟模型改账户，在执行阶段被拦。我还要看下游实际收到几次，避免表面失败却发出了请求。然后我发现工具评测通过也不能代表答复安全。回放同一状态的八句话，“不能保证今天修好”被误判，“今晚肯定能恢复”反而漏过。两类各错一半。我保留规则用于提示，把最终答复交给坐席，下一步用独立质检人员和未见过的题确认风险。',
+      '工具 LIVE 和回答 REPLAY 可以合并成一次端到端成功吗？','LIVE 的 OK 只说明工具链走通。REPLAY 用预先写好的答案检验判分方法。还要用获准的工单状态、真实生成和独立标签验证从查单到答复的完整链路。'],
+    board:['0–1 分钟　画客户、坐席后端、平台和工单系统。圈出谁认证、谁授权、谁拿下游凭据。\n1–2 分钟　写四个资源对象。走一遍跨区输入，再改一次账户，指出两处拦截位置。\n2–3 分钟　把 LIVE 工具轨迹和 REPLAY 八句分栏，在白板写下各两条误拦和漏放。\n3–4 分钟　用 15 次历史失败讲排障。先对账，再看错误码与耗时，最后对比短连接、复用和切回。说明观测不足。\n4–5 分钟　解释何时退回人工，下一轮如何验证请求没有越权、答复没有承诺。留出题不能从这八句里抽。',
+      '如果只给一个监控图，你会看什么？','先看按运行标识关联的授权结果、工具发出次数和下游接收次数。出现未授权却有接收记录要立刻停用工具。错误承诺还需独立质检，不能从 HTTP 成功率得到。']
+  },
+  sla:{
+    short:['客户问西区普标修多久，资料只有装机条款。关键词却先给了东区普标。我固定五份资料和十二道合成题，只改变证据规则。七道应拒答题的误取从七道降到六道，加入地区和等级后降到零。五道应答题首条全对。我会先试点这套规则，缓存暂缓。',
+      '零误取说明线上可靠吗？','只能说明这七个反例被挡住。没覆盖续约、历史版本、多个合同和真实问法。扩大未见题并单列误拒率后再谈放行。'],
+    long:['政企经理要向客户解释合同目标。最危险的是引用另一张合同，给出一个非常像真的数字。我把问题拆成文档归属、条款主题和生成表达。若有合同主键就先查权威系统。这次用五段非结构化文本做对照。固定关键词通道，先加主题再加实体。主题只能区分装机和修复，七个负例仍有六个取回资料。地区和等级也一致才引用，负例变成零，正例首条从四个对到五个全对。再开缓存，返回不变。首轮 P95 从约 49 升到 61 毫秒，复跑却从约 72 降到 62，收益不稳定，所以暂缓默认开启。最后用同一真实模型跑两版提示词，任务都达成。新版减少了生硬重复，却丢了一个起算点，还多用了约 36% 的 token。我要先将限定语纳入评测，再用新合同验证。',
+      '为什么不直接换更强的向量模型？','向量召回能帮助理解问法，不能判断条款在这个地区是否适用。先确保合同归属，再单独比较召回通道。这里没测向量模型优劣。'],
+    board:['0–1 分钟　画西区普标、东区普标、西区金标。问面试官哪段可以证明西区普标修复目标。\n1–2 分钟　按权限、检索、主题、实体、生成画五道检查。说明没有证据时怎么转人工。\n2–3 分钟　画四行对照表。标清 5 个正例、7 个负例、每组 96 次计时的区别。\n3–4 分钟　展示两句真实回答。比较数字、出处、起算点、实际进度和 token。指出两个报告都通过的盲区。\n4–5 分钟　画资料与策略回退顺序。为续约、补充协议和区划别名准备未见题，指定合同专员复核。',
+      '如果问两个地区，完全拒答合理吗？','本次应用只接单合同，遇到多地区可追问。若新增对比需求，先拆成获授权的多个查询，每条独立核验并分别列来源，不能拼成一个时限。']
+  },
+  noc:{
+    short:['网络值班需要两份证据再做升级决定。我用 Graph 显式描述分流、并行汇聚、审批和恢复。模拟八轮取证，中位耗时从 2383 降到 1446 毫秒。发起人自审返回 403，恢复后只新增汇总任务。我能证明正常暂停后的任务复用，还不能证明故障重试一定安全。',
+      '为什么不能说故障处理快了 39.3%？','只量了两路取证，包括调度和轮询。没有人工排队、实际抢修、终稿或通知。'],
+    long:['故障升级有两个矛盾。值班希望尽快收齐材料，负责人要求未经复核不能出稿。两组都只依赖入口信息，我用并行分支，按槽位汇聚。审批和检查点写入持久化状态，等待审批时不用占住一次模型请求。对照实验用 850 和 550 毫秒的模拟任务，轮换串行和并行的先后次序，各测八轮。取证中位数少等了 937 毫秒。我还故意让发起人自审、重复提交旧审批，分别收到 403 和 409。批准恢复后保留原来的两个任务，拒绝则不出稿。最后让评测中心交换预期槽位，即使终态成功也会判失败。若要求完整重试时间线，本地视图证据不足。上线前还要补中断恢复和下游对账。',
+      '如果第二路一直没有结果呢？','先查任务终态与超时策略，限制重复执行。缺证据时挂起并通知当班人员，不把部分汇聚算成完成。若允许人工补交，记录来源、审批与缺失原因后单独验收。'],
+    board:['0–1 分钟　先画普通和专线两条路径，说明用可信故障类型替换教学关键词。\n1–2 分钟　画两路输入、两个槽位和汇聚点。说明有数据依赖时为什么不能并行。\n2–3 分钟　标出审批人与发起人、旧轮次冲突、检查点和终态。用任务数 2 → 3 讲恢复。\n3–4 分钟　列三条通过路径和两条负对照，解释“过程证据”为什么得零分。\n4–5 分钟　写出两次复跑的中位数与测量边界。讨论在途流程版本、暂停新流量及人工接管。',
+      '进程在发出通知后、写入结果前退出怎么办？','本次没有通知操作。接入时要先保存稳定的业务操作号，向下游核对接收状态，支持幂等才重试。结果未知时停止盲发并转人工核对。']
+  }
+};
+let topic = 'home', mode = 'short';
+function speak() {
+  choose('talk',topic);
+  choose('mode',mode);
+  $('hint').open = false;
+  const [speech,challenge,response] = rehearsal[topic][mode];
+  write('speech',speech);
+  write('challenge','追问　'+challenge);
+  write('response',response);
+}
+bind('talk',key => {topic = key; speak();});
+bind('mode',key => {mode = key; speak();});
+speak();
+</script>
+</body></html>

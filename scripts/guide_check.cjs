@@ -165,7 +165,12 @@ async function inspect(browser) {
   const links=await p.locator('a[href]').evaluateAll(nodes=>nodes.map(a=>a.getAttribute('href')));
   for(const link of links){
     if(link.startsWith('#'))assert.equal(await p.locator(link).count(),1,link);
-    else assert.ok(fs.existsSync(resolve(dirname(manual),link)),link);
+    else {
+      const [file,anchor] = link.split('#');
+      const dest = resolve(dirname(manual),file);
+      assert.ok(fs.existsSync(dest),link);
+      if(anchor)assert.ok(fs.readFileSync(dest,'utf8').includes('id="'+anchor+'"'),link);
+    }
   }
   await checkReadingPath(p);
   const excerpts=await p.locator('#lab pre').allTextContents();

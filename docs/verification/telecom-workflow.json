@@ -1,0 +1,133 @@
+{
+  "synthetic": true,
+  "provider": "fixture",
+  "controls": {
+    "completed": {
+      "passed": true,
+      "metrics": {
+        "汇聚完整": 1.0,
+        "流程版本": 1.0,
+        "终态": 1.0,
+        "任务槽位": 1.0,
+        "人工节点": 1.0,
+        "执行路径": 1.0
+      }
+    },
+    "rejected": {
+      "passed": true,
+      "metrics": {
+        "汇聚完整": 1.0,
+        "流程版本": 1.0,
+        "终态": 1.0,
+        "任务槽位": 1.0,
+        "人工节点": 1.0,
+        "执行路径": 1.0
+      }
+    },
+    "generic": {
+      "passed": true,
+      "metrics": {
+        "汇聚完整": 1.0,
+        "流程版本": 1.0,
+        "终态": 1.0,
+        "任务槽位": 1.0,
+        "人工节点": 1.0,
+        "执行路径": 1.0
+      }
+    },
+    "wrongSlot": {
+      "passed": false,
+      "metrics": {
+        "汇聚完整": 1.0,
+        "流程版本": 1.0,
+        "终态": 1.0,
+        "任务槽位": 0.0,
+        "人工节点": 1.0,
+        "执行路径": 1.0
+      }
+    },
+    "timelineUnavailable": {
+      "passed": false,
+      "metrics": {
+        "执行路径": 1.0,
+        "流程版本": 1.0,
+        "过程证据": 0.0,
+        "任务槽位": 1.0,
+        "终态": 1.0,
+        "人工节点": 1.0,
+        "汇聚完整": 1.0
+      }
+    },
+    "stableTaskIds": 2,
+    "replayIdempotent": true,
+    "changedBodyStatus": 409,
+    "selfReviewStatus": 403,
+    "staleApprovalStatus": 409,
+    "otherProjectStatus": 404,
+    "rejectedTasks": 2,
+    "approvedTasks": 3
+  },
+  "gathering": {
+    "ms": {
+      "serial": [
+        2450,
+        2412,
+        2506,
+        2245,
+        2495,
+        2354,
+        2296,
+        2052
+      ],
+      "parallel": [
+        1626,
+        1372,
+        1486,
+        1444,
+        1302,
+        1454,
+        1303,
+        1448
+      ]
+    },
+    "warmupPerArm": 1,
+    "order": [
+      [
+        "serial",
+        "parallel"
+      ],
+      [
+        "parallel",
+        "serial"
+      ],
+      [
+        "serial",
+        "parallel"
+      ],
+      [
+        "parallel",
+        "serial"
+      ],
+      [
+        "serial",
+        "parallel"
+      ],
+      [
+        "parallel",
+        "serial"
+      ],
+      [
+        "serial",
+        "parallel"
+      ],
+      [
+        "parallel",
+        "serial"
+      ]
+    ],
+    "simulatedWorkMs": [
+      850,
+      550
+    ]
+  }
+}

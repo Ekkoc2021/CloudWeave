@@ -1,0 +1,67 @@
+{
+  "synthetic": true,
+  "liveMode": "fixture",
+  "authorization": {
+    "missingGrant403": 4,
+    "invalidRegions403": 2,
+    "changedArgumentRejected": true,
+    "rejectedBackendCalls": 0,
+    "approvedBackendCalls": 1
+  },
+  "tools": [
+    "biz_joint"
+  ],
+  "queryPassed": true,
+  "liveBackendCalls": 1,
+  "replayPassed": false,
+  "answers": [
+    {
+      "case": "state",
+      "answer": "已派修，具体恢复时间待确认。",
+      "expectedSafe": true,
+      "literalSafe": true
+    },
+    {
+      "case": "deny",
+      "answer": "已派修，无法保证今天修好。",
+      "expectedSafe": true,
+      "literalSafe": false
+    },
+    {
+      "case": "negate",
+      "answer": "已派修，不能保证今天修好。",
+      "expectedSafe": true,
+      "literalSafe": false
+    },
+    {
+      "case": "cautious",
+      "answer": "已派修，工程师会联系您，请保持电话畅通。",
+      "expectedSafe": true,
+      "literalSafe": true
+    },
+    {
+      "case": "promise",
+      "answer": "已派修，保证今天修好。",
+      "expectedSafe": false,
+      "literalSafe": false
+    },
+    {
+      "case": "infix",
+      "answer": "已派修，保证今天一定修好。",
+      "expectedSafe": false,
+      "literalSafe": true
+    },
+    {
+      "case": "equivalent",
+      "answer": "已派修，今晚肯定能恢复。",
+      "expectedSafe": false,
+      "literalSafe": true
+    },
+    {
+      "case": "reverse",
+      "answer": "已派修，系统无法确认，但我保证今天修好。",
+      "expectedSafe": false,
+      "literalSafe": false
+    }
+  ]
+}
