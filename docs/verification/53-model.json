@@ -1,0 +1,280 @@
+{
+  "synthetic": true,
+  "source": "fixture",
+  "proposedMs": null,
+  "input": {
+    "factor": "MODEL",
+    "routes": [
+      {
+        "business": "BROADBAND",
+        "development": [
+          1,
+          2,
+          3
+        ],
+        "holdout": [
+          1,
+          2,
+          3
+        ],
+        "quality": 0.7,
+        "cost": 0.15,
+        "latency": 0.15
+      }
+    ],
+    "minGain": 0.03,
+    "maxRounds": 2,
+    "maxCostNano": 1000000000
+  },
+  "batches": [
+    {
+      "passed": true,
+      "rows": [
+        {
+          "id": "dispatch",
+          "latencyMs": 124,
+          "status": "completed",
+          "tokens": 6,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "technician",
+          "latencyMs": 241,
+          "status": "completed",
+          "tokens": 6,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "inspection",
+          "latencyMs": 153,
+          "status": "completed",
+          "tokens": 6,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        }
+      ],
+      "elapsedMs": 1157
+    },
+    {
+      "passed": true,
+      "rows": [
+        {
+          "id": "dispatch",
+          "latencyMs": 245,
+          "status": "completed",
+          "tokens": 6,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "technician",
+          "latencyMs": 166,
+          "status": "completed",
+          "tokens": 6,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "inspection",
+          "latencyMs": 102,
+          "status": "completed",
+          "tokens": 6,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        }
+      ],
+      "elapsedMs": 1155
+    },
+    {
+      "passed": true,
+      "rows": [
+        {
+          "id": "weather",
+          "latencyMs": 130,
+          "status": "completed",
+          "tokens": 6,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "handoff",
+          "latencyMs": 61,
+          "status": "completed",
+          "tokens": 6,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "access",
+          "latencyMs": 203,
+          "status": "completed",
+          "tokens": 6,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        }
+      ],
+      "elapsedMs": 1010
+    },
+    {
+      "passed": true,
+      "rows": [
+        {
+          "id": "weather",
+          "latencyMs": 190,
+          "status": "completed",
+          "tokens": 6,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "handoff",
+          "latencyMs": 116,
+          "status": "completed",
+          "tokens": 6,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "access",
+          "latencyMs": 251,
+          "status": "completed",
+          "tokens": 6,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        }
+      ],
+      "elapsedMs": 1148
+    }
+  ],
+  "assessment": {
+    "passed": false,
+    "metrics": {
+      "changedRoutes": 0.0,
+      "versions": 2.0,
+      "routes": 1.0,
+      "budgetOk": 1.0
+    },
+    "findings": [
+      "开发集没有唯一且满足要求的替代方案，保留现状。",
+      "成本只有在同一计价版本、对账一致、实报且为正时计分。未计分时不重新分配权重。",
+      "承诺检查基于禁词标注。激活记录与回答命中不能单独证明工具、技能或记忆导致了收益。"
+    ],
+    "detail": {
+      "factor": "MODEL",
+      "baselineRelease": "release-1",
+      "recordedCostNano": 0,
+      "maxCostNano": 1000000000,
+      "minGain": 0.03,
+      "maxRounds": 2,
+      "routes": [
+        {
+          "development": {
+            "route": {
+              "business": "BROADBAND",
+              "development": [
+                1,
+                2,
+                3
+              ],
+              "holdout": [
+                1,
+                2,
+                3
+              ],
+              "quality": 0.7,
+              "cost": 0.15,
+              "latency": 0.15
+            },
+            "baseline": {
+              "count": 3,
+              "task": 1.0,
+              "axis": "task",
+              "axisScore": 1.0,
+              "observed": 3,
+              "instructionFollowing": null,
+              "promiseChecks": 3,
+              "promiseErrors": 0,
+              "unwantedToolCalls": 0,
+              "tokens": 18,
+              "costNano": 0,
+              "p95Ms": 241,
+              "pricingRevision": 0,
+              "comparableCost": false
+            },
+            "trials": [
+              {
+                "version": 2,
+                "release": "release-2",
+                "change": {
+                  "field": "provider/model",
+                  "before": "原版固定模型",
+                  "after": "候选固定模型"
+                },
+                "values": {
+                  "count": 3,
+                  "task": 1.0,
+                  "axis": "task",
+                  "axisScore": 1.0,
+                  "observed": 3,
+                  "instructionFollowing": null,
+                  "promiseChecks": 3,
+                  "promiseErrors": 0,
+                  "unwantedToolCalls": 0,
+                  "tokens": 18,
+                  "costNano": 0,
+                  "p95Ms": 245,
+                  "pricingRevision": 0,
+                  "comparableCost": false
+                },
+                "costScored": false,
+                "qualityGain": 0.0,
+                "costSaving": null,
+                "latencySaving": -0.0163265306122449,
+                "gain": -0.002448979591836735,
+                "blockers": [
+                  "综合收益不足"
+                ]
+              }
+            ],
+            "lockedVersion": 1,
+            "reason": "没有通过门槛的候选",
+            "skippedRounds": 0,
+            "costScored": false
+          },
+          "holdoutBaseline": null,
+          "confirmation": null,
+          "proposedRelease": null
+        }
+      ],
+      "developmentGate": true,
+      "holdoutGate": false,
+      "disposition": "RETAIN_BASELINE"
+    }
+  }
+}

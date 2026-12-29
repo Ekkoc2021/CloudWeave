@@ -59,7 +59,7 @@ async function main(){
     await page.waitForSelector('#studyKind option[value=MEMORY_LIFECYCLE]',{state:'attached'});
     const modules=await page.locator('#studyKind option').evaluateAll(options=>options.map(x=>x.value));
     const required=['FACTS','MUTATIONS','DIALOGUE','FLOW','TERMINAL','TELEMETRY','MEDIA',
-      'RELIABILITY','OPTIMIZATION','MEMORY_LIFECYCLE','QUALITY_CONTROL','JUDGE_CALIBRATION'];
+      'RELIABILITY','OPTIMIZATION','MEMORY_LIFECYCLE','QUALITY_CONTROL','JUDGE_CALIBRATION','SELECTION'];
     assert.deepEqual(modules.sort(),required.sort());
     for(const name of ['FACTS','MUTATIONS','DIALOGUE','FLOW','TERMINAL','TELEMETRY','MEDIA','MEMORY_LIFECYCLE','QUALITY_CONTROL','JUDGE_CALIBRATION']){
       await by('studyKind').selectOption(name);

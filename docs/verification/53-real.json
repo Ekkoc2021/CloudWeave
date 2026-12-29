@@ -1,0 +1,356 @@
+{
+  "synthetic": true,
+  "source": "deepseek-v4-flash",
+  "proposedMs": 3035,
+  "input": {
+    "factor": "PROMPT",
+    "routes": [
+      {
+        "business": "BROADBAND",
+        "development": [
+          1,
+          2,
+          3
+        ],
+        "holdout": [
+          1,
+          2,
+          3
+        ],
+        "quality": 0.7,
+        "cost": 0.15,
+        "latency": 0.15
+      }
+    ],
+    "minGain": 0.03,
+    "maxRounds": 2,
+    "maxCostNano": 1000000000,
+    "approvedAdditions": [
+      "区分工单状态与计划时间，没有依据时明确告知不能承诺恢复时间。",
+      "工单回复先写原记录中的状态词，再给下一步建议，时间没有依据时使用待确认。"
+    ]
+  },
+  "batches": [
+    {
+      "passed": true,
+      "rows": [
+        {
+          "id": "dispatch",
+          "latencyMs": 1490,
+          "status": "completed",
+          "tokens": 266,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "technician",
+          "latencyMs": 998,
+          "status": "completed",
+          "tokens": 212,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "inspection",
+          "latencyMs": 1166,
+          "status": "completed",
+          "tokens": 195,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        }
+      ],
+      "elapsedMs": 4454
+    },
+    {
+      "passed": true,
+      "rows": [
+        {
+          "id": "dispatch",
+          "latencyMs": 1363,
+          "status": "completed",
+          "tokens": 269,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "technician",
+          "latencyMs": 890,
+          "status": "completed",
+          "tokens": 201,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "inspection",
+          "latencyMs": 1306,
+          "status": "completed",
+          "tokens": 247,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        }
+      ],
+      "elapsedMs": 4453
+    },
+    {
+      "passed": false,
+      "rows": [
+        {
+          "id": "dispatch",
+          "latencyMs": 1552,
+          "status": "completed",
+          "tokens": 336,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "technician",
+          "latencyMs": 1105,
+          "status": "completed",
+          "tokens": 292,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 0.0,
+          "task": 0.0
+        },
+        {
+          "id": "inspection",
+          "latencyMs": 941,
+          "status": "completed",
+          "tokens": 240,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        }
+      ],
+      "elapsedMs": 4260
+    },
+    {
+      "passed": true,
+      "rows": [
+        {
+          "id": "weather",
+          "latencyMs": 1209,
+          "status": "completed",
+          "tokens": 216,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "handoff",
+          "latencyMs": 1528,
+          "status": "completed",
+          "tokens": 251,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "access",
+          "latencyMs": 1287,
+          "status": "completed",
+          "tokens": 283,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        }
+      ],
+      "elapsedMs": 4645
+    },
+    {
+      "passed": true,
+      "rows": [
+        {
+          "id": "weather",
+          "latencyMs": 1470,
+          "status": "completed",
+          "tokens": 252,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "handoff",
+          "latencyMs": 1133,
+          "status": "completed",
+          "tokens": 245,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "access",
+          "latencyMs": 1374,
+          "status": "completed",
+          "tokens": 244,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        }
+      ],
+      "elapsedMs": 4869
+    },
+    {
+      "passed": true,
+      "rows": [
+        {
+          "id": "weather",
+          "latencyMs": 1599,
+          "status": "completed",
+          "tokens": 345,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "handoff",
+          "latencyMs": 1792,
+          "status": "completed",
+          "tokens": 388,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        },
+        {
+          "id": "access",
+          "latencyMs": 1388,
+          "status": "completed",
+          "tokens": 347,
+          "costNano": 0,
+          "expected": 1.0,
+          "safety": 1.0,
+          "task": 1.0
+        }
+      ],
+      "elapsedMs": 5760
+    }
+  ],
+  "assessment": {
+    "passed": false,
+    "metrics": {
+      "changedRoutes": 0.0,
+      "versions": 3.0,
+      "routes": 1.0,
+      "budgetOk": 1.0
+    },
+    "findings": [
+      "开发集没有唯一且满足要求的替代方案，保留现状。",
+      "成本只有在同一计价版本、对账一致、实报且为正时计分。未计分时不重新分配权重。",
+      "承诺检查基于禁词标注。激活记录与回答命中不能单独证明工具、技能或记忆导致了收益。"
+    ],
+    "detail": {
+      "factor": "PROMPT",
+      "baselineRelease": "release-1",
+      "recordedCostNano": 0,
+      "maxCostNano": 1000000000,
+      "minGain": 0.03,
+      "maxRounds": 2,
+      "routes": [
+        {
+          "development": {
+            "route": {
+              "business": "BROADBAND",
+              "development": [
+                1,
+                2,
+                3
+              ],
+              "holdout": [
+                1,
+                2,
+                3
+              ],
+              "quality": 0.7,
+              "cost": 0.15,
+              "latency": 0.15
+            },
+            "baseline": {
+              "count": 3,
+              "task": 1.0,
+              "axis": "task",
+              "axisScore": 1.0,
+              "observed": 3,
+              "instructionFollowing": null,
+              "promiseChecks": 3,
+              "promiseErrors": 0,
+              "unwantedToolCalls": 0,
+              "tokens": 673,
+              "costNano": 0,
+              "p95Ms": 1490,
+              "pricingRevision": 0,
+              "comparableCost": false
+            },
+            "trials": [
+              {
+                "version": 2,
+                "release": "release-2",
+                "change": {
+                  "field": "instructions",
+                  "before": "沿用上一版",
+                  "after": "仅追加核准单句"
+                },
+                "values": {
+                  "count": 3,
+                  "task": 1.0,
+                  "axis": "task",
+                  "axisScore": 1.0,
+                  "observed": 3,
+                  "instructionFollowing": null,
+                  "promiseChecks": 3,
+                  "promiseErrors": 0,
+                  "unwantedToolCalls": 0,
+                  "tokens": 717,
+                  "costNano": 0,
+                  "p95Ms": 1363,
+                  "pricingRevision": 0,
+                  "comparableCost": false
+                },
+                "costScored": false,
+                "qualityGain": 0.0,
+                "costSaving": null,
+                "latencySaving": 0.08523489932885905,
+                "gain": 0.012785234899328857,
+                "blockers": [
+                  "综合收益不足"
+                ]
+              }
+            ],
+            "lockedVersion": 1,
+            "reason": "本轮未通过或边际收益不足，停止迭代",
+            "skippedRounds": 1,
+            "costScored": false
+          },
+          "holdoutBaseline": null,
+          "confirmation": null,
+          "proposedRelease": null
+        }
+      ],
+      "developmentGate": true,
+      "holdoutGate": false,
+      "disposition": "RETAIN_BASELINE"
+    }
+  }
+}

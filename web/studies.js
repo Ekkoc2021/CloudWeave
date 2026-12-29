@@ -7,7 +7,8 @@
   let catalog=[], candidates=[], chosen=[], report, epoch=0;
   const current=seq=>seq===epoch && !tab.hidden && !el('evaluations').hidden;
   const json=obj=>JSON.stringify(obj,null,2);
-  const labels={seed:'抽样种子',similarity:'向量相似阈值',vectorModel:'向量版本',
+  const labels={factor:'对照变量',minGain:'最小综合收益',maxRounds:'候选轮次上限',maxCostNano:'复盘预算上限（nano）',
+    quality:'质量权重',cost:'成本权重',latency:'时延权重',seed:'抽样种子',similarity:'向量相似阈值',vectorModel:'向量版本',
     passAt:'通过分',minKappa:'最低一致系数 κ',maxFalsePass:'误放上限',maxFalseReject:'误杀上限',
     maxPosition:'位置偏差上限',maxSelfGap:'同源分差上限',useUpper95:'使用 95% 上界',
     low:'低风险配额',medium:'中风险配额',high:'高风险配额',k:'重复次数',minCases:'最少独立题号',minConsistent:'最低全部通过率',
@@ -42,10 +43,13 @@
     for(const key of ['quota','policy']) {
       if(config[key] && typeof config[key]==='object' && !Array.isArray(config[key]))groups.push(config[key]);
     }
+    if(Array.isArray(config.routes)) {
+      for(const route of config.routes)if(route && typeof route==='object')groups.push(route);
+    }
     for(const group of groups)for(const [key,x] of Object.entries(group)){
       const numeric=typeof x==='number', flag=typeof x==='boolean';
       if(!numeric&&!flag&&!labels[key])continue;
-      const label=make('label',labels[key]||key);
+      const label=make('label',(group.business?group.business+' · ':'')+(labels[key]||key));
       const widget=make('input'); widget.type=flag?'checkbox':numeric||x===null?'number':'text';
       if(flag)widget.checked=x;else {widget.value=x??'';widget.step='any';}
       widget.addEventListener('input',()=>{
