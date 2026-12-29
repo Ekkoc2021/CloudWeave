@@ -102,7 +102,10 @@ class ReadOnlyMcp {
     }
 
     String invoke(
-            Target target, com.fasterxml.jackson.databind.JsonNode value, Runnable beforeCall) {
+            Target target,
+            com.fasterxml.jackson.databind.JsonNode value,
+            Runnable beforeCall,
+            Runnable beforeReconnect) {
         var b = target.binding();
         for (int attempt = 0; ; attempt++) {
             boolean dispatched = false;
@@ -146,7 +149,8 @@ class ReadOnlyMcp {
                         || !target.reconnect()
                         || !transientFailure(failure)
                         || Thread.currentThread().isInterrupted()) throw unavailable();
-                beforeCall.run();
+                // A discovery reconnect is not a tool call and cannot spend an approval.
+                beforeReconnect.run();
             }
         }
     }

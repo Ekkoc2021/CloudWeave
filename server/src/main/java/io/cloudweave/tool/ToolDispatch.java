@@ -13,7 +13,12 @@ import java.util.UUID;
 /** Both read-only transports share the project policy, but never a breaker key. */
 @Component
 record ToolDispatch(
-        Json json, ReadOnlyMcp mcp, HttpTools http, CircuitBreaker breaker, LaunchRules rules) {
+        Json json,
+        ReadOnlyMcp mcp,
+        HttpTools http,
+        CircuitBreaker breaker,
+        LaunchRules rules,
+        InvocationFence fence) {
     String execute(UUID run, Target target, String value, Runnable beforeCall) {
         return execute(
                 run,
@@ -47,10 +52,11 @@ record ToolDispatch(
                                                 "远程工具服务冷却中"));
         String result;
         try {
+            Runnable authorize = () -> fence.beforeSend(run, target, value, beforeCall);
             result =
                     target.http()
-                            ? http.execute(run, target, value, beforeCall)
-                            : mcp.invoke(target, value, beforeCall);
+                            ? http.execute(run, target, value, authorize)
+                            : mcp.invoke(target, value, authorize, beforeCall);
         } catch (RuntimeException ex) {
             // Reconnect happens inside invoke. Contract, business and access failures are not
             // outages.

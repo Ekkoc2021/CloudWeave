@@ -5,6 +5,7 @@ import io.cloudweave.identity.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 class ToolApi {
@@ -12,6 +13,13 @@ class ToolApi {
 
     ToolApi(ToolCatalog catalog) {
         this.catalog = catalog;
+    }
+
+    /** Expose field names only, never provider addresses, credentials or object permissions. */
+    @GetMapping("/admin/tools/parameters")
+    Map<String, String> parameters(@Caller Actor actor) {
+        actor.manage();
+        return catalog.parameters(actor);
     }
 
     @GetMapping("/admin/tools")

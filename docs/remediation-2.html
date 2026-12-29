@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专线工单查证前，谁来签字 · CloudWeave 工具审批</title>
+<style>
+:root{--ink:#102f43;--weak:#4d6675;--line:#dae5e8;--ok:#08766a;--bad:#963e23;--bg:#f3f7f8}
+*{box-sizing:border-box}body{margin:0;font:16px/1.77 system-ui,"Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+main,nav{width:min(1090px,94%);margin:auto}nav{display:flex;flex-wrap:wrap;gap:6px 24px;padding:16px 4px;font-size:.91rem}nav b{margin-right:auto}a{color:#006455;text-decoration-thickness:1px;text-underline-offset:4px}
+header{border-radius:20px;background:linear-gradient(113deg,#113b53,#00564d);color:#fff;padding:clamp(24px,5vw,52px)}
+header b{font-size:.85rem;color:#9be6d3;letter-spacing:.08em}header p{max-width:790px;color:#e1f3fc}
+h1,h2,h3,p{margin:0 0 .7rem}h1,h2,h3{line-height:1.38}h1{font-size:clamp(1.7rem,4vw,2.45rem);margin:.4em 0}h2{font-size:1.45rem}h3{font-size:1.08rem}
+section{margin:18px 0;border:1px solid var(--line);background:white;padding:clamp(16px,3.5vw,32px);border-radius:16px}
+.split,.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:1rem 0}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+article{padding:17px;border-radius:10px;border:1px solid var(--line)}article p:last-child,section p:last-child,header p:last-child{margin:0}
+small,.fine,footer{font-size:.9rem;color:var(--weak)}strong{color:var(--ok)}.warning{border-left:4px solid #d69226;background:#fff5e1;border-radius:2px 10px 10px 2px;padding:12px 16px;color:#774019}
+code,pre{font-family:Consolas,"Microsoft YaHei",monospace;font-size:.9rem;overflow-wrap:anywhere}code{padding:1px 4px;border-radius:4px;background:#ebf3f7;color:#104668}
+pre{color:#eafafa;background:#122f40;padding:16px;border-radius:10px;line-height:1.65;white-space:pre-wrap}
+.diagram{padding:8px;background:#f7fafc;border-radius:12px;overflow-x:auto}svg{display:block;width:100%;min-width:730px;height:auto}svg text{font-family:system-ui,"Microsoft YaHei",sans-serif;fill:var(--ink);font-size:14px;text-anchor:middle}svg .cap{font-size:15px;font-weight:700;fill:white}
+table{border-collapse:collapse;width:100%;font-size:.94rem;text-align:left}th,td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{background:#eef5f7}td:first-child{width:21%}ol{padding-left:22px}li{margin-bottom:.55rem}
+details{border-top:1px solid var(--line);padding:12px 0}summary{font-weight:650;cursor:pointer}details p{margin:.6rem 0 0}
+label,button,select{font:inherit;color:var(--ink)}select,button{border:1px solid #a1b9c6;border-radius:7px;padding:7px 12px;background:#fff;cursor:pointer}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:15px 0}label{display:inline-flex;gap:8px;align-items:center}input{width:18px;height:18px;accent-color:#08766a}
+output{display:block;padding:18px;background:#e1f8f0;border-radius:12px;color:#0b584e}output.block{color:#853d1f;background:#fff1e6}footer{margin:22px 0}
+@media(max-width:730px){.split,.three{grid-template-columns:1fr}th,td{padding:8px 5px}td:first-child{width:27%}nav b{width:100%}}@media print{body{background:#fff;font-size:12px}header{background:#fff;color:#15394c;padding:14px}header b,header p{color:#15394c}nav,.controls{display:none}article,pre,details,table{break-inside:avoid}svg{min-width:0}pre{background:#eef4f7;color:#123}}
+</style></head>
+<body>
+<nav><b>CloudWeave　/　生产整改　02</b><a href="#flow">请求时序</a><a href="#api">接口实操</a><a href="#lab">动手推演</a><a href="#verify">验证</a><a href="#interview">面试追问</a></nav>
+<main>
+<header><b>工具治理　·　审批、幂等与故障恢复</b><h1>工具已经获准接入，为什么查一张工单还得签字？</h1>
+<p>值班员要查专线工单 WO-21。工具提供方只开放只读查询，值班员也有这张工单的权限。业务负责人仍然要求两位同事复核这次访问。怎样让模型等到批准再工作，还能扛住双击、重试、换班和版本回滚？</p></header>
+<section><h2>先分清三个决定</h2>
+<div class="three">
+<article><h3>① 谁能接进来</h3><p>平台登记受信地址和只读契约。动态 MCP 或 HTTP 工具须经另一位项目所有者复核。审批结果绑定工具定义。</p></article>
+<article><h3>② 谁能查哪张单</h3><p>成员要有应用访问权和精确对象权限，例如 <code>desk_lookup_ticket/WO-21</code>。新增审批不能扩大已有授权。</p></article>
+<article><h3>③ 这一次能不能查</h3><p>项目所有者为指定应用、指定工具设规则。审批通过后，由申请人使用原请求发起一次运行。模型只能调用已核对的参数。</p></article>
+</div>
+<table><thead><tr><th>调用规则</th><th>何时使用</th><th>后端行为</th></tr></thead><tbody>
+<tr><td><code>AUTO</code></td><td>已授权的常规查询</td><td>未配置时的兼容默认值。仍需满足对象授权、项目开关、限额、工具登记等条件。</td></tr>
+<tr><td><code>DENY</code></td><td>受信服务出现风险</td><td>声明该工具的应用在准入时直接阻断，即使工具是可选的也会影响整个应用。恢复前先确认影响范围。</td></tr>
+<tr><td><code>SINGLE</code></td><td>指定业务对象单次查证</td><td>一名有对应对象权限的 ADMIN 或 OWNER。申请人不能自批，也不能更换客户端后自批。</td></tr>
+<tr><td><code>DUAL</code></td><td>敏感信息联合复核</td><td>两名独立复核人，至少一位 OWNER。两个普通管理员无法完成双签。联合授权对象仅允许 OWNER 复核。</td></tr>
+</tbody></table>
+<p class="warning">上线前先数人。如果申请人是唯一 OWNER，且策略要求双签，其中一位复核人还必须是 OWNER，这条流程就走不通。应先配齐独立身份。只读工具走本页流程，派单、停调度和导出报告仍走工作流受控动作。</p>
+</section>
+<section id="flow"><h2>从一次 HTTP 请求看审批全过程</h2>
+<p>前端先尝试运行。后端发现需要签字，在分配配额和写入运行之前返回 409。业务端提交审批申请后即可结束本次请求，等审批结果就绪再重提。等待期间不占用模型线程或流式连接。</p>
+<div class="diagram">
+<svg viewBox="0 0 950 485" role="img" aria-labelledby="ttl desc">
+<title id="ttl">专线工单双人复核请求时序</title><desc id="desc">申请人收到待签提示，创建审批票。两位复核人签字后，申请人以原输入和幂等键启动运行。执行前服务端校验授权并消费单次许可，再调用只读服务。</desc>
+<defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#157969"/></marker></defs>
+<g fill="#123f54"><rect x="14" y="12" width="142" height="36" rx="7"/><rect x="236" y="12" width="142" height="36" rx="7"/><rect x="486" y="12" width="142" height="36" rx="7"/><rect x="762" y="12" width="142" height="36" rx="7"/></g>
+<g><text class="cap" x="85" y="35">申请人</text><text class="cap" x="307" y="35">运行与审批服务</text><text class="cap" x="557" y="35">两位复核人</text><text class="cap" x="833" y="35">只读工单工具</text></g>
+<path d="M85 48V473M307 48V473M557 48V473M833 48V473" fill="none" stroke="#adbfcb" stroke-dasharray="4 5"/>
+<g stroke="#157969" stroke-width="1.8" marker-end="url(#tip)"><path d="M85 89H306"/><path d="M307 127H86" stroke-dasharray="5 4"/><path d="M85 167H306"/><path d="M557 213H308"/><path d="M557 253H308"/><path d="M307 296H86" stroke-dasharray="5 4"/><path d="M85 336H306"/><path d="M307 379H86" stroke-dasharray="5 4"/><path d="M307 428H832"/><path d="M833 467H308" stroke-dasharray="5 4"/></g>
+<text x="196" y="80">① 重试键 K，工单 WO-21</text><text x="196" y="118">409　需要审批</text><text x="196" y="158">② 同键同输入申请</text>
+<text x="432" y="204">③ 首签　version 1 → 2</text><text x="432" y="244">④ 终签　version 2 → 3</text>
+<rect x="656" y="130" width="250" height="141" rx="11" fill="#e4f4f0"/><text x="781" y="164">等待期间</text><text x="781" y="196">没有模型调用</text><text x="781" y="222">没有远端工具查询</text><text x="781" y="248">没有长事务占锁</text>
+<text x="196" y="287">⑤ 查询得到 APPROVED</text><text x="196" y="327">⑥ 原键、原输入重提</text><text x="196" y="370">202　回执含 runId</text>
+<text x="569" y="419">⑦ 校验部署代次、票据与对象，消费后调用一次</text><text x="569" y="458">⑧ 只读结果交给模型汇总，运行状态单独查询</text>
+</svg></div>
+<p class="fine">实线为请求，虚线为回应。图中省略了鉴权、工具发现和模型选择。若模型最终没有选择这个工具，实际调用数为 0。审批按可能调用的受管工具集合预先申请，不保证每个工具都会被调用。</p>
+</section>
+<section id="api"><h2>接口练习　·　给一个应用启用双签</h2>
+<p>本例使用假设已登记的 <code>desk_lookup_ticket</code>，工具参数名为 <code>workOrderId</code>。已发布的应用 <code>line-help</code> 声明并绑定该工具，授权测试成员访问 WO-21。请求使用 JSON，并分别携带各自的身份凭证。</p>
+<div class="split"><article><h3>1　所有者读取并替换策略</h3>
+<pre>GET /admin/agents/line-help/tool-policy
+
+PUT /admin/agents/line-help/tool-policy
+{
+  "expectedRevision": 0,
+  "ttlSeconds": 900,
+  "rules": [
+    {"tool":"desk_lookup_ticket","mode":"DUAL"}
+  ]
+}</pre><p>首次配置的修订号为 0，已有规则时先获取最新 <code>revision</code>。PUT 传完整列表，遗漏的规则恢复 AUTO。策略在项目和应用范围内立即生效，修改后原审批失效。每次替换有版本历史。</p></article>
+<article><h3>2　值班员申请</h3>
+<pre>POST /v1/agents/line-help/tool-approvals
+Idempotency-Key: line-check-202612-001
+
+{
+  "message":"请查证这张专线工单的状态",
+  "inputs":{"workOrderId":"WO-21"}
+}</pre><p>也可以先向 <code>/v1/agents/line-help/runs</code> 提交同一请求，收到 <code>TOOL_APPROVAL_REQUIRED</code> 后再申请。保存返回的 <code>id</code>、原始输入与幂等键。若原请求含会话 ID，重提时必须保留。</p></article>
+<article><h3>3　两人按最新版本复核</h3>
+<pre>GET /admin/tool-approvals
+
+POST /admin/tool-approvals/{id}/decisions
+{
+  "expectedVersion":1,
+  "action":"APPROVE",
+  "reason":"已核对 WO-21 与值班范围"
+}</pre><p>第二人重新读取待办，使用更新后的 <code>version</code>。签字必须写明原因，拒绝用 <code>REJECT</code>。出现 409 时先刷新，不能盲目重复提交。历史入口加 <code>?history=true</code> 查看有权查阅的最近 100 条。</p></article>
+<article><h3>4　值班员发起运行</h3>
+<pre>GET /v1/tool-approvals/{id}
+
+POST /v1/agents/line-help/runs
+Idempotency-Key: line-check-202612-001
+
+{
+  "message":"请查证这张专线工单的状态",
+  "inputs":{"workOrderId":"WO-21"}
+}</pre><p>只有查到 <code>APPROVED</code> 后才重提。服务根据身份、应用和幂等键寻找票据。收到 202 后，跟踪 <code>GET /v1/runs/{runId}</code>。<code>USED</code> 表示票据已绑定运行，仍需查看实际调用记录和最终状态。</p></article></div>
+<p class="fine">每个项目最多 128 份有效待审申请，每个申请人最多 8 份。规则有效期为 60–86400 秒，实际取规则与项目审批窗口的较小值。整张票采用最高签字要求。过期后按项目保留分钟数清理详情，审批事件保留在统一审计表中。审批摘要只存业务对象、约束摘要和审批信息，普通运行自身仍有原有的输入留存策略。</p>
+</section>
+<section id="lab"><h2>动手推演　·　最后一步该不该发送</h2>
+<p>假设登记契约和对象范围均已通过，当前为双签策略。改变以下条件，判断能否向只读服务发送业务请求。</p>
+<div class="controls">
+<label>批准人<select id="reviewers"><option value="ok">管理员和所有者</option><option value="one">只有一人</option><option value="admin">两位管理员</option><option value="self">包括申请人</option></select></label>
+<label>上线状态<select id="deploy"><option value="same">未变化</option><option value="aba">v1 → v2 → v1</option><option value="gray">调整灰度比例</option></select></label>
+<label><input id="changed" type="checkbox">改成 WO-22</label>
+<label><input id="expired" type="checkbox">审批已过期</label>
+<label><input id="spent" type="checkbox">同票已调用该工具</label>
+<button id="reset" type="button">重置</button></div>
+<output id="conclusion" aria-live="polite">允许至多一次调用。是否实际调用还取决于模型选择。</output>
+<p class="fine">离线教学推演，页面不连接任何服务。实际执行依赖服务端权限、事务、配额与外部契约检查。</p>
+</section>
+<section><h2>代码审查时沿着四道检查走</h2>
+<ol><li><strong>绑定请求。</strong> <code>Invocation.fingerprint</code> 对申请编号、消息、会话和按键排序后的输入计算摘要，键顺序变化不影响判等。对象之外还校验工具地址、契约和完整调用参数。线上发布 UUID 加 <code>deployment_version</code> 双重绑定，防止切走再切回时误用原许可。</li>
+<li><strong>投票防重。</strong> <code>ToolApprovals.decide</code> 在项目事务锁内复核身份和票据。票据状态、版本和数据库时间再做条件更新。单据和复核人组成唯一键。同代次两人同时点通过，只有一次更新能成功，第二人需要刷新确认。</li>
+<li><strong>运行防重。</strong> <code>RunStore.admit</code> 优先处理原运行的幂等重放。新运行先检查授权，随后配额预留、运行记录和审批绑定一起提交。数据库事务失败时不留下被提前消耗的运行许可。</li>
+<li><strong>发送防重。</strong> <code>InvocationFence.beforeSend</code> 先对应用行加共享锁，再复核身份、登记、策略和对象，写入唯一的“票据 + 工具”使用记录。并行发送可以共享该锁，切流和修改策略要等校验事务完成。即使此时已改为 AUTO，旧票据也不能放行原任务。提交后再发网络请求。MCP 发现阶段的重连不消耗许可。HTTP 和 MCP 复用这道检查。</li></ol>
+<p class="warning">这套设计提供单次发送约束。若提交使用记录后进程崩溃，实际调用可能为 0 次。若对方收到请求后断线，本地也可能不知道结果。业务写操作还需下游幂等、状态查证和补偿，不能承诺跨系统恰好执行一次。</p>
+</section>
+<section id="verify"><h2>验证记录与上线门槛</h2>
+<article><h3>同一条模拟工单的三种授权成本</h3><p>自动、单人、双人每种先预热 1 轮，再轮换测 9 轮。发起到接收 P50 分别为 41.51、167.37、211.53 毫秒。到终态 P50 分别为 352.51、482.58、531.23 毫秒。复核由测试身份立即提交，没有算人排队等候。样本少，P95 只是本组最大值，不能用来承诺服务等级。</p><p>同一张双签票 5 路并发重试只执行 1 次 MCP。策略版本错误时，配置与策略一起回滚。选用 <code>PUT /admin/agents/{key}/configured-draft</code> 一并提交 expectedRevision、spec 和 policy。已上线应用本次保存会立即改变策略，发布仍是独立操作。</p><p><a href="verification/remediation-2.txt">自测与审查记录</a> · <a href="verification/approval-modes.json">原始样本</a></p></article>
+<p class="fine">回归入口为 <code>InvocationTest</code>、<code>InvocationDatabaseTest</code>。后者要求在独立测试库打开 <code>CW_DB_TEST=true</code>。V33 迁移依赖发布状态版本。升级时先让所有运行节点加载审批代码，再启用受控策略。若旧节点仍能消费队列，应暂停该应用或停止入口后再回退，防止旧节点遗漏调用前校验。</p>
+</section>
+<section id="interview"><h2>面试追问</h2>
+<details open><summary>为什么不让模型选完工具再弹框？</summary><p>本阶段选择运行前申请。工具对象来自结构化输入，能在模型生成前明确授权边界。这样等待时间不进入模型超时，也不需要保存未完成的推理状态。代价是可选工具即使最终没用，也可能需要复核。后续若工具由模型动态发现且参数无法预先确定，需要持久化暂停点、参数快照和恢复协议。</p></details>
+<details><summary>为什么批准成功，运行仍可能被拒绝？</summary><p>申请人或复核人权限可能在两次操作之间被撤回，策略和线上代次也可能变化。审批提供额外条件，不能替代实时鉴权。遇到 403 先查角色、对象、停用与授权有效期，遇到 409 再查票据状态、版本、输入与线上代次。</p></details>
+<details><summary>子 Agent、评测和工作流能否复用一张票？</summary><p>不能。要求签字的内部调用会收到 <code>TOOL_APPROVAL_UNSUPPORTED</code>。开发时应切换到经授权的模拟工具，或设计有独立审批边界的流程。应用策略按项目与应用分别配置，若某项工具需要全项目禁止，还应使用项目级禁用开关。</p></details>
+<details><summary>为什么不能只在前端禁用提交按钮？</summary><p>两个浏览器、两个服务副本和网络重试都可能制造重复请求。按钮改善交互，数据库条件更新、唯一约束、请求幂等和发送前核验共同维护执行边界。压测时分别统计成功投票数、运行数和远端调用数，不能只看 HTTP 成功率。</p></details>
+</section>
+<footer>CloudWeave　/　生产整改学习页 02　·　合成工单案例。页面可离线阅读，不包含真实业务资料。</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+function render(){
+  let why=''
+  if(el('reviewers').value==='self')why='禁止自批。切换申请人的客户端也不能成为独立的第二个复核人。'
+  else if(el('reviewers').value==='one')why='仍为待审。需要第二位独立复核人签字。'
+  else if(el('reviewers').value==='admin')why='双签缺少 OWNER。第二位普通管理员无法替代所有者。'
+  else if(el('deploy').value!=='same')why='线上状态代次已经变化。即使又回到 v1，原票也失效，需重新申请。'
+  else if(el('changed').checked)why='申请时的工单是 WO-21。输入或对象变化后必须独立授权。'
+  else if(el('expired').checked)why='审批已经超出有效期。重新核实业务需要后发起新申请。'
+  else if(el('spent').checked)why='这张票对该工具已消费。重放同一运行请求只能返回原运行，不能再次调用。'
+  el('conclusion').className=why?'block':''
+  el('conclusion').textContent=why||'允许至多一次调用。是否实际调用还取决于模型选择。'
+}
+document.querySelectorAll('.controls input,.controls select').forEach(x=>x.addEventListener('change',render))
+el('reset').addEventListener('click',()=>{
+  el('reviewers').selectedIndex=el('deploy').selectedIndex=0
+  document.querySelectorAll('.controls input').forEach(x=>x.checked=false)
+  render()
+})
+</script></body></html>

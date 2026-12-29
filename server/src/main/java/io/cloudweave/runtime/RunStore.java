@@ -6,6 +6,7 @@ import io.cloudweave.common.*;
 import io.cloudweave.governance.Admission;
 import io.cloudweave.identity.Actor;
 import io.cloudweave.identity.Identities;
+import io.cloudweave.tool.ToolApprovals;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ public class RunStore {
     private final Catalog catalog;
     private final Admission admission;
     private final ToolInputContract toolInputs;
+    private final ToolApprovals approvals;
     private final io.cloudweave.production.Guard guard;
     private final io.cloudweave.production.Rollouts rollouts;
 
@@ -32,6 +34,7 @@ public class RunStore {
             Identities identities,
             Catalog catalog,
             ToolInputContract toolInputs,
+            ToolApprovals approvals,
             Admission admission,
             io.cloudweave.production.Guard guard,
             io.cloudweave.production.Rollouts rollouts,
@@ -44,6 +47,7 @@ public class RunStore {
         this.json = json;
         this.catalog = catalog;
         this.toolInputs = toolInputs;
+        this.approvals = approvals;
         this.admission = admission;
     }
 
@@ -206,6 +210,10 @@ public class RunStore {
                 guard.check(a, plan.render(input.message(), input.inputs()), null);
             toolInputs.validateInputs(a, published.spec(), input.inputs());
         }
+        var permit =
+                published.spec().usesTools()
+                        ? approvals.authorize(a, key, published, input, idem)
+                        : ToolApprovals.Binding.AUTOMATIC;
         UUID convo = input.conversationId();
         if (convo == null) {
             convo = UUID.randomUUID();
@@ -252,6 +260,7 @@ values(?,?,?,?,?,?,?,?,?::jsonb,'queued',clock_timestamp()+? * interval '1 secon
                         node,
                         slot);
         if (count != 1) throw Fault.conflict("当前会话已有任务执行中");
+        permit.bind(id);
         if (a.channel() == io.cloudweave.identity.MemberProfile.Channel.DELEGATED) {
             // All admission changes, including the quota reservation, roll back if another key won.
             int bound =
