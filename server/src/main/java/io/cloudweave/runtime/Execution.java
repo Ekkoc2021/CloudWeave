@@ -159,6 +159,11 @@ public final class Execution {
         }
     }
 
+    public void thinking(String text) {
+        checkActive();
+        events.accept(ReasoningWindow.KIND, Map.of("step", attempts, "text", text));
+    }
+
     public void delta(String text) {
         if (!spec.structured()) events.accept("answer.delta", Map.of("text", text));
     }

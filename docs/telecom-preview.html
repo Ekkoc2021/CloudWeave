@@ -30,10 +30,10 @@ table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{p
 <p>在已配置的 Windows 主机双击 <code>%LOCALAPPDATA%\CloudWeave\preview\Open-Lab.cmd</code>，打开两个独立的 Chrome 窗口。若服务已关闭，冷启动会要求输入演练主机的 SSH 密码。Docker 上保留原有预览库。</p>
 <div class="rail"><div><b>申请人</b><small>复制草稿并发布</small></div><i>→</i><div><b>申请人</b><small>填单号并提交</small></div><i>→</i><div><b>审批人</b><small>查验对象后同意</small></div><i>→</i><div><b>申请人</b><small>刷新并确认执行</small></div><i>→</i><div><b>平台</b><small>检索、查单、核引</small></div></div>
 <ol>
-<li><b>maintainer</b>　在“专线工单助手”卡片点“复制草稿”。核对自由组合、<code>line-chat@1</code>、知识库 <code>telco-line-guide</code>、工具 <code>telco_lookup_ticket</code>、必调、单人审批。更名后保存并发布。也可直接在原卡片点“开始对话”。副本沿用源草稿的当前配置，发布历史和审批票据独立。</li>
+<li><b>maintainer</b>　在“专线工单助手”卡片点“复制草稿”。核对自由组合、<code>line-chat@2</code>（思考模式，基础版为 @1）、知识库 <code>telco-line-guide</code>、工具 <code>telco_lookup_ticket</code>、必调、单人审批。更名后保存并发布。也可直接在原卡片点“开始对话”。副本沿用源草稿的当前配置，发布历史和审批票据独立。</li>
 <li>在工单号输入框填下方一个编号，粘贴问题并发送，确认提交申请。<b>保留原页面</b>，消息和本次幂等键只留在页面内存中。</li>
 <li><b>line-reviewer</b>　在“审批中心 → 调用待审”点页面内的“刷新”。核对应用、工具、工单号和申请人，填写“核对演练单号，仅允许本次只读查询”，点“同意调用”。</li>
-<li>回到申请窗口点“刷新审批状态”，再点“执行已批准的请求”。展开“执行过程”，对照工具名和手册引用。点击回答底部来源按钮，读原文核对通报时限。</li>
+<li>回到申请窗口点“刷新审批状态”，再点“执行已批准的请求”。展开“模型思考”查看模型接口返回的片段，展开“Agent 执行过程”对照工具名和手册引用。点击回答底部来源按钮，读原文核对通报时限。</li>
 </ol>
 <p class="note">演练账号使用项目 ADMIN 角色，另有项目管理权限。它的对象授权只包括下面三张合成单。两个身份均由同一 Windows 用户演示，正式环境应由不同人员独立持有凭据。模型和向量服务会消耗真实配额，请只输入演练内容。</p>
 </section>
@@ -48,18 +48,27 @@ table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{p
 <section><h2>03　面试怎么讲这条链路</h2>
 <details open><summary>为什么要让工具和知识库一起工作？</summary>
 <p>知识库回答“按制度该怎么处理”，MCP 查“这一单现在什么状态”。模型能组织语言，却没有业务授权。服务端先检查申请人与对象，再做审批绑定。得到批准后，申请人用原输入与幂等键执行。后端复核版本和权限。检索得到证据后，模型选择工具，平台核对参数并执行只读查询，模型结合回执组织回复。缺必调结果或引用不合法时，系统会拦截。</p></details>
-<details><summary>为什么不直接在对话中展开模型思维链？</summary>
+<details open><summary>模型思考、Agent 执行过程和回答分别能证明什么？</summary>
+<div class="grid">
+<article><b>模型思考</b><p>仅显示模型服务主动返回的 <code>delta.reasoning_content</code>。每次模型调用单独分段，收到时展开，结束时自动收起。手动调整后保留你的选择。没有片段就不展示。</p></article>
+<article><b>Agent 执行过程</b><p>平台记录的授权、检索、工具返回与耗时。模型提到“打算查工单”，并不能证明已经查过。要对照工具返回事件和实际工单回执。</p></article>
+<article><b>最终回答</b><p>取自正文，仍然需要满足必调工具、字数与引用校验。专线助手先核对来源，才显示回答。不能把思考片段当成答案或证据。</p></article>
+</div>
+<p>配置路径为“模型中心 → 选择对话模型 → 勾选流式生成与模型思考 → 保存”。然后到 Agent 的模型选择框绑定新版本并发布。原有模型版本不自动升级。只有发起本轮普通运行的管理账号可查看模型思考。开启后需预留思考与回答的总输出额度，可能提高延迟和成本。</p>
+<p>按 <a href="https://api-docs.deepseek.com/guides/thinking_mode/">DeepSeek 官方思考模式说明</a>，工具往返必须保留先前的模型字段。适配器在同一轮内把工具调用与所需思考字段一并传回，模型客户端不跨用户共享这些内容。下一轮会话只取正常历史问答。收到可见思考后不自动换供应商重试。</p>
+<p>接口 <code>GET /v1/runs/{id}/events</code> 在已有事件流上增加 <code>reasoning.delta</code>。按 seq 去重，按 step 分段，text 为可选的纯文本片段。断线时传 Last-Event-ID。服务端只把序号、关联标识等写入事件表。原文在进程内最多可读取 120 秒，最多保存 4096 个片段，单片上限 4096 个 UTF-16 代码单元。过期、容量淘汰、跨副本或重启后，回放可能只剩标记。已打开页面上的文本会保留至清空或离开。</p>
 <p>用户需要核实“哪条制度、哪次查单、为什么给出这个建议”。对话展示可验证的执行事件。模型写出的判断依据仍要对照原文。授权通过、进入工具步骤、工具已返回、整轮成功是四个不同的事实。工具回执只能证明工具返回，无法单独证明业务结论正确。</p>
-<p><code>Execution.toolReturned</code> 在工具返回并经过守卫后发出 <code>tool.returned</code>，只增加步骤号与工具名。<code>run-progress.js</code> 按事件序号渲染，结束时从 <code>/v1/runs/{id}/trace</code> 对齐耗时。诊断读取失败时保留回答和已收到的事件。页面不读取模型私有推理，也不把工具参数、原始输出塞进步骤事件。</p></details>
+<p><code>Execution.toolReturned</code> 在工具返回并经过守卫后发出 <code>tool.returned</code>，只增加步骤号与工具名。<code>run-progress.js</code> 按事件序号渲染，结束时从 <code>/v1/runs/{id}/trace</code> 对齐耗时。诊断读取失败时保留回答和已收到的事件。工具参数和原始输出不会写进工具步骤事件。模型思考仍可能含业务信息，只在已获授权的场景开启。</p></details>
 <details><summary>上线前还要补什么？</summary><p>与真实工单系统联调要单独获得授权。当前只连回环合成服务，不会向企业系统派单、关单或修改资料。演练的独立账号没有解决生产职责分离。上线还需对接企业身份、缩小审批人项目权限、治理令牌生命周期，并对真实脱敏题单在获准环境独立评估。</p></details></section>
 <section id="verify"><h2>04　自测与审查记录</h2>
-<p>最终预览包在 Chrome 双会话逐单测试。每个案例只取一次，问题相同。模型使用 DeepSeek V4 Flash，向量服务使用通义 qwen3.7-text-embedding。表内为观察值，不能推算吞吐或 P99。</p>
+<p>以下为关闭思考的 <code>line-chat@1</code> 基线。预览包在 Chrome 双会话逐单测试。每个案例只取一次，问题相同。模型使用 DeepSeek V4 Flash，向量服务使用通义 qwen3.7-text-embedding。表内为观察值，不能推算吞吐或 P99。</p>
 <div class="scroll"><table><tr><th>单号尾号</th><th>服务端</th><th>点击执行到页面完成</th><th>检索</th><th>工具步骤</th><th>引用</th></tr>
 <tr><td>001</td><td>2.92 s</td><td>3.658 s</td><td>424 ms</td><td>131 ms</td><td>1</td></tr>
 <tr><td>002</td><td>2.89 s</td><td>3.093 s</td><td>594 ms</td><td>362 ms</td><td>1</td></tr>
 <tr><td>003</td><td>2.54 s</td><td>2.990 s</td><td>254 ms</td><td>87 ms</td><td>3</td></tr></table></div>
 <p>服务端从运行创建计到终态，不含人工等待。分步耗时从当前事件计至下一步或终态，含框架和存储开销。恢复观察案例引用了三篇资料，需人工核实各条相关性，引用数量不代表质量。</p>
-<ul><li>隔离 PostgreSQL 全量构建 553 项通过。MCP 离线测试 4 项通过，含错误凭据、写操作、额外字段、未知工单。</li>
+<p class="note">在开启思考的 <code>line-chat@2</code> 上重跑 002。服务端耗时 4.41 秒。浏览器从点击确认执行到页面完成 5.026 秒，约 1.72 秒出现首批思考文本，工具调用前后共两段、14 批 DOM 更新。MCP 只新增 1 次查询，核验了两个面板独立开合、工作台短期回放和模型开关联动。相同题目两次回答引用数量不同，单次差值不能当作思考模式固定开销。</p>
+<ul><li>隔离 PostgreSQL 全量构建 559 项通过。MCP 离线测试 4 项通过，含错误凭据、写操作、额外字段、未知工单。</li>
 <li>复制后核验独立标识、策略版本从 0 开始、单人审批与必调配置、预检通过。复制预检没有发布额外副本。演练原版通过配置接口原子保存后发布。</li>
 <li>三次点击执行前新增查单均为 0，执行后各新增 1 次。核验匹配工单号、故障关键词、回执、首条来源可打开和 390 px 页面宽度。修复了小屏输入框覆盖回答的问题。</li>
 <li>申请人待审列表不包含自己的单。自审返回 403，另一身份拒绝后原请求返回 409，错误码 <code>TOOL_APPROVAL_REJECTED</code>。拒绝路径未新增工具调用。</li></ul></section>
@@ -73,8 +82,9 @@ python scripts/telecom_ticket_mcp.py</pre>
 <pre>python scripts/telecom_preview.py resources
 python scripts/telecom_preview.py enroll
 python scripts/telecom_preview.py publish
+python scripts/telecom_preview.py thinking
 node scripts/telecom_preview_check.cjs WO-2026-001</pre>
-<p>resources 调用真实嵌入接口。publish 遇到同名 Agent 会停止。浏览器测试要求本机 Chrome 和 Playwright，设置 CW_CHROME 指向浏览器。仅在无其他查单的演练环境运行。它会真实提交、审批并执行一条合成查询。</p></details></section>
+<p>resources 调用真实嵌入接口。publish 遇到同名 Agent 会停止。thinking 仅为新建的原始演练版升级模型和发布版本，已有自定义修改请在页面上完成。浏览器测试要求本机 Chrome 和 Playwright，设置 CW_CHROME 指向浏览器。仅在无其他查单的演练环境运行。它会真实提交、审批并执行一条合成查询。</p></details></section>
 </main><script>
 for(const button of document.querySelectorAll('[data-copy]')){
   const label=button.textContent;

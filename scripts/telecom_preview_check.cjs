@@ -45,7 +45,9 @@ async function shot(p,name){
     await card.locator('.cloneDraft').click();
     await p.waitForSelector('#settings');
     assert.match(await p.inputValue('#key'),/^agent-[0-9a-f]{8}$/);
-    assert.equal(await p.inputValue('#modelRef'),'line-chat@1');
+    const model=await p.inputValue('#modelRef');
+    assert.match(model,/^line-chat@[12]$/);
+    const thinking=model==='line-chat@2';
     assert.equal(await p.inputValue('#knowledgeBase'),'telco-line-guide');
     assert.equal(await p.inputValue('#inputNames'),'workOrderId');
     assert.equal(await p.inputValue('#ruleList select'),'SINGLE');
@@ -87,6 +89,21 @@ async function shot(p,name){
     assert.equal(await calls(),before);
     console.log('PASS independent approval, calls before execution',before);
     phase='execution';
+    // Observe only counts and timestamps. Never print or screenshot provider deltas.
+    if(thinking)await p.evaluate(()=>{
+      const indicator={batches:0,first:null};
+      window.previewMetrics=indicator;
+      const observer=new MutationObserver(changes=>{
+        for(const c of changes){
+          if(!c.target.classList?.contains('thinkingText'))continue;
+          indicator.batches++;
+          if(indicator.first===null)indicator.first=performance.now()-begin;
+          if(document.querySelector('.runProgress')?.dataset.state==='active')indicator.live=true;
+        }
+      });
+      const begin=performance.now();
+      observer.observe(document.querySelector('#thread'),{childList:true,subtree:true});
+    });
     const start=Date.now();
     await p.getByRole('button',{name:'执行已批准的请求'}).click();
     const timeline=p.locator('.runProgress');await timeline.waitFor();
@@ -97,15 +114,54 @@ async function shot(p,name){
     const answer=await p.locator('#thread .bubble:not(.mine)').innerText();
     console.log('state',await timeline.getAttribute('data-state'),'elapsed ms',elapsed,'calls',await calls()-before,'timeline',trace.slice(0,300));
     if(!(await timeline.getAttribute('data-state')==='completed'))console.log('error',answer.slice(0,68));
-    await shot(p,'answer');
+    if(!thinking)await shot(p,'answer');
     assert.equal(await timeline.getAttribute('data-state'),'completed');
     assert.equal(await calls()-before,1);
     assert.ok(trace.includes('调用已获授权')&&trace.includes('工具已返回 · '+tool)&&trace.includes('检索知识库'));
     assert.ok(answer.includes(ticketNo)&&answer.includes(expected[ticketNo])&&answer.includes('LAB-')&&answer.includes('[1]'));
-    await p.setViewportSize({width:390,height:844});await fits(p);await shot(p,'phone');
+    if(thinking){
+      phase='provider stream';
+      const panel=p.locator('.modelThinking');
+      const metrics=await p.evaluate(()=>window.previewMetrics);
+      const groups=await panel.locator('.thinkingText').count();
+      console.log('provider segments',groups,'DOM batches',metrics.batches,'first ms',Math.round(metrics.first),'live',!!metrics.live);
+      assert.ok(metrics.live&&metrics.batches>1&&groups===2);
+      assert.equal(await panel.evaluate(n=>n.open),false);
+      await panel.locator('summary').click();assert.equal(await panel.evaluate(n=>n.open),true);
+      await timeline.locator('summary').click();
+      assert.equal(await panel.evaluate(n=>n.open),true);
+      assert.ok(await panel.locator('.thinkingText').evaluateAll(xs=>xs.every(x=>x.childElementCount===0&&x.textContent.length>0)));
+      await panel.locator('summary').click();
+      assert.equal(await panel.evaluate(n=>n.open),false);
+      assert.equal(await timeline.evaluate(n=>n.open),false);
+      console.log('PASS model and Agent panels collapse independently');
+    }else assert.equal(await p.locator('.modelThinking:visible').count(),0);
+    await p.setViewportSize({width:390,height:844});await fits(p);if(!thinking)await shot(p,'phone');
     assert.equal(await p.locator('#compose').evaluate(n=>getComputedStyle(n).position),'static');
+    const runId=(await p.innerText('#progress')).split(' · ')[1];
     await p.locator('#thread .bubble button').first().click();
     await p.waitForSelector('#source[open]');assert.ok((await p.innerText('#excerpt')).includes('演练制度'));
+    if(thinking){
+      phase='studio replay';
+      await p.keyboard.press('Escape');
+      await p.setViewportSize({width:1440,height:960});
+      await p.click('#nav [data-go=home]');
+      await card.getByRole('button',{name:'编辑',exact:true}).click();
+      await p.waitForSelector('#settings');
+      await p.locator('#debugHistory').evaluate(n=>n.open=true);
+      await p.fill('#studioRunId',runId);
+      await p.click('#studioReplay');
+      await p.locator('#studioThinking .modelThinking[data-state=settled]').waitFor();
+      assert.equal(await p.locator('#studioThinking .thinkingText').count(),2);
+      assert.equal(await calls()-before,1);
+      await p.click('#nav [data-go=models]');
+      await p.locator('#modelList button').filter({hasText:'line-chat@2'}).first().click();
+      assert.ok(await p.isChecked('#modelThinking'));
+      await p.uncheck('#modelStreaming');
+      assert.ok(await p.isDisabled('#modelThinking'));
+      assert.ok(!(await p.isChecked('#modelThinking')));
+      console.log('PASS studio replay and profile switch');
+    }
     assert.deepEqual(errors,[]);console.log('PASS real response '+ticketNo+', one read, matching issue, receipt, openable source and mobile width');
   }finally{await browser.close();}
 })().catch(e=>{console.error('FAIL',phase,e.name,e.message.split('\n')[0].slice(0,120));process.exitCode=1;});

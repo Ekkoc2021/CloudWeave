@@ -21,6 +21,11 @@ public interface ModelPort {
 
     String embeddingModel();
 
+    /** Per-attempt observer. Never install mutable listeners on cached model clients. */
+    default ModelPort withThinking(Consumer<String> observer) {
+        return this;
+    }
+
     /** A fresh observer for this attempt only. Providers without usage keep the estimate. */
     default ModelPort observed(java.util.function.BiConsumer<Integer, Integer> usage) {
         return this;

@@ -115,9 +115,40 @@ def publish():
     print('published',AGENT)
 
 
+def enable_thinking():
+    """Opt in only the original synthetic release, preserving all approval settings."""
+    path='/admin/agents/'+AGENT
+    current=api(path)
+    spec=current['spec']
+    policy=api(path+'/tool-policy')
+    if (api('/v1/me')['project']!='line-a' or current['revision']!=1 or current['deploymentVersion']!=1
+            or spec.get('knowledgeBase')!=KB or spec.get('modelRef')!='line-chat@1'
+            or spec['tools']!=[TOOL] or spec['requiredTools']!=[TOOL]
+            or policy['rules']!=[dict(tool=TOOL,mode='SINGLE')]):
+        raise ValueError('Only an unchanged preview release can opt in here. Use the console instead.')
+    if any(row['agentKey']==AGENT for row in api('/admin/tool-approvals',review=True)):
+        raise ValueError('Resolve pending preview requests before publishing a new version')
+    versions={x['revision']:x for x in api('/admin/models') if x['key']=='line-chat'}
+    config=versions[1]['config'].copy()
+    if config.get('model')!='deepseek-v4-flash' or config.get('provider')!='chat' or not config['tools']:
+        raise ValueError('Unexpected preview provider')
+    config.update(name='专线演练 · DeepSeek 思考流',streaming=True,thinking=True,maxTokens=4096)
+    if set(versions)=={1}:
+        api('/admin/models/line-chat',dict(expectedRevision=1,config=config,enabled=True),'PUT')
+        versions={x['revision']:x for x in api('/admin/models') if x['key']=='line-chat'}
+    if set(versions)!={1,2} or versions[2]['config']!=config or not versions[2]['enabled']:
+        raise ValueError('Inspect line-chat@2 before release')
+    spec['modelRef']='line-chat@2'
+    api(path,dict(expectedRevision=1,spec=spec),'PUT')
+    api(path+'/publish',dict(revision=2,expectedDeploymentVersion=1))
+    if api(path+'/tool-policy')!=policy:
+        raise ValueError('Confirm the approval settings')
+    print('published',AGENT,'line-chat@2 · thinking · SINGLE')
+
+
 if __name__=='__main__':
     import argparse
-    actions=dict(resources=resources,enroll=enroll,publish=publish)
+    actions=dict(resources=resources,enroll=enroll,publish=publish,thinking=enable_thinking)
     parser=argparse.ArgumentParser(description="Configure the isolated telecom preview. Resources calls the embedding API.")
     parser.add_argument("step",choices=list(actions))
     actions[parser.parse_args().step]()

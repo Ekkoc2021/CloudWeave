@@ -108,28 +108,35 @@ public class ChatGateway implements ReleaseCheck {
         return invoke(
                 e,
                 client -> {
-                    var prefix = new StringBuilder();
-                    var answer =
-                            client.stream(
-                                    e.messages,
-                                    text -> {
-                                        if (emitted.get()) {
-                                            delta.accept(text);
-                                            return;
-                                        }
-                                        prefix.append(text);
-                                        String pending = prefix.toString().strip();
-                                        if (pending.codePointCount(0, pending.length())
-                                                >= e.minimum()) {
-                                            emitted.set(true);
-                                            delta.accept(prefix.toString());
-                                        }
-                                    });
+                    var answer = client.stream(e.messages, answerGate(e.minimum(), emitted, delta));
                     validateLength(e, answer);
                     return answer;
                 },
                 emitted,
                 List.of());
+    }
+
+    // Seeing provider notes closes the retry window but never satisfies the answer minimum.
+    static Consumer<String> answerGate(int minimum, AtomicBoolean emitted, Consumer<String> delta) {
+        return new Consumer<>() {
+            private final StringBuilder prefix = new StringBuilder();
+            private boolean started;
+
+            @Override
+            public void accept(String text) {
+                if (started) {
+                    delta.accept(text);
+                    return;
+                }
+                prefix.append(text);
+                String pending = prefix.toString().strip();
+                if (pending.codePointCount(0, pending.length()) >= minimum) {
+                    started = true;
+                    emitted.set(true);
+                    delta.accept(prefix.toString());
+                }
+            }
+        };
     }
 
     private static void validateLength(Execution e, String text) {
@@ -211,7 +218,16 @@ public class ChatGateway implements ReleaseCheck {
                 }
                 T result;
                 try {
-                    result = meter.call(ticket, target.client(), operation);
+                    var client = target.client();
+                    if (target.profile().thinking() && e.actor.admin() && !e.task.assessment()) {
+                        client =
+                                client.withThinking(
+                                        part -> {
+                                            emitted.set(true);
+                                            e.thinking(part);
+                                        });
+                    }
+                    result = meter.call(ticket, client, operation);
                 } catch (RuntimeException failure) {
                     interrupted(e, ref, i, permit, start);
                     var problem = ProviderErrors.classify(failure);

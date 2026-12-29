@@ -38,8 +38,10 @@ public class InferenceMeter {
         int tokens = 3;
         for (var m : messages) {
             tokens += 4 + count(m.getText());
-            if (m instanceof AssistantMessage am)
+            if (m instanceof AssistantMessage am) {
+                tokens += count(ThinkingChat.continuation(am));
                 for (var c : am.getToolCalls()) tokens += count(c.toString()) + 4;
+            }
             if (m instanceof ToolResponseMessage tm)
                 for (var t : tm.getResponses())
                     tokens += count(t.responseData()) + count(t.name()) + 4;

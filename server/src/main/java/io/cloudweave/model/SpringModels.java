@@ -27,18 +27,29 @@ class SpringModels implements ModelPort {
     }
 
     private final ModelProfile profile;
+    private final ThinkingChat thinking;
+    private final Consumer<String> reasoning;
     private final java.util.function.BiConsumer<Integer, Integer> receipt;
 
     private SpringModels(
-            SpringModels source, java.util.function.BiConsumer<Integer, Integer> receipt) {
+            SpringModels source,
+            java.util.function.BiConsumer<Integer, Integer> receipt,
+            Consumer<String> reasoning) {
         this.profile = source.profile;
+        this.thinking = source.thinking;
+        this.reasoning = reasoning;
         this.chat = source.chat;
         this.vectors = source.vectors;
         this.receipt = receipt;
     }
 
     public ModelPort observed(java.util.function.BiConsumer<Integer, Integer> usage) {
-        return new SpringModels(this, usage);
+        return new SpringModels(this, usage, reasoning);
+    }
+
+    @Override
+    public ModelPort withThinking(Consumer<String> observer) {
+        return thinking == null ? this : new SpringModels(this, receipt, observer);
     }
 
     private void report(org.springframework.ai.chat.model.ChatResponse result) {
@@ -54,8 +65,10 @@ class SpringModels implements ModelPort {
         this.receipt = (a, b) -> {};
         RetryTemplate once = RetryTemplate.builder().maxAttempts(1).build();
         boolean configured = key != null && !key.isBlank();
+        reasoning = ignored -> {};
+        thinking = configured && profile.thinking() ? new ThinkingChat(profile, url, key) : null;
         chat =
-                configured && profile.kind() == ModelProfile.Kind.CHAT
+                configured && thinking == null && profile.kind() == ModelProfile.Kind.CHAT
                         ? OpenAiChatModel.builder()
                                 .openAiApi(client(url, key))
                                 .defaultOptions(options().build())
@@ -105,6 +118,8 @@ class SpringModels implements ModelPort {
 
     @Override
     public String stream(List<Message> messages, Consumer<String> delta) {
+        if (thinking != null)
+            return thinking.request(messages, List.of(), delta, reasoning, receipt).getText();
         if (!profile.streaming()) {
             var result = chat().call(new Prompt(messages, options().build()));
             report(result);
@@ -135,6 +150,8 @@ class SpringModels implements ModelPort {
 
     @Override
     public AssistantMessage decide(List<Message> messages, List<ToolCallback> allowed) {
+        if (thinking != null)
+            return thinking.request(messages, allowed, ignored -> {}, reasoning, receipt);
         var spec = options();
         if (!allowed.isEmpty()) spec.toolCallbacks(allowed);
         if (profile.model().startsWith("deepseek-v4"))

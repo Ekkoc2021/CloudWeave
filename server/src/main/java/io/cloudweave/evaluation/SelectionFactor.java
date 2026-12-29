@@ -96,7 +96,8 @@ enum SelectionFactor {
                         this == TEMPERATURE ? b.temperature() : a.temperature(),
                         this == MAX_TOKENS ? b.maxTokens() : a.maxTokens(),
                         a.tools(),
-                        a.streaming());
+                        a.streaming(),
+                        a.thinking());
         if (!expected.equals(b)) throw invalid();
         return switch (this) {
             case TEMPERATURE -> numeric("temperature", a.temperature(), b.temperature());

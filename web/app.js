@@ -364,7 +364,7 @@ function displayAnswer(bubble,answer){
 function follow() {
   window.scrollTo(0,document.body.scrollHeight);
 }
-async function receive(path, bubble, timeline) {
+async function receive(path, bubble, timeline, thinking) {
   let seq = 0;
   for (let attempt=0; attempt<3; attempt++) {
     try {
@@ -384,6 +384,7 @@ async function receive(path, bubble, timeline) {
             if (evt.seq <= seq) continue;
             if (evt.seq !== seq+1) throw Error('事件序号中断');
             seq = evt.seq;
+            thinking.observe(evt);
             const label=timeline.observe(evt);
             if(label)text('progress',label);
             if (evt.type === 'answer.delta') {
@@ -419,7 +420,7 @@ listen(el('compose'),'submit',async () => {
   el('clearMemory').disabled = true;
   text('progress','提交中…');
   const bubble = make('div','','bubble');
-  let timeline;
+  let timeline,thinking;
   try {
     const run = await approvalFlow.start('chatApproval',current.agentKey,body);
     if(!run){
@@ -434,9 +435,11 @@ listen(el('compose'),'submit',async () => {
     rememberRun(run);
     el('message').value = '';
     timeline=runProgress(run);
-    el('thread').append(make('div',body.message,'bubble mine'),timeline.panel,bubble);
+    thinking=modelThinking();
+    el('thread').append(make('div',body.message,'bubble mine'),timeline.panel,thinking.panel,bubble);
     follow();
-    const result = await receive('/v1/runs/'+running,bubble,timeline);
+    const result = await receive('/v1/runs/'+running,bubble,timeline,thinking);
+    thinking.finish(result);
     timeline.finish(result);
     if(result.status==='completed' && reportedRun===run)offerMemory(run,body.message);
     if(result.answer)displayAnswer(bubble,result.answer);
@@ -449,6 +452,7 @@ listen(el('compose'),'submit',async () => {
     text('progress',result.status+' · '+(result.error?.traceId || running));
     if(timeline.panel.getBoundingClientRect().top < 0)timeline.panel.scrollIntoView({block:'start'});
   } catch (e) {
+    thinking?.finish({status:'unknown'});
     timeline?.interrupted();
     bubble.textContent = '本轮未取得最终结果';
     text('progress',running === 'starting' ? '提交未确认' : '运行 ID '+running);

@@ -19,6 +19,7 @@ import java.util.*;
 public class RunStore {
     private final JdbcTemplate db;
     private final RunSignals signals;
+    private final ReasoningWindow thinking;
     private final Json json;
     private final Identities identities;
     private final Catalog catalog;
@@ -38,7 +39,9 @@ public class RunStore {
             Admission admission,
             io.cloudweave.production.Guard guard,
             io.cloudweave.production.Rollouts rollouts,
-            RunSignals signals) {
+            RunSignals signals,
+            ReasoningWindow thinking) {
+        this.thinking = thinking;
         this.signals = signals;
         this.guard = guard;
         this.rollouts = rollouts;
@@ -404,6 +407,14 @@ join cw_release v on v.id=r.release_id and v.project=r.project and v.agent_key=r
                         a.client(),
                         a.user());
         catalog.version(a, batch.agent(), batch.release());
+        if (a.admin()) {
+            var events = batch.page().events();
+            for (int i = 0; i < events.size(); i++) {
+                var event = events.get(i);
+                if (ReasoningWindow.KIND.equals(event.kind()))
+                    events.set(i, thinking.hydrate(id, event));
+            }
+        }
         return batch.page();
     }
 
@@ -506,7 +517,9 @@ returning id,seq
 
     @Transactional
     public void emit(UUID id, String kind, Map<String, ?> data) {
-        boolean progress = kind.equals("answer.delta") || kind.equals("step.started");
+        boolean reasoning = ReasoningWindow.KIND.equals(kind);
+        if (reasoning) data = thinking.remember(id, data);
+        boolean progress = reasoning || kind.equals("answer.delta") || kind.equals("step.started");
         if (db.update(EMIT, progress, id, json.write(data), kind) != 1)
             throw new Fault(409, "RUN_STOPPED", "执行已停止或超时");
     }

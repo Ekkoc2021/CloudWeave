@@ -54,7 +54,7 @@ const studio=(()=>{
   }
   function reset(){
     epoch++;currentRun=null;el('studioCancel').hidden=true;
-    for(const id of ['studioAnswer','studioStatus','studioTrace','studioTimeline'])el(id).replaceChildren();
+    for(const id of ['studioAnswer','studioStatus','studioTrace','studioTimeline','studioThinking'])el(id).replaceChildren();
     return epoch;
   }
   function readDiscovery(){
@@ -135,6 +135,8 @@ const studio=(()=>{
   async function monitor(id,n){
     if(!/^[a-f0-9-]{36}$/.test(id))throw Error('请提供有效运行 ID');
     const path='/v1/runs/'+id;
+    const thinking=modelThinking();
+    el('studioThinking').replaceChildren(thinking.panel);
     currentRun=id;el('studioRunId').value=id;el('studioCancel').hidden=false;
     text('studioStatus','正在读取实际执行事件…');
     try{
@@ -151,16 +153,19 @@ const studio=(()=>{
             const line=block.split(/\r?\n/).find(s=>s.startsWith('data: '));if(!line)continue;
             const evt=JSON.parse(line.slice(6));
             if(evt.seq!==++seq)throw Error('事件未连续，请重新读取运行记录');
+            thinking.observe(evt);
             showEvent(evt);
           }
         }
       }
       const [run,trace]=await Promise.all([api(path),api(path+'/trace')]);
       if(n!==epoch)return;
+      thinking.finish(run);
       text('studioStatus',run.status+' · '+run.agentKey+' · '+run.releaseId);
       text('studioAnswer',run.answer||pretty(run.error)||'尚未完成，请重新读取');
       text('studioTrace',pretty({citations:run.citations,trace}));
-    }finally{if(n===epoch){currentRun=null;el('studioCancel').hidden=true;}}
+    }catch(err){thinking.finish({status:'unknown'});throw err;}
+    finally{if(n===epoch){currentRun=null;el('studioCancel').hidden=true;}}
   }
   async function debug(mode){
     const n=reset();

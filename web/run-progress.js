@@ -8,7 +8,7 @@ function runProgress(run){
   const states={completed:'已完成',cancelled:'已停止',failed:'运行失败'};
   const duration=ms=>ms>=1000?(ms/1000).toFixed(2)+' 秒':Math.round(ms)+' 毫秒';
   const panel=make('details','','runProgress');
-  const title=make('summary'), heading=make('span','执行过程'),status=make('span','等待执行');
+  const title=make('summary'), heading=make('span','Agent 执行过程'),status=make('span','等待执行');
   const list=make('ol'),note=make('small');
   const steps=new Map();
   title.append(heading,status);
@@ -73,4 +73,59 @@ function runProgress(run){
     note.textContent='请按运行 ID 核对结果，避免重复提交。';
   }
   return {panel,observe,finish,interrupted};
+}
+
+// Independent of the Agent timeline. Only explicit provider fields are accepted.
+// Never parse markup from a model or infer thoughts from the answer and tool events.
+function modelThinking(){
+  const panel=make('details','','modelThinking');
+  const summary=make('summary'),label=make('strong','模型思考'),status=make('span');
+  const content=make('div','','thinkingBody');
+  const hint=make('small','');
+  summary.append(label,status);
+  panel.append(summary,content,hint);
+  panel.hidden=true;
+  hint.hidden=true;
+  let touched=false,lastStep,body,count=0,length=0,missing=false;
+  summary.addEventListener('click',()=>{touched=true;});
+  function observe(evt){
+    if(evt.type!=='reasoning.delta'){
+      if(!panel.hidden&&panel.dataset.state==='live'&&
+          (evt.type==='answer.delta'||evt.type==='step.started')){
+        panel.dataset.state='paused';
+        status.textContent='已接收 · '+length+' 字';
+      }
+      return;
+    }
+    if(panel.hidden){
+      panel.hidden=false;
+      panel.open=true;
+    }
+    if(evt.truncated||typeof evt.text!=='string'){
+      missing=true;
+      hint.hidden=false;
+      hint.textContent='部分片段已过期、超过展示长度或来自其他运行节点。';
+    }
+    if(typeof evt.text!=='string'||!evt.text)return;
+    const follow=content.scrollTop+content.clientHeight>=content.scrollHeight-28;
+    if(!body||evt.step!==lastStep){
+      lastStep=evt.step;
+      body=make('div','','thinkingText');
+      content.append(make('b','第 '+(++count)+' 段 · 模型调用步骤 '+evt.step),body);
+    }
+    body.append(document.createTextNode(evt.text));
+    length+=Array.from(evt.text).length;
+    panel.dataset.state='live';
+    status.textContent='思考中 · '+length+' 字';
+    if(follow&&panel.open)content.scrollTop=content.scrollHeight;
+  }
+  function finish(result){
+    if(panel.hidden)return;
+    const completed=result.status==='completed';
+    panel.dataset.state='settled';
+    const state=missing?'片段不完整':completed?'思考结束':'已中断';
+    status.textContent=state+(count?' · '+count+' 段 · '+length+' 字':'');
+    if(!touched&&completed&&!missing)panel.open=false;
+  }
+  return {panel,observe,finish};
 }

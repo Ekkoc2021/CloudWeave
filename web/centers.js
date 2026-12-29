@@ -49,8 +49,10 @@ function editModel(item) {
     el('maxTokens').value = cfg.maxTokens ?? 2048;
     el('modelTools').checked = cfg.tools;
     el('modelStreaming').checked = cfg.streaming;
+    el('modelThinking').checked = !!cfg.thinking;
   }
   providerChoices(cfg?.provider,cfg?.model);
+  syncThinking();
   el('modelHistory').replaceChildren();
   for (const row of modelRows.filter(m=>m.key===item?.key)) {
     const line = make('div','','row');
@@ -70,7 +72,13 @@ async function loadModels(id) {
   resourceList('modelList',modelRows,editModel);
   editModel(modelRows.find(m=>m.key===id));
 }
-listen(el('modelKind'),'change',()=>providerChoices());
+function syncThinking(){
+  const ready=value('modelKind')==='CHAT'&&el('modelStreaming').checked;
+  el('modelThinking').disabled=!ready;
+  if(!ready)el('modelThinking').checked=false;
+}
+listen(el('modelStreaming'),'change',syncThinking);
+listen(el('modelKind'),'change',()=>{providerChoices();syncThinking();});
 listen(el('provider'),'change',()=>providerModels());
 listen(el('newModel'),'click',()=>editModel());
 listen(el('modelForm'),'submit',async()=>{
@@ -78,7 +86,7 @@ listen(el('modelForm'),'submit',async()=>{
   const config={name:value('modelName'),kind,provider:value('provider'),model:value('providerModel'),
     temperature:chat && value('temperature')!==''? Number(value('temperature')):null,
     maxTokens:chat?Number(value('maxTokens')):null, tools:chat&&el('modelTools').checked,
-    streaming:chat&&el('modelStreaming').checked};
+    streaming:chat&&el('modelStreaming').checked,thinking:chat&&el('modelThinking').checked};
   const enabled=el('modelActive').checked;
   if(!enabled&&!confirm('确认停用所有历史版本？引用这些版本的应用将不可用。'))return;
   await api('/admin/models/'+id,'PUT',{expectedRevision:modelRevision,config,enabled});

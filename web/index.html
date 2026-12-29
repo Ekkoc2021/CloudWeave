@@ -214,7 +214,7 @@
 <div class="row"><button type="button" class="primary" id="studioPreview">预检当前草稿</button><button type="button" id="studioRun">调用线上版本</button><button type="button" hidden id="studioCancel">停止运行</button></div>
 <small>预检仅验证配置、样例、权限与变量。调用线上版本会创建正常任务、调用获准服务并消耗配额，可能命中灰度。未发布修改不参与。</small>
 <details id="debugHistory"><summary>回放已有任务</summary><div class="row"><input id="studioRunId" aria-label="运行 ID" placeholder="已有运行 ID"><button id="studioReplay" type="button">查看执行记录</button></div></details>
-<div id="studioApproval" hidden></div><output id="studioStatus" role="status"></output><ol id="studioTimeline"></ol><pre id="studioAnswer"></pre>
+<div id="studioApproval" hidden></div><output id="studioStatus" role="status"></output><ol id="studioTimeline"></ol><div id="studioThinking"></div><pre id="studioAnswer"></pre>
 <details><summary>模型、计费与引用</summary><pre id="studioTrace"></pre></details></fieldset>
 
 <div class="panel jumpPanel"><h3>快速定位</h3><div id="studioJump"></div></div>
@@ -471,7 +471,9 @@
 <label>温度 · 0–2<input type="number" id="temperature" step="any" min="0" max="2" placeholder="供应商默认"></label>
 <label>最大输出 Token<input type="number" min="1" max="32768" value="2048" id="maxTokens"></label>
 <label><input type="checkbox" id="modelTools" checked>支持工具调用</label>
-<label><input type="checkbox" id="modelStreaming" checked>流式生成</label></div>
+<label><input type="checkbox" id="modelStreaming" checked>流式生成</label>
+<label><input type="checkbox" id="modelThinking">模型思考 · 流式展示</label>
+<small>适用于返回 reasoning_content 的兼容模型。DeepSeek 将启用思考模式，可能增加耗时和用量。仅向发起本次普通运行的管理账号展示，内容可能包含业务上下文。</small></div>
 <small>只显示部署方授权的服务与模型。能力声明需符合实际模型。探测仅验证基本生成或向量维度。</small>
 <div class="actions"><button class="primary">保存模型版本</button></div>
 <output id="probeResult"></output><div id="modelHistory"></div></form></div></section>
