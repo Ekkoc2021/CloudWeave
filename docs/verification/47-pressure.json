@@ -1,0 +1,748 @@
+{
+  "schema": 1,
+  "mix": {
+    "studies": 2,
+    "modules": 1,
+    "plans": 1
+  },
+  "windowSeconds": 10.0,
+  "attribution": "request start; all attempts, including errors; nearest rank",
+  "runs": [
+    {
+      "mode": "sweep",
+      "workers": 1,
+      "seconds": 12.0,
+      "requests": 3563,
+      "errors": 0,
+      "rps": 296.917,
+      "successRps": 296.917,
+      "p50Ms": 2.1224,
+      "p95Ms": 6.3817,
+      "p99Ms": 42.4566,
+      "maxMs": 50.2196,
+      "byRoute": {
+        "studies": 1782,
+        "modules": 891,
+        "plans": 890
+      },
+      "errorTypes": {},
+      "windows": [
+        {
+          "startSecond": 0.0,
+          "seconds": 10.0,
+          "requests": 2903,
+          "errors": 0,
+          "rps": 290.3,
+          "successRps": 290.3,
+          "p50Ms": 2.1564,
+          "p95Ms": 6.4468,
+          "p99Ms": 42.4566,
+          "maxMs": 50.2196,
+          "byRoute": {
+            "studies": 1452,
+            "modules": 726,
+            "plans": 725
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 10.0,
+          "seconds": 2.0,
+          "requests": 660,
+          "errors": 0,
+          "rps": 330.0,
+          "successRps": 330.0,
+          "p50Ms": 1.99,
+          "p95Ms": 5.1431,
+          "p99Ms": 42.4106,
+          "maxMs": 47.7099,
+          "byRoute": {
+            "plans": 165,
+            "studies": 330,
+            "modules": 165
+          },
+          "errorTypes": {}
+        }
+      ],
+      "drainMs": 2.396
+    },
+    {
+      "mode": "sweep",
+      "workers": 4,
+      "seconds": 12.0,
+      "requests": 15328,
+      "errors": 0,
+      "rps": 1277.333,
+      "successRps": 1277.333,
+      "p50Ms": 1.9938,
+      "p95Ms": 6.3895,
+      "p99Ms": 43.1004,
+      "maxMs": 56.0529,
+      "byRoute": {
+        "studies": 7665,
+        "modules": 3832,
+        "plans": 3831
+      },
+      "errorTypes": {},
+      "windows": [
+        {
+          "startSecond": 0.0,
+          "seconds": 10.0,
+          "requests": 12456,
+          "errors": 0,
+          "rps": 1245.6,
+          "successRps": 1245.6,
+          "p50Ms": 2.0125,
+          "p95Ms": 6.7478,
+          "p99Ms": 43.1173,
+          "maxMs": 56.0529,
+          "byRoute": {
+            "studies": 6228,
+            "modules": 3114,
+            "plans": 3114
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 10.0,
+          "seconds": 2.0,
+          "requests": 2872,
+          "errors": 0,
+          "rps": 1436.0,
+          "successRps": 1436.0,
+          "p50Ms": 1.9152,
+          "p95Ms": 4.4776,
+          "p99Ms": 43.0041,
+          "maxMs": 44.173,
+          "byRoute": {
+            "plans": 717,
+            "studies": 1437,
+            "modules": 718
+          },
+          "errorTypes": {}
+        }
+      ],
+      "drainMs": 34.725
+    },
+    {
+      "mode": "sweep",
+      "workers": 8,
+      "seconds": 12.0,
+      "requests": 31948,
+      "errors": 0,
+      "rps": 2662.333,
+      "successRps": 2662.333,
+      "p50Ms": 2.2138,
+      "p95Ms": 5.5089,
+      "p99Ms": 42.1417,
+      "maxMs": 53.9903,
+      "byRoute": {
+        "studies": 15975,
+        "modules": 7986,
+        "plans": 7987
+      },
+      "errorTypes": {},
+      "windows": [
+        {
+          "startSecond": 0.0,
+          "seconds": 10.0,
+          "requests": 26459,
+          "errors": 0,
+          "rps": 2645.9,
+          "successRps": 2645.9,
+          "p50Ms": 2.22,
+          "p95Ms": 5.7093,
+          "p99Ms": 42.1309,
+          "maxMs": 53.9903,
+          "byRoute": {
+            "studies": 13230,
+            "modules": 6613,
+            "plans": 6616
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 10.0,
+          "seconds": 2.0,
+          "requests": 5489,
+          "errors": 0,
+          "rps": 2744.5,
+          "successRps": 2744.5,
+          "p50Ms": 2.18,
+          "p95Ms": 4.5969,
+          "p99Ms": 42.1935,
+          "maxMs": 46.2954,
+          "byRoute": {
+            "modules": 1373,
+            "studies": 2745,
+            "plans": 1371
+          },
+          "errorTypes": {}
+        }
+      ],
+      "drainMs": 2.261
+    },
+    {
+      "mode": "soak",
+      "workers": 8,
+      "seconds": 300.0,
+      "requests": 812648,
+      "errors": 0,
+      "rps": 2708.827,
+      "successRps": 2708.827,
+      "p50Ms": 2.2219,
+      "p95Ms": 5.9995,
+      "p99Ms": 41.858,
+      "maxMs": 82.7693,
+      "byRoute": {
+        "studies": 406326,
+        "modules": 203162,
+        "plans": 203160
+      },
+      "errorTypes": {},
+      "windows": [
+        {
+          "startSecond": 0.0,
+          "seconds": 10.0,
+          "requests": 24513,
+          "errors": 0,
+          "rps": 2451.3,
+          "successRps": 2451.3,
+          "p50Ms": 2.3282,
+          "p95Ms": 7.5383,
+          "p99Ms": 42.5029,
+          "maxMs": 50.6657,
+          "byRoute": {
+            "studies": 12257,
+            "modules": 6128,
+            "plans": 6128
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 10.0,
+          "seconds": 10.0,
+          "requests": 26768,
+          "errors": 0,
+          "rps": 2676.8,
+          "successRps": 2676.8,
+          "p50Ms": 2.2122,
+          "p95Ms": 5.4124,
+          "p99Ms": 42.7099,
+          "maxMs": 46.3423,
+          "byRoute": {
+            "studies": 13384,
+            "plans": 6693,
+            "modules": 6691
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 20.0,
+          "seconds": 10.0,
+          "requests": 27264,
+          "errors": 0,
+          "rps": 2726.4,
+          "successRps": 2726.4,
+          "p50Ms": 2.2189,
+          "p95Ms": 5.4598,
+          "p99Ms": 41.935,
+          "maxMs": 45.7263,
+          "byRoute": {
+            "studies": 13632,
+            "modules": 6816,
+            "plans": 6816
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 30.0,
+          "seconds": 10.0,
+          "requests": 23704,
+          "errors": 0,
+          "rps": 2370.4,
+          "successRps": 2370.4,
+          "p50Ms": 2.3825,
+          "p95Ms": 7.8399,
+          "p99Ms": 42.6617,
+          "maxMs": 50.0426,
+          "byRoute": {
+            "studies": 11851,
+            "modules": 5927,
+            "plans": 5926
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 40.0,
+          "seconds": 10.0,
+          "requests": 25979,
+          "errors": 0,
+          "rps": 2597.9,
+          "successRps": 2597.9,
+          "p50Ms": 2.311,
+          "p95Ms": 7.0862,
+          "p99Ms": 38.3677,
+          "maxMs": 51.7622,
+          "byRoute": {
+            "studies": 12991,
+            "modules": 6494,
+            "plans": 6494
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 50.0,
+          "seconds": 10.0,
+          "requests": 27530,
+          "errors": 0,
+          "rps": 2753.0,
+          "successRps": 2753.0,
+          "p50Ms": 2.207,
+          "p95Ms": 5.2078,
+          "p99Ms": 42.3824,
+          "maxMs": 53.19,
+          "byRoute": {
+            "modules": 6884,
+            "studies": 13764,
+            "plans": 6882
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 60.0,
+          "seconds": 10.0,
+          "requests": 26815,
+          "errors": 0,
+          "rps": 2681.5,
+          "successRps": 2681.5,
+          "p50Ms": 2.2516,
+          "p95Ms": 6.2036,
+          "p99Ms": 41.7937,
+          "maxMs": 48.1982,
+          "byRoute": {
+            "studies": 13408,
+            "plans": 6704,
+            "modules": 6703
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 70.0,
+          "seconds": 10.0,
+          "requests": 28806,
+          "errors": 0,
+          "rps": 2880.6,
+          "successRps": 2880.6,
+          "p50Ms": 2.1926,
+          "p95Ms": 5.1637,
+          "p99Ms": 34.3484,
+          "maxMs": 45.391,
+          "byRoute": {
+            "plans": 7201,
+            "studies": 14404,
+            "modules": 7201
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 80.0,
+          "seconds": 10.0,
+          "requests": 26961,
+          "errors": 0,
+          "rps": 2696.1,
+          "successRps": 2696.1,
+          "p50Ms": 2.2562,
+          "p95Ms": 6.8899,
+          "p99Ms": 38.3586,
+          "maxMs": 45.1677,
+          "byRoute": {
+            "studies": 13478,
+            "modules": 6740,
+            "plans": 6743
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 90.0,
+          "seconds": 10.0,
+          "requests": 27969,
+          "errors": 0,
+          "rps": 2796.9,
+          "successRps": 2796.9,
+          "p50Ms": 2.209,
+          "p95Ms": 5.8435,
+          "p99Ms": 34.371,
+          "maxMs": 53.3024,
+          "byRoute": {
+            "studies": 13985,
+            "modules": 6993,
+            "plans": 6991
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 100.0,
+          "seconds": 10.0,
+          "requests": 27738,
+          "errors": 0,
+          "rps": 2773.8,
+          "successRps": 2773.8,
+          "p50Ms": 2.1832,
+          "p95Ms": 4.8419,
+          "p99Ms": 42.5859,
+          "maxMs": 48.2827,
+          "byRoute": {
+            "studies": 13870,
+            "modules": 6933,
+            "plans": 6935
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 110.0,
+          "seconds": 10.0,
+          "requests": 28501,
+          "errors": 0,
+          "rps": 2850.1,
+          "successRps": 2850.1,
+          "p50Ms": 2.1797,
+          "p95Ms": 5.3254,
+          "p99Ms": 39.412,
+          "maxMs": 45.706,
+          "byRoute": {
+            "plans": 7125,
+            "studies": 14250,
+            "modules": 7126
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 120.0,
+          "seconds": 10.0,
+          "requests": 19094,
+          "errors": 0,
+          "rps": 1909.4,
+          "successRps": 1909.4,
+          "p50Ms": 2.6887,
+          "p95Ms": 11.2151,
+          "p99Ms": 43.378,
+          "maxMs": 82.7693,
+          "byRoute": {
+            "studies": 9546,
+            "modules": 4775,
+            "plans": 4773
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 130.0,
+          "seconds": 10.0,
+          "requests": 25712,
+          "errors": 0,
+          "rps": 2571.2,
+          "successRps": 2571.2,
+          "p50Ms": 2.365,
+          "p95Ms": 6.4232,
+          "p99Ms": 41.7598,
+          "maxMs": 49.383,
+          "byRoute": {
+            "studies": 12857,
+            "plans": 6428,
+            "modules": 6427
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 140.0,
+          "seconds": 10.0,
+          "requests": 26729,
+          "errors": 0,
+          "rps": 2672.9,
+          "successRps": 2672.9,
+          "p50Ms": 2.2515,
+          "p95Ms": 6.4631,
+          "p99Ms": 41.8972,
+          "maxMs": 47.1993,
+          "byRoute": {
+            "studies": 13365,
+            "modules": 6681,
+            "plans": 6683
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 150.0,
+          "seconds": 10.0,
+          "requests": 29067,
+          "errors": 0,
+          "rps": 2906.7,
+          "successRps": 2906.7,
+          "p50Ms": 2.1686,
+          "p95Ms": 5.0546,
+          "p99Ms": 40.8135,
+          "maxMs": 53.8358,
+          "byRoute": {
+            "studies": 14534,
+            "modules": 7268,
+            "plans": 7265
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 160.0,
+          "seconds": 10.0,
+          "requests": 28065,
+          "errors": 0,
+          "rps": 2806.5,
+          "successRps": 2806.5,
+          "p50Ms": 2.1719,
+          "p95Ms": 4.9133,
+          "p99Ms": 42.212,
+          "maxMs": 45.9192,
+          "byRoute": {
+            "plans": 7016,
+            "studies": 14032,
+            "modules": 7017
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 170.0,
+          "seconds": 10.0,
+          "requests": 28489,
+          "errors": 0,
+          "rps": 2848.9,
+          "successRps": 2848.9,
+          "p50Ms": 2.2195,
+          "p95Ms": 5.1205,
+          "p99Ms": 41.2193,
+          "maxMs": 48.0899,
+          "byRoute": {
+            "studies": 14245,
+            "modules": 7121,
+            "plans": 7123
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 180.0,
+          "seconds": 10.0,
+          "requests": 26872,
+          "errors": 0,
+          "rps": 2687.2,
+          "successRps": 2687.2,
+          "p50Ms": 2.2485,
+          "p95Ms": 6.1677,
+          "p99Ms": 42.0532,
+          "maxMs": 59.2078,
+          "byRoute": {
+            "studies": 13436,
+            "modules": 6719,
+            "plans": 6717
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 190.0,
+          "seconds": 10.0,
+          "requests": 27288,
+          "errors": 0,
+          "rps": 2728.8,
+          "successRps": 2728.8,
+          "p50Ms": 2.2227,
+          "p95Ms": 5.6776,
+          "p99Ms": 42.4511,
+          "maxMs": 59.7052,
+          "byRoute": {
+            "modules": 6823,
+            "studies": 13644,
+            "plans": 6821
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 200.0,
+          "seconds": 10.0,
+          "requests": 28399,
+          "errors": 0,
+          "rps": 2839.9,
+          "successRps": 2839.9,
+          "p50Ms": 2.1841,
+          "p95Ms": 4.6215,
+          "p99Ms": 42.0993,
+          "maxMs": 51.0708,
+          "byRoute": {
+            "plans": 7103,
+            "studies": 14198,
+            "modules": 7098
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 210.0,
+          "seconds": 10.0,
+          "requests": 28141,
+          "errors": 0,
+          "rps": 2814.1,
+          "successRps": 2814.1,
+          "p50Ms": 2.1922,
+          "p95Ms": 5.2976,
+          "p99Ms": 40.7487,
+          "maxMs": 55.3043,
+          "byRoute": {
+            "studies": 14071,
+            "modules": 7036,
+            "plans": 7034
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 220.0,
+          "seconds": 10.0,
+          "requests": 28327,
+          "errors": 0,
+          "rps": 2832.7,
+          "successRps": 2832.7,
+          "p50Ms": 2.1855,
+          "p95Ms": 5.0488,
+          "p99Ms": 41.2134,
+          "maxMs": 52.6105,
+          "byRoute": {
+            "studies": 14164,
+            "plans": 7083,
+            "modules": 7080
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 230.0,
+          "seconds": 10.0,
+          "requests": 28186,
+          "errors": 0,
+          "rps": 2818.6,
+          "successRps": 2818.6,
+          "p50Ms": 2.1818,
+          "p95Ms": 4.9075,
+          "p99Ms": 40.7512,
+          "maxMs": 58.5786,
+          "byRoute": {
+            "studies": 14094,
+            "modules": 7047,
+            "plans": 7045
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 240.0,
+          "seconds": 10.0,
+          "requests": 27831,
+          "errors": 0,
+          "rps": 2783.1,
+          "successRps": 2783.1,
+          "p50Ms": 2.1775,
+          "p95Ms": 5.4412,
+          "p99Ms": 40.0485,
+          "maxMs": 59.9156,
+          "byRoute": {
+            "studies": 13914,
+            "modules": 6958,
+            "plans": 6959
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 250.0,
+          "seconds": 10.0,
+          "requests": 26259,
+          "errors": 0,
+          "rps": 2625.9,
+          "successRps": 2625.9,
+          "p50Ms": 2.2334,
+          "p95Ms": 6.298,
+          "p99Ms": 42.4897,
+          "maxMs": 47.6056,
+          "byRoute": {
+            "modules": 6566,
+            "studies": 13131,
+            "plans": 6562
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 260.0,
+          "seconds": 10.0,
+          "requests": 26680,
+          "errors": 0,
+          "rps": 2668.0,
+          "successRps": 2668.0,
+          "p50Ms": 2.2077,
+          "p95Ms": 6.0634,
+          "p99Ms": 42.0258,
+          "maxMs": 52.4425,
+          "byRoute": {
+            "studies": 13340,
+            "modules": 6669,
+            "plans": 6671
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 270.0,
+          "seconds": 10.0,
+          "requests": 28541,
+          "errors": 0,
+          "rps": 2854.1,
+          "successRps": 2854.1,
+          "p50Ms": 2.1624,
+          "p95Ms": 4.4668,
+          "p99Ms": 41.5916,
+          "maxMs": 45.7796,
+          "byRoute": {
+            "modules": 7136,
+            "studies": 14269,
+            "plans": 7136
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 280.0,
+          "seconds": 10.0,
+          "requests": 27175,
+          "errors": 0,
+          "rps": 2717.5,
+          "successRps": 2717.5,
+          "p50Ms": 2.1945,
+          "p95Ms": 5.6316,
+          "p99Ms": 41.9039,
+          "maxMs": 50.2953,
+          "byRoute": {
+            "studies": 13589,
+            "plans": 6793,
+            "modules": 6793
+          },
+          "errorTypes": {}
+        },
+        {
+          "startSecond": 290.0,
+          "seconds": 10.0,
+          "requests": 29245,
+          "errors": 0,
+          "rps": 2924.5,
+          "successRps": 2924.5,
+          "p50Ms": 2.1447,
+          "p95Ms": 4.4646,
+          "p99Ms": 38.8662,
+          "maxMs": 47.9101,
+          "byRoute": {
+            "modules": 7312,
+            "studies": 14623,
+            "plans": 7310
+          },
+          "errorTypes": {}
+        }
+      ],
+      "drainMs": 4.888
+    }
+  ]
+}

@@ -36,7 +36,32 @@
     if(enabled&&p.canApprove)buttons.append(action(p,'approve','批准执行'));
     if(['PENDING','ACTIVE'].includes(p.state))buttons.append(action(p,'stop',p.mine?'停止计划':'拒绝或停止'));
     line.append(buttons);
+    if(p.mine&&p.state==='DONE')line.append(admission(p));
     rows.append(line);
+  }
+  function admission(p){
+    const check=make('form','','stack'), input=make('input'), result=make('div','','evCue');
+    input.required=true;
+    input.placeholder='填写原评审批次的对照基线 UUID';
+    input.setAttribute('aria-label','原评审的对照基线 UUID');
+    result.hidden=true;
+    check.append(make('small','准入核验 · 巡检基线即候选版本，核对对照批次、原评审与全量试验。'),input,
+      make('button','核验准入'),result);
+    input.oninput=()=>{result.hidden=true;};
+    listen(check,'submit',async()=>{
+      const seq=epoch;
+      check.inert=true;
+      result.hidden=true;
+      try{
+        const verdict=await api(root+'/admission','POST',{plan:p.id,candidate:p.spec.baseline,
+          baseline:input.value.trim(),suite:p.target.suiteId,release:p.target.releaseId});
+        if(seq!==epoch)return;
+        result.hidden=false;
+        result.textContent=(verdict.passed?'准入证据通过，未执行发布。':verdict.blockers.join(' · '))+
+          ' 复测 '+verdict.verifiedRuns+'/'+verdict.minimumRuns+' 批，有效期 '+verdict.maxAgeHours+' 小时';
+      }finally{check.inert=false;}
+    });
+    return check;
   }
   async function more(seq){
     const list=await api(root+'/jobs?offset='+cursor);

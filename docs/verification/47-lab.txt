@@ -1,0 +1,41 @@
+第 47 阶段 | 发布准入、联调、容量实测与审查
+
+范围
+使用本机 JDK 21、指定 Chrome、PostgreSQL 16 临时 Docker、固定合成题、隔离 HTTP 桩和已获准的真实模型。没有接入生产流量或企业工单。未将任何用户题单发往模型。测试库与应用为分机部署，实验结果包括网络等待。
+
+复现顺序
+1. 预发应用 V25、V26。默认调度关闭。实验设置 cw.evaluation.plans-enabled=true，plans-min-seconds=1，plans-tick-ms=700，其他准入设置保持默认。仅限隔离测试。配置 CW_SOAK=isolated、回环 CW_TEST_URL、管理员/成员/另一项目凭证和独立审批方 CW_REVIEW_TOKEN。使用仓库模型桩配置，付费模型命令均须显式选择。
+2. python scripts/evaluation_trials.py --allow-paid-synthetic private-trials.json
+   python scripts/evaluation_studies.py private-trials.json
+   python scripts/evaluation_candidates.py private-trials.json
+   python scripts/evaluation_caller.py --allow-paid-synthetic private-caller.json
+   python scripts/evaluation_otlp.py
+   python scripts/evaluation_media_live.py --allow-paid-synthetic <本机合成夹具目录>
+   实际合成在线开发 16 题次、留出 6 题次、同会话 5 轮，另外一条探索性地名请求和两条独立提示词对照。29 次目标推理，不包括桩调用。首轮把对话和地名联在同一实验程序，后按阶段拆分为独立复现命令。模型输出和计时不保证逐字复现。
+3. python scripts/evaluation_plans.py
+   python scripts/evaluation_admission_check.py
+   node scripts/studies_ui.cjs
+   python scripts/evaluation_gate_test.py
+4. python scripts/evaluation_pressure.py --self-test
+   python scripts/evaluation_pressure.py --workers 1,4,8 --seconds 12 --soak 300 --window 10 --output local-pressure.json
+   node scripts/evaluation_docs.cjs
+
+审查记录
+- 准入请求只接收 5 个标识。校验当前授权、原始版本、原评审、独立复核人、计划完整性、有效期与末批。未审批和未复测分别阻断，三轮完成后命令返回 0。伪造最低次数 400，目标换版标识 409，成员 403，跨项目及换审批人读取 404。业务系统仍须验证待发制品，条件通过不执行发布。
+- 首次并发轮询 POST /admission 出现 CannotAcquireLockException 与 503。将审批路径的写锁和准入的只读一致性快照分离，原用例重跑通过。计划状态机保留写锁、到期排序与提交幂等键。未模拟多机网络分区。
+- 历史、模块、计划按 2:1:1 混合。压测程序限制回环、隔离标记和并发上限，逐工人复用 HTTP 连接。只有 GET。包含失败样本，按请求开始时间归窗、按全体样本重算分位。每档按固定时长计吞吐，最后在途等待另存 drainMs。扫描阶段无单独预热，顺序会引入缓存和运行时预热偏差。
+- 保留 47-pressure.json 中的请求数、分窗耗时、路由计数与错误类别。未保存响应正文、密钥或企业材料。只测控制面读取，无模型饱和结论。
+
+实测结果
+12 秒单路 3563 次，296.917 请求/秒，P99 42.4566 ms
+12 秒四路 15328 次，1277.333 请求/秒，P99 43.1004 ms
+12 秒八路 31948 次，2662.333 请求/秒，P99 42.1417 ms
+300 秒八路 812648 次，2708.827 请求/秒，P50 2.2219 ms，P95 5.9995 ms，P99 41.858 ms，最大 82.7693 ms。
+四组未观测到错误。持续组 30 个 10 秒窗口中，120–130 秒吞吐最低 1909.4 次/秒，最高窗 P99 43.378 ms。当前缺少分段网络、进程和数据库追踪，不能仅凭这些数字判断根因或对生产容量承诺。三档仍随并发增长，未确认系统饱和拐点。
+控制面估算可用业务实际峰值查询次数/秒除以相同环境验证的安全单实例吞吐，向上取整并保留故障余量。推理端另按每次模型请求数、输入输出 Token、供应商 RPM/TPM、并发槽位和排队时间压测。两者不能直接相除推算对话并发。
+
+复核
+- 联合构建包含数据库和合成音频夹具，共 355 项测试全过，失败、错误、跳过均为 0。随后改准入读锁，单独打包并跑两次在线批次路径模拟，均通过。
+- 原 CI Python 5 项通过。外部采集启用可选性能与集成测试共 7 项通过，并发 1/2/4 每组 6 轮本地桩耗时中位数 234.56 / 119.30 / 61.84 ms。OTLP 转回放通过。数据库核对 39 个已完成 LIVE 批次共 55 条，5 个已完成回放批次共 5 条，账本、样本、发布身份与记忆隔离异常为零。LIVE 包含桩和真实模型，不等于真实模型调用次数。
+- Chrome 1366、390 实测 9 个专项、7 组无批次样例、报告下载、批次增删、计划表单和准入入口。断网检查第 31–47 课及历史审查页、锚点、相对链接、嵌入读数、练习与 1366/390/320 三种布局。OpenAPI 17 个操作与 43 个结构，按专项用 GET /studies/modules 读取实际示例。
+- 限制：本轮只能证明隔离模拟条件下这些路径成立。无客户数据、真实工单写入或生产告警推送，未做真实推理持续压测和正式放量。

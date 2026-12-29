@@ -11,8 +11,8 @@ const rounds = require('../docs/verification/32-benchmark.json').rounds;
 function evidence() {
   const api = require('../docs/evaluation.openapi.json');
   const operations = Object.values(api.paths).flatMap(path => [path.get, path.post].filter(Boolean));
-  assert.equal(operations.length, 9);
-  assert.equal(Object.keys(api.components.schemas).length, 32);
+  assert.equal(operations.length, 17);
+  assert.equal(Object.keys(api.components.schemas).length, 43);
   for (const [, name] of JSON.stringify(api).matchAll(/"\$ref":"#\/components\/schemas\/([^"]+)"/g))
     assert.ok(Object.hasOwn(api.components.schemas, name), name);
 
@@ -34,7 +34,7 @@ function evidence() {
     for (const i of [1, 2])
       assert.equal(batch[cohort.columns[i]], rows.reduce((sum, row) => sum + row[i], 0), batch.case);
   }
-  console.log('PASS 9 operations, 32 schemas, 11 synthetic batches and observed latency, tokens, cost');
+  console.log('PASS 17 operations, 43 schemas, 11 synthetic batches and observed latency, tokens, cost');
 }
 
 async function inspect(page, phase) {
@@ -105,6 +105,27 @@ async function inspect(page, phase) {
     const before = await text('#judgeResult');
     await slide('#repeat',5);
     assert.notEqual(await text('#judgeResult'),before);
+  } else if (phase === 39) {
+    assert.match(await text('#score'),/全部通过 1\/4/);
+    await find('#strict').uncheck();
+    assert.match(await text('#score'),/全部通过 4\/4/);
+    await find('#strict').check();
+  } else if (phase === 44) {
+    await find('#rate').selectOption('50');
+    assert.match(await text('#result'),/执行 2 批/);
+    await slide('#limit',6);
+    assert.match(await text('#result'),/执行 1 批/);
+  } else if (phase === 47) {
+    const runs=require('../docs/verification/47-pressure.json').runs;
+    assert.deepEqual(JSON.parse(await find('#readings').textContent()),runs);
+    await find('#approved').uncheck();
+    assert.match(await text('#verdict47'),/阻断/);
+    await find('#approved').check();
+    assert.match(await text('#verdict47'),/通过/);
+    await find('#load').selectOption('3');
+    assert.ok((await text('#stats')).includes(String(runs[3].requests)));
+  } else if (typeof phase==='number' && phase>=40) {
+    assert.ok(await find('button,select,input').count()>0);
   } else if (phase === 'audit') {
     const rows = find('tbody tr');
     assert.equal(await rows.count(),39);
@@ -166,9 +187,9 @@ async function main() {
     const page = await browser.newPage({offline:true, reducedMotion:'reduce'});
     page.on('pageerror', error => problems.push(error.message));
     page.on('request', request => {
-      if (!request.url().startsWith('file:')) problems.push('Network access');
+      if (!/^(file|data|blob):/.test(request.url())) problems.push('Network access');
     });
-    for (const phase of [31, 32, 33, 34, 35, 36, 37, 38, "audit"]) await inspect(page, phase);
+    for (const phase of [31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, "audit"]) await inspect(page, phase);
     assert.deepEqual(problems, []);
   } finally {
     await browser.close();

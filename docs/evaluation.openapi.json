@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "CloudWeave 评测中心",
-    "version": "1.3.0",
-    "description": "项目管理员使用。资源限当前项目、客户端授权代次和本人。JSON 请求体最大 1 MiB。"
+    "version": "1.4.0",
+    "description": "管理员接口，JSON 请求体最多 1 MiB。批次与专项历史限本人和当前授权代次。项目 OWNER 可查看同项目计划元数据及审批他人计划。"
   },
   "servers": [
     {
@@ -322,6 +322,232 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Analysis"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/studies/modules": {
+      "get": {
+        "summary": "列出专项及可编辑样例",
+        "responses": {
+          "200": {
+            "description": "成功，须检查业务结论",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StudyModule"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 无权，404 不可见，409 版本、重复评审或配对冲突，413 超长，429 达到项目上限。"
+          }
+        }
+      }
+    },
+    "/studies": {
+      "post": {
+        "summary": "对照证据并保留本人摘要",
+        "responses": {
+          "200": {
+            "description": "成功，须检查业务结论",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 无权，404 不可见，409 版本、重复评审或配对冲突，413 超长，429 达到项目上限。"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyRequest"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "最近 40 条专项摘要",
+        "responses": {
+          "200": {
+            "description": "成功，须检查业务结论",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StudySummary"
+                  },
+                  "maxItems": 40
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 无权，404 不可见，409 版本、重复评审或配对冲突，413 超长，429 达到项目上限。"
+          }
+        }
+      }
+    },
+    "/plans": {
+      "get": {
+        "summary": "查看计划、预算与告警",
+        "responses": {
+          "200": {
+            "description": "成功，须检查业务结论",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 无权，404 不可见，409 版本、重复评审或配对冲突，413 超长，429 达到项目上限。"
+          }
+        },
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "以通过的 LIVE 批次发起计划",
+        "responses": {
+          "200": {
+            "description": "成功，须检查业务结论",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanEntry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 无权，404 不可见，409 版本、重复评审或配对冲突，413 超长，429 达到项目上限。"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanSpec"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plans/{id}/approve": {
+      "post": {
+        "summary": "由另一名项目 OWNER 批准",
+        "responses": {
+          "200": {
+            "description": "成功，须检查业务结论",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanEntry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 无权，404 不可见，409 版本、重复评审或配对冲突，413 超长，429 达到项目上限。"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/plans/{id}/stop": {
+      "post": {
+        "summary": "拒绝或停止后续派发",
+        "responses": {
+          "200": {
+            "description": "成功，须检查业务结论",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanEntry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 无权，404 不可见，409 版本、重复评审或配对冲突，413 超长，429 达到项目上限。"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/admission": {
+      "post": {
+        "summary": "只读核对指定发布的评审与重复运行证据",
+        "responses": {
+          "200": {
+            "description": "成功，须检查业务结论",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionVerdict"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 无权，404 不可见，409 版本、重复评审或配对冲突，413 超长，429 达到项目上限。"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdmissionRequest"
               }
             }
           }
@@ -1509,6 +1735,426 @@
           "state",
           "steps"
         ]
+      },
+      "StudyModule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phase",
+          "kind",
+          "title",
+          "hint",
+          "example"
+        ],
+        "properties": {
+          "phase": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "description": "调用 /studies/modules 取得部署可用的类型、说明及输入样例。"
+          },
+          "title": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "example": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "StudyRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "input"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "调用 /studies/modules 取得部署可用的类型、说明及输入样例。"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 24,
+            "uniqueItems": true
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "按模块示例提交。各类型输入不同，服务端按已注册的具体类型严格校验。"
+          }
+        }
+      },
+      "Assessment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "passed",
+          "metrics",
+          "findings",
+          "detail"
+        ],
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "detail": {
+            "description": "本次依据，结构由模块决定，不持久化。",
+            "nullable": true
+          }
+        }
+      },
+      "StudyResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "advisoryOnly",
+          "assessment"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "advisoryOnly": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/Assessment"
+          }
+        }
+      },
+      "StudySummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "createdAt",
+          "kind",
+          "phase",
+          "passed",
+          "metrics",
+          "jobs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "kind": {
+            "type": "string",
+            "description": "调用 /studies/modules 取得部署可用的类型、说明及输入样例。"
+          },
+          "phase": {
+            "type": "integer"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "maxItems": 24,
+            "uniqueItems": true
+          }
+        }
+      },
+      "PlanSpec": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "baseline",
+          "risk",
+          "intervalSeconds",
+          "slots",
+          "samplePercent",
+          "tokenBudget"
+        ],
+        "properties": {
+          "baseline": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "risk": {
+            "type": "string",
+            "enum": [
+              "STANDARD",
+              "HIGH"
+            ]
+          },
+          "intervalSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 604800,
+            "description": "部署最小间隔见 GET /plans"
+          },
+          "slots": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 96
+          },
+          "samplePercent": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "HIGH 必须 100"
+          },
+          "tokenBudget": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000
+          }
+        }
+      },
+      "PlanTarget": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "agentKey",
+          "releaseId",
+          "suiteId",
+          "cases"
+        ],
+        "properties": {
+          "agentKey": {
+            "type": "string"
+          },
+          "releaseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "judgeKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "judgeReleaseId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "suiteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cases": {
+            "type": "integer"
+          }
+        }
+      },
+      "PlanEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "spec",
+          "target",
+          "owner",
+          "state",
+          "slot",
+          "launched",
+          "tokens",
+          "reserved",
+          "running",
+          "mine",
+          "canApprove"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/PlanSpec"
+          },
+          "target": {
+            "$ref": "#/components/schemas/PlanTarget"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "ACTIVE",
+              "DONE",
+              "ALERT",
+              "STOPPED"
+            ]
+          },
+          "slot": {
+            "type": "integer"
+          },
+          "launched": {
+            "type": "integer"
+          },
+          "tokens": {
+            "type": "integer"
+          },
+          "reserved": {
+            "type": "integer"
+          },
+          "lastJob": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "running": {
+            "type": "boolean"
+          },
+          "notice": {
+            "type": "string",
+            "nullable": true
+          },
+          "due": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "canApprove": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PlanPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enabled",
+          "minimum",
+          "plans"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "minimum": {
+            "type": "integer"
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanEntry"
+            },
+            "maxItems": 50
+          }
+        }
+      },
+      "AdmissionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "plan",
+          "baseline",
+          "candidate",
+          "suite",
+          "release"
+        ],
+        "properties": {
+          "plan": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "baseline": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "candidate": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "suite": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "release": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "AdmissionVerdict": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "passed",
+          "blockers",
+          "verifiedRuns",
+          "minimumRuns",
+          "maxAgeHours",
+          "checkedAt"
+        ],
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verifiedRuns": {
+            "type": "integer"
+          },
+          "minimumRuns": {
+            "type": "integer"
+          },
+          "maxAgeHours": {
+            "type": "integer"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       }
     }
   }

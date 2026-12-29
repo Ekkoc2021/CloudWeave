@@ -26,7 +26,7 @@ def check(read, candidate, baseline, suite, release):
     return paired["passed"] is True and paired["alerts"] == []
 
 
-def reader(origin, token):
+def normalize_origin(origin, token):
     parts = urlsplit(origin)
     if (not parts.hostname or parts.username is not None or parts.password is not None
             or parts.path not in ("", "/") or parts.query or parts.fragment or not token):
@@ -38,6 +38,12 @@ def reader(origin, token):
         connection = http.client.HTTPConnection
     else:
         raise ValueError("HTTPS required")
+
+    return connection, parts
+
+
+def reader(origin, token):
+    connection, parts = normalize_origin(origin, token)
 
     def read(path):
         client = connection(parts.hostname, parts.port, timeout=15)

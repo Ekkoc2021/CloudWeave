@@ -10,7 +10,7 @@
 - [运行 API](docs/agent-runtime.openapi.json) · [第 25–30 阶段路线与容量、成本试算](docs/plan.md#从零到模拟上线) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
 
-## 第 31–38 阶段 · Agent 评测中心
+## 第 31–47 阶段 · Agent 评测中心
 
 登录管理员账号，打开「评测中心」。第一次可以选择「载入合成示例」，保存新版本后依次提交合成基线 A 与同题复测 B。两轮回放无需外部模型。切换在线执行会使用发布应用和真实资源额度。
 
@@ -24,12 +24,23 @@
 | 36 跨批查找劣化 | [决策图与趋势](docs/evaluation-36.html) | [自测及性能](docs/verification/36-lab.txt) |
 | 37 防止高估候选 | [合成变体、校准和留出](docs/evaluation-37.html) | [自测及性能](docs/verification/37-lab.txt) |
 | 38 比较真实模型方案 | [任务、Token、裁判概率](docs/evaluation-38.html) | [复现和审查](docs/verification/38-lab.txt) · [九批读数](docs/verification/38-balanced.json) |
+| 39 稳定性与来源 | [学习与推演](docs/evaluation-39.html) | [自测和审查](docs/verification/39-lab.txt) |
+| 40 工单终态 | [学习与推演](docs/evaluation-40.html) | [自测和审查](docs/verification/40-lab.txt) |
+| 41 多轮模拟 | [学习与推演](docs/evaluation-41.html) | [自测和审查](docs/verification/41-lab.txt) |
+| 42 Graph 交接 | [学习与推演](docs/evaluation-42.html) | [自测和审查](docs/verification/42-lab.txt) |
+| 43 外部 OTLP | [学习与推演](docs/evaluation-43.html) | [自测和审查](docs/verification/43-lab.txt) |
+| 44 持续评测 | [学习与推演](docs/evaluation-44.html) | [自测和审查](docs/verification/44-lab.txt) |
+| 45 候选与留出 | [学习与推演](docs/evaluation-45.html) | [自测和审查](docs/verification/45-lab.txt) |
+| 46 图文语音 | [学习与推演](docs/evaluation-46.html) | [自测和审查](docs/verification/46-lab.txt) |
+| 47 准入与压测 | [学习与推演](docs/evaluation-47.html) | [自测和审查](docs/verification/47-lab.txt) |
+
+专项评测支持 9 个分析项。在页面选择样例，添加本人批次或预先脱敏的证据。持续评测默认关闭，需另一位项目负责人批准。准入检查使用实际在线批次、原评审和定时复测证据，确认通过后仍需人工执行发布。
 
 [对照 knowledge2 的 39 项交互审查](docs/evaluation-audit.html) 可按来源、状态与关键字检索。评测非平台 Agent 时，在“发起评测”选择“外部 Agent”，下载无标答清单。业务侧按[操作课](docs/evaluation-34.html)运行 [Python 采集器](scripts/evaluation_external.py) 后将采集结果导回同一题集。采集会产生业务调用，平台将其计作外部回放，不作为 LIVE 放量依据。
 
-[9 个管理操作与数据契约](docs/evaluation.openapi.json) · [参考资料取舍](docs/plan.md#评测中心) · [部署、对账与回退](deploy/production/runbook.md#评测中心) · [只读 CI 检查](scripts/evaluation_gate.py)
+[17 个管理操作与数据契约](docs/evaluation.openapi.json) · [参考资料取舍](docs/plan.md#评测中心) · [部署、对账与回退](deploy/production/runbook.md#评测中心) · [对照评审](scripts/evaluation_gate.py) · [加强准入检查](scripts/evaluation_admission.py) · [管理接口实测](docs/verification/47-pressure.json)
 
-评测报告限当前项目和创建者的授权身份。文件回放会提交到当前部署的数据库，仅限本机处理的数据不要导入远程实例。问题均为合成数据。第 34 和 38 阶段另有真实模型返回，效果分数和费用不能外推至生产。
+评测报告限当前项目和创建者的授权身份。文件回放会提交到当前部署的数据库，仅限本机处理的数据不要导入远程实例。问题均为合成数据。第 34、38、39、41、45、46 阶段另有真实模型返回，效果分数和费用不能外推至生产。
 
 ## 第 25–30 阶段 · 从零到模拟上线
 

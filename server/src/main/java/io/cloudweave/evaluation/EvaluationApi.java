@@ -27,12 +27,15 @@ public class EvaluationApi {
 
     private final StudyService studies;
     private final ContinuousEvaluation plans;
+    private final ReleaseAdmission admission;
 
     EvaluationApi(
             EvaluationService service,
             Json json,
             StudyService studies,
-            ContinuousEvaluation plans) {
+            ContinuousEvaluation plans,
+            ReleaseAdmission admission) {
+        this.admission = admission;
         this.plans = plans;
         this.studies = studies;
         this.service = service;
@@ -73,6 +76,12 @@ public class EvaluationApi {
 
     private static Fault large() {
         return new Fault(413, "EVAL_SIZE", "单次提交最多 1 MiB");
+    }
+
+    @PostMapping(value = "/admission", consumes = "application/json")
+    public ReleaseAdmission.Verdict checkAdmission(@Caller Actor a, HttpServletRequest request) {
+        a.manage();
+        return admission.check(a, read(request, ReleaseAdmission.Request.class));
     }
 
     @GetMapping("/plans")

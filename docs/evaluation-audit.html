@@ -65,7 +65,7 @@ section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px s
 <tr data-from="无" data-to="无"><td>ext10</td><td>并行语义判断、缓存、分支调模型</td><td>无</td><td style="color:#a3431a"><b>无</b></td><td>本阶段只读取批次评分，不执行模型节点</td><td>需先实现语义评测及分支计费，禁止任意脚本执行</td></tr>
 </tbody></table></div>
 <p>代码核对入口　<a href="../server/src/main/java/io/cloudweave/evaluation/EvalInputs.java">题集与轨迹约束</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/EvalReports.java">指标分母与退化</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/EvalPump.java">调度</a> · <a href="../web/evaluation-lab.js">实验室</a> · <a href="evaluation.openapi.json">接口</a></p></section>
-<section><small>03　/　下一轮建议</small><h2>先提高判断质量，再扩大自动化范围</h2>
+<section><small>03　/　第 38 阶段的原始建议</small><h2>先提高判断质量，再扩大自动化范围</h2><p>下列编号为当时草案，历史对照保留当时结果。后续按业务验收和运行治理重排为第 39–47 阶段。<a href="evaluation-39.html">从稳定性学起</a>　<a href="evaluation-47.html">查看本轮边界与实测</a></p>
 <ol><li><b>39 · 语义评估。</b> 先建立指令遵循、角色、清晰度的独立标尺。按事实分解区分错误、无证和矛盾。以人工金标校验，记录每条事实的证据与额外 Token。没有授权标注就只做受控反例。</li>
 <li><b>40 · 隔离在线取证。</b> 单独评测账号、多轮测试记忆、只读 MCP 测试工具、异常步骤和协议观测。通过条件是可复原因果顺序，受测账号无权接触生产数据。</li>
 <li><b>41 · 持续评测。</b> 先对固定合成种子做周期调度和分层预算，接收方批准后才接入外部告警。补独立签字和服务身份。校验重试不重复发任务，撤权和过期证据会阻断。</li>

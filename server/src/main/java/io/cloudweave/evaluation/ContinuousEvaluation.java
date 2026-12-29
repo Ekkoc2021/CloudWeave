@@ -216,10 +216,18 @@ class ContinuousEvaluation {
                 instant(r, "due"));
     }
 
-    Row lock(UUID id, String project) {
+    Row snapshot(UUID id, String project) {
+        return lookup(id, project, false);
+    }
+
+    private Row lock(UUID id, String project) {
+        return lookup(id, project, true);
+    }
+
+    private Row lookup(UUID id, String project, boolean lock) {
         return db
                 .query(
-                        READ + " where p.project=? and p.id=? for update of p",
+                        READ + " where p.project=? and p.id=?" + (lock ? " for update of p" : ""),
                         this::map,
                         project,
                         id)
