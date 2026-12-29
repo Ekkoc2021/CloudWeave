@@ -16,6 +16,7 @@
 <script defer src="/evaluation-insights.js"></script>
 <script defer src="/evaluation-lab.js"></script>
 <script defer src="/studies.js"></script>
+<script defer src="/evaluation-blind.js"></script>
 <script defer src="/continuity.js"></script>
 <script defer src="/workflows.js"></script>
 <script defer src="/production.js"></script>
@@ -523,6 +524,7 @@
       <button data-step="evLab" aria-pressed="false">4　评测实验室</button>
       <button data-step="evStudies" aria-pressed="false">5　专项评测</button>
       <button data-step="evPlans" aria-pressed="false">6　持续评测</button>
+      <button data-step="evBlind" aria-pressed="false">7　独立盲标</button>
     </div>
   </div>
   <div class="actions" id="evPaging" hidden>
@@ -672,6 +674,26 @@
       <button class="primary" type="submit" id="evSubmit">提交评测</button>
     </div>
   </form>
+  <div id="evBlind" hidden class="stack">
+    <div class="panel stack">
+      <h2>我的盲标</h2><small id="evBallotIdentity"></small>
+      <div class="actions"><button id="evBallotRefresh">刷新</button><button id="evBallotMore">更多记录</button></div>
+      <div id="evBallotList" class="evList"></div><div id="evBallotTask" class="stack"></div>
+    </div>
+    <details class="panel"><summary>发起双人盲标</summary>
+      <form id="evBallotStart" class="stack">
+        <label>已完成的脱敏回放 ID（报告页，最多 50 题）<input id="evBallotJob" required></label>
+        <p>使用同一项目内三位不同管理人员的用户标识与授权 client。成员授权更新后需撤销并重新发起。</p>
+        <div class="actions"><label>第一评审<input id="evBallotName0" required></label><label>client<input id="evBallotGrant0" required></label></div>
+        <div class="actions"><label>第二评审<input id="evBallotName1" required></label><label>client<input id="evBallotGrant1" required></label></div>
+        <div class="actions"><label>仲裁人<input id="evBallotName2" required></label><label>client<input id="evBallotGrant2" required></label></div>
+        <div class="actions"><label>通过分<input type="number" min="2" max="5" required id="evBallotPass" value="4"></label>
+        <label>可容忍分差<input type="number" min="0" max="3" required id="evBallotGap" value="1"></label></div>
+        <label><input type="checkbox" id="evBallotConsent" required>我已检查每条问答，确认不含身份或答案提示，并获准向这三人共享</label>
+        <button>发起盲标</button>
+      </form>
+    </details>
+  </div>
   <div id="evStudies" hidden class="stack">
     <form id="studyForm" class="stack panel" autocomplete="off">
       <h2>专项评测</h2>

@@ -28,13 +28,16 @@ public class EvaluationApi {
     private final StudyService studies;
     private final ContinuousEvaluation plans;
     private final ReleaseAdmission admission;
+    private final BlindReview blind;
 
     EvaluationApi(
             EvaluationService service,
             Json json,
             StudyService studies,
             ContinuousEvaluation plans,
+            BlindReview blind,
             ReleaseAdmission admission) {
+        this.blind = blind;
         this.admission = admission;
         this.plans = plans;
         this.studies = studies;
@@ -120,6 +123,36 @@ public class EvaluationApi {
     public StudyService.Result study(@Caller Actor a, HttpServletRequest request) {
         a.manage();
         return studies.assess(a, read(request, StudyService.Request.class), strict);
+    }
+
+    @PostMapping("/blind")
+    public Map<String, UUID> createBlind(@Caller Actor a, HttpServletRequest request) {
+        a.manage();
+        return Map.of("id", blind.create(a, read(request, BlindReview.Start.class)));
+    }
+
+    @GetMapping("/blind")
+    public List<BlindReview.Entry> blinds(
+            @Caller Actor a, @RequestParam(defaultValue = "0") int offset) {
+        return blind.list(a, offset);
+    }
+
+    @GetMapping("/blind/{id}")
+    public BlindReview.View blind(@Caller Actor a, @PathVariable UUID id) {
+        return blind.view(a, id);
+    }
+
+    @PostMapping("/blind/{id}/vote")
+    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void vote(@Caller Actor a, @PathVariable UUID id, HttpServletRequest request) {
+        a.manage();
+        blind.vote(a, id, read(request, BlindReview.Ballot.class));
+    }
+
+    @PostMapping("/blind/{id}/cancel")
+    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void cancelBlind(@Caller Actor a, @PathVariable UUID id) {
+        blind.cancel(a, id);
     }
 
     @GetMapping("/suites")

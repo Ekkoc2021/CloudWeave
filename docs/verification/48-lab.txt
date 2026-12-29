@@ -1,0 +1,29 @@
+CloudWeave · 48　独立人工盲标　功能自测与审查
+环境为 JDK 21、Spring Boot、临时 Docker PostgreSQL、127.0.0.1 本机应用与 Chrome。全为合成题，脚本代投。没有把合成票算作专家标注。
+设计来源为 knowledge2 ext02 的裁判偏差、ext05 的题集标注、ext08 的职责分离。复用项目授权、不可变题集、回放、审计和原有报告。与本机离线盲评台分别部署在两个入口。角色都是同一项目非委派的管理身份，未增加全局读权限。
+
+复跑
+1. 配置隔离部署、测试专用库和本机回环 URL。CW_TEST_URL 指向 127.0.0.1，CW_SOAK=isolated。每个令牌单独随机生成，只经环境变量注入。
+   CW_ADMIN_TOKEN 对应 line-a / console / maintainer，CW_REVIEW_TOKEN 对应 line-a / audit / inspector，
+   CW_RATER_TOKEN 对应 line-a / qa / tester，CW_ARBITER_TOKEN 对应 line-a / panel / arbiter。
+   CW_USER_TOKEN 对应 line-a / portal / staff 普通成员，CW_SECOND_TOKEN 对应 line-b / console / maintainer。
+2. mvn -f server/pom.xml -Dtest=BlindScoringTest,BlindScoringBench test
+   3 个决策测试与 2 个基准测试通过。穷举 4 条通过线 × 4 个分差 × 25 种分对。覆盖缺票、多票、外部票、越界与缺仲裁。
+3. python scripts/evaluation_blind.py
+   四道合成工单。分差 0/1/2，仲裁分别为 3/2/1 题，最终通过向量恒为 [真,假,假,假]。完全一致率 .25，过线一致率 .75，平均分差 1。
+   验证无授权、同人兼岗、跨项目、读取他人报告、非本人撤销、启动重复、撤销后读、互换票号、重复票和缺票均拒绝。
+   双人并发交卷，半数票不揭晓；第三人仅见争议题。相同用户并发两次提交，一次成功一次 409。无分歧时直接结案。
+4. python scripts/evaluation_blind.py --allow-paid-synthetic
+   配置 chat / deepseek-v4-flash 后仅生成第一条合成回答再走上述回放。账本 1 次、输入 50、输出 260 tokens，计量耗时 1752 ms。
+   沿用脚本固定分数，未给生成文本做人工质量背书。费用与调用次数均以实际部署的计量为准。
+5. node scripts/evaluation_blind_ui.cjs
+   四个隔离浏览器身份实测发起、撤销、重分配、三次交卷、仲裁未通过、一致性与 390 宽度报告。网页 ID 和脚本路径唯一。
+   原 scripts/blind_ui.cjs 在同一隔离端口复跑，导入、保存草稿、恢复、导出和手机布局通过，评分期间 HTTP 请求 0。
+6. 性能数据与复现方式见 48-bench.txt。HTTP 场景含不同数量的权限负例，不能用于比较算法性能。
+
+审查结论
+· V27 用未撤销回放唯一索引限制重发。投票逐任务串行，每角色一张完整票。投影仅取票号与脱敏问答，授权版本轮换后旧角色不可读。
+· 修复了与旧盲评台同名的脚本和控件、提交成功空响应被按 JSON 解析的问题；新接口交卷与撤销显式 204。Chrome 已对两个入口分别回归。
+· 不包含生产人员、自动脱敏、多人同账户识别、真实专家间一致性、仲裁复审和跨岗发布签字。来源问答自带线索仍会影响盲法，发起人须核对。撤销停止后续访问，无法收回已看到的文字。
+
+离线学习验收　node scripts/evaluation_deep_docs.cjs 48 验证 19 项卡片、链接、分差试算、1366 / 390 / 320 宽度。evaluation_learning.cjs 复核 39 项基线、22 篇与 40 场景，均通过。

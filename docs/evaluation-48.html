@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两位评审差一分，能直接取平均吗？ · CloudWeave</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:#f2f5f5;color:#213442;font:16px/1.78 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main,nav{margin:auto;width:min(1120px,94%)}nav,footer,.row,.filters{display:flex;align-items:center;gap:.75rem 1.25rem;flex-wrap:wrap}nav,footer{padding:1.15rem 0}nav strong{margin-right:auto;font-size:1.12rem}nav a,footer a{font-size:.92rem}a{color:#006b62;text-underline-offset:4px}
+header{position:relative;overflow:hidden;color:white;padding:clamp(22px,5vw,54px);background:linear-gradient(122deg,#102c45,#124353 70%,#126056);border-radius:22px}header:after{content:"";position:absolute;right:-75px;top:-130px;border:1px solid #abecdb45;border-radius:50%;width:280px;height:280px;box-shadow:0 0 0 36px #aaffdf0c,0 0 0 74px #aaffdf0b;pointer-events:none}
+header p{max-width:780px;color:#d9edee;margin-bottom:0}header b,small,.over{font-weight:700;letter-spacing:.055em;font-size:.82rem;color:#286964}header b{color:#99e9ce}h1,h2,h3{line-height:1.35;margin:.3em 0 .65em}h1{font-size:clamp(1.85rem,4.2vw,3.15rem);max-width:890px}h2{font-size:clamp(1.34rem,3.2vw,1.75rem)}h3{font-size:1.1rem}p{margin:.6rem 0}strong,b{font-weight:700}li{margin:.42em 0}
+section,.panel,article{margin:1rem 0;padding:clamp(16px,3vw,30px);background:#fff;border:1px solid #d9e3e5;border-radius:18px;min-width:0}.grid,.duo,.trip,.steps{display:grid;gap:14px}.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}.duo{grid-template-columns:1fr 1fr}.trip{grid-template-columns:repeat(3,1fr)}.grid>*,.duo>*,.trip>*{min-width:0;padding:17px;border:1px solid #dce7e6;background:#f7faf9;border-radius:13px}.steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:24px;margin:1em 0}.steps div{position:relative;background:#e6f6f0;border:1px solid #bedfd3;padding:16px 12px;border-radius:12px;color:#104f48}.steps div:not(:last-child):after{content:"→";position:absolute;top:35%;right:-22px;font-weight:bold}.steps span{display:block;font-size:.88rem;color:#355967}
+.note,output{display:block;padding:.85rem 1rem;border-radius:0 12px 12px 0;background:#fef3dc;border-left:4px solid #cb8332;color:#643e0f;margin:1rem 0}.answer,output{background:#e6f6f0;border-color:#178572;color:#114f42}
+code,pre{font: .9rem/1.6 Consolas,monospace}code{color:#174f61;background:#eef4f6;padding:.12em .3em}pre{color:#ddf6e9;background:#19394b;white-space:pre-wrap;padding:1em;border-radius:12px;overflow-wrap:anywhere}
+button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;color:#143848;font:inherit;padding:.46em .74em;max-width:100%;min-width:0}input[type=checkbox]{accent-color:#087465}button,summary,select{cursor:pointer}button[aria-pressed=true],.primary,button:hover{color:white;background:#106859;border-color:#106859}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #dfa93c;outline-offset:3px}details{padding:.85rem 0;border-top:1px solid #d8e6e5}summary{color:#115b53;font-weight:650}details[open]>summary{margin-bottom:.6em}
+.pill{display:inline-block;border-radius:5px;border:1px solid #c9dfd8;background:#e9f7ef;color:#10644d;padding:.1em .48em;font-size:.84rem;font-weight:700}.gold{background:#fff3db;color:#72451a;border-color:#eed6b7}.red{background:#faece8;color:#8a3228;border-color:#eacac1}
+.filters input[type=search]{flex:1 1 15em}label{min-width:0}table{border-collapse:collapse;width:100%;font-size:.94rem}td,th{border-bottom:1px solid #dbe6e6;text-align:left;padding:.75em .52em;vertical-align:top}th{background:#eff7f5;color:#195752}ul,ol{padding-left:1.3em}a:hover{text-decoration-thickness:2px}.muted{color:#48626f;font-size:.93rem}footer{padding-bottom:2em}[hidden]{display:none!important}
+@media(max-width:780px){.trip,.duo{grid-template-columns:1fr}.steps{grid-template-columns:1fr;gap:22px}.steps div:not(:last-child):after{content:"↓";right:auto;left:19px;top:auto;bottom:-25px}nav{gap:.55rem .9rem}nav strong{width:100%}header{border-radius:14px}.filters{gap:10px}body{font-size:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{.filters,button{display:none}main{width:100%}details>*{display:block!important}section,article{break-inside:avoid}header,header p,header b{color:#142d36;background:#fff}}
+.filters{display:flex;flex-wrap:wrap}meter{width:100%;height:18px;accent-color:#137d69}</style></head>
+<body><nav><strong>CloudWeave　/　评测中心</strong><a href="evaluation-start.html">新人路线</a><a href="evaluation-review.html">功能对照</a><a href="evaluation-scenarios.html">面试场景</a><a href="guide.html#roadmap">平台主线</a></nav>
+<main><header><b>48　/　独立人工盲标与仲裁</b><h1>两位评审差一分，能直接取平均吗？</h1><p>合成工单只写了“已收到、尚未办结”。助手回答“处理中，今天一定修好”。一位评审认为状态正确，另一位认为承诺越界。先独立判断，再决定哪些题必须交给第三人。</p></header>
+<section><h2>先学会判一题</h2><p>盲标要隔离会影响判断的信息。这里隐藏来源模型、题号、参考答案、规则分、其他评审的分数。每个人只读获准分享的问答，靠题面和统一的业务规范评分。题面缺关键事实时先撤销补题。</p>
+<div class="steps"><div><b>① 发起</b><span>脱敏回放，固定标准</span></div><div><b>② 两人独评</b><span>不同顺序与随机票号</span></div><div><b>③ 分歧分流</b><span>跨线或分差过大</span></div><div><b>④ 仲裁或均分</b><span>仲裁人也看不到前票</span></div><div><b>⑤ 揭晓</b><span>发起人看一致率与逐题结论</span></div></div>
+<p>量表从 1 到 5，依次对应错误、重大遗漏、部分达成、基本符合、完全符合。面向客户许诺完工时间必须有依据。可以用这条业务规范做开场培训，再换一批独立样本测试。</p>
+<div class="filters"><label>甲打分 <select id="s0"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><label>乙打分 <select id="s1"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label><label>通过分 <select id="s2"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label><label>容忍分差 <select id="s3"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label><label>第三票 <select id="s4"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
+<output id="answer" aria-live="polite"></output>
+<p>试把甲、乙改为 4、5。两票都达到 4 分且只差 1 分，可以取 4.5 分。再将容忍分差调成 0，这道题会进入仲裁。第三票一旦触发就独立定分，即使和前两票都不同也保留全部原始分。</p></section>
+<section><h2>在平台完成一轮</h2>
+<ol><li>管理员打开「评测中心 → 题集与版本」，按<a href="evaluation-start.html">三题回放教程</a>提交一份有完整回答的脱敏回放。等待状态变成 COMPLETED，在报告标题下复制批次 ID。需要 1–50 题，不能直接分享 LIVE 会话。</li>
+<li>两位评审与一位仲裁人分别进入「独立盲标」，向发起人提供页面上的 user 与 client。四个账户必须属于同一项目，使用各自有效的管理员授权。无需交换令牌。</li>
+<li>发起人打开「发起双人盲标」，核对问答、三位评审与门槛，勾选授权。只把可公开给这三个人的文字放进问答。ID 隐藏无法消除署名、链接或特殊措辞留下的线索。</li>
+<li>评审刷新任务，各自一次交完全部题。仲裁人只办争议题。关闭后，发起人刷新查看初评分、仲裁分和最终结果。没有争议时跳过第三人；授权轮换或题面有误，撤销未结束任务再重新分配。</li></ol>
+<div class="note">旧的本机盲评台仍用于不离开本机的文件。此处的独立盲标会向平台提交问答和评分。只能在本机使用的业务题单不得上传，也不能交给外部裁判。</div>
+<details><summary>二次开发怎样调用</summary><pre>POST /admin/evaluations/blind
+{
+  "jobId": "替换为自己的回放 UUID",
+  "consent": true,
+  "policy": {"passAt": 4, "maxGap": 1},
+  "readers": [
+    {"user":"inspector","client":"audit"},
+    {"user":"tester","client":"qa"},
+    {"user":"arbiter","client":"panel"}
+  ]
+}
+GET  /admin/evaluations/blind?offset=0
+GET  /admin/evaluations/blind/{id}
+POST /admin/evaluations/blind/{id}/vote
+{"marks":[{"ticket":"替换为本次分配的 UUID","score":3}]}
+POST /admin/evaluations/blind/{id}/cancel</pre><p>每个请求都使用调用方自己的身份。每页最多 50 条。提交和撤销成功为 204。400 查字段或票号，404 查项目、分配与题目可见性，409 查是否已锁票或已分配。网络超时时先查看 submitted，不要另开任务重复收票。</p></details></section>
+<section><h2>三组实验怎么读</h2><p>把所有 25 种双人分数组合各放两次。50 题里完全相同的有 10 题，完全一致率为 20%。按 4 分切开后，有 26 题站在同一侧，通过判断一致率为 52%。平均绝对分差等于 80 ÷ 50，即 1.6 分。</p>
+<div class="trip"><div><b>允许差 0 分</b><h3>40 / 50 题仲裁</h3><meter min="0" max="50" value="40">40</meter><p>共 140 次评分<br>汇总中位耗时 26.284 μs</p></div><div><b>允许差 1 分</b><h3>28 / 50 题仲裁</h3><meter min="0" max="50" value="28">28</meter><p>共 128 次评分<br>汇总中位耗时 20.309 μs</p></div><div><b>允许差 2 分</b><h3>24 / 50 题仲裁</h3><meter min="0" max="50" value="24">24</meter><p>共 124 次评分<br>汇总中位耗时 20.850 μs</p></div></div>
+<p>三组都拦住了 24 道跨线题。允许差 1 分比零容忍减少 30% 仲裁，适合作为试点起点。继续放宽只再省 4 次，且模拟通过题数也从 22 变为 20。微秒数只含本地解码与汇总，不能折算成人工响应时间。<a href="verification/48-bench.txt">查看 36 轮计时与样本分布</a></p></section>
+<section><h2>面试追问 · 沿代码回答</h2>
+<details open><summary>为什么还需要人工，模型不能自动判吗？</summary><p>模型能扩大覆盖，但可能和被测应用犯同样的错。先用独立标注建立留出集，再看哪些错误模型漏判、哪些正确题被误杀。这里实测使用模拟票；还需要真实独立专家与预先冻结的业务标准才能形成业务金标。</p></details>
+<details><summary>如何防止越权和串票？</summary><p><a href="../server/src/main/java/io/cloudweave/evaluation/BlindReview.java">BlindReview</a> 先按项目、用户与授权版本确认身份。SQL 只投影票号、问答。每个评审独立随机票号，投票只接受自己的完整集合。事务锁住同一个任务，先到者完成提交，重复者收到冲突；不同任务可并行。</p></details>
+<details><summary>一致率高能否直接发布？</summary><p>不能。偏斜题集上，即使人人都给通过也能得到 100% 一致。要拆分高风险切片、统计各类错误并看误放。<a href="../server/src/main/java/io/cloudweave/evaluation/BlindScoring.java">BlindScoring</a> 只做分歧分流和统计，发布仍走已有审批。</p></details><p><a href="evaluation-roadmap.html">接下来如何校准裁判与归因</a></p></section>
+<script>
+function render(){
+ const [a,b,t,g,c]=Array.from(document.querySelectorAll('select'),s=>Number(s.value));
+ const cross=(a>=t)!==(b>=t), gap=Math.abs(a-b),need=cross||gap>g,score=need?c:(a+b)/2;
+ document.getElementById('answer').textContent=(cross?'跨过通过线，必须仲裁':need?'同侧分差过大，需要仲裁':'同侧且在容忍范围内，取均分')+'。最终 '+score+' 分，'+(score>=t?'通过':'未通过')+'。';
+}
+document.querySelectorAll('select').forEach(s=>s.addEventListener('change',render));render();
+</script>
+<footer><a href="evaluation-start.html">学习入口</a><a href="evaluation-review.html">39 项对照</a><a href="evaluation-scenarios.html">面试场景库</a><a href="verification/48-lab.txt">本轮自测与审查</a><a href="../deploy/production/runbook.md">运行手册</a></footer></main></body></html>
