@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专线工单助手 · 从查单到查证 | CloudWeave</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#1b2946;font:16px/1.8 "Microsoft YaHei",system-ui,sans-serif}main{max-width:1080px;padding:28px;margin:auto}
+header,section{background:white;margin:22px 0;border:1px solid #dfe4f2;border-radius:20px;padding:24px 32px}
+header{color:white;background:radial-gradient(110% 150% at 110% 0%,#5c57e2,transparent 70%),#152747}
+header a{background:white;border-radius:10px;padding:10px 16px;color:#273471;text-decoration:none;display:inline-block}
+h1,h2,h3{line-height:1.4;margin:12px 0}h1{font-size:clamp(26px,4vw,39px)}h2{font-size:22px}
+header small{letter-spacing:2px;color:#bcd5ff}main>nav{display:flex;gap:18px;flex-wrap:wrap}a{color:#4841b0}p{margin:10px 0}
+ol,ul{padding-left:22px}li{margin:7px 0}b,strong{color:#343581}
+code,pre{font:14px/1.65 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}code{background:#f1f3fb;padding:2px 5px;border-radius:5px}
+pre{padding:18px;background:#142448;color:#d6eafa;border-radius:12px}
+.note{padding:14px 18px;background:#eff9f6;border-left:4px solid #22836b;border-radius:6px;color:#19544e}
+.rail{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rail div{flex:1;min-width:120px;border:1px solid #dddffa;border-radius:11px;padding:13px;background:#f7f7ff}.rail i{color:#5e60bd;font-style:normal}
+.rail div:nth-child(3){background:#fff6e5;border-color:#f4dfb1}.rail small{display:block}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid article{border:1px solid #dfe5f3;border-radius:12px;padding:16px}
+button{cursor:pointer;border:1px solid #d1cff8;border-radius:8px;padding:7px 12px;background:#f4f4ff;color:#403cad}
+blockquote{margin:10px 0;padding:12px 18px;border:1px dashed #b7bee1;border-radius:9px}
+details{border-top:1px solid #e5e9f2;padding:13px 0}summary{cursor:pointer;color:#313877;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{padding:8px;border-bottom:1px solid #dfe4f2}th{background:#f4f6fc}.scroll{overflow:auto}
+@media(max-width:760px){main{padding:12px}header,section{padding:18px}.grid{grid-template-columns:1fr}.rail{display:grid;gap:0}.rail i{justify-self:center;transform:rotate(90deg)}}
+</style></head><body><main>
+<nav><a href="guide.html">学习路线</a><a href="telecom-cases.html">运营商实训</a><a href="#verify">自测与审查</a><a href="#replay">复现</a></nav>
+<header><small>CloudWeave　/　双人演练　/　合成业务数据</small>
+<h1>用户问几点能修好，值班助手该怎么答？</h1>
+<p>09:00 受理，09:08 两端测光。首报要求在 15 分钟内。可靠的答复是“最迟 09:15 通报进展，目前还没有修复回执”。</p>
+<a href="http://127.0.0.1:8186/">打开本机工作台 ↗</a></header>
+<section><h2>01　把两个身份分开</h2>
+<p>在已配置的 Windows 主机双击 <code>%LOCALAPPDATA%\CloudWeave\preview\Open-Lab.cmd</code>，打开两个独立的 Chrome 窗口。若服务已关闭，冷启动会要求输入演练主机的 SSH 密码。Docker 上保留原有预览库。</p>
+<div class="rail"><div><b>申请人</b><small>复制草稿并发布</small></div><i>→</i><div><b>申请人</b><small>填单号并提交</small></div><i>→</i><div><b>审批人</b><small>查验对象后同意</small></div><i>→</i><div><b>申请人</b><small>刷新并确认执行</small></div><i>→</i><div><b>平台</b><small>检索、查单、核引</small></div></div>
+<ol>
+<li><b>maintainer</b>　在“专线工单助手”卡片点“复制草稿”。核对自由组合、<code>line-chat@1</code>、知识库 <code>telco-line-guide</code>、工具 <code>telco_lookup_ticket</code>、必调、单人审批。更名后保存并发布。也可直接在原卡片点“开始对话”。副本沿用源草稿的当前配置，发布历史和审批票据独立。</li>
+<li>在工单号输入框填下方一个编号，粘贴问题并发送，确认提交申请。<b>保留原页面</b>，消息和本次幂等键只留在页面内存中。</li>
+<li><b>line-reviewer</b>　在“审批中心 → 调用待审”点页面内的“刷新”。核对应用、工具、工单号和申请人，填写“核对演练单号，仅允许本次只读查询”，点“同意调用”。</li>
+<li>回到申请窗口点“刷新审批状态”，再点“执行已批准的请求”。展开“执行过程”，对照工具名和手册引用。点击回答底部来源按钮，读原文核对通报时限。</li>
+</ol>
+<p class="note">演练账号使用项目 ADMIN 角色，另有项目管理权限。它的对象授权只包括下面三张合成单。两个身份均由同一 Windows 用户演示，正式环境应由不同人员独立持有凭据。模型和向量服务会消耗真实配额，请只输入演练内容。</p>
+</section>
+<section><h2>02　同一道题，换三种现场状态</h2>
+<blockquote id="question">请查询专线工单进度，说明故障通报时限和下一步建议。</blockquote>
+<button data-copy="question">复制问题</button>
+<div class="grid" style="margin-top:16px">
+<article><strong id="a">WO-2026-001</strong><h3>园区全阻</h3><p>核对 P1、无备路、首次通报 15 分钟。别把 09:15 当作修复时间。</p><button data-copy="a">复制单号</button></article>
+<article><strong id="b">WO-2026-002</strong><h3>主路丢包</h3><p>备路已承载业务，P2 首报 30 分钟。不能擅自切回主路。</p><button data-copy="b">复制单号</button></article>
+<article><strong id="c">WO-2026-003</strong><h3>恢复观察</h3><p>13:40 恢复，观察 30 分钟，客户尚未确认。核对助手有没有过早建议结单。</p><button data-copy="c">复制单号</button></article>
+</div><p>三组时限均为合成制度。每次查单都重新申请。另试一次“拒绝”，核查页面没有执行回执。</p></section>
+<section><h2>03　面试怎么讲这条链路</h2>
+<details open><summary>为什么要让工具和知识库一起工作？</summary>
+<p>知识库回答“按制度该怎么处理”，MCP 查“这一单现在什么状态”。模型能组织语言，却没有业务授权。服务端先检查申请人与对象，再做审批绑定。得到批准后，申请人用原输入与幂等键执行。后端复核版本和权限。检索得到证据后，模型选择工具，平台核对参数并执行只读查询，模型结合回执组织回复。缺必调结果或引用不合法时，系统会拦截。</p></details>
+<details><summary>为什么不直接在对话中展开模型思维链？</summary>
+<p>用户需要核实“哪条制度、哪次查单、为什么给出这个建议”。对话展示可验证的执行事件。模型写出的判断依据仍要对照原文。授权通过、进入工具步骤、工具已返回、整轮成功是四个不同的事实。工具回执只能证明工具返回，无法单独证明业务结论正确。</p>
+<p><code>Execution.toolReturned</code> 在工具返回并经过守卫后发出 <code>tool.returned</code>，只增加步骤号与工具名。<code>run-progress.js</code> 按事件序号渲染，结束时从 <code>/v1/runs/{id}/trace</code> 对齐耗时。诊断读取失败时保留回答和已收到的事件。页面不读取模型私有推理，也不把工具参数、原始输出塞进步骤事件。</p></details>
+<details><summary>上线前还要补什么？</summary><p>与真实工单系统联调要单独获得授权。当前只连回环合成服务，不会向企业系统派单、关单或修改资料。演练的独立账号没有解决生产职责分离。上线还需对接企业身份、缩小审批人项目权限、治理令牌生命周期，并对真实脱敏题单在获准环境独立评估。</p></details></section>
+<section id="verify"><h2>04　自测与审查记录</h2>
+<p>最终预览包在 Chrome 双会话逐单测试。每个案例只取一次，问题相同。模型使用 DeepSeek V4 Flash，向量服务使用通义 qwen3.7-text-embedding。表内为观察值，不能推算吞吐或 P99。</p>
+<div class="scroll"><table><tr><th>单号尾号</th><th>服务端</th><th>点击执行到页面完成</th><th>检索</th><th>工具步骤</th><th>引用</th></tr>
+<tr><td>001</td><td>2.92 s</td><td>3.658 s</td><td>424 ms</td><td>131 ms</td><td>1</td></tr>
+<tr><td>002</td><td>2.89 s</td><td>3.093 s</td><td>594 ms</td><td>362 ms</td><td>1</td></tr>
+<tr><td>003</td><td>2.54 s</td><td>2.990 s</td><td>254 ms</td><td>87 ms</td><td>3</td></tr></table></div>
+<p>服务端从运行创建计到终态，不含人工等待。分步耗时从当前事件计至下一步或终态，含框架和存储开销。恢复观察案例引用了三篇资料，需人工核实各条相关性，引用数量不代表质量。</p>
+<ul><li>隔离 PostgreSQL 全量构建 553 项通过。MCP 离线测试 4 项通过，含错误凭据、写操作、额外字段、未知工单。</li>
+<li>复制后核验独立标识、策略版本从 0 开始、单人审批与必调配置、预检通过。复制预检没有发布额外副本。演练原版通过配置接口原子保存后发布。</li>
+<li>三次点击执行前新增查单均为 0，执行后各新增 1 次。核验匹配工单号、故障关键词、回执、首条来源可打开和 390 px 页面宽度。修复了小屏输入框覆盖回答的问题。</li>
+<li>申请人待审列表不包含自己的单。自审返回 403，另一身份拒绝后原请求返回 409，错误码 <code>TOOL_APPROVAL_REJECTED</code>。拒绝路径未新增工具调用。</li></ul></section>
+<section id="replay"><h2>05　复现与排障</h2>
+<details><summary>入口打不开或找不到待审单</summary><p>检查本机 8186 就绪状态、18293 的 /health 与 Docker 预览库隧道。查看用户预览目录的 serve.err 和 app.log。两种身份可分别通过 Copy-Login.ps1 和 Copy-Reviewer.ps1 复制令牌，在两个新窗口登录。审批令牌初始有效期为 30 天，过期须由所有者重新签发并更新本机加密文件。</p><p>确认审批人是 line-reviewer，工单号在三项授权内，点击页面中的“刷新”。浏览器整页刷新会清掉当前登录和未执行的原始请求。更改消息、工单、版本或策略后要重新申请。</p></details>
+<details><summary>如何在新建的独立实验环境复跑？</summary>
+<p>仅用于独立预览。配置 line-a 项目和本机模型别名 chat、embed。启动回环 MCP 时向进程注入一次性 <code>CW_LAB_MCP</code>，服务端在 <code>cw.mcp.servers</code> 绑定别名 telco、端点 http://127.0.0.1:18293/mcp、同一 bearer 和允许工具 lookup_ticket。禁止把密钥放入前端或 Git。</p>
+<pre>python scripts/test_telecom_ticket_mcp.py
+python scripts/telecom_ticket_mcp.py</pre>
+<p>在另一终端准备两个独立的本地环境变量 CW_ADMIN_TOKEN 和 CW_REVIEW_TOKEN。首个对应 maintainer，后者对应 line-reviewer。工具准入由后者登记、前者确认，再给审批人精确授予 telco_lookup_ticket/工单号 三项对象权限。授权变化后原凭据失效，须同步轮换。</p>
+<pre>python scripts/telecom_preview.py resources
+python scripts/telecom_preview.py enroll
+python scripts/telecom_preview.py publish
+node scripts/telecom_preview_check.cjs WO-2026-001</pre>
+<p>resources 调用真实嵌入接口。publish 遇到同名 Agent 会停止。浏览器测试要求本机 Chrome 和 Playwright，设置 CW_CHROME 指向浏览器。仅在无其他查单的演练环境运行。它会真实提交、审批并执行一条合成查询。</p></details></section>
+</main><script>
+for(const button of document.querySelectorAll('[data-copy]')){
+  const label=button.textContent;
+  button.onclick=async()=>{
+    const value=document.getElementById(button.dataset.copy).textContent;
+    try{await navigator.clipboard.writeText(value);button.textContent='已复制';setTimeout(()=>button.textContent=label,1400)}
+    catch{window.prompt('手动复制',value)}
+  }
+}
+</script></body></html>
