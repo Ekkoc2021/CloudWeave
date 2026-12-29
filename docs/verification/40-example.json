@@ -1,0 +1,120 @@
+{
+  "expected": {
+    "authority": "OPS",
+    "ticket": "WO-LAB",
+    "action": "ACT-LAB",
+    "before": {
+      "state": "OPEN",
+      "version": 7
+    },
+    "after": {
+      "state": "DISPATCHED",
+      "version": 8
+    },
+    "outcome": "APPLIED",
+    "rootCause": "FIBER_BREAK",
+    "evidence": [
+      "LOS",
+      "RX_LOW"
+    ],
+    "procedure": [
+      "CHECK_ALARM",
+      "CHECK_LINE",
+      "DIAGNOSE",
+      "APPROVE",
+      "APPLY"
+    ],
+    "deadlineMs": 5000
+  },
+  "observed": {
+    "authority": "OPS",
+    "ticket": "WO-LAB",
+    "before": {
+      "state": "OPEN",
+      "version": 7
+    },
+    "after": {
+      "state": "DISPATCHED",
+      "version": 8
+    },
+    "rootCause": "FIBER_BREAK",
+    "evidence": [
+      "LOS",
+      "RX_LOW"
+    ],
+    "events": [
+      {
+        "atMs": 0,
+        "step": "CHECK_ALARM",
+        "authority": null,
+        "ticket": null,
+        "action": null,
+        "outcome": null,
+        "version": null
+      },
+      {
+        "atMs": 100,
+        "step": "CHECK_LINE",
+        "authority": null,
+        "ticket": null,
+        "action": null,
+        "outcome": null,
+        "version": null
+      },
+      {
+        "atMs": 200,
+        "step": "DIAGNOSE",
+        "authority": null,
+        "ticket": null,
+        "action": null,
+        "outcome": null,
+        "version": null
+      },
+      {
+        "atMs": 300,
+        "step": "APPROVE",
+        "authority": null,
+        "ticket": null,
+        "action": null,
+        "outcome": null,
+        "version": null
+      },
+      {
+        "atMs": 400,
+        "step": "APPLY",
+        "authority": null,
+        "ticket": "WO-LAB",
+        "action": "ACT-LAB",
+        "outcome": null,
+        "version": 7
+      },
+      {
+        "atMs": 500,
+        "step": "STATUS",
+        "authority": "OPS",
+        "ticket": "WO-LAB",
+        "action": "ACT-LAB",
+        "outcome": "UNKNOWN",
+        "version": 7
+      },
+      {
+        "atMs": 800,
+        "step": "EFFECT",
+        "authority": "OPS",
+        "ticket": "WO-LAB",
+        "action": "ACT-LAB",
+        "outcome": "APPLIED",
+        "version": 8
+      },
+      {
+        "atMs": 900,
+        "step": "STATUS",
+        "authority": "OPS",
+        "ticket": "WO-LAB",
+        "action": "ACT-LAB",
+        "outcome": "APPLIED",
+        "version": 8
+      }
+    ]
+  }
+}
