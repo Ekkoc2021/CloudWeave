@@ -12,6 +12,10 @@
 
 ## 第 31–47 阶段 · Agent 评测中心
 
+**首次使用**　[从三题回放走到上线核验](docs/evaluation-start.html) · [22 篇参考资料与 39 项最新审查](docs/evaluation-review.html) · [40 个面试场景与追问](docs/evaluation-scenarios.html) · [整体回归记录](docs/verification/evaluation-review.txt)
+
+在线题集可选分项裁判，独立观察指令遵循、角色一致、清晰度和回答相关性。四项门槛可以提高，分项与综合分都要逐题有证据。只填写获准共享的判断标准，原单分协议继续可用。
+
 登录管理员账号，打开「评测中心」。第一次可以选择「载入合成示例」，保存新版本后依次提交合成基线 A 与同题复测 B。两轮回放无需外部模型。切换在线执行会使用发布应用和真实资源额度。
 
 | 学习顺序 | 实验与文档 | 自测和审查 |
@@ -36,7 +40,7 @@
 
 专项评测支持 9 个分析项。在页面选择样例，添加本人批次或预先脱敏的证据。持续评测默认关闭，需另一位项目负责人批准。准入检查使用实际在线批次、原评审和定时复测证据，确认通过后仍需人工执行发布。
 
-[对照 knowledge2 的 39 项交互审查](docs/evaluation-audit.html) 可按来源、状态与关键字检索。评测非平台 Agent 时，在“发起评测”选择“外部 Agent”，下载无标答清单。业务侧按[操作课](docs/evaluation-34.html)运行 [Python 采集器](scripts/evaluation_external.py) 后将采集结果导回同一题集。采集会产生业务调用，平台将其计作外部回放，不作为 LIVE 放量依据。
+[第 38 阶段历史审查](docs/evaluation-audit.html) 可按来源、状态与关键字检索。评测非平台 Agent 时，在“发起评测”选择“外部 Agent”，下载无标答清单。业务侧按[操作课](docs/evaluation-34.html)运行 [Python 采集器](scripts/evaluation_external.py) 后将采集结果导回同一题集。采集会产生业务调用，平台将其计作外部回放，不作为 LIVE 放量依据。
 
 [17 个管理操作与数据契约](docs/evaluation.openapi.json) · [参考资料取舍](docs/plan.md#评测中心) · [部署、对账与回退](deploy/production/runbook.md#评测中心) · [对照评审](scripts/evaluation_gate.py) · [加强准入检查](scripts/evaluation_admission.py) · [管理接口实测](docs/verification/47-pressure.json)
 

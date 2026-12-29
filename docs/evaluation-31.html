@@ -46,14 +46,14 @@ section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px s
 <h3>G-Eval 的概率归一化是什么？</h3>
 <p>换一个只输出数字的实验。供应方返回首个分数位置的候选概率，3 分占 0.2，5 分占 0.6，余下 0.2 不在已知分数候选中。先除以有效质量 0.8，再求加权平均。拖动滑块，把已有的 0.8 在两档之间重新分配。</p>
 <label>5 分的原始概率　<input type="range" min="0" max="80" step="1" value="60" id="prob"></label><output id="weighted"></output>
-<p><a href="../server/src/main/java/io/cloudweave/evaluation/GradeMath.java">GradeMath</a> 接受真实供应方格式的 logprobs，计算时先减掉最大对数概率以避免下溢。缺少候选概率时返回单分并标明原因。这里只是条件期望，候选集截断可能引入偏差。当前在线裁判走严格 JSON 单分，未假定模型提供概率。</p>
+<p><a href="../server/src/main/java/io/cloudweave/evaluation/GradeMath.java">GradeMath</a> 接受真实供应方格式的 logprobs，计算时先减掉最大对数概率以避免下溢。缺少候选概率时返回单分并标明原因。这里只是条件期望，候选集截断可能引入偏差。默认在线裁判采用严格 JSON 单分。<a href="evaluation-start.html#rubric">分项裁判</a>一次返回综合和四个维度的离散分，两种协议均不假定模型提供概率。</p>
 <details><summary>评分稳定就代表正确吗？</summary><p>同样偏向长答案的裁判可以每次都打出相近的错分。把业务盲标题留作校准集，先在不展示版本名称的条件下独立判分。分开统计误放、误杀与不同问法误差。比较成对答案时交换左右顺序，复核不一致的题。这里没有真实业务盲标结论。</p></details></section>
 <section id="oral"><small>05　/　验收与面试</small><h2>合上页面，讲出这条证据链</h2>
 <pre>mvn -f server/pom.xml "-Dtest=EvalInputsTest,EvalEngineTest,GradeMathTest" test</pre>
 <p>在仓库根目录执行。使用 JDK 21 和 Maven。这 27 项单测不需要业务系统或模型。先读<a href="../server/src/test/java/io/cloudweave/evaluation/EvalInputsTest.java">三题的 A/B 用例</a>，再看<a href="../server/src/test/java/io/cloudweave/evaluation/GradeMathTest.java">裁判异常输出用例</a>。</p>
 <details><summary>怎样在一分钟内讲清楚这套评测？</summary><p>先讲 QH82 这个失败样本，再画出 Question → Trace → Metric。精确事实交给规则，开放表达可选独立裁判。缺测要单列，失败留在分母。每段结论都能返回具体题号。最后给出一条误判风险，例如“不能使用 QH82”也会命中禁词。</p></details>
 <details><summary>同一个模型换个助手名字当裁判，可否叫独立验收？</summary><p>独立运行只分开了提示、执行、计费与记录。两个助手仍可能共用模型，错误会相关。要核对模型版本、准备独立标注并验证一致性。不能把规则分、裁判分和业务验收混为一个结论。</p></details></section>
-<footer><a href="verification/31-lab.txt">自测与审查</a><a href="guide.html#roadmap">学习路线</a><a href="evaluation-32.html">下一课 · 多维诊断</a></footer>
+<footer><a href="evaluation-start.html">第一次使用</a><a href="verification/31-lab.txt">自测与审查</a><a href="guide.html#roadmap">学习路线</a><a href="evaluation-32.html">下一课 · 多维诊断</a></footer>
 </main><script>const el=id=>document.getElementById(id);
 function update(i){
  const ok=i>0, stop=i===2;

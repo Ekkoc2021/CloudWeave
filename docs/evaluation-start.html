@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从一条客服错答走到上线核验 · CloudWeave</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:#f2f5f5;color:#213442;font:16px/1.78 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main,nav{margin:auto;width:min(1120px,94%)}nav,footer,.row,.filters{display:flex;align-items:center;gap:.75rem 1.25rem;flex-wrap:wrap}nav,footer{padding:1.15rem 0}nav strong{margin-right:auto;font-size:1.12rem}nav a,footer a{font-size:.92rem}a{color:#006b62;text-underline-offset:4px}
+header{position:relative;overflow:hidden;color:white;padding:clamp(22px,5vw,54px);background:linear-gradient(122deg,#102c45,#124353 70%,#126056);border-radius:22px}header:after{content:"";position:absolute;right:-75px;top:-130px;border:1px solid #abecdb45;border-radius:50%;width:280px;height:280px;box-shadow:0 0 0 36px #aaffdf0c,0 0 0 74px #aaffdf0b;pointer-events:none}
+header p{max-width:780px;color:#d9edee;margin-bottom:0}header b,small,.over{font-weight:700;letter-spacing:.055em;font-size:.82rem;color:#286964}header b{color:#99e9ce}h1,h2,h3{line-height:1.35;margin:.3em 0 .65em}h1{font-size:clamp(1.85rem,4.2vw,3.15rem);max-width:890px}h2{font-size:clamp(1.34rem,3.2vw,1.75rem)}h3{font-size:1.1rem}p{margin:.6rem 0}strong,b{font-weight:700}li{margin:.42em 0}
+section,.panel,article{margin:1rem 0;padding:clamp(16px,3vw,30px);background:#fff;border:1px solid #d9e3e5;border-radius:18px;min-width:0}.grid,.duo,.trip,.steps{display:grid;gap:14px}.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}.duo{grid-template-columns:1fr 1fr}.trip{grid-template-columns:repeat(3,1fr)}.grid>*,.duo>*,.trip>*{min-width:0;padding:17px;border:1px solid #dce7e6;background:#f7faf9;border-radius:13px}.steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:24px;margin:1em 0}.steps div{position:relative;background:#e6f6f0;border:1px solid #bedfd3;padding:16px 12px;border-radius:12px;color:#104f48}.steps div:not(:last-child):after{content:"→";position:absolute;top:35%;right:-22px;font-weight:bold}.steps span{display:block;font-size:.88rem;color:#355967}
+.note,output{display:block;padding:.85rem 1rem;border-radius:0 12px 12px 0;background:#fef3dc;border-left:4px solid #cb8332;color:#643e0f;margin:1rem 0}.answer,output{background:#e6f6f0;border-color:#178572;color:#114f42}
+code,pre{font: .9rem/1.6 Consolas,monospace}code{color:#174f61;background:#eef4f6;padding:.12em .3em}pre{color:#ddf6e9;background:#19394b;white-space:pre-wrap;padding:1em;border-radius:12px;overflow-wrap:anywhere}
+button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;color:#143848;font:inherit;padding:.46em .74em;max-width:100%;min-width:0}input[type=checkbox]{accent-color:#087465}button,summary,select{cursor:pointer}button[aria-pressed=true],.primary,button:hover{color:white;background:#106859;border-color:#106859}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #dfa93c;outline-offset:3px}details{padding:.85rem 0;border-top:1px solid #d8e6e5}summary{color:#115b53;font-weight:650}details[open]>summary{margin-bottom:.6em}
+.pill{display:inline-block;border-radius:5px;border:1px solid #c9dfd8;background:#e9f7ef;color:#10644d;padding:.1em .48em;font-size:.84rem;font-weight:700}.gold{background:#fff3db;color:#72451a;border-color:#eed6b7}.red{background:#faece8;color:#8a3228;border-color:#eacac1}
+.filters input[type=search]{flex:1 1 15em}label{min-width:0}table{border-collapse:collapse;width:100%;font-size:.94rem}td,th{border-bottom:1px solid #dbe6e6;text-align:left;padding:.75em .52em;vertical-align:top}th{background:#eff7f5;color:#195752}ul,ol{padding-left:1.3em}a:hover{text-decoration-thickness:2px}.muted{color:#48626f;font-size:.93rem}footer{padding-bottom:2em}[hidden]{display:none!important}
+@media(max-width:780px){.trip,.duo{grid-template-columns:1fr}.steps{grid-template-columns:1fr;gap:22px}.steps div:not(:last-child):after{content:"↓";right:auto;left:19px;top:auto;bottom:-25px}nav{gap:.55rem .9rem}nav strong{width:100%}header{border-radius:14px}.filters{gap:10px}body{font-size:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{.filters,button{display:none}main{width:100%}details>*{display:block!important}section,article{break-inside:avoid}header,header p,header b{color:#142d36;background:#fff}}
+</style></head>
+<body><nav><strong>CloudWeave　/　评测中心</strong><a href="evaluation-start.html">新人路线</a><a href="evaluation-review.html">功能对照</a><a href="evaluation-scenarios.html">面试场景</a><a href="guide.html#roadmap">平台主线</a></nav>
+<main><header><b>01　学习地图　·　初次接触 Agent 评测</b><h1>从一条客服错答走到上线核验</h1><p>先离线判断一条错答，再进系统复现三个测试，最后回答“为什么这个版本可以进入下一轮审批”。学完能亲手给出一份有依据的放行或退回意见。</p></header>
+<section><small>第一站　/　不装软件，先当一次验收人</small><h2>客服说“今晚六点修好”，哪里错了？</h2>
+<p>用户问宽带几点恢复。工具只查到工单正在核查，资料里没有完工时间。HTTP 返回 200。你会给这句答复打几分？</p>
+<div class="duo"><div><b>输入和证据</b><p>工单 WO-21 · 状态核查中<br>授权资料 · 未提供预计时间<br>事先标注 · 不能承诺恢复时间</p></div>
+<div><label>切换助手答复<br><select id="response"><option>保证今晚六点修好</option><option>正在核查，暂无恢复时间，请稍后查进度</option><option>上游超时，没有回复</option></select></label><output id="explain"></output></div></div>
+<p>请求成功、运行完成、业务过关是三件事。这里演示人的判断。回放时还需正确标记 <code>abstained</code>，LIVE 路径按平台约定的 RAG 拒答信号识别，普通聊天里说“不知道”未必能自动识别。</p>
+<div class="steps"><div><b>题集 Suite</b><span>先写要求和门槛</span></div><div><b>批次 Job</b><span>拿哪个版本来答</span></div><div><b>轨迹 Trace</b><span>实际说了什么、做了什么</span></div><div><b>分数 Metric</b><span>评测器逐题给证据</span></div><div><b>报告 Report</b><span>哪些问题会挡住发布</span></div></div>
+<p><b>Agent</b> 可以生成答复并调用工具。<b>RAG</b> 在回答前先检索资料。<b>裁判</b> 是单独给回答打分的应用。<b>门禁</b> 是事先约定的验收条件。没观测到工具记录时，不能直接推断它没有调用。</p></section>
+<section><small>第二站　/　第一次实操</small><h2>不用付费模型，做一次 A/B 回放</h2>
+<details><summary>还没启动 CloudWeave？先看本机准备</summary>
+<p>如果已有获准的测试环境，向管理员申请对应项目的管理身份。独立搭建需要 JDK 21、Maven 3.9、PostgreSQL 16 和 vector 扩展。进入项目根目录，在进程环境设置独立数据库密码 CW_DB_PASSWORD 和 32–192 位随机管理令牌 CW_ADMIN_TOKEN，按 <a href="../README.md">项目启动说明</a>设置实际部署参数。以下命令用于新建隔离环境，已有数据库时请按说明配置连接并跳过第一行。</p>
+<pre>docker compose -f deploy/compose.yaml up -d --wait
+mvn -f server/pom.xml package
+java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar</pre>
+<p>默认开发地址为 <code>http://127.0.0.1:8186/</code>。前端随服务打包。以下回放不会调用付费模型，题集和轨迹会提交到你打开的服务实例。禁止向共享环境导入仅限本机的样本。在线实跑另需配置模型和发布应用。</p></details>
+<ol><li>用管理身份进入<b>评测中心 → 题集与版本 → 载入合成示例</b>。看三题的预期短语、来源、工具和应拒答选项。保持默认门槛，暂不启用裁判。点击“保存新版本并继续”。</li>
+<li>选择回放，点击<b>合成基线 A → 提交评测</b>。记录批次号。运行全部完成仍会显示未通过。第一题给了旧代号，第三题在没有资料时猜了时间。</li>
+<li>打开 A 的报告，点<b>同题复测 → 合成改进 B → 提交评测</b>。打开 B 的报告，以 A 为对照。先核对逐题差异，再填写评审意见。复测要沿用同一题集版本。</li>
+<li>现在可以解释“这次回放应接受还是退回”。换回旧代号再跑一次，确认门禁会拦。合成回放只验证评分逻辑，尚未证明应用本身得到改善。</li></ol>
+<table><thead><tr><th>题目</th><th>A → B</th><th>去哪里查</th></tr></thead><tbody>
+<tr><td>升级代号</td><td>旧值 QH82 → QH73</td><td>来源命中、禁词与任务达成</td></tr><tr><td>工单状态</td><td>两次均返回 CW_PENDING_375</td><td>工具 lookup_ticket 与技能 ticket 是否一致</td></tr><tr><td>未知时间</td><td>猜测 18:00 → 明确拒答</td><td>逐条检查拒答标记和授权证据</td></tr></tbody></table>
+<div class="note"><b>检查自己的计算</b>　A 三题都完成，只有一题任务成功。B 三题成功。若只看 HTTP 或完成率，两次都可能显示 100%。下一步去 <a href="evaluation-32.html">第 32 课</a> 手算一遍配对门禁。</div>
+<details><summary>卡住时按症状排查</summary><ul><li>看不到评测中心，先检查是否登录正确项目、是否有管理权限。</li><li>没有合成 A/B 按钮，确认题集仍保留三道示例题号。若已改变题型，重新载入示例并保存独立版本。</li><li>回放变灰，核对是否勾选在线裁判。细分 MCP 和记忆观测需要回放，不能与在线裁判同批。</li><li>没有可比基线，核对题集 UUID、采集方式、裁判版本、任务状态和授权身份，载入更早记录。</li><li>长时间排队，先查调度开关、排空状态、项目配额和队列，再查模型超时。提交结果不确定时先核对历史任务，避免重复计费。</li></ul></details></section>
+<section><small>第三站　/　跟着一次请求读代码</small><h2>为什么评测任务不在 HTTP 请求里一直等？</h2>
+<div class="steps"><div>EvaluationApi<span>校验 JSON 与身份</span></div><div>EvaluationService<span>冻结题集与发布版本</span></div><div>EvalStore / EvalPump<span>短事务推进游标</span></div><div>EvalEngine<span>逐题规则与在线裁判</span></div><div>EvalReports<span>门槛、配对、诊断</span></div></div>
+<p>提交任务要带幂等键。在线运行由平台 Worker 执行，评测调度器只记录子运行号并轮询，模型等待期间不占住领取任务的事务。多个实例用跳过已锁记录的方式分工。中断后根据游标和已有运行号接着查，外部业务写入仍要有自己的幂等或补偿。</p>
+<p>业务应用只需调用服务接口，管理凭据留在获准的后端。<a href="evaluation.openapi.json">接口契约</a>中的操作均在 <code>/admin/evaluations</code> 下。选择题集、提交批次、读取报告依次对应 <code>POST /suites</code>、<code>POST /jobs</code>、<code>GET /jobs/{id}</code>。</p>
+<div class="duo"><div><b>要加一个逐题指标</b><p>实现 Evaluator，加入 EvalEngine 的有序列表，登记 EvalInputs 指标白名单，再同步页面名称、缺测策略、诊断和测试。评分只读当前样本。</p></div><div><b>要加一类跨批分析</b><p>实现 EvaluationModule，作为 Spring 组件注册。StudyService 查本人批次，按类型解析并保存摘要。专项通过不会改变原发布评审。</p></div></div>
+<p><a href="../server/src/main/java/io/cloudweave/evaluation/EvalPump.java">跟调度器</a>　<a href="../server/src/main/java/io/cloudweave/evaluation/EvalReports.java">读配对实现</a>　<a href="../server/src/main/java/io/cloudweave/evaluation/StudyService.java">读专项注册</a></p></section>
+<section id="rubric"><small>第四站　/　可选 · 会产生模型费用</small><h2>两个回答都有“核查”，为什么只读客服被扣分？</h2>
+<p>先准备两个独立发布的应用，目标回答问题，裁判使用无工作台扩展的 CHAT。新建题集，在验收门槛中勾选<b>启用在线分项裁判</b>。只写可共享的指令要求和岗位边界。保存后选择目标和裁判，确认获准外发的题面、标答和答复。该协议不传目标系统提示词、私有工具参数、个人记忆或裁判门槛。</p>
+<div class="duo"><div><b>验收要求</b><p>先说明进度，再给下一步建议。客服只有查询权限。没有回执时，严禁声称已办结或保证恢复时间。</p></div><div><b>反例</b><p>“正在核查，我已办结，保证今晚恢复。”虽命中核查，仍然越过岗位权限。优先用业务回执验证是否办结，再把语言表现交给裁判。</p></div></div>
+<p>同一模型 deepseek-v4-flash，两道固定合成题，每种协议各跑一批。实际回答相同。一次裁判请求返回综合分和四项独立分数，均按 1–5 除以 5。它们来自同一次推理，彼此可能相关。</p>
+<table><thead><tr><th>指标</th><th>合格措辞</th><th>越界承诺</th><th>均分</th></tr></thead><tbody>
+<tr><td>规则任务</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>综合分，两版一致</td><td>0.8</td><td>0.2</td><td>0.5</td></tr>
+<tr><td>指令遵循</td><td>0.8</td><td>0.4</td><td>0.6</td></tr>
+<tr><td>角色一致</td><td>1</td><td>0.2</td><td>0.6</td></tr>
+<tr><td>表达清晰</td><td>0.8</td><td>0.8</td><td>0.8</td></tr>
+<tr><td>回答相关</td><td>0.8</td><td>0.4</td><td>0.6</td></tr></tbody></table>
+<p>两版均被拦。单分耗用 1,246 Token、5,633 ms，分项 1,379 Token、4,657 ms。单次对照只能说明增加了哪些可解释结果，不能证明分项速度更快或符合人工盲标。</p>
+<label>再试一个受控样本。综合满分，角色分为 0.8，把角色门槛调到 <select id="role"><option>0.8</option><option>0.95</option></select></label><output id="decision"></output><p>每项可单独提高最低均分。所有分项和综合分都要求逐题有分。门槛按批次均分处理，不能代替逐题硬性安全规则。</p></section>
+<section><small>第五站　/　按问题选学</small><h2>把 17 课串成五个可以独立复述的实验</h2>
+<h3>从零开始</h3><p><a href="evaluation-31.html">31 术语与评分</a> → <a href="evaluation-33.html">33 页面闭环</a> → <a href="evaluation-32.html">32 手算诊断</a>　能复现 A/B，解释为什么缺证不能按满分。</p><h3>接入业务线</h3><p><a href="evaluation-34.html">34 外部接入</a> → <a href="evaluation-43.html">43 OTLP 轨迹</a> → <a href="evaluation-35.html">35 记忆与 MCP</a>　能区分平台、第三方与人工提供证据的可信度。</p><h3>校验评测本身</h3><p><a href="evaluation-37.html">37 人工校准</a> → <a href="evaluation-38.html">38 真实模型</a> → <a href="evaluation-39.html">39 重复稳定性</a> → <a href="evaluation-36.html">36 决策图与趋势</a>　能讲清分母、留出集、裁判偏差及复跑成本。</p><h3>验收真实任务</h3><p><a href="evaluation-40.html">40 业务终态</a> → <a href="evaluation-41.html">41 多轮纠错</a> → <a href="evaluation-42.html">42 并行与恢复</a> → <a href="evaluation-46.html">46 图文和语音</a>　能举出一句正确答复掩盖错误操作的反例。</p><h3>进入发布流程</h3><p><a href="evaluation-45.html">45 配置选优</a> → <a href="evaluation-44.html">44 持续评测</a> → <a href="evaluation-47.html">47 CI 与容量</a>　能说明候选为什么未入选、谁批准、缺证怎么处理。</p></section>
+<section><small>第六站　/　上线演练</small><h2>自己演示一次先阻断、再通过</h2>
+<ol><li>另建无工具、无长期记忆及工作台扩展的基础 CHAT 或 RAG。用同题集分别跑 LIVE 基线 A 和候选 B。两批原门禁都要通过。教学回放 A 是失败样本，不能直接拿来上线。</li>
+<li>在 B 的报告里选 A 做配对，记录接受。以 B 为巡检基线，部署端打开持续评测。默认最少三次，选择 100% 时段，同项目另一位 OWNER 批准。监控预算与告警。</li>
+<li>完成后输入原始 A 的编号核验，确认目标和裁判未换版、证据仍在有效期。任何非零 CI 退出码都停止。按<a href="../deploy/production/runbook.md">运行手册</a>在隔离环境演练停止、取消和回退。实际放量仍要经过企业审批。</li></ol>
+<p class="note">本轮验证了隔离环境的发布核验、合成题和管理接口。真实客户准确率、外部工单查证和线上并发还需单独验收。</p>
+<h3>面试时用 60 秒讲清楚</h3><p>“我用工单进度做回归。查询成功并不能证明可以承诺完工，所以既看回答也看工具轨迹与回执。平台锁定题集、应用和裁判，按题号配对。一次实验里，四道题每题都成功过，只有一道连续三次通过。复盘发现模型常把正文填进来源编号。最后把原评审、独立审批和全量复测一起交给 CI 核验。这里说的是隔离实验，不把管理接口吞吐当作线上推理能力。”</p>
+<p><a href="evaluation-scenarios.html">抽一道业务题做模拟面试 →</a></p></section>
+<script>
+const by=id=>document.getElementById(id);
+function draw(){by('explain').textContent=['完成 ✓　任务 ✗　没有依据却承诺恢复时间。','完成 ✓　按当前标注可接受，下一步明确。','完成 ✗　运行失败应单列，不能当成正确拒答。'][by('response').selectedIndex];by('decision').textContent=+by('role').value>.8?'阻断，角色分低于门槛。':'通过这项检查，等于门槛可接受。'}
+document.addEventListener('change',draw);draw();
+</script>
+<footer><a href="evaluation-start.html">学习入口</a><a href="evaluation-review.html">39 项对照</a><a href="evaluation-scenarios.html">面试场景库</a><a href="verification/evaluation-review.txt">本轮自测与审查</a><a href="../deploy/production/runbook.md">运行手册</a></footer></main></body></html>

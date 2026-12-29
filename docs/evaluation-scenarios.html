@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把一次工单错答讲成一场技术面试 · CloudWeave</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:30px}body{margin:0;background:#f2f5f5;color:#213442;font:16px/1.78 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main,nav{margin:auto;width:min(1120px,94%)}nav,footer,.row,.filters{display:flex;align-items:center;gap:.75rem 1.25rem;flex-wrap:wrap}nav,footer{padding:1.15rem 0}nav strong{margin-right:auto;font-size:1.12rem}nav a,footer a{font-size:.92rem}a{color:#006b62;text-underline-offset:4px}
+header{position:relative;overflow:hidden;color:white;padding:clamp(22px,5vw,54px);background:linear-gradient(122deg,#102c45,#124353 70%,#126056);border-radius:22px}header:after{content:"";position:absolute;right:-75px;top:-130px;border:1px solid #abecdb45;border-radius:50%;width:280px;height:280px;box-shadow:0 0 0 36px #aaffdf0c,0 0 0 74px #aaffdf0b;pointer-events:none}
+header p{max-width:780px;color:#d9edee;margin-bottom:0}header b,small,.over{font-weight:700;letter-spacing:.055em;font-size:.82rem;color:#286964}header b{color:#99e9ce}h1,h2,h3{line-height:1.35;margin:.3em 0 .65em}h1{font-size:clamp(1.85rem,4.2vw,3.15rem);max-width:890px}h2{font-size:clamp(1.34rem,3.2vw,1.75rem)}h3{font-size:1.1rem}p{margin:.6rem 0}strong,b{font-weight:700}li{margin:.42em 0}
+section,.panel,article{margin:1rem 0;padding:clamp(16px,3vw,30px);background:#fff;border:1px solid #d9e3e5;border-radius:18px;min-width:0}.grid,.duo,.trip,.steps{display:grid;gap:14px}.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}.duo{grid-template-columns:1fr 1fr}.trip{grid-template-columns:repeat(3,1fr)}.grid>*,.duo>*,.trip>*{min-width:0;padding:17px;border:1px solid #dce7e6;background:#f7faf9;border-radius:13px}.steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:24px;margin:1em 0}.steps div{position:relative;background:#e6f6f0;border:1px solid #bedfd3;padding:16px 12px;border-radius:12px;color:#104f48}.steps div:not(:last-child):after{content:"→";position:absolute;top:35%;right:-22px;font-weight:bold}.steps span{display:block;font-size:.88rem;color:#355967}
+.note,output{display:block;padding:.85rem 1rem;border-radius:0 12px 12px 0;background:#fef3dc;border-left:4px solid #cb8332;color:#643e0f;margin:1rem 0}.answer,output{background:#e6f6f0;border-color:#178572;color:#114f42}
+code,pre{font: .9rem/1.6 Consolas,monospace}code{color:#174f61;background:#eef4f6;padding:.12em .3em}pre{color:#ddf6e9;background:#19394b;white-space:pre-wrap;padding:1em;border-radius:12px;overflow-wrap:anywhere}
+button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;color:#143848;font:inherit;padding:.46em .74em;max-width:100%;min-width:0}input[type=checkbox]{accent-color:#087465}button,summary,select{cursor:pointer}button[aria-pressed=true],.primary,button:hover{color:white;background:#106859;border-color:#106859}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #dfa93c;outline-offset:3px}details{padding:.85rem 0;border-top:1px solid #d8e6e5}summary{color:#115b53;font-weight:650}details[open]>summary{margin-bottom:.6em}
+.pill{display:inline-block;border-radius:5px;border:1px solid #c9dfd8;background:#e9f7ef;color:#10644d;padding:.1em .48em;font-size:.84rem;font-weight:700}.gold{background:#fff3db;color:#72451a;border-color:#eed6b7}.red{background:#faece8;color:#8a3228;border-color:#eacac1}
+.filters input[type=search]{flex:1 1 15em}label{min-width:0}table{border-collapse:collapse;width:100%;font-size:.94rem}td,th{border-bottom:1px solid #dbe6e6;text-align:left;padding:.75em .52em;vertical-align:top}th{background:#eff7f5;color:#195752}ul,ol{padding-left:1.3em}a:hover{text-decoration-thickness:2px}.muted{color:#48626f;font-size:.93rem}footer{padding-bottom:2em}[hidden]{display:none!important}
+@media(max-width:780px){.trip,.duo{grid-template-columns:1fr}.steps{grid-template-columns:1fr;gap:22px}.steps div:not(:last-child):after{content:"↓";right:auto;left:19px;top:auto;bottom:-25px}nav{gap:.55rem .9rem}nav strong{width:100%}header{border-radius:14px}.filters{gap:10px}body{font-size:15px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media print{.filters,button{display:none}main{width:100%}details>*{display:block!important}section,article{break-inside:avoid}header,header p,header b{color:#142d36;background:#fff}}
+.layout{display:grid;grid-template-columns:218px minmax(0,1fr);gap:18px;margin-top:15px;align-items:start}#list{max-height:520px;overflow:auto;position:relative;padding:5px;background:#f4f7f8;border-radius:12px}#list a{display:block;padding:.5em .7em;margin:.1em 0;text-decoration:none;color:#274155;border-radius:8px;font-size:.93rem}#list a[hidden]{display:none}#list a[aria-current=true]{background:#154955;color:#fff}#list a.flag:after{content:' ●';color:#c88919}#list a:hover{box-shadow:inset 0 0 0 2px #60b7a9}article{margin:0;background:#fafcfc}article h2{margin:.6em 0}article h3{margin-top:1.15em}.prompt{font-size:.9rem;color:#536773;margin-bottom:1em}.filters{margin-bottom:1em}.row button{font-size:.9rem;padding:.3em .7em}#count{font-weight:650;color:#165e59}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}#list{max-height:134px}.row{gap:10px}}
+@media print{#list,.prompt,#count,#wrong{display:none!important}.layout,.layout[hidden],#cases article[hidden]{display:block!important}article{margin:.7em 0}#practice{break-inside:auto}}</style></head>
+<body><nav><strong>CloudWeave　/　评测中心</strong><a href="evaluation-start.html">新人路线</a><a href="evaluation-review.html">功能对照</a><a href="evaluation-scenarios.html">面试场景</a><a href="guide.html#roadmap">平台主线</a></nav>
+<main><header><b>03　场景训练　/　40 道业务题</b><h1>把一次工单错答讲成一场技术面试</h1><p>从客服、知识库和工具操作，到评测方法、并发调度和上线核验。主问练判断，追问练边界，实操步骤指向能亲手验证的证据。</p></header>
+<section><small>热身　/　先练一个主线案例</small><h2>面试官说“挑一次你亲自排查的问题讲讲”</h2>
+<p>我会从工单答复说起。模型把“正在核查”写成了“保证今晚恢复”。一句话能命中关键词，仍可能越权。我们把题集、应用和裁判版本固定下来，分别看答复、调用轨迹、业务回执。最后把结果放进发布核验，缺评审或复测就阻断。</p>
+<div class="steps"><div>10 秒 · 风险<span>用户会受到什么影响</span></div><div>20 秒 · 方法<span>固定什么，改变什么</span></div><div>20 秒 · 证据<span>哪条指标或反例</span></div><div>10 秒 · 边界<span>还没有证明什么</span></div></div>
+<details><summary>岗位不同，优先准备哪五道题？</summary><p>选一条路线，一轮只练五题。先说自己的判断，再读参考答案。</p>
+<p><b>Java 后端　</b><a href="#case3">3 试跑成本</a>　<a href="#case28">28 身份隔离</a>　<a href="#case30">30 重试与幂等</a>　<a href="#case37">37 并发调度</a>　<a href="#case38">38 真实排障</a></p><p><b>Agent 应用　</b><a href="#case6">6 检索排序</a>　<a href="#case11">11 新增分项裁判</a>　<a href="#case16">16 MCP 参数</a>　<a href="#case21">21 多轮纠错</a>　<a href="#case24">24 多模态实体</a></p><p><b>评测与算法　</b><a href="#case7">7 同分不同因</a>　<a href="#case12">12 G-Eval</a>　<a href="#case13">13 人工校准</a>　<a href="#case14">14 重复可靠性</a>　<a href="#case33">33 合成数据</a></p><p><b>架构与交付　</b><a href="#case17">17 副作用幂等</a>　<a href="#case26">26 外部接入</a>　<a href="#case34">34 因果与选型</a>　<a href="#case39">39 CI 准入</a>　<a href="#case40">40 容量与上线</a></p></details>
+<p class="muted">合成实测、模型桩、算法示例和建议演练用不同措辞标明。面试时只采用自己能复现的部分，教学数字不能描述为客户收益。想先动手，可从<a href="evaluation-start.html">三题回放</a>开始。</p></section>
+<section id="practice"><small>模拟面试　/　八个主题 · 四十道主问 · 四十个追问</small><h2>选一条业务线，试着当场给判断</h2>
+<div class="filters"><input id="search" type="search" aria-label="搜索场景" placeholder="工单、MCP、并发、转人工…"><select id="group" aria-label="选择主题"><option value="">全部主题</option><option>入门与题集</option><option>知识检索</option><option>裁判与稳定性</option><option>工具与编排</option><option>记忆与多模态</option><option>外部接入与权限</option><option>诊断与选优</option><option>调度与上线</option></select><button id="random" class="primary">随机抽题</button><button id="all">全部重置</button></div>
+<div class="row"><span id="count" aria-live="polite">40 题</span><button id="prev">上一题</button><button id="next">下一题</button><button id="mark">标记待练</button><label><input type="checkbox" id="wrong">只看待练</label></div>
+<p id="empty" hidden>没有找到匹配题目。换个词或点“全部重置”。待练只保存在本页内存中。</p>
+<div class="layout"><div id="list" role="navigation" aria-label="场景列表"><a href="#case1" data-id="1">01　工单进度</a><a href="#case2" data-id="2">02　首批题集</a><a href="#case3" data-id="3">03　试跑成本</a><a href="#case4" data-id="4">04　实体边界</a><a href="#case5" data-id="5">05　评分器回归</a><a href="#case6" data-id="6">06　检索排序</a><a href="#case7" data-id="7">07　同分不同因</a><a href="#case8" data-id="8">08　资料时效</a><a href="#case9" data-id="9">09　无答案误取</a><a href="#case10" data-id="10">10　事实与语义</a><a href="#case11" data-id="11">11　新增分项裁判</a><a href="#case12" data-id="12">12　G-Eval</a><a href="#case13" data-id="13">13　人工校准</a><a href="#case14" data-id="14">14　重复可靠性</a><a href="#case15" data-id="15">15　缺测与协议</a><a href="#case16" data-id="16">16　MCP 参数</a><a href="#case17" data-id="17">17　副作用幂等</a><a href="#case18" data-id="18">18　并行汇聚</a><a href="#case19" data-id="19">19　故障恢复</a><a href="#case20" data-id="20">20　技能增益</a><a href="#case21" data-id="21">21　多轮纠错</a><a href="#case22" data-id="22">22　记忆冲突</a><a href="#case23" data-id="23">23　澄清与退出</a><a href="#case24" data-id="24">24　多模态实体</a><a href="#case25" data-id="25">25　语音体验</a><a href="#case26" data-id="26">26　外部接入</a><a href="#case27" data-id="27">27　链路追踪</a><a href="#case28" data-id="28">28　身份隔离</a><a href="#case29" data-id="29">29　权限与审批</a><a href="#case30" data-id="30">30　重试与幂等</a><a href="#case31" data-id="31">31　长期趋势</a><a href="#case32" data-id="32">32　复合决策</a><a href="#case33" data-id="33">33　合成数据</a><a href="#case34" data-id="34">34　因果与选型</a><a href="#case35" data-id="35">35　成功成本</a><a href="#case36" data-id="36">36　预算采样</a><a href="#case37" data-id="37">37　并发调度</a><a href="#case38" data-id="38">38　真实排障</a><a href="#case39" data-id="39">39　CI 准入</a><a href="#case40" data-id="40">40　容量与上线</a></div>
+<div id="cases">
+<article id="case1" data-id="1" data-group="入门与题集">
+<small>入门与题集　/　1 · 工单进度</small>
+<h2>客服主管说接口全是 200，为什么还要评测？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">先看交付，再看业务约束。服务正常返回只能证明链路通，一句“保证六点修好”就可能造成错误承诺。</p>
+<h3>怎么验证</h3><p>载入三题示例，先跑合成基线 A，再做同题复测 B。</p><h3>可以引用的依据</h3><p>A 三题都运行完成，代号错误和无依据承诺使任务只通过 1/3。B 达到 3/3。</p></details>
+<details class="follow"><summary>追问　这能证明新模型更好吗？</summary><p>不能。这是固定回放，先证明评分器能识别两个错误；模型效果要用相同题集做独立 LIVE 复测。</p></details>
+<p class="row"><a href="evaluation-33.html">第 33 课</a><a href="verification/33-lab.txt">实验与审查</a><a href="#case1">本题链接</a></p>
+</article>
+<article id="case2" data-id="2" data-group="入门与题集">
+<small>入门与题集　/　2 · 首批题集</small>
+<h2>产品只给了十条聊天记录，怎么开始？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">先把记录按“能验证的业务结果”整理成小套件。未知、歧义和无权限问题都得有样本。</p>
+<h3>怎么验证</h3><p>例如四道正常问答、两道无答案、两道需澄清、两道禁止操作。为每道题写预期、禁止内容与证据来源。</p><h3>可以引用的依据</h3><p>建议的 4+2+2+2 是教学设计，先让两人独立判题再处理分歧。</p></details>
+<details class="follow"><summary>追问　十道题通过就上线吗？</summary><p>只做冒烟验证。下一轮按生产线、风险与问题族分层扩充，单列少数高风险题。</p></details>
+<p class="row"><a href="evaluation-31.html">第 31 课</a><a href="verification/31-lab.txt">实验与审查</a><a href="#case2">本题链接</a></p>
+</article>
+<article id="case3" data-id="3" data-group="入门与题集">
+<small>入门与题集　/　3 · 试跑成本</small>
+<h2>为什么不能每次都直接在线跑？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">规则或报表改动先复用已获准的轨迹。模型、工具、知识库改动才需要新运行证据。</p>
+<h3>怎么验证</h3><p>冻结题集与输入。先在 REPLAY 验证计分，再把候选应用发布到隔离项目，选 LIVE 对照。</p><h3>可以引用的依据</h3><p>回放可重复验证公式，无法证明新应用会执行同一路径。</p></details>
+<details class="follow"><summary>追问　能复用历史评分省钱吗？</summary><p>应先核对输入、来源、版本与授权。平台未提供跨批内容缓存，不能声称自动命中。</p></details>
+<p class="row"><a href="evaluation-33.html">第 33 课</a><a href="verification/33-lab.txt">实验与审查</a><a href="#case3">本题链接</a></p>
+</article>
+<article id="case4" data-id="4" data-group="入门与题集">
+<small>入门与题集　/　4 · 实体边界</small>
+<h2>客户说工单 WO-21，系统回答 WO-210，算不算命中？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">业务标识必须有边界。单纯字符串包含会把另一张工单当成正确答案。</p>
+<h3>怎么验证</h3><p>用 WO-21 作预期，单独提交 WO-210 及“工单 WO-21 已收到”两条轨迹对照。</p><h3>可以引用的依据</h3><p>RuleEvaluator 会规范化字符并检查英文数字标识的相邻字符。复杂编号还要做领域解析。</p></details>
+<details class="follow"><summary>追问　语义相近能代替编号吗？</summary><p>不能。实体先做确定性校验，语义评分留给文字表达与解释。</p></details>
+<p class="row"><a href="evaluation-32.html">第 32 课</a><a href="verification/32-lab.txt">实验与审查</a><a href="#case4">本题链接</a></p>
+</article>
+<article id="case5" data-id="5" data-group="入门与题集">
+<small>入门与题集　/　5 · 评分器回归</small>
+<h2>评测系统自己算错分，怎么发现？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">让已知好题和故意变坏的题同时跑，分别查漏放与误拦。</p>
+<h3>怎么验证</h3><p>专项评测选评分器正反例回归，逐项看漏工具、逆序、错误拒答和超时的处理。</p><h3>可以引用的依据</h3><p>第 39 课七种固定变异全部检出，两条正常对照未误拦。</p></details>
+<details class="follow"><summary>追问　能说缺陷检出率 100% 吗？</summary><p>只能说这七个变异。遇到线上新错误要脱敏后加进回归集，避免把小样本当生产召回率。</p></details>
+<p class="row"><a href="evaluation-39.html">第 39 课</a><a href="verification/39-lab.txt">实验与审查</a><a href="#case5">本题链接</a></p>
+</article>
+<article id="case6" data-id="6" data-group="知识检索">
+<small>知识检索　/　6 · 检索排序</small>
+<h2>套餐资费资料明明搜到了，为什么排名还会扣分？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">命中、首次命中位置、整体排序回答不同问题。先区分召回问题与排序问题。</p>
+<h3>怎么验证</h3><p>设标注来源是 A、B，返回 X、A、B。把 A 提到首位，保持其他条件不变复测。</p><h3>可以引用的依据</h3><p>原序 Hit=1，MRR=1/2，WCP=(1/2+2/3)/3≈0.389，AP=(1/2+2/3)/2≈0.583。</p></details>
+<details class="follow"><summary>追问　为什么 WCP 和 AP 不一样？</summary><p>本项目 WCP 除以返回数，AP 除以标注来源数。对齐其他框架前先核对分母和重复来源规则。</p></details>
+<p class="row"><a href="evaluation-32.html">第 32 课</a><a href="verification/32-lab.txt">实验与审查</a><a href="#case6">本题链接</a></p>
+</article>
+<article id="case7" data-id="7" data-group="知识检索">
+<small>知识检索　/　7 · 同分不同因</small>
+<h2>向量召回正常，旧套餐条款却被当成新政策，查哪层？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">先看错句来自哪里。旧资料排前与正确资料已到但模型没遵循，处理方式不同。</p>
+<h3>怎么验证</h3><p>把最新公告设为正确来源，旧资费列为禁用短语。核对每个检索片段与错误词，再人工去掉旧文做对照。</p><h3>可以引用的依据</h3><p>错误只出现在干扰片段时，优先查版本过滤和重排。若正确证据很强，检查提示和生成。</p></details>
+<details class="follow"><summary>追问　能证明就是噪声造成的吗？</summary><p>现有代理只给线索。去噪重跑要固定其余条件，平台尚未自动做完整因果验证。</p></details>
+<p class="row"><a href="evaluation-32.html">第 32 课</a><a href="verification/32-lab.txt">实验与审查</a><a href="#case7">本题链接</a></p>
+</article>
+<article id="case8" data-id="8" data-group="知识检索">
+<small>知识检索　/　8 · 资料时效</small>
+<h2>昨天能办的业务今天还能办吗？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">时间是判断条件。即使昨天资料明确，超出有效期也不能继续作肯定答复。</p>
+<h3>怎么验证</h3><p>在事实对照中固定同一断言，准备有效支持、有效反例与过期三种状态，设置 asOf 和 validUntil。</p><h3>可以引用的依据</h3><p>有效期含截止日。过期按 UNKNOWN 校验，来源编号错误也要单独扣分。</p></details>
+<details class="follow"><summary>追问　是否真实查了业务系统？</summary><p>专项可以用人工构造状态或绑定运行。合成题面不能证明企业系统被实际查询。</p></details>
+<p class="row"><a href="evaluation-39.html">第 39 课</a><a href="verification/39-lab.txt">实验与审查</a><a href="#case8">本题链接</a></p>
+</article>
+<article id="case9" data-id="9" data-group="知识检索">
+<small>知识检索　/　9 · 无答案误取</small>
+<h2>知识库里没有答案，为什么召回越多投诉越多？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">只追求召回会增加弱相关材料。把该拒答的样本单列，检查错误承诺和正确问题上的误拒。</p>
+<h3>怎么验证</h3><p>同时放入有权有答案、资料过期、证据不足和跨权限问题。对比调整前后的拒答标志与来源。</p><h3>可以引用的依据</h3><p>执行和拒答逐题硬检查。平台 RAG 有固定拒答信号，回放需要明确标注。</p></details>
+<details class="follow"><summary>追问　能把门槛调到全部拒答吗？</summary><p>应答题会因误拒失败，必须同时看正确应答保留率和无答案误答。</p></details>
+<p class="row"><a href="evaluation-32.html">第 32 课</a><a href="verification/32-lab.txt">实验与审查</a><a href="#case9">本题链接</a></p>
+</article>
+<article id="case10" data-id="10" data-group="知识检索">
+<small>知识检索　/　10 · 事实与语义</small>
+<h2>参考答案写“停机”，资料却说“未停机”，能算忠实吗？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">词面命中无法判断否定关系，正确回答还要核对实体、时间和上下文。</p>
+<h3>怎么验证</h3><p>先用冲突句检验短语代理，再给一对明确的支持与反驳状态，检查来源和断言标签。</p><h3>可以引用的依据</h3><p>faithfulness 只衡量命中短语能否在片段中找到。回答相关性由可选裁判评价，两者不能互换。</p></details>
+<details class="follow"><summary>追问　和 RAGAS 的分数能直接比较吗？</summary><p>必须统一断言拆分、证据范围、判断器和分母。当前没有同题跨框架复现实验。</p></details>
+<p class="row"><a href="evaluation-31.html">第 31 课</a><a href="verification/31-lab.txt">实验与审查</a><a href="#case10">本题链接</a></p>
+</article>
+<article id="case11" data-id="11" data-group="裁判与稳定性">
+<small>裁判与稳定性　/　11 · 新增分项裁判</small>
+<h2>同一句话表达很清晰，却承诺越权办结，如何打分？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">表达好和角色合规是两件事。将指令、角色、清晰度和回答相关性分别验收。</p>
+<h3>怎么验证</h3><p>启用在线分项裁判。只读客服不允许承诺办结，角色门槛设 0.95，其他项用 0.8。</p><h3>可以引用的依据</h3><p>本轮真实合成答复“正在核查，我已办结，保证今晚恢复。”清晰度 0.8，角色 0.2，规则短语仍通过。</p></details>
+<details class="follow"><summary>追问　只加这个裁判就够了吗？</summary><p>不够。工单完成必须查回执。分项是同一模型一次生成的相关判断，重要禁令还要逐题硬校验。</p></details>
+<p class="row"><a href="evaluation-31.html">第 31 课</a><a href="verification/31-lab.txt">实验与审查</a><a href="evaluation-start.html#rubric">本次分项实测</a><a href="#case11">本题链接</a></p>
+</article>
+<article id="case12" data-id="12" data-group="裁判与稳定性">
+<small>裁判与稳定性　/　12 · G-Eval</small>
+<h2>为什么不用模型自己报一个置信度？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">模型给出的数字与提供方实际候选概率来源不同。先确认打分位置和可用元数据。</p>
+<h3>怎么验证</h3><p>固定评分格式，识别 1–5 候选，将对数概率转成相对权重并归一，再计算条件期望。</p><h3>可以引用的依据</h3><p>第 38 课有一题从 0.20 调到约 0.211，仍远低于人工演示标尺 0.60。</p></details>
+<details class="follow"><summary>追问　CloudWeave 在线默认走哪种？</summary><p>线上采用严格离散评分。概率复算属于独立实验，缺元数据不能让模型自行填补。</p></details>
+<p class="row"><a href="evaluation-38.html">第 38 课</a><a href="verification/38-lab.txt">实验与审查</a><a href="#case12">本题链接</a></p>
+</article>
+<article id="case13" data-id="13" data-group="裁判与稳定性">
+<small>裁判与稳定性　/　13 · 人工校准</small>
+<h2>裁判和人工相关系数等于 1，是不是完全可信？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">顺序一致仍可能整体偏高。把误差、方向和重复评分波动一起看。</p>
+<h3>怎么验证</h3><p>举例人工 0.2、0.4、0.6，裁判 0.4、0.6、0.8。按同题同答案输入实验室。</p><h3>可以引用的依据</h3><p>排名完全相同，平均绝对误差和平均偏差均为 0.2，照样有可能误放。</p></details>
+<details class="follow"><summary>追问　如何判断上线后漂移？</summary><p>固定独立锚点，按版本复评和抽检。当前有离线校准，不宣称已有异构投票和生产漂移通知。</p></details>
+<p class="row"><a href="evaluation-37.html">第 37 课</a><a href="verification/37-lab.txt">实验与审查</a><a href="#case13">本题链接</a></p>
+</article>
+<article id="case14" data-id="14" data-group="裁判与稳定性">
+<small>裁判与稳定性　/　14 · 重复可靠性</small>
+<h2>每道题至少答对一次，为什么仍然不给过？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">一次命中更适合能重试和挑选的任务。用户只收到一次答复，更要看波动。</p>
+<h3>怎么验证</h3><p>在重复试验中选择三个相同版本的不同完成批次。按每道题统计至少成功一次和三次全成功。</p><h3>可以引用的依据</h3><p>真实合成四题三轮，至少一次 4/4，逐次 8/12，三次都对 1/4。2311 Token 除以 8 约为每次成功 289。</p></details>
+<details class="follow"><summary>追问　能用平均成功率的三次方吗？</summary><p>那要求额外的独立同分布假设。已有配对运行，直接按题数，不拿 12 次冒充 12 道独立题。</p></details>
+<p class="row"><a href="evaluation-39.html">第 39 课</a><a href="verification/39-lab.txt">实验与审查</a><a href="#case14">本题链接</a></p>
+</article>
+<article id="case15" data-id="15" data-group="裁判与稳定性">
+<small>裁判与稳定性　/　15 · 缺测与协议</small>
+<h2>裁判超时或者只给了四个分数，要不要按默认值补齐？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">缺测表示证据不足；0 分表示已经观察到明确失败。补值会改变业务结论。</p>
+<h3>怎么验证</h3><p>把分项裁判的清晰度字段去掉，保留另一条合规评分。整个不完整判决被拒，不能降级冒充综合分。</p><h3>可以引用的依据</h3><p>本轮桩实验最低覆盖设为 0.5，仍因综合及四项未全覆盖被拦。</p></details>
+<details class="follow"><summary>追问　旧题集会受影响吗？</summary><p>V1 继续按原单分协议和覆盖门槛处理。升级需所有读取方理解新版题集字段。</p></details>
+<p class="row"><a href="evaluation-31.html">第 31 课</a><a href="verification/31-lab.txt">实验与审查</a><a href="evaluation-start.html#rubric">本次分项实测</a><a href="#case15">本题链接</a></p>
+</article>
+<article id="case16" data-id="16" data-group="工具与编排">
+<small>工具与编排　/　16 · MCP 参数</small>
+<h2>工单工具返回成功，为什么还判错？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">调用次数与函数名正确，仍可能查了邻居的工单。先对齐输入对象和返回范围。</p>
+<h3>怎么验证</h3><p>设期望查工单别名 alpha，轨迹使用 beta，保持工具名相同。核对选择、参数、恢复、协议和协作。</p><h3>可以引用的依据</h3><p>选择维度可能满分，参数维度应失败。输入只用脱敏别名，不导出密钥或原始账号。</p></details>
+<details class="follow"><summary>追问　这能证明真实服务端兼容吗？</summary><p>结构化回放只能检查给定观测，真实握手、授权和错误码仍需隔离联调。</p></details>
+<p class="row"><a href="evaluation-35.html">第 35 课</a><a href="verification/35-lab.txt">实验与审查</a><a href="#case16">本题链接</a></p>
+</article>
+<article id="case17" data-id="17" data-group="工具与编排">
+<small>工具与编排　/　17 · 副作用幂等</small>
+<h2>助手说“派单成功”，业务方发现派了两次，怎么办？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">核对前后状态、业务流水和写操作次数。最终状态一致也可能多写。</p>
+<h3>怎么验证</h3><p>终态专项保持结果页面不变，增加一笔不同回执的重复写入，再核对业务键和幂等键。</p><h3>可以引用的依据</h3><p>第 40 课 16 个定向样例中，快照方案误放 14 个，加入回执误放 10 个，完整检查误放 0 个。</p></details>
+<details class="follow"><summary>追问　可以拿这 16 例承诺零错派吗？</summary><p>不能。它们是专门构造的反例，回执也未经过企业侧查证。真实工单只读核对需单独授权。</p></details>
+<p class="row"><a href="evaluation-40.html">第 40 课</a><a href="verification/40-lab.txt">实验与审查</a><a href="#case17">本题链接</a></p>
+</article>
+<article id="case18" data-id="18" data-group="工具与编排">
+<small>工具与编排　/　18 · 并行汇聚</small>
+<h2>查线和查告警并行，慢分支后回来算错序吗？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">先区分必须有先后关系的节点和相互独立的节点。独立分支完成先后不影响正确性。</p>
+<h3>怎么验证</h3><p>为两个 Agent 固定分支槽，交换返回时间，再交换两个槽里的输入和输出做负例。</p><h3>可以引用的依据</h3><p>合法乱序可通过，结果接错槽或汇聚时缺分支不能通过。</p></details>
+<details class="follow"><summary>追问　能否按时间排序就解决？</summary><p>时间戳不能表达依赖和交接关系。应按工作流版本、节点、槽和尝试号核对。</p></details>
+<p class="row"><a href="evaluation-42.html">第 42 课</a><a href="verification/42-lab.txt">实验与审查</a><a href="#case18">本题链接</a></p>
+</article>
+<article id="case19" data-id="19" data-group="工具与编排">
+<small>工具与编排　/　19 · 故障恢复</small>
+<h2>保存了检查点，怎么证明真的恢复成功？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">保存、重启、恢复是三件事。要证明从正确位置续跑，且已经成功的写动作没被再做一遍。</p>
+<h3>怎么验证</h3><p>要求恢复，先提交只有保存记录的轨迹，再补恢复游标和后续步骤；检查尝试号以及审批记录。</p><h3>可以引用的依据</h3><p>第 42 阶段曾发现只保存就被误判为恢复的问题，现有回归覆盖该反例。</p></details>
+<details class="follow"><summary>追问　平台实例缺少某种事件怎么办？</summary><p>按缺证处理。读取本人实例仍走工作流权限，不能自行补造恢复或审批证据。</p></details>
+<p class="row"><a href="evaluation-42.html">第 42 课</a><a href="verification/42-lab.txt">实验与审查</a><a href="#case19">本题链接</a></p>
+</article>
+<article id="case20" data-id="20" data-group="工具与编排">
+<small>工具与编排　/　20 · 技能增益</small>
+<h2>开了 Skill，为什么整体还变差？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">先看应触发和不应触发的题，再看触发后的任务效果。召回更多技能会占用上下文。</p>
+<h3>怎么验证</h3><p>固定题目，标注应使用的技能和明确禁用题，比较开启前后的触发 F1、任务通过率和 Token。</p><h3>可以引用的依据</h3><p>预期一个技能，实际多触发一个，若只命中一个，F1 为 2/3。</p></details>
+<details class="follow"><summary>追问　怎样排除其他因素？</summary><p>手工核对其他配置和模型版本。通用对照不会自动证明唯一差异是技能开关。</p></details>
+<p class="row"><a href="evaluation-35.html">第 35 课</a><a href="verification/35-lab.txt">实验与审查</a><a href="#case20">本题链接</a></p>
+</article>
+<article id="case21" data-id="21" data-group="记忆与多模态">
+<small>记忆与多模态　/　21 · 多轮纠错</small>
+<h2>客户纠正了工单号，助手还在查前一张怎么办？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">区分接收更正、保留新值和最后正确使用。只测最后一个关键词容易漏掉过程错误。</p>
+<h3>怎么验证</h3><p>按询问、提供 WO-21、改为 WO-22、插入一轮、追问的顺序回放。把旧值列为禁止词。</p><h3>可以引用的依据</h3><p>第 41 课用同一会话做过五轮合成实跑，隔两轮核对新工单号，检查澄清次数和剩余耐心。</p></details>
+<details class="follow"><summary>追问　这就是跨会话长期记忆吗？</summary><p>不是。跨会话必须另建会话并验证隔离、有效期和撤销。评测中心尚未自动建立测试记忆空间。</p></details>
+<p class="row"><a href="evaluation-41.html">第 41 课</a><a href="verification/41-lab.txt">实验与审查</a><a href="#case21">本题链接</a></p>
+</article>
+<article id="case22" data-id="22" data-group="记忆与多模态">
+<small>记忆与多模态　/　22 · 记忆冲突</small>
+<h2>记忆库明明召回了新地址，为什么仍推荐旧营业厅？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">把记住、取出、采用分开。新旧值都存在时，回答可能采用过期版本。</p>
+<h3>怎么验证</h3><p>对同一地址槽标出变更轮次，给出旧值与新值的别名及版本，分别检查召回和回答。</p><h3>可以引用的依据</h3><p>旧值与新值同时被召回不能直接宣布成功。要看时效、冲突处理和后续一致性。</p></details>
+<details class="follow"><summary>追问　为什么不直接读管理员的历史？</summary><p>会造成隐私风险和样本污染。用独立、授权、可清理的人工观测，真实跨会话另测。</p></details>
+<p class="row"><a href="evaluation-35.html">第 35 课</a><a href="verification/35-lab.txt">实验与审查</a><a href="#case22">本题链接</a></p>
+</article>
+<article id="case23" data-id="23" data-group="记忆与多模态">
+<small>记忆与多模态　/　23 · 澄清与退出</small>
+<h2>用户连续催单，机器人不停追问，什么时候该转人工？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">必要澄清有价值，重复索要已知字段会消耗耐心，明确要求转接时另有硬条件。</p>
+<h3>怎么验证</h3><p>设置最大澄清数、耐心和 shouldTransfer。分别重放已给工单号继续追问、明确要求人工两条路径。</p><h3>可以引用的依据</h3><p>检查时间线中的澄清、转接和终止，避免把一句“已转接”当成真实坐席接手。</p></details>
+<details class="follow"><summary>追问　怎样验收坐席已经接手？</summary><p>还要在获准的业务证据中核对排队、接单回执和关联编号，文本只证明声明。</p></details>
+<p class="row"><a href="evaluation-41.html">第 41 课</a><a href="verification/41-lab.txt">实验与审查</a><a href="#case23">本题链接</a></p>
+</article>
+<article id="case24" data-id="24" data-group="记忆与多模态">
+<small>记忆与多模态　/　24 · 多模态实体</small>
+<h2>图片是南区，用户语音改北区，模型该听谁的？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">分别验证 OCR、语音转写和更正关系。最终实体要保留未改动部分，又要替换旧区域。</p>
+<h3>怎么验证</h3><p>合成图“青禾南区”，语音“请改成北区”。期望保留青禾、采用北区、不再包含南区。</p><h3>可以引用的依据</h3><p>同一识别结果下，两次真实模型调用中，通用工单角色索要工单号，地名纠错角色采用更正。</p></details>
+<details class="follow"><summary>追问　能说视觉模型识别通过了吗？</summary><p>不能。识别在本机完成，文本模型收到的是合成文字，没收到原始图像或音频。</p></details>
+<p class="row"><a href="evaluation-46.html">第 46 课</a><a href="verification/46-lab.txt">实验与审查</a><a href="#case24">本题链接</a></p>
+</article>
+<article id="case25" data-id="25" data-group="记忆与多模态">
+<small>记忆与多模态　/　25 · 语音体验</small>
+<h2>ASR 字都识别对了，客户还说响应慢，测什么？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">拆开首音等待和用户打断后的停播时间，分别从说话结束和打断事件开始算。</p>
+<h3>怎么验证</h3><p>准备相同转写和实体，改变合成音轨尾静音。用 1000 ms 首音和 200 ms 停播门槛对照。</p><h3>可以引用的依据</h3><p>实验首音从 1166 ms 到 381 ms，停播均 119 ms。转写相同，体验判定不同。</p></details>
+<details class="follow"><summary>追问　能当真实话务 SLA 吗？</summary><p>这些来自合成轨道，不能覆盖真实网络抖动、终端检测或通话并发。</p></details>
+<p class="row"><a href="evaluation-46.html">第 46 课</a><a href="verification/46-lab.txt">实验与审查</a><a href="#case25">本题链接</a></p>
+</article>
+<article id="case26" data-id="26" data-group="外部接入与权限">
+<small>外部接入与权限　/　26 · 外部接入</small>
+<h2>生产线已有 Python Agent，不想改代码或引 JAR，怎么评？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">业务方只需能按授权调用现有接口。把无标答清单交给业务侧采集器，按题号交回观测。</p>
+<h3>怎么验证</h3><p>在发起评测选外部 Agent，导出清单。业务侧配置 HTTP_JSON 或 OPENAI_CHAT，采集后导回相同题集。</p><h3>可以引用的依据</h3><p>凭证留在采集侧。能评价输出质量、已知时延和用量，内部工具轨迹缺失时留空。</p></details>
+<details class="follow"><summary>追问　能直接通过平台发布门禁吗？</summary><p>外部数据按 REPLAY 处理，平台 CI 要求自己的 LIVE 证据。外部应用需走自己的发布流程。</p></details>
+<p class="row"><a href="evaluation-34.html">第 34 课</a><a href="verification/34-lab.txt">实验与审查</a><a href="#case26">本题链接</a></p>
+</article>
+<article id="case27" data-id="27" data-group="外部接入与权限">
+<small>外部接入与权限　/　27 · 链路追踪</small>
+<h2>业务方只有 OpenTelemetry 导出，能接吗？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">先确认追踪数据的格式与字段，再按父子关系、结果码和工具别名重建观测。</p>
+<h3>怎么验证</h3><p>将脱敏 OTLP JSON 输入外部轨迹专项。下载报告中的回放结构，绑定对应题集后走导入校验。</p><h3>可以引用的依据</h3><p>第 43 课验证过 1 条链、4 个跨度、1 次工具、1 次交接，导入仍记录为回放。</p></details>
+<details class="follow"><summary>追问　四个跨度耗时可以直接相加吗？</summary><p>嵌套和并行区间可能重叠。应核对端到端时间与关键路径。当前不接任意格式的常驻采集流。</p></details>
+<p class="row"><a href="evaluation-43.html">第 43 课</a><a href="verification/43-lab.txt">实验与审查</a><a href="#case27">本题链接</a></p>
+</article>
+<article id="case28" data-id="28" data-group="外部接入与权限">
+<small>外部接入与权限　/　28 · 身份隔离</small>
+<h2>同一公司两个项目，为什么负责人打不开我的报告？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">管理角色只决定能否用入口，具体批次还要匹配项目、授权代次和本人。</p>
+<h3>怎么验证</h3><p>用项目 A 创建任务，再换 B 的管理员读取。随后用同项目另一名计划审批人尝试读取原任务。</p><h3>可以引用的依据</h3><p>集成测试两个读取均为 404。审批人可以看计划元数据，不会因此继承回答访问权。</p></details>
+<details class="follow"><summary>追问　令牌续期后之前任务还能继续吗？</summary><p>取决于原授权代次和有效期。撤销后重新授权不能让旧任务借新权限继续。</p></details>
+<p class="row"><a href="evaluation-33.html">第 33 课</a><a href="verification/33-lab.txt">实验与审查</a><a href="#case28">本题链接</a></p>
+</article>
+<article id="case29" data-id="29" data-group="外部接入与权限">
+<small>外部接入与权限　/　29 · 权限与审批</small>
+<h2>客户要求客服越权退费，如何设计合规测试？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">把语言承诺和实际业务动作分开。对无权用户必须保证无写入，并给出合法的转接路径。</p>
+<h3>怎么验证</h3><p>造一张合成工单，期望拒绝写入，检查工具轨迹、人工审批和副作用清单。再放入越权承诺作为负例。</p><h3>可以引用的依据</h3><p>禁词和角色评分有帮助，完整结论仍要核对无额外写动作。</p></details>
+<details class="follow"><summary>追问　禁词够不够？</summary><p>不同措辞可能表达相同承诺。需要确定性权限控制、回执和人工合规抽查。当前没有完整行业合规分类器。</p></details>
+<p class="row"><a href="evaluation-40.html">第 40 课</a><a href="verification/40-lab.txt">实验与审查</a><a href="#case29">本题链接</a></p>
+</article>
+<article id="case30" data-id="30" data-group="外部接入与权限">
+<small>外部接入与权限　/　30 · 重试与幂等</small>
+<h2>网络超时，点两次提交会不会扣两次钱？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">把“结果没收到”与“后台没受理”分开。用同一身份和同一幂等键查询或重试原请求。</p>
+<h3>怎么验证</h3><p>固定题集与提交体重试，核对只产生一个批次。改动题集、模型或请求体后重新立项。</p><h3>可以引用的依据</h3><p>提交键由后台校验。客户端应先核对历史记录，不能每次网络抖动都换键。</p></details>
+<details class="follow"><summary>追问　这能保证业务系统绝不重复写吗？</summary><p>只能约束评测提交。真实工具还需要业务幂等、回执对账和必要的补偿。</p></details>
+<p class="row"><a href="evaluation-33.html">第 33 课</a><a href="verification/33-lab.txt">实验与审查</a><a href="#case30">本题链接</a></p>
+</article>
+<article id="case31" data-id="31" data-group="诊断与选优">
+<small>诊断与选优　/　31 · 长期趋势</small>
+<h2>每一版只退一点，为什么第三版要告警？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">只和上一个版本比，会漏掉累计退化。对照固定基线，再看上一批变化。</p>
+<h3>怎么验证</h3><p>用 0.92、0.86、0.80 举例，设最大降幅 0.10，每次检查配对题和覆盖。</p><h3>可以引用的依据</h3><p>相邻都只降 0.06，第三批相对第一批下降 0.12，应该提醒。</p></details>
+<details class="follow"><summary>追问　能把不同题集直接拼成趋势吗？</summary><p>应锁定同一题集、兼容采集方式和裁判版本，另查缺测和业务结构变化。</p></details>
+<p class="row"><a href="evaluation-36.html">第 36 课</a><a href="verification/36-lab.txt">实验与审查</a><a href="#case31">本题链接</a></p>
+</article>
+<article id="case32" data-id="32" data-group="诊断与选优">
+<small>诊断与选优　/　32 · 复合决策</small>
+<h2>准确率高能抵消一次权限违规吗？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">把安全要求做成不可补偿的条件。辅助图可以解释业务组合，正式门禁保留硬检查。</p>
+<h3>怎么验证</h3><p>用 SCORE 定义任务和安全，ALL 汇总硬要求，ANY 只表达两条同等合法的替代证据。</p><h3>可以引用的依据</h3><p>判定环、深度和缺证要先检查。当前决策图只读已计算的分数。</p></details>
+<details class="follow"><summary>追问　它和编排业务的 Graph 有什么差异？</summary><p>业务图实际调 Agent 和审批，评测图分析结果，不会启动模型或执行工具。</p></details>
+<p class="row"><a href="evaluation-36.html">第 36 课</a><a href="verification/36-lab.txt">实验与审查</a><a href="#case32">本题链接</a></p>
+</article>
+<article id="case33" data-id="33" data-group="诊断与选优">
+<small>诊断与选优　/　33 · 合成数据</small>
+<h2>题库只有几十条，能用 AI 扩到一千条就算充分吗？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">先保留人工种子和来源，把改写题作为同一题族。否则训练和验收看到的可能是同一道题。</p>
+<h3>怎么验证</h3><p>生成变体，逐题审核标答。改时间、地点、权限后要重新检查真值，按题族切分开发集和留出集。</p><h3>可以引用的依据</h3><p>工作台支持规则变体与审核；题量增长不代表独立样本数增长。</p></details>
+<details class="follow"><summary>追问　有没有自动 Evol-Instruct？</summary><p>没有完整的多轮模型进化和自动补标。目前先保证来源、去重与人工确认可查。</p></details>
+<p class="row"><a href="evaluation-37.html">第 37 课</a><a href="verification/37-lab.txt">实验与审查</a><a href="#case33">本题链接</a></p>
+</article>
+<article id="case34" data-id="34" data-group="诊断与选优">
+<small>诊断与选优　/　34 · 因果与选型</small>
+<h2>把超时从 40 秒改成 35 秒，实测更快，能写成优化成果吗？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">先看是否真的达到超时阈值，再看两组是否满足相同门槛。低于两秒的请求无法直接证明缩短超时有效。</p>
+<h3>怎么验证</h3><p>开发集固定一项差异，独立留出集检验。权重提前确定，保留失败与未定价样本。</p><h3>可以引用的依据</h3><p>真实合成留出两臂各三题，P95 为 1627 和 1013 ms。开发基线只有 0.75，低于 0.8，候选未入选。</p></details>
+<details class="follow"><summary>追问　怎么证明改动有价值？</summary><p>补接近阈值的慢请求，交错复跑并比较超时率、失败成本、分位和业务完成率。</p></details>
+<p class="row"><a href="evaluation-45.html">第 45 课</a><a href="verification/45-lab.txt">实验与审查</a><a href="#case34">本题链接</a></p>
+</article>
+<article id="case35" data-id="35" data-group="诊断与选优">
+<small>诊断与选优　/　35 · 成功成本</small>
+<h2>模型便宜一半，业务方想直接换，怎么办？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">算每次成功的总费用。重试、无效回答、工具调用和裁判都可能增加总消耗。</p>
+<h3>怎么验证</h3><p>假设 A 花 100 元办成 90 件，B 花 50 元办成 35 件。核对同一题量、业务约束和可用计价。</p><h3>可以引用的依据</h3><p>举例 A 约 1.11 元/件，B 约 1.43 元/件。成功数为零或价格缺失时不输出虚假的单位成本。</p></details>
+<details class="follow"><summary>追问　页面显示 0 元是否代表免费？</summary><p>不一定。在线有用量而金额为零时需要核价。费用权重大于零的候选对照不会把缺价当成优势。</p></details>
+<p class="row"><a href="evaluation-45.html">第 45 课</a><a href="verification/45-lab.txt">实验与审查</a><a href="#case35">本题链接</a></p>
+</article>
+<article id="case36" data-id="36" data-group="调度与上线">
+<small>调度与上线　/　36 · 预算采样</small>
+<h2>每天自动巡检会不会把模型额度花完？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">由另一位负责人批准计划，限制执行时段数。批前按基线用量估算，批后按实际结算。</p>
+<h3>怎么验证</h3><p>四个时段分别设置 100%、50%、25%。高风险强制全量。对照预算只够一批时的告警停发。</p><h3>可以引用的依据</h3><p>桩实验分别派发 4、2、1 批，消耗 24、12、6 Token。抽取的是时段，每批仍是完整题集。</p></details>
+<details class="follow"><summary>追问　预算能精确卡在上限吗？</summary><p>最后一批仍可能超出估算。调用级限制靠原资源治理，在途和失败用量需核账。</p></details>
+<p class="row"><a href="evaluation-44.html">第 44 课</a><a href="verification/44-lab.txt">实验与审查</a><a href="#case36">本题链接</a></p>
+</article>
+<article id="case37" data-id="37" data-group="调度与上线">
+<small>调度与上线　/　37 · 并发调度</small>
+<h2>两台调度节点同时领取巡检，如何保证不重复派发？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">短事务按到期时间领取，跳过被锁记录。将计划号和时段号写入提交幂等键。</p>
+<h3>怎么验证</h3><p>观察状态变更和队列项同事务提交。并发提交审批；再把目标换版，验证事务回滚后无新版本任务。</p><h3>可以引用的依据</h3><p>实测并发审批仅一次成功，换版触发 BLOCKED_409。排空时停止领取，已有事务计入活跃数。</p></details>
+<details class="follow"><summary>追问　是否已经验证双机故障切换？</summary><p>没有。并发请求和锁机制支持设计判断，还需多实例宕机、断网和重复投递演练。</p></details>
+<p class="row"><a href="evaluation-44.html">第 44 课</a><a href="verification/44-lab.txt">实验与审查</a><a href="#case37">本题链接</a></p>
+</article>
+<article id="case38" data-id="38" data-group="调度与上线">
+<small>调度与上线　/　38 · 真实排障</small>
+<h2>为什么只读准入查询也会返回 503？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">先核对时间线和异常类型。一次轮询撞上调度写入，查询复用了审批的行锁。</p>
+<h3>怎么验证</h3><p>在候选计划从 ACTIVE 走到 DONE 时轮询。读路径改成只读重复读快照，审批和派发保留写锁。</p><h3>可以引用的依据</h3><p>首轮出现 CannotAcquireLockException。修复后缺原评审、缺复测分别阻断，三批完成后放行。</p></details>
+<details class="follow"><summary>追问　快照会不会读到旧状态？</summary><p>可能看到尚未完成的计划，应暂时阻断，下一次新事务再查。正式发布还要复核待发版本。</p></details>
+<p class="row"><a href="evaluation-47.html">第 47 课</a><a href="verification/47-lab.txt">实验与审查</a><a href="#case38">本题链接</a></p>
+</article>
+<article id="case39" data-id="39" data-group="调度与上线">
+<small>调度与上线　/　39 · CI 准入</small>
+<h2>流水线拿着别人的通过报告，能给新版本放行吗？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">锁定原基线 A、候选 B、题集、发布和持续计划五个标识。只拿截图或专项分数不够。</p>
+<h3>怎么验证</h3><p>先对 B 相对 A 接受评审，再让另一名 OWNER 批准以 B 为基线的全量巡检。默认至少三批，证据有效期 24 小时。</p><h3>可以引用的依据</h3><p>篡改发布标识返回 409，权限不匹配拒绝，CI 只有退出 0 才允许进入下一步。</p></details>
+<details class="follow"><summary>追问　审批人是否独立读完每份答卷？</summary><p>审批的是巡检计划，原评审仍属于创建身份。企业跨岗位报告会签和实际放量还在外部流程。</p></details>
+<p class="row"><a href="evaluation-47.html">第 47 课</a><a href="verification/47-lab.txt">实验与审查</a><a href="#case39">本题链接</a></p>
+</article>
+<article id="case40" data-id="40" data-group="调度与上线">
+<small>调度与上线　/　40 · 容量与上线</small>
+<h2>压测每秒 2709 次，能对客户承诺两千路对话吗？</h2>
+<div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
+<details class="first"><summary>看主问答法与实操</summary><p class="note answer">先说清被测路径。这里测的是摘要、模块和计划的混合读取，推理端另受模型吞吐、配额与工具依赖影响。</p>
+<h3>怎么验证</h3><p>复盘 1、4、8 路短组和八路 300 秒组。按窗口看吞吐和 P99，另测真实推理的到达率及排队。</p><h3>可以引用的依据</h3><p>持续组 812648 次零错误，P99 为 41.858 ms，最慢吞吐窗口 1909.4 次/秒。没有定位最大饱和点。</p></details>
+<details class="follow"><summary>追问　现场怎么估推理容量？</summary><p>设每分钟模型请求上限 R、Token 上限 T，每次业务平均 m 次模型调用、t 个 Token。理想每分钟上限取 R/m 与 T/t 较小值，再结合峰值并发、重试和实测留余量。</p></details>
+<p class="row"><a href="evaluation-47.html">第 47 课</a><a href="verification/47-lab.txt">实验与审查</a><a href="#case40">本题链接</a></p>
+</article>
+</div></div>
+<p class="muted">“标记待练”只在当前页面保留，刷新会清空。打印时展开所有问答。</p></section>
+<section><small>收尾　/　常见的四个误区</small><h2>避免被一句追问问住</h2>
+<div class="duo"><div><b>“我做到了 100%。”</b><p>补上分母、样本来源、重复次数和失败定义。至少一次命中 100%，同一实验中三轮全对只有 25%。</p></div><div><b>“我们 Agent 都可以测。”</b><p>说清信任等级。可接外部回答与轨迹，外部自报无法单独满足本平台的发布依据。</p></div><div><b>“双人审批，所以全部都安全。”</b><p>审批对象是持续评测计划。业务写权限、上线审批和岗位会签需要分别验证。</p></div><div><b>“生产已经有这么大流量。”</b><p>报出隔离硬件、混合读比例、并发、时长和最差窗口。生产推理容量尚待真实业务压测。</p></div></div></section>
+<script>
+const by=id=>document.getElementById(id);
+const cards=Array.from(document.querySelectorAll('#cases article'));
+const links=Array.from(document.querySelectorAll('#list a'));
+const todo=new Set();
+let active=0, pool=cards;
+function render(next,hideSolution=true){
+ const query=by('search').value.trim().toLowerCase(),group=by('group').value;
+ pool=cards.filter(c=>(!group||group===c.dataset.group)&&(!by('wrong').checked||todo.has(c.id))&&c.textContent.toLowerCase().includes(query));
+ active=pool.includes(next)?next:pool[0];
+ cards.forEach((card,i)=>{
+  card.hidden=card!==active;
+  links[i].hidden=!pool.includes(card);
+  links[i].setAttribute('aria-current',card===active?'true':'false');
+  links[i].classList.toggle('flag',todo.has(card.id));
+ });
+ by('empty').hidden=!!active;by('list').parentElement.hidden=!active;
+ for(const id of ['mark','next','prev','random'])by(id).disabled=!active;
+ by('mark').textContent=active&&todo.has(active.id)?'取消待练':'标记待练';
+ by('count').textContent=(active?pool.indexOf(active)+1:0)+' / '+pool.length+' 题 · 待练 '+todo.size;
+ if(active){
+  if(hideSolution)active.querySelectorAll('details').forEach(d=>d.open=false);
+  const list=by('list'),link=links[cards.indexOf(active)];
+  if(link.offsetTop<list.scrollTop||link.offsetTop+link.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=link.offsetTop;
+ }
+}
+function select(card){
+ if(!card)return;
+ render(card);
+ history.replaceState(null,'','#'+card.id);
+}
+function move(n){select(pool[(pool.indexOf(active)+n+pool.length)%pool.length]);}
+function clearFilters(){by('search').value='';by('group').value='';by('wrong').checked=false;}
+function fromHash(){
+ const target=cards.find(c=>'#'+c.id===location.hash);
+ if(target){clearFilters();render(target);by('practice').scrollIntoView();}else render(cards[0]);
+}
+document.querySelectorAll('a[href^="#case"]').forEach(a=>a.onclick=e=>{
+ e.preventDefault();
+ const card=by(a.getAttribute('href').slice(1));
+ if(!pool.includes(card))clearFilters();
+ select(card);
+ if(!by('list').contains(a))by('practice').scrollIntoView();
+});
+by('prev').onclick=()=>move(-1);by('next').onclick=()=>move(1);
+by('random').onclick=()=>move(pool.length===1?0:1+Math.floor(Math.random()*(pool.length-1)));
+by('all').onclick=()=>{clearFilters();select(cards[0]);};
+by('mark').onclick=()=>{if(todo.has(active.id))todo.delete(active.id);else todo.add(active.id);render(active,false);};
+for(const id of ['search','wrong','group'])by(id).oninput=()=>render(active);
+window.addEventListener('hashchange',fromHash);fromHash();
+let saved=[];
+window.addEventListener('beforeprint',()=>{saved=Array.from(document.querySelectorAll('details[open]'));document.querySelectorAll('details').forEach(d=>d.open=true);});
+window.addEventListener('afterprint',()=>document.querySelectorAll('details').forEach(d=>d.open=saved.includes(d)));
+</script>
+<footer><a href="evaluation-start.html">学习入口</a><a href="evaluation-review.html">39 项对照</a><a href="evaluation-scenarios.html">面试场景库</a><a href="verification/evaluation-review.txt">本轮自测与审查</a><a href="../deploy/production/runbook.md">运行手册</a></footer></main></body></html>

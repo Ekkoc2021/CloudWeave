@@ -69,7 +69,7 @@ section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px s
 <details><summary>如何证明这个系统能复现？</summary><p>能固定的是题集、应用与裁判的发布版本和记录的评分数据。模型输出、实时系统状态、文档更新仍可能变化。要解释一次回退，就要记录检索版本和调用环境，用授权轨迹复放，必要时独立盲评。</p></details>
 <details><summary>能写进简历的指标是什么？</summary><p>按本人实际参与情况讲“在隔离环境中验证了 100 题乱序配对、四路同键重试、20 题重启续跑和只读 CI 阻断”。讲清每一项如何核对。不能把合成题的改善写成真实生产线准确率。</p></details>
 <p class="note">参考 knowledge2 ch10–14、ext06–10。当前支持手工组题、可解释规则归因、工作台评审与外部流水线只读查验。没有自动改写线上提示、自动放量或任意脚本执行。评测使用合成数据。生产仍需真实业务盲标、成本校准、数据留存审批和目标环境容量验证。</p></section>
-<footer><a href="verification/33-lab.txt">自测与审查</a><a href="guide.html#roadmap">学习路线</a><a href="evaluation-31.html">回看 · 评分方法</a><a href="evaluation-34.html">下一课 · 外部接入 →</a></footer>
+<footer><a href="evaluation-start.html#rubric">配置分项裁判</a><a href="verification/33-lab.txt">自测与审查</a><a href="guide.html#roadmap">学习路线</a><a href="evaluation-31.html">回看 · 评分方法</a><a href="evaluation-34.html">下一课 · 外部接入 →</a></footer>
 </main><script>const el=id=>document.getElementById(id);
 function update(){
  const note=el('mode').selectedIndex?'拦截 · 文件回放不能证明该发布版本已执行':
