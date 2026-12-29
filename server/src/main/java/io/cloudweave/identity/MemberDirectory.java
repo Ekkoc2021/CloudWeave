@@ -76,12 +76,15 @@ class MemberDirectory {
                 .flatMap(m -> active(m, b.expiry()));
     }
 
+    // Recheck database expiry on every key path as well as application time in active().
+    // Clock skew must not extend a key's lifetime for background workers.
     Optional<Actor> token(String token) {
         String hash = Credential.digest(token);
         if (token.startsWith("cw8_d_")) return delegated("d.secret_hash=?", hash);
         return db
                 .query(
-                        "select * from cw_member where secret_hash=? and profile->>'channel'='KEY'",
+                        "select * from cw_member where secret_hash=? and profile->>'channel'='KEY'"
+                            + " and valid_until>clock_timestamp()",
                         this::map,
                         hash)
                 .stream()
@@ -98,7 +101,8 @@ class MemberDirectory {
                     user);
         return db
                 .query(
-                        "select * from cw_member where project=? and member=? and scope_id=?",
+                        "select * from cw_member where project=? and member=? and scope_id=? and"
+                            + " (profile->>'channel'<>'KEY' or valid_until>clock_timestamp())",
                         this::map,
                         project,
                         user,
@@ -136,7 +140,8 @@ class MemberDirectory {
                         """
 select m.*, d.id, d.rights, d.expires_at from cw_delegation d
 join cw_member m on m.project=d.project and m.member=d.member and m.scope_id=d.parent_scope
-where d.revoked_at is null and d.expires_at>clock_timestamp() and
+where d.revoked_at is null and d.expires_at>clock_timestamp()
+and (m.profile->>'channel'<>'KEY' or m.valid_until>clock_timestamp()) and
 """
                                 + where,
                         (rs, i) -> {
