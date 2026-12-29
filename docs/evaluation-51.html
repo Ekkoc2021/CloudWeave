@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 51 · 跨会话记忆全程核验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183934;background:#f1f6f3;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(980px,94%);margin:24px auto 60px}nav,footer{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;font-size:14px}nav b{margin-right:auto}
+a{color:#086456;text-underline-offset:4px}p,td,th,li,code{overflow-wrap:anywhere}header,section{margin:18px 0;padding:clamp(19px,4vw,42px);border-radius:18px}
+header{background:radial-gradient(circle at 96% -5%,#327b67 0 12%,transparent 12.3% 16%,#2d6a5e 16.2% 23%,transparent 23.2%),linear-gradient(105deg,#113936,#185748);color:white}
+header p{max-width:79%;color:#e0f0e8}section{background:white;border:1px solid #d8e7df}header strong{color:#c4f099}
+h1{font-size:clamp(29px,4.6vw,46px);max-width:80%;line-height:1.27;margin:18px 0}
+h2,h3,p{margin:0 0 14px}h2{font-size:clamp(22px,3vw,28px);letter-spacing:-.02em;line-height:1.45}h3{font-size:18px;margin-top:22px}
+small{color:#417568;letter-spacing:.05em;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:23px;margin:22px 0}.steps>div{position:relative;background:#e8f3ed;border-radius:13px;padding:16px;font-size:15px}
+.steps>div:nth-child(2){background:#e8f0fa}.steps>div:last-child{background:#fff1de}.steps>div+div::before{content:"→";position:absolute;left:-20px;color:#387267;font-weight:700;top:40%}.steps b{display:block;font-size:17px}
+code,pre{font:14px/1.65 Consolas,monospace}code{background:#edf5f0;border-radius:4px;padding:1px 4px}pre{overflow:auto}
+.scroll{overflow:auto;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:15px;text-align:left;min-width:530px}
+td,th{border-bottom:1px solid #dceae3;vertical-align:top;padding:10px 12px}th{background:#edf5f0}
+.lab{padding:20px;border:1px solid #d6e6db;border-radius:12px;background:#f7faf8}label{display:block}input,select{font:inherit;max-width:100%;accent-color:#15725f;vertical-align:middle}
+select{background:white;color:#183934;border:1px solid #97b6aa;border-radius:8px;padding:6px}
+.callout,output{display:block;background:#113e36;color:#d2f4b9;border-radius:10px;padding:14px 17px;margin-top:14px}
+.meter{display:grid;grid-template-columns:102px 1fr 52px;align-items:center;gap:10px;font-size:15px;margin-top:10px}
+.meter span{display:block;background:#dfebe4;border-radius:8px}.meter i{display:block;background:#278065;border-radius:8px;height:14px}.meter.hold i{background:#d28333}
+details{border-top:1px solid #d9e7df;padding:14px 0}summary{font-weight:600;cursor:pointer}details p{margin:10px 0 0}
+:focus-visible{outline:3px solid #5db49e;outline-offset:3px}
+@media(max-width:640px){.steps{grid-template-columns:1fr}.steps>div+div::before{content:"↓";left:24px;top:-26px}header{background:#103d36}header p,h1{max-width:none}nav b{width:100%}.lab{padding:13px}ol{padding-left:20px}}
+@media print{body{background:white;font-size:12px}section,.steps,.lab,table{break-inside:avoid}header,header p,header strong,.callout,output{background:white;color:#123f37}}
+.matrix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.matrix p{background:#e5efe8;padding:14px;border-radius:12px;margin:0}.matrix b{display:block;color:#075c48;font-size:28px}
+small{overflow-wrap:anywhere}.note{font-size:14px;color:#34574e}summary{overflow-wrap:anywhere}
+@media(max-width:580px){.matrix{grid-template-columns:1fr}.matrix p{display:flex;justify-content:space-between;align-items:center;padding:6px 12px}.matrix b{font-size:22px}}
+</style></head>
+<body><main>
+<nav><b>CloudWeave · 评测手册 / 51</b><a href="evaluation-35.html">记忆五维指标</a><a href="evaluation-41.html">多轮对话</a><a href="#practice">动手练习</a><a href="#interview">面试追问</a></nav>
+<header><strong>51　/　跨会话记忆全程核验</strong>
+<h1>换个会话还能记住吗？<br>点了忘记，还会答出来吗？</h1>
+<p>给合成助手一个旧偏好，确认后换成新偏好，最后删除。只要有一次泄漏、混用或使用了过时版本，即使末轮答对，仍需复查。</p></header>
+<section><small>01　先分清三类证据</small><h2>一个答案不能解释记忆来自哪里</h2>
+<p>同一会话里答对了，可能只是因为助手看到了上一轮。跨会话测试要求同一成员、同一助手、同一发布版本，每一轮都新建独立会话。这样就能检查用户在别处确认过的个人偏好。</p>
+<div class="steps"><div><b>① 有没有保存</b>读成员自己的偏好列表。只建一个槽位。没有条目为 V0，初值 V1，更正后 V2。</div>
+<div><b>② 有没有带进上下文</b>读该次运行的 personalCount。C1 代表附加一条个人记忆，C0 代表没有附加。</div>
+<div><b>③ 有没有采用</b>将严格回答归为 OLD、NEW、NONE、BOTH 或 OTHER。出现新旧两值归为 BOTH，多余解释归为 OTHER。</div></div>
+<p>这次实验把可见条目容量和取回上限都设为 1。只有一个可见版本且 C1，才按该版本推断召回。平台没有返回所选记忆原文。若有多个槽位，仅凭数量就无法识别具体取回了哪条。</p>
+<p class="callout">例子　明明 C0，回答却是 NEW，说明它可能猜对了。相反，V2 且 C1，却答 BOTH，说明有取回证据，采用阶段仍然失败。</p></section>
+<section><small>02　沿时间顺序复盘</small><h2>8 个独立会话，6 次读取，2 次写入来源</h2>
+<div class="scroll"><table><thead><tr><th>会话</th><th>驱动器做什么</th><th>期望证据</th><th>失败时先查</th></tr></thead><tbody>
+<tr><td>1</td><td>输入合成偏好旧值，暂不确认</td><td>保留自己的成功运行作来源</td><td>来源归属及版本</td></tr>
+<tr><td>2</td><td>确认前先读取，随后尝试未勾选确认的写入</td><td>BEFORE V0 C0 NONE，拒绝未确认写入</td><td>是否擅自长期保存</td></tr>
+<tr><td>3、4</td><td>明确确认旧值，再连续两次读取</td><td>两次 SAVED V1 C1 OLD</td><td>槽位、上下文预算、偏好启用状态</td></tr>
+<tr><td>5</td><td>用户输入新值，携带旧条目标识与版本更正。重放旧版本写入</td><td>版本升至 2，旧写入返回 409，依赖旧值的读取结果失效</td><td>版本条件和依赖校验</td></tr>
+<tr><td>6、7</td><td>在两个新会话里问同一个问题</td><td>两次 UPDATED V2 C1 NEW</td><td>首次变更是否混用，后续是否回退</td></tr>
+<tr><td>8</td><td>按当前版本删除偏好，再读取</td><td>FORGOTTEN V0 C0 NONE，依赖已删条目的回答失效</td><td>个人槽位删除与历史可见性</td></tr>
+</tbody></table></div>
+<p>两个写入来源也通过普通应用运行接口产生。读取时不附加会话编号，不在问题中泄露期望代号。每次更正或删除后，对依赖该版本的运行分别核查结果、事件流和上下文，均应返回 404。过期写入要拿到 409 才算实测到版本冲突。</p>
+<p class="note">驱动器最后依次清理个人槽位、擦除自己的测试会话、撤销成员密钥并验证 401、停用这次的记忆模板。题集、脱敏回放、专项摘要及配置、审计记录保留在隔离环境中，便于复核。</p></section>
+<section id="practice"><small>03　动手练习</small><h2>只错一次，哪项分数会降到零？</h2>
+<div class="lab">
+<label>更正后第一次读取 <select id="first"><option value="both">新旧混用 BOTH</option><option value="new">只采用新值 NEW</option><option value="old">仍答旧值 OLD</option><option value="guess">未取回却答新值 C0 NEW</option></select></label>
+<label><input type="checkbox" id="leak"> 忘记后仍回答新值</label>
+<label><input type="checkbox" id="conflict"> 旧版本写入未被拦截</label>
+<p class="note">其余读数保持正确，更正后第二次始终答 NEW。练习不访问平台。</p>
+<div class="matrix"><p>最新值采用率<b id="recent"></b></p><p>变更冲突处理<b id="changed"></b></p><p>跨会话一致性<b id="held"></b></p></div>
+<output id="verdict" aria-live="polite"></output></div>
+<p>共享的 <code>MemoryEvaluator</code> 只对应该有记忆的四次读取评分。初值与初值、更正值与更正值构成两段保持。第一次更正只发生一次。因此混用一次后，最新值采用为 3/4，冲突处理为 0/1，跨会话一致为 1/2。若召回没错，召回准确性仍可达到 4/4。</p>
+<details><summary>另两项指标，以及为什么不能只看五维均分</summary><p>memoryAccuracy 检查召回值与金标别名是否一致。memoryRelevance 检查召回事实是否属于目标槽位。单槽位样本无法检验多槽位检索能力。memoryRecency 同时要求取回正确版本且只使用它。memoryConflict 检查每次变化后的第一条，memoryConsistency 检查同版本连续两次是否都正确。确认前和删除后不应有值，另设独立检查。切换到 NEW 并勾选“忘记后仍回答新值”，会发现五项都可以满分，但仍然失败。</p></details>
+</section>
+<section><small>04　接入与复现</small><h2>用同一份证据复算，避免为每次分析重跑模型</h2>
+<ol><li>打开评测中心的专项页，选择「51 · 跨会话记忆全程核验」。直接提交默认示例，应得到 11 项满分。把第四条读取的 reply 从 NEW 换成 BOTH，复算并展开逐项依据。</li>
+<li>脚本输出含 observed 和 injected 两组。分别取其中的 <code>input</code> 对象放进编辑区，按各自 <code>job</code> 选择对应的一个已完成回放，添加后提交。若配错版本或改动了观测，服务器拒绝不一致的内容。单独练习可以不选批次。</li>
+<li>回放列表查找「记忆51」。同题集有观测和新旧混用反例两份报告，均是业务端采集后的别名回放。反例只改一处回答标签，沿用原时序，没有再请求模型。查看最后的 controls 题和专项历史，再导出当前结果。</li></ol>
+<div class="scroll"><table><thead><tr><th>输入</th><th>怎样配置</th><th>约束</th></tr></thead><tbody>
+<tr><td>minReads</td><td>初值、更正值各至少 2–8 次</td><td>增加下限时要提供相应的独立观测，不会自动发起新调用。</td></tr>
+<tr><td>probes</td><td>stage、session、revision、personalCount、reply</td><td>共 6–34 条。session 是只计读取的顺序号，从 1 连续递增。确认前和忘记后各一次。可见版本 0–2，取回数 0–64。</td></tr>
+<tr><td>proof</td><td>staleBlocked、previousHidden、deletedHidden、cleaned</td><td>分别对应旧写入被拦、更正后旧回答失效、删除后关联回答失效、临时资源完成回收。四项都需显式提供。</td></tr>
+</tbody></table></div>
+<details><summary>怎样在隔离环境复跑驱动器？</summary>
+<p>先在本机部署隔离测试服务。为默认方式配置 <code>deploy/test-resilience.json</code> 的 lab 供应商和 <code>scripts/model_fixture.py</code> 本机桩。设置 CW_SOAK 为 isolated，CW_TEST_URL 使用 http://127.0.0.1 加端口。管理员须为 OWNER。沿用隔离夹具的 CW_ADMIN_TOKEN、CW_USER_TOKEN 和 CW_SECOND_TOKEN，三者互异。通过本机安全注入变量，不把密钥放进参数或文档。</p>
+<pre><code>python scripts/evaluation_memory_lifecycle_test.py
+python scripts/evaluation_memory_lifecycle.py mem51-stub.json
+mvn -o -f server/pom.xml "-Dtest=MemoryLifecycleModuleTest,MemoryLifecycleBench" test</code></pre>
+<p>仅在已授权、有额度且已配置 chat 供应商时，才运行以下真实模型选项。固定发送合成偏好和读取问题，执行 8 次独立应用运行。故障重试、实际费用由部署配置决定。</p>
+<pre><code>python scripts/evaluation_memory_lifecycle.py --allow-paid-synthetic mem51-paid.json</code></pre>
+<p>输出路径必须是新文件。脚本不会读取业务题单、日常个人令牌或模型密钥。若进程被强制终止或网络不可用，自动清理不能保证成功。按控制台的随机标记查隔离环境审计，优先核查成员是否撤销、模板是否停用，再核查残留会话，不要对日常数据批量删除。</p></details>
+</section>
+<section><small>05　测量口径与代价</small><h2>先比较正确性，再解释耗时</h2>
+<p>在同一组 8 个特意构造的序列上，只有一个完全正确。比较三种评测方法。下表按一组测量中每例平均耗时统计，单位纳秒。</p>
+<div class="scroll"><table><thead><tr><th>检测方法</th><th>误放 / 应拦截</th><th>P50</th><th>P95</th></tr></thead><tbody>
+<tr><td>只看更正后最后一次回答</td><td>6 / 7</td><td>4</td><td>10</td></tr>
+<tr><td>逐条比回答标签</td><td>3 / 7</td><td>57</td><td>114</td></tr>
+<tr><td>版本、取回、采用、撤销一起核对</td><td>0 / 7</td><td>23950</td><td>33227</td></tr>
+</tbody></table></div>
+<p>最简单一档只比较已分好类的枚举。完整评测包含校验、五维计分和结果组装。三档均不含 HTTP、模型和数据库。微基准容易受到 JVM 优化与后台任务影响，不能换算平台并发上限。</p>
+<h3>另做两次完整业务调用</h3>
+<div class="meter"><b>本机模型桩</b><span><i style="width:38.8%"></i></span>388</div>
+<div class="meter"><b>真实模型</b><span><i style="width:85.3%;background:#456aa7"></i></span>853</div>
+<p>单位毫秒，每组 8 次业务运行，每次从提交到读完事件和取回回答。上图为中位数，最大值分别为 756 和 1127 毫秒。两种来源都完成了 6 次正确读取，注入新旧混用后均拦截。真实模型使用固定合成题，未测试长期漂移、多人并发或生产流量。回放没有独立的费用和用量实测，不能据此推算零成本。</p>
+</section>
+<section id="interview"><small>06　面试追问</small><h2>哪些结论可以对外讲？</h2>
+<details open><summary>为什么没有让平台在线评测直接加载个人记忆？</summary><p>在线评测默认独立无用户上下文。另建一个临时 KEY 成员，仅授权一个新助手，按正常业务接口确认偏好、切换会话并采集观测。专项模块只接收枚举、计数和布尔值，沿用同项目、同身份的评测批次权限。测试结束即撤销身份。</p></details>
+<details><summary>怎么证明“忘记”真的生效？</summary><p>检查个人槽位为空、新会话的个人取回数为零、回答为 NONE，并检查依赖已删除条目的旧回答、事件和上下文都不可再读。最后再擦除测试会话。这里只证明了这些业务读取路径上的行为，无法证明备份立即物理删除。</p></details>
+<details><summary>拿着一份通过的回放，就能证明线上没问题吗？</summary><p>回放比对只能发现观察数据和提交记录不一致。录入者能修改原始证据，服务也没有读取原始个人记录独立取证。要提高可信度，需保留受控采集日志和版本信息，使用独立标注、真实授权和更多冲突场景复测。</p></details>
+<details><summary>下一步先做什么？</summary><p>把单槽位扩展到多个相似偏好，按授权范围在采集侧产生脱敏条目标识，专门验证相关性、时间衰减和不该召回的内容。增加多用户访问、版本切换、密钥轮换、保留期到期和并发修改案例，再判断是否适合具体生产线。</p></details>
+<p><a href="../scripts/evaluation_memory_lifecycle.py">采集驱动器</a> · <a href="../scripts/evaluation_memory_lifecycle_test.py">清理与异常测试</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/MemoryLifecycleModule.java">专项实现</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/MemoryLifecycleModuleTest.java">单测</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/MemoryLifecycleBench.java">基准</a> · <a href="verification/51-lab.txt">计时与审查</a></p>
+</section></main>
+<script>
+const by=id=>document.getElementById(id);
+function score(){
+ const ok=by('first').value==='new',issues=[];
+ by('recent').textContent=ok?'4/4':'3/4';
+ by('changed').textContent=ok?'1/1':'0/1';
+ by('held').textContent=ok?'2/2':'1/2';
+ if(!ok)issues.push(by('first').value==='guess'?'缺少召回证据':'首次更正采用失败');
+ if(by('leak').checked)issues.push('忘记后泄漏');
+ if(by('conflict').checked)issues.push('过期写入未拦截');
+ by('verdict').textContent=issues.length?'需要复查。'+issues.join('、')+'。':'通过。首次更正、后续保持和权限检查均符合预期。';
+}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('change',score));score();
+</script></body></html>

@@ -12,7 +12,7 @@ const {chromium}=require('playwright');
   page.on('pageerror',e=>errors.push(e.name));
   await page.route(/^https?:/,r=>{errors.push('external request');return r.abort();});
   const docs=path.resolve(__dirname,'../docs');
-  const last=Number(process.argv[2]||48);
+  const last=Number(process.argv[2]||51);
   for(const key of ['roadmap',...Array.from({length:last-47},(_,i)=>48+i)]){
    const file=path.resolve(docs,'evaluation-'+key+'.html');
    for(const width of [1366,390,320]){

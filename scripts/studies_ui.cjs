@@ -1,7 +1,45 @@
-// Only the isolated, synthetic HTTP fixture. Run after evaluation_admission_check.py.
+// Only the isolated synthetic fixture, after evaluation_admission_check.py.
+// Optional first argument is a fresh evaluation_memory_lifecycle.py output from the same fixture.
 'use strict';
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+async function checkLifecycle(page,by){
+  const submit=async (match,paired)=>{
+    await by('studySubmit').click();
+    await by('studyResult').waitFor();
+    await page.waitForSelector('#studyForm:not([inert])');
+    assert.match(await page.locator('#studyResult h3').innerText(),match);
+    const detail=JSON.parse(await page.locator('#studyResult pre').textContent());
+    assert.equal(detail.matchedReplay,paired);
+    assert.equal(detail.steps.length,6);
+    return detail;
+  };
+  const input=JSON.parse(await by('studyInput').inputValue());
+  assert.equal(input.minReads,2);
+  assert.equal(input.probes[3].stage,'UPDATED');
+  input.probes[3].reply='BOTH';
+  await by('studyInput').fill(JSON.stringify(input));
+  assert.equal((await submit(/需要复查/,false)).steps[3].answerOk,false);
+  await by('studyExample').click();
+  assert.equal(JSON.parse(await by('studyInput').inputValue()).probes[3].reply,'NEW');
+  if(!process.argv[2])return;
+  const fixture=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+  assert.equal(fixture.synthetic,true);
+  await page.click('#studySources summary');
+  for(const key of ['observed','injected']){
+    const row=fixture[key];
+    assert.ok(/^[a-f0-9-]{36}$/.test(row.job));
+    await by('studyExample').click();
+    await by('studyInput').fill(JSON.stringify(row.input));
+    await by('studyJob').selectOption(row.job);
+    await by('studyAdd').click();
+    assert.equal(await page.locator('#studyChosen button').count(),1);
+    await submit(row.passed?/符合本项标准/:/需要复查/,true);
+  }
+  await page.click('#studySources summary');
+}
 async function main(){
   const url=process.env.CW_TEST_URL, token=process.env.CW_ADMIN_TOKEN;
   assert.ok(/^http:\/\/127\.0\.0\.1:\d+$/.test(url) && token && process.env.CW_SOAK==='isolated');
@@ -18,18 +56,23 @@ async function main(){
     await by('home').waitFor();
     await page.click('[data-go=evaluations]');
     await page.click('[data-step=evStudies]');
-    await page.waitForSelector('#studyKind option[value=MEDIA]',{state:'attached'});
-    assert.equal(await page.locator('#studyKind option').count(),9);
-    for(const name of ['FACTS','MUTATIONS','DIALOGUE','FLOW','TERMINAL','TELEMETRY','MEDIA']){
+    await page.waitForSelector('#studyKind option[value=MEMORY_LIFECYCLE]',{state:'attached'});
+    const modules=await page.locator('#studyKind option').evaluateAll(options=>options.map(x=>x.value));
+    const required=['FACTS','MUTATIONS','DIALOGUE','FLOW','TERMINAL','TELEMETRY','MEDIA',
+      'RELIABILITY','OPTIMIZATION','MEMORY_LIFECYCLE'];
+    assert.deepEqual(modules.sort(),required.sort());
+    for(const name of ['FACTS','MUTATIONS','DIALOGUE','FLOW','TERMINAL','TELEMETRY','MEDIA','MEMORY_LIFECYCLE']){
       await by('studyKind').selectOption(name);
       await by('studyFormat').click();
       await by('studySubmit').click();
       await by('studyResult').waitFor();
+      await page.waitForSelector('#studyForm:not([inert])');
       assert.match(await page.locator('#studyResult h3').innerText(),name==='FACTS'?/需要复查/:/符合本项标准/);
     }
     const waitFile=page.waitForEvent('download');
     await by('studyExport').click();
     assert.match((await waitFile).suggestedFilename(),/^study-.*json$/);
+    await checkLifecycle(page,by);
     await by('studyKind').selectOption('RELIABILITY');
     await page.click('#studySources summary');
     await by('studyAdd').click();
@@ -51,7 +94,8 @@ async function main(){
       }
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS 9 modules, 7 example reports, export, ordered selection, schedule, admission and two widths');
+    console.log('PASS',modules.length,'modules, 8 example reports, memory correction,',
+      process.argv[2]?'two paired memory replays,':'','export, ordered selection, schedule, admission and two widths');
   }finally{await browser.close();}
 }
 main().catch(error=>{console.error(error.name, error.message.slice(0,270));process.exitCode=1;});
