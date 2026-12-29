@@ -1,0 +1,142 @@
+{
+  "plan": {
+    "ref": "repair@3",
+    "outcome": "COMPLETED",
+    "path": [
+      {
+        "id": "inspect",
+        "kind": "PARALLEL",
+        "agents": [
+          "line",
+          "alarm"
+        ],
+        "input": "input"
+      },
+      {
+        "id": "review",
+        "kind": "APPROVAL",
+        "agents": [],
+        "input": "inspect"
+      },
+      {
+        "id": "save",
+        "kind": "CHECKPOINT",
+        "agents": [],
+        "input": "review"
+      },
+      {
+        "id": "report",
+        "kind": "AGENT",
+        "agents": [
+          "summary"
+        ],
+        "input": "save"
+      }
+    ],
+    "maxRetries": 1,
+    "requireRecovery": true
+  },
+  "trace": {
+    "ref": "repair@3",
+    "outcome": "COMPLETED",
+    "points": [
+      {
+        "id": "inspect",
+        "kind": "PARALLEL",
+        "next": "review",
+        "witnessed": false,
+        "at": 5,
+        "input": "input",
+        "output": "joined",
+        "merged": [
+          "line-ok",
+          "alarm-ok"
+        ]
+      },
+      {
+        "id": "review",
+        "kind": "APPROVAL",
+        "next": "save",
+        "witnessed": true,
+        "at": 6,
+        "input": "joined",
+        "output": "allowed",
+        "merged": []
+      },
+      {
+        "id": "save",
+        "kind": "CHECKPOINT",
+        "next": "report",
+        "witnessed": true,
+        "at": 7,
+        "input": "allowed",
+        "output": "saved",
+        "merged": []
+      },
+      {
+        "id": "report",
+        "kind": "AGENT",
+        "next": "END",
+        "witnessed": false,
+        "at": 13,
+        "input": "saved",
+        "output": "final",
+        "merged": [
+          "draft"
+        ]
+      }
+    ],
+    "attempts": [
+      {
+        "node": "inspect",
+        "slot": 1,
+        "agent": "alarm",
+        "attempt": 1,
+        "started": 2,
+        "ended": 3,
+        "result": "COMPLETED",
+        "input": "input",
+        "output": "alarm-ok",
+        "restoredFrom": null
+      },
+      {
+        "node": "inspect",
+        "slot": 0,
+        "agent": "line",
+        "attempt": 1,
+        "started": 1,
+        "ended": 4,
+        "result": "COMPLETED",
+        "input": "input",
+        "output": "line-ok",
+        "restoredFrom": null
+      },
+      {
+        "node": "report",
+        "slot": 0,
+        "agent": "summary",
+        "attempt": 1,
+        "started": 8,
+        "ended": 9,
+        "result": "FAILED",
+        "input": "saved",
+        "output": null,
+        "restoredFrom": null
+      },
+      {
+        "node": "report",
+        "slot": 0,
+        "agent": "summary",
+        "attempt": 2,
+        "started": 10,
+        "ended": 12,
+        "result": "COMPLETED",
+        "input": "saved",
+        "output": "draft",
+        "restoredFrom": "save"
+      }
+    ],
+    "stopAt": 14
+  },
+  "flowId": null
+}

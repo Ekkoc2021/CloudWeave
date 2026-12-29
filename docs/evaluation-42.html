@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 42 多 Agent 协作与 Graph 工作流</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153632;--pine:#0b302e;--jade:#126e5c;--slate:#44605b;--edge:#dbe7df;--pale:#edf6ef;--warn:#914121;--sand:#fff0dc}
+html{scroll-padding-top:20px}
+body{margin:0;background:#f4f7f5;color:var(--ink);font:16px/1.78 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;overflow-wrap:anywhere}
+a{color:#0b695c;text-underline-offset:4px}
+button,input{font:inherit}
+button{background:#fff;color:#155848;border:1px solid #aecbc1;border-radius:9px;padding:8px 14px;font-size:14px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#146655;color:white;border-color:#146655}
+:focus-visible{outline:3px solid #db992f;outline-offset:3px}
+aside{position:fixed;inset:0 auto 0 0;width:244px;background:var(--pine);padding:30px 19px;color:#e4f4ec;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.7px;font-weight:700}
+aside small{display:block;margin:12px 0 28px;color:#b1ccb9;letter-spacing:.1em}
+aside a{display:block;color:#deeee5;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
+aside a:hover,aside a[aria-current]{background:#22544d;color:white}
+aside a span{color:#bde78e;margin-right:12px;font:600 13px Consolas,monospace}
+aside hr{margin:22px 0;border:0;border-top:1px solid #35554d}
+main{margin-left:244px;padding:36px clamp(18px,4vw,74px) 70px}
+.paper{max-width:1024px;margin:auto}
+header{position:relative;padding:38px clamp(22px,4.3vw,52px) 36px;background:linear-gradient(115deg,#0f3936,#176458);color:white;border-radius:22px;overflow:hidden}
+header>*{position:relative}
+header svg{position:absolute;width:36%;right:-15px;top:19px;opacity:.65}
+.label{font:600 12px/1.7 Consolas,monospace;letter-spacing:.11em;color:#147461}
+header .label{color:#c7ef9e}
+h1,h2,h3{line-height:1.42;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.25vw,46px);margin:18px 0;max-width:80%}
+header p{color:#e1f3e7;max-width:71%;margin:0}
+header .facts{display:flex;margin-top:27px;gap:14px 34px;flex-wrap:wrap}
+.facts span{font-size:13px;color:#dbeee7}
+.facts b{display:block;font-size:24px;color:#ceef9d;line-height:1.35;letter-spacing:-.03em}
+.facts .stop{color:#ffcd97}
+section{margin:24px 0;background:white;border-radius:18px;border:1px solid var(--edge);padding:clamp(20px,3.3vw,42px);box-shadow:0 3px 9px #092b210c}
+h2{font-size:clamp(23px,2.15vw,32px);margin:9px 0 14px}
+h3{font-size:19px;margin:24px 0 9px}
+p{margin:10px 0 15px}
+code,pre{font:14px/1.6 Consolas,monospace}
+code{background:#ecf4ef;color:#18564d;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px 18px;color:#e7f4f0;background:#113b38;border-radius:9px}
+.note,.lesson{padding:17px 20px;background:var(--pale);border-radius:12px;margin:16px 0}
+.note{font-size:15px;border-left:4px solid #1a8168}
+.warning{background:var(--sand);color:#6f361c;border-color:#c76929}
+.lesson h3{margin:0 0 10px}
+.lesson p:last-child{margin-bottom:0}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 16px}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;list-style:none;padding:0;margin:22px 0}
+.track li{position:relative;border:1px solid #d2e5de;border-radius:12px;background:#f1f9f5;padding:14px}
+.track li:nth-child(even){background:#ecf5fd;border-color:#d5e8f4}
+.track li:last-child{background:#fff5df;border-color:#f2e4c4}
+.track li:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:calc(50% - 18px);font-size:20px;color:#678478}
+.track i{font:600 12px Consolas,monospace;letter-spacing:.04em;color:#387368}
+.track b,.track small{display:block}
+.track small,.minor{font-size:14px;color:var(--slate);line-height:1.6}
+.jump{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--edge);padding-top:14px;margin:18px 0 0}
+.scroll{overflow:auto;max-width:100%;border:1px solid var(--edge);border-radius:12px;margin:15px 0}
+table{border-collapse:collapse;width:100%;min-width:610px;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--edge)}
+th{background:#ecf5f0}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;color:#195648;min-width:120px}
+.ranking{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin:10px 0 18px}
+.ranking div{min-height:74px;border-radius:10px;background:white;border:1px dashed #b9cfc4;padding:10px 13px;color:#51695e;font-size:14px}
+.ranking .match{background:#165b50;color:#fff;border-color:transparent}
+.ranking b{display:block;font-size:16px}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.numbers span{display:block;background:white;border-radius:9px;padding:10px 12px;font-size:13px;color:var(--slate)}
+.numbers b{display:block;font:600 19px/1.6 Consolas,monospace;color:#176451}
+.decision{background:white;border-left:4px solid var(--jade);padding:13px 16px;font-size:15px;border-radius:7px}
+.decision[data-state=bad]{border-color:#ce702c;color:#713d1c}
+details{border:1px solid var(--edge);border-radius:10px;padding:13px 17px;margin:10px 0}
+summary{cursor:pointer;color:#12594d;font-weight:650}
+details p{font-size:15px}
+.reading{display:grid;grid-template-columns:64px 1fr 96px;gap:12px;align-items:center;margin:6px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.reading div{height:13px;background:#dae9e3;border-radius:10px;overflow:hidden}
+.reading i{height:100%;display:block;background:#208371;border-radius:10px}
+.reading:nth-child(2) i{background:#3476a1}
+.reading:nth-child(3) i{background:#ae6827}
+.reading output{text-align:right}
+#round{width:100%;accent-color:#19705f}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px}
+@media(max-width:1100px){.track{grid-template-columns:1fr 1fr;gap:12px}.track li:not(:last-child)::after{display:none}}
+@media(max-width:850px){aside{position:static;width:auto;padding:14px 18px}.brand{font-size:18px}aside small,aside hr,aside>a{display:none}nav{display:flex;flex-wrap:wrap;margin-top:9px}nav a{font-size:13px;padding:5px 10px 5px 0}aside a span{margin-right:4px}main{margin:0;padding:16px 12px 42px}header{padding:26px}header p,h1{max-width:none}header svg{opacity:.22}header .facts{gap:10px 18px}.facts b{font-size:21px}}
+@media(max-width:530px){.track{grid-template-columns:1fr;gap:22px}.track li:not(:last-child)::after{display:block;content:"↓";left:50%;right:auto;top:auto;bottom:-29px}.numbers{grid-template-columns:1fr 1fr}.lesson{padding:15px;margin-inline:-6px}.reading{grid-template-columns:36px 1fr 85px;gap:8px}.note{padding:13px 15px}.ranking{gap:6px}.controls button{padding:8px 10px}}
+@media print{aside,.controls,input,header svg,footer{display:none}body,main{background:white;margin:0;padding:0;color:#102f2b}header,section{background:white;box-shadow:none;color:inherit;padding:12px}header *,.facts b,.facts .stop{color:#123b31!important}details,pre,.lesson,tr{break-inside:avoid}details>p{display:block}a{color:#153632}table{min-width:auto}.scroll{overflow:visible}}
+</style>
+<style>
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin:18px 0}
+.lanes.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lanes article{position:relative;padding:14px 16px;border:1px solid #bddccd;background:#fff;border-radius:13px;min-width:0}
+.lanes article::after{position:absolute;content:"→";font-size:20px;color:#408373;right:-24px;top:calc(50% - 18px)}
+.lanes article:last-child::after,#gate article::after{display:none}
+.lanes article small,.lanes article b{display:block}
+.lanes article small{font-size:14px;line-height:1.65;color:#455e58}
+.lanes article b{color:#12604d;font-size:17px;margin:4px 0}
+.lanes article small:last-child{color:#0a7354;font-weight:600;margin-top:7px}
+.lanes article[data-state=bad],.numbers span[data-state=bad]{background:#fff3e2;border-color:#d79975}
+.lanes article[data-state=bad] b,.lanes article[data-state=bad] small:last-child,.numbers span[data-state=bad] b{color:#924326}
+.numbers{grid-template-columns:repeat(5,minmax(0,1fr))}
+#threshold{width:100%;accent-color:var(--jade)}
+#example{max-height:380px;overflow:auto}
+@media(max-width:1020px){.lanes,.lanes.two{grid-template-columns:minmax(0,1fr)}.lanes article::after{content:"↓";right:50%;top:auto;bottom:-31px}.numbers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}.lanes article{padding:11px 14px}section ol:not(.track){padding-left:18px}td:first-child{min-width:110px}}
+</style>
+</head><body>
+<aside>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#bde68e"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#143e38" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
+<small>评测中心　/　第 42 阶段</small>
+<nav aria-label="本课目录"><a href="#s0"><span>01</span>读懂执行图</a>
+<a href="#s1"><span>02</span>调整协作轨迹</a>
+<a href="#s2"><span>03</span>判定与边界</a>
+<a href="#s3"><span>04</span>平台复现</a>
+<a href="#s4"><span>05</span>三方案对照</a>
+<a href="#s5"><span>06</span>面试与复盘</a></nav><hr><a href="verification/42-example.json">合成样例 JSON</a><a href="verification/42-lab.txt">自测与审查</a><a href="evaluation-35.html">回看细分评测</a><a href="guide.html">返回主手册</a></aside><main><div class="paper">
+<header>
+<svg viewBox="0 0 340 240" aria-hidden="true"><g stroke="#a6ccbd" stroke-width="2" fill="none">
+<path d="M30 85H110C175 85 155 184 225 184H311" stroke-dasharray="6 6"/>
+<path d="M30 85H110C175 85 155 42 225 42H311M110 85C175 85 155 113 225 113H311" stroke="#c6f083" stroke-width="3.5"/></g>
+<g fill="#d5f4ab"><circle cx="30" cy="85" r="9"/><circle cx="110" cy="85" r="9"/><circle cx="225" cy="42" r="8"/><circle cx="225" cy="113" r="8"/><circle cx="311" cy="42" r="9"/><circle cx="311" cy="113" r="9"/></g>
+<circle cx="225" cy="184" r="7" fill="#b8dfdb"/><path d="M303 176l16 16m0-16l-16 16" stroke="#ffd592" stroke-width="4"/></svg>
+<div class="label">CLOUDWEAVE　/　EVALUATION　42</div>
+<h1>两个 Agent 谁先完成，<br>会改变审批结果吗？</h1><p>线路和告警分析并行运行。告警先结束，线路后结束。下游要等两份结果齐备，再按固定槽位交给审批人。跟着这次执行，找出哪些顺序可以变，哪些必须固定。</p><div class="facts"><span><b>2 路</b>独立分析</span><span><b>1 次</b>人工审批</span><span><b>1 次</b>失败后恢复</span><span><b>2 种</b>证据来源</span></div></header><section id="s0"><div class="label">01　/　读懂执行图</div><h2>先看谁依赖谁，再看执行时间</h2><p>在有向无环图（DAG）中，连线规定依赖方向。条件路由会选择其中一条执行路径。这里把本次应走的路径写进 <code>plan.path</code>，每个并行节点在内部管理多个子任务。每个任务占一个固定位置，称作槽位，从 0 开始编号。</p>
+<ol class="track"><li><i>01 / inspect</i><b>两个并行槽</b><small>线路在 1 到 4 执行，告警在 2 到 3 执行。第 5 个时刻提交汇聚结果。</small></li>
+<li><i>02 / review</i><b>独立审批</b><small>时刻 6 由非发起人通过审批。下游不能提前启动。</small></li>
+<li><i>03 / save</i><b>检查点</b><small>时刻 7 确认继续。保存输出代号 saved，供下一节点恢复。</small></li>
+<li><i>04 / report</i><b>失败后重试</b><small>8 到 9 失败，10 到 12 重新尝试。13 提交，14 结束。</small></li></ol>
+<p>这些数字是逻辑时序，表达先后关系。同一槽内尝试不能重叠，不同槽的时间允许重叠。告警先结束不代表告警排第一位，汇聚仍按线路、告警的约定顺序交付。</p></section>
+<section id="s1"><div class="label">02　/　调整协作轨迹</div><h2>试着提前审批或者交换分支结果</h2><p>点“颠倒尝试数组”不会改判，评测器按节点、槽位和尝试编号对齐。再点“颠倒汇聚结果”，观察相同两个输出如何因为角色混淆而失败。</p><div id="options" class="controls" aria-label="切换案例"></div><div class="lanes" id="flow"></div><div class="decision" id="note" aria-live="polite"></div><details><summary>查看当前专项输入 JSON</summary><pre id="example"></pre></details><div class="controls"><button id="download">下载当前样例</button><button id="reset">恢复初始样例</button></div><p class="minor">切换案例会改动下方 JSON 中对应的观测。图中展示预先编排的案例结论，实际计算由平台 Java 评测器完成。所有操作均在本页内进行。</p></section>
+<section id="s2"><div class="label">03　/　判定与边界</div><h2>四类约束怎样变成判定</h2><h3>① 版本、路径和终态</h3><p><code>ref</code> 固定工作流修订，示例为 <code>repair@3</code>。按提交顺序比对每个节点的标识、种类和出口。ROUTE 需指向本次预期分支。完整路径必须指向 END。只验证这条路径，其他分支要单独出题。</p>
+<h3>② 子任务与汇聚</h3><p>AGENT 只有 1 个槽，PARALLEL 允许 2 至 5 个槽。每个已提交的节点须收齐预期子应用，最终尝试均完成。先核对槽位对应的 Agent，再按槽序核对 <code>merged</code> 清单，检查是否在分支全部结束后才提交。</p>
+<h3>③ 交接和人工决策</h3><p>计划中的 <code>input</code> 表示来源节点或初始输入。观测中的同名字段填写实际拿到的输出代号。任务和提交点都要引用正确来源。每个成功产物有独立代号，失败、取消不得产出结果。审批及检查点必须有 <code>witnessed</code>，分别代表非发起人审批与发起人恢复。回放中的布尔值由审计采集方提供，表单本身不能验证人员身份。</p>
+<h3>④ 重试、取消和恢复</h3><p>失败后才允许同一槽继续尝试，编号从 1 连续递增，每槽额外次数受 <code>maxRetries</code> 限制。<code>restoredFrom</code> 须指向紧邻的、已人工确认的检查点。<code>requireRecovery=true</code> 要求至少一次有效恢复，防止把一路顺利的执行当作恢复演练。</p>
+<div class="scroll"><table><thead><tr><th>终态</th><th>预期路径的最后一项</th><th>判定要点</th></tr></thead><tbody>
+<tr><td>COMPLETED</td><td>最后提交点</td><td>全部提交且以 END 结束。</td></tr>
+<tr><td>REJECTED</td><td>已提交的审批节点</td><td>明确拒绝，不能再出现后续任务。</td></tr>
+<tr><td>CANCELLED</td><td>未提交的停止节点</td><td>若有任务槽，至少一槽取消。不得再汇聚。</td></tr>
+<tr><td>FAILED</td><td>未提交的应用节点</td><td>至少一槽最终失败，失败后没有成功提交。</td></tr>
+</tbody></table></div><p>停止时刻 <code>stopAt</code> 必须晚于全部已发生的尝试和提交。没有完整事件顺序时，无法证明时间线满足约束。</p></section>
+<section id="s3"><div class="label">04　/　平台复现</div><h2>一份回放，一份本人实例</h2><h3>用合成轨迹动手</h3><ol><li>打开评测中心“多 Agent 协作与 Graph 工作流评测”，加载默认示例。也可以下载本页当前 JSON 作为 <code>FLOW</code> 专项输入。无需关联已完成批次。</li>
+<li>先固定计划。最多 16 个节点，至多 8 个任务槽，重试上限 0 至 3。计划中的来源只能引用初始输入或前面的节点。标识和代号使用小写字母开头的短代码，不上传提示词、答案、姓名或密钥。</li>
+<li>填写 <code>trace</code>。最多 32 个提交点和 64 次尝试，逻辑时序是 1 至 10 亿的整数。保持计划不动，改一处观测，逐项对照失败原因。</li></ol>
+<h3>只读核对本人实例</h3><p>在本项目选一条本人可查看的工作流运行记录，取 <code>GET /v1/workflow-runs/{id}</code> 中的运行标识和版本。将下方占位内容替换为该运行的标识和事先预期的路径。删除 trace，保留 flowId。此例的路径仅有一个并行节点。</p>
+<pre>{
+  "flowId": "替换为本人实例的 UUID",
+  "plan": {
+    "ref": "repair@3",
+    "outcome": "COMPLETED",
+    "path": [
+      {"id":"inspect", "kind":"PARALLEL",
+       "agents":["line","alarm"]}
+    ]
+  }
+}</pre>
+<p class="note warning">本地模式沿用 <code>Workflows.read</code> 的项目、客户端、用户和可见性检查，核对版本、终态、路径、审批身份、任务槽和分支完成状态。停止场景还核对停止边界。视图没有交接代号、重试明细和精确时序，若保留 path[].input、maxRetries 或 requireRecovery 任一非空字段，将明确判定过程证据不足。报告标明 LOCAL_VIEW 或 REPLAY，不把缺测当作通过。</p>
+<p>从 <code>FlowModule.project</code> 读结构化投影，再读 <code>FlowTraceAudit.assess</code> 和 <code>inspect</code>。对照 <code>FlowGraph.Frame.visit</code> 的分支汇聚与 <code>FlowPump</code> 的槽位分配。这里不会启动、审批、取消或重试真实工作流。</p></section>
+<section id="s4"><div class="label">05　/　三方案对照</div><h2>多看几条边，能发现哪些问题？</h2><p>先问“最后完成了吗”，再增加版本和节点出口，最后检查任务归属、时间线和交接。16 个合成样例含 1 条合格路径和 15 项定向错误。每轮交错执行三个方案，用放行数量断言基准始终走过预期路径。</p><div class="scroll"><table><thead><tr><th>策略</th><th>放行数</th><th>误放数</th><th>中位 μs</th><th>P95 μs</th></tr></thead><tbody><tr><td>A · 只核对终态</td><td>15 / 16</td><td>14</td><td>0.074</td><td>0.095</td></tr><tr><td>B · 再核对版本与路径</td><td>11 / 16</td><td>10</td><td>0.145</td><td>0.260</td></tr><tr><td>C · 详细轨迹检查</td><td>1 / 16</td><td>0</td><td>18.129</td><td>23.870</td></tr></tbody></table></div><p>B 还能发现错误版本、顺序、出口和额外节点。C 进一步发现错槽、未审批、错误交接、提前汇聚和恢复失败。这里比较的是定向反例的识别与计算成本，不包含读取真实实例的数据库耗时，也不能预测生产误放率。</p><p class="minor">JDK 21，固定 256 MB 堆，2 个可见处理器，串行 GC。12 轮预热后测 24 轮，六种先后顺序各四轮。每轮每组共 256 次，表中分位数基于 24 个轮均耗时。只测内存中判断与结果构造，排除网络、数据库、输入解析。<a href="verification/42-lab.txt">查看原始纳秒数和复现命令</a>。</p></section>
+<section id="s5"><div class="label">06　/　面试与复盘</div><h2>怎样证明恢复没有重新执行上游？</h2><details open><summary>为什么不能要求调用列表与样例逐行相等？</summary><p>并行任务合法完成顺序不唯一。用节点和槽位找任务，用尝试编号检查重试，只对必要的依赖关系排序。独立分支允许乱序，汇聚必须晚于分支结束，输出顺序按角色固定。</p></details>
+<details><summary>如何证明恢复没有重复执行已完成节点？</summary><p>先查唯一提交路径和额外槽位，再查失败前后尝试编号、检查点凭证和输入产物。多出一次已成功槽的尝试也会被拒绝。前提是采集的轨迹完整，审计导出丢事件时无法据此排除重复副作用。</p></details>
+<details><summary>审批节点先出现，足以证明审批没有被跳过吗？</summary><p>节点可能先提交，但下游任务已经提前启动。详细模式还比较子任务开始时间与前置提交时间，且要求审批凭证。本地视图只能证明保存的提交顺序和审批身份。</p></details>
+<details><summary>工作流通过等于工单最终成功吗？</summary><p>流程通过只能说明所选约束成立。业务动作仍须回到工单审计流水查证。可以把同一演练拆成流程协作和<a href="evaluation-40.html">工单终态</a>两份独立证据，并分别追踪失败。</p></details></section><footer>CloudWeave　/　专项评测 42　·　离线合成教学　<a href="#s0">回到第一节</a></footer></div></main>
+<script id="input" type="application/json">{
+  "plan": {
+    "ref": "repair@3",
+    "outcome": "COMPLETED",
+    "path": [
+      {
+        "id": "inspect",
+        "kind": "PARALLEL",
+        "agents": [
+          "line",
+          "alarm"
+        ],
+        "input": "input"
+      },
+      {
+        "id": "review",
+        "kind": "APPROVAL",
+        "agents": [],
+        "input": "inspect"
+      },
+      {
+        "id": "save",
+        "kind": "CHECKPOINT",
+        "agents": [],
+        "input": "review"
+      },
+      {
+        "id": "report",
+        "kind": "AGENT",
+        "agents": [
+          "summary"
+        ],
+        "input": "save"
+      }
+    ],
+    "maxRetries": 1,
+    "requireRecovery": true
+  },
+  "trace": {
+    "ref": "repair@3",
+    "outcome": "COMPLETED",
+    "points": [
+      {
+        "id": "inspect",
+        "kind": "PARALLEL",
+        "next": "review",
+        "witnessed": false,
+        "at": 5,
+        "input": "input",
+        "output": "joined",
+        "merged": [
+          "line-ok",
+          "alarm-ok"
+        ]
+      },
+      {
+        "id": "review",
+        "kind": "APPROVAL",
+        "next": "save",
+        "witnessed": true,
+        "at": 6,
+        "input": "joined",
+        "output": "allowed",
+        "merged": []
+      },
+      {
+        "id": "save",
+        "kind": "CHECKPOINT",
+        "next": "report",
+        "witnessed": true,
+        "at": 7,
+        "input": "allowed",
+        "output": "saved",
+        "merged": []
+      },
+      {
+        "id": "report",
+        "kind": "AGENT",
+        "next": "END",
+        "witnessed": false,
+        "at": 13,
+        "input": "saved",
+        "output": "final",
+        "merged": [
+          "draft"
+        ]
+      }
+    ],
+    "attempts": [
+      {
+        "node": "inspect",
+        "slot": 1,
+        "agent": "alarm",
+        "attempt": 1,
+        "started": 2,
+        "ended": 3,
+        "result": "COMPLETED",
+        "input": "input",
+        "output": "alarm-ok",
+        "restoredFrom": null
+      },
+      {
+        "node": "inspect",
+        "slot": 0,
+        "agent": "line",
+        "attempt": 1,
+        "started": 1,
+        "ended": 4,
+        "result": "COMPLETED",
+        "input": "input",
+        "output": "line-ok",
+        "restoredFrom": null
+      },
+      {
+        "node": "report",
+        "slot": 0,
+        "agent": "summary",
+        "attempt": 1,
+        "started": 8,
+        "ended": 9,
+        "result": "FAILED",
+        "input": "saved",
+        "output": null,
+        "restoredFrom": null
+      },
+      {
+        "node": "report",
+        "slot": 0,
+        "agent": "summary",
+        "attempt": 2,
+        "started": 10,
+        "ended": 12,
+        "result": "COMPLETED",
+        "input": "saved",
+        "output": "draft",
+        "restoredFrom": "save"
+      }
+    ],
+    "stopAt": 14
+  },
+  "flowId": null
+}</script>
+<script>
+const cases=[
+["正常恢复",d=>{},-1,"告警先完成，两路都结束后才汇聚。报告失败后从 save 恢复。"],
+["颠倒尝试数组",d=>d.trace.attempts.reverse(),-1,"每个槽的实际时序和产物都没有变化。"],
+["颠倒汇聚结果",d=>d.trace.points[0].merged.reverse(),0,"汇聚顺序与计划中的 Agent 槽位不符。"],
+["提前汇聚",d=>d.trace.attempts[0].ended=5,0,"告警结束与提交时间相同，缺少先完成后汇聚的证明。"],
+["缺少审批",d=>d.trace.points[1].witnessed=false,1,"路径虽有审批节点，但缺少独立审批证据。"],
+["下游抢跑",d=>d.trace.attempts[2].started=5,1,"报告首次尝试早于审批和检查点。"],
+["交接过期",d=>d.trace.attempts[3].input="joined",2,"恢复后错误地沿用了审批之前的产物。"],
+["错误恢复点",d=>d.trace.attempts[3].restoredFrom="review",2,"审批节点并非紧邻的检查点 save。"],
+["取消后重试",d=>d.trace.attempts[2].result="CANCELLED",2,"取消后仍然启动了新尝试。"]
+];
+function describe(d){
+ const a=d.trace.attempts,pts=d.trace.points,x=a.find(t=>t.node==="report"&&t.attempt===1),y=a.find(t=>t.attempt===2);
+ return [["并行槽 · 汇聚于 "+pts[0].at,pts[0].merged.join(" / ")+" · 最晚结束 "+Math.max(...a.filter(t=>t.node==="inspect").map(t=>t.ended))],
+ ["审批 "+(pts[1].witnessed?"已确认":"无凭证"),"审批 "+pts[1].at+" → 保存 "+pts[2].at+" → 启动 "+x.started],
+ ["报告 · "+x.result,"恢复点 "+y.restoredFrom+" · 接收 "+y.input+" → "+y.result]]
+}
+const $=id=>document.getElementById(id);let current;function show(k){const d=JSON.parse($("input").textContent),[label,edit,bad,text]=cases[k];edit(d);current=JSON.stringify(d,null,2);$("example").textContent=current;const panels=$("flow");panels.replaceChildren();describe(d).forEach(([a,b],idx)=>{let c=document.createElement("article");c.dataset.state=idx===bad?"bad":"ok";let h=document.createElement("b");h.textContent=a;let s=document.createElement("small");s.textContent=b;c.append(h,s);panels.append(c)});$("note").dataset.state=bad<0?"ok":"bad";$("note").textContent=(bad<0?"通过 · ":"未通过 · ")+text;Array.from($("options").children).forEach((b,i)=>b.setAttribute("aria-pressed",k===i))}cases.forEach(([name],i)=>{const b=document.createElement("button");b.textContent=name;b.onclick=()=>show(i);$("options").append(b)});$("reset").onclick=()=>show(0);$("download").onclick=()=>{const url=URL.createObjectURL(new Blob([current],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="cloudweave-42.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),8000)};show(0);
+</script><div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;padding:1.4em"><a href="evaluation-41.html">← 第 41 课</a><a href="guide.html#roadmap">回到学习地图</a><a href="evaluation-43.html">第 43 课 →</a></div></body></html>
