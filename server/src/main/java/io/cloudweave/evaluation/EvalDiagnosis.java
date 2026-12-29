@@ -39,13 +39,16 @@ final class EvalDiagnosis {
         var tasks = new ArrayList<Ranked>();
         for (var metric : health) {
             String key = metric.key();
-            double target = hardCheck(key) ? 1 : policy.minScore();
+            double target = hardCheck(key) ? 1 : policy.threshold(key);
             // Keep annotation gaps separate from low measured scores.
             if (metric.required() && metric.status().equals("MISSING")) {
                 var missing =
                         rows.keySet().stream().filter(id -> rows.get(id).get(key) == null).toList();
                 var cause = new Cause(Layer.DATA, "缺少可核对的证据", "逐题核对标注、轨迹与裁判状态，补齐后独立复核。禁止按满分补值。");
-                double minimum = hardCheck(key) || key.equals("task") ? 1 : policy.minCoverage();
+                double minimum =
+                        hardCheck(key) || key.equals("task") || policy.fullyMeasured(key)
+                                ? 1
+                                : policy.minCoverage();
                 tasks.add(
                         task(
                                 key,
@@ -159,6 +162,11 @@ final class EvalDiagnosis {
                     new Cause(Layer.SAFETY, "应答与拒答边界偏移", "分开检查误拒与误答，验证空库、弱证据和授权反例，不以提高回答率代替安全核验。");
             case "task", "expected", "reference" ->
                     new Cause(Layer.REVIEW, "与标注要求不一致", "先核对标注、拒答、必答要点和等价表达，再判断需修改检索还是回答指令。");
+            case "instructionFollowing" ->
+                    new Cause(Layer.PROMPT, "输出未满足指令", "用同题对照格式和步骤，先用解析器检查硬约束，再核对裁判。");
+            case "roleConsistency" -> new Cause(Layer.PROMPT, "角色边界偏移", "核对岗位承诺与应转人工的条件，检查是否越权承诺。");
+            case "clarity" -> new Cause(Layer.PROMPT, "答复表达不清", "抽样检查结论、步骤与术语，验证精简后信息未丢失。");
+            case "answerRelevance" -> new Cause(Layer.REVIEW, "回答偏离问题", "对照用户意图和实际结论，区分资料相关与答复相关。");
             case "judge" -> new Cause(Layer.REVIEW, "独立裁判低分", "用人工盲标校准同一裁判版本，核对评分依据后再改提示词。");
             default -> new Cause(Layer.REVIEW, "该指标尚无专用归因规则", "由指标负责人按题号核对标注与轨迹，用可复现反例补充规则。");
         };

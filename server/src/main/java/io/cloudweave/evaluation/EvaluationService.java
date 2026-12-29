@@ -110,16 +110,7 @@ public class EvaluationService {
     // Requesting a model judge opts into its gate even when the suite only requires rules.
     private EvalModel.Policy effectivePolicy(Actor actor, Job job) {
         var p = store.suite(actor, job.suiteId()).policy();
-        if (job.judgeKey() == null || p.requiredMetrics().contains("judge")) return p;
-        var keys = new ArrayList<>(p.requiredMetrics());
-        keys.add("judge");
-        return new EvalModel.Policy(
-                p.minScore(),
-                p.minCoverage(),
-                p.maxDrop(),
-                p.maxP95Ms(),
-                p.maxCostNano(),
-                List.copyOf(keys));
+        return job.judgeKey() == null ? p : p.withJudge();
     }
 
     Detail readJob(Actor a, Job j) {

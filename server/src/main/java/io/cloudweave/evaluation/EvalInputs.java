@@ -42,6 +42,10 @@ final class EvalInputs {
                     "mcpRecovery",
                     "mcpProtocol",
                     "mcpSequence",
+                    "instructionFollowing",
+                    "roleConsistency",
+                    "clarity",
+                    "answerRelevance",
                     "judge");
 
     record Draft(
@@ -77,7 +81,18 @@ final class EvalInputs {
             var metrics = labels(policy.requiredMetrics());
             if (!metrics.containsAll(BASE) || !METRICS.containsAll(metrics))
                 throw Fault.invalid("必测指标应包含 execution、task、abstention，且仅能使用已注册指标");
+            var rubric = checkedRubric(policy.rubric(), policy.minScore());
+            if (rubric == null && metrics.stream().anyMatch(Rubric.AXES::contains))
+                throw Fault.invalid("分项评分须指定指令与角色标尺");
+            if (rubric != null) {
+                var keys = new LinkedHashSet<>(metrics);
+                keys.add("judge");
+                keys.addAll(Rubric.AXES);
+                metrics = List.copyOf(keys);
+            }
             EvidenceEvaluator.checkPolicy(result, metrics);
+            if (metrics.contains("judge") && metrics.contains("memory"))
+                throw Fault.invalid("在线裁判和回放记忆召回不能在同一题集必测");
             return new Draft(
                     key,
                     name.strip(),
@@ -89,8 +104,26 @@ final class EvalInputs {
                             policy.maxDrop(),
                             policy.maxP95Ms(),
                             policy.maxCostNano(),
-                            metrics));
+                            metrics,
+                            rubric));
         }
+    }
+
+    private static Rubric checkedRubric(Rubric input, double minScore) {
+        if (input == null) return null;
+        var minimums = input.minimums() == null ? Map.<String, Double>of() : input.minimums();
+        minimums.forEach(
+                (key, n) -> {
+                    if (!Rubric.AXES.contains(key)
+                            || n == null
+                            || !Double.isFinite(n)
+                            || n < minScore
+                            || n > 1) throw Fault.invalid("分项门槛仅能上调至 1，不能低于题集最低分");
+                });
+        return new Rubric(
+                required(input.instruction(), 400).strip(),
+                required(input.role(), 240).strip(),
+                Map.copyOf(minimums));
     }
 
     record Launch(

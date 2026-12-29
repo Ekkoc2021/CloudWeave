@@ -151,7 +151,7 @@ class EvalPump {
         }
         boolean graded = j.judgeKey() != null && target.status().equals("completed");
         if (graded && judge == null && !capture.budgetUsed(target.runId(), left)) {
-            var prompt = capture.prompt(q, target);
+            var prompt = capture.prompt(q, target, suite.policy().rubric());
             var r =
                     runs.evaluate(
                             a,
@@ -167,18 +167,18 @@ class EvalPump {
         Trace trace = capture.trace(a, q, target, judge);
         var metrics = new ArrayList<>(engine.evaluate(q, trace));
         if (j.judgeKey() != null) {
-            Metric metric;
+            boolean split = suite.policy().rubric() != null;
             if (judge != null && judge.status().equals("completed")) {
-                var score = EvalEngine.judge(judge.answer());
-                metric = new Metric("judge", score.score(), "独立裁判评分，运行 " + judge.runId());
+                // Never duplicate free text from the judge in the summaries.
+                for (var score : GradeMath.scores(judge.answer(), split))
+                    metrics.add(
+                            new Metric(score.key(), score.score(), "独立裁判评分，运行 " + judge.runId()));
             } else {
-                metric =
-                        new Metric(
-                                "judge",
-                                null,
-                                !graded ? "目标未成功" : judge == null ? "预算用尽" : "裁判运行失败");
+                String reason = !graded ? "目标未成功" : judge == null ? "预算用尽" : "裁判运行失败";
+                metrics.add(new Metric("judge", null, reason));
+                if (split)
+                    for (String key : Rubric.AXES) metrics.add(new Metric(key, null, reason));
             }
-            metrics.add(metric);
         }
         store.save(w, j.done(), new Sample(EvalCapture.summary(trace), metrics));
         commit(a, j, j.done() + 1, Math.addExact(w.spent(), trace.costNano()));

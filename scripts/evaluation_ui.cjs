@@ -210,6 +210,30 @@ async function run() {
     }
     await page.click('[data-step=evSuite]');
     await fits();
+    await by('evDemo').click();
+    await by('evRubric').check();
+    const judgeBox=page.locator('#evRequired input[value="judge"]');
+    assert.ok(await judgeBox.isChecked() && await judgeBox.isDisabled());
+    await by('evRubric').uncheck();
+    assert.ok(!(await judgeBox.isChecked()) && !(await judgeBox.isDisabled()));
+    await by('evRubric').check();
+    await by('evInstruction').fill('先说结论');
+    await by('evRole').fill('只读客服');
+    await by('evAxis-roleConsistency').fill('0.95');
+    await fits();
+    if(live){
+      const pending=page.waitForResponse(r=>r.url().endsWith('/suites')&&r.request().method()==='POST'&&r.ok());
+      await by('evSave').click();
+      const suite=await (await pending).json();
+      assert.equal(suite.policy.rubric.minimums.roleConsistency,.95);
+      await by('evTarget').waitFor();
+      assert.equal(await by('evMode').inputValue(),'LIVE');
+      assert.equal(await by('evMode').locator('option:disabled').count(),2);
+      assert.ok(await by('evJudge').evaluate(n=>n.required));
+      assert.ok(!await by('evConsent').isChecked());
+      await page.click('[data-step=evSuite]');
+      assert.equal(await by('evAxis-roleConsistency').inputValue(),'0.95');
+    }
     assert.deepEqual(errors,[]);
     console.log('PASS evaluation '+(live?'isolated replay':'mock, ACL, pagination, import, retry, escaping, live consent and cancellation')+
       ', two reports, compare, review, 1366 / 390');

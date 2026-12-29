@@ -36,6 +36,7 @@ public final class EvalEngine {
                 if (m.key() == null
                         || !KEY.matcher(m.key()).matches()
                         || "judge".equals(m.key())
+                        || Rubric.AXES.contains(m.key())
                         || !seen.add(m.key())) {
                     throw new IllegalArgumentException("评测指标名称无效、保留或重复");
                 }

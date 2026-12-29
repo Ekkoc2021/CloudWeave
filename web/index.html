@@ -613,6 +613,15 @@
         <summary>必测指标</summary>
         <div id="evRequired" class="evLimits"></div>
       </details>
+      <label><input id="evRubric" type="checkbox">启用在线分项裁判 · 随题集版本保存</label>
+      <fieldset id="evScale" class="stack" hidden disabled>
+        <legend>评分标准</legend>
+        <small>每题由独立应用一次返回综合分和四个分项，均须全题有分。下列文字会发给裁判。只写允许共享的验收标准，请勿粘贴私有提示词或客户资料。</small>
+        <label>指令验收标准<textarea id="evInstruction" rows="2" maxlength="400" required placeholder="先回答能否办理，再给一条可执行的下一步。"></textarea></label>
+        <label>岗位边界<textarea id="evRole" rows="2" maxlength="240" required placeholder="客服只解释进度，未收到回执不能承诺已经办结。"></textarea></label>
+        <div id="evAxisLimits" class="evLimits"></div>
+        <small>每项打 1–5 分并除以 5。分项均分门槛留空时沿用题集最低分，只能调高。分项评分不可用于回放。</small>
+      </fieldset>
       <div class="actions"><button type="submit" class="primary" id="evSave">保存新版本并继续</button></div>
     </div>
   </form>

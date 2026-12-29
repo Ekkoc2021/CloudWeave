@@ -28,10 +28,15 @@ public final class GradeMath {
     private GradeMath() {}
 
     static Metric judge(String raw) {
+        return scores(raw, false).getFirst();
+    }
+
+    /** V2 is an atomic response. A partial or malformed verdict must never count as a V1 grade. */
+    public static List<Metric> scores(String raw, boolean rubric) {
         var obj = object(raw, 4096);
         var score = obj.path("score");
         var reason = obj.path("reason");
-        if (obj.size() != 2
+        if (obj.size() != (rubric ? 2 + EvalModel.Rubric.AXES.size() : 2)
                 || !score.isIntegralNumber()
                 || !score.canConvertToInt()
                 || score.intValue() < 1
@@ -44,7 +49,18 @@ public final class GradeMath {
                 || text.length() > 240
                 || text.codePoints().anyMatch(GradeMath::unsafe)
                 || text.codePoints().allMatch(Character::isSpaceChar)) throw invalid();
-        return new Metric("judge", score.intValue() / 5d, text);
+        List<Metric> result = new ArrayList<>();
+        result.add(new Metric("judge", score.intValue() / 5d, text));
+        if (rubric)
+            for (String key : EvalModel.Rubric.AXES) {
+                var n = obj.path(key);
+                if (!n.isIntegralNumber()
+                        || !n.canConvertToInt()
+                        || n.intValue() < 1
+                        || n.intValue() > 5) throw invalid();
+                result.add(new Metric(key, n.intValue() / 5d, text));
+            }
+        return List.copyOf(result);
     }
 
     private static boolean unsafe(int cp) {

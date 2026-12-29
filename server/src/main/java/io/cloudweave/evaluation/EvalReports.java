@@ -95,12 +95,13 @@ public final class EvalReports {
             boolean missing =
                     measured == 0
                             || (required && coverage + EPS < policy.minCoverage())
-                            || (mandatory && measured != total);
+                            || ((mandatory || policy.fullyMeasured(key)) && measured != total);
             boolean low =
-                    mean != null && (hard ? stats.getMin() < 1 : mean + EPS < policy.minScore());
+                    mean != null
+                            && (hard ? stats.getMin() < 1 : mean + EPS < policy.threshold(key));
             if (required && missing) alerts.add(key + " 覆盖不足，实测 " + measured + "/" + total);
             if (low && hard) alerts.add(key + " 存在未通过的强制检查");
-            else if (low && required) alerts.add(key + " 均分低于 " + policy.minScore());
+            else if (low && required) alerts.add(key + " 均分低于 " + policy.threshold(key));
             health.add(
                     new Health(
                             key,

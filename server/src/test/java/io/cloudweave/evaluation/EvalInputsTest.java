@@ -175,7 +175,11 @@ class EvalInputsTest {
                                 .evaluate(DEMO.getFirst(), demoReplay(true).getFirst()).stream()
                                         .map(Metric::key)
                                         .toList());
+        assertEquals(all, draftWithMetrics(all).policy().requiredMetrics());
         all.add("judge");
+        // Memory recall requires REPLAY, while judgment requires LIVE. No batch can do both.
+        reject(() -> draftWithMetrics(all));
+        assertTrue(all.remove("memory"));
         assertEquals(Set.copyOf(BASE), EvalInputs.BASE);
         assertEquals(all, draftWithMetrics(all).policy().requiredMetrics());
         for (var key : BASE) {

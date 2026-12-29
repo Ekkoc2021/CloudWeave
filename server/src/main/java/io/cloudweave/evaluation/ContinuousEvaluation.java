@@ -153,13 +153,15 @@ class ContinuousEvaluation {
             Audit audit,
             Catalog catalog,
             @Value("${cw.evaluation.plans-enabled:false}") boolean enabled,
+            @Value("${cw.evaluation.enabled:true}") boolean workerEnabled,
+            @Value("${cw.evaluation.live-enabled:true}") boolean liveEnabled,
             @Value("${cw.evaluation.plans-min-seconds:300}") int minimum) {
         this.db = db;
         this.service = service;
         this.json = json;
         this.audit = audit;
         this.catalog = catalog;
-        this.enabled = enabled;
+        this.enabled = enabled && workerEnabled && liveEnabled;
         this.minimum = minimum;
         if (minimum < 1 || minimum > 604800) throw new IllegalArgumentException("计划最小间隔超出范围");
     }

@@ -237,16 +237,7 @@ public final class OptimizationModule implements EvaluationModule<OptimizationMo
     }
 
     private static Policy effective(Policy p, Job j) {
-        if (j.judgeKey() == null || p.requiredMetrics().contains("judge")) return p;
-        var metrics = new ArrayList<>(p.requiredMetrics());
-        metrics.add("judge");
-        return new Policy(
-                p.minScore(),
-                p.minCoverage(),
-                p.maxDrop(),
-                p.maxP95Ms(),
-                p.maxCostNano(),
-                List.copyOf(metrics));
+        return j.judgeKey() == null ? p : p.withJudge();
     }
 
     private static void checkSplit(Suite a, Suite b) {

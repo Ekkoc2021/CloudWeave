@@ -29,10 +29,10 @@ from cw_usage where run_id=?
                 id);
     }
 
-    String prompt(Question q, Run target) {
+    String prompt(Question q, Run target, Rubric rubric) {
         // Never include the trace, tool payloads, credentials or personal memory in judge input.
-        String message =
-                json.write(
+        Map<String, Object> input =
+                new LinkedHashMap<>(
                         Map.of(
                                 "question",
                                 q.message(),
@@ -46,6 +46,9 @@ from cw_usage where run_id=?
                                 q.abstain(),
                                 "answer",
                                 target.answer()));
+        if (rubric != null)
+            input.put("rubric", Map.of("instruction", rubric.instruction(), "role", rubric.role()));
+        String message = json.write(input);
         if (message.length() > 16000) throw new Fault(422, "JUDGE_INPUT_TOO_LARGE", "裁判输入超过限制");
         return message;
     }

@@ -51,7 +51,15 @@ class PlanDispatcher {
 
     @Scheduled(fixedDelayString = "${cw.evaluation.plans-tick-ms:10000}")
     public void tick() {
-        if (!plans.enabled() || !drain.accepting()) return;
+        if (!plans.enabled() || !drain.acquire()) return;
+        try {
+            dispatch();
+        } finally {
+            drain.release();
+        }
+    }
+
+    private void dispatch() {
         var locked = new AtomicReference<Row>();
         try {
             transaction.executeWithoutResult(

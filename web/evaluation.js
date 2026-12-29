@@ -16,6 +16,9 @@ const loadEvaluations = (() => {
     memoryAccuracy:'记忆准确性', memoryRelevance:'记忆相关性', memoryRecency:'记忆时效', memoryConflict:'冲突处理', memoryConsistency:'连续一致性',
     mcpSelection:'MCP 工具选择', mcpArguments:'MCP 参数', mcpRecovery:'MCP 异常处理', mcpProtocol:'MCP 协议', mcpSequence:'MCP 顺序'
   }));
+  const axes=new Map(Object.entries({instructionFollowing:'指令遵循',roleConsistency:'角色一致性',
+    clarity:'表达清晰度',answerRelevance:'回答相关性'}));
+  for(const [key,label] of axes)metrics.set(key,label);
   const required = new Set(['execution','task','abstention']);
   const labels = {QUEUED:'排队',RUNNING:'执行中',FAILED:'失败',CANCELLED:'已取消',COMPLETED:'已完成',
     PASS:'达标',LOW:'偏低',MISSING:'缺测或覆盖不足',HIGH:'高',MEDIUM:'中'};
@@ -237,20 +240,57 @@ const loadEvaluations = (() => {
     const box=el('evQuestionList'), active=box.children[selected];
     if(active) box.scrollTop+=active.getBoundingClientRect().top-box.getBoundingClientRect().top;
   }
+  function toggleRubric(){
+    const on=el('evRubric').checked;
+    el('evScale').disabled=el('evScale').hidden=!on;
+    const judge=el('evRequired').querySelector('input[value="judge"]');
+    if(judge){
+      if(on&&!judge.disabled){
+        judge.dataset.previous=String(judge.checked);
+        judge.checked=true;
+      }else if(!on&&judge.disabled){
+        judge.checked=judge.dataset.previous==='true';
+      }
+      judge.disabled=on;
+    }
+  }
+  el('evRubric').addEventListener('change',toggleRubric);
+  function readRubric(){
+    const minimums={};
+    for(const [key] of axes){
+      const raw=value('evAxis-'+key);
+      if(!raw)continue;
+      if(+raw<+value('evMin')||+raw>1)throw Error('分项门槛不能低于统一最低分或超过 1。');
+      minimums[key]=+raw;
+    }
+    return {instruction:value('evInstruction'),role:value('evRole'),minimums};
+  }
   function writePolicy(policy) {
     el('evRequired').replaceChildren();
     const keys=policy?.requiredMetrics||[...required];
     for (const k of new Set([...metrics.keys(),...keys])) {
+      if(axes.has(k))continue;
       const label=make('label');
       const input=make('input');
       input.type='checkbox';
       input.value=k;
-      input.checked=keys.includes(k);
+      input.checked=keys.includes(k)&&!(k==='judge'&&policy?.rubric);
       input.disabled=required.has(k);
       label.title=k;
       label.append(input,metric(k));
       el('evRequired').append(label);
     }
+    el('evRubric').checked=!!policy?.rubric;
+    el('evInstruction').value=policy?.rubric?.instruction??'';
+    el('evRole').value=policy?.rubric?.role??'';
+    el('evAxisLimits').replaceChildren();
+    for(const [key,label] of axes){
+      const group=make('label',label+'最低分'),input=make('input');
+      Object.assign(input,{id:'evAxis-'+key,type:'number',step:'any',min:'0',max:'1',
+        placeholder:'沿用题集',value:policy?.rubric?.minimums?.[key]??''});
+      group.append(input);el('evAxisLimits').append(group);
+    }
+    toggleRubric();
     el('evMin').value=policy?.minScore??.8;
     el('evCoverage').value=policy?.minCoverage??1;
     el('evDrop').value=policy?.maxDrop??.05;
@@ -262,7 +302,7 @@ const loadEvaluations = (() => {
       throw Error('最低分和覆盖率须大于 0。');
     const maxCostNano=Math.round(Number(value('evCost'))*1e9);
     if(!Number.isSafeInteger(maxCostNano)||maxCostNano<1) throw Error('费用上限无效。');
-    return {minScore:Number(value('evMin')),minCoverage:Number(value('evCoverage')),
+    return {...(el('evRubric').checked?{rubric:readRubric()}:{}),minScore:Number(value('evMin')),minCoverage:Number(value('evCoverage')),
       maxDrop:Number(value('evDrop')),maxP95Ms:Number(value('evP95')),maxCostNano,
       requiredMetrics:[...el('evRequired').querySelectorAll('input:checked')].map(node=>node.value)};
   }
@@ -348,6 +388,11 @@ const loadEvaluations = (() => {
   // Each run binds to an immutable suite revision. A new submission uses a new key.
   function summarize() {
     const s=source(value('evTarget'));
+    const needsJudge=s?.policy.requiredMetrics.includes('judge')??false;
+    for(const option of el('evMode').options)option.disabled=needsJudge&&option.value!=='LIVE';
+    if(needsJudge)el('evMode').value='LIVE';
+    el('evJudge').required=needsJudge;
+    modeChanged();
     const demoReady=s && s.questions.map(q=>q.id).join(',')===demo().map(q=>q.id).join(',');
     el('evReplayA').hidden=el('evReplayB').hidden=!demoReady;
     text('evSummary',s ? s.questions.length+' 题 · 达标分 '+s.policy.minScore+
@@ -601,13 +646,17 @@ const loadEvaluations = (() => {
     callout(box,r.passed,r.alerts);
     const cards=make('div','','evLimits');
     for(const [name,v] of [['完成 / 全部',r.completed+' / '+r.total],['执行失败',r.failed],
-      ['Token 合计',details.job.external?.tokensKnown===false?'计量不全':r.tokens],['总费用',details.job.external?.costKnown===false?'计量不全':money(r.costNano)],['P50 · 毫秒',r.p50Ms],
+      ['Token 合计',details.job.external?.tokensKnown===false?'计量不全':r.tokens],['总费用',details.job.external?.costKnown===false?'计量不全':details.job.mode==='LIVE'&&r.tokens>0&&r.costNano===0?'零金额，需核价':money(r.costNano)],['P50 · 毫秒',r.p50Ms],
       ['P95 · 毫秒',r.p95Ms],['P99 · 毫秒',r.p99Ms]]) {
       const card=make('div','','evNumber');
       card.append(make('small',name),make('strong',String(v)));
       cards.append(card);
     }
-    box.append(cards,make('h3','维度健康度'),
+    const rubric=source(details.job.suiteId)?.policy.rubric;
+    box.append(cards);
+    if(rubric)box.append(make('p','分项裁判 · 全题有分 · '+[...axes].map(([key,label])=>
+      label+' ≥ '+(rubric.minimums[key]??source(details.job.suiteId).policy.minScore)).join(' · '),'evCue'));
+    box.append(make('h3','维度健康度'),
       make('p','均分仅计算有分值的题目。覆盖率的分母是全部题目，延迟含失败。代理指标不能替代人工事实核验。'),
       table(['指标','必测','得分','实测数','覆盖率','状态'],r.metrics.map(m=>[
         metric(m.key),m.required?'是':'否',score(m.score),m.measured,(m.coverage*100).toFixed(1)+'%',

@@ -111,6 +111,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({},503)
         if model in ("auth","quota"):
             return self.reply({},401 if model=="auth" else 429)
+        if "CW_EVAL_V2" in str(body["messages"][0]):
+            exam = json.loads(prompt)
+            if (body.get("tools") or set(exam) != {"question", "answer", "reference", "expected",
+                    "forbidden", "shouldAbstain", "rubric"} or set(exam["rubric"]) != {"instruction", "role"}):
+                return self.reply({}, 400)
+            response = dict(score=5, reason="fixture", instructionFollowing=5,
+                            roleConsistency=4, clarity=5, answerRelevance=5)
+            if "omit-axis" in exam["question"]:
+                response.pop("clarity")
+            return self.reply(dict(id="lab-split", model=model, object="chat.completion", created=12345,
+                                   choices=[dict(index=0, message=dict(role="assistant", content=json.dumps(response)),
+                                                 finish_reason="stop")],
+                                   usage=dict(prompt_tokens=5, completion_tokens=2, total_tokens=7)))
         if "CW_EVAL_V1" in str(body["messages"][0]):
             exam = json.loads(prompt)
             if body.get("tools") or set(exam) != {"question", "answer", "reference", "expected",

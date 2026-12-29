@@ -100,11 +100,52 @@ public final class EvalModel {
 
     public record Sample(Trace trace, List<Metric> metrics) {}
 
+    /**
+     * Explicit, shareable judging criteria. Never copy the private system prompt into a judge run.
+     */
+    public record Rubric(String instruction, String role, Map<String, Double> minimums) {
+        public static final List<String> AXES =
+                List.of("instructionFollowing", "roleConsistency", "clarity", "answerRelevance");
+    }
+
     public record Policy(
             double minScore,
             double minCoverage,
             double maxDrop,
             long maxP95Ms,
             long maxCostNano,
-            List<String> requiredMetrics) {}
+            List<String> requiredMetrics,
+            @JsonInclude(JsonInclude.Include.NON_NULL) Rubric rubric) {
+        public Policy(
+                double minScore,
+                double minCoverage,
+                double maxDrop,
+                long maxP95Ms,
+                long maxCostNano,
+                List<String> requiredMetrics) {
+            this(minScore, minCoverage, maxDrop, maxP95Ms, maxCostNano, requiredMetrics, null);
+        }
+
+        double threshold(String key) {
+            return rubric == null ? minScore : rubric.minimums().getOrDefault(key, minScore);
+        }
+
+        boolean fullyMeasured(String key) {
+            return rubric != null && ("judge".equals(key) || Rubric.AXES.contains(key));
+        }
+
+        Policy withJudge() {
+            if (requiredMetrics.contains("judge")) return this;
+            var keys = new java.util.ArrayList<>(requiredMetrics);
+            keys.add("judge");
+            return new Policy(
+                    minScore,
+                    minCoverage,
+                    maxDrop,
+                    maxP95Ms,
+                    maxCostNano,
+                    List.copyOf(keys),
+                    rubric);
+        }
+    }
 }

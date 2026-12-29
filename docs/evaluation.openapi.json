@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "CloudWeave 评测中心",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "description": "管理员接口，JSON 请求体最多 1 MiB。批次与专项历史限本人和当前授权代次。项目 OWNER 可查看同项目计划元数据及审批他人计划。"
   },
   "servers": [
@@ -789,6 +789,58 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "rubric": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "instruction",
+              "role"
+            ],
+            "description": "仅 LIVE。保存后自动纳入 judge 与四项分数，五项必须全题有分。只写允许与裁判共享的业务标准。",
+            "properties": {
+              "instruction": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "minimums": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "可选维度均分门槛。每项不得低于 minScore，缺省继承 minScore。",
+                "properties": {
+                  "instructionFollowing": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 1
+                  },
+                  "roleConsistency": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 1
+                  },
+                  "clarity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 1
+                  },
+                  "answerRelevance": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 1
+                  }
+                }
+              }
             }
           }
         },
