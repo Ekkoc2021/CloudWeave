@@ -64,6 +64,9 @@ def changes(ref):
     assert request(path)["deploymentVersion"] == 3
     request(path+"/rollback", dict(releaseId=second, expectedDeploymentVersion=3), status=409)
     assert len(request(path+"/releases")) == 2
+    assert request(path+"/releases?limit=1")[0]["revision"] == 2
+    assert request(path+"/releases?limit=1&beforeRevision=2")[0]["revision"] == 1
+    request(path+"/releases?limit=101",status=400)
     print("PASS four-way publish and rollback, ABA, omitted generation, rejected roll-forward")
 
     def change(action, version, generation, status=200):

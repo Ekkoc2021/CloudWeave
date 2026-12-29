@@ -25,12 +25,43 @@
 <script defer src="/business.js"></script>
 <script defer src="/blind.js"></script>
 <script defer src="/studio.js"></script><script defer src="/enterprise.js"></script>
+<link rel="stylesheet" href="/workspace.css">
+<script defer src="/approvals.js"></script>
+<script defer src="/workspace.js"></script>
 </head>
 <body>
-<header><div class="brand"><svg viewBox="0 0 40 40" width="35" height="35" fill="none" aria-hidden="true">
-<rect width="40" height="40" rx="11" fill="#176754"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#e7ffce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
-<nav id="nav" hidden><button data-go="home">应用中心</button><button data-go="flows" id="flowsNav">工作流</button><button data-go="edit" class="admin">配置与发布</button><button data-go="business" class="admin">业务助手</button><button data-go="kb" class="admin">知识库</button><button data-go="memories" class="admin">记忆模板</button><button data-go="models" class="admin">模型中心</button><button data-go="governance" class="admin">资源与运营</button><button data-go="evaluations" class="admin">评测中心</button><button data-go="production" class="admin">生产治理</button><button data-go="policies" class="admin">容错策略</button><button data-go="capabilities" class="admin">MCP 与 Skill</button><button data-go="permissions" id="accessNav" hidden>访问权限</button></nav>
-<div id="account" hidden><span id="who"></span><button id="logout" class="quiet">退出</button></div></header>
+<header id="shell">
+<div class="brand"><svg viewBox="0 0 40 40" width="34" height="34" fill="none" aria-hidden="true">
+<defs><linearGradient id="weft" x2="1" y2="1"><stop stop-color="#8f83fc"/><stop offset="1" stop-color="#5146ed"/></linearGradient></defs>
+<rect width="40" height="40" rx="12" fill="url(#weft)"/>
+<path d="M7 17c2-7 7-8 11-2l5 9q4 7 10-1" stroke="#9fe2ff" stroke-width="4" stroke-linecap="round"/>
+<path d="M7 23q5 8 10 0l6-9q5-7 10 3" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>CloudWeave</div>
+<nav id="nav" hidden aria-label="主导航">
+<div class="navGroup"><span>工作空间</span>
+<button data-go="home">Agent 工作台</button>
+<button data-go="edit" class="admin">配置与发布</button>
+<button data-go="flows" id="flowsNav">工作流</button>
+<button data-go="business" class="admin">业务助手</button>
+<button data-go="evaluations" class="admin">评测中心</button></div>
+<div class="navGroup admin"><span>能力资源</span>
+<button data-go="models" class="admin">模型中心</button>
+<button data-go="kb" class="admin">知识库</button>
+<button data-go="capabilities" class="admin">MCP 与 Skill</button>
+<button data-go="memories" class="admin">记忆模板</button></div>
+<div class="navGroup"><span>管理与安全</span>
+<button data-go="reviews" class="admin">审批中心</button>
+<button data-go="permissions" id="accessNav" hidden>访问权限</button>
+<button data-go="governance" class="admin">资源与运营</button>
+<button data-go="policies" class="admin">容错策略</button>
+<button data-go="production" class="admin">生产治理</button></div></nav>
+<div id="account" hidden><b id="avatar"></b><div><span id="who"></span><small id="spaceRole"></small></div><button id="logout" aria-label="退出" title="退出登录" data-icon="logout"></button></div></header>
+<button id="shade" type="button" hidden aria-label="收起侧边栏"></button>
+<div id="topline" hidden>
+<button id="toggleNav" aria-label="切换导航" aria-expanded="false" data-icon="menu"></button>
+<span class="workspaceName" data-icon="box" id="project"></span>
+<span class="crumbSlash">/</span><b id="crumb"></b>
+<button class="topReview admin" data-go="reviews" data-icon="check">审批中心</button>
+</div>
 <main>
 <section id="entry">
 <div class="intro"><p class="eyebrow">CLOUDWEAVE &nbsp; / &nbsp; 工作空间</p>
@@ -43,40 +74,79 @@
 </form>
 </section>
 <section id="home" hidden>
-<div class="row"><div><p class="eyebrow" id="project"></p><h1>应用中心</h1></div><button data-go="edit" class="primary admin">＋ 创建应用</button></div>
-<label class="search"><input id="search" type="search" placeholder="搜索应用名称或标识" aria-label="搜索应用"></label>
+<div class="row spaceHead"><h1>Agent 工作台</h1><button data-go="edit" class="admin" data-icon="plus">空白创建</button></div>
+<div class="startZone admin">
+<canvas id="weaveArt" aria-hidden="true"></canvas>
+<div class="quickCopy"><h2 data-icon="spark">快速创建 Agent</h2>
+<form id="quickForm">
+<textarea rows="2" id="quickPrompt" maxlength="8000" aria-label="Agent 的系统指令" placeholder="写下 Agent 的职责，例如：你是宽带客服，帮助用户排查网络故障，给出分步建议。"></textarea>
+<div class="row"><label class="quickMode" data-icon="bot"><select id="quickMode" aria-label="创建模式">
+<option value="CHAT">通用对话</option><option value="RAG">知识问答</option><option value="AGENT">工具助手</option><option value="COMPOSED">自由组合</option></select></label>
+<button class="primary" data-icon="arrow">开始配置</button></div></form>
+</div></div>
+<div class="admin" id="starters"><h2>从模板开始</h2><div id="starterCards"></div></div>
+<div class="row shelfHead"><h2>我的 Agent <span id="agentCount"></span></h2>
+<div class="shelfFilters">
+<div id="appFilter" class="admin segmented"><button type="button" data-view="all" aria-pressed="true">全部</button><button type="button" data-view="live">已发布</button><button type="button" data-view="draft">草稿</button></div>
+<label class="search" data-icon="search"><input id="search" type="search" placeholder="搜索名称或标识" aria-label="搜索应用"></label></div></div>
 <div id="cards"></div>
 <button type="button" id="blindOpen" hidden>本机盲评工作台</button>
 </section>
+<section id="reviews" hidden>
+<div class="row spaceHead"><h1>审批中心</h1><button data-go="reviews" data-icon="reload">刷新</button></div>
+<div class="row reviewChoices">
+<div id="reviewTabs" class="segmented"><button type="button" data-tab="enroll">工具准入</button><button type="button" data-tab="call">调用待审</button><button type="button" data-tab="history">调用记录</button><button type="button" data-tab="work">工作流审批</button><button type="button" data-tab="log">工具审批记录</button></div>
+<button id="resumeEdit" type="button" hidden data-icon="arrow">返回当前配置</button></div>
+<article class="panel reviewLead"><div class="row"><h2 id="reviewTitle"></h2><button class="primary" id="reviewNext"></button></div>
+<p id="reviewHelp"></p></article>
+<div id="enrollFilter" class="row"><label>工具状态<select id="reviewFilter"><option value="">全部状态</option><option value="PENDING">待审核</option><option value="APPROVED">已批准</option><option value="REJECTED">已驳回</option><option value="REVOKED">已注销</option></select></label></div>
+<div id="reviewRows" class="stack" aria-live="polite"></div>
+</section>
 <section id="edit" hidden>
-<div class="row"><h1>配置与发布</h1><button id="new">＋ 新建</button></div>
-<div class="layout">
-<aside class="panel"><h3>Agent 工作台</h3><div id="studioJump"></div><h3>项目草稿</h3><div id="drafts"></div></aside>
-<form id="settings" class="panel">
-<div id="studioSummary"></div><div class="row"><h2 id="draftTitle">新建应用</h2><small id="revision"></small></div>
-<div class="grid">
-<label>应用标识<input id="key" required pattern="[a-z][a-z0-9._\-]{0,63}" placeholder="assistant"></label>
-<label>应用名称<input id="name" required maxlength="80" placeholder="宽带办理助手"></label>
-</div>
-<label>用途简介<input id="description" maxlength="400" placeholder="用户会在应用中心看到这段说明"></label>
-<label>运行模板<select id="mode"><option value="CHAT">对话 · 多轮记忆</option><option value="RAG">知识问答 · 引用来源</option><option value="AGENT">工具助手 · 按需调用</option><option value="COMPOSED">自由组合 · 记忆 / 知识 / 工具</option></select></label>
-<label>对话模型版本<select id="modelRef"></select></label>
-<label>容错策略版本<select id="policyRef"></select></label>
+<div class="row spaceHead"><div class="row"><button type="button" data-icon="back" data-go="home" aria-label="返回工作台"></button><h1 id="draftTitle">新建 Agent</h1><small id="revision"></small></div>
+<div class="actions"><button type="button" id="new" data-icon="plus">新建</button><button form="settings" type="submit">保存草稿</button><button form="settings" type="submit" value="publish" class="primary" data-icon="publish">保存并发布</button></div></div>
+<form id="settings" class="builder">
+<div class="builderBody">
+<div class="panel basicFields">
+<div class="row"><h2 data-icon="bot">基础配置</h2><button type="button" id="starterPick" class="quiet" data-icon="spark">套用模板</button></div>
+<div id="editorTemplates" hidden></div>
+<div class="grid"><label>应用名称<input id="name" required maxlength="80" placeholder="宽带办理助手"></label><label>应用标识<input id="key" required pattern="[a-z][a-z0-9._\-]{0,63}" placeholder="assistant"></label></div>
+<div class="grid"><label>运行模板<select id="mode"><option value="CHAT">对话 · 多轮记忆</option><option value="RAG">知识问答 · 引用来源</option><option value="AGENT">工具助手 · 按需调用</option><option value="COMPOSED">自由组合 · 记忆 / 知识 / 工具</option></select></label><label>对话模型版本<select id="modelRef"></select></label></div>
+<label>系统指令<textarea id="instructions" rows="5" required maxlength="8000" placeholder="说明任务、证据和拒答条件"></textarea></label>
 <div id="combo" hidden><label><input type="checkbox" id="useKnowledge">启用知识库与引用核验</label>
 <small>勾选工具即可启用调用。历史轮数设为 0 可关闭记忆。知识库没有证据时，助手将直接拒答。</small></div>
 <div class="grid" id="retrieval" hidden><label>知识库标识<input id="knowledgeBase" placeholder="manual" list="kbNames"><datalist id="kbNames"></datalist></label><label>检索策略版本<select id="retrievalRef"></select></label><label>最多引用片段<input id="topK" type="number" min="1" max="10" value="3" required></label></div>
-<div id="bindings" hidden><h3>授权工具</h3><label>每轮工具调用上限 · 含读取 Skill<input id="toolCalls" type="number" min="1" max="4" value="4" required></label><div id="tools" class="row"></div><small>工具助手至少选一项。必调项必须成功返回，否则拦截正文。外部工具参数名需在下方声明。</small></div>
-<label>系统指令<textarea id="instructions" rows="4" required maxlength="8000" placeholder="说明任务、证据和拒答条件"></textarea></label>
+<div id="bindings" hidden><div class="row"><h3>授权工具</h3><button id="editorReview" type="button" class="quiet" data-icon="check">工具审批</button></div><label>每轮工具调用上限 · 含读取 Skill<input id="toolCalls" type="number" min="1" max="4" value="4" required></label><div id="tools" class="row"></div><small>工具助手至少选一项。必调项必须成功返回，否则拦截正文。外部工具需先通过准入，选择后自动声明对象参数。</small></div>
+<p class="toolTip" id="toolTip" hidden>外部工具需由另一位项目所有者批准后才能勾选。派单、导出报告、停用调度请在工作流中添加人工审批节点。</p>
+<div id="callPolicy" class="callPolicy" hidden>
+<div class="row"><h3>调用审批</h3><small id="policyVersion"></small></div>
+<p>按所选远程工具和对象在运行前审批。双人复核至少包含一位项目所有者。对线上应用修改策略会立即生效。</p>
+<div id="ruleList"></div>
+<label>授权有效期（分钟）<input type="number" id="callTtl" value="15" min="1" max="1440" step="any"></label>
+<small id="policyNote"></small></div>
+</div>
+<div id="releaseCheck" class="panel" hidden></div>
+<div class="row advancedTitle"><h2>更多配置</h2><button id="expandAll" type="button" class="quiet">全部展开</button></div>
+<details class="sectionFold"><summary>说明与业务参数</summary>
+<div class="foldBody">
+<label>用途简介<input id="description" maxlength="400" placeholder="用户会在应用中心看到这段说明"></label><label>业务参数名<input id="inputNames" placeholder="多个名称用逗号分隔，如 workOrderId"></label>
+</div></details>
+<details class="sectionFold"><summary>对话记忆、超时与容错</summary>
+<div class="foldBody">
+<div class="grid"><label id="memory">历史问答轮数<input id="historyTurns" value="3" min="0" max="10" type="number" required></label><label id="memoryChoice">记忆模板版本<select id="memoryRef"></select></label><label id="historyBudget">历史字符上限 · 按完整问答截取<input id="historyChars" value="12000" min="1" max="12000" type="number" required></label><label>超时秒数<input id="timeoutSeconds" value="60" min="5" max="100" type="number" required></label></div><label>容错策略版本<select id="policyRef"></select></label>
+</div></details>
+<details class="sectionFold"><summary>Skill 与技能路由</summary>
+<div class="foldBody">
 <label>独立 Skill 版本<select id="skillRef"></select></label>
 <small>绑定后会限定工具范围。加载技能、搜索工具各占一次调用。需要切换到内联规范时，先取消版本选择。</small>
-<label>操作规范 · Skill<textarea id="skill" rows="2" maxlength="4000" placeholder="启用工具后按需加载，未启用时随指令提供"></textarea></label>
-<label>业务参数名<input id="inputNames" placeholder="多个名称用逗号分隔，如 workOrderId"></label>
-<div class="grid"><label id="memory">历史问答轮数<input id="historyTurns" value="3" min="0" max="10" type="number" required></label><label id="memoryChoice">记忆模板版本<select id="memoryRef"></select></label><label id="historyBudget">历史字符上限 · 按完整问答截取<input id="historyChars" value="12000" min="1" max="12000" type="number" required></label><label>超时秒数<input id="timeoutSeconds" value="60" min="5" max="100" type="number" required></label></div>
-<fieldset id="studioSkills" class="cwStudio"><legend>技能路由</legend>
+<label>操作规范 · Skill<textarea id="skill" rows="2" maxlength="4000" placeholder="启用工具后按需加载，未启用时随指令提供"></textarea></label><fieldset id="studioSkills" class="cwStudio"><legend>技能路由</legend>
 <p>最多六个版本。关键词留空时常驻，命中任一词就加入本轮。所有命中项共享调用预算。使用此处路由时请清空上方单技能和内联规范。</p>
 <div id="studioRoutes"></div><button type="button" id="studioAddSkill">＋ 绑定技能</button>
 <div class="grid"><label>单技能 Token 上限<input type="number" min="1" max="8192" id="oneSkill" placeholder="继承项目上限"></label>
 <label>合计 Token 上限<input type="number" min="1" max="16384" id="allSkills" placeholder="继承项目上限"></label></div></fieldset>
+</div></details>
+<details class="sectionFold"><summary>语义路由与工具发现</summary>
+<div class="foldBody">
 <fieldset id="smartRouting" class="cwStudio"><legend>语义路由与工具发现</legend>
 <p>技能按用户原话选择。常驻项始终保留。向量与混合工具检索会增加一次 search_tools 调用，只在已授权工具中排序。开启后工具池可从 6 个扩大到 32 个，单次最多返回 6 个。预检只展示关键词命中，实际运行才调用向量模型并计费。</p>
 <div class="grid"><label>技能选择<select id="skillMatch"><option value="KEYWORD">关键词</option><option value="VECTOR">向量</option><option value="HYBRID">混合 · 字面优先</option></select></label>
@@ -88,6 +158,9 @@
 <label>工具检索返回上限<input type="number" min="1" max="6" value="3" id="toolLimit"></label></div>
 <label><input type="checkbox" id="routeFallback"> 向量服务临时不可用时改用关键词</label>
 </fieldset>
+</div></details>
+<details class="sectionFold"><summary>子 Agent 工具</summary>
+<div class="foldBody">
 <fieldset id="agentTool" class="cwStudio"><legend>子 Agent 工具</legend>
 <p>在工具清单勾选 delegate_agent，选择目标并锁定当前版本。派发时传递原问题和下方选定字段。成功只表示子任务已创建，取消父任务不会自动取消已提交的独立任务。</p>
 <div class="grid"><label>目标应用<select id="childKey"></select></label><label>已锁定版本<input id="childRelease" readonly></label></div>
@@ -95,6 +168,9 @@
 <label>用途和不适用场景<input maxlength="200" id="childPurpose" placeholder="仅用于请求专家复核，不用于变更业务"></label>
 <label>传递字段<input id="childFields" placeholder="填写已声明的参数，逗号分隔。留空只传问题"></label>
 </fieldset>
+</div></details>
+<details class="sectionFold"><summary>经验学习与预热</summary>
+<div class="foldBody">
 <fieldset class="cwStudio stack" id="experiencePanel"><legend>经验学习与预热</legend>
 <label><input type="checkbox" id="compactSkills">精简组合技能中连续重复的说明、背景和参考行</label>
 <label><input type="checkbox" id="learnEnabled">记录成功返回的业务工具顺序，生成待审候选</label>
@@ -111,6 +187,9 @@
 <label>问题类型<select id="feedbackReason"><option value="WRONG_RESULT">结果有误</option><option value="UNSAFE">操作风险</option><option value="IRRELEVANT">工具不相关</option></select></label>
 <button type="button" id="reportIssue">提交并暂停晋级</button></details>
 <div id="feedbackList" class="stack"></div><output id="warmResult"></output><div id="experienceList" class="stack"></div></fieldset>
+</div></details>
+<details class="sectionFold"><summary>提示模板与数据契约</summary>
+<div class="foldBody">
 <fieldset id="studioContracts" class="cwStudio"><legend>提示模板与数据契约</legend>
 <label>用户消息模板<textarea rows="3" maxlength="4000" id="promptTemplate" placeholder="请处理 {{input.workOrderId}} 的查询请求。{{message}}"></textarea></label>
 <small>保留一个 {{message}}。业务变量只放入用户消息，未填写模板则保留原消息。</small><div class="row" id="variables"></div>
@@ -123,18 +202,23 @@
 <label><input type="checkbox" id="fieldRequired" checked> 必填</label></div>
 <div class="row"><button type="button" id="upsertField">添加或替换字段</button><button type="button" id="removeField">移除字段</button></div>
 <small>在 JSON 中继续编辑嵌套属性、枚举与数值范围。对象需关闭额外字段。输入字段名与业务参数一一对应。结构化输出在完整校验后发送。</small></details></fieldset>
-<div class="actions"><button type="submit">保存草稿</button><button type="submit" value="publish" class="primary">保存并发布</button></div>
-<fieldset class="cwStudio" id="studioDebug"><legend>调试工作台</legend>
-<div class="grid"><label>测试消息<textarea id="testMessage" rows="3" maxlength="16000" placeholder="仅使用获准的测试数据"></textarea></label>
-<label>测试参数 · JSON 对象<textarea rows="3" id="testInputs" class="cwCode" placeholder='{"workOrderId":"WO-21"}'></textarea></label></div>
-<div class="row"><button type="button" id="studioPreview">预检当前草稿</button><button type="button" id="studioRun">调用线上版本</button><button type="button" hidden id="studioCancel">停止运行</button></div>
-<small>预检仅验证配置、样例、权限与变量。调用线上版本会创建正常任务、调用获准服务并消耗配额，可能命中灰度。未发布修改不参与。</small>
-<div class="row"><input id="studioRunId" aria-label="运行 ID" placeholder="已有运行 ID"><button id="studioReplay" type="button">查看执行记录</button></div>
-<output id="studioStatus" role="status"></output><ol id="studioTimeline"></ol><pre id="studioAnswer"></pre>
-<details><summary>模型、计费与引用</summary><pre id="studioTrace"></pre></details></fieldset>
-<div id="history"></div>
-</form>
+</div></details>
+
 </div>
+<aside class="builderSide">
+<div class="panel summaryPanel"><h3 data-icon="layers">当前配置</h3><div id="studioSummary"></div></div>
+<fieldset class="cwStudio" id="studioDebug"><legend>预检与调试</legend>
+<div class="testFields"><label>测试消息<textarea id="testMessage" rows="3" maxlength="16000" placeholder="仅使用获准的测试数据"></textarea></label>
+<details id="debugParams"><summary>测试参数 · JSON 对象</summary><label><textarea rows="3" id="testInputs" class="cwCode" placeholder='{"workOrderId":"WO-21"}'></textarea></label></details></div>
+<div class="row"><button type="button" class="primary" id="studioPreview">预检当前草稿</button><button type="button" id="studioRun">调用线上版本</button><button type="button" hidden id="studioCancel">停止运行</button></div>
+<small>预检仅验证配置、样例、权限与变量。调用线上版本会创建正常任务、调用获准服务并消耗配额，可能命中灰度。未发布修改不参与。</small>
+<details id="debugHistory"><summary>回放已有任务</summary><div class="row"><input id="studioRunId" aria-label="运行 ID" placeholder="已有运行 ID"><button id="studioReplay" type="button">查看执行记录</button></div></details>
+<div id="studioApproval" hidden></div><output id="studioStatus" role="status"></output><ol id="studioTimeline"></ol><pre id="studioAnswer"></pre>
+<details><summary>模型、计费与引用</summary><pre id="studioTrace"></pre></details></fieldset>
+
+<div class="panel jumpPanel"><h3>快速定位</h3><div id="studioJump"></div></div>
+<div class="panel draftPanel"><h3>项目草稿</h3><div id="drafts"></div><div id="history"></div></div>
+</aside></form>
 </section>
 <section id="flows" class="stack" hidden>
 <div class="row"><div><small class="eyebrow">CLOUDWEAVE　/　GRAPH</small><h1>工作流</h1></div>
@@ -203,7 +287,7 @@
 <small>仅限当前项目已授权的演练单号。只查询当前状态，不变更平台台账和外部工单。</small>
 <label>工单号<input id="inquiryNumber" required maxlength="63" autocomplete="off" placeholder="WO-…" ></label>
 <button type="submit">查询当前状态</button><output id="inquiryResult" aria-live="polite"></output></form>
-<div class="panel stack" id="dispatchPanel"><h2>派单台账 · 最近 100 条</h2>
+<div class="panel stack" id="dispatchPanel" hidden><h2>派单台账</h2>
 <small>流程完成表示审批已入账。派单结果以下列凭据为准。补偿需要负责人填写原因，状态未知时只能查证。</small>
 <div id="dispatchList" class="stack"></div></div>
 </section>
@@ -213,7 +297,7 @@
 <div class="row"><h2>应用灰度</h2><small id="rollVersion"></small></div>
 <p>先在「配置与发布」保存新草稿，保留线上版本。按用户固定分组，工作流继续使用自己的锁定版本。</p>
 <label>已发布应用<select id="rollKey"></select></label>
-<div id="rollState" class="grid"></div>
+<div id="rollState" class="grid"></div><div id="rollEvidence" hidden></div>
 <div class="grid">
 <label>候选占比（1–99%）<input id="rollWeight" type="number" min="1" max="99" value="10"></label>
 <label>最少终态样本<input id="rollMin" type="number" min="1" max="10000" value="20"></label>
@@ -460,7 +544,7 @@
 </section>
 <section id="capabilities" hidden>
 <div class="row"><div><p class="eyebrow">项目能力</p><h1>MCP 与 Skill</h1></div><div class="actions">
-<button id="mcpTab">MCP 工具</button><button id="skillsTab">Skill 版本</button><button data-go="capabilities">刷新</button></div></div>
+<button data-go="reviews" data-icon="check">工具审批</button><button id="mcpTab">MCP 工具</button><button id="skillsTab">Skill 版本</button><button data-go="capabilities">刷新</button></div></div>
 <div id="mcpPanel">
 <details class="panel" id="httpCenter"><summary>HTTP 工具中心 · 手动登记或导入 OpenAPI</summary>
 <div class="grid"><div class="stack">
@@ -850,7 +934,10 @@
 <section id="devDraft" hidden><h1>修改应用草稿</h1>
 <form class="panel" id="devForm"><h2 id="devTitle"></h2><p>仅更新当前草稿的指令，发布由项目管理员完成。</p>
 <label>系统指令<textarea required id="devInstructions" maxlength="8000" rows="10"></textarea></label>
-<div class="actions"><button class="primary">保存草稿</button><button type="button" data-go="home">返回应用</button></div></form></section>
+<label>预检样例<input id="devMessage" value="请介绍你可以提供的帮助" maxlength="2000"></label>
+<label>样例参数 · JSON 对象<textarea id="devArgs" rows="2" placeholder="{}"></textarea></label>
+<output id="devResult" role="status"></output>
+<div class="actions"><button type="button" id="devPreview">预检结构</button><button class="primary">保存草稿</button><button type="button" data-go="home">返回应用</button></div></form></section>
 <section id="chat" hidden>
 <div class="row"><div><p class="eyebrow" id="address"></p><h2 id="agent"></h2></div><button id="fresh">＋ 新对话</button></div>
 <div class="panel" id="contextPanel" hidden><div class="row"><small id="contextReport" aria-live="polite"></small><button id="runTrace" type="button">查看运行链路</button><button id="clearMemory" type="button">清除此版本对话</button></div><div id="runTimeline" aria-live="polite"></div></div>
@@ -867,6 +954,7 @@
 <form id="compose" class="panel">
 <div id="fields" class="grid"></div>
 <textarea id="message" required maxlength="16000" rows="3" placeholder="输入问题，Enter 发送，Shift + Enter 换行" aria-label="问题"></textarea>
+<div id="chatApproval" hidden></div>
 <div class="row"><small id="progress"></small><button type="button" id="cancel" hidden>停止运行</button><button id="send" class="primary">发送 ↑</button></div></form>
 </section>
 </main>
@@ -891,4 +979,13 @@
 </div><output id="blindMessage" role="alert"></output>
 </div></dialog>
 <dialog id="source"><h2 id="sourceTitle"></h2><p id="excerpt"></p><form method="dialog"><button>关闭</button></form></dialog>
+<dialog id="integration" aria-labelledby="integrationTitle">
+<form method="dialog" class="row"><h2 id="integrationTitle"></h2><button aria-label="关闭">关闭</button></form>
+<small id="integrationVersion"></small>
+<p>由业务后端保管成员令牌。相同内容重试时复用请求标识，收到 202 后再查终态。</p>
+<pre id="integrationExample"></pre>
+<details><summary>受控工具的调用流程</summary>
+<p>收到 TOOL_APPROVAL_REQUIRED 后，携带相同请求体与幂等键 POST 至 <code id="integrationApproval"></code>。通过 GET /v1/tool-approvals/{id} 查到 APPROVED 后，原申请人再次提交原运行请求。</p></details>
+<details><summary>查看输入与输出契约</summary><pre id="integrationContract"></pre></details>
+</dialog>
 </body></html>

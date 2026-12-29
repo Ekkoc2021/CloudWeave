@@ -74,8 +74,17 @@ public class CatalogApi {
     }
 
     @GetMapping("/admin/agents/{key}/releases")
-    List<Catalog.Release> history(@Caller Actor actor, @PathVariable String key) {
-        return catalog.history(actor, key);
+    List<Catalog.Release> history(
+            @Caller Actor actor,
+            @PathVariable String key,
+            @RequestParam(required = false) Long beforeRevision,
+            @RequestParam(required = false) Integer limit) {
+        // Keep the historical response shape for integrations that did not opt into paging.
+        if (beforeRevision == null && limit == null) return catalog.history(actor, key);
+        long before = beforeRevision == null ? Long.MAX_VALUE : beforeRevision;
+        int size = limit == null ? 25 : limit;
+        if (before <= 0 || size < 1 || size > 100) throw Fault.invalid("请核对历史修订号与分页大小");
+        return catalog.history(actor, key, before, size);
     }
 
     @PostMapping("/admin/agents/{key}/rollback")

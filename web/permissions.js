@@ -151,10 +151,25 @@ async function openDraft(id) {
   const draft = await api('/admin/agents/'+id);
   if (visit !== navigation) return;
   currentDraft = {id, ...draft};
+  el('devArgs').value='';
+  text('devResult','');
   text('devTitle',draft.spec.name+' · v'+draft.revision);
   el('devInstructions').value = draft.spec.instructions;
   show('devDraft');
 }
+listen(el('devPreview'),'click',async()=>{
+  const {id,spec}=currentDraft;
+  const visit=navigation;
+  text('devResult','正在校验…');
+  try{
+    const inputs=JSON.parse(value('devArgs')||'{}');
+    await api('/admin/agents/'+id+'/preflight','POST',{
+      spec:{...spec,instructions:value('devInstructions')},sample:{message:value('devMessage'),inputs}});
+    if(visit===navigation)text('devResult','结构与样例通过，模型、授权和资源在管理员发布时检查。');
+  }catch(err){
+    if(visit===navigation)text('devResult',err instanceof SyntaxError?'请填写有效的 JSON 对象':err.message);
+  }
+});
 listen(el('devForm'),'submit',async () => {
   const {id,spec,revision} = currentDraft;
   await api('/admin/agents/'+id,'PUT',{expectedRevision:revision,spec:{...spec,instructions:value('devInstructions')}});

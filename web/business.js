@@ -87,36 +87,156 @@ listen(el('inquiryPanel'),'submit',async()=>{
   }
 });
 el('inquiryNumber').addEventListener('input',()=>text('inquiryResult',''));
-async function loadDispatches(){
-  el('dispatchPanel').hidden=me.role!=='OWNER';
-  const list=el('dispatchList');
-  list.replaceChildren();
-  if(me.role!=='OWNER')return;
-  const states={READY:'排队中',SENDING:'派发中',VERIFY:'查证派单',APPLIED:'已派单',
-    UNDO_READY:'等待补偿',UNDOING:'补偿中',VERIFY_UNDO:'查证补偿',COMPENSATED:'已撤销',BLOCKED:'已拦截',MANUAL:'人工核对'};
-  for(const item of await api('/admin/dispatches')){
-    const row=make('article','','stack');
-    row.append(make('strong',item.ticket+' v'+item.expected+' · '+states[item.state]),
-      make('small',dateLabel(item.approvals_at)+' · 审批 '+item.reviewer+' · 动作 '+item.id+' · '+(item.detail||'等待回执')));
-    const history=make('div','','stack');
-    row.append(action('操作记录',async()=>{
-      const decisions=await api('/admin/dispatches/'+item.id+'/decisions');
-      history.replaceChildren(...decisions.map(d=>make('small',dateLabel(d.created_at)+' · '+d.actor+' · '+d.operation+' · '+d.reason)));
-      if(!decisions.length)history.append(make('small','还没有补偿或复核记录'));
-    }),history);
-    if(item.reason)row.append(make('small','撤销申请 '+item.undo_by+' · '+item.reason));
-    if(['APPLIED','MANUAL'].includes(item.state)){
-      const undo=item.state==='APPLIED', label=undo?'申请撤销派单':'再次查证';
-      row.append(action(label,async()=>{
-        const reason=prompt(item.ticket+' · '+label+'，请填写原因');
-        if(!reason?.trim())return;
-        await api('/admin/dispatches/'+item.id+(undo?'/compensate':'/verify'),'POST',{reason,version:item.version});
-        await loadDispatches();
-      }));
-    }
-    list.append(row);
+const dispatchStates = {
+  MANUAL:'待人工核对', READY:'排队中', SENDING:'派发中', VERIFY:'查证派单', APPLIED:'已派单',
+  UNDO_READY:'等待补偿', UNDOING:'补偿中', VERIFY_UNDO:'查证补偿', COMPENSATED:'已撤销', BLOCKED:'已拦截'
+};
+let dispatchVisit = 0;
+
+function dispatchWait(seconds){
+  if(seconds < 60)return '不足 1 分钟';
+  if(seconds < 3600)return Math.floor(seconds / 60)+' 分钟';
+  if(seconds < 86400)return Math.floor(seconds / 3600)+' 小时 '+Math.floor(seconds % 3600 / 60)+' 分钟';
+  return Math.floor(seconds / 86400)+' 天 '+Math.floor(seconds % 86400 / 3600)+' 小时';
+}
+
+function dispatchToolbar(page, state){
+  const toolbar = make('div','','row');
+  const pending = make('div');
+  pending.setAttribute('role','status');
+  pending.append(make('strong','项目待人工核对 '+page.manualCount+' 条'));
+  if(page.manualCount){
+    pending.append(make('small','　最久等待 '+dispatchWait(page.oldestManualSeconds)+
+      (page.ageEstimated ? '（含按审批时间估算的历史记录）' : '')));
   }
-  if(!list.children.length)list.append(make('small','还没有通过审批的派单。'));
+  const actions = make('div','','actions');
+  if(state !== 'MANUAL' && page.manualCount){
+    actions.append(action('查看待办',()=>loadDispatches('MANUAL'),'primary'));
+  }
+  const label = make('label','派单状态');
+  const filter = make('select');
+  filter.id = 'dispatchState';
+  filter.add(new Option('全部状态',''));
+  for(const [key,title] of Object.entries(dispatchStates))filter.add(new Option(title,key));
+  filter.value = state;
+  listen(filter,'change',()=>loadDispatches(filter.value));
+  label.append(filter);
+  actions.append(label,action('刷新台账',()=>loadDispatches(state)));
+  toolbar.append(pending,actions);
+  return toolbar;
+}
+
+function dispatchDecision(item, state, row, actions){
+  const undo = item.state === 'APPLIED';
+  const label = undo ? '申请撤销派单' : '再次查证';
+  const form = make('form','','stack');
+  form.hidden = true;
+  const input = make('textarea');
+  input.required = true;
+  input.maxLength = 300;
+  input.rows = 2;
+  const field = make('label',item.ticket+' · '+label+'原因');
+  field.append(input);
+  const controls = make('div','','actions');
+  const open = action(label,()=>{
+    form.hidden = false;
+    input.focus();
+  });
+  const cancel = action('取消',()=>{
+    input.value = '';
+    form.hidden = true;
+    open.focus();
+  });
+  const submit = make('button',undo ? '确认申请撤销' : '确认查证','primary');
+  submit.type = 'submit';
+  controls.append(cancel,submit);
+  form.append(field,make('small',undo ? '提交后由后台请求下游撤销。请核对工单号和版本。' :
+    '仅查询下游回执，不会重发派单或撤销请求。'),controls);
+  listen(form,'submit',async()=>{
+    const reason = input.value.trim();
+    if(!reason)throw Error('请填写操作原因');
+    cancel.disabled = true;
+    try{
+      await api('/admin/dispatches/'+item.id+(undo?'/compensate':'/verify'),'POST',{reason,version:item.version});
+      notify(label+'请求已入队，请刷新台账核对回执');
+      if(row.isConnected)await loadDispatches(state);
+    } finally {
+      cancel.disabled = false;
+    }
+  });
+  actions.append(open);
+  row.append(form);
+}
+
+function dispatchRow(item,state){
+  const row = make('article','','stack panel');
+  const heading = make('div','','row');
+  const actions = make('div','','actions');
+  const history = make('div','','stack');
+  history.hidden = true;
+  const showHistory = action('操作记录',async()=>{
+    if(!history.hidden){
+      history.hidden = true;
+      showHistory.textContent = '操作记录';
+      showHistory.setAttribute('aria-expanded','false');
+      return;
+    }
+    const decisions = await api('/admin/dispatches/'+item.id+'/decisions');
+    history.replaceChildren(...decisions.map(d=>make('small',dateLabel(d.created_at)+' · '+d.actor+' · '+
+      (d.operation==='COMPENSATE'?'申请撤销':'查证')+' · '+d.reason)));
+    if(!decisions.length)history.append(make('small','还没有补偿或复核记录'));
+    history.hidden = false;
+    showHistory.textContent = '收起记录';
+    showHistory.setAttribute('aria-expanded','true');
+  });
+  showHistory.setAttribute('aria-expanded','false');
+  actions.append(showHistory);
+  heading.append(make('h3',item.ticket+' · v'+item.expected+' · '+dispatchStates[item.state]),actions);
+  row.append(heading,make('small',dateLabel(item.approvals_at)+' · 审批人 '+item.reviewer+
+    ' · 动作 '+item.id+' · '+(item.detail||'等待回执')));
+  if(item.reason)row.append(make('small','撤销申请 '+item.undo_by+' · '+item.reason));
+  row.append(history);
+  if(['APPLIED','MANUAL'].includes(item.state))dispatchDecision(item,state,row,actions);
+  return row;
+}
+
+function dispatchPager(page,state,trail){
+  const bar = make('div','','row');
+  const buttons = make('div','','actions');
+  const previous = action('上一页',()=>loadDispatches(state,trail.slice(0,-1),true));
+  const next = action('下一页',()=>loadDispatches(state,[...trail,page.nextCursor],true));
+  previous.disabled = !trail.length;
+  next.disabled = !page.nextCursor;
+  buttons.append(previous,next);
+  bar.append(make('small','第 '+(trail.length+1)+' 页 · 本页 '+page.items.length+' 条 · 按审批时间倒序'),buttons);
+  return bar;
+}
+
+async function loadDispatches(state='',trail=[],scroll=false){
+  const visit = ++dispatchVisit;
+  const list = el('dispatchList');
+  list.replaceChildren();
+  el('dispatchPanel').hidden = me.role !== 'OWNER';
+  if(me.role !== 'OWNER')return;
+  list.append(make('small','正在读取台账…'));
+  const query = new URLSearchParams({limit:'25'});
+  if(state)query.set('state',state);
+  if(trail.length)query.set('cursor',trail.at(-1));
+  try {
+    const page = await api('/admin/dispatches/page?'+query);
+    if(visit !== dispatchVisit)return;
+    list.replaceChildren(dispatchToolbar(page,state),dispatchPager(page,state,trail));
+    for(const item of page.items)list.append(dispatchRow(item,state));
+    if(!page.items.length)list.append(make('small',state?'当前筛选没有派单记录。':'还没有通过审批的派单。'));
+    if(page.items.length > 5)list.append(dispatchPager(page,state,trail));
+    if(scroll){
+      list.scrollIntoView({block:'start'});
+      el('dispatchState').focus({preventScroll:true});
+    }
+  } catch(error) {
+    if(visit !== dispatchVisit)return;
+    list.replaceChildren(make('small','台账未加载 · '+error.message),action('从第一页重试',()=>loadDispatches(state)));
+  }
 }
 
 listen(el('businessReload'),'click',loadBusiness);

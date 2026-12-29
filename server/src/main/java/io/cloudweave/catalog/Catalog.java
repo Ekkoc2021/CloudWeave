@@ -211,6 +211,10 @@ public class Catalog {
     }
 
     public List<Release> history(Actor actor, String key) {
+        return history(actor, key, Long.MAX_VALUE, Integer.MAX_VALUE);
+    }
+
+    public List<Release> history(Actor actor, String key, long before, int limit) {
         actor.manage();
         return db.query(
                 """
@@ -220,7 +224,8 @@ public class Catalog {
                             and (not ? or d.evidence is not null))
                 from cw_release r join cw_agent a using(project,agent_key)
                 left join cw_release live on live.id=a.active_id
-                where r.project=? and r.agent_key=? order by r.revision desc
+                where r.project=? and r.agent_key=? and r.revision < ?
+                order by r.revision desc limit ?
                 """,
                 (r, n) ->
                         new Release(
@@ -230,7 +235,9 @@ public class Catalog {
                                 r.getBoolean(4)),
                 releasePolicy.shadow(actor, key) != null,
                 actor.project(),
-                key);
+                key,
+                before,
+                limit);
     }
 
     @Transactional

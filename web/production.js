@@ -181,15 +181,22 @@ const loadProduction=(()=>{
     loaded=null;
     el('rollActions').replaceChildren();
     el('rollState').replaceChildren();
+    releaseChecks.setup('rollEvidence',null);
     if(!key)return text('rollVersion','请先发布一个应用');
     const [draft,view]=await Promise.all([api('/admin/agents/'+key),api('/admin/rollouts/'+key)]);
     if(seq!==requestId)return;
     const r=view.rollout, active=r?.status==='ACTIVE';
-    loaded={key,draftRevision:draft.revision,expectedVersion:r?.version||0};
+    releaseChecks.setup('rollEvidence',draft);
+    loaded={key,draftRevision:draft.revision,expectedDeploymentVersion:draft.deploymentVersion,expectedVersion:r?.version||0};
     text('rollVersion','草稿 v'+draft.revision+' · '+(r?status[r.status]+' · v'+r.version:'未发起'));
-    el('rollWeight').value=active?r.percent:10;
-    el('rollMin').value=r?.minimum||20;
-    el('rollMax').value=r?.maxError||10;
+    const bounds=draft.canaryLimits;
+    el('rollWeight').max=bounds?.maxPercent??99;
+    el('rollMin').min=bounds?.minimum??1;
+    el('rollMax').max=bounds?.maxError??100;
+    el('rollWeight').value=active?r.percent:Math.min(10,+el('rollWeight').max);
+    el('rollMin').value=active?r.minimum:Math.max(20,+el('rollMin').min);
+    el('rollMax').value=active?r.maxError:Math.min(10,+el('rollMax').max);
+    if(bounds)el('rollState').append(make('p','灰度上限 '+bounds.maxPercent+'% · 至少 '+bounds.minimum+' 个样本 · 错误率阈值最高 '+bounds.maxError+'%'));
     el('rollMin').disabled=el('rollMax').disabled=active;
     el('rollState').append(card('当前线上版本',draft.activeId));
     if(r)el('rollState').append(card('试验稳定组',r.stable,view.stable),
@@ -198,8 +205,9 @@ const loadProduction=(()=>{
     for(const [cmd,label] of Object.entries(actions)){
       el('rollActions').append(action(label,async()=>{
         if(!loaded||loaded.key!==key||!confirm('确认'+label+'？'))return;
-        const {draftRevision,expectedVersion}=loaded;
-        await api('/admin/rollouts/'+key,'PUT',{action:cmd,draftRevision,expectedVersion,
+        const {draftRevision,expectedVersion,expectedDeploymentVersion}=loaded;
+        await api('/admin/rollouts/'+key,'PUT',{action:cmd,draftRevision,expectedVersion,expectedDeploymentVersion,
+          evidence:['START','PROMOTE'].includes(cmd)?releaseChecks.evidence('rollEvidence'):undefined,
           percent:Number(value('rollWeight')),minimum:Number(value('rollMin')),maxError:Number(value('rollMax'))});
         await rollout();
       },cmd==='START'?'primary':''));

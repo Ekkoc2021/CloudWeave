@@ -381,19 +381,20 @@ const loadFlows = (() => {
     showPanel('flowInbox');
     const rows=await api('/admin/workflow-reviews');
     text('flowInbox',rows.length?'':'暂无需要你复核的流程。');
-    for(const item of rows) {
-      const {execution:r,requestedBy,instruction,material,name,label}=item;
-      const box=make('article','','panel stack'), note=make('textarea');
-      note.maxLength=600;
-      note.placeholder='审批意见，驳回时必填';
-      const act=async kind=>{await decide(r,kind,note.value);await inbox();};
-      const buttons=make('div','','actions');
-      buttons.append(action('同意',()=>act('APPROVE'),'primary'),action('驳回',()=>act('REJECT')));
-      box.append(make('h3',name+' · '+label),make('small',r.ref+' · '+r.id+' · '+requestedBy+
-        ' · 截止 '+new Date(r.due).toLocaleString()),make('b',instruction||'请复核以下材料'),
-        make('p',material,'wfOut'),note,buttons);
-      el('flowInbox').append(box);
-    }
+    for(const item of rows) el('flowInbox').append(reviewCard(item,inbox));
+  }
+  function reviewCard(item,reload) {
+    const {execution:r,requestedBy,instruction,material,name,label}=item;
+    const box=make('article','','panel stack'), note=make('textarea');
+    note.maxLength=600;
+    note.placeholder='审批意见，驳回时必填';
+    const act=async kind=>{await decide(r,kind,note.value);await reload();};
+    const buttons=make('div','','actions');
+    buttons.append(action('同意',()=>act('APPROVE'),'primary'),action('驳回',()=>act('REJECT')));
+    box.append(make('h3',name+' · '+label),make('small',r.ref+' · '+r.id+' · '+requestedBy+
+      ' · 截止 '+new Date(r.due).toLocaleString()),make('b',instruction||'请复核以下材料'),
+      make('p',material,'wfOut'),note,buttons);
+    return box;
   }
   async function schedule() {
     showPanel('flowSchedule');
@@ -425,5 +426,5 @@ const loadFlows = (() => {
   listen(el('flowDesign'),'click',async()=>{showPanel('flowStudio');await flowEditor.load();});
   listen(el('flowReview'),'click',inbox);
   listen(el('flowTimer'),'click',schedule);
-  return open;
+  return Object.assign(open,{reviewCard});
 })();

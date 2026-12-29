@@ -172,13 +172,14 @@ const studio=(()=>{
         if(n===epoch){text('studioStatus','预检通过 · 未调用模型与工具');text('studioAnswer',pretty(result));}
         return;
       }
-      const run=await api('/v1/agents/'+k+'/runs','POST',body,{'Idempotency-Key':crypto.randomUUID()});
+      const run=await approvalFlow.start('studioApproval',k,body);
+      if(!run)return;
       if(n===epoch)await monitor(run.runId,n);
     }catch(e){if(n===epoch)text('studioStatus',e.message);}
   }
   const click=(id,fn)=>listen(el(id),'click',fn);
   for(const [label,id] of [['基础与模型','studioSummary'],['指令与工具','instructions'],['技能路由','studioSkills'],['语义检索','smartRouting'],['经验学习','experiencePanel'],['子任务','agentTool'],['输入与输出','studioContracts'],['调试与记录','studioDebug']])
-    el('studioJump').append(action(label,()=>el(id).scrollIntoView({block:'center'}),'quiet'));
+    el('studioJump').append(action(label,()=>workbench.locate(id),'quiet'));
   el('inputNames').addEventListener('input',variables);
   el('settings').addEventListener('change',refresh);
   click('studioAddSkill',()=>add());click('upsertField',()=>modify(false));click('removeField',()=>modify(true));

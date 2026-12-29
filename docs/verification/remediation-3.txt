@@ -1,0 +1,14 @@
+第三阶段　Agent 工作台与审批中心
+范围为最终打包版本、本机 Chrome 及合成账号。全部流程均通过实际 HTTP、UI 与数据库，模型和 MCP 为本机模拟服务。
+PASS browser template, inferred argument, preflight, atomic save, publish, separate approval, history, execution, phone
+{"editorMs":79,"savePublishRefreshMs":239}
+PASS ledger pending filter, history, cancel, desktop/mobile layout, pages=5, unique tickets=101
+
+功能与审查
+1. 模板选工具、移除日期、选定查单、勾选必调、选单人审批。对象参数自动加入，预检通过。使用独立浏览器上下文复核并执行，检查审批历史、终态和页面异常。
+2. 点击接口触发契约异步读取，首次测试没有等待弹窗打开，已改为等待 open 状态再检查接口路径和示例不含登录令牌。
+3. 窄屏 390 × 844、桌面 1440 × 940。台账 1366 × 860 与窄屏，翻遍五页并校验 101 个唯一样本。只展示再查证表单并取消，没有下发工单操作。
+4. 审批脚本先于工作台初始化，修正互相引用造成的登录后空页面。文本使用 DOM textContent。浏览器仅在内存保存登录信息，刷新不会保留原申请。
+5. workspace_compare.cjs 交替测试三种创建，原始样本见 workspace-latency.json。一次完整流程保存、发布并刷新耗时 239 ms，不能当作分位值。
+限制
+表单覆盖常用结构，复杂 JSON Schema、额外业务对象和委托仍需核对契约。预检不等同试跑；调试发起的是真实线上版本，可能产生计费。

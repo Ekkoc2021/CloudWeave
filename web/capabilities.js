@@ -82,6 +82,38 @@ listen(el('proposal'),'submit',async ()=>{
   notify('已提交，审批通过前应用不可用此工具');
 });
 listen(el('registrationQuery'),'input',drawRegistrations);
+function registrationCard(row,reload) {
+  const p = row.config;
+  const label = approvalLabels[row.status];
+  const card = make('div','','review-item');
+  if(row.contract)card.append(enterpriseTools.details(row.contract.http||row.contract.cwJoint?row.contract:row.contract.inputSchema));
+  card.append(make('strong',row.alias+' · '+label+' · '+row.submittedBy),
+    make('p',p.purpose+'。不适用于'+p.exclusion+'。'),
+    make('small',p.server+' → '+p.remote+' · '+row.parameter+' = '+p.example+' · 上限 '+p.maxChars+' 字 · '+
+      (p.reconnect?'调用前可重连一次':'不重连')));
+  if (me.role==='OWNER' && ['PENDING','APPROVED'].includes(row.status)) {
+    const reason = make('input');
+    reason.maxLength = 300;
+    reason.placeholder = '审核或注销理由';
+    reason.setAttribute('aria-label',row.alias+' 审批意见');
+    const controls = make('div','','actions');
+    const decide = (caption,status)=>action(caption,async ()=>{
+      if (!reason.value.trim()) throw Error('请填写理由');
+      if (!confirm('确认'+caption+' '+row.alias+'？')) return;
+      await api(mcpBase+'/registrations/'+row.alias+'/decision','POST',{status,reason:reason.value.trim()});
+      await reload();
+      notify('状态已更新');
+    });
+    if (row.status==='PENDING') {
+      if (me.user!==row.submittedBy) controls.append(decide('批准','APPROVED'));
+      controls.append(decide('驳回','REJECTED'));
+    } else controls.append(decide('永久注销','REVOKED'));
+    card.append(reason,controls);
+  }
+  if (row.status==='PENDING' && me.user===row.submittedBy)
+    card.append(make('small','你是提交人，请由另一位项目所有者批准。'));
+  return card;
+}
 function drawRegistrations() {
   const list = el('registrations');
   list.replaceChildren();
@@ -89,32 +121,7 @@ function drawRegistrations() {
     const p = row.config;
     const label = approvalLabels[row.status];
     if (![row.alias,p.purpose,label].join(' ').toLowerCase().includes(value('registrationQuery').toLowerCase())) continue;
-    const card = make('div','','review-item');
-    if(row.contract)card.append(enterpriseTools.details(row.contract.http||row.contract.cwJoint?row.contract:row.contract.inputSchema));
-    card.append(make('strong',row.alias+' · '+label+' · '+row.submittedBy),
-      make('p',p.purpose+'。不适用于'+p.exclusion+'。'),
-      make('small',p.server+' → '+p.remote+' · '+row.parameter+' = '+p.example+' · 上限 '+p.maxChars+' 字 · '+
-        (p.reconnect?'调用前可重连一次':'不重连')));
-    if (me.role==='OWNER' && ['PENDING','APPROVED'].includes(row.status)) {
-      const reason = make('input');
-      reason.maxLength = 300;
-      reason.placeholder = '审核或注销理由';
-      reason.setAttribute('aria-label',row.alias+' 审批意见');
-      const controls = make('div','','actions');
-      const decide = (caption,status)=>action(caption,async ()=>{
-        if (!reason.value.trim()) throw Error('请填写理由');
-        if (!confirm('确认'+caption+' '+row.alias+'？')) return;
-        await api(mcpBase+'/registrations/'+row.alias+'/decision','POST',{status,reason:reason.value.trim()});
-        await loadCapabilities();
-        notify('状态已更新');
-      });
-      if (row.status==='PENDING') {
-        if (me.user!==row.submittedBy) controls.append(decide('批准','APPROVED'));
-        controls.append(decide('驳回','REJECTED'));
-      } else controls.append(decide('永久注销','REVOKED'));
-      card.append(reason,controls);
-    }
-    list.append(card);
+    list.append(registrationCard(row,loadCapabilities));
   }
   if (!list.children.length) list.append(make('small','暂无匹配的登记记录'));
 }

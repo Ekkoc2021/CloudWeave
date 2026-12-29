@@ -38,6 +38,7 @@ function action(label, fn, style) {
 }
 let token, me, current, conversation, running, revision;
 let apps = [];
+let editedDeployment;
 async function api(path, method = 'GET', payload, extra = {}, stream = false) {
   const headers = {Authorization: 'Bearer ' + token, ...extra};
   if (payload && !(payload instanceof FormData)) headers['Content-Type'] = 'application/json';
@@ -45,8 +46,9 @@ async function api(path, method = 'GET', payload, extra = {}, stream = false) {
     cache: 'no-store', redirect: 'error'});
   if (!res.ok) {
     const problem = await res.json().catch(() => ({}));
-    throw Error((problem.message || '请求失败') + ' · ' + res.status +
+    const error = Error((problem.message || '请求失败') + ' · ' + res.status +
       (problem.traceId ? ' / ' + problem.traceId.slice(0,8) : ''));
+    throw Object.assign(error,{code:problem.code,status:res.status});
   }
   if (res.status === 204) return null;
   return stream ? res : res.json();
@@ -55,6 +57,7 @@ function show(id) {
   if (id !== 'permissions') clearIssued();
   document.querySelectorAll('main>section').forEach(section => { section.hidden = section.id !== id; });
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('selected', b.dataset.go === id));
+  workbench.show(id);
   window.scrollTo(0, 0);
 }
 async function refresh() {
@@ -68,25 +71,7 @@ async function refresh() {
   apps = pages;
 }
 function drawCards() {
-  const cards = el('cards');
-  cards.replaceChildren();
-  const q = value('search').toLowerCase();
-  for (const app of apps.filter(a => (a.name+' '+a.agentKey).toLowerCase().includes(q))) {
-    const card = make('article', '', 'card');
-    const footer = make('div', '', 'row');
-    const link = make('a', '独立页面 ↗');
-    link.href = '/apps/' + app.agentKey;
-    link.target = '_blank';
-    link.rel = 'noopener';
-    footer.append(link, action('开始对话', () => openApp(app), 'primary'));
-    if (me.role === 'DEVELOPER') footer.append(action('修改草稿', () => openDraft(app.agentKey)));
-    if (me.admin) footer.append(action('编辑', () => edit(app.agentKey)));
-    card.append(make('small',app.mode+'  /  '+app.agentKey,'eyebrow'),make('h2',app.name),
-      make('p',app.description || '已发布'),footer);
-    cards.append(card);
-  }
-  if (!cards.children.length) cards.append(make('p', q ? '没有匹配的应用' :
-    me.admin ? '当前项目还没有应用。选择「创建应用」来发布第一版。' : '暂无可用应用，请联系项目管理员。'));
+  workbench.draw();
 }
 // Only the most recent navigation may replace the visible section.
 let navigation = 0;
@@ -94,6 +79,7 @@ async function go(id) {
   if (running) throw Error('请先停止运行或等待本轮结束');
   if (id === 'edit') return edit();
   const visit = ++navigation;
+  if (id === 'reviews') await reviewDesk.load(visit);
   if (id === 'capabilities') await loadCapabilities();
   if (id === 'permissions') await loadPermissions();
   if (id === 'models') await loadModels();
@@ -106,8 +92,9 @@ async function go(id) {
   if (id === 'production') await loadProduction();
   if (id === 'evaluations') await loadEvaluations(visit);
   if (id === 'home') {
-    await refresh();
-    el('search').value = '';
+    const [,drafts] = await Promise.all([refresh(),me.admin ? api('/admin/agents') : []]);
+    if (visit !== navigation) return;
+    workbench.home(drafts);
     drawCards();
   }
   if (visit === navigation) show(id);
@@ -129,7 +116,7 @@ listen(el('login'),'submit',async () => {
   el('flowTimer').hidden=me.role!=='OWNER';
   el('accessNav').hidden = me.role !== 'OWNER' && !me.delegable;
   text('who', me.project+' / '+me.user);
-  text('project', me.project+'   /   '+(me.admin ? '项目管理' : '成员空间'));
+  workbench.enter();
   document.querySelectorAll('.admin').forEach(b => { b.hidden = !me.admin; });
   if (location.pathname.startsWith('/apps/')) {
     const app = apps.find(a => '/apps/'+a.agentKey === location.pathname);
@@ -156,16 +143,20 @@ listen(el('mode'),'change',switchMode);
 listen(el('skillRef'),'change',()=>{el('skill').disabled=!!value('skillRef');});
 listen(el('historyTurns'),'input',switchMode);
 listen(el('new'),'click',() => edit());
-async function edit(id) {
+async function edit(id, starter) {
+  if (!workbench.canReplace()) return;
   const visit = ++navigation;
   const path = '/admin/agents/'+id;
-  const [drafts, tools, draft, versions] = await Promise.all([
-    api('/admin/agents'),api('/admin/tools'),id && api(path),id && api(path+'/releases')]);
-  const form = el('settings');
-  await loadIndexes();
-  const [policies,skills,plans,memories]=await Promise.all([api('/admin/policies'),api('/admin/skills'),api('/admin/retrieval'),api('/admin/memory')]);
+  const [drafts,tools,draft,versions,policies,skills,plans,memories,fields,policy]=await Promise.all([
+    api('/admin/agents'),api('/admin/tools'),id && api(path),id && api(path+'/releases?limit=26'),
+    api('/admin/policies'),api('/admin/skills'),api('/admin/retrieval'),api('/admin/memory'),
+    api('/admin/tools/parameters'),id && api(path+'/tool-policy'),loadIndexes()]);
+  const form=el('settings');
   if (visit !== navigation) return;
   form.reset();
+  editedDeployment=draft?.deploymentVersion??0;
+  releaseChecks.setup('releaseCheck',draft);
+  approvalFlow.clear('studioApproval');
   optionList('skillRef',[['','不绑定 · 使用内联规范'],...skills.filter(r=>r.enabled).map(r=>[refOf(r),r.config.name+' · '+refOf(r)])],draft?.spec.skillRef||'');
   el('skill').disabled=!!draft?.spec.skillRef;
   planOptions('retrievalRef',plans,draft?.spec.retrievalRef||'');
@@ -175,7 +166,7 @@ async function edit(id) {
   el('kbNames').replaceChildren(...indexes.map(i=>new Option(i.kb,i.kb)));
   el('useKnowledge').checked=!!draft?.spec.knowledgeBase;
   revision = draft?.revision || 0;
-  text('draftTitle',id ? '编辑应用' : '新建应用');
+  text('draftTitle',id ? '编辑 Agent' : '新建 Agent');
   text('revision',revision ? '草稿 v'+revision : '尚未保存');
   el('key').value = id || '';
   el('key').readOnly = !!id;
@@ -202,7 +193,7 @@ async function edit(id) {
     required.checked=!!draft?.spec.requiredTools?.includes(name);
     required.disabled=!check.checked;
     required.className='toolRequired';
-    check.onchange=()=>{ required.disabled=!check.checked; if (!check.checked) required.checked=false; };
+    check.onchange=()=>{ required.disabled=!check.checked; if (!check.checked) required.checked=false; toolRules.pick(name,check.checked); };
     const gate=make('label','必调');
     gate.prepend(required);
     const line=make('div','','row');
@@ -210,20 +201,32 @@ async function edit(id) {
     el('tools').append(line);
   }
   switchMode();
+  toolRules.init(fields,policy,draft);
   studio.load(draft?.spec, skills, draft?.activeId,drafts);
   el('history').replaceChildren();
   if (versions?.length) el('history').append(make('h3','发布记录'));
-  for (const item of versions || []) {
+  function appendReleases(page){
+    for (const item of page.slice(0,25)) {
     const row = make('div','','row');
     row.append(make('span','v'+item.revision+' · '+new Date(item.createdAt).toLocaleString()));
-    row.append(item.id === draft.activeId ? make('strong','线上版本') : action('切换至此版',async () => {
+    row.append(item.id === draft.activeId ? make('strong','线上版本') : !item.rollbackAllowed ? make('small','仅记录') : action('切换至此版',async () => {
       if (!confirm('确认切换线上版本？当前草稿会保留。')) return;
       await api(path+'/rollback','POST',{releaseId:item.id,expectedDeploymentVersion:draft.deploymentVersion});
       await edit(id);
       notify('已切换线上版本');
     }));
-    el('history').append(row);
+      el('history').append(row);
+    }
+    if(page.length>25){
+      const more=action('更早的发布记录',async()=>{
+        const next=await api(path+'/releases?limit=26&beforeRevision='+page[24].revision);
+        if(more.isConnected){more.remove();appendReleases(next);}
+      });
+      el('history').append(more);
+    }
   }
+  if(versions)appendReleases(versions);
+  workbench.prepare(draft, starter);
   show('edit');
 }
 function readAgentSpec() {
@@ -248,19 +251,36 @@ function readAgentSpec() {
 listen(el('settings'),'submit',async e => {
   const id=key('key'),spec=readAgentSpec();
   const path = '/admin/agents/'+id;
-  const draft = await api(path,'PUT',{expectedRevision:revision,spec});
-  revision = draft.revision;
-  el('key').readOnly = true;
-  text('revision','草稿 v'+revision);
-  if (e.submitter?.value === 'publish') {
-    try { await api(path+'/publish','POST',{revision}); }
-    catch (err) { throw Error('草稿已保存，发布失败。'+err.message); }
+  const currentVisit = navigation;
+  const policyChange=toolRules.prepare();
+  const expectedDeploymentVersion=editedDeployment;
+  const unlock = workbench.lock();
+  try {
+    const draft=await toolRules.save(id,{expectedRevision:revision,spec},policyChange);
+    if(currentVisit!==navigation)return;
+    revision=draft.revision;
+    el('key').readOnly=true;
+    text('revision','草稿 v'+revision);
+    workbench.saved();
+    if(e.submitter?.value!=='publish'){
+      await edit(id);notify('草稿已保存');return;
+    }
+    if(draft.requiresCanary&&draft.activeId){
+      await go('production');
+      el('rollKey').value=id;
+      el('rollKey').dispatchEvent(new Event('change'));
+      notify('草稿已保存，请复核灰度参数并发起灰度');return;
+    }
+    if(draft.requiresEvaluation&&!el('releaseCheck').querySelector('input'))releaseChecks.setup('releaseCheck',draft);
+    try{
+      await api(path+'/publish','POST',{revision,expectedDeploymentVersion,evidence:releaseChecks.evidence('releaseCheck')});
+    }catch(err){
+      throw Error('草稿已保存，发布失败。'+err.message);
+    }
+    if(currentVisit!==navigation)return;
     await go('home');
     notify('已发布 '+spec.name+' v'+revision);
-  } else {
-    await edit(id);
-    notify('草稿已保存');
-  }
+  } finally { unlock(); }
 });
 listen(el('ingest'),'submit',async () => {
   const kb = key('kbKey');
@@ -280,6 +300,7 @@ listen(el('retrieve'),'submit',async () => {
 
 function openApp(app) {
   ++navigation;
+  approvalFlow.clear('chatApproval');
   current = app;
   conversation = undefined;
   resetMemoryReport();
@@ -375,7 +396,8 @@ listen(el('compose'),'submit',async () => {
   text('progress','提交中…');
   const bubble = make('div','','bubble');
   try {
-    const run = await api('/v1/agents/'+current.agentKey+'/runs','POST',body,{'Idempotency-Key':crypto.randomUUID()});
+    const run = await approvalFlow.start('chatApproval',current.agentKey,body);
+    if(!run){text('progress',el('chatApproval').hidden?'未提交':'请查看调用申请');return;}
     running = run.runId;
     el('cancel').hidden = false;
     conversation = run.conversationId;
