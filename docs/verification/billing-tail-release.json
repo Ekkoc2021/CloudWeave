@@ -1,0 +1,41 @@
+{
+  "synthetic": true,
+  "externalTraffic": false,
+  "jarSha256": "bfbdf77367b40eec1c3821676351bb18ef5326773792c01e9c01112ff5962a55",
+  "ticket": {
+    "sameAgent": true,
+    "sameSuite": true,
+    "distinctReleases": true,
+    "canaryOk": 2,
+    "fixtureBucket": 49,
+    "fixturePercent": 50,
+    "tools": [
+      "search_tools",
+      "biz_joint"
+    ],
+    "earlyPromotionBlocked": true,
+    "scheduledStatus": 400,
+    "admission": "BLOCKED"
+  },
+  "chat": {
+    "sameAgent": true,
+    "sameSuite": true,
+    "distinctReleases": true,
+    "tools": [],
+    "ciExitCodes": [
+      1,
+      1,
+      0
+    ],
+    "repeatedLive": 3
+  },
+  "independentRollbackDrill": "TRIPPED then stable, manual STOP",
+  "pinnedWorkflow": true,
+  "replayPinned": true,
+  "drain": [
+    503,
+    200
+  ],
+  "bothReady": true,
+  "elapsedSeconds": 14.645
+}

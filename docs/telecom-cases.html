@@ -316,6 +316,8 @@ POST /v1/workflow-runs/{flowId}/decisions</pre></details>
 <p class="brief">用首个运行创建时间作起点，按完成时刻分组。耗时均为毫秒。计费取每笔最慢的一次计费操作，再在该分钟求 P99。客户端按本地完成时刻分组。不同分位数的样本未必是同一笔，不能相加。</p>
 <div class="pair"><div class="soft"><strong>哪些信号一起变差？</strong><p>服务端耗时至少 1.5 秒的 23 笔集中在约 3.3 秒内。8 笔排队超过 1 秒，12 笔有单次计费耗时超过 500 ms，10 笔计费锁等待峰值超过 500 ms。三类有重叠。最大锁等待 880.462 ms。</p></div>
 <div class="soft"><strong>能排除什么，下一步看什么？</strong><p>该分钟工作线程单次获取数据库连接最多 1.214 ms，没有连接池超时。不能把 2,518 ms 归因于工单工具超时。计费锁和排队同时放大，谁先阻塞仍不明确。下次在慢窗触发时同步采集数据库等待事件、阻塞会话和容器调度指标。</p></div></div>
+<h3>实训续篇　持锁 600 毫秒，为什么有人排队超过 1 秒？</h3>
+<p>隔离库里三次短暂持锁，24 笔等待超过半秒。最慢的一单却只等了 34.303 ms 的计费锁。打开<a href="billing-tail.html">计费慢单实验室</a>，沿着队列找出这笔时间花在哪里，再对照同一镜像的三种 CPU 分配和新一轮 65 分钟长测。</p>
 <p><a href="verification/transport-timeline.json">逐分钟分段与慢单统计</a>　<a href="../scripts/transport_timeline.py">核验 SQL</a>　<a href="verification/transport-release.json">模拟上线记录</a></p>
 <details><summary>发布演练还要检查哪些边界？</summary>
 <p>同一镜像演练了两个发布版。提前晋级被拦，合成账号落在桶 3，阈值 4%，两个副本各完成一次候选查单。工具顺序都为 search_tools → biz_joint。独立故障演练触发自动切回，人工停止试验。A 摘流后新任务收到 503，B 能接手，恢复后双实例就绪。带工具的计划申请仍返回 400。单独的基础 CHAT 助手通过三次 LIVE 后 CI 才放行。整个过程没有接入外部客户。</p>

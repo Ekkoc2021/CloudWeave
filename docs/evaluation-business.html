@@ -77,7 +77,9 @@ button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;
 <p>会优先验证显式关闭，等长短测约 25.90 单/秒。最终选复用并及时发送小包，约 24.76 单/秒，每单少建约一个连接，P99 从 966 降到 925 毫秒。容器 CPU 成本几乎相同。两轮数据支持继续验证，不能推出所有业务环境都更快。无法控制对端时，只给受影响的只读操作试用 ISOLATED。</p></details>
 <details><summary>零错误，为什么仍不承诺上线容量？</summary>
 <p>对齐前一小时，成功单量 84,770 → 86,207，P99 从 1,036 降到 1,013 ms，但 P95 从 843 升到 850 ms。新版本第 52 分钟 P99 仍达 2,518 ms。服务端同窗 23 笔慢单，排队和计费锁等待都有放大，具体阻塞来源还缺实时等待事件。客户真实流量、第三方模型配额和业务峰值都需要试点核实。</p></details>
-<p><a href="telecom-cases.html#transport">交互复查每个窗口和四种方案</a>　<a href="telecom-cases.html#interview">选择“15 次失败复盘”练习三种时长</a>　<a href="verification/transport-review.txt">原始数据与验证路径</a></p></section>
+<p><a href="telecom-cases.html#transport">交互复查每个窗口和四种方案</a>　<a href="telecom-cases.html#interview">选择“15 次失败复盘”练习三种时长</a>　<a href="verification/transport-review.txt">原始数据与验证路径</a></p>
+<details><summary>追问　锁慢了，客服看到的最慢一笔一定在等锁吗？</summary><p>我在独立合成库分三次持锁，每次约 600 ms。8 个工作线程同时等锁时，还有任务没拿到线程。最慢一单耗时 1,599.62 ms，光排队就用了 1,035.89 ms，它最慢的那次计费里锁等待只有 34.303 ms。我要同时看正在执行和排队的两拨任务，再从数据库查持锁方的等待事件。这个实验能验证传导路径，无法追认历史某次慢请求的阻塞者。</p>
+<p><a href="billing-tail.html#interview">练习回答持锁、WAL 和扩容的追问</a>　<a href="billing-tail.html#rollout">从对账到放量判定</a></p></details></section>
 <section class="exercise"><small>08　/　面试可以这样复述</small><h2>先说业务后果，再拿一个反例和一组数据</h2>
 <div id="speeches"><button type="button">30 秒开场</button><button type="button">90 秒复盘</button><button type="button">5 分钟白板提纲</button></div>
 <output class="quote" id="speech" aria-live="polite"></output>

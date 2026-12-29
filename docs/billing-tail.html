@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>查单零失败之后 · 计费锁与排队｜CloudWeave 运营商实训</title>
+<style>
+:root{--ink:#132d3b;--muted:#49626f;--line:#cfdedc;--teal:#00685e;--warm:#ad4823;--light:#e3f3ef;--ice:#edf3f5;--gold:#fcbd6d}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f6;color:var(--ink);font:16px/1.76 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,nav{max-width:1090px;margin:auto;padding:0 25px}
+header{background:linear-gradient(128deg,#0c2838,#123e49);color:white}
+header>div{padding-block:42px}header p{color:#d4e8ed;max-width:810px}header a{color:#d9f2ec}
+a{color:var(--teal);text-underline-offset:4px}a:hover{color:var(--warm)}
+nav{display:flex;gap:10px 22px;flex-wrap:wrap;padding-block:14px;font-size:14px}
+h1,h2,h3{line-height:1.38;letter-spacing:-.015em}h1{font-size:clamp(28px,4vw,45px);margin:12px 0}h2{font-size:clamp(22px,3vw,29px);margin:6px 0 16px}h3{font-size:18px;margin-top:26px}
+p{margin:.75em 0}small,.cap,.meta{color:var(--muted);font-size:14px}.cap{font-weight:bold;color:var(--teal);letter-spacing:.06em}
+section{padding:30px;margin:0 0 20px;background:white;border:1px solid var(--line);border-radius:15px;scroll-margin:15px}
+.grid,.process{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.grid>div,.process>div{padding:16px 17px;background:var(--ice);border-radius:10px}.grid b{font-size:clamp(20px,3vw,30px);display:block;line-height:1.4}
+header .grid>div{background:#ffffff0c;border:1px solid #ffffff25}header b{color:var(--gold)}
+.process{grid-template-columns:repeat(4,1fr);font-size:14px}.process b{display:block;font-size:16px;color:var(--teal)}
+.note,.warn{padding:14px 17px;background:var(--light);border-left:4px solid var(--teal);margin:17px 0;border-radius:0 8px 8px 0}
+.warn{background:#fff2e7;border-color:var(--warm)}.hot{color:var(--warm)}.ok{color:var(--teal)}
+button,select{font:inherit;border:1px solid #a3bbb8;border-radius:8px;padding:7px 13px;background:white;color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button:hover{background:var(--teal);color:white}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #df8c21}
+.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
+input{accent-color:var(--teal);max-width:100%}input[type=range]{flex:1;min-width:125px}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:9px}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:10px;text-align:left;white-space:nowrap;border-bottom:1px solid #e0e9e6}
+th{background:var(--ice)}tr:last-child td{border:0}tr.selected{background:var(--light)}
+.chart{display:flex;height:172px;gap:2px;align-items:end;border-bottom:1px solid var(--line);margin-top:22px;background:repeating-linear-gradient(0deg,transparent 0 42px,#eef2f2 42px 43px)}
+.chart button{padding:0;border:0;min-width:0;flex:1;background:#4f7c91;border-radius:3px 3px 0 0}
+.chart button[aria-pressed=true],.chart button:hover{background:#ad4823}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:4px 0 10px}
+.stack{display:flex;height:32px;color:white;font-size:14px;text-align:center;line-height:32px}
+.stack span:first-child{background:var(--teal);width:64.76%}.stack span+span{flex:1;background:#466481}
+details{border-top:1px solid var(--line);padding:14px 0}summary{font-weight:650;cursor:pointer}code{font: .92em Consolas,monospace}
+code,output,a,p{overflow-wrap:anywhere}output{display:block}ul,ol{padding-left:23px}li+li{margin-top:6px}
+@media(max-width:760px){main,header>div,nav{padding-inline:13px}section{padding:17px}.grid,.process{grid-template-columns:1fr 1fr}.grid>div,.process>div{padding:11px}.chart{gap:1px}}
+@media(max-width:470px){.grid,.process{grid-template-columns:1fr}body{font-size:15px}.controls{gap:6px}.chart{height:132px}}
+@media print{section{break-inside:avoid}header,header p,header b,header a{background:white;color:black}button{display:none}.scroll{overflow:visible}th,td{padding:3px;font-size:10px}}
+</style>
+</head>
+<body>
+<header><div>
+<a href="telecom-cases.html#transport">← 宽带催修 · 15 次失败复盘</a>　／　运营商实训 · 排障续篇
+<h1>锁只占了 600 毫秒，<br>为什么客服还要多等一秒？</h1>
+<p>客服想知道装维工单的进度。查单没有报错，可有一批请求一起变慢。沿着一笔工单，学会区分客户在等、任务在排队和数据库在等锁这三件事。</p>
+<div class="grid"><div>上一轮最慢一分钟<b>2,518 ms</b>客户端 P99 · 第 52 分钟</div><div>本轮人为持锁对照<b>8 等锁 + 4 排队</b>同一采样时刻 · 12 路闭环</div><div>本轮自然长测<b id="hero">65 分钟</b>客户端整体 P99 · 合成业务</div></div>
+<p>Java 双副本、PostgreSQL 16 和模拟模型、模拟工单服务。所有请求均为合成数据。独立小主机 Docker 演练，未接入企业工单系统。</p>
+</div></header>
+<nav><a href="#case">01 问题定位</a><a href="#probe">02 查一笔慢单</a><a href="#trace">03 回放阻塞</a><a href="#compare">04 CPU 选择</a><a href="#endurance">05 逐分钟复验</a><a href="#rollout">06 上线判断</a><a href="#interview">07 面试</a></nav>
+<main>
+<section id="case"><div class="cap">01　／　先读懂一次查单</div>
+<h2>客户看到的时钟，从按下查询就开始了</h2>
+<div class="process">
+<div><b>① 接收 → 排队</b>前端提交，服务验权限和配额。任务写入运行表，等待空闲工作线程。</div>
+<div><b>② 执行 → 预留</b>混合检索发现工具。调用模型前先预留成本，避免多人同时用掉同一份预算。</div>
+<div><b>③ 结算 → 继续</b>拿到用量后结算。一次运行可有多次预留和结算。查单工具也要经过授权。</div>
+<div><b>④ 结束 → 回读</b>另一副本读事件流，客户端再核对终态。客户端还包含 HTTP 与事件传输耗时。</div>
+</div>
+<p><b>为什么有锁？</b> 同一个项目里的多个工作线程会一起检查和修改余额。预留、结算用同一把 PostgreSQL 事务级咨询锁串行保护临界区。持有者要等事务结束才释放。假设 8 个工作线程都卡在这把锁上，后面到达的任务连执行的机会都没有。</p>
+<p><b>从哪儿查起？</b> 上轮 93,275 笔全部成功。第 52 分钟客户端 P99 却升到 2,518 ms，服务端同窗 P99 达 2,413.83 ms。23 笔服务端耗时至少 1.5 秒的请求集中出现，其中 8 笔排队超过一秒。计费锁最大等待 880.462 ms。先排查工作线程和数据库。</p>
+<p class="warn">当时只保留了每阶段各自的峰值，没有现场的持锁会话等待事件。无法把某次锁峰值和另一次调用的耗时相加，更不能仅凭检查点时间重合就认定磁盘是原因。<a href="verification/transport-timeline.json">查看原窗口</a></p>
+</section>
+<section id="probe"><div class="cap">02　／　跟着页面排查</div><h2>先把最慢一笔切成排队和执行</h2>
+<ol><li>以当前项目管理员身份打开「资源与运营 → 慢单排查 → 查看最慢 20 笔」。排查接口按创建时间截取本项目最近 500 笔已完成运行，再按服务端总时间倒排。失败、超时或更早的记录另查。</li>
+<li>记下运行 ID。先比较排队与执行，再找执行过程中最慢的那次计费。锁等待已经包含在数据库内部计时里。获取连接峰值可能来自另一条语句，单独看。</li>
+<li>旧数据、兼容路径或没有单独计时的阶段显示“—”。默认 ATOMIC 由数据库自动提交，显式事务收尾不可独立观测。EXPLICIT 自建事务才能测到回调结束至事务返回的耗时，其中还包括框架清理。</li></ol>
+<h3>动手算　人工持锁组里最慢的一笔</h3>
+<div class="stack"><span>排队 64.8%</span><span>执行 35.2%</span></div>
+<p>服务端共 <b>1,599.62 ms</b>，排队 1,035.89 ms，执行 563.73 ms。这笔任务最慢的计费是预留，共 36.838 ms，其中数据库函数 35.294 ms、函数内锁等待 34.303 ms。两者差 0.991 ms。剩余的 1.544 ms 包含未单独测量的往返、驱动和事务等成本。</p>
+<details><summary>如果只看这一单的锁等待，会漏掉什么？</summary><p>它排在别人后面。另一些工作线程当时正等锁，最晚拿到线程的任务可能恰好避开了锁的高峰。要查前后几秒同时在跑的请求。单个任务排队变久时，盲目加线程也可能把更多压力推向同一把锁。</p></details>
+<p class="meta">页面只在手动点击时查询。原始 API 返回微秒的字段带 <code>_us</code>，页面换算成毫秒。计费锁等待按数据库时间测，客户端计时用单调时钟。锁等待采样在独立实验库进行。</p>
+</section>
+<section id="trace"><div class="cap">03　／　回到数据库现场</div><h2>哪一方没有放锁？</h2>
+<p>先做一次知道答案的实验。独立的只读事务分三次持有同一项目的锁，每次请求暂停 600 ms。每 100 ms 左右查一次实际锁队列、持锁会话正在等待的事件、待执行任务和数据库容器资源。三次都采到 <code>Timeout.PgSleep</code>，三组最长已等时间分别为 617、564、547 ms。事务实际运行时间、线程调度和采样间隔会造成差异。</p>
+<div class="controls"><button type="button" id="control" aria-pressed="true">已知原因 · 人工持锁</button><button type="button" id="init" aria-pressed="false">反序 C 组 · 日志段初始化</button><button type="button" id="natural" aria-pressed="false">自然负载 · 最大采样等待</button></div>
+<p id="traceTitle"></p>
+<div class="chart" id="traceChart" role="group" aria-label="各采样点的最长锁等待"></div>
+<div class="axis"><span id="traceBegin"></span><span>每柱一次采样</span><span id="traceEnd"></span></div>
+<div class="controls"><label for="sample">移动采样点</label><input id="sample" type="range" min="0"><button id="jump" type="button">回到峰值</button></div>
+<output id="point" class="note"></output>
+<div id="coincide" class="scroll"></div>
+<p class="meta">宽表可左右滑动。横轴按样本排列，缺失时间不插值。高亮为当前点。表内只列运行时间覆盖峰值时刻的留存慢单，最多四条。未记录持锁进程号和 SQL 原文，不能据此指认某一单正在持锁。</p>
+<details open><summary>怎样区分持锁者、等待者和积压任务？</summary><p>持锁者已获授权访问临界区。等待者尚未获得同一把锁，<code>pg_blocking_pids</code> 用于复核有明确阻塞方的会话数量。在最后一次采样与查询阻塞关系之间，事务可能已经结束。积压任务的状态为 queued，通常还没进入计费。</p>
+<p>WAL 是数据库先写入的变更日志。<code>IO.WALSync</code> 表示会话在等待日志同步，<code>LWLock.WALWrite</code> 表示等待其他进程完成日志写入相关操作。<code>IO.WALInitSync</code> 对应初始化日志文件时等待同步。三者应分开读。<code>unspecified</code> 仅表示没有采到等待事件，<code>none</code> 表示未匹配到持锁会话。事务年龄从事务开始算，不等于持锁时长。</p></details>
+<p class="warn">上方展示的是现场采样。慢单的锁等待来自数据库函数内计时。采样可能错过一整次锁等待。WAL 计数覆盖整个演练数据库集群且会延迟刷新，容器受限时间也属于整个数据库容器。不要把它们直接分摊到某一笔计费。</p>
+</section>
+<section id="compare"><div class="cap">04　／　固定总资源，改变分配</div><h2>把 CPU 多分给数据库，值得吗？</h2>
+<p>A 为两个 Java 各 1 核、数据库 1.4 核。B 为各 0.8 核和 1.8 核。C 为各 0.7 核和 2 核。两个模拟服务各 0.3 核。合计上限均为 4 核，容器共享宿主机。未调低事务持久性，未放宽业务并发。相同 JAR、双副本、每副本 4 个工作线程、12 路闭环。</p>
+<div class="scroll" id="pooled"></div>
+<p class="meta">每组两次，每次 120 秒。吞吐按完成数除以含收尾的实测时间，分位数用合并直方图计算。CPU 为五个容器的使用时间增量除以成功数，包含监控、配额切换和收尾等开销。每组均排除人工持锁。</p>
+<h3>先看正序，再看反序</h3>
+<div class="scroll" id="trials"></div>
+<p class="meta">锁 P99 取每个任务历次计费中的最大等待再算分位数。受限周期占比指数据库容器触及 CPU 限额的周期占比，无法代表 CPU 利用率。</p>
+<div class="note" id="decision">选 C 做长测。与 A 相比，C 每秒完成量提高 7.5%，P99 降低 4.3%，单笔 CPU 降低 6.9%。B 比 C 每秒多完成 0.183 笔，C 的 P99 比 B 低 30 ms。此处优先验尾延迟。反向复测 C 的 P99 却高于 A 和 B，说明优势并不稳定。每组只有两轮，不能把 C 写成生产默认值。</div>
+</section>
+<section id="endurance"><div class="cap">05　／　再跑 65 分钟</div><h2>零失败和稳定延迟要分开验收</h2>
+<div class="grid" id="totals"></div>
+<p>上一轮使用相同的合成业务和客户端并发，整体 P99 为 1,012 ms、每秒完成 23.914 笔。两轮制品、监控开销、数据库初始体量和宿主机状态有差别。这里只比较量级。CPU 分配的选择依据是上面的同版交错实验。</p>
+<div class="controls"><label for="clock">观察口径</label><select id="clock"><option value="client">客户端 P99</option><option value="db">服务端 P99</option><option value="q">服务端排队 P99</option><option value="lock">单任务最大等锁 P99</option></select><button id="worst" type="button">跳到最高一分钟</button></div>
+<div class="chart" id="longChart" role="group" aria-label="每分钟延迟"></div>
+<div class="axis"><span>第 1 分钟</span><span>点击任一柱看明细</span><span>第 65 分钟</span></div>
+<div class="controls"><label for="minute">切换分钟</label><input id="minute" type="range" min="1" max="65" value="1"><button id="old" type="button">本轮第 52 分钟</button></div>
+<output id="window" class="note"></output>
+<p class="meta">客户端从打开负载开始按完成时刻分桶，末窗包含收尾。服务端从第一条入库时间开始，按终态时刻分桶。这里只画前 65 个服务端窗口，末尾不足一分钟的少量收尾计入全程。两个时钟各自成组，不逐笔对齐。排队和执行的 P99 不能相加。</p>
+<h3>这一轮最值得复查的信号</h3>
+<p id="finding">第 39 分钟客户端 P99 达 <b>3,672 ms</b>，最高一笔 5,205 ms。服务端该分钟 P99 为 3,605.54 ms，69 笔慢单里有 27 笔排队至少 1 秒，36 笔累计等锁至少 500 ms，其中 4 笔两者兼有。最长的服务端任务用时 5,145.83 ms，其中 1,736.75 ms 在排队，最慢一次结算耗时 1,477.028 ms，内部锁等待 1,282.002 ms。</p>
+<p>切到<a href="#trace" id="locate">自然组现场</a>。峰值时 3 个会话正等待计费锁，另有 4 笔排队。持锁会话在结算，等的是 <code>LWLock.WALWrite</code>。最长已等 1,389 ms。附近未出现新的数据库 CPU 受限周期。这一分钟内有 272 个样本观察到等锁，237 个同时观察到持锁方在等 WAL 写入或同步。</p>
+<p>最慢一分钟从历史的第 52 分钟移到了第 39 分钟，本轮第 52 分钟 P99 为 1,080 ms。比起按分钟猜定时任务，更可靠的做法是跟随实际事件。检查点在峰值前约 63 秒开始、约 207 秒后结束，写入阶段很长。只有时间重合，无法定位到某次刷盘或物理设备故障。</p>
+<h3>慢单的时间到底花在哪儿？</h3>
+<div id="groups" class="scroll"></div>
+<p class="meta">按服务端耗时分组，阈值为 1,500 ms。各项占比使用组内累计耗时除以累计服务端耗时。计费内包含锁等待，后两列不可相加。“锁累计”按每笔所有预留与结算相加，与前面的单次峰值不同。单个任务可同时满足排队和等锁两个条件。末两行选服务端 P99 最高的分钟。</p>
+<h3>采到锁等待时，持锁会话正在等什么？</h3><div id="events" class="scroll"></div>
+<p id="sampling" class="meta"></p>
+</section>
+<section id="rollout"><div class="cap">06　／　发布前做判断</div><h2>客服查到的每一单，都有且只有一次处理吗？</h2>
+<p id="gate">65 分钟共 90,635 笔。客户端成功、服务端完成和模拟工单唯一接收三方相符。重复、未跟踪接收、未结预留和事件序号异常均为 0。查单灰度命中两笔，提前放量被拦截。演练还验证了自动熔断切回、人工停止、固定版本回放和单实例排空后从 503 恢复至 200。</p>
+<p><b>仍不批准全量上线。</b> 工具型查单应用创建定时评测仍返回预期的 400，准入状态为 BLOCKED。纯对话应用独立验证人工复核、连续三次 LIVE 和 CI 退出码 1、1、0。两条路径不能互相代替。C 组长测整体 P99 只比上一轮低 1 ms，最差分钟却高出 1,154 ms，暂不修改默认配额。</p>
+<p class="warn"><b>业务上线边界</b>　这是同版本的合成验证。试点前仍要由业务确认可接受的 P99、峰值到达率和成本。闭环客户端在服务变慢时会自动减少新请求。容量规划还要用固定到达率和真实依赖的限额、超时与降级策略复核。</p>
+<details><summary>值班清单　再次出现长尾，前五分钟做什么？</summary>
+<ol><li>先查客户端失败率、P99、限流和服务端同窗完成量。遇到查单失败保留“暂时无法确认”的话术，不能声称没有派修。</li>
+<li>查「慢单排查」。排队上涨先看可用线程、运行中任务和数据库连接。计费占比高再看同一次的锁等待与数据库内耗时。涉及真实生产仅使用经批准的只读监控。</li>
+<li>若积压与锁等待同步上涨，查持锁事务、WAL 等待和数据库容器调度。只有连接耗时上升时，单独查连接池和网络。保留时间轴，避免重启抹掉现场。</li>
+<li>冻结放量，按既有配额限制新流量，必要时切回稳定版本。核对已接收任务、唯一处理次数、事件和未结预留。禁止直接删锁、调低持久性或盲目重放工单。</li></ol></details>
+</section>
+<section id="interview"><div class="cap">07　／　先自己讲，再展开</div><h2>给面试官的三个答案</h2>
+<details><summary>30 秒　为什么成功率 100% 仍然排查？</summary>
+<p>客服查单时，用户在等整个结果。我在合成双副本上看到连续 65 分钟无失败，但最差一分钟 P99 达 2.5 秒。拆开服务端排队和执行，发现计费锁等待会伴随任务积压。我补了同一次计费的分段数据，又通过三次可控持锁，在同一时刻看见 8 个会话等锁、4 个任务排队。说明这个机制足以放大延迟。历史那一分钟没有直接持锁证据。</p></details>
+<details><summary>90 秒　如何证明你没有把几组峰值硬凑到一起？</summary>
+<p>先以单个运行 ID 串接创建、开始、结束。在工作线程中用单调时钟挑出最耗时的那次计费，同时保留它的预留或结算类型、数据库函数和内部锁等待。保留各阶段独立峰值供横向统计，缺失用空值。再用数据库时钟给锁采样和运行窗口排顺序。只说窗口重合，报告采样空洞。最后把最慢的 1.6 秒拆开，约 1.04 秒在队列里，它自己的最长锁等待只有 34 毫秒。把这个反例讲清，比背一条 SQL 更有说服力。</p></details>
+<details><summary>3 分钟白板　为什么不直接去掉计费锁或多加线程？</summary>
+<p>左边画并发用户，中间画两个实例各四个线程，右边画项目预算和事务。去锁会破坏余额检查与预留之间的串行约束。加线程能否改善要看瓶颈，等待同一把锁时可能只会增加排队者。再画人工持锁组和自然组，两组分别回答“能否复现”和“现实中观察到什么”。</p>
+<p id="speech">固定 4 核上限后，我给出两种调优思路。吞吐优先时 B 每秒 23.981 笔，尾延迟优先时 C 的整体 P99 为 960 ms。两轮排序发生变化，所以我把 C 带入长测。反序 C 组还采到过持锁会话等待日志段初始化，数据库没有新增受限周期。说明只靠重新分 CPU 还不够。</p>
+<p>如果继续优化，我会先固定到达率，在独立环境改变存储条件，配合持锁事务和 WAL 等待验证假设。任何缩短临界区的改动都要跑余额并发、重复结算、跨日和故障恢复回归。只有长测、质量门禁与业务时延目标都通过才考虑扩大流量。</p></details>
+<h3>从数据回到代码</h3>
+<p><a href="../server/src/main/java/io/cloudweave/governance/RunProbe.java">计费计时</a>　<a href="../server/src/main/java/io/cloudweave/governance/TailApi.java">慢单查询</a>　<a href="../scripts/billing_watch.sql">锁采样</a>　<a href="../scripts/billing_lab.py">复现实验</a>　<a href="../scripts/billing_evidence.py">离线验算</a></p>
+<p><a href="verification/billing-tail-review.txt">自测与审查</a>　<a href="verification/billing-tail.json">汇总数据</a>　<a href="verification/billing-tail-raw.json.gz">原始样本与分钟直方图</a>　<a href="verification/billing-tail-release.json">发布演练</a>　<a href="evaluation-business.html#transport">回到面试主线</a></p>
+</section>
+</main>
+<script id="billingData" type="application/json">{"jar":"bfbdf77367b40eec1c3821676351bb18ef5326773792c01e9c01112ff5962a55","image":"sha256:d7c0a20a97eb6286db2ded5db7d50f3d95eb09741c6befa820b30feeae4e437d","control":{"arm":"A","client":{"success":1158,"p50":559,"p95":1027,"p99":1410,"failed":0,"sent":1158,"seconds":60.678,"perSecond":19.084,"errorPct":0.0,"opens":5.0035,"cpuMs":116.795},"database":{"minute":0,"n":1158,"paired":1158,"slow":3,"queued":21,"lock_tail":24,"bill_tail":24,"queue_p99":730.35,"work_p99":922.65,"server_p99":1368.6,"bill_p99_us":603676,"lock_p99_us":601338,"server_max":1599.62,"lock_max_us":637653},"monitor":{"samples":566,"maxGap":1440,"waiting":182,"ownerEvents":{"IO.WALSync":64,"LWLock.WALWrite":68,"unspecified":10,"Timeout.PgSleep":18,"Lock.advisory":3,"IO.WALInitSync":4,"Client.ClientRead":14,"LWLock.LockManager":1},"walWhileWaiting":136,"longWaitEvents":{"Timeout.PgSleep":16,"IO.WALInitSync":3,"IO.WALSync":2,"LWLock.WALWrite":4},"maxDepth":8,"maxBlocked":8,"maxQueue":7,"maxWait":617,"at":11302,"owner":"pulse","event":"Timeout.PgSleep","txAge":620,"syncs":34204,"syncMs":39537.496,"writeMs":791.934,"walBytes":25503354,"periods":605,"throttled":4,"throttleMs":114.185,"coveragePct":93.37},"pulses":[{"samples":6,"maxGap":102,"waiting":6,"ownerEvents":{"Timeout.PgSleep":6},"walWhileWaiting":0,"longWaitEvents":{"Timeout.PgSleep":6},"maxDepth":8,"maxBlocked":8,"maxQueue":4,"maxWait":617,"at":501,"owner":"pulse","event":"Timeout.PgSleep","txAge":620,"syncs":33,"syncMs":89.723,"writeMs":0.785,"walBytes":22603,"periods":5,"throttled":0,"throttleMs":0.0},{"samples":6,"maxGap":101,"waiting":6,"ownerEvents":{"Timeout.PgSleep":6},"walWhileWaiting":0,"longWaitEvents":{"Timeout.PgSleep":5},"maxDepth":8,"maxBlocked":8,"maxQueue":4,"maxWait":564,"at":502,"owner":"pulse","event":"Timeout.PgSleep","txAge":568,"syncs":11,"syncMs":9.277,"writeMs":0.226,"walBytes":184522,"periods":5,"throttled":0,"throttleMs":0.0},{"samples":6,"maxGap":102,"waiting":6,"ownerEvents":{"Timeout.PgSleep":6},"walWhileWaiting":0,"longWaitEvents":{"Timeout.PgSleep":5},"maxDepth":8,"maxBlocked":8,"maxQueue":4,"maxWait":547,"at":502,"owner":"pulse","event":"Timeout.PgSleep","txAge":565,"syncs":62,"syncMs":49.763,"writeMs":0.982,"walBytes":41781,"periods":5,"throttled":0,"throttleMs":0.0}]},"pulseTrace":{"minutes":[[1,1147,1368.6,730.35,922.65,601338,637653,3,617,"Timeout.PgSleep",7,39003.537,114.185,560],[2,11,985.6,462.7,556.91,46465,46465,0,21,"LWLock.WALWrite",4,416.331,0.0,6]],"peakAt":11360,"trace":[[10158,0,0,0,4,"reserve","LWLock.WALWrite",12,0.0,0],[10261,0,0,0,4,"reserve","unspecified",2,212.53,0],[10358,0,0,0,4,"settle","LWLock.WALWrite",16,136.738,0],[10458,3,19,3,5,"reserve","LWLock.WALWrite",22,281.245,0],[10561,0,0,0,3,"none","none",0,62.826,0],[10658,2,6,2,4,"reserve","LWLock.WALWrite",13,0.0,0],[10759,4,19,4,3,"settle","LWLock.WALWrite",22,1.495,0],[10859,8,116,8,4,"pulse","Timeout.PgSleep",120,67.993,0],[10958,8,215,8,4,"pulse","Timeout.PgSleep",218,0.0,0],[11060,8,317,8,4,"pulse","Timeout.PgSleep",320,0.0,0],[11160,8,417,8,4,"pulse","Timeout.PgSleep",420,0.0,0],[11260,8,517,8,4,"pulse","Timeout.PgSleep",520,0.0,0],[11360,8,617,8,4,"pulse","Timeout.PgSleep",620,89.723,0],[11458,4,9,4,4,"settle","LWLock.WALWrite",12,284.068,0],[11559,0,0,0,4,"none","none",0,28.872,0],[11659,3,17,3,3,"settle","LWLock.WALWrite",26,1.534,0],[11758,0,0,0,4,"none","none",0,4.372,0],[11858,4,30,4,4,"reserve","IO.WALSync",32,0.0,0],[11958,1,1,1,4,"reserve","IO.WALSync",9,34.778,0],[12058,0,0,0,4,"none","none",0,0.0,0],[12158,4,15,4,4,"reserve","LWLock.WALWrite",22,0.0,0],[12263,0,0,0,3,"reserve","IO.WALSync",6,1.173,0],[12360,0,0,0,4,"reserve","IO.WALSync",4,9.591,0],[12459,2,20,2,4,"reserve","LWLock.WALWrite",24,608.26,0],[12558,0,0,0,5,"none","none",0,130.704,0],[12658,3,20,3,4,"settle","IO.WALSync",23,4.222,0]],"examples":[{"start_ms":10427,"end_ms":11680,"queue_ms":132.17,"work_ms":1119.87,"total_ms":1252.03,"bill_us":640805,"reserve":1,"lock_us":637653,"db_us":639245,"finish_us":null,"borrow_us":146,"gc_ms":0,"any_lock_us":637653,"rank":19},{"start_ms":10522,"end_ms":11823,"queue_ms":246.96,"work_ms":1053.83,"total_ms":1300.79,"bill_us":638779,"reserve":1,"lock_us":635452,"db_us":636728,"finish_us":null,"borrow_us":3,"gc_ms":0,"any_lock_us":635452,"rank":15},{"start_ms":10188,"end_ms":11617,"queue_ms":363.17,"work_ms":1064.68,"total_ms":1427.85,"bill_us":638383,"reserve":1,"lock_us":635016,"db_us":636185,"finish_us":null,"borrow_us":3,"gc_ms":5,"any_lock_us":635016,"rank":6},{"start_ms":10085,"end_ms":11610,"queue_ms":360.85,"work_ms":1163.32,"total_ms":1524.17,"bill_us":636083,"reserve":1,"lock_us":633500,"db_us":634508,"finish_us":null,"borrow_us":9,"gc_ms":5,"any_lock_us":633500,"rank":3}]},"trials":[{"arm":"A","client":{"success":2593,"p50":511,"p95":877,"p99":1025,"failed":0,"sent":2593,"seconds":120.694,"perSecond":21.484,"errorPct":0.0,"opens":5.0004,"cpuMs":100.981},"database":{"minute":0,"n":2593,"paired":2593,"slow":0,"queued":12,"lock_tail":0,"bill_tail":0,"queue_p99":449.18,"work_p99":628.3,"server_p99":971.0,"bill_p99_us":77272,"lock_p99_us":68038,"server_max":1107.82,"lock_max_us":366810},"monitor":{"samples":1111,"maxGap":1490,"waiting":306,"ownerEvents":{"Client.ClientRead":18,"LWLock.WALWrite":147,"IO.WALSync":96,"unspecified":39,"Lock.advisory":5,"IO.WALInitSync":1},"walWhileWaiting":244,"longWaitEvents":{"LWLock.WALWrite":2},"maxDepth":7,"maxBlocked":7,"maxQueue":7,"maxWait":290,"at":52363,"owner":"reserve","event":"LWLock.WALWrite","txAge":293,"syncs":76823,"syncMs":83317.141,"writeMs":1604.541,"walBytes":65370300,"periods":1205,"throttled":22,"throttleMs":1547.783,"coveragePct":92.1},"pulses":[]},{"arm":"B","client":{"success":2795,"p50":466,"p95":857,"p99":1020,"failed":0,"sent":2795,"seconds":120.4,"perSecond":23.214,"errorPct":0.0,"opens":5.0,"cpuMs":88.374},"database":{"minute":0,"n":2795,"paired":2795,"slow":0,"queued":12,"lock_tail":0,"bill_tail":0,"queue_p99":422.9,"work_p99":604.61,"server_p99":955.41,"bill_p99_us":78551,"lock_p99_us":69648,"server_max":1309.01,"lock_max_us":434760},"monitor":{"samples":1108,"maxGap":1478,"waiting":278,"ownerEvents":{"Client.ClientRead":22,"LWLock.WALWrite":112,"unspecified":29,"IO.WALSync":114,"IO.WALWrite":1},"walWhileWaiting":227,"longWaitEvents":{"LWLock.WALWrite":6},"maxDepth":7,"maxBlocked":7,"maxQueue":6,"maxWait":353,"at":54468,"owner":"settle","event":"LWLock.WALWrite","txAge":356,"syncs":83272,"syncMs":82731.67,"writeMs":1589.69,"walBytes":63028135,"periods":1203,"throttled":17,"throttleMs":313.858,"coveragePct":92.08},"pulses":[]},{"arm":"C","client":{"success":2959,"p50":452,"p95":790,"p99":922,"failed":0,"sent":2959,"seconds":120.341,"perSecond":24.588,"errorPct":0.0,"opens":5.0,"cpuMs":84.574},"database":{"minute":0,"n":2959,"paired":2959,"slow":0,"queued":1,"lock_tail":0,"bill_tail":0,"queue_p99":388.07,"work_p99":541.49,"server_p99":877.49,"bill_p99_us":64377,"lock_p99_us":56901,"server_max":1014.14,"lock_max_us":89446},"monitor":{"samples":1108,"maxGap":1476,"waiting":250,"ownerEvents":{"unspecified":29,"LWLock.WALWrite":102,"IO.WALSync":91,"Client.ClientRead":22,"Lock.transactionid":1,"IO.WALWrite":1,"IO.WALInitSync":1,"Lock.advisory":3},"walWhileWaiting":195,"longWaitEvents":{},"maxDepth":7,"maxBlocked":7,"maxQueue":7,"maxWait":53,"at":28924,"owner":"reserve","event":"IO.WALSync","txAge":58,"syncs":88969,"syncMs":83401.716,"writeMs":1652.268,"walBytes":85374815,"periods":1202,"throttled":3,"throttleMs":24.11,"coveragePct":92.12},"pulses":[]},{"arm":"C","client":{"success":2777,"p50":475,"p95":839,"p99":1011,"failed":0,"sent":2777,"seconds":120.688,"perSecond":23.01,"errorPct":0.0,"opens":5.0,"cpuMs":87.114},"database":{"minute":0,"n":2777,"paired":2777,"slow":0,"queued":9,"lock_tail":0,"bill_tail":0,"queue_p99":436.43,"work_p99":598.08,"server_p99":966.72,"bill_p99_us":76539,"lock_p99_us":66562,"server_max":1307.74,"lock_max_us":453003},"monitor":{"samples":1112,"maxGap":1485,"waiting":322,"ownerEvents":{"LWLock.WALWrite":128,"IO.WALSync":125,"unspecified":42,"IO.WALWrite":3,"Client.ClientRead":18,"IO.WALInitSync":5,"Lock.advisory":1},"walWhileWaiting":261,"longWaitEvents":{"IO.WALInitSync":3},"maxDepth":7,"maxBlocked":7,"maxQueue":7,"maxWait":385,"at":50053,"owner":"reserve","event":"IO.WALInitSync","txAge":386,"syncs":82430,"syncMs":84263.86,"writeMs":1561.541,"walBytes":63917522,"periods":1206,"throttled":4,"throttleMs":20.056,"coveragePct":92.19},"pulses":[]},{"arm":"B","client":{"success":2983,"p50":451,"p95":792,"p99":935,"failed":0,"sent":2983,"seconds":120.54,"perSecond":24.747,"errorPct":0.0,"opens":5.0,"cpuMs":84.271},"database":{"minute":0,"n":2983,"paired":2983,"slow":0,"queued":7,"lock_tail":0,"bill_tail":0,"queue_p99":370.48,"work_p99":580.4,"server_p99":900.38,"bill_p99_us":53962,"lock_p99_us":46782,"server_max":1176.33,"lock_max_us":433997},"monitor":{"samples":1109,"maxGap":1476,"waiting":256,"ownerEvents":{"Lock.advisory":5,"Client.ClientRead":14,"unspecified":34,"IO.WALSync":102,"LWLock.WALWrite":100,"IO.DataFileExtend":1},"walWhileWaiting":202,"longWaitEvents":{"LWLock.WALWrite":3},"maxDepth":7,"maxBlocked":7,"maxQueue":7,"maxWait":349,"at":56353,"owner":"reserve","event":"LWLock.WALWrite","txAge":351,"syncs":89856,"syncMs":83356.637,"writeMs":1697.35,"walBytes":81021012,"periods":1203,"throttled":16,"throttleMs":430.751,"coveragePct":92.06},"pulses":[]},{"arm":"A","client":{"success":2742,"p50":474,"p95":854,"p99":969,"failed":0,"sent":2742,"seconds":120.284,"perSecond":22.796,"errorPct":0.0,"opens":5.0,"cpuMs":83.77},"database":{"minute":0,"n":2742,"paired":2742,"slow":0,"queued":2,"lock_tail":0,"bill_tail":0,"queue_p99":411.36,"work_p99":590.53,"server_p99":918.99,"bill_p99_us":65089,"lock_p99_us":57680,"server_max":1055.11,"lock_max_us":193521},"monitor":{"samples":1107,"maxGap":1483,"waiting":324,"ownerEvents":{"IO.WALSync":115,"unspecified":37,"Client.ClientRead":23,"LWLock.WALWrite":145,"IO.WALWrite":1,"Lock.advisory":3},"walWhileWaiting":261,"longWaitEvents":{"LWLock.WALWrite":1},"maxDepth":7,"maxBlocked":7,"maxQueue":7,"maxWait":167,"at":62462,"owner":"settle","event":"LWLock.WALWrite","txAge":170,"syncs":79759,"syncMs":88512.194,"writeMs":1606.818,"walBytes":77791224,"periods":1201,"throttled":62,"throttleMs":3994.429,"coveragePct":92.09},"pulses":[]}],"pooled":{"A":{"success":5335,"p50":492,"p95":868,"p99":1003,"failed":0,"sent":5335,"seconds":240.978,"perSecond":22.139,"errorPct":0.0,"opens":5.0002,"cpuMs":92.135},"B":{"success":5778,"p50":459,"p95":825,"p99":990,"failed":0,"sent":5778,"seconds":240.94,"perSecond":23.981,"errorPct":0.0,"opens":5.0,"cpuMs":86.255},"C":{"success":5736,"p50":462,"p95":818,"p99":960,"failed":0,"sent":5736,"seconds":241.029,"perSecond":23.798,"errorPct":0.0,"opens":5.0,"cpuMs":85.804}},"endurance":{"arm":"C","client":{"success":90635,"p50":466,"p95":865,"p99":1011,"failed":0,"sent":90635,"seconds":3900.346,"perSecond":23.238,"errorPct":0.0,"opens":5.0009,"cpuMs":84.186},"database":{"minute":0,"n":90635,"paired":90635,"slow":110,"queued":314,"lock_tail":23,"bill_tail":33,"queue_p99":436.09,"work_p99":604.36,"server_p99":954.93,"bill_p99_us":75261,"lock_p99_us":66142,"server_max":5145.83,"lock_max_us":1459062},"monitor":{"samples":35750,"maxGap":1543,"waiting":10983,"ownerEvents":{"unspecified":1329,"LWLock.WALWrite":4775,"IO.WALSync":3937,"Client.ClientRead":691,"IO.DataFileExtend":4,"IO.WALWrite":50,"Lock.advisory":117,"LWLock.LockManager":16,"IO.WALInitSync":5,"Lock.transactionid":4,"LWLock.ProcArray":2,"IO.DataFileRead":50,"idle_tx":1,"LWLock.WALInsert":2},"walWhileWaiting":8767,"longWaitEvents":{"LWLock.WALWrite":98,"IO.WALSync":32,"unspecified":2,"IO.DataFileRead":1,"IO.WALInitSync":2,"Client.ClientRead":1},"maxDepth":7,"maxBlocked":7,"maxQueue":8,"maxWait":1389,"at":2280091,"owner":"settle","event":"LWLock.WALWrite","txAge":1407,"syncs":2674072,"syncMs":2863683.875,"writeMs":55792.231,"walBytes":3357249375,"periods":39002,"throttled":238,"throttleMs":1639.507,"coveragePct":91.66},"pulses":[]},"clientMinutes":[[1463,454,805,1044],[1575,437,725,930],[1405,471,824,927],[1335,479,868,992],[1512,454,765,905],[1487,456,832,971],[1286,505,845,944],[1446,469,811,910],[1593,440,684,917],[1448,455,814,959],[1349,470,864,963],[1459,455,807,910],[1571,445,689,837],[1385,467,847,986],[1378,478,856,954],[1500,450,790,914],[1541,442,757,1011],[1204,599,876,1002],[1547,456,741,892],[1387,471,916,977],[1391,474,860,969],[1511,450,765,915],[1579,441,686,825],[1383,453,872,986],[1369,473,828,904],[1478,460,804,934],[1565,450,670,948],[1347,471,894,1091],[1370,480,866,928],[1497,451,788,949],[1514,439,798,914],[1178,570,951,1130],[1495,450,814,1181],[1109,638,951,1609],[1453,454,856,1048],[1259,499,906,1019],[1397,466,850,982],[1366,479,763,908],[1023,584,1711,3672],[1231,514,896,1043],[1466,456,840,1001],[1478,454,819,965],[1171,515,989,1555],[1465,455,810,963],[1235,518,926,1033],[1451,456,837,936],[1343,470,906,1130],[1296,507,909,1014],[1513,449,808,1123],[1413,463,855,1034],[1266,491,895,978],[1487,448,853,1080],[1538,447,751,969],[1111,664,926,993],[1558,440,745,1005],[1444,452,839,1030],[1297,488,954,1038],[1302,486,919,1040],[1341,482,913,1088],[1364,479,851,1027],[1481,462,812,957],[1451,451,846,952],[1213,543,929,1011],[1366,492,923,1143],[1199,531,965,1060]],"naturalTrace":{"minutes":[[1,1463,991.3,411.78,625.47,45749,76967,0,74,"unspecified",8,38339.528,79.11,559],[2,1575,878.93,360.46,591.89,57205,93705,0,55,"IO.WALSync",6,40491.19,0.0,546],[3,1406,882.49,402.3,571.29,50083,80049,0,35,"IO.WALSync",6,43057.808,55.685,545],[4,1337,940.18,429.62,553.91,60474,100964,0,37,"unspecified",7,45015.402,0.0,559],[5,1510,857.41,380.38,558.76,36391,71428,0,35,"IO.WALSync",6,42104.127,7.348,545],[6,1486,929.33,419.44,612.81,50901,410133,0,379,"LWLock.WALWrite",7,40724.825,6.538,546],[7,1287,898.14,424.67,577.49,57449,87583,0,83,"IO.WALInitSync",7,45039.701,76.465,558],[8,1449,860.85,395.91,537.24,56390,78230,0,70,"LWLock.WALWrite",6,43728.402,16.848,546],[9,1595,862.44,375.67,536.58,40662,74173,0,38,"Client.ClientRead",6,41099.837,0.0,545],[10,1446,908.4,424.51,545.01,58926,95136,0,78,"LWLock.WALWrite",7,43283.684,33.501,559],[11,1346,914.04,417.29,592.86,71589,97101,0,73,"LWLock.WALWrite",6,44659.27,15.734,545],[12,1459,858.02,396.06,526.89,60890,80438,0,70,"LWLock.WALWrite",7,43109.867,23.734,546],[13,1571,793.98,327.36,515.52,36788,76199,0,57,"IO.WALSync",7,41430.972,52.215,559],[14,1384,918.22,428.11,556.55,67680,88813,0,64,"IO.WALSync",7,44281.752,9.028,545],[15,1378,892.61,430.6,524.82,39460,73515,0,67,"IO.WALSync",6,44693.819,5.973,545],[16,1502,877.6,419.23,517.01,56499,87784,0,37,"LWLock.WALWrite",7,42074.801,83.721,559],[17,1545,951.45,453.1,583.09,53321,427878,0,412,"LWLock.WALWrite",6,41751.278,71.95,546],[18,1199,939.15,409.07,599.87,64607,78672,0,60,"IO.WALSync",6,47439.861,0.0,545],[19,1546,834.61,381.4,544.29,49966,77791,0,46,"LWLock.WALWrite",7,41785.672,39.684,559],[20,1388,931.82,446.13,536.81,57625,79889,0,64,"LWLock.WALWrite",6,44240.172,0.219,545],[21,1394,920.4,437.56,551.11,43089,100116,0,74,"IO.WALSync",6,44468.674,4.863,546],[22,1508,872.64,367.34,545.71,65396,132163,0,91,"LWLock.WALWrite",7,42351.326,99.876,559],[23,1579,788.5,326.43,494.56,34794,39403,0,33,"IO.WALSync",6,41339.075,23.569,545],[24,1382,924.49,463.43,586.59,64465,117545,0,75,"LWLock.WALWrite",6,44494.717,56.263,546],[25,1370,863.21,398.22,534.35,41449,84645,0,76,"IO.WALSync",7,44815.713,9.067,559],[26,1480,878.54,419.89,567.43,66617,83899,0,72,"LWLock.WALWrite",6,42533.266,10.992,545],[27,1564,892.68,407.93,537.55,57421,100133,0,76,"LWLock.WALWrite",6,41626.339,25.941,545],[28,1345,1065.44,450.22,622.26,73677,211972,0,159,"LWLock.WALWrite",7,44842.746,14.046,559],[29,1370,874.03,412.84,539.1,40459,87637,0,40,"LWLock.WALWrite",6,44962.416,1.213,545],[30,1497,903.75,417.48,572.02,63117,90806,0,61,"LWLock.WALWrite",7,42405.604,1.908,546],[31,1517,866.56,386.73,537.51,43989,80479,0,67,"IO.WALSync",7,42245.026,19.357,559],[32,1175,1083.58,483.28,719.41,74913,190819,0,163,"LWLock.WALWrite",6,47650.087,87.087,545],[33,1497,1107.68,492.61,733.62,53646,207066,2,164,"IO.WALSync",6,42680.564,0.0,545],[34,1108,1557.75,511.56,939.2,125716,332897,12,303,"IO.WALSync",6,48056.0,73.825,559],[35,1453,994.98,409.51,629.97,72497,443142,11,426,"LWLock.WALWrite",6,43386.564,0.0,546],[36,1258,944.47,445.26,647.66,72807,106336,0,73,"LWLock.WALWrite",6,46062.454,20.803,545],[37,1397,939.4,418.39,593.41,62426,79823,0,60,"IO.WALSync",6,44244.618,28.266,559],[38,1366,879.86,351.66,580.27,80010,501773,5,1209,"LWLock.WALWrite",7,41955.593,4.075,545],[39,1025,3605.54,1631.22,2114.34,780061,1459062,69,1389,"LWLock.WALWrite",6,48426.443,0.0,545],[40,1229,999.66,461.01,662.12,65766,237789,0,152,"LWLock.WALWrite",6,46913.883,4.443,560],[41,1466,916.42,428.08,547.04,60252,139660,0,139,"IO.WALSync",6,42945.349,2.77,545],[42,1479,903.31,426.22,588.26,72987,94564,0,52,"IO.WALSync",6,43295.834,3.538,545],[43,1171,1487.27,505.41,919.63,97759,129179,11,118,"IO.WALSync",6,47610.796,0.0,559],[44,1464,921.94,404.07,559.69,69600,80269,0,52,"LWLock.WALWrite",6,43182.75,28.312,546],[45,1237,974.91,471.53,568.43,80853,100018,0,89,"LWLock.WALWrite",6,46709.441,0.0,545],[46,1451,898.43,412.18,626.76,75344,109696,0,79,"LWLock.WALWrite",6,43034.577,8.423,559],[47,1341,1043.96,463.92,681.98,71004,143500,0,128,"IO.WALSync",7,44801.227,4.87,545],[48,1296,947.65,446.04,585.74,73746,96964,0,88,"LWLock.WALWrite",7,45878.187,213.56,546],[49,1515,1071.59,476.23,640.13,51818,154212,0,124,"LWLock.WALWrite",6,42732.425,0.0,559],[50,1411,979.21,429.48,589.85,66534,78425,0,72,"IO.WALSync",6,43842.143,22.462,546],[51,1269,930.82,422.86,629.61,66126,304969,0,268,"IO.WALInitSync",7,46042.89,0.0,545],[52,1484,1040.59,475.82,686.25,65037,476325,0,457,"LWLock.WALWrite",6,42650.4,20.721,559],[53,1539,919.32,391.49,578.17,63685,79739,0,73,"LWLock.WALWrite",7,41913.357,87.737,545],[54,1111,924.56,455.93,607.89,70841,161861,0,119,"LWLock.WALWrite",6,48597.095,10.588,545],[55,1557,958.43,398.87,584.4,66142,250759,0,226,"LWLock.WALWrite",7,41658.904,0.0,560],[56,1444,975.66,433.02,619.26,71007,128632,0,81,"LWLock.WALWrite",6,43643.732,60.423,545],[57,1297,988.06,478.01,614.0,62017,79658,0,77,"IO.WALSync",6,45654.222,0.0,545],[58,1302,985.96,463.96,598.0,68979,79866,0,63,"LWLock.WALWrite",6,45870.677,51.731,559],[59,1342,1021.14,456.35,649.31,75814,97483,0,48,"unspecified",8,44387.01,12.012,545],[60,1363,984.09,470.23,644.62,63671,89375,0,65,"LWLock.WALWrite",6,44686.862,1.699,545],[61,1481,902.36,392.56,568.7,59586,143385,0,88,"IO.WALSync",6,43140.515,9.038,559],[62,1451,897.61,382.46,605.21,63407,149559,0,66,"IO.WALSync",6,43642.141,7.76,546],[63,1215,963.1,456.17,592.98,71977,148259,0,118,"IO.WALSync",7,47245.477,13.422,545],[64,1364,1077.42,529.46,676.86,74530,188387,0,188,"Client.ClientRead",7,44543.196,17.094,558],[65,1187,1000.25,464.51,648.16,76997,113819,0,74,"IO.WALSync",7,47287.415,0.0,546],[66,12,491.57,252.19,256.29,2653,2653,0,0,"none",3,0.0,0.0,3]],"peakAt":2280140,"trace":[[2278842,4,461,4,4,"settle","LWLock.WALWrite",541,0.0,0],[2278942,4,561,4,4,"settle","LWLock.WALWrite",641,12.681,0],[2279042,4,661,4,4,"settle","LWLock.WALWrite",741,0.0,0],[2279142,4,761,4,4,"settle","LWLock.WALWrite",841,0.0,0],[2279242,4,861,4,4,"settle","LWLock.WALWrite",941,0.0,0],[2279342,4,961,4,4,"settle","LWLock.WALWrite",1041,0.0,0],[2279442,3,786,3,4,"settle","LWLock.WALWrite",1062,0.0,0],[2279540,3,885,3,4,"settle","LWLock.WALWrite",1160,0.0,0],[2279642,3,986,3,4,"settle","LWLock.WALWrite",1262,0.0,0],[2279742,3,1086,3,4,"settle","LWLock.WALWrite",1362,263.855,0],[2279842,2,1108,2,4,"settle","LWLock.WALWrite",1187,526.562,0],[2279942,2,1209,2,4,"settle","LWLock.WALWrite",1287,469.698,0],[2280040,3,1290,3,4,"settle","LWLock.WALWrite",1308,108.689,0],[2280140,3,1389,3,4,"settle","LWLock.WALWrite",1407,0.0,0],[2280242,3,226,3,4,"reserve","LWLock.WALWrite",1492,76.288,0],[2280342,3,326,3,4,"reserve","LWLock.WALWrite",1592,0.0,0],[2280442,3,426,3,4,"reserve","LWLock.WALWrite",1691,0.0,0],[2280542,3,526,3,4,"reserve","LWLock.WALWrite",1792,0.0,0],[2280642,3,626,3,4,"reserve","LWLock.WALWrite",1891,0.0,0],[2280742,3,726,3,4,"reserve","LWLock.WALWrite",1992,476.299,0],[2280842,4,46,4,4,"reserve","Client.ClientRead",626,129.03,0],[2280940,3,24,3,4,"settle","LWLock.WALWrite",26,351.567,0],[2281041,3,40,3,4,"settle","LWLock.WALWrite",43,36.525,0],[2281140,3,12,3,4,"reserve","LWLock.WALWrite",25,74.411,0],[2281240,1,0,1,4,"reserve","LWLock.WALWrite",24,54.58,0],[2281340,2,11,2,3,"reserve","LWLock.WALWrite",31,1.443,0],[2281440,2,11,2,3,"reserve","LWLock.WALWrite",12,0.0,0]],"examples":[{"start_ms":2275965,"end_ms":2280852,"queue_ms":153.62,"work_ms":4732.4,"total_ms":4886.02,"bill_us":2018222,"reserve":1,"lock_us":1459062,"db_us":1460956,"finish_us":null,"borrow_us":4,"gc_ms":3,"any_lock_us":1459062,"rank":7},{"start_ms":2276124,"end_ms":2281271,"queue_ms":1736.75,"work_ms":3409.09,"total_ms":5145.83,"bill_us":1477028,"reserve":0,"lock_us":1282002,"db_us":1282163,"finish_us":null,"borrow_us":16,"gc_ms":3,"any_lock_us":1282002,"rank":1},{"start_ms":2277593,"end_ms":2281373,"queue_ms":589.01,"work_ms":3189.8,"total_ms":3778.81,"bill_us":1359473,"reserve":0,"lock_us":1161578,"db_us":1161805,"finish_us":null,"borrow_us":13,"gc_ms":3,"any_lock_us":1161578,"rank":8},{"start_ms":2276112,"end_ms":2281217,"queue_ms":1631.22,"work_ms":3472.13,"total_ms":5103.35,"bill_us":1436646,"reserve":0,"lock_us":1056520,"db_us":1056745,"finish_us":null,"borrow_us":9,"gc_ms":3,"any_lock_us":1056520,"rank":3}]},"initTrace":{"minutes":[[1,1373,1032.58,445.58,627.14,64537,453003,0,385,"IO.WALInitSync",7,40410.808,0.359,560],[2,1393,938.3,432.21,553.72,70802,441025,0,58,"IO.WALSync",6,43218.215,19.697,545],[3,11,922.17,417.26,526.88,38767,38767,0,12,"LWLock.WALWrite",4,634.837,0.0,7]],"peakAt":50057,"trace":[[48757,0,0,0,4,"settle","unspecified",0,0.0,0],[48855,0,0,0,4,"reserve","IO.WALSync",2,83.632,0],[48955,0,0,0,5,"settle","IO.WALSync",1,149.49,0],[49055,0,0,0,1,"reserve","unspecified",1,0.0,0],[49155,1,11,1,4,"reserve","LWLock.WALWrite",16,0.617,0],[49255,0,0,0,4,"none","none",0,87.476,0],[49355,0,0,0,4,"none","none",0,89.275,0],[49456,4,15,4,4,"settle","IO.WALSync",18,76.86,0],[49555,4,21,4,3,"reserve","IO.WALSync",23,110.052,0],[49655,4,20,4,4,"settle","IO.WALSync",31,50.589,0],[49757,6,86,6,4,"reserve","IO.WALInitSync",87,0.0,0],[49855,6,184,6,4,"reserve","IO.WALInitSync",185,0.0,0],[49957,6,285,6,4,"reserve","IO.WALInitSync",286,0.0,0],[50057,6,385,6,4,"reserve","IO.WALInitSync",386,19.361,0],[50155,4,12,4,4,"reserve","LWLock.WALWrite",14,305.931,0],[50255,3,5,3,4,"reserve","IO.WALSync",7,11.837,0],[50355,1,14,1,4,"settle","LWLock.WALWrite",29,83.535,0],[50455,4,11,4,5,"settle","IO.WALSync",18,0.0,0],[50555,2,4,2,3,"reserve","IO.WALSync",5,102.233,0],[50656,1,25,1,4,"settle","LWLock.WALWrite",27,3.306,0],[50756,0,0,0,4,"settle","LWLock.WALWrite",1,0.0,0],[50856,2,12,2,4,"settle","Lock.advisory",17,0.0,0],[50955,1,2,1,4,"settle","LWLock.WALWrite",8,0.806,0],[51055,0,0,0,4,"settle","IO.WALSync",3,58.038,0],[51156,0,0,0,4,"reserve","LWLock.WALWrite",7,282.97,0],[51256,2,20,2,4,"settle","IO.WALSync",28,75.962,0],[51355,1,3,1,4,"settle","LWLock.WALWrite",15,0.561,0]],"examples":[{"start_ms":49097,"end_ms":50366,"queue_ms":374.29,"work_ms":893.71,"total_ms":1268.0,"bill_us":454958,"reserve":1,"lock_us":453003,"db_us":454021,"finish_us":null,"borrow_us":10,"gc_ms":5,"any_lock_us":453003,"rank":2},{"start_ms":49088,"end_ms":50297,"queue_ms":312.48,"work_ms":895.11,"total_ms":1207.59,"bill_us":454356,"reserve":1,"lock_us":451512,"db_us":453133,"finish_us":null,"borrow_us":7,"gc_ms":4,"any_lock_us":451512,"rank":5},{"start_ms":49218,"end_ms":50480,"queue_ms":257.99,"work_ms":1002.73,"total_ms":1260.72,"bill_us":450537,"reserve":0,"lock_us":449107,"db_us":449237,"finish_us":null,"borrow_us":3,"gc_ms":5,"any_lock_us":449107,"rank":3},{"start_ms":49375,"end_ms":50482,"queue_ms":109.96,"work_ms":996.08,"total_ms":1106.04,"bill_us":449321,"reserve":0,"lock_us":447831,"db_us":447970,"finish_us":null,"borrow_us":3,"gc_ms":4,"any_lock_us":447831,"rank":14}]},"groups":[{"minute":0,"slow":false,"n":90525,"measured":90525,"queue_1s":0,"lock_half":9,"overlaps":0,"total_ms":43292633.551,"queue_ms":15350728.406,"bill_ms":5604435.176,"lock_ms":2815906.252,"borrow_max_ms":6.597,"gc_max_ms":384},{"minute":0,"slow":true,"n":110,"measured":110,"queue_1s":35,"lock_half":47,"overlaps":4,"total_ms":231580.324,"queue_ms":79131.881,"bill_ms":75101.853,"lock_ms":55763.753,"borrow_max_ms":0.452,"gc_max_ms":4},{"minute":39,"slow":false,"n":956,"measured":956,"queue_1s":0,"lock_half":1,"overlaps":0,"total_ms":553288.999,"queue_ms":192804.153,"bill_ms":94099.701,"lock_ms":55099.493,"borrow_max_ms":0.942,"gc_max_ms":6},{"minute":39,"slow":true,"n":69,"measured":69,"queue_1s":27,"lock_half":36,"overlaps":4,"total_ms":159783.408,"queue_ms":57238.128,"bill_ms":54270.369,"lock_ms":41151.538,"borrow_max_ms":0.452,"gc_max_ms":4}]}</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const write=(id,value)=>el(id).textContent=value;
+const d=JSON.parse(el('billingData').textContent);
+const run=d.endurance, mon=run.monitor, stats=run.client;
+const pct=(n,total)=>(100*n/total).toFixed(1)+'%';
+const phase={reserve:'预留',settle:'结算',pulse:'对照事务',none:'未匹配',other:'其他',commit:'提交'};
+const us=x=>(x/1000).toFixed(3);
+function table(id,labels,records){
+ const t=document.createElement('table'),head=t.createTHead().insertRow(),body=t.createTBody();
+ for(const name of labels){const cell=document.createElement('th');cell.textContent=name;head.append(cell)}
+ for(const values of records){const tr=body.insertRow();for(const v of values)tr.insertCell().textContent=v}
+ el(id).replaceChildren(t);
+}
+function draw(id,values,choose,describe){
+ const chart=el(id), max=Math.max(1,...values);
+ chart.replaceChildren();
+ values.forEach((v,i)=>{
+  const b=document.createElement('button');
+  b.style.height=Math.max(2,100*v/max)+'%';
+  b.title=describe(i)+' · '+v+' ms';
+  b.setAttribute('aria-label',b.title);
+  b.onclick=()=>choose(i);
+  chart.append(b);
+ });
+}
+function select(id,index){
+ Array.from(el(id).children).forEach((node,i)=>node.setAttribute('aria-pressed',String(i===index)));
+}
+let trace;
+function point(i){
+ const [ms,depth,wait,blocked,queued,kind,event,age,sync,limited]=trace.trace[i];
+ select('traceChart',i);
+ el('sample').value=i;
+ write('point','第 '+(ms/1000).toFixed(3)+' 秒　持锁阶段 '+phase[kind]+' · '+event+
+ '，事务年龄 '+age+' ms。'+depth+' 个会话等锁，最长已等 '+wait+' ms，'+blocked+' 个查到阻塞方。'+queued+
+ ' 笔排队。距上个采样点，集群 WAL 同步累计增加 '+sync+' ms，数据库容器新增 '+limited+' 个受限周期。');
+}
+function peak(){point(trace.trace.findIndex(s=>s[0]===trace.peakAt))}
+function chooseTrace(name){
+ const manual=name==='control',init=name==='init';
+ trace=manual?d.pulseTrace:init?d.initTrace:d.naturalTrace;
+ el('control').setAttribute('aria-pressed',String(manual));
+ el('init').setAttribute('aria-pressed',String(init));
+ el('natural').setAttribute('aria-pressed',String(name==='natural'));
+ const rows=trace.trace, label=i=>(rows[i][0]/1000).toFixed(3)+' 秒';
+ write('traceTitle',manual?'人工持锁组共完成 '+d.control.client.success+' 单，24 单锁等待至少 500 ms。选取最大采样等待前后约 1.3 秒。':
+ init?'反序 C 组第 49.757 至 50.057 秒，连续四个点看到预留侧 IO.WALInitSync。6 个会话等锁，最长已等时间从 86 增至 385 ms，数据库容器未新增受限周期。':
+ '自然长测没有注入。以下为最长已等时间附近的采样点，未使用模拟持锁组的数据。');
+ write('traceBegin',label(0));write('traceEnd',label(rows.length-1));
+ el('sample').max=rows.length-1;
+ draw('traceChart',rows.map(r=>r[2]),point,label);
+ peak();
+ if(!trace.examples.length){write('coincide','这个时刻没有命中已留存的慢单样本。');return}
+ table('coincide',['运行区间 / 秒','总耗时 ms','排队 ms','最慢计费','计费 ms','锁 ms','数据库内 ms'],
+  trace.examples.map(e=>[e.start_ms/1000+' – '+e.end_ms/1000,e.total_ms,e.queue_ms,e.reserve?'预留':'结算',
+  us(e.bill_us),us(e.lock_us),us(e.db_us)]));
+}
+for(const name of ['control','init','natural']) el(name).onclick=()=>chooseTrace(name);
+el('locate').onclick=()=>chooseTrace('natural');el('jump').onclick=peak;
+el('sample').oninput=e=>point(Number(e.target.value));
+chooseTrace('control');
+table('pooled',['方案','成功','每秒完成','P50 ms','P95 ms','P99 ms','CPU ms/单'],
+ Object.entries(d.pooled).map(([name,s])=>[name,s.success,s.perSecond,s.p50,s.p95,s.p99,s.cpuMs]));
+table('trials',['轮次','每秒完成','客户 P99 ms','排队 P99 ms','锁 P99 ms','DB 受限周期','≥1.5 秒'],
+ d.trials.map(({arm,client:c,database:b,monitor:m},i)=>[i+1+' · '+arm,c.perSecond,c.p99,
+ b.queue_p99,us(b.lock_p99_us),m.throttled+' / '+m.periods,b.slow]));
+write('hero',stats.p99.toLocaleString('zh-CN')+' ms');
+for(const [label,value] of [['完成 / 失败',stats.success.toLocaleString('zh-CN')+' / '+stats.failed],
+ ['平均每秒完成',stats.perSecond],['整体 P50 / P95 / P99 · ms',[stats.p50,stats.p95,stats.p99].join(' / ')]]) {
+ const box=document.createElement('div'),b=document.createElement('b');b.textContent=value;
+ box.append(label,b);el('totals').append(box);
+}
+const minutes=d.naturalTrace.minutes.slice(0,65);
+function minute(i){
+ const [n,p50,p95,p99]=d.clientMinutes[i];
+ const [index,count,server,q,work,lock,top,slow]=minutes[i];
+ el('minute').value=i+1;
+ select('longChart',i);
+ write('window','第 '+index+' 分钟　客户端 '+n+' 笔，P50 / P95 / P99 为 '+[p50,p95,p99].join(' / ')+
+ ' ms。服务端 '+count+' 笔，总耗时、排队、执行各自 P99 为 '+[server,q,work].join(' / ')+
+ ' ms。每笔最大锁等待的 P99 为 '+us(lock)+' ms，最大值 '+us(top)+' ms。总耗时达到 1.5 秒的有 '+slow+' 笔。');
+}
+function paint(){
+ const key=el('clock').value;
+ const values=minutes.map((m,i)=>({client:d.clientMinutes[i][3],db:m[2],q:m[3],lock:m[5]/1000})[key]);
+ draw('longChart',values,minute,i=>'第 '+(i+1)+' 分钟');
+ minute(values.indexOf(Math.max(...values)));
+}
+el('clock').onchange=paint;
+el('worst').onclick=paint;
+el('old').onclick=()=>minute(51);
+el('minute').oninput=e=>minute(e.target.value-1);
+paint();
+table('groups',['范围','笔数','排队 ≥1s','锁累计 ≥0.5s','同时满足','排队占比','计费占比','其中锁占总时长'],
+ d.groups.map(g=>[(g.minute?'第 '+g.minute+' 分钟':'全程')+(g.slow?' · 慢':' · 其余'),g.n,g.queue_1s,
+ g.lock_half,g.overlaps,pct(g.queue_ms,g.total_ms),pct(g.bill_ms,g.total_ms),pct(g.lock_ms,g.total_ms)]));
+table('events',['锁等待出现时的持锁会话事件','采样点数','占等待样本'],
+ Object.entries(mon.ownerEvents).sort((a,b)=>b[1]-a[1]).map(([e,n])=>[e,n,pct(n,mon.waiting)]));
+write('sampling','采到 '+mon.samples+' 点，约为目标频率的 '+mon.coveragePct+'%，最大间隔 '+mon.maxGap+
+ ' ms。出现锁等待的 '+mon.waiting+' 点里，有 '+mon.walWhileWaiting+' 点同时看到 WAL 相关等待。采样间隔越长，越容易错过短暂阻塞。');
+</script>
+</body>
+</html>

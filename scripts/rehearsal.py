@@ -29,11 +29,13 @@ def settings(values):
 
 
 def provision(run):
+    timing = ["-c", "track_wal_io_timing=on", "-c", "track_io_timing=on"] if (
+        FINAL and os.getenv("CW_LAB_WAL_TIMING") == "1") else []
     run("network", "create", "--internal", "--label", LABEL, NETWORK)
     run("run", "--pull=never", "-d", "--name", DB, "--network", NETWORK, "--label", LABEL,
         "--cpus", "1.4", "--memory", "640m" if FINAL else "880m", "--pids-limit", "160",
         "--env-file", "/dev/stdin", "-v", "/var/lib/postgresql/data",
-        os.environ["CW_LAB_PG"], "-c", "shared_preload_libraries=pg_stat_statements",
+        os.environ["CW_LAB_PG"], "-c", "shared_preload_libraries=pg_stat_statements", *timing,
         data=settings(dict(POSTGRES_USER="cloudweave", POSTGRES_DB="cloudweave",
                            POSTGRES_PASSWORD=os.environ["CW_DB_PASSWORD"])), show=False)
     time.sleep(5)
