@@ -28,6 +28,7 @@ public class EvaluationApi {
     private final StudyService studies;
     private final ContinuousEvaluation plans;
     private final ReleaseAdmission admission;
+    private final ProbeService probes;
     private final BlindReview blind;
 
     EvaluationApi(
@@ -36,7 +37,9 @@ public class EvaluationApi {
             StudyService studies,
             ContinuousEvaluation plans,
             BlindReview blind,
+            ProbeService probes,
             ReleaseAdmission admission) {
+        this.probes = probes;
         this.blind = blind;
         this.admission = admission;
         this.plans = plans;
@@ -153,6 +156,30 @@ public class EvaluationApi {
     @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
     public void cancelBlind(@Caller Actor a, @PathVariable UUID id) {
         blind.cancel(a, id);
+    }
+
+    @GetMapping("/probes/modules")
+    public List<ProbeRegistry.Module> probes(@Caller Actor a) {
+        return probes.modules(a);
+    }
+
+    @GetMapping("/probes")
+    public List<ProbeService.Recent> recent(@Caller Actor a) {
+        return probes.list(a);
+    }
+
+    @GetMapping("/probes/{id}")
+    public ProbeService.Result probe(@Caller Actor a, @PathVariable UUID id) {
+        return probes.get(a, id, strict);
+    }
+
+    @PostMapping(value = "/probes", consumes = "application/json")
+    public ProbeService.Receipt submit(
+            @Caller Actor a,
+            @RequestHeader("Idempotency-Key") String key,
+            HttpServletRequest request) {
+        a.manage();
+        return probes.submit(a, key, read(request, ProbeService.Request.class), strict);
     }
 
     @GetMapping("/suites")

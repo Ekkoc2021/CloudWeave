@@ -121,7 +121,7 @@ class StudyService {
         return new Result(id, true, result);
     }
 
-    private EvaluationContext context(Actor a, List<UUID> ids) {
+    EvaluationContext context(Actor a, List<UUID> ids) {
         var suites = new HashMap<UUID, Suite>();
         var releases = new HashMap<UUID, AgentSpec>();
         var jobs = new ArrayList<Detail>();

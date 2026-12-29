@@ -16,6 +16,7 @@
 <script defer src="/evaluation-insights.js"></script>
 <script defer src="/evaluation-lab.js"></script>
 <script defer src="/studies.js"></script>
+<script defer src="/probes.js"></script>
 <script defer src="/evaluation-blind.js"></script>
 <script defer src="/continuity.js"></script>
 <script defer src="/workflows.js"></script>
@@ -525,6 +526,7 @@
       <button data-step="evStudies" aria-pressed="false">5　专项评测</button>
       <button data-step="evPlans" aria-pressed="false">6　持续评测</button>
       <button data-step="evBlind" aria-pressed="false">7　独立盲标</button>
+      <button data-step="evProbes" aria-pressed="false">8　独立研判</button>
     </div>
   </div>
   <div class="actions" id="evPaging" hidden>
@@ -693,6 +695,20 @@
         <button>发起盲标</button>
       </form>
     </details>
+  </div>
+  <div id="evProbes" hidden class="stack">
+    <form id="evProbeForm" class="panel stack">
+      <div class="actions"><label>研判类型<select required id="evProbeKind"></select></label>
+        <label>已发布的独立 CHAT 裁判标识<input id="evProbeJudge" maxlength="64" required></label></div>
+      <p id="evProbeHint"></p>
+      <label>关联完成批次 ID（按所选类型填写）<input id="evProbeJob"></label>
+      <label>研判输入与门槛 JSON<textarea rows="12" id="evProbeInput" required></textarea></label>
+      <label><input type="checkbox" id="evProbeConsent" required>已核对数据范围与调用费用，允许发送给配置的模型</label>
+      <div class="actions"><button id="evProbeSubmit">发起一次研判</button><button type="button" id="evProbeExample">重置示例</button></div>
+    </form>
+    <div class="panel stack"><h2>本人的最近 30 次研判</h2><div id="evProbeRecent" class="evList"></div>
+      <div id="evProbeResult" class="stack" aria-live="polite"></div>
+    </div>
   </div>
   <div id="evStudies" hidden class="stack">
     <form id="studyForm" class="stack panel" autocomplete="off">

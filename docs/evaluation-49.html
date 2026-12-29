@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 49 RAG 语义事实核验</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153632;--pine:#0b302e;--jade:#126e5c;--slate:#44605b;--edge:#dbe7df;--pale:#edf6ef;--warn:#914121;--sand:#fff0dc}
+html{scroll-padding-top:20px}
+body{margin:0;background:#f4f7f5;color:var(--ink);font:16px/1.78 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;overflow-wrap:anywhere}
+a{color:#0b695c;text-underline-offset:4px}
+button,input{font:inherit}
+button{background:#fff;color:#155848;border:1px solid #aecbc1;border-radius:9px;padding:8px 14px;font-size:14px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#146655;color:white;border-color:#146655}
+:focus-visible{outline:3px solid #db992f;outline-offset:3px}
+aside{position:fixed;inset:0 auto 0 0;width:244px;background:var(--pine);padding:30px 19px;color:#e4f4ec;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.7px;font-weight:700}
+aside small{display:block;margin:12px 0 28px;color:#b1ccb9;letter-spacing:.1em}
+aside a{display:block;color:#deeee5;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
+aside a:hover,aside a[aria-current]{background:#22544d;color:white}
+aside a span{color:#bde78e;margin-right:12px;font:600 13px Consolas,monospace}
+aside hr{margin:22px 0;border:0;border-top:1px solid #35554d}
+main{margin-left:244px;padding:36px clamp(18px,4vw,74px) 70px}
+.paper{max-width:1024px;margin:auto}
+header{position:relative;padding:38px clamp(22px,4.3vw,52px) 36px;background:linear-gradient(115deg,#0f3936,#176458);color:white;border-radius:22px;overflow:hidden}
+header>*{position:relative}
+header svg{position:absolute;width:36%;right:-15px;top:19px;opacity:.65}
+.label{font:600 12px/1.7 Consolas,monospace;letter-spacing:.11em;color:#147461}
+header .label{color:#c7ef9e}
+h1,h2,h3{line-height:1.42;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.25vw,46px);margin:18px 0;max-width:80%}
+header p{color:#e1f3e7;max-width:71%;margin:0}
+header .facts{display:flex;margin-top:27px;gap:14px 34px;flex-wrap:wrap}
+.facts span{font-size:13px;color:#dbeee7}
+.facts b{display:block;font-size:24px;color:#ceef9d;line-height:1.35;letter-spacing:-.03em}
+.facts .stop{color:#ffcd97}
+section{margin:24px 0;background:white;border-radius:18px;border:1px solid var(--edge);padding:clamp(20px,3.3vw,42px);box-shadow:0 3px 9px #092b210c}
+h2{font-size:clamp(23px,2.15vw,32px);margin:9px 0 14px}
+h3{font-size:19px;margin:24px 0 9px}
+p{margin:10px 0 15px}
+code,pre{font:14px/1.6 Consolas,monospace}
+code{background:#ecf4ef;color:#18564d;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px 18px;color:#e7f4f0;background:#113b38;border-radius:9px}
+.note,.lesson{padding:17px 20px;background:var(--pale);border-radius:12px;margin:16px 0}
+.note{font-size:15px;border-left:4px solid #1a8168}
+.warning{background:var(--sand);color:#6f361c;border-color:#c76929}
+.lesson h3{margin:0 0 10px}
+.lesson p:last-child{margin-bottom:0}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 16px}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;list-style:none;padding:0;margin:22px 0}
+.track li{position:relative;border:1px solid #d2e5de;border-radius:12px;background:#f1f9f5;padding:14px}
+.track li:nth-child(even){background:#ecf5fd;border-color:#d5e8f4}
+.track li:last-child{background:#fff5df;border-color:#f2e4c4}
+.track li:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:calc(50% - 18px);font-size:20px;color:#678478}
+.track i{font:600 12px Consolas,monospace;letter-spacing:.04em;color:#387368}
+.track b,.track small{display:block}
+.track small,.minor{font-size:14px;color:var(--slate);line-height:1.6}
+.jump{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--edge);padding-top:14px;margin:18px 0 0}
+.scroll{overflow:auto;max-width:100%;border:1px solid var(--edge);border-radius:12px;margin:15px 0}
+table{border-collapse:collapse;width:100%;min-width:610px;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--edge)}
+th{background:#ecf5f0}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;color:#195648;min-width:120px}
+.ranking{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px;margin:10px 0 18px}
+.ranking div{min-height:74px;border-radius:10px;background:white;border:1px dashed #b9cfc4;padding:10px 13px;color:#51695e;font-size:14px}
+.ranking .match{background:#165b50;color:#fff;border-color:transparent}
+.ranking b{display:block;font-size:16px}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.numbers span{display:block;background:white;border-radius:9px;padding:10px 12px;font-size:13px;color:var(--slate)}
+.numbers b{display:block;font:600 19px/1.6 Consolas,monospace;color:#176451}
+.decision{background:white;border-left:4px solid var(--jade);padding:13px 16px;font-size:15px;border-radius:7px}
+.decision[data-state=bad]{border-color:#ce702c;color:#713d1c}
+details{border:1px solid var(--edge);border-radius:10px;padding:13px 17px;margin:10px 0}
+summary{cursor:pointer;color:#12594d;font-weight:650}
+details p{font-size:15px}
+.reading{display:grid;grid-template-columns:64px 1fr 96px;gap:12px;align-items:center;margin:6px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.reading div{height:13px;background:#dae9e3;border-radius:10px;overflow:hidden}
+.reading i{height:100%;display:block;background:#208371;border-radius:10px}
+.reading:nth-child(2) i{background:#3476a1}
+.reading:nth-child(3) i{background:#ae6827}
+.reading output{text-align:right}
+#round{width:100%;accent-color:#19705f}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px}
+@media(max-width:1100px){.track{grid-template-columns:1fr 1fr;gap:12px}.track li:not(:last-child)::after{display:none}}
+@media(max-width:850px){aside{position:static;width:auto;padding:14px 18px}.brand{font-size:18px}aside small,aside hr,aside>a{display:none}nav{display:flex;flex-wrap:wrap;margin-top:9px}nav a{font-size:13px;padding:5px 10px 5px 0}aside a span{margin-right:4px}main{margin:0;padding:16px 12px 42px}header{padding:26px}header p,h1{max-width:none}header svg{opacity:.22}header .facts{gap:10px 18px}.facts b{font-size:21px}}
+@media(max-width:530px){.track{grid-template-columns:1fr;gap:22px}.track li:not(:last-child)::after{display:block;content:"↓";left:50%;right:auto;top:auto;bottom:-29px}.numbers{grid-template-columns:1fr 1fr}.lesson{padding:15px;margin-inline:-6px}.reading{grid-template-columns:36px 1fr 85px;gap:8px}.note{padding:13px 15px}.ranking{gap:6px}.controls button{padding:8px 10px}}
+@media print{aside,.controls,input,header svg,footer{display:none}body,main{background:white;margin:0;padding:0;color:#102f2b}header,section{background:white;box-shadow:none;color:inherit;padding:12px}header *,.facts b,.facts .stop{color:#123b31!important}details,pre,.lesson,tr{break-inside:avoid}details>p{display:block}a{color:#153632}table{min-width:auto}.scroll{overflow:visible}}
+</style>
+<style>
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin:18px 0}
+.lanes.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lanes article{position:relative;padding:14px 16px;border:1px solid #bddccd;background:#fff;border-radius:13px;min-width:0}
+.lanes article::after{position:absolute;content:"→";font-size:20px;color:#408373;right:-24px;top:calc(50% - 18px)}
+.lanes article:last-child::after,#gate article::after{display:none}
+.lanes article small,.lanes article b{display:block}
+.lanes article small{font-size:14px;line-height:1.65;color:#455e58}
+.lanes article b{color:#12604d;font-size:17px;margin:4px 0}
+.lanes article small:last-child{color:#0a7354;font-weight:600;margin-top:7px}
+.lanes article[data-state=bad],.numbers span[data-state=bad]{background:#fff3e2;border-color:#d79975}
+.lanes article[data-state=bad] b,.lanes article[data-state=bad] small:last-child,.numbers span[data-state=bad] b{color:#924326}
+.numbers{grid-template-columns:repeat(5,minmax(0,1fr))}
+#threshold{width:100%;accent-color:var(--jade)}
+#example{max-height:380px;overflow:auto}
+@media(max-width:1020px){.lanes,.lanes.two{grid-template-columns:minmax(0,1fr)}.lanes article::after{content:"↓";right:50%;top:auto;bottom:-31px}.numbers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}.lanes article{padding:11px 14px}section ol:not(.track){padding-left:18px}td:first-child{min-width:110px}}
+</style>
+</head><body>
+<aside>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#bde68e"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#143e38" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
+<small>评测中心　/　第 49 阶段</small>
+<nav aria-label="本课目录"><a href="#s0"><span>01</span>拆开一句回答</a>
+<a href="#s1"><span>02</span>动手审一条引文</a>
+<a href="#s2"><span>03</span>指标与门槛</a>
+<a href="#s3"><span>04</span>从页面到代码</a>
+<a href="#s4"><span>05</span>三方案实测</a>
+<a href="#s5"><span>06</span>面试与追问</a></nav><hr><a href="#s1">下载离线练习</a><a href="verification/49-lab.txt">自测与审查</a><a href="evaluation-35.html">回看细分评测</a><a href="guide.html">返回主手册</a></aside><main><div class="paper">
+<header>
+<svg viewBox="0 0 340 240" aria-hidden="true"><g stroke="#a6ccbd" stroke-width="2" fill="none">
+<path d="M30 85H110C175 85 155 184 225 184H311" stroke-dasharray="6 6"/>
+<path d="M30 85H110C175 85 155 42 225 42H311M110 85C175 85 155 113 225 113H311" stroke="#c6f083" stroke-width="3.5"/></g>
+<g fill="#d5f4ab"><circle cx="30" cy="85" r="9"/><circle cx="110" cy="85" r="9"/><circle cx="225" cy="42" r="8"/><circle cx="225" cy="113" r="8"/><circle cx="311" cy="42" r="9"/><circle cx="311" cy="113" r="9"/></g>
+<circle cx="225" cy="184" r="7" fill="#b8dfdb"/><path d="M303 176l16 16m0-16l-16 16" stroke="#ffd592" stroke-width="4"/></svg>
+<div class="label">CLOUDWEAVE　/　EVALUATION　49</div>
+<h1>每句都能找到出处，<br>答案就一定正确吗？</h1><p>东区报修是否免收上门费？一份过期通知和最新业务口径正好相反。沿着一句答复追到两处原文，分清“引用可靠”“忠实复述”和“事实正确”三个问题。</p><div class="facts"><span><b>1 次</b>独立模型研判</span><span><b>2 条</b>原子断言</span><span><b>3 段</b>检索证据</span><span><b>0 次</b>本页外部请求</span></div></header><section id="s0"><div class="label">01　/　拆开一句回答</div><h2>把回答拆成可单独判定的事实</h2><p>RAG 先检索资料，再让模型根据资料回答。评测时要保留本轮实际拿到的<b>有序原文</b>和<b>最终回答</b>。如果有业务专家独立给出的参考答案，再用它检查业务事实。不能从模型回答倒推出“参考答案”。</p>
+<div class="lesson"><b>用户问题</b>　东区修复期限和费用？<br><b>模型回答</b>　东区修复时限为24小时，免收上门费。</div>
+<ol class="track"><li><i>01 / 切分</i><b>拆成两条断言</b><small>修复时限和收费规则能分别判断。只看前半句会漏掉错误费用。</small></li>
+<li><i>02 / 语义</i><b>逐条判断</b><small>分别看检索片段和独立参考，给出支持、矛盾或证据不足。</small></li>
+<li><i>03 / 引用</i><b>程序查原文</b><small>核对片段序号和连续引文，再查回答有没有漏字、改写或重复。</small></li>
+<li><i>04 / 决策</i><b>本地应用门槛</b><small>程序计算比例，检查矛盾和噪声。本次研判只给建议。</small></li></ol>
+<p>模型负责判断语义。Java 能验证“引用的字确实在指定位置”和“断言按顺序覆盖回答”。两个词同时出现，也可能是“免收”和“不免收”，所以程序不能据此证明语义判断正确。</p></section>
+<section id="s1"><div class="label">02　/　动手审一条引文</div><h2>改动一处，看判定在哪一步停止</h2><p>先点“旧资料误导”，再切到“缺少依据”。前者有确切引文，却与参考冲突。后者缺少能支持这一主张的片段。若模型凭空编出一句引文，整份模型输出应当判为无效，不进入正常打分。</p><div id="options" class="controls" aria-label="切换案例"></div><div class="lanes" id="flow"></div><div class="decision" id="note" aria-live="polite"></div><details><summary>查看合成输入及模拟裁判输出 JSON</summary><pre id="example"></pre></details><div class="controls"><button id="download">下载当前样例</button><button id="reset">恢复初始样例</button></div><p class="minor">下载文件含 input 与 reply 两部分，平台只接收 input。reply 为教学用模拟输出。图中展示预先编排的案例结论，实际计算由平台 Java 评测器完成。所有操作均在本页内进行。</p></section>
+<section id="s2"><div class="label">03　/　指标与门槛</div><h2>忠实度和正确性为什么会分开？</h2><div class="scroll"><table><thead><tr><th>指标</th><th>计算方法</th><th>正常样例</th></tr></thead><tbody>
+<tr><td>忠实度</td><td>片段支持的断言数 ÷ 断言总数。</td><td>2 / 2 = 1</td></tr>
+<tr><td>未获支持率</td><td>矛盾和证据不足的断言合计 ÷ 总数。前者有反证，后者没有足够依据。</td><td>0 / 2</td></tr>
+<tr><td>上下文相关性</td><td>片段相关度总和 ÷ (5 × 片段数)。评分范围 1 至 5。</td><td>(5 + 5 + 1) / 15 ≈ 0.733</td></tr>
+<tr><td>回答相关性</td><td>回答是否切题的模型评分 ÷ 5。此值只作诊断。</td><td>5 / 5 = 1</td></tr>
+<tr><td>仅噪声支持率</td><td>全部支持证据都低于分界的断言数 ÷ 总数。混合来源单独标为 MIXED。</td><td>0 / 2</td></tr>
+<tr><td>噪声致错率</td><td>只有低相关资料支持且被独立参考反驳的断言数 ÷ 总数。</td><td>0 / 2</td></tr></tbody></table></div>
+<h3>先核对引用，再计算分数</h3>
+<p>第 2 条引文“东区免收上门费”必须在编号为 2 的片段中逐字连续出现。编号从 1 开始。同一断言不能两次引用同一个编号。支持和矛盾都要给出引文，证据不足须给空数组。参考答案单独核验，不能借用检索资料来冒充。</p>
+<p>有参考时还观察可判率，即能支持或反驳的参考判定数占全部断言的比例。已判参考冲突率只用这些可判项作分母。部分可判时，噪声致错率只报告下界。无参考或全不可判时，不给噪声致错率。这里的归因是证据线索，不能证明模型一定受某段文字影响。</p>
+<h3>把阈值留在本地</h3>
+<ul><li><code>minFaithfulness</code> 在 0 到 1 之间且必须大于 0，默认样例为 1。若放到 0.5，两个断言中有一个缺证仍有可能通过。</li>
+<li><code>minContext</code> 取 0 到 1，样例为 0.6。低于该值时检查检索范围和重排。</li>
+<li><code>noiseBelow</code> 取整数 2 到 5，样例为 3。严格低于它的片段才列为噪声。<code>maxNoise</code> 取 0 到 1，约束仅噪声支持率，样例不允许任何断言完全依赖噪声。</li>
+<li>任何明确的片段矛盾或参考矛盾都直接不通过。结构错误、漏断言、空断言、伪造引用和编号越界会使整份判定无效，不能当成低分样本混入平均。</li></ul></section>
+<section id="s3"><div class="label">04　/　从页面到代码</div><h2>用同一条合成题重放</h2>
+<p>独立研判默认关闭。管理员先看<a href="../deploy/production/runbook.md">部署手册</a>，启用 <code>cw.evaluation.probes-enabled</code> 和在线评测。准备一个已发布、不带工具、技能、记忆或工作台扩展的 CHAT 裁判。输入应用标识，不要填写模型密钥。</p><ol><li>打开“评测中心 → 独立研判 → RAG 语义事实核验”。加载默认样例，或把上方下载文件中的 <code>input</code> 内容单独放入输入框。<code>reply</code> 只供离线学习，平台会向独立模型请求实际输出。</li>
+<li>手工模式提供 question、answer、contexts 和可选 reference。问题限 2000 字符，回答限 2400，参考限 3000。按召回顺序提供 1 至 12 个原文片段，每段最多 4000 字符，合计不超过 12000。只使用获准提交给所选模型的脱敏材料。</li>
+<li>也可以选择本人已完成的一批 REPLAY 回放，用下方输入引用唯一题号。题目和参考来自对应题集版本，回答与原文来自该题轨迹。不能同时自填这些材料。LIVE 批次只留摘要，缺少原文时拒绝送审。</li></ol>
+<pre>{
+  "caseId": "case-a",
+  "minFaithfulness": 1,
+  "minContext": 0.6,
+  "noiseBelow": 3,
+  "maxNoise": 0
+}</pre>
+<p>页面从 <code>GET /admin/evaluations/probes/modules</code> 读取示例。确认材料可交给所选裁判后，以 <code>kind=SEMANTIC</code>、input、jobs、judgeKey 和显式 consent 创建 <code>POST /admin/evaluations/probes</code>，按返回标识查询 <code>GET /admin/evaluations/probes/{id}</code>。调用会产生模型开销，离线练习页不会发起请求。</p>
+<p>先读 <code>SemanticProbe.prepare</code>，只把四项材料交给裁判。再读 <code>SemanticEvidence.check</code>，按原文核对 1 至 16 条断言，每段引文最多 500 字符。最后读 <code>report</code>。报告记录断言和引文在原材料中的 UTF-16 起止下标，左闭右开，检索编号从 1 起算，参考片段使用编号 0。报告没有复写原文。回查时应取同一版本的材料。</p></section>
+<section id="s4"><div class="label">05　/　三方案实测</div><h2>信任模型标签会漏掉什么？</h2>
+<p><b>真实裁判实测</b>　相同片段、相同独立参考，回答都说免上门费。时限说对 24 小时，两条事实都获支持，忠实度 1，端到端 868 ms。只改成 48 小时，一条矛盾，忠实度降至 0.5，942 ms。后者仍有充分的上下文相关性，若只检查关键词或检索分就可能漏掉。这两条均为合成样本，不能据此推断生产精度。</p><p>用 1 个合格样例和 15 个定向错误做交错对照。三组都收到已经解析的同一批模拟模型输出。A 只读 verdict，B 再核对片段编号和引文，C 执行完整输入约束、覆盖检查、参考核对、噪声归因和门槛。每轮都断言放行数。</p><div class="scroll"><table><thead><tr><th>策略</th><th>放行数</th><th>误放数</th><th>中位 μs</th><th>P95 μs</th></tr></thead><tbody><tr><td>A · 只看支持标签</td><td>14 / 16</td><td>13</td><td>0.128</td><td>0.323</td></tr><tr><td>B · 再查片段原文</td><td>12 / 16</td><td>11</td><td>0.263</td><td>0.500</td></tr><tr><td>C · 完整核验</td><td>1 / 16</td><td>0</td><td>15.212</td><td>27.274</td></tr></tbody></table></div><p>B 能额外拦下伪造片段和错引编号。C 还会拒绝伪造参考、遗漏断言、非整数评分等无效输出，并发现明确冲突和阈值不合格。下方三方案仅比较本地验证成本，与上方真实模型耗时分开。</p><p class="minor">JDK 21，固定 256 MB 堆，2 个可见处理器，串行 GC。12 轮预热后测 24 轮，六种先后顺序各四轮。每轮每组共 256 次，表中分位数基于 24 个轮均耗时。只测内存中判断与结果构造，排除网络、数据库、输入解析。<a href="verification/49-lab.txt">查看原始纳秒数和复现命令</a>。</p></section>
+<section id="s5"><div class="label">06　/　面试与追问</div><h2>两分钟讲清设计取舍</h2><details open><summary>为什么一次模型研判就够做这些指标？</summary><p>knowledge2 第 7 章把断言提取、资料事实提取和逐条核验拆开。本阶段把回答切分、片段匹配和参考判断放入同一份结构化结果，再复用它计算比例。好处是每次研判只发一份任务，代价是漏判可能同时影响多个指标。正式应用应抽样做独立人工复核，检验模型一致性。</p></details>
+<details><summary>引用能逐字找到，为什么还会错？</summary><p>资料可能过期或不适用于这个区域。裁判也可能误读否定、单位和范围。逐字核对只能排除虚构出处。进一步检查需要独立业务口径、权限范围和生效时间。</p></details>
+<details><summary>没有独立参考，能不能报告零幻觉？</summary><p>可以报告在现有上下文中的忠实度，不能把它解释为真实业务正确率。缺少参考就无法独立确定引用噪声导致的错误比例，保留缺测。</p></details>
+<details><summary>如果被问到检索优化，如何定位？</summary><p>先看标注来源的命中率、倒数排名与 AP，再看资料相关性。资料齐全但答复缺证，复核生成约束和引用策略。只有低相关资料支持且与参考冲突，优先核实资料适用范围，再做移除噪声片段的同题复测。</p></details></section><footer>CloudWeave　/　专项评测 49　·　离线合成教学　<a href="#s0">回到第一节</a></footer></div></main>
+<script id="input" type="application/json">{
+  "input": {
+    "question": "东区修复期限和费用？",
+    "answer": "东区修复时限为24小时，免收上门费。",
+    "contexts": [
+      "东区修复时限为24小时。",
+      "东区免收上门费。",
+      "西区可办理移机。"
+    ],
+    "reference": "东区修复时限为24小时，免收上门费。",
+    "minFaithfulness": 1,
+    "minContext": 0.6,
+    "noiseBelow": 3,
+    "maxNoise": 0
+  },
+  "reply": {
+    "relevance": [
+      5,
+      5,
+      1
+    ],
+    "answerRelevance": 5,
+    "claims": [
+      {
+        "text": "东区修复时限为24小时",
+        "verdict": "SUPPORTED",
+        "evidence": [
+          {
+            "index": 1,
+            "quote": "东区修复时限为24小时"
+          }
+        ],
+        "gold": "SUPPORTED",
+        "goldQuote": "东区修复时限为24小时"
+      },
+      {
+        "text": "免收上门费",
+        "verdict": "SUPPORTED",
+        "evidence": [
+          {
+            "index": 2,
+            "quote": "东区免收上门费"
+          }
+        ],
+        "gold": "SUPPORTED",
+        "goldQuote": "免收上门费"
+      }
+    ]
+  }
+}</script>
+<script>
+const cases=[
+["正常支持",d=>{},-1,"两条断言都有直接依据。第三段虽无关，却没有被用于支持答案。"],
+["旧资料误导",d=>{d.input.reference="东区修复时限为24小时，必须支付上门费。";d.input.contexts[1]="历史通知 · 旧版东区免收上门费。";d.reply.relevance=[5,2,3];Object.assign(d.reply.claims[1],{gold:"CONTRADICTED",goldQuote:"必须支付上门费"})},2,"忠实度 1，噪声致错率 1/2。费用结论只由低相关旧材料支持，独立参考明确反驳。"],
+["缺少依据",d=>{d.input.contexts[1]="东区使用专属客服。";Object.assign(d.reply.claims[1],{verdict:"INSUFFICIENT",evidence:[]})},1,"忠实度 1/2，片段没有说明费用。独立参考不能代替本次召回的片段。"],
+["存在反证",d=>{d.input.contexts[1]="东区必须支付上门费。";Object.assign(d.reply.claims[1],{verdict:"CONTRADICTED",evidence:[{index:2,quote:"东区必须支付上门费"}]})},1,"片段明确反驳费用断言，放低忠实度门槛也无法通过。"],
+["错引编号",d=>d.reply.claims[1].evidence[0].index=1,1,"判定无效。第 1 段只谈时限，找不到所引费用原文。"],
+["伪造引文",d=>d.reply.claims[1].evidence[0].quote="免上门费",1,"判定无效。原文写的是“免收上门费”，不能删掉一个字。"],
+["漏掉第二句",d=>d.reply.claims.pop(),0,"判定无效。只核验时限会把费用断言漏掉。"],
+["无独立参考",d=>{delete d.input.reference;d.reply.claims.forEach(c=>Object.assign(c,{gold:"INSUFFICIENT",goldQuote:""}))},-1,"资料支持两个断言，可通过本例的上下文门槛。独立事实正确性与噪声致错率没有测得。"]
+];
+function describe(d){const c=d.reply.claims[1],q=c?.evidence[0];return [
+["拆出 "+d.reply.claims.length+" 条",d.reply.claims.map(x=>x.text).join(" / ")],
+["费用依据",q?"第 "+q.index+" 段 · "+q.quote:"没有引文"],
+["独立参考",d.input.reference||"未提供"]]}
+const $=id=>document.getElementById(id);let current;function show(k){const d=JSON.parse($("input").textContent),[label,edit,bad,text]=cases[k];edit(d);current=JSON.stringify(d,null,2);$("example").textContent=current;const panels=$("flow");panels.replaceChildren();describe(d).forEach(([a,b],idx)=>{let c=document.createElement("article");c.dataset.state=idx===bad?"bad":"ok";let h=document.createElement("b");h.textContent=a;let s=document.createElement("small");s.textContent=b;c.append(h,s);panels.append(c)});$("note").dataset.state=bad<0?"ok":"bad";$("note").textContent=(bad<0?"通过 · ":"未通过 · ")+text;Array.from($("options").children).forEach((b,i)=>b.setAttribute("aria-pressed",k===i))}cases.forEach(([name],i)=>{const b=document.createElement("button");b.textContent=name;b.onclick=()=>show(i);$("options").append(b)});$("reset").onclick=()=>show(0);$("download").onclick=()=>{const url=URL.createObjectURL(new Blob([current],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="cloudweave-49.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),8000)};show(0);
+</script></body></html>

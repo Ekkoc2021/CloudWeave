@@ -111,6 +111,25 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({},503)
         if model in ("auth","quota"):
             return self.reply({},401 if model=="auth" else 429)
+        if "CW_PROBE_SEMANTIC" in str(body["messages"][0]):
+            exam = json.loads(prompt)
+            if body.get("tools") or set(exam) - {"question", "answer", "contexts", "reference"}:
+                return self.reply({}, 400)
+            response = dict(relevance=[5, 5, 1], answerRelevance=5, claims=[
+                dict(text="东区修复时限为24小时", verdict="SUPPORTED", gold="SUPPORTED",
+                     evidence=[dict(index=1, quote="东区修复时限为24小时")], goldQuote="东区修复时限为24小时"),
+                dict(text="免收上门费", verdict="SUPPORTED", gold="SUPPORTED",
+                     evidence=[dict(index=2, quote="东区免收上门费")], goldQuote="免收上门费")])
+            text = json.dumps(response)
+            if exam["question"] == "duplicate":
+                text = '{"claims":[],"claims":[]}'
+            if exam["question"] == "fabricated":
+                response["claims"][0]["evidence"][0]["quote"] = "虚构证据"
+                text = json.dumps(response)
+            return self.reply(dict(id="lab-semantic", model=model, object="chat.completion", created=12345,
+                                   choices=[dict(index=0, message=dict(role="assistant", content=text),
+                                                 finish_reason="stop")],
+                                   usage=dict(prompt_tokens=5, completion_tokens=2, total_tokens=7)))
         if "CW_EVAL_V2" in str(body["messages"][0]):
             exam = json.loads(prompt)
             if (body.get("tools") or set(exam) != {"question", "answer", "reference", "expected",

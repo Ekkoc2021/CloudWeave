@@ -10,11 +10,11 @@
 - [运行 API](docs/agent-runtime.openapi.json) · [第 25–30 阶段路线与容量、成本试算](docs/plan.md#从零到模拟上线) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
 
-## 第 31–48 阶段 · Agent 评测中心
+## 第 31–49 阶段 · Agent 评测中心
 
 **首次使用**　[从三题回放走到上线核验](docs/evaluation-start.html) · [22 篇参考资料与 39 项基线审查](docs/evaluation-review.html) · [40 个面试场景与追问](docs/evaluation-scenarios.html) · [整体回归记录](docs/verification/evaluation-review.txt)
 
-**深入评测**　[19 项缺口及验收顺序](docs/evaluation-roadmap.html) · [48 独立盲标](docs/evaluation-48.html)
+**深入评测**　[19 项缺口及验收顺序](docs/evaluation-roadmap.html) · [48 独立盲标](docs/evaluation-48.html) · [49 语义事实核验](docs/evaluation-49.html)
 
 在线题集可选分项裁判，独立观察指令遵循、角色一致、清晰度和回答相关性。四项门槛可以提高，分项与综合分都要逐题有证据。只填写获准共享的判断标准，原单分协议继续可用。
 

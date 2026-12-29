@@ -12,7 +12,7 @@ import java.util.*;
 
 /** One metered model round. No callbacks, tools, memory, delegated tasks or streaming. */
 @Component
-record QualityJudge(ChatGateway chat, Json json) {
+record QualityJudge(ChatGateway chat, Json json, io.cloudweave.evaluation.ProbeRegistry probes) {
     private static final String SYSTEM =
             """
 CW_QUALITY_V1
@@ -35,7 +35,21 @@ CW_QUALITY_V1
     // This dedicated task uses the same metered model gateway, never the target's tools or memory.
     void grade(Execution e) {
         e.actor.manage();
-        boolean split = json.read(e.task.input().message(), JsonNode.class).has("rubric");
+        var message = json.read(e.task.input().message(), JsonNode.class);
+        if (message.has("probe")) {
+            e.messages.add(new SystemMessage(probes.system(message.required("probe").asText())));
+            e.messages.add(new UserMessage(json.write(message.required("payload"))));
+            e.step("evaluation");
+            var reply = chat.decide(e, List.of());
+            if (reply == null
+                    || reply.hasToolCalls()
+                    || reply.getText() == null
+                    || reply.getText().length() > 16000)
+                throw new Fault(502, "INVALID_ASSESSMENT", "研判输出无效");
+            e.answer = reply.getText();
+            return;
+        }
+        boolean split = message.has("rubric");
         e.messages.add(
                 new SystemMessage(
                         split
