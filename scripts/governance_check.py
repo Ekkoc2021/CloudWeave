@@ -1,5 +1,6 @@
 """Write only to a disposable test project with both replicas and model_fixture."""
-from smoke import request, ADMIN, VIEWER, OTHER, TAG
+from smoke import request, ADMIN, VIEWER, OTHER, TAG, BASE as ORIGIN
+import os
 from resilience_check import app, model, policy, begin
 from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
@@ -10,7 +11,7 @@ import urllib.request
 import urllib.error
 
 BASE = "/admin/governance"
-PORTS = (8186, 8187)
+PORTS = (18357, 18358) if ORIGIN == "http://127.0.0.1:18357" else (8186, 8187)
 PRICES = {"lab/" + k: dict(input=1000, output=3000) for k in [
     "ok", "transient", "once", "always-down", "latency", "auth", "no-tool", "blank"]}
 PRICES["lab-vector/index-only"] = dict(input=500, output=0)
@@ -55,6 +56,9 @@ def statement():
 
 
 def main():
+    if (not __debug__ or os.getenv("CW_SOAK") != "isolated"
+            or os.getenv("CW_TEST_URL") != f"http://127.0.0.1:{PORTS[0]}"):
+        raise SystemExit("Set CW_SOAK=isolated and the first disposable replica URL explicitly")
     original = request(BASE)
     q = dict(original["config"], prices=PRICES)
     request(BASE, token=VIEWER, status=403)
@@ -101,7 +105,7 @@ def main():
         assert tr["usage"][0]["basis"]=="NONE"
         assert request(BASE+"/overview")["alerts"]
         headers={"Authorization":"Bearer "+ADMIN}
-        with urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8187"+BASE+"/metrics",headers=headers), timeout=10) as r:
+        with urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{PORTS[1]}"+BASE+"/metrics",headers=headers), timeout=10) as r:
             metrics=r.read().decode()
         assert "cloudweave_usage_tpm " in metrics and "cloudweave_alerts " in metrics
         assert TAG not in metrics and "DO_NOT_EXPOSE_" not in metrics

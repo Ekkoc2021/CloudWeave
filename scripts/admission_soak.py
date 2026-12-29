@@ -17,6 +17,8 @@ from resilience_check import app, model
 from production_check import candidate, configure
 
 ORIGINS = ("http://127.0.0.1:18186", "http://127.0.0.1:18187")
+if BASE == "http://127.0.0.1:18357":
+    ORIGINS = ("http://127.0.0.1:18357", "http://127.0.0.1:18358")
 GATE = "/v1/gateway/runs"
 
 
@@ -56,10 +58,14 @@ def summary(rows):
 
 
 def main():
-    if BASE != ORIGINS[0] or len(sys.argv)!=3 or os.getenv("CW_SOAK")!="isolated":
+    if not __debug__ or BASE != ORIGINS[0] or len(sys.argv)!=3 or os.getenv("CW_SOAK")!="isolated":
         raise SystemExit("Set CW_TEST_URL to the first isolated origin and CW_SOAK=isolated. Supply seconds and result file.")
     duration=int(sys.argv[1])
     assert 30<=duration<=7200
+    clients = int(os.getenv("CW_ADMISSION_CLIENTS", "2"))
+    interval = float(os.getenv("CW_ADMISSION_INTERVAL", "1.2"))
+    if not (1 <= clients <= 12 and 0 <= interval <= 15):
+        raise SystemExit("Use 1..12 clients and 0..15 seconds between requests")
     target=Path(sys.argv[2])
     ref=model("ok")
     key=app("admit",ref,None,timeoutSeconds=25)
@@ -87,22 +93,22 @@ def main():
                 t=time.perf_counter()
                 replay=seq%10==0
                 try:
-                    attempt(i,path,agent,replay)
+                    attempt(i%2,path,agent,replay)
                     outcome="ok"
                 except Exception as e:
                     outcome=type(e).__name__+"-"+str(getattr(e,"code",""))
-                rows.append([round(t-start,2),name,round((time.perf_counter()-t)*1000),outcome,i,replay])
+                rows.append([round(t-start,2),name,round((time.perf_counter()-t)*1000),outcome,i%2,replay])
                 seq+=1
-                time.sleep(max(0,1.2-(time.perf_counter()-t)))
-        with ThreadPoolExecutor(3) as pool:
-            futures=[pool.submit(client,i) for i in range(2)]
+                time.sleep(max(0,interval-(time.perf_counter()-t)))
+        with ThreadPoolExecutor(clients) as pool:
+            futures=[pool.submit(client,i) for i in range(clients)]
             while not all(f.done() for f in futures):
                 time.sleep(10)
                 print(round(time.perf_counter()-start),summary(rows),flush=True)
             for f in futures:
                 f.result()
         rows.sort()
-        report=dict(startUtc=stamp,seconds=duration,clients=2,replicas=2,intervalSeconds=1.2,
+        report=dict(startUtc=stamp,seconds=duration,clients=clients,replicas=2,intervalSeconds=interval,
            warmupsPerCase=2,series=["offsetSeconds","case","ms","outcome","origin","replay"],
            total=summary(rows),cases={k:summary([r for r in rows if r[1]==k]) for k,_,_ in cases},
            outcomes=dict(Counter(r[3] for r in rows)),samples=rows)

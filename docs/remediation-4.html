@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudWeave · 把一个版本交给生产线之前</title>
+<style>
+:root{--ink:#192746;--text:#314466;--p:#5549cb;--green:#067669;--line:#dce3ed}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:var(--text);font:16px/1.78 system-ui,"Microsoft YaHei",sans-serif}
+header{background:linear-gradient(117deg,#142445,#322c78);color:#e5e9ff}
+header div,main,nav{width:min(1080px,94vw);margin:auto;padding:0 16px}
+header div{padding-block:46px 42px}
+header small{letter-spacing:.15em;color:#9cded9}
+h1{font-size:clamp(26px,4vw,40px);color:#fff;margin:13px 0;line-height:1.3}
+h2,h3{color:var(--ink);line-height:1.45}
+h2{font-size:23px;margin:36px 0 14px}
+h3,p{margin:0 0 10px}
+article,details,.board{border:1px solid var(--line);background:white;border-radius:14px;padding:20px 23px;margin:14px 0}
+article p:last-child,details p:last-child{margin-bottom:0}
+nav{display:flex;flex-wrap:wrap;gap:14px;padding-block:15px;border-bottom:1px solid var(--line)}
+a{color:var(--p);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+.flex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(268px,100%),1fr));gap:14px}
+.flex article{margin:0}strong{color:var(--green)}
+b{color:var(--ink)}code{color:#433aae;font-family:Consolas,monospace;overflow-wrap:anywhere}
+pre{background:#152441;border-radius:10px;padding:18px;white-space:pre-wrap;color:#eef3ff;font:14px/1.7 Consolas,monospace;overflow-wrap:anywhere}
+ol,ul{padding-left:23px;margin:7px 0}li{padding-left:4px;margin:7px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:11px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{background:#edf1fc}td:first-child{color:#192746;font-weight:600}tr:last-child td{border:0}
+.board{padding:0;overflow:auto}summary{cursor:pointer;font-weight:600;color:#3b3589}
+details[open] summary{margin-bottom:11px}
+img{width:100%;display:block;border-radius:10px;border:1px solid var(--line)}
+.steps{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 17px}
+.steps span,.steps button{flex:auto;font-size:15px;text-align:center;padding:12px 9px;background:#eff1ff;border:1px solid #d8dafa;border-radius:9px;color:#4039a0}
+.steps button{cursor:pointer}button[aria-pressed=true]{background:#5044cb;color:#fff}
+aside{background:#e4f7f2;color:#135346;border-left:4px solid #079984;padding:14px 18px;margin-block:16px}
+footer{margin:32px 0;color:#566884;font-size:14px}
+@media(max-width:580px){header div,main,nav{padding-inline:4px}article,details{padding:14px}th,td{padding:7px;font-size:13px}body{font-size:15px}}
+@media print{header{background:white}header *,header div{color:#172743}nav{display:none}article,details{break-inside:avoid}}
+</style></head><body><header><div><small>CLOUDWEAVE　/　生产整改　04</small><h1>把一个版本交给生产线之前</h1><p>专线助手完成了接口联调。值班负责人要知道换版本是否可恢复、不同入口是否共用配额、压测到底证明了什么。这里按一次上线评审走完证据链。</p></div></header>
+<nav><a href="remediation-1.html">01 发布一致性</a><a href="remediation-2.html">02 工具审批</a><a href="remediation-3.html">03 快速配置</a><a href="remediation-4.html">04 上线验证</a></nav>
+<main><h2>01　先说结论和适用范围</h2>
+<aside><b>建议进入有值班人员的受控试点。</b> 演练验证了本地部署、数据库升级、双副本和模拟工具的完整流程。真实业务模型成本、企业身份映射、下游工单回执与跨机恢复仍需独立验收。</aside>
+<div class="flex"><article><h3>553 项</h3><p>JDK 21，78 份测试套件报告，启用数据库测试。失败、错误、跳过均为零。</p></article>
+<article><h3>5,040 / 5,040</h3><p>10 个客户端在 300 秒内持续请求，覆盖直连、网关、灰度。每个请求检查 SSE 终态与响应正文。</p></article>
+<article><h3>508 次跨副本重试</h3><p>原请求的幂等键与正文不变，另一个实例须返回同一运行 ID。重复请求没有算作新的成功业务。</p></article></div>
+<h2>02　比较方案要固定口径</h2>
+<article><p>先运行 <code>5cbb7b9</code>，再运行整改版本，使用相同主机、同一 PostgreSQL 容器与同一个合成 CHAT 模型。每版预热 16 次，按 4、8、8、4 路分四组，每组完成 48 次。新请求经 HTTP 创建，再跨请求读取 SSE 和终态。只发固定业务量，计算整个样本的分位数，吞吐按成功数除以累计时长。</p>
+<div class="board"><table><thead><tr><th>并发与版本</th><th>完成 / 秒</th><th>准入 P95</th><th>端到端 P95</th></tr></thead><tbody>
+<tr><td>4 路 · 基线</td><td>8.56</td><td>228.54 ms</td><td>612.14 ms</td></tr>
+<tr><td>4 路 · 整改</td><td>10.36</td><td>118.35 ms</td><td>462.08 ms</td></tr>
+<tr><td>8 路 · 基线</td><td>11.50</td><td>636.38 ms</td><td>1,163.42 ms</td></tr>
+<tr><td>8 路 · 整改</td><td>17.41</td><td>311.60 ms</td><td>694.93 ms</td></tr></tbody></table></div>
+<p>两版依次运行，缓存、局域网和主机负载会影响结果。新版本在这个窗口没有表现出回退。样本量和实验顺序不足以把差异全归给某个 SQL。<a href="verification/traffic-before.json">基线样本</a> · <a href="verification/traffic-after.json">整合版样本</a></p>
+<p><strong>能证明查询选择的证据</strong>　另外建临时表，保持相同数据与过滤条件，预热后交替比较 21 轮。按修订号取发布记录可以减少 JDBC 取行；按项目、状态、审批时间、ID 建索引可避免逐条过滤。发布锁时间和接口总时间需另测。<a href="remediation-1.html">回看第一阶段</a></p></article>
+<h2>03　别让总平均掩盖后段变化</h2>
+<article><p>最终版本启动两个同构 JVM，各自最大堆 512 MiB，共用远端小主机的临时 PostgreSQL。10 个闭环客户端没有额外等待时间，向两个副本交替发起请求。约 16.8 次完成 / 秒。整体 P50 为 574 ms，P95 为 825 ms，P99 为 933 ms。</p>
+<div class="steps"><button aria-pressed="true" id="rate">每分钟完成样本数</button><button aria-pressed="false" id="tail">分分钟查看 P99</button></div>
+<div id="plot" aria-live="polite"></div>
+<p>按请求发起分钟分组。第 1 分钟 1,091 个样本，P99 为 868 ms。第 5 分钟降至 939 个，P99 升至 956 ms。最后一分钟吞吐偏低值得继续复验。测试主机在窗口中也有并行工作，缺乏可把波动归因到数据库或 JVM 的独立证据。</p>
+<div class="board"><table><thead><tr><th>入口</th><th>成功</th><th>失败</th><th>P99</th></tr></thead><tbody><tr><td>直接调用</td><td>1696</td><td>0</td><td>940 ms</td></tr><tr><td>业务网关</td><td>1669</td><td>0</td><td>927 ms</td></tr><tr><td>灰度路由</td><td>1675</td><td>0</td><td>938 ms</td></tr></tbody></table></div>
+<p>该轮验证路由与执行。单一合成用户不能代表真实分桶比例。未模拟第三方模型排队、人审等待、真实知识库分布或下游写入。不能从 5 分钟数据推出一小时稳定性，或直接推算可支撑用户数。<a href="verification/remediation-soak.json">原始时间序列</a></p></article>
+<h2>04　如何验证故障恢复</h2>
+<article><div class="steps"><span>V30 持续写入</span> → <span>停旧实例</span> → <span>迁移到 V33</span> → <span>核对旧契约</span></div>
+<p>旧应用的版本在 V31 回填后保留。升级后，读取旧发布 ID 与契约 ID 相等。不要在同一个数据库上同时运行新旧执行器。旧版本不会识别审批票或维护部署代次。</p>
+<div class="steps"><span>查单完成</span> → <span>检查点暂停</span> → <span>更新配置并重启</span> → <span>仅执行下一步</span></div>
+<p>先执行含工具调用的工作流，在检查点暂停。把后续 Agent 改为必定失败的模拟模型，更新工作流版本。停掉原 JVM，启动两个同版实例。恢复后验证旧任务 ID、步骤、调用次数和 Token 记录相同，后续任务沿用旧版本成功。定时任务在占用期间跳过重复触发。</p>
+<p>这是检查点恢复演练。普通运行在工作线程中断后可能超时失败。发生外部写入结果未知时，应按业务幂等键查证下游。严禁盲目重放。单机多副本不能排除宿主机失效的风险。</p></article>
+<h2>05　投产评审会追问什么</h2>
+<details open><summary>哪些条件满足后才能从试点放量？</summary><ol><li>批准真实身份、工具白名单与对象范围。核验独立复核人值班、撤权、审批延时和缺员升级规则。</li><li>用授权业务样本验证模型准确率、无答案拒答、计费、限流和供应商异常。业务方设定最低样本、尾延迟、错误率与成本红线。</li><li>以目标硬件和峰值流量做多轮、长于旧尾延迟窗口的持久负载验证，精确记录锁等待、GC、数据库请求时间和队列年龄。</li><li>在隔离库恢复完整备份，核对切换窗口的数据差异，演练派单未知结果与补偿。按业务确认的恢复目标计时。</li></ol></details>
+<details><summary>面试中怎样讲“企业级”才有说服力？</summary><p>从一次真实复现讲起。草稿版本不变时，迟到的发布重试会把回滚覆盖。我们拆分草稿修订号和部署代次，再让审批票也核对部署代次。并发用例验证只有一次发布成功，旧票即使回到相同 releaseId 也不能复用。最后给出两种口径的负载数据、恢复结论和没有验证的边界。</p></details>
+<p><a href="verification/remediation-4.txt">完整复现实验与审查记录</a> · <a href="../deploy/production/runbook.md">上线手册</a> · <a href="agent-runtime.openapi.json">接口契约</a></p><footer>演练使用合成业务数据和本地模型模拟器。真实业务需单独验收身份、模型、工单与部署边界。</footer></main>
+<script>function draw(tail){
+const values=tail?[868,907,931,946,956]:[1091,1031,970,1009,939];
+const plot=document.getElementById('plot');plot.replaceChildren();
+document.getElementById('tail').setAttribute('aria-pressed',String(tail));
+document.getElementById('rate').setAttribute('aria-pressed',String(!tail));
+values.forEach((v,i)=>{
+const line=document.createElement('div');
+line.style.cssText='display:grid;grid-template-columns:78px 1fr 80px;gap:12px;align-items:center;margin:10px 0;font-size:14px';
+const bar=document.createElement('span');bar.style.cssText='height:17px;border-radius:4px;background:'+(tail?'#5a51d0':'#058883')+';width:'+100*v/(tail?1000:1200)+'%';
+line.append('第 '+(i+1)+' 分钟',bar,v+(tail?' ms':' 次'));plot.append(line)
+})}
+document.getElementById('tail').onclick=()=>draw(true);
+document.getElementById('rate').onclick=()=>draw(false);draw(false);</script></body></html>

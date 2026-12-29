@@ -10,6 +10,12 @@
 - [运行 API](docs/agent-runtime.openapi.json) · [第 25–30 阶段路线与容量、成本试算](docs/plan.md#从零到模拟上线) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
 
+## 快速配置与生产整改
+
+打开「Agent 工作台」，输入职责或选模板。远程工具在「MCP 与 Skill」登记，另一位所有者复核后可选。项目所有者在编辑器配置调用策略。保存策略会立即影响该应用的线上版本。发布后从应用卡片进入独立页面或查看接口契约。受控查询须由另一个身份在「审批中心 → 调用待审」复核，申请人随后在原页面确认执行。
+
+[整改计划](docs/remediation-plan.md) · [01 发布与台账](docs/remediation-1.html) · [02 工具审批](docs/remediation-2.html) · [03 专线查单实训](docs/remediation-3.html) · [04 上线与性能](docs/remediation-4.html) · [部署与回退](deploy/production/runbook.md#生产整改-v31v33)
+
 ## 第 31–54 阶段 · Agent 评测中心
 
 **首次使用**　[从三题回放走到上线核验](docs/evaluation-start.html) · [22 篇参考资料与 39 项基线审查](docs/evaluation-review.html) · [40 个面试场景与追问](docs/evaluation-scenarios.html) · [整体回归记录](docs/verification/evaluation-review.txt)
