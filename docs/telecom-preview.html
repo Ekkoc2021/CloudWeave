@@ -21,7 +21,7 @@ details{border-top:1px solid #e5e9f2;padding:13px 0}summary{cursor:pointer;color
 table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{padding:8px;border-bottom:1px solid #dfe4f2}th{background:#f4f6fc}.scroll{overflow:auto}
 @media(max-width:760px){main{padding:12px}header,section{padding:18px}.grid{grid-template-columns:1fr}.rail{display:grid;gap:0}.rail i{justify-self:center;transform:rotate(90deg)}}
 </style></head><body><main>
-<nav><a href="guide.html">学习路线</a><a href="telecom-cases.html">运营商实训</a><a href="#verify">自测与审查</a><a href="#replay">复现</a></nav>
+<nav><a href="guide.html">学习路线</a><a href="agent-api-delivery.html">生产线 API 接入</a><a href="telecom-cases.html">运营商实训</a><a href="#verify">自测与审查</a><a href="#replay">复现</a></nav>
 <header><small>CloudWeave　/　双人演练　/　合成业务数据</small>
 <h1>用户问几点能修好，值班助手该怎么答？</h1>
 <p>09:00 受理，09:08 两端测光。首报要求在 15 分钟内。可靠的答复是“最迟 09:15 通报进展，目前还没有修复回执”。</p>
@@ -54,7 +54,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{p
 <article><b>Agent 执行过程</b><p>平台记录的授权、检索、工具返回与耗时。模型提到“打算查工单”，并不能证明已经查过。要对照工具返回事件和实际工单回执。</p></article>
 <article><b>最终回答</b><p>取自正文，仍然需要满足必调工具、字数与引用校验。专线助手先核对来源，才显示回答。不能把思考片段当成答案或证据。</p></article>
 </div>
-<p>配置路径为“模型中心 → 选择对话模型 → 勾选流式生成与模型思考 → 保存”。然后到 Agent 的模型选择框绑定新版本并发布。原有模型版本不自动升级。只有发起本轮普通运行的管理账号可查看模型思考。开启后需预留思考与回答的总输出额度，可能提高延迟和成本。</p>
+<p>配置路径为“模型中心 → 选择对话模型 → 勾选流式生成与模型思考 → 保存”。然后到 Agent 的模型选择框绑定新版本并发布。原有模型版本不自动升级。当前专线演练版仅向发起本轮普通运行的管理账号展示。可以在“API 返回设置”向指定业务成员开放。开启后需预留思考与回答的总输出额度，可能提高延迟和成本。</p>
 <p>按 <a href="https://api-docs.deepseek.com/guides/thinking_mode/">DeepSeek 官方思考模式说明</a>，工具往返必须保留先前的模型字段。适配器在同一轮内把工具调用与所需思考字段一并传回，模型客户端不跨用户共享这些内容。下一轮会话只取正常历史问答。收到可见思考后不自动换供应商重试。</p>
 <p>接口 <code>GET /v1/runs/{id}/events</code> 在已有事件流上增加 <code>reasoning.delta</code>。按 seq 去重，按 step 分段，text 为可选的纯文本片段。断线时传 Last-Event-ID。服务端只把序号、关联标识等写入事件表。原文在进程内最多可读取 120 秒，最多保存 4096 个片段，单片上限 4096 个 UTF-16 代码单元。过期、容量淘汰、跨副本或重启后，回放可能只剩标记。已打开页面上的文本会保留至清空或离开。</p>
 <p>用户需要核实“哪条制度、哪次查单、为什么给出这个建议”。对话展示可验证的执行事件。模型写出的判断依据仍要对照原文。授权通过、进入工具步骤、工具已返回、整轮成功是四个不同的事实。工具回执只能证明工具返回，无法单独证明业务结论正确。</p>

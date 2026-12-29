@@ -128,6 +128,27 @@
 </div>
 <div id="releaseCheck" class="panel" hidden></div>
 <div class="row advancedTitle"><h2>更多配置</h2><button id="expandAll" type="button" class="quiet">全部展开</button></div>
+<details id="deliveryPanel" class="sectionFold">
+<summary>API 返回设置 <small id="deliverySummary"></small></summary>
+<div class="foldBody">
+<label>业务系统调用方式<select id="deliveryMode">
+<option value="AUTO">调用方选择 · 默认 SSE 流式</option>
+<option value="SSE">仅 SSE 流式</option><option value="JSON">仅 JSON 非流式</option>
+</select></label>
+<div class="deliveryGrid">
+<label>模型思考<select id="deliveryReasoning">
+<option value="OFF">不返回</option><option value="FINAL">结束时返回</option><option value="STREAM" selected>分段流式返回</option></select></label>
+<label>Agent 执行过程<select id="deliverySteps">
+<option value="OFF">不返回</option><option value="FINAL">结束时返回</option><option value="STREAM" selected>按步骤流式返回</option></select></label>
+<label>最终回答<select id="deliveryAnswer">
+<option value="FINAL">结束时返回</option><option value="STREAM" selected>流式返回</option></select></label>
+</div>
+<label id="deliveryGrant">允许接收思考的业务成员
+<input id="deliveryMembers" autocomplete="off" placeholder="填写项目成员标识，用逗号分隔。如 dispatch-portal, noc-app">
+<small>留空仅发起人中的管理员可见。只适用于直接登录的 API 密钥或企业成员，不继承到委托令牌。请先确认可向该成员公开业务上下文。</small></label>
+<div id="deliveryHint" role="status"></div>
+<small>发布后按版本生效。JSON 会合并所有已开启的内容。知识引用、必调工具和结构化结果通过校验后才放行正文。</small>
+</div></details>
 <details class="sectionFold"><summary>说明与业务参数</summary>
 <div class="foldBody">
 <label>用途简介<input id="description" maxlength="400" placeholder="用户会在应用中心看到这段说明"></label><label>业务参数名<input id="inputNames" placeholder="多个名称用逗号分隔，如 workOrderId"></label>
@@ -985,7 +1006,7 @@
 <dialog id="integration" aria-labelledby="integrationTitle">
 <form method="dialog" class="row"><h2 id="integrationTitle"></h2><button aria-label="关闭">关闭</button></form>
 <small id="integrationVersion"></small>
-<p>由业务后端保管成员令牌。相同内容重试时复用请求标识，收到 202 后再查终态。</p>
+<p>业务后端保管成员令牌，重试时复用幂等键和原始输入。下方展示当前账号的有效配置，业务账号请自行查询契约。</p>
 <pre id="integrationExample"></pre>
 <details><summary>受控工具的调用流程</summary>
 <p>收到 TOOL_APPROVAL_REQUIRED 后，携带相同请求体与幂等键 POST 至 <code id="integrationApproval"></code>。通过 GET /v1/tool-approvals/{id} 查到 APPROVED 后，原申请人再次提交原运行请求。</p></details>

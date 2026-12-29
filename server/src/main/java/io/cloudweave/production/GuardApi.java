@@ -27,7 +27,7 @@ record GuardApi(Guard guard, RunStore runs, JdbcTemplate db, Audit audit) {
 
     @GetMapping("/v1/runs/{id}/outputs")
     List<Map<String, Object>> outputs(@Caller Actor a, @PathVariable UUID id) {
-        runs.require(a, id);
+        runs.requireDiagnostics(a, id);
         return db.queryForList(
                 "select id,name,expires,length(body) chars from cw_tool_result where run_id=? and"
                         + " expires>clock_timestamp()",
@@ -36,7 +36,7 @@ record GuardApi(Guard guard, RunStore runs, JdbcTemplate db, Audit audit) {
 
     @GetMapping("/v1/runs/{id}/outputs/{output}")
     Map<String, String> read(@Caller Actor a, @PathVariable UUID id, @PathVariable UUID output) {
-        var run = runs.require(a, id);
+        var run = runs.requireDiagnostics(a, id);
         var result =
                 db
                         .query(

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生产线 API 交付 · CloudWeave</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#1b2946;font:16px/1.8 "Microsoft YaHei",system-ui,sans-serif}main{max-width:1080px;padding:28px;margin:auto}
+header,section{background:white;margin:22px 0;border:1px solid #dfe4f2;border-radius:20px;padding:24px 32px}
+header{color:white;background:radial-gradient(110% 150% at 110% 0%,#5c57e2,transparent 70%),#152747}
+header a{background:white;border-radius:10px;padding:10px 16px;color:#273471;text-decoration:none;display:inline-block}
+h1,h2,h3{line-height:1.4;margin:12px 0}h1{font-size:clamp(26px,4vw,39px)}h2{font-size:22px}
+header small{letter-spacing:2px;color:#bcd5ff}main>nav{display:flex;gap:18px;flex-wrap:wrap}a{color:#4841b0}p{margin:10px 0}
+ol,ul{padding-left:22px}li{margin:7px 0}b,strong{color:#343581}
+code,pre{font:14px/1.65 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}code{background:#f1f3fb;padding:2px 5px;border-radius:5px}
+pre{padding:18px;background:#142448;color:#d6eafa;border-radius:12px}
+.note{padding:14px 18px;background:#eff9f6;border-left:4px solid #22836b;border-radius:6px;color:#19544e}
+.rail{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rail div{flex:1;min-width:120px;border:1px solid #dddffa;border-radius:11px;padding:13px;background:#f7f7ff}.rail i{color:#5e60bd;font-style:normal}
+.rail div:nth-child(3){background:#fff6e5;border-color:#f4dfb1}.rail small{display:block}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid article{border:1px solid #dfe5f3;border-radius:12px;padding:16px}
+button{cursor:pointer;border:1px solid #d1cff8;border-radius:8px;padding:7px 12px;background:#f4f4ff;color:#403cad}
+blockquote{margin:10px 0;padding:12px 18px;border:1px dashed #b7bee1;border-radius:9px}
+details{border-top:1px solid #e5e9f2;padding:13px 0}summary{cursor:pointer;color:#313877;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{padding:8px;border-bottom:1px solid #dfe4f2}th{background:#f4f6fc}.scroll{overflow:auto}
+@media(max-width:760px){main{padding:12px}header,section{padding:18px}.grid{grid-template-columns:1fr}.rail{display:grid;gap:0}.rail i{justify-self:center;transform:rotate(90deg)}}
+button[aria-pressed=true]{background:#5149cf;color:white}section{overflow-wrap:anywhere}td{min-width:140px}</style></head><body><main>
+<nav><a href="guide.html">学习路线</a><a href="telecom-preview.html">专线工单演练</a><a href="agent-runtime.openapi.json">OpenAPI</a><a href="../integrations/agent/invoke.mjs">JavaScript 示例</a></nav>
+<header><small>CloudWeave　/　生产线应用接入</small>
+<h1>一个 Agent，三种内容，两种接法</h1>
+<p>值班大屏想即时展示处理进展。批处理系统只想拿到完整回答。二者可使用同一发布版本，分别选择 SSE 或 JSON。</p>
+<a href="http://127.0.0.1:8186/">打开本机工作台 ↗</a></header>
+<section><h2>01　先约定数据边界</h2>
+<p>在 Agent 工作台点“编辑 → 更多配置 → API 返回设置”，配置后保存并发布。模型中心的“模型思考”控制供应商是否生成相应内容，Agent 的设置控制结果交付。只关后者仍可能产生模型费用。</p>
+<div class="grid">
+<article><h3>模型思考</h3><p>分段、结束返回、关闭。只有供应商提供 <code>reasoning_content</code> 才有内容。不能当作业务凭证。</p></article>
+<article><h3>Agent 执行过程</h3><p>按步骤、结束返回、关闭。只用返回事件确认工具调用结果，别从思考内容推测工具已执行。</p></article>
+<article><h3>最终回答</h3><p>流式或结束返回。普通流式对话可增量显示。必调工具、引用、JSON 结构等仍需按运行模式校验，有些回答只会在最后收到一段。</p></article>
+</div>
+<p>发布前到“访问权限”创建独立的项目成员，按需授权应用、知识库文档和工单对象。把该成员标识填入“允许接收思考的业务成员”，例如 <code>desk-portal</code>。这项授权不会额外授予应用、文档或工具权限。成员需使用自己的 KEY 或 ENTERPRISE 身份。委托令牌不继承。名单留空时，仅发起运行的管理账号可以查看。</p>
+<p class="note">思考可能包含业务上下文。面向客户的应用建议关闭，内网诊断才按需授权。每条生产线应由自己的服务端保管令牌，前端通过该服务端转发。禁止把管理令牌写进浏览器代码。</p>
+<div class="scroll"><table><tr><th>调用方式</th><th>省略 stream 时</th><th>显式选择</th></tr>
+<tr><td>AUTO</td><td>默认 SSE</td><td>传 true 用 SSE，传 false 用 JSON</td></tr>
+<tr><td>SSE</td><td>流式</td><td>传 false 返回 406</td></tr>
+<tr><td>JSON</td><td>非流式</td><td>传 true 返回 406，启用的内容全部合并</td></tr>
+</table></div>
+<p>这些选项控制 <code>/invoke</code>。已有异步提交、查询状态、取消和续读接口继续保留，通道权限同样生效。JSON 模式下旧事件订阅只发运行状态、游标和结束结果。已发布旧版默认 AUTO，原先的管理员可见边界保留。</p></section>
+<section><h2>02　可切换的接口示例</h2>
+<div class="rail"><div><b>生产线前端</b><small>渲染三块内容</small></div><i>→</i><div><b>业务后端</b><small>鉴权、幂等、代理</small></div><i>→</i><div><b>CloudWeave</b><small>权限、审批、配额</small></div><i>→</i><div><b>Agent</b><small>检索、工具、模型</small></div></div>
+<p>先用实际业务成员身份请求 <code>GET /v1/agents/telco-line-desk/contract</code>。字段 <code>apiOutput</code> 仅返回该身份能接收的通道。面板的接口示例按当前登录账号生成。若启用灰度，实际命中的发布版本为准。</p>
+<button id="sse" type="button">查看 SSE 调用</button> <button id="json" type="button">查看 JSON 调用</button>
+<pre id="request"></pre><p id="tip"></p>
+<p>一次用户操作只生成一个幂等键。网络重试、批准后继续执行、同一操作切换响应格式都应保留原键、完整请求体和调用身份。新操作换键。<code>stream</code> 是查询参数，不能放进 <code>inputs</code>。</p>
+<p>若返回 <code>409 TOOL_APPROVAL_REQUIRED</code>，携带原键和请求体 POST 到同一 Agent 的 <code>/tool-approvals</code>。独立审批人复核后，原调用人查到 APPROVED 再重试 <code>/invoke</code>。其他 409 不能自动转成申请。重复使用原键不会再执行一遍已受理的业务。</p>
+<details open><summary>前端如何分开渲染</summary>
+<p>仓库中的 <a href="../integrations/agent/invoke.mjs">invoke.mjs</a> 负责 UTF-8 解码、跨块拼帧、游标去重和有限续读。以下示例用同源代理 /cloudweave。代理应透传状态码、Content-Type、X-CW-Run-Id、Last-Event-ID 和 Idempotency-Key，并关闭 SSE 缓冲。</p>
+<pre>import { invokeAgent } from './invoke.mjs'
+
+// 同一次操作（包括审批后重试）使用同一份 request。
+const request = {
+  agent: 'telco-line-desk', idempotencyKey: crypto.randomUUID(),
+  input: { message: '请查询专线工单进度，说明故障通报时限和下一步建议。',
+           inputs: { workOrderId: 'WO-2026-001' } },
+  stream: true,  // AUTO 时可改为 false
+  onEvent(e) {
+    if (e.type === 'reasoning.delta') showNote(e.step, e.text, e.truncated)
+    if (['step.started', 'tool.returned', 'agent.dispatched'].includes(e.type)) showStep(e)
+    if (e.type === 'answer.delta') appendText(e.text)
+  }
+}
+const result = await invokeAgent(request)
+if (result.reasoning) replaceNotes(result.reasoning)
+if (result.steps) replaceSteps(result.steps)
+if (result.run.status === 'completed') {
+  replaceAnswer(result.run.answer, result.run.citations)
+} else {
+  handleStatus(result.run) // 排队、执行中、取消、失败
+}</pre>
+<p>示例中的 showNote 等函数由业务页面实现，文本用 textContent 渲染。用 step 区分工具调用前后的模型思考。结束帧的 result.run 是最终版本，要替换已有正文，避免重复拼接。收到失败或取消要停止显示未验证的草稿。</p></details>
+</section><section><h2>03　事件、恢复与数据留存</h2>
+<div class="scroll"><table><tr><th>事件名</th><th>处理方式</th></tr>
+<tr><td>run.started</td><td>开始运行，保存 runId。</td></tr>
+<tr><td>reasoning.delta</td><td>按 step 分组追加 text。缺少 text 或 truncated 为 true 时标为不完整。</td></tr>
+<tr><td>step.started</td><td>按 step、kind 显示检索、模型处理、工具等步骤。</td></tr>
+<tr><td>tool.returned</td><td>按 name 标记此次工具返回。原始参数与业务响应不在本事件里。</td></tr>
+<tr><td>answer.delta / citation.added</td><td>追加正文、登记来源。来源详情仍需按原身份读取。</td></tr>
+<tr><td>cursor</td><td>有内容按策略延后或省略。只更新 seq，不渲染。</td></tr>
+<tr><td>run.completed / run.failed / run.cancelled</td><td>/invoke 的结束帧附带 result。已流式发送的思考、步骤不重复附带。最终正文位于 result.run.answer。</td></tr>
+</table></div>
+<details open><summary>断开后是否要重新查单？</summary>
+<p>保留 runId 和已消费的最大 seq。用原身份 GET <code>/v1/runs/{runId}/events</code>，带上 <code>Last-Event-ID</code>。若旧订阅的结束帧没有 result，或收到 204，改读 <code>/v1/runs/{runId}/result</code>。202 表示尚未结束，200 表示终态，仍需看 run.status。JSON 长等待约 105 秒后可能返回 202。主动取消请 POST <code>/v1/runs/{runId}/cancel</code>。断开页面不会自动取消运行。</p>
+<p>思考正文仅保存在运行节点的有界内存窗口，最长 120 秒。过期、容量淘汰、跨节点或重启均可能缺片段，汇总中的 reasoningIncomplete 可用于提示。多实例需关注请求与执行节点的亲和性。最终回答和已持久化步骤仍按当前身份和原发布版校验。修改新版本的名单不会重写历史版本，如需立即取消访问，请撤销成员权限。</p></details></section>
+<section><h2>04　验收记录与面试要点</h2>
+<p>合成工单 WO-2026-001，真实 DeepSeek API，独立身份审批。时间从批准后确认执行开始，不含人工等待。以下为一次预览实测，不能作为生产容量指标。</p>
+<div class="grid"><article><b>1.48 秒</b><p>首个思考事件到达。全程共 38 个思考片段。</p></article><article><b>2.245 秒</b><p>收到只读工具返回，执行记录共 5 条。未批准时新增查询为 0。</p></article><article><b>5.588 秒</b><p>引用校验后收到正文和 1 处引用。用同键切换 JSON 重读约 161 毫秒。两次请求只查单 1 次。</p></article></div>
+<p class="note">面试时可以解释三个取舍。把交付策略绑定发布版本，让灰度与重试有一致口径。把模型推理与交付解耦，避免为不同前端重新执行任务。让引用和工具校验优先于提前显示正文，避免把未经确认的业务状态发给客户。</p>
+<details><summary>隔离复现与审查</summary>
+<p>562 项 Java 测试通过。另用两个普通业务成员、四个发布版本验证允许和未允许成员、三种调用方式、混合配置、同键复用、旧版本回读、隐藏诊断、SSE 游标及跨身份隔离。Chrome 覆盖保存、发布、契约、复制和 390 px 页面。JavaScript 客户端已用业务成员凭据验证。</p>
+<p>仅在隔离 PostgreSQL 与 18164 实例使用下列脚本。先让合成服务和后端读取相同的临时 CW_DELIVERY_FIXTURE_KEY，后端设置 cw.inference.allow-loopback=true，配置 line-a 项目的 CHAT 后端 local64，地址为 http://127.0.0.1:18754，允许的模型为 fixture64。平台设置 CW_PORT=18164。测试终端需要本机演练管理员环境变量 CW_ADMIN_TOKEN，浏览器验证还需 Playwright 和 CW_CHROME。</p>
+<pre>python scripts/api_delivery_fixture.py
+# 在另一个终端启动隔离应用后运行
+python scripts/api_delivery_check.py
+node scripts/api_delivery_ui.cjs</pre>
+<p>上述脚本会在临时库里创建成员、模型和应用，不应对真实业务项目运行。真实模型测评请使用经过批准的合成输入。</p></details></section>
+</main><script>
+const box=document.getElementById('request')
+const tip=document.getElementById('tip')
+function showExample(stream){
+  box.textContent=[
+    'POST /v1/agents/telco-line-desk/invoke?stream='+stream,
+    'Authorization: Bearer <业务成员令牌>',
+    'Idempotency-Key: <本次业务请求唯一标识>',
+    'Content-Type: application/json','',
+    JSON.stringify({message:'请查询专线工单进度，说明故障通报时限和下一步建议。',inputs:{workOrderId:'WO-2026-001'}},null,2)
+  ].join('\n')
+  tip.textContent=stream?'SSE 按 data.type 分发事件，遇到 cursor 只推进游标。':'JSON 在结束时读取 run、reasoning、steps。被关闭或未授权的通道不会返回。'
+  for(const id of ['sse','json'])document.getElementById(id).setAttribute('aria-pressed',String(id===(stream?'sse':'json')))
+}
+document.getElementById('json').onclick=()=>showExample(false)
+document.getElementById('sse').onclick=()=>showExample(true)
+showExample(true)
+</script></body></html>

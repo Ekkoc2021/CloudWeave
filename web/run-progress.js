@@ -35,6 +35,11 @@ function runProgress(run){
     return row;
   }
   function observe(evt){
+    if(evt.apiOutput)panel.hidden=evt.apiOutput.steps!=='STREAM';
+    if(evt.result?.steps){
+      panel.hidden=false;
+      for(const item of evt.result.steps)observe(item);
+    }
     if(evt.type==='step.started'){
       const entry=step(evt.kind,evt.step);
       status.textContent=entry.caption.textContent;
@@ -47,6 +52,7 @@ function runProgress(run){
     }
   }
   function finish(result){
+    if(panel.hidden)return;
     panel.dataset.state=result.status;
     const state=states[result.status]||'状态待确认';
     const cited=result.citations?.length;
@@ -89,6 +95,7 @@ function modelThinking(){
   let touched=false,lastStep,body,count=0,length=0,missing=false;
   summary.addEventListener('click',()=>{touched=true;});
   function observe(evt){
+    for(const item of evt.result?.reasoning||[])observe(item);
     if(evt.type!=='reasoning.delta'){
       if(!panel.hidden&&panel.dataset.state==='live'&&
           (evt.type==='answer.delta'||evt.type==='step.started')){

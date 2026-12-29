@@ -19,6 +19,8 @@ import java.util.*;
 @RestController
 public class RunApi {
     private final RunStore store;
+    private final RunOutput output;
+    private final io.cloudweave.common.Json json;
     private final Worker worker;
     private final Gateway gateway;
     private final int progressPollMs;
@@ -29,6 +31,8 @@ public class RunApi {
 
     RunApi(
             RunStore store,
+            RunOutput output,
+            io.cloudweave.common.Json json,
             Worker worker,
             io.cloudweave.governance.Admission admission,
             Gateway gateway,
@@ -47,6 +51,8 @@ public class RunApi {
         this.gateway = gateway;
         this.admission = admission;
         this.store = store;
+        this.output = output;
+        this.json = json;
         this.worker = worker;
     }
 
@@ -79,6 +85,65 @@ public class RunApi {
         return ResponseEntity.accepted().location(URI.create("/v1/runs/" + run.runId())).body(run);
     }
 
+    @PostMapping("/v1/agents/{key}/invoke")
+    ResponseEntity<StreamingResponseBody> invoke(
+            @Caller Actor actor,
+            @PathVariable String key,
+            @RequestHeader("Idempotency-Key") String idem,
+            @RequestParam(required = false) Boolean stream,
+            @Valid @RequestBody Run.Input input,
+            HttpServletResponse response)
+            throws IOException {
+        RunStore.Invocation submission;
+        try {
+            submission = store.invoke(actor, key, idem, input, stream);
+        } catch (Fault f) {
+            admission.denied(actor, "RUN", f);
+            throw f;
+        }
+        var run = submission.run();
+        var id = run.runId();
+        if ("queued".equals(run.status())) worker.wake();
+        response.setHeader("Location", "/v1/runs/" + id + "/result");
+        response.setHeader("X-CW-Run-Id", id.toString());
+        if (submission.stream()) return stream(actor, id, 0, response, true);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(
+                        out -> {
+                            try {
+                                var result = await(actor, id);
+                                if (!result.run().terminal()) response.setStatus(202);
+                                out.write(json.write(result).getBytes(StandardCharsets.UTF_8));
+                            } catch (Fault f) {
+                                response.setStatus(f.status);
+                                out.write(json.write(f.problem()).getBytes(StandardCharsets.UTF_8));
+                            }
+                        });
+    }
+
+    // Async servlet writer; no database connection is held while waiting for the worker.
+    private RunOutput.Result await(Actor actor, UUID id) {
+        var until = Instant.now().plusSeconds(105);
+        try (var watch = signals.subscribe(id)) {
+            while (!store.head(actor, id).terminal() && Instant.now().isBefore(until))
+                watch.await(500);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new Fault(503, "WAIT_INTERRUPTED", "等待中断，请使用原幂等键查询");
+        }
+        return output.result(actor, id);
+    }
+
+    @GetMapping("/v1/runs/{id}/result")
+    ResponseEntity<RunOutput.Result> result(@Caller Actor actor, @PathVariable UUID id) {
+        var result = output.result(actor, id);
+        return ResponseEntity.status(result.run().terminal() ? 200 : 202)
+                .cacheControl(CacheControl.noStore())
+                .body(result);
+    }
+
     @GetMapping("/v1/runs/{id}")
     Run get(@Caller Actor a, @PathVariable UUID id) {
         return store.require(a, id);
@@ -98,12 +163,18 @@ public class RunApi {
             @RequestHeader(name = "Last-Event-ID", defaultValue = "0") int after,
             HttpServletResponse response)
             throws IOException {
+        return stream(a, id, after, response, false);
+    }
+
+    private ResponseEntity<StreamingResponseBody> stream(
+            Actor a, UUID id, int after, HttpServletResponse response, boolean invoke)
+            throws IOException {
         if (after < 0) throw Fault.invalid("无效的事件序号");
         var head = store.head(a, id);
         if (head.terminal() && head.lastSequence() <= after)
             return ResponseEntity.noContent().build();
         if (head.terminal() && head.lastSequence() - after <= inlineLimit) {
-            var first = store.page(a, id, after);
+            var first = output.page(a, id, after, invoke);
             var bytes = EventFrames.inline(first, inlineLimit);
             if (bytes.isPresent()) {
                 response.setContentType(MediaType.TEXT_EVENT_STREAM_VALUE);
@@ -128,7 +199,7 @@ public class RunApi {
                             var until = Instant.now().plusSeconds(105);
                             try (var watch = signals.subscribe(id)) {
                                 while (Instant.now().isBefore(until)) {
-                                    var current = store.page(a, id, cursor);
+                                    var current = output.page(a, id, cursor, invoke);
                                     var events = current.events();
                                     for (var e : events) {
                                         out.write(EventFrames.encode(e));

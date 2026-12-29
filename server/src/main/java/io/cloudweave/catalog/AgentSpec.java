@@ -27,7 +27,56 @@ public record AgentSpec(
         @Size(max = 86) String skillRef,
         @Size(max = 86) String retrievalRef,
         @Size(max = 86) String memoryRef,
-        @Valid StudioSpec studio) {
+        @Valid StudioSpec studio,
+        @Valid ApiOutput apiOutput) {
+
+    public AgentSpec(
+            String name,
+            String description,
+            String instructions,
+            Mode mode,
+            String knowledgeBase,
+            int topK,
+            int historyTurns,
+            int timeoutSeconds,
+            List<String> tools,
+            String skill,
+            List<String> inputNames,
+            String modelRef,
+            List<String> requiredTools,
+            String policyRef,
+            RunLimits limits,
+            String skillRef,
+            String retrievalRef,
+            String memoryRef,
+            StudioSpec studio) {
+        this(
+                name,
+                description,
+                instructions,
+                mode,
+                knowledgeBase,
+                topK,
+                historyTurns,
+                timeoutSeconds,
+                tools,
+                skill,
+                inputNames,
+                modelRef,
+                requiredTools,
+                policyRef,
+                limits,
+                skillRef,
+                retrievalRef,
+                memoryRef,
+                studio,
+                null);
+    }
+
+    public ApiOutput outputPolicy() {
+        return apiOutput == null ? ApiOutput.DEFAULT : apiOutput;
+    }
+
     public AgentSpec(
             @NotBlank @Size(max = 80) String name,
             @NotNull @Size(max = 400) String description,
@@ -146,6 +195,7 @@ public record AgentSpec(
     }
 
     void check() {
+        outputPolicy().check();
         if (studio != null) studio.check(this);
         if (tools.size() > 6
                 && (discovery() == null || discovery().tools() == DiscoveryPlan.Match.KEYWORD))

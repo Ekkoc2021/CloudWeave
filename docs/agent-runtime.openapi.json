@@ -4192,6 +4192,204 @@
           }
         }
       }
+    },
+    "/v1/runs/{runId}/result": {
+      "get": {
+        "operationId": "getRunResult",
+        "tags": [
+          "Run"
+        ],
+        "summary": "取得本次运行对当前调用人开放的汇总结果",
+        "description": "终态返回 200，排队或执行中返回 202。仅限运行的原身份。",
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "description": "由创建接口返回，读取时须再次鉴权",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "运行终态，包括失败和取消。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          },
+          "202": {
+            "description": "运行中，稍后按原身份读取结果。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{agentKey}/invoke": {
+      "post": {
+        "operationId": "invokeAgent",
+        "tags": [
+          "Run"
+        ],
+        "summary": "一次请求获取 Agent SSE 事件或 JSON 结果",
+        "description": "须具备应用访问权。省略 conversationId 时创建新会话。同一环境、项目、客户端、用户及 Agent 范围内，运行记录保留期间同键同内容返回原运行，同键不同内容返回 409。平台从可信令牌获取身份。 项目滚动 QPS、RPM 和在途限制共用。已接纳运行遇到 TPM_LIMIT、COST_LIMIT 或 PRICE_MISSING 时在终态报告。 项目策略可拒绝超长或风险输入。灰度按项目、应用和用户分组。工作流按已锁定的发布版本执行。摘流返回 503，退避后复用幂等键。 未启用的主模型或容错策略在新运行准入时返回 RESOURCE_DISABLED。只有 409 且 code 为 TOOL_APPROVAL_REQUIRED 时才开始申请流程。批准后原申请人以相同键及完整请求体重试。 模式由实际命中的发布版本决定。审批、配额、幂等与 /runs 共用。",
+        "parameters": [
+          {
+            "name": "agentKey",
+            "in": "path",
+            "required": true,
+            "description": "项目内唯一的稳定标识，例如 line-a.work-order",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "同一用户操作的网络重试必须复用此键。用户主动重新执行则生成新键。",
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9._-]+$"
+            },
+            "example": "req_a8bf1d59"
+          },
+          {
+            "name": "stream",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "AUTO 省略时默认 true。固定模式请省略或传入匹配的值。"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunInput"
+              },
+              "example": {
+                "message": "这张工单为什么被退回，接下来该怎么做？",
+                "inputs": {
+                  "workOrderId": "WO-1024"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "运行中，稍后按原身份读取结果。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimit"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          },
+          "default": {
+            "$ref": "#/components/responses/Unexpected"
+          },
+          "200": {
+            "description": "按发布版本与请求协商，返回 SSE 或 JSON。",
+            "headers": {
+              "X-CW-Run-Id": {
+                "schema": {
+                  "$ref": "#/components/schemas/Id"
+                }
+              },
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunResult"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "每帧 data 见 RunEvent。"
+              }
+            }
+          },
+          "406": {
+            "description": "指定格式和 Agent 固定模式冲突。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4537,7 +4735,7 @@
         ]
       },
       "RunEvent": {
-        "description": "每一帧 SSE 的 data JSON。seq 在单次运行内严格递增，与 SSE 的 id 一致。type 与 event 一致。终态事件后查询运行详情获取最终快照。",
+        "description": "seq 与 SSE id 对齐。cursor 仅推进游标，不参与渲染。/invoke 终态 result.run 是权威快照。",
         "oneOf": [
           {
             "type": "object",
@@ -4552,6 +4750,9 @@
               "type": {
                 "type": "string",
                 "const": "run.started"
+              },
+              "apiOutput": {
+                "$ref": "#/components/schemas/ApiOutput"
               }
             },
             "required": [
@@ -4581,7 +4782,9 @@
                   "tool",
                   "generation",
                   "skill.match",
-                  "tool.search"
+                  "tool.search",
+                  "quality",
+                  "evaluation"
                 ]
               }
             },
@@ -4656,6 +4859,9 @@
               "type": {
                 "type": "string",
                 "const": "run.completed"
+              },
+              "result": {
+                "$ref": "#/components/schemas/RunResult"
               }
             },
             "required": [
@@ -4680,6 +4886,9 @@
               },
               "error": {
                 "$ref": "#/components/schemas/Problem"
+              },
+              "result": {
+                "$ref": "#/components/schemas/RunResult"
               }
             },
             "required": [
@@ -4702,6 +4911,9 @@
               "type": {
                 "type": "string",
                 "const": "run.cancelled"
+              },
+              "result": {
+                "$ref": "#/components/schemas/RunResult"
               }
             },
             "required": [
@@ -4861,6 +5073,90 @@
             },
             "required": [
               "names",
+              "runId",
+              "seq",
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "type": "string",
+                "const": "reasoning.delta"
+              },
+              "step": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "text": {
+                "type": "string",
+                "description": "可选纯文本，过期/跨节点可能仅返回游标信息。"
+              },
+              "truncated": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "runId",
+              "seq",
+              "type",
+              "step"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "type": "string",
+                "const": "tool.returned"
+              },
+              "step": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "runId",
+              "seq",
+              "type",
+              "step",
+              "name"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "type": "string",
+                "const": "cursor"
+              }
+            },
+            "required": [
               "runId",
               "seq",
               "type"
@@ -6530,11 +6826,15 @@
               "object",
               "null"
             ]
+          },
+          "apiOutput": {
+            "$ref": "#/components/schemas/ApiOutput"
           }
         },
         "required": [
           "releaseId",
-          "fields"
+          "fields",
+          "apiOutput"
         ]
       },
       "ExperienceCandidate": {
@@ -6853,6 +7153,209 @@
           "ttlSeconds",
           "rules"
         ]
+      },
+      "ApiOutput": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "AUTO",
+              "SSE",
+              "JSON"
+            ]
+          },
+          "reasoning": {
+            "type": "string",
+            "enum": [
+              "STREAM",
+              "FINAL",
+              "OFF"
+            ]
+          },
+          "steps": {
+            "type": "string",
+            "enum": [
+              "STREAM",
+              "FINAL",
+              "OFF"
+            ]
+          },
+          "answer": {
+            "type": "string",
+            "enum": [
+              "STREAM",
+              "FINAL"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "reasoning",
+          "steps",
+          "answer"
+        ],
+        "description": "当前身份、Agent 版本的有效配置，未公开成员名单。AUTO 默认 SSE。JSON 整包包含所有已开放通道。"
+      },
+      "RunResult": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "$ref": "#/components/schemas/Run"
+          },
+          "apiOutput": {
+            "$ref": "#/components/schemas/ApiOutput"
+          },
+          "reasoning": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "runId": {
+                  "$ref": "#/components/schemas/Id"
+                },
+                "seq": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "type": {
+                  "type": "string",
+                  "const": "reasoning.delta"
+                },
+                "step": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "text": {
+                  "type": "string",
+                  "description": "可选纯文本，过期/跨节点可能仅返回游标信息。"
+                },
+                "truncated": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "runId",
+                "seq",
+                "type",
+                "step"
+              ]
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "runId": {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    "seq": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "step.started"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "retrieval",
+                        "tool",
+                        "generation",
+                        "skill.match",
+                        "tool.search",
+                        "quality",
+                        "evaluation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "runId",
+                    "seq",
+                    "type",
+                    "kind"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "description": "独立子任务已受理。通过 childRunId 读取终态，父任务取消不会撤回已受理子任务。",
+                  "properties": {
+                    "childRunId": {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    "releaseId": {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    "agentKey": {
+                      "type": "string"
+                    },
+                    "runId": {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    "seq": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "agent.dispatched"
+                    }
+                  },
+                  "required": [
+                    "childRunId",
+                    "releaseId",
+                    "agentKey",
+                    "runId",
+                    "seq",
+                    "type"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "runId": {
+                      "$ref": "#/components/schemas/Id"
+                    },
+                    "seq": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "type": {
+                      "type": "string",
+                      "const": "tool.returned"
+                    },
+                    "step": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "runId",
+                    "seq",
+                    "type",
+                    "step",
+                    "name"
+                  ]
+                }
+              ]
+            }
+          },
+          "reasoningIncomplete": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "run",
+          "apiOutput"
+        ],
+        "description": "JSON 提供已开放的完整通道。SSE 最后一帧只附带 FINAL 通道及 run 快照，不重复已推送的过程。"
       }
     },
     "responses": {

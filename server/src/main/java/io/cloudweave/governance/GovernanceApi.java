@@ -65,7 +65,7 @@ record GovernanceApi(
 
     @GetMapping("/v1/runs/{id}/trace")
     Map<String, Object> trace(@Caller Actor a, @PathVariable UUID id) {
-        runs.require(a, id);
+        runs.requireDiagnostics(a, id);
         var result = ops.trace(a.project(), id);
         runs.require(a, id);
         return result;

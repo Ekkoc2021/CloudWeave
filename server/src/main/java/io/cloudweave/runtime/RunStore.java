@@ -1,5 +1,6 @@
 package io.cloudweave.runtime;
 
+import io.cloudweave.catalog.ApiOutput;
 import io.cloudweave.catalog.Catalog;
 import io.cloudweave.catalog.ToolInputContract;
 import io.cloudweave.common.*;
@@ -52,6 +53,35 @@ public class RunStore {
         this.toolInputs = toolInputs;
         this.approvals = approvals;
         this.admission = admission;
+    }
+
+    record Invocation(Run run, boolean stream) {}
+
+    // Check the actual pinned version (including canaries and retries) before commit.
+    // Negotiation failures roll back the run, quota reservation and ticket consumption.
+    @Transactional
+    public Invocation invoke(
+            Actor actor, String key, String idem, Run.Input input, Boolean stream) {
+        var run = create(actor, key, idem, input);
+        return new Invocation(run, output(actor, run).negotiate(stream));
+    }
+
+    public ApiOutput.View output(Actor actor, Run run) {
+        return catalog.version(actor, run.agentKey(), run.releaseId())
+                .spec()
+                .outputPolicy()
+                .forCaller(actor);
+    }
+
+    public Run requireDiagnostics(Actor actor, UUID id) {
+        var run = require(actor, id);
+        if (!actor.admin()) {
+            var mode = output(actor, run).steps();
+            if (mode == ApiOutput.Delivery.OFF
+                    || (mode == ApiOutput.Delivery.FINAL && !run.terminal()))
+                throw Fault.forbidden();
+        }
+        return run;
     }
 
     // Serialise admission only. Never hold this lock during retrieval, streaming or model calls.
@@ -310,7 +340,11 @@ and case when context_sources='[]'::jsonb then true else cw_live_sources(project
 and case when flow_id is null then true else cw_flow_visible(flow_id) end
 """;
 
-    record Page(boolean terminal, List<Run.Event> events) {}
+    record Page(boolean terminal, List<Run.Event> events, ApiOutput.View output) {
+        Page(boolean terminal, List<Run.Event> events) {
+            this(terminal, events, null);
+        }
+    }
 
     private record Batch(String agent, UUID release, Page page) {}
 
@@ -406,8 +440,9 @@ join cw_release v on v.id=r.release_id and v.project=r.project and v.agent_key=r
                         a.project(),
                         a.client(),
                         a.user());
-        catalog.version(a, batch.agent(), batch.release());
-        if (a.admin()) {
+        var spec = catalog.version(a, batch.agent(), batch.release()).spec();
+        var view = spec.outputPolicy().forCaller(a);
+        if (view.reasoning() == ApiOutput.Delivery.STREAM) {
             var events = batch.page().events();
             for (int i = 0; i < events.size(); i++) {
                 var event = events.get(i);
@@ -415,7 +450,23 @@ join cw_release v on v.id=r.release_id and v.project=r.project and v.agent_key=r
                     events.set(i, thinking.hydrate(id, event));
             }
         }
-        return batch.page();
+        return new Page(batch.page().terminal(), batch.page().events(), view);
+    }
+
+    // Only the two optional channels. Never collect answer deltas, prompts or studio diagnostics.
+    List<Run.Event> summaryEvents(UUID id, boolean reasoning, boolean steps) {
+        if (!reasoning && !steps) return List.of();
+        return db.query(
+                """
+                select seq,kind,data from cw_event
+                where run_id=? and ((? and kind='reasoning.delta')
+                  or (? and kind in ('step.started','tool.returned','agent.dispatched')))
+                order by seq
+                """,
+                (r, n) -> new Run.Event(r.getInt(1), r.getString(2), r.getString(3)),
+                id,
+                reasoning,
+                steps);
     }
 
     public Run require(Actor a, UUID id) {

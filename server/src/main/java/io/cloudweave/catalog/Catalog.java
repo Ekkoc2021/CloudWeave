@@ -105,6 +105,11 @@ public class Catalog {
         actor.edit(key);
         Json.key(key);
         spec.check();
+        if (!actor.admin()) {
+            var previous =
+                    expected == 0 ? ApiOutput.DEFAULT : draft(actor, key).spec().outputPolicy();
+            if (!previous.equals(spec.outputPolicy())) throw Fault.forbidden();
+        }
         int changed =
                 expected == 0
                         ? db.update(
@@ -187,7 +192,7 @@ public class Catalog {
         var chosen =
                 db.queryForObject(
                         "select id,revision,created_at from cw_release where project=? and"
-                            + " agent_key=? and revision=?",
+                                + " agent_key=? and revision=?",
                         (r, n) ->
                                 new Release(
                                         r.getObject(1, UUID.class),

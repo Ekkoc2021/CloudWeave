@@ -325,3 +325,9 @@ body:not(.signedIn){background:radial-gradient(ellipse 60% 80% at 18% 45%,#e2e1f
 @keyframes thinkingSpin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.modelThinking[data-state=live] summary::before{animation:none}}
 @media(max-width:640px){.modelThinking{max-width:100%;padding:12px}.modelThinking summary{gap:6px}}
+
+.deliveryGrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(164px,100%),1fr))}
+#deliverySummary{font-size:12px;font-weight:400;margin-left:9px;white-space:normal}
+#deliveryHint{border-radius:9px;background:#f4f5ff;padding:12px 14px;color:#4c508c;font-size:13px;line-height:1.7}
+#deliveryGrant[hidden]{display:none}
+#deliveryGrant small{font-size:12px;line-height:1.7;margin-top:6px}

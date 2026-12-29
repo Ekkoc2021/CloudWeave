@@ -19,7 +19,8 @@ record StudioApi(Catalog catalog, Guard guard, Identities identities) {
             UUID releaseId,
             List<String> fields,
             com.fasterxml.jackson.databind.JsonNode input,
-            com.fasterxml.jackson.databind.JsonNode output) {}
+            com.fasterxml.jackson.databind.JsonNode output,
+            ApiOutput.View apiOutput) {}
 
     @GetMapping("/v1/agents/{key}/contract")
     Contract contract(@Caller Actor actor, @PathVariable String key) {
@@ -30,7 +31,8 @@ record StudioApi(Catalog catalog, Guard guard, Identities identities) {
                 release.id(),
                 release.spec().inputNames(),
                 studio == null ? null : studio.input(),
-                studio == null ? null : studio.output());
+                studio == null ? null : studio.output(),
+                release.spec().outputPolicy().forCaller(actor));
     }
 
     @PostMapping("/admin/agents/{key}/preflight")

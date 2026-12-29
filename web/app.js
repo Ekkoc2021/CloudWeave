@@ -203,6 +203,7 @@ async function edit(id, starter) {
     el('tools').append(line);
   }
   switchMode();
+  outputSettings.load(draft?.spec.apiOutput);
   toolRules.init(fields,policy,draft,!!source);
   studio.load(draft?.spec, skills, source?null:draft?.activeId,drafts);
   el('history').replaceChildren();
@@ -241,6 +242,7 @@ async function edit(id, starter) {
 function readAgentSpec() {
   const mode = value('mode');
   const spec = {name:value('name'),description:value('description'),mode,instructions:value('instructions'),
+    apiOutput:outputSettings.read(),
     skillRef:value('skillRef')||null,skill:value('skillRef')?'':value('skill'),inputNames:value('inputNames').split(/[,，\s]+/).filter(Boolean),
     modelRef:value('modelRef')||null,policyRef:value('policyRef')||null,
     memoryRef:el('memoryRef').disabled ? null:value('memoryRef')||null,
@@ -433,6 +435,7 @@ listen(el('compose'),'submit',async () => {
     el('cancel').hidden = false;
     conversation = run.conversationId;
     rememberRun(run);
+    el('runTrace').hidden=true;
     el('message').value = '';
     timeline=runProgress(run);
     thinking=modelThinking();
@@ -448,7 +451,8 @@ listen(el('compose'),'submit',async () => {
       bubble.append(make('br'),action('['+(i+1)+'] '+c.title+' · '+c.locator,() => viewSource(c.sourceId)));
     });
     refreshMemoryReport(run);
-    if(['AGENT','COMPOSED'].includes(current.mode))loadRunOutputs(bubble,run.runId).catch(e=>notify(e.message));
+    el('runTrace').hidden=timeline.panel.hidden;
+    if(!timeline.panel.hidden&&['AGENT','COMPOSED'].includes(current.mode))loadRunOutputs(bubble,run.runId).catch(e=>notify(e.message));
     text('progress',result.status+' · '+(result.error?.traceId || running));
     if(timeline.panel.getBoundingClientRect().top < 0)timeline.panel.scrollIntoView({block:'start'});
   } catch (e) {

@@ -52,7 +52,8 @@ enum SelectionFactor {
                         this == SKILL ? b.skillRef() : a.skillRef(),
                         this == RERANK ? b.retrievalRef() : a.retrievalRef(),
                         a.memoryRef(),
-                        this == SKILL ? b.studio() : a.studio());
+                        this == SKILL ? b.studio() : a.studio(),
+                        a.apiOutput());
         if (!target.equals(b)) throw invalid();
         return switch (this) {
             case MODEL, TEMPERATURE, MAX_TOKENS ->

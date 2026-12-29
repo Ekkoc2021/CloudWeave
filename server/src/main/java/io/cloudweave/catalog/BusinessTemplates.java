@@ -136,7 +136,8 @@ public class BusinessTemplates {
                             s.skillRef(),
                             s.retrievalRef(),
                             s.memoryRef(),
-                            s.studio());
+                            s.studio(),
+                            s.apiOutput());
         }
         var draft = catalog.save(a, form.target, 0, spec);
         audit.record(

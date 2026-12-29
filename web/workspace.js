@@ -227,12 +227,19 @@ const workbench=(()=>{
     const body=JSON.stringify({message:'请处理本次请求',inputs:Object.fromEntries(app.inputNames.map(k=>[k,'替换为已授权的值']))},null,2);
     text('integrationTitle',app.name+' · 接口接入');
     text('integrationVersion','当前发布 '+contract.releaseId);
+    const mode=contract.apiOutput.mode;
     text('integrationExample',[
-      'POST '+location.origin+path+'/runs',
+      'POST '+location.origin+path+'/invoke'+(mode==='AUTO'?'?stream=true':''),
       'Authorization: Bearer <业务成员令牌>',
       'Idempotency-Key: <每次业务请求生成唯一标识>',
       'Content-Type: application/json','',body,
-      '','GET /v1/runs/{runId}/events','GET /v1/runs/{runId}'
+      '',...(mode==='AUTO'?['整包 JSON　POST '+path+'/invoke?stream=false']:[]),
+      ...(mode!=='JSON'?['SSE　reasoning.delta / step.started / tool.returned / answer.delta',
+        '结束事件　run.completed / run.failed / run.cancelled → result']:[]),
+      'JSON 结果　GET /v1/runs/{runId}/result',
+      '查询契约　GET '+path+'/contract',
+      '异步提交　POST '+path+'/runs → 202',
+      '续读事件　GET /v1/runs/{runId}/events　Last-Event-ID: <seq>'
     ].join('\n'));
     text('integrationApproval',path+'/tool-approvals');
     text('integrationContract',JSON.stringify(contract,null,2));
@@ -365,4 +372,44 @@ const reviewDesk=(()=>{
     }
   });
   return {load};
+})();
+
+// A transport preference is independent of the model provider's streaming capability.
+const outputSettings=(()=>{
+  const names={AUTO:'调用方选择',SSE:'仅流式',JSON:'仅非流式'};
+  const channel={STREAM:'流式',FINAL:'结束返回',OFF:'关闭'};
+  const ids=['deliveryReasoning','deliverySteps','deliveryAnswer'];
+  function sync(){
+    const mode=value('deliveryMode'),json=mode==='JSON';
+    for(const id of ids){
+      const field=el(id);
+      field.querySelector('option[value=STREAM]').disabled=json;
+      if(json&&field.value==='STREAM')field.value='FINAL';
+    }
+    const off=value('deliveryReasoning')==='OFF';
+    el('deliveryGrant').hidden=off;
+    el('deliveryMembers').disabled=off;
+    const model=modelRows.find(row=>refOf(row)===value('modelRef'));
+    text('deliverySummary',names[mode]+' · 思考 '+channel[value(ids[0])]+' / 步骤 '+channel[value(ids[1])]+' / 回答 '+channel[value(ids[2])]);
+    const notes=[];
+    if(!off&&!model?.config.thinking)notes.push('当前主模型未开启思考。需要在模型中心启用并选择对应版本。');
+    if(!json&&value('deliveryAnswer')==='STREAM'&&model&&!model.config.streaming)notes.push('当前模型不提供增量正文，平台会在完成后发送正文。');
+    notes.push(mode==='AUTO'?'调用 /invoke 时可用 ?stream=false 获取整份 JSON。':'调用 /invoke 时若指定冲突的格式，将返回 406。');
+    text('deliveryHint',notes.join(' '));
+  }
+  function load(cfg){
+    el('deliveryMode').value=cfg?.mode??'AUTO';
+    el(ids[0]).value=cfg?.reasoning??'STREAM';
+    el(ids[1]).value=cfg?.steps??'STREAM';
+    el(ids[2]).value=cfg?.answer??'STREAM';
+    el('deliveryMembers').value=(cfg?.reasoningMembers||[]).join(', ');
+    sync();
+  }
+  function read(){
+    const members=el('deliveryMembers').disabled?[]:[...new Set(value('deliveryMembers').split(/[,，\s]+/).filter(Boolean))];
+    if(members.length>128||members.some(m=>!keyPattern.test(m)))throw Error('请填写最多 128 个有效的项目成员标识');
+    return {mode:value('deliveryMode'),reasoning:value(ids[0]),steps:value(ids[1]),answer:value(ids[2]),reasoningMembers:members};
+  }
+  for(const id of [...ids,'deliveryMode','modelRef'])el(id).addEventListener('change',sync);
+  return {load,read};
 })();

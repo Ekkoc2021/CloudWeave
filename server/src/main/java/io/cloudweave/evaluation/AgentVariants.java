@@ -164,6 +164,7 @@ final class AgentVariants {
                 base.skillRef(),
                 base.retrievalRef(),
                 base.memoryRef(),
-                base.studio());
+                base.studio(),
+                base.apiOutput());
     }
 }
