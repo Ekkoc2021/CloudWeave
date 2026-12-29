@@ -7,7 +7,10 @@
   let catalog=[], candidates=[], chosen=[], report, epoch=0;
   const current=seq=>seq===epoch && !tab.hidden && !el('evaluations').hidden;
   const json=obj=>JSON.stringify(obj,null,2);
-  const labels={k:'重复次数',minCases:'最少独立题号',minConsistent:'最低全部通过率',
+  const labels={seed:'抽样种子',similarity:'向量相似阈值',vectorModel:'向量版本',
+    passAt:'通过分',minKappa:'最低一致系数 κ',maxFalsePass:'误放上限',maxFalseReject:'误杀上限',
+    maxPosition:'位置偏差上限',maxSelfGap:'同源分差上限',useUpper95:'使用 95% 上界',
+    low:'低风险配额',medium:'中风险配额',high:'高风险配额',k:'重复次数',minCases:'最少独立题号',minConsistent:'最低全部通过率',
     maxTokensPerSuccess:'每次成功 Token 上限',maxCostPerSuccessNano:'每次成功费用上限（nano）',
     minDetection:'最低检出率',minAccuracy:'最低事实准确率',maxClarifications:'最多澄清次数',
     patience:'用户耐心',minRecallGap:'最短记忆间隔',shouldTransfer:'应转人工',asOf:'证据核对日期'};
@@ -35,16 +38,20 @@
     const box=el('studySettings');box.replaceChildren();
     let config;
     try {config=parse();} catch {return;}
-    for(const [key,x] of Object.entries(config)){
+    const groups=[config];
+    for(const key of ['quota','policy']) {
+      if(config[key] && typeof config[key]==='object' && !Array.isArray(config[key]))groups.push(config[key]);
+    }
+    for(const group of groups)for(const [key,x] of Object.entries(group)){
       const numeric=typeof x==='number', flag=typeof x==='boolean';
       if(!numeric&&!flag&&!labels[key])continue;
       const label=make('label',labels[key]||key);
       const widget=make('input'); widget.type=flag?'checkbox':numeric||x===null?'number':'text';
       if(flag)widget.checked=x;else {widget.value=x??'';widget.step='any';}
       widget.addEventListener('input',()=>{
-        if(flag)config[key]=widget.checked;
-        else if(widget.type==='number')config[key]=widget.value===''?null:Number(widget.value);
-        else config[key]=widget.value;
+        if(flag)group[key]=widget.checked;
+        else if(widget.type==='number')group[key]=widget.value===''?null:Number(widget.value);
+        else group[key]=widget.value;
         input.value=json(config);reset();
       });
       label.append(widget);box.append(label);

@@ -50,6 +50,7 @@ public class EvaluationApi {
                         .copy()
                         .enable(
                                 DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,
+                                DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS,
                                 DeserializationFeature.FAIL_ON_TRAILING_TOKENS,
                                 DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
                         .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
@@ -58,6 +59,9 @@ public class EvaluationApi {
             this.strict
                     .coercionConfigFor(type)
                     .setCoercion(CoercionInputShape.String, CoercionAction.Fail);
+        strict.coercionConfigFor(LogicalType.Boolean)
+                .setCoercion(CoercionInputShape.Integer, CoercionAction.Fail)
+                .setCoercion(CoercionInputShape.Float, CoercionAction.Fail);
         for (var shape :
                 List.of(
                         CoercionInputShape.Integer,

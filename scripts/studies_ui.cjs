@@ -59,9 +59,9 @@ async function main(){
     await page.waitForSelector('#studyKind option[value=MEMORY_LIFECYCLE]',{state:'attached'});
     const modules=await page.locator('#studyKind option').evaluateAll(options=>options.map(x=>x.value));
     const required=['FACTS','MUTATIONS','DIALOGUE','FLOW','TERMINAL','TELEMETRY','MEDIA',
-      'RELIABILITY','OPTIMIZATION','MEMORY_LIFECYCLE'];
+      'RELIABILITY','OPTIMIZATION','MEMORY_LIFECYCLE','QUALITY_CONTROL','JUDGE_CALIBRATION'];
     assert.deepEqual(modules.sort(),required.sort());
-    for(const name of ['FACTS','MUTATIONS','DIALOGUE','FLOW','TERMINAL','TELEMETRY','MEDIA','MEMORY_LIFECYCLE']){
+    for(const name of ['FACTS','MUTATIONS','DIALOGUE','FLOW','TERMINAL','TELEMETRY','MEDIA','MEMORY_LIFECYCLE','QUALITY_CONTROL','JUDGE_CALIBRATION']){
       await by('studyKind').selectOption(name);
       await by('studyFormat').click();
       await by('studySubmit').click();
@@ -72,6 +72,7 @@ async function main(){
     const waitFile=page.waitForEvent('download');
     await by('studyExport').click();
     assert.match((await waitFile).suggestedFilename(),/^study-.*json$/);
+    await by('studyKind').selectOption('MEMORY_LIFECYCLE');
     await checkLifecycle(page,by);
     await by('studyKind').selectOption('RELIABILITY');
     await page.click('#studySources summary');
@@ -94,7 +95,7 @@ async function main(){
       }
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS',modules.length,'modules, 8 example reports, memory correction,',
+    console.log('PASS',modules.length,'modules, 10 example reports, memory correction,',
       process.argv[2]?'two paired memory replays,':'','export, ordered selection, schedule, admission and two widths');
   }finally{await browser.close();}
 }
