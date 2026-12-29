@@ -86,7 +86,7 @@ final class AtomicBilling {
                 end - start,
                 value.lockUs,
                 value.serverUs,
-                explicit ? end - completed[0] : 0);
+                explicit ? end - completed[0] : -1);
         return value.result();
     }
 

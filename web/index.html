@@ -256,6 +256,11 @@
 <div id="opsMetrics"></div>
 <div class="panel stack"><h2>模型尝试与熔断</h2><p id="opsReasons"></p><div class="opsTable" id="opsCircuits"></div>
 <h3>最近 40 次调用与拦截</h3><div class="opsTable" id="opsRecent"></div></div>
+<div class="panel stack">
+ <div class="row"><h2>慢单排查</h2><button type="button" id="opsSlowLoad">查看最慢 20 笔</button></div>
+ <small>在本项目最近 500 笔成功运行中按总耗时排序，独立于上方统计窗口。单位为毫秒。计费只展示该笔最慢的一次操作，数据库时间已包含锁等待。隐式提交无法单独计时，缺失项显示 —。</small>
+ <div id="opsSlowNote" role="status"></div><div class="opsTable" id="opsSlow"></div>
+</div>
 <div class="panel stack"><div class="row"><h2>按日核算</h2><div class="actions"><input type="date" aria-label="UTC 账单日" id="opsDay"><button id="opsQuery">核对</button><button id="opsExport">导出 JSON</button></div></div>
 <p id="opsReconcile"></p><small>按预留时刻归入 UTC 自然日。费率按元 / 百万 Token 展示。缺价按 0 展示，未回执保留预留金额。差额只核对内部账本，供应商折扣、缓存价格及发票需另行核对。</small>
 <div id="opsBill" class="opsTable"></div></div>

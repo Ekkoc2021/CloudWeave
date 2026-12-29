@@ -49,6 +49,26 @@ function opsTable(id,columns,rows){
  }
  target.replaceChildren(table);
 }
+function slowBillingRow(row) {
+ const ms = us => us == null ? null : (us/1000).toFixed(3);
+ const phase = {reserve:'预留',settle:'结算'}[row.peak_phase] ?? '—';
+ return [row.id,row.queue_ms,row.execution_ms,phase,ms(row.billing_us),
+         ms(row.peak_lock_us),ms(row.peak_server_us),ms(row.peak_finish_us),ms(row.acquire_us)];
+}
+listen(el('opsSlowLoad'),'click',async()=>{
+ const button=el('opsSlowLoad');
+ button.disabled=true;
+ el('opsSlow').replaceChildren();
+ text('opsSlowNote','');
+ try {
+   const rows=await api(opsPath+'/tails');
+   opsTable('opsSlow',['运行 ID','排队','执行','最慢计费阶段','该次计费','其中锁等待','数据库内','显式事务收尾','获取连接峰值'],
+     rows.map(slowBillingRow));
+   text('opsSlowNote','共 '+rows.length+' 笔 · '+new Date().toLocaleTimeString());
+ } finally {
+   button.disabled=false;
+ }
+});
 async function opsRefresh(){
  const serial=++opsRequest;
  const d=await api(opsPath+'/overview?minutes='+value('opsWindow'));

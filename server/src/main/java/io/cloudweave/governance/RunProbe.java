@@ -38,8 +38,24 @@ public final class RunProbe implements AutoCloseable {
         if (p == null) return;
         p.operations++;
         p.meter += nanos;
-        p.peakMeter = Math.max(p.peakMeter, nanos);
+        if (nanos > p.peakMeter) {
+            p.peakMeter = nanos;
+            // A compatible (unsegmented) call may supersede a measured call.
+            p.peak = null;
+        }
     }
+
+    // Store the components of the same slowest call, not maxima from different operations.
+    private record Peak(boolean reserve, long lockUs, long serverUs, long finishNanos) {
+        void append(Map<String, Long> values) {
+            values.put("peakIsReserve", reserve ? 1L : 0L);
+            values.put("peakLockUs", lockUs);
+            values.put("peakServerUs", serverUs);
+            if (finishNanos >= 0) values.put("peakFinishUs", finishNanos / 1000);
+        }
+    }
+
+    private Peak peak;
 
     private final Phase reserve = new Phase(), settle = new Phase();
 
@@ -71,8 +87,11 @@ public final class RunProbe implements AutoCloseable {
     static void measure(boolean book, long elapsed, long lockUs, long serverUs, long finish) {
         var probe = LIVE.get();
         if (probe == null) return;
+        boolean slowest = elapsed > probe.peakMeter;
         billing(elapsed);
-        (book ? probe.reserve : probe.settle).record(elapsed, lockUs, serverUs, finish);
+        if (slowest) probe.peak = new Peak(book, lockUs, serverUs, finish);
+        (book ? probe.reserve : probe.settle)
+                .record(elapsed, lockUs, serverUs, Math.max(0, finish));
     }
 
     public static Map<String, Long> snapshot() {
@@ -95,6 +114,7 @@ public final class RunProbe implements AutoCloseable {
                                 p.meter / 1000,
                                 "maxBillingUs",
                                 p.peakMeter / 1000));
+        if (p.peak != null) p.peak.append(metrics);
         p.reserve.append(metrics, "reserve");
         p.settle.append(metrics, "settle");
         return metrics;
