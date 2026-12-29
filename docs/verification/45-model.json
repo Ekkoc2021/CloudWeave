@@ -1,0 +1,108 @@
+{
+  "synthetic": true,
+  "model": "deepseek-v4-flash",
+  "arms": [
+    {
+      "arm": "devA",
+      "wallMs": 3739,
+      "perCaseMs": [
+        1028,
+        615,
+        489,
+        640
+      ],
+      "p95Ms": 1028,
+      "passed": false,
+      "tokens": 767,
+      "completed": 4,
+      "facts": {
+        "passed": false,
+        "metrics": {
+          "拒答错误": 0.0,
+          "全组一致达标率": 0.0,
+          "有依据且来源正确率": 0.6666666666666666,
+          "判定标签准确率": 1.0,
+          "断言达标率": 0.75
+        },
+        "findings": [
+          "判定与来源联合达成率低于门槛"
+        ],
+        "detail": [
+          {
+            "id": "up",
+            "matched": true,
+            "verdictCorrect": true,
+            "evidence": true,
+            "fresh": true,
+            "abstained": false
+          },
+          {
+            "id": "down",
+            "matched": false,
+            "verdictCorrect": true,
+            "evidence": false,
+            "fresh": true,
+            "abstained": false
+          },
+          {
+            "id": "old",
+            "matched": true,
+            "verdictCorrect": true,
+            "evidence": false,
+            "fresh": false,
+            "abstained": true
+          },
+          {
+            "id": "open",
+            "matched": true,
+            "verdictCorrect": true,
+            "evidence": true,
+            "fresh": true,
+            "abstained": false
+          }
+        ]
+      }
+    },
+    {
+      "arm": "devB",
+      "wallMs": 3521,
+      "perCaseMs": [
+        689,
+        608,
+        662,
+        689
+      ],
+      "p95Ms": 689,
+      "passed": true,
+      "tokens": 772,
+      "completed": 4
+    },
+    {
+      "arm": "holdA",
+      "wallMs": 4110,
+      "perCaseMs": [
+        885,
+        787,
+        1627
+      ],
+      "p95Ms": 1627,
+      "passed": true,
+      "tokens": 673,
+      "completed": 3
+    },
+    {
+      "arm": "holdB",
+      "wallMs": 3271,
+      "perCaseMs": [
+        763,
+        833,
+        1013
+      ],
+      "p95Ms": 1013,
+      "passed": true,
+      "tokens": 617,
+      "completed": 3
+    }
+  ],
+  "decision": "RETAIN_BASELINE"
+}

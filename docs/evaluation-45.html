@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 45 Agent 配置优化与留出验证</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153632;--pine:#0b302e;--jade:#126e5c;--slate:#44605b;--edge:#dbe7df;--pale:#edf6ef;--warn:#914121;--sand:#fff0dc}
+html{scroll-padding-top:20px}
+body{margin:0;background:#f4f7f5;color:var(--ink);font:16px/1.78 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;overflow-wrap:anywhere}
+a{color:#0b695c;text-underline-offset:4px}
+button,input{font:inherit}
+button{background:#fff;color:#155848;border:1px solid #aecbc1;border-radius:9px;padding:8px 14px;font-size:14px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#146655;color:white;border-color:#146655}
+:focus-visible{outline:3px solid #db992f;outline-offset:3px}
+aside{position:fixed;inset:0 auto 0 0;width:244px;background:var(--pine);padding:30px 19px;color:#e4f4ec;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.7px;font-weight:700}
+aside small{display:block;margin:12px 0 28px;color:#b1ccb9;letter-spacing:.1em}
+aside a{display:block;color:#deeee5;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
+aside a:hover,aside a[aria-current]{background:#22544d;color:white}
+aside a span{color:#bde78e;margin-right:12px;font:600 13px Consolas,monospace}
+aside hr{margin:22px 0;border:0;border-top:1px solid #35554d}
+main{margin-left:244px;padding:36px clamp(18px,4vw,74px) 70px}
+.paper{max-width:1024px;margin:auto}
+header{position:relative;padding:38px clamp(22px,4.3vw,52px) 36px;background:linear-gradient(115deg,#0f3936,#176458);color:white;border-radius:22px;overflow:hidden}
+header>*{position:relative}
+header svg{position:absolute;width:36%;right:-15px;top:19px;opacity:.65}
+.label{font:600 12px/1.7 Consolas,monospace;letter-spacing:.11em;color:#147461}
+header .label{color:#c7ef9e}
+h1,h2,h3{line-height:1.42;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.25vw,46px);margin:18px 0;max-width:80%}
+header p{color:#e1f3e7;max-width:71%;margin:0}
+header .facts{display:flex;margin-top:27px;gap:14px 34px;flex-wrap:wrap}
+.facts span{font-size:13px;color:#dbeee7}
+.facts b{display:block;font-size:24px;color:#ceef9d;line-height:1.35;letter-spacing:-.03em}
+.facts .stop{color:#ffcd97}
+section{margin:24px 0;background:white;border-radius:18px;border:1px solid var(--edge);padding:clamp(20px,3.3vw,42px);box-shadow:0 3px 9px #092b210c}
+h2{font-size:clamp(23px,2.15vw,32px);margin:9px 0 14px}
+h3{font-size:19px;margin:24px 0 9px}
+p{margin:10px 0 15px}
+code,pre{font:14px/1.6 Consolas,monospace}
+code{background:#ecf4ef;color:#18564d;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px 18px;color:#e7f4f0;background:#113b38;border-radius:9px}
+.note,.lesson{padding:17px 20px;background:var(--pale);border-radius:12px;margin:16px 0}
+.note{font-size:15px;border-left:4px solid #1a8168}
+.warning{background:var(--sand);color:#6f361c;border-color:#c76929}
+.lesson h3{margin:0 0 10px}
+.lesson p:last-child{margin-bottom:0}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 16px}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;list-style:none;padding:0;margin:22px 0}
+.track li{position:relative;border:1px solid #d2e5de;border-radius:12px;background:#f1f9f5;padding:14px}
+.track li:nth-child(even){background:#ecf5fd;border-color:#d5e8f4}
+.track li:last-child{background:#fff5df;border-color:#f2e4c4}
+.track li:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:calc(50% - 18px);font-size:20px;color:#678478}
+.track i{font:600 12px Consolas,monospace;letter-spacing:.04em;color:#387368}
+.track b,.track small{display:block}
+.track small,.minor{font-size:14px;color:var(--slate);line-height:1.6}
+.jump{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--edge);padding-top:14px;margin:18px 0 0}
+.scroll{overflow:auto;max-width:100%;border:1px solid var(--edge);border-radius:12px;margin:15px 0}
+table{border-collapse:collapse;width:100%;min-width:610px;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--edge)}
+th{background:#ecf5f0}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;color:#195648;min-width:120px}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.numbers span{display:block;background:white;border-radius:9px;padding:10px 12px;font-size:13px;color:var(--slate)}
+.numbers b{display:block;font:600 19px/1.6 Consolas,monospace;color:#176451}
+.decision{background:white;border-left:4px solid var(--jade);padding:13px 16px;font-size:15px;border-radius:7px}
+.decision[data-state=bad]{border-color:#ce702c;color:#713d1c}
+details{border:1px solid var(--edge);border-radius:10px;padding:13px 17px;margin:10px 0}
+summary{cursor:pointer;color:#12594d;font-weight:650}
+details p{font-size:15px}
+@media(max-width:1100px){.track{grid-template-columns:1fr 1fr;gap:12px}.track li:not(:last-child)::after{display:none}}
+@media(max-width:850px){aside{position:static;width:auto;padding:14px 18px}.brand{font-size:18px}aside small,aside hr,aside>a{display:none}nav{display:flex;flex-wrap:wrap;margin-top:9px}nav a{font-size:13px;padding:5px 10px 5px 0}aside a span{margin-right:4px}main{margin:0;padding:16px 12px 42px}header{padding:26px}header p,h1{max-width:none}header svg{opacity:.22}header .facts{gap:10px 18px}.facts b{font-size:21px}}
+@media(max-width:530px){.track{grid-template-columns:1fr;gap:22px}.track li:not(:last-child)::after{display:block;content:"↓";left:50%;right:auto;top:auto;bottom:-29px}.numbers{grid-template-columns:1fr 1fr}.lesson{padding:15px;margin-inline:-6px}.reading{grid-template-columns:36px 1fr 85px;gap:8px}.note{padding:13px 15px}.ranking{gap:6px}.controls button{padding:8px 10px}}
+@media print{aside,.controls,input,header svg,footer{display:none}body,main{background:white;margin:0;padding:0;color:#102f2b}header,section{background:white;box-shadow:none;color:inherit;padding:12px}header *,.facts b,.facts .stop{color:#123b31!important}details,pre,.lesson,tr{break-inside:avoid}details>p{display:block}a{color:#153632}table{min-width:auto}.scroll{overflow:visible}}
+</style></head><body>
+<aside>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#bde68e"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#143e38" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
+<small>评测中心　/　第 45 阶段</small><nav aria-label="本课目录">
+<a href="#start"><span>01</span>试验设计</a>
+<a href="#generate"><span>02</span>可控候选</a>
+<a href="#evaluate"><span>03</span>动手算收益</a>
+<a href="#proof"><span>04</span>如何读取报告</a>
+<a href="#bench"><span>05</span>多候选开销</a>
+<a href="#oral"><span>06</span>面试与反例</a></nav><hr><a href="evaluation-44.html">← 第 44 阶段</a><a href="evaluation-32.html">配对评分原理</a><a href="guide.html">返回学习手册</a></aside><main><div class="paper"><header>
+<svg viewBox="0 0 300 200" aria-hidden="true"><path d="M20 34L130 108L240 42M20 156L130 108L240 164" stroke="#afebce" stroke-width="2" fill="none"/><g fill="#c3f192"><circle cx="20" cy="34" r="10"/><circle cx="20" cy="156" r="10"/><circle cx="240" cy="42" r="10"/><circle cx="240" cy="164" r="10"/><circle cx="130" cy="108" r="16"/></g></svg>
+<div class="label">CLOUDWEAVE　/　EVALUATION　45</div>
+<h1>配置改了一项，<br>怎么证明值得换？</h1>
+<p>一版更便宜，另一版响应更快。让开发集决定谁入围，再用独立题验证。如果任务答错了，便宜和快都救不了它。</p>
+<div class="facts"><span><b>1 项</b>每个候选允许的执行差异</span><span><b>2 份</b>事先划分的独立题集</span><span><b>≤ 12 个</b>每份题集的版本数</span><span><b class="stop">0 次</b>自动发布</span></div></header>
+<section id="start"><div class="label">01　/　EXPERIMENT</div><h2>先把“更好”写成可验证的条件</h2>
+<p>假设工单助手已能正确判断受理状态，团队想进一步降低费用。第 37 阶段练过如何用开发题挑提示词。这里沿用 <code>knowledge2 / ext07</code> 的候选搜索思路和第 10 章的复测闭环，再加上服务端发布快照校验、费用与延迟权衡，以及原有逐题门禁。</p>
+<ol class="track"><li><i>01 · PLAN</i><b>先分组定规则</b><small>保留独立题，登记权重和门槛</small></li><li><i>02 · GENERATE</i><b>生成有限候选</b><small>每次只改一项，测试环境采集</small></li><li><i>03 · RANK</i><b>开发集锁定</b><small>先过滤风险，后按正收益排序</small></li><li><i>04 · VALIDATE</i><b>留出集复核</b><small>只验赢家，失败则保留原版</small></li></ol>
+<h3>开发集与留出集分别解决什么问题？</h3>
+<p><b>开发集</b>用来选择配置。<b>留出集</b>用于检验该配置能否应对没参与选择的问题。若两组里都有同一张工单的改写题，第二份结果就可能过于乐观。先按事件、业务来源或时间窗口分组，再在组内改写。</p>
+<div class="note">服务端要求两套题集快照不同、门槛一致。题面会做 Unicode 规范化、大小写转换和空白标点处理。跨两组的同一题号族，包括第 37 阶段的变体，都会被拒绝。语义近似与同一事件的不同描述仍需人工排查。</div>
+</section>
+<section id="generate"><div class="label">02　/　BOUNDED SEARCH</div><h2>从发布快照生成可以执行的小改动</h2>
+<p>先在隔离测试环境准备与目标业务相符的 A 版和开发题。完成一次平台 LIVE 评测。到本课专项选择这一个任务，把示例里的 <code>phase</code> 改为 <code>GENERATE</code>。输出的 <code>proposals</code> 给出字段、操作、改动和复测假设。</p>
+<div class="scroll"><table><thead><tr><th>改变哪项</th><th>受控范围</th><th>复测时看什么</th></tr></thead><tbody>
+<tr><td>timeoutSeconds</td><td>上下各 5 秒，限 5–100 秒。例如 40 秒生成 35 与 45 秒两项供选。</td><td>超时率、慢请求、是否转移到备用路径。等待上限变小不会让模型计算加速。</td></tr>
+<tr><td>topK</td><td>已绑定知识库时上下各 1，限 1–10。</td><td>片段更少有无漏掉有效证据。要证明召回效果，需在两套评测里准备对应金标与必测项。</td></tr>
+<tr><td>instructions</td><td>保留原文，加一个换行，再追加所选固定句。跳过重复句和超过 8,000 字符的组合。</td><td>证据要求是否让该拒答的正确拒答，正常问题有没有被误拒。</td></tr>
+<tr><td>modelRef</td><td>比较时还可使用已有、获授权且固定版本的替代模型快照。生成阶段不会枚举或创建模型。</td><td>复核路由、工具能力、价格和协议支持。建议只引用试过的发布版本。</td></tr>
+</tbody></table></div>
+<h3>创建候选 B、C 后，怎么提交比较？</h3>
+<p>每个候选只应用一个提案。在测试环境按现有流程发布候选版本，保持工具、知识库、资源限制和容错策略等其他执行字段一致。平台会读取实际发布的 AgentSpec 并逐项验证。展示名称和描述允许不同。</p>
+<pre>{"phase":"COMPARE","qualityWeight":0.6,
+ "costWeight":0.2,"latencyWeight":0.2,
+ "minGain":0,"minCases":2}</pre>
+<p>每套题集都在相同的版本顺序下收集完成的 LIVE 任务。两版本只选 <b>A 开发 → B 开发 → A 留出 → B 留出</b>。三版本按下表从左到右、从上到下选择。</p>
+<div class="scroll"><table><thead><tr><th>固定顺序</th><th>原版 A</th><th>候选 B</th><th>候选 C</th></tr></thead><tbody><tr><td>开发题集</td><td>① A 开发</td><td>② B 开发</td><td>③ C 开发</td></tr><tr><td>留出题集</td><td>④ A 留出</td><td>⑤ B 留出</td><td>⑥ C 留出</td></tr></tbody></table></div>
+<p>每列的应用标识和发布版本必须一致。所有任务的裁判选择和版本也需一致。不能混用外部回放或直接提交自报分数。两题仅够跑通教学流程，实际应按业务分布与风险估算所需样本量。</p>
+<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/AgentVariants.java">候选生成与白名单验证</a><a href="../server/src/main/java/io/cloudweave/evaluation/StudyService.java">授权任务和发布快照来源</a><a href="evaluation-37.html">回顾第 37 阶段</a></div>
+</section>
+<section id="evaluate"><div class="label">03　/　TRY THE OBJECTIVE</div><h2>便宜与快，谁能进入复核？</h2>
+<p>先看硬条件。原版和候选都应通过题集门槛，必测项逐题有分，运行号可追溯，有 token 和耗时。原配对门禁、单题任务退化与已记录的返工意见都会拦截。即使任务平均分没变，“修好一题又答错另一题”仍会被拦下。</p>
+<p>对剩余候选计算综合收益。质量项取任务分的绝对差，费用和耗时按两者较大的值归一，限制极端变化的影响。最低收益允许取等，综合收益仍须为正。</p>
+<pre>节省率(a, b) = (a − b) ÷ max(1, a, b)
+收益 = 质量权重 × (候选 task − 原版 task)
+     + 费用权重 × 节省率(原版整批费用, 候选整批费用)
+     + 耗时权重 × 节省率(原版 P95, 候选 P95)</pre>
+<div class="lesson"><h3>手算单测中的三版本对照</h3>
+<p class="minor">这里人为固定两份题集的三版任务分都为 1，便于观察权重。费用单位为 nano，P95 单位为 ms。本例只演示决策，不代表调整超时或模型的实际效果。</p>
+<div class="scroll"><table><thead><tr><th>版本</th><th>费用</th><th>P95</th><th>费用节省</th><th>耗时节省</th></tr></thead><tbody><tr><td>A 原版</td><td>2,000</td><td>100</td><td>—</td><td>—</td></tr><tr><td>B 低费</td><td>1,200</td><td>100</td><td>40%</td><td>0%</td></tr><tr><td>C 低延迟</td><td>2,000</td><td>60</td><td>0%</td><td>40%</td></tr></tbody></table></div>
+<div class="controls"><button aria-pressed="true">费用优先</button><button aria-pressed="false">速度优先</button><button aria-pressed="false">平衡两项</button><button aria-pressed="false">B 留出超支</button></div>
+<div class="numbers"><span>质量 / 费用 / 时延<b id="weight">0.6 / 0.3 / 0.1</b></span><span>最低收益<b id="minimum">0.12</b></span><span>开发锁定<b id="winner">B</b></span></div>
+<svg width="100%" viewBox="0 0 560 131" role="img" aria-label="两个候选的开发集综合收益比较">
+<g font-size="18" fill="#254f45"><text x="10" y="35">B</text><text x="10" y="86">C</text>
+<rect x="40" y="11" width="415" height="34" rx="7" fill="#d5e8dd"/><rect x="40" y="62" width="415" height="34" rx="7" fill="#d5e8dd"/>
+<rect x="40" y="11" id="barB" width="415" height="34" rx="7" fill="#227466"/><rect x="40" y="62" id="barC" width="138" height="34" rx="7" fill="#326f95"/>
+<text x="477" y="35" id="valueB">0.12</text><text x="477" y="86" id="valueC">0.04</text>
+<text x="40" y="122" font-size="14">0</text><text x="455" y="122" text-anchor="end" font-size="14">收益 0.12</text></g></svg>
+<div class="decision" id="verdict" role="status" data-state="ok">B 的收益为 0.3 × 0.4 = 0.12，达到预先设定的门槛。留出也达到 0.12，提交人工复核。</div></div>
+<p>演示里的四个按钮代表四次独立的教学假设。实际试验应先登记权重与最小收益，再收集留出结果。看到结果后反复换权重，等于把留出题泄漏给了调参过程。</p>
+</section>
+<section id="proof"><div class="label">04　/　READ THE RESULT</div><h2>先锁赢家，失败就保留原版</h2>
+<p><code>development</code> 列出每个候选的变更、分数、阻断理由和收益。硬门槛不满足时 <code>gain</code> 留空。无合格候选或最高收益并列时 <code>lockedRelease</code> 和 <code>holdout</code> 都为空，保留原版。</p>
+<p>只有唯一赢家进入留出验证。验证通过才生成 <code>REVIEW_ONLY</code> 和 <code>review</code> 建议，标明实际发布快照的单项差异。留出超支、低于收益线或出现单题退化，一律 <code>RETAIN_BASELINE</code>。按顺序再试第二名，会让留出题参与选优。</p>
+<div class="note warning"><b>留出隔离的边界</b>　服务端会读取所有已选批次以核验结构。候选排序只用开发分，留出打分仅对已锁定版本执行。本功能没有跨实验封存题集，也阻止不了人在其他页面看结果。正式验证应由独立人员保管留出集、记录试验方案，并安排新的盲测。</div>
+<p>建议进入复核后，先对照基线和锁定版本检查实际配置差异，再查看原批次的退化题、裁判记录和失败原因，安排重复实验。平台采集的费用与 token 包括裁判，耗时来自目标运行。若模型或路由变了，即使配置只改一行，也要排查隐藏变量。</p>
+<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/OptimizationModule.java">收益与单赢家验证</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalReports.java">复用原配对门禁</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalCapture.java">费用和时延口径</a></div></section>
+<section id="bench"><div class="label">05　/　LOCAL LAB</div><h2>比较 12 个版本要多长时间？</h2>
+<p>在同一台本机上，每套 32 道合成题，预先构造任务明细与报告。计时从读取内存里的上下文开始，包含快照对照、结构检查、配对评分、排序与赢家验证。</p>
+<div class="scroll"><table><thead><tr><th>版本数，含 A</th><th>共选任务</th><th>P50 · μs</th><th>P95 · μs</th></tr></thead><tbody><tr><td>2</td><td>4</td><td>139.528</td><td>222.313</td></tr><tr><td>6</td><td>12</td><td>309.481</td><td>478.387</td></tr><tr><td>12</td><td>24</td><td>605.541</td><td>764.256</td></tr></tbody></table></div>
+<p>12 轮预热后六序交错记录 18 轮，每格平均 16 次。这里的 P95 为 18 个轮均值中的最大值。选择 12 版本共需 24 批 × 32 题 = 768 条样本。真正消耗预算的模型采集、数据库读写、原始报告构造和网络均没有计入，不能用表里数字估算整场实验成本或服务并发。</p>
+<div class="jump"><a href="verification/45-lab.txt">完整计时与审查</a><a href="../server/src/test/java/io/cloudweave/evaluation/OptimizationModuleTest.java">十组功能用例</a><a href="../server/src/test/java/io/cloudweave/evaluation/OptimizationBench.java">复跑微基准</a></div></section>
+<section id="oral"><div class="label">06　/　INTERVIEW</div><h2>面试时如何解释选择？</h2>
+<details open><summary>为什么不直接让模型写新提示词并部署？</summary><p>任意改写可能意外删除拒答和授权要求。这里先用固定后缀与有界数值变体缩小搜索范围，再根据试过的快照核查完整配置。即使收益通过，也要走原有审批，避免把评分器偏好当成业务成功。</p></details>
+<details><summary>为什么费用降了 40%，收益只有 0.12？</summary><p>质量没变化，延迟没变化，只有费用项起作用。费用权重 0.3 乘以节省率 0.4 等于 0.12。它是这份试验方案下的综合收益，不能解释为任务正确率提升 12 个百分点。</p></details>
+<details><summary>只有两道题就能宣称 P95 改善吗？</summary><p>两道题的最近秩 P95 就是较慢的一次。网络抖动也会改变排序。正式实验要按业务场景分层、在相同时间窗口交错运行、重复采样，并检查失败率与尾延迟分布。当前模块没有统计显著性检验。</p></details>
+<details><summary>如何降低多次比较带来的偶然性？</summary><p>先规定候选集和收益线，锁定规则后只复核一个版本。曾被用于反复筛选的留出题退回开发集。最终由独立人员在更新的一份题上复核，避免只挑有利批次。</p></details>
+<div class="jump"><a href="guide.html">回学习手册</a><a href="evaluation-46.html">继续第 46 阶段 →</a></div></section>
+</div><section><h2>实际模型为什么没有入选？</h2><p>固定 deepseek-v4-flash 与同一提示词，只把超时从 40 秒改到 35 秒。开发集四题，原版首轮三题严格通过，候选四题通过。原版未达到 0.8 任务门槛，价格也未配置。系统保留基线，要求先复查证据。若费用权重大于零，零金额不推定为省钱。</p><p>独立三题两臂都完成，P95 为 1627 与 1013 毫秒。调用均远短于两个超时值，差异不能归因于超时改动。这些留出数据仅作教学复盘，未用于反复挑参数。<a href="verification/45-model.json">查看四批观测</a></p></section></main><script>
+const buttons=[...document.querySelectorAll('.controls button')], get=id=>document.getElementById(id);
+const outcomes=[get('verdict').textContent,'C 的时延节省 40%，乘以 0.3 得 0.12，开发与留出都满足，提交人工复核。','B 和 C 同为 0.08，开发集并列。保留原版，不查看留出分数。','仍锁定 B。留出费用 1,000,002 超过预算 1,000,000，保留原版，不改选 C。'];
+buttons.forEach((button,i)=>button.onclick=()=>{
+  const fee=[.3,.1,.2,.3][i],time=.4-fee;
+  buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+  get('weight').textContent='0.6 / '+fee.toFixed(1)+' / '+time.toFixed(1);
+  get('minimum').textContent=i===2?'0':'0.12';
+  get('winner').textContent=['B','C','并列','B'][i];
+  [fee,time].forEach((w,j)=>{const k='BC'[j];get('bar'+k).setAttribute('width',String(415*w/.3));get('value'+k).textContent=(.4*w).toFixed(2)});
+  get('verdict').textContent=outcomes[i];get('verdict').dataset.state=i<2?'ok':'bad';
+});
+</script><div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;padding:1.4em"><a href="evaluation-44.html">← 第 44 课</a><a href="guide.html#roadmap">回到学习地图</a><a href="evaluation-46.html">第 46 课 →</a></div></body></html>
