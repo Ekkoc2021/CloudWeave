@@ -45,6 +45,7 @@ button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;
 <h3>把故障放进演练</h3><p>独立故障场景用必失败的模拟模型检验 TRIPPED、后续任务回稳定版与人工停止。另做摘流。实例 A 拒收新请求并返回 503，存活探针继续成功，B 接手新任务，恢复后双实例均就绪。未制造真实客户请求，也没有验证物理主机故障。</p></div>
 <a href="verification/54-release.json">模拟准入记录</a> · <a href="../scripts/evaluation_release_drill.py">复演脚本</a> · <a href="../deploy/production/runbook.md">操作手册</a></section>
 <section id="capacity" class="exercise"><small>04　/　最终版本一小时饱和压测</small><h2>第 39 分钟有没有再次出现尖峰？</h2>
+<p><b>后续复验</b>　本节保留首次失败的 60 分钟记录。<a href="telecom-cases.html#transport">追踪这 15 次失败、四种连接方式和新版本 65 分钟长测</a>。后一次 93,275 笔三方对账一致，另有第 52 分钟尾延迟需要继续治理。</p>
 <p>横轴是 60 个一分钟窗口，每根柱子表示一个窗口内成功请求的 P99。橙色标出发生失败的窗口。点击或用键盘选择具体分钟。总 P99 从所有成功样本的毫秒直方图重新计算，不能平均 60 个 P99。</p>
 <div id="timeline" aria-label="每分钟成功工单 P99"></div><output class="rule" id="moment" aria-live="polite"></output>
 <div class="trip"><div><span class="number">23.54 单 / 秒</span>84,770 成功，15 失败</div><div><span class="number">843 / 1036 ms</span>全程 P95 与 P99</div><div><span class="number">第 51 分钟</span>最慢窗口 P99 为 1329 ms</div></div>

@@ -101,8 +101,35 @@ async function practice(page) {
   await page.fill('#turns','2');
   assert.match(await text('load'),/12.00/);
 
+  await pick('socket','close');
+  assert.match(await text('wireSteps'),/Connection: close/);
+  await pick('socket','reuse');
+  assert.match(await text('wireFinding'),/中间代理/);
+  await pick('socket','legacy');
+  assert.match(await text('wireFinding'),/风险窗口/);
+  assert.match(await text('naturalFinding'),/21806.*4 次失败/);
+  assert.match(await text('perfRows'),/25.896/);
+  await pick('group','1');
+  assert.match(await text('perfRows'),/3105/);
+  await pick('group','2');
+  assert.match(await text('perfRows'),/3129/);
+  assert.equal(await page.locator('#httpMinutes span').count(),60);
+  await page.click('#httpFail');
+  assert.match(await text('httpWindow'),/第 7 分钟.*失败 1 单/);
+  await page.click('#httpWorst');
+  assert.match(await text('httpWindow'),/第 51 分钟.*1329/);
+  await pick('period','new');
+  assert.equal(await page.locator('#httpMinutes span').count(),65);
+  assert.ok(await page.isDisabled('#httpFail'));
+  await page.click('#httpWorst');
+  assert.match(await text('httpWindow'),/第 52 分钟.*2518/);
+  await page.locator('#httpMinute').press('ArrowRight');
+  assert.match(await text('httpWindow'),/第 53 分钟/);
+  assert.match(await text('tailRows'),/555.408/);
+  assert.match(await text('longDecision'),/通过.*93275/);
+
   const scripts = new Set();
-  for (const topic of ['home','sla','noc']) {
+  for (const topic of ['home','sla','noc','http']) {
     await pick('talk',topic);
     for (const mode of ['short','long','board']) {
       await pick('mode',mode);
@@ -114,7 +141,7 @@ async function practice(page) {
       assert.ok((await hint.innerText()).length>20);
     }
   }
-  assert.equal(scripts.size,9);
+  assert.equal(scripts.size,12);
   await page.locator('details').evaluateAll(ns => ns.forEach(n => n.open=true));
   await layout(page);
 }
@@ -137,7 +164,7 @@ async function main() {
         assert.ok(await page.locator('a[href="'+book+'"]').count());
         await layout(page);
       }
-      console.log('PASS',width,'offline exercises, nine speeches, layout, links and four study entrances');
+      console.log('PASS',width,'offline exercises, transport and twelve speeches, layout, links and four study entrances');
     }
     assert.deepEqual(errors,[]);
   } finally {

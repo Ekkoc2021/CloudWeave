@@ -14,6 +14,8 @@
 
 **首次使用**　[从三题回放走到上线核验](docs/evaluation-start.html) · [22 篇参考资料与 39 项基线审查](docs/evaluation-review.html) · [40 个面试场景与追问](docs/evaluation-scenarios.html) · [整体回归记录](docs/verification/evaluation-review.txt)
 
+**查单故障复盘**　[15 次失败与 65 分钟复验](docs/telecom-cases.html#transport) · [从连接复用到计费锁的面试追问](docs/evaluation-business.html#transport) · [自测与审查](docs/verification/transport-review.txt)
+
 **运营商业务实训**　[从宽带催修、专线合同到网络故障升级](docs/telecom-cases.html) · [面试白板与追问](docs/telecom-cases.html#interview) · [复现实验与审查](docs/verification/telecom-review.txt)
 
 **从一张工单讲到上线**　[面试实战与技术决策](docs/evaluation-business.html) · [52 题集隔离与裁判校准](docs/evaluation-52.html) · [53 单因素选型](docs/evaluation-53.html) · [54 质量告警、压测与模拟发布](docs/evaluation-54.html) · [告警与月报接口](docs/evaluation-alerts.openapi.json)

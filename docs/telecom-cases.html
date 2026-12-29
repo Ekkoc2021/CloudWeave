@@ -47,8 +47,17 @@ dl{margin:0}dt{font-weight:700;color:var(--tone,var(--green));margin-top:12px}dd
 @media(max-width:780px){.top{position:static}nav{gap:7px 12px}nav b{width:100%}.pair,.trio,.paths,.route{grid-template-columns:1fr}.paths{gap:20px}.paths>div:not(:last-child):after{content:'↓';right:auto;left:18px;top:auto;bottom:-27px}.route{gap:2px}.route i{justify-self:center;transform:rotate(90deg)}.matrix table{min-width:510px}.window{flex-wrap:wrap}body{font-size:15px}html{scroll-padding-top:14px}.lab pre{font-size:.82rem}h3{font-size:1.16rem}}
 @media print{.top,.pills,button{display:none}main,footer{width:100%}section,header{background:#fff;color:#122b3b;border:0}header *{color:#122b3b!important}details>*{display:block!important}h2,h3,summary{break-after:avoid}.lab,.pair,.matrix{break-inside:avoid}.matrix{overflow:visible}pre{color:#142d3d;background:#eaf1f3}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-input[type=number]{display:block;width:100%;min-width:0;font:inherit;padding:7px;border:1px solid #94adb9;border-radius:7px}#speech{white-space:pre-line}#serialBar{background:#71879e}.lab h4{margin:22px 0 14px}#candidates{margin-top:12px}</style></head>
-<body><div class="top"><nav><b>CloudWeave　/　运营商业务实训</b><a href="#map">架构</a><a href="#home">宽带</a><a href="#sla">专线</a><a href="#noc">网络值班</a><a href="#launch">上线</a><a href="#interview">面试</a><a href="#evidence">证据</a></nav></div>
+input[type=number]{display:block;width:100%;min-width:0;font:inherit;padding:7px;border:1px solid #94adb9;border-radius:7px}#speech{white-space:pre-line}#serialBar{background:#71879e}.lab h4{margin:22px 0 14px}#candidates{margin-top:12px}.httpMinutes{display:flex;gap:2px;align-items:end;height:144px;background:repeating-linear-gradient(#e7eef1 0 1px,transparent 1px 36px);border-bottom:1px solid #a3b1b8;margin:20px 0 14px}
+.httpMinutes span{background:#347582;min-width:1px;flex:1;cursor:pointer}
+.httpMinutes .missed{background:#c96219}
+.httpMinutes .picked{box-shadow:0 0 0 2px #162e46;position:relative}
+#httpMinute{display:block;accent-color:#00665b;width:100%;min-height:32px}
+#httpFail:disabled{pointer-events:none;opacity:.55}
+#transport{--tone:#135767;--wash:#e3f2f5}
+#transport .paths{font-size:.94rem}
+@media(max-width:540px){.httpMinutes{gap:1px}#transport table{min-width:590px}}
+</style></head>
+<body><div class="top"><nav><b>CloudWeave　/　运营商业务实训</b><a href="#map">架构</a><a href="#home">宽带</a><a href="#sla">专线</a><a href="#noc">网络值班</a><a href="#launch">上线</a><a href="#transport">故障复盘</a><a href="#interview">面试</a><a href="#evidence">证据</a></nav></div>
 <main><header><div class="eyebrow">FIELD NOTES　 /　 基于第 54 阶段版本</div>
 <h1>客户问“几点能修好”<br>三支团队该怎么答？</h1>
 <p>同一句话，坐席要查进度，政企经理要核对合同，网络值班员要判断是否升级。跟着三个独立案例，把 Agent 配置、评测和上线放回具体的业务决定里。</p>
@@ -230,7 +239,7 @@ POST /v1/workflow-runs/{flowId}/decisions</pre></details>
 <li>实例维护。摘流的 A 拒绝新请求并返回 503，仍然存活。B 接手请求，恢复后两个实例都就绪。这只演练了单实例退出。两副本仍在同一台主机，不能据此推断整机失效时业务可用。</li></ol>
 <p><a href="../scripts/evaluation_release_drill.py">模拟准入脚本</a>　<a href="verification/54-release.json">首次与新环境复验</a></p></details>
 <h3>历史演练 · 为什么不承诺“每秒上千个工单”？</h3>
-<p>下列数据来自第 54 阶段同版本的独立实验，未在本轮重复长压。单台小主机上两个 Java 容器各 1 个 CPU、656 MiB，数据库限 1.4 个 CPU、640 MiB。准入并发上限 12，12 路闭环完成工具发现、授权查单、跨副本 SSE 和终态回查，模型和工单服务为模拟服务。与本轮只绑定一个工具的教学应用也不是同一个负载。</p>
+<p>下列数据来自第 54 阶段的原始实验。<a href="#transport">新版本的 65 分钟复验</a>单独列出。单台小主机上两个 Java 容器各 1 个 CPU、656 MiB，数据库限 1.4 个 CPU、640 MiB。准入并发上限 12，12 路闭环完成工具发现、授权查单、跨副本 SSE 和终态回查，模型和工单服务为模拟服务。与本轮只绑定一个工具的教学应用也不是同一个负载。</p>
 <div class="trio"><div class="soft"><span class="big">23.54 单/秒</span>3600.413 秒成功 84,770 单，另有 15 次失败。按成功请求计算 P99 为 1,036 ms。</div><div class="soft"><span class="big">98 / 180</span>每秒发起 30 次的 6 秒短测成功 98 次，另 82 次被限流。在 15 次/秒档，90 次均完成。</div><div class="soft"><span class="big">1,428 请求/秒</span>评测控制台 180 秒内完成 257,026 次混合 GET。它不需要执行一次真实工单查询。</div></div>
 <div class="lab"><h3>容量推演 · 客户端报的是工单数，平台算的是请求数</h3>
 <div class="pair"><label>高峰每分钟工单数（假设）<input id="orders" type="number" value="120" min="1" max="100000" step="1"></label><label>每单调用助手次数<input id="turns" type="number" value="3" min="1" max="100" step="1"></label></div>
@@ -240,15 +249,86 @@ POST /v1/workflow-runs/{flowId}/decisions</pre></details>
 <ol><li>客户端只留下 AssertionError。先按运行终态对账。用两台机器的钟直接截取，少了 32 条成功。按两批请求之间的空档重新核对，服务端同样是 84,770 成功、15 失败。生产建议用贯通的请求标识，不依赖时间碰巧对齐。</li>
 <li>失败码为 HTTP_UNAVAILABLE。执行约 191–401 ms，远低于该操作配置的 2500 ms。通用码还可能涵盖连接异常或服务端错误。未结算记录为零不能解释失败原因。</li>
 <li>保持同一 JAR，短连接 → 复用 → 短连接。每成功单新增主动连接约 6 → 5 → 6。三组分别失败 1/3008、0/8767、1/3065。复用组吞吐 24.33 单/秒，低于两组短连接的 24.93 与 25.45。</li>
-<li>决定先增加脱敏原因分类和业务侧接收凭据，再做等长复验。现有窗口是 2、6、2 分钟，网络计数器也不是逐请求证据。复用值得验证，当前不能说故障已修复。零错误检查继续阻断。</li></ol>
+<li>当时决定先增加脱敏原因分类和业务侧接收凭据，再做等长复验。现有窗口是 2、6、2 分钟，网络计数器也不是逐请求证据。复用值得验证，当前不能说故障已修复。零错误检查继续阻断。</li></ol>
 <div class="jump"><a href="evaluation-54.html#capacity">按分钟复查</a><a href="verification/54-reconcile.json">数据库核对</a><a href="verification/54-network.json">连接实验</a><a href="verification/54-release.json">模拟准入</a><a href="../deploy/production/runbook.md">值班与回退手册</a></div></section>
+<section id="transport">
+<div class="eyebrow">04 B　/　查单事故复盘　·　从现象到复验</div>
+<h2>十五次失败，为什么不先加重试？</h2>
+<p class="answer"><strong>坐席看到的现象</strong>　“多数时候能查到，偶尔提示暂不可用。客户再问时，到底是没有派修，还是我们没拿到结果？”</p>
+<p>值班时先让坐席回原系统查证，保留“状态暂时无法核实”的口径。这里模拟的是查询失败。真实派修状态没有改变，不能根据这次异常告诉客户工单不存在，也不能自动派一张新单。</p>
+<div class="trio"><div class="soft"><strong>旧资料能证明</strong><p>84,785 次中 15 次失败，约万分之 1.77。两副本分别记录 8 次和 7 次。数据库都报 HTTP_UNAVAILABLE，没有未结算预留。</p></div><div class="soft"><strong>新实验能复现</strong><p>工单服务已经发完上个响应，客户端把连接交回池里，另一个调用借走它。对端准备关连接，不再处理第二个请求。</p></div><div class="soft"><strong>不能追认的部分</strong><p>旧记录没有调用编号、异常类型和下游接收记录。复现同类故障后，仍不能把旧 15 单逐一判成 EOF。网络计数器也包含其他连接。</p></div></div>
+<h3>第一步　让一笔失败能从数据库追到工单服务</h3>
+<div class="paths">
+<div><b>平台运行</b><p>用 runId 对回数据库终态。一次运行可能含多个工具调用。</p></div>
+<div><b>出站查询</b><p>每次授权通过后生成随机 callId。只把这个编号传给下游。</p></div>
+<div><b>接收记录</b><p>工单模拟服务进入 POST 处理函数才计数。另看同一编号是否重复出现。</p></div>
+<div><b>交叉检查</b><p>用 callId 比对接收与故障日志。导出聚合计数，移除原始标识。</p></div>
+</div>
+<details><summary>拿到一条脱敏记录，怎么读？</summary>
+<pre id="failureLine"></pre>
+<p>这是放大实验的一条样本，已去掉运行和调用编号。status 为 0 表示 Java 没收到 HTTP 响应头，headersMs 为 -1 表示没有可用的首部耗时。EOF 表示读到了流末尾。仅凭 EOF 无法判断业务侧有没有处理。要继续找下游接收和完成凭据。</p>
+<p>例子中的 elapsedMs 是一次 HTTP 调用耗时。历史 191–401 ms 是整个工作线程执行耗时。两者都要和同一条链路的时间点配合使用。传输日志不输出请求内容、鉴权字段、响应或异常原文。外层仍用原错误码驱动既有熔断规则。</p>
+<div class="matrix"><table><thead><tr><th>先看到的信号</th><th>再找一条证据</th><th>接下来怎么做</th></tr></thead><tbody>
+<tr><td>429 或 5xx</td><td>已有响应头，核对对端配额、错误分布</td><td>保护下游，核实限额与服务健康</td></tr>
+<tr><td>CONNECT_TIMEOUT / DEADLINE</td><td>有无响应头，连接建立与整体预算</td><td>看连接、排队和服务时间，再调预算</td></tr>
+<tr><td>EOF / SOCKET / IO</td><td>调用编号、接收记录、连接何时关闭</td><td>先排查连接的关闭与复用时序，结果未知时查证</td></tr>
+<tr><td>HTTP_REJECTED / TOOL_OUTPUT</td><td>校验账号范围、请求契约与响应上限</td><td>停止自动重放，按拒绝或输出不合规处理</td></tr>
+</tbody></table></div></details>
+<h3>第二步　把罕见故障放慢看</h3>
+<div class="lab">
+<h4>同一条 TCP 连接，前一个响应结束之后发生了什么？</h4>
+<div class="pills"><button data-socket="legacy">旧回包</button><button data-socket="close">显式关闭</button><button data-socket="reuse">持续复用</button></div>
+<div id="wireSteps" class="paths"></div><output id="wireFinding" aria-live="polite" class="explain"></output>
+<p class="brief">图解展示允许发生的一种时序。旧回包采用 HTTP/1.0 和 Content-Length，服务端发完整个响应后准备关闭。实测的 JDK 客户端可能在关闭信号到达前把连接借给下一次调用。只看 TCP 连接已建立，无法确认对端还会读下一条请求。</p>
+</div>
+<p>验证办法是在模拟服务写完响应后等 4 毫秒，再以 MSG_PEEK 查看同一连接上是否已有下一个合成请求的编号。只观察，不消费它。再核对该编号有没有进入实际处理函数。诊断刻意放大了竞态，正常压测关闭这段延迟和探针。</p>
+<div class="matrix"><table><thead><tr><th>对照</th><th>请求数</th><th>失败</th><th>在旧连接看到且未处理</th><th>处理函数收到</th></tr></thead><tbody id="triggerRows"></tbody></table></div>
+<p>本机探针只测 Java 与模拟 POST 的传输。双副本还经过模型、授权、数据库和事件流，不能把两类失败率相加。双副本的 51 条失败全部与数据库及调用日志关联，48 条 EOF、3 条一般 I/O 错误。43 条有旧连接上的直接证据，另外 8 条只能确认没有进入处理函数。显式关闭组保留 4 毫秒等待，1,366 次全部完成。</p>
+<div class="warning" id="naturalFinding"></div>
+<h3>第三步　按同一把尺子选方案</h3>
+<p>固定 JAR、模拟任务、配额、数据库与双副本资源，按 A → B → C → D → D → C → B → A 运行。每窗两分钟，每次换一对新模拟服务。下表按总成功数除以实际秒数算吞吐，合并成功请求的直方图重算分位数。可拆回单轮查看顺序的影响。</p>
+<div class="pills"><button data-group="both">合并两轮</button><button data-group="1">正序</button><button data-group="2">逆序</button></div>
+<div class="matrix"><table><thead><tr><th>回包策略</th><th>成功 / 失败</th><th>单/秒</th><th>P50 / P95 / P99 ms</th><th>连接/成功单</th><th>CPU ms/成功单</th></tr></thead><tbody id="perfRows"></tbody></table></div>
+<p class="brief">连接是两个网络命名空间的 TCP 主动建连增量，包含模型等其他请求。CPU 汇总两个 Java、两个模拟服务和数据库的容器用量，含后台工作和采集开销。共享主机、热身与库规模变化都会影响耗时。没有按两轮微小差距给方案作普遍排名。</p>
+<div class="pair"><div class="soft"><strong>如果只追求这次的吞吐</strong><p>B 两轮合并 25.896 单/秒，P95 为 716 ms，适合仍需短连接的对端。每单仍约 6 个新连接。旧方式 A 在 5,807 单中没有失败，单凭短测挑不出问题。</p></div>
+<div class="soft"><strong>本次选 D 做最终长测</strong><p>D 在模拟服务上保持 HTTP/1.1 连接，并用 TCP_NODELAY 及时发送小块数据。每单约 5 个新连接，P99 为 925 ms。相比 B 吞吐低约 4.4%，P99 低 41 ms。两组 CPU 几乎相同。普通复用 C 的尾延迟与吞吐均不占优。</p></div></div>
+<details><summary>如果企业接口不归我们改，怎样配置和回退？</summary>
+<p>先和接口负责人确认连接语义。能改对端就让它真正持续服务，或者在将要关连接的响应中显式声明关闭。本轮 TCP_NODELAY 改在模拟工单服务。Java 没有替第三方服务器改变协议。</p>
+<p>无法改对端时，运维可以在既有 <code>cw.enterprise.http</code> 中，仅给存在问题的只读操作增加一项。默认 SHARED 继续复用。ISOLATED 为每次查询建独立客户端，结束后关闭，避免借到上次的连接。以下仅展示要修改的字段，保留原有白名单、身份、超时等配置。按实例滚动重启，出现资源紧张时回退该字段并把异常路径交给人工。</p>
+<pre>connection-mode: ISOLATED</pre>
+<div class="matrix"><table><thead><tr><th>本机旧对端</th><th>延迟</th><th>失败 / 请求</th><th>两轮墙钟秒数</th></tr></thead><tbody id="clientRows"></tbody></table></div>
+<p>本机四路合成请求，次序为共享、隔离、隔离、共享。耗时包含 Java 进程启动和测试服务器退出。隔离模式增加客户端和握手开销，仅作为兼容手段。这组数据不能推断企业 HTTPS 的真实成本。没有打开全局 POST 重发开关。</p></details>
+<h3>第四步　用最终镜像连续跑，回看每一分钟</h3>
+<div class="matrix"><table><thead><tr><th>批次</th><th>成功 / 失败</th><th>单/秒</th><th>P50 / P95 / P99 ms</th><th>失败比例</th></tr></thead><tbody id="hourRows"></tbody></table></div>
+<div class="lab"><h4>每分钟成功请求的 P99</h4>
+<div class="pills"><button data-period="old">第 54 阶段原始一小时</button><button data-period="new">最终版本</button></div>
+<div id="httpMinutes" class="httpMinutes"></div>
+<label for="httpMinute">拖动或按方向键选分钟</label>
+<input type="range" min="1" max="60" value="1" id="httpMinute">
+<output id="httpWindow" class="answer" aria-live="polite"></output>
+<div class="flex"><button id="httpWorst">最慢一分钟</button><button id="httpFail">下一个失败窗口</button></div>
+<p class="brief">两组使用相同的纵轴尺度，橙色代表这一分钟出现过失败。P99 只统计成功请求，失败单另列。窗口按客户端完成时间划分。最后一分钟含在途收尾。</p></div>
+<div id="longDecision" class="warning"></div>
+<p>取相同的前 60 分钟比较，成功吞吐约提升 1.7%，P50 从 468 降到 458 毫秒，P99 从 1,036 降到 1,013 毫秒，P95 却从 843 升到 850 毫秒。旧批有收尾的 0.413 秒，新批仍在继续。两次跨时段、非独占机器，差值不能全归给连接优化。本次确认的是查单链路在给定负载下通过了零错误复验。</p>
+<h3>第 52 分钟还有一个问题</h3>
+<p>第 54 阶段最差一分钟的 P99 是 1,329 ms。新版本第 52 分钟达到 2,518 ms。客户端可能受网络和事件流影响，所以我又从 93,275 笔运行里按数据库时间重算。服务端同一分钟的 P99 也很高。把排队与执行拆开看。</p>
+<div class="matrix"><table><thead><tr><th>服务端分钟</th><th>笔数</th><th>排队 P99</th><th>执行 P99</th><th>计费峰值 P99</th><th>服务端整体 P99</th></tr></thead><tbody id="tailRows"></tbody></table></div>
+<p class="brief">用首个运行创建时间作起点，按完成时刻分组。耗时均为毫秒。计费取每笔最慢的一次计费操作，再在该分钟求 P99。客户端按本地完成时刻分组。不同分位数的样本未必是同一笔，不能相加。</p>
+<div class="pair"><div class="soft"><strong>哪些信号一起变差？</strong><p>服务端耗时至少 1.5 秒的 23 笔集中在约 3.3 秒内。8 笔排队超过 1 秒，12 笔有单次计费耗时超过 500 ms，10 笔计费锁等待峰值超过 500 ms。三类有重叠。最大锁等待 880.462 ms。</p></div>
+<div class="soft"><strong>能排除什么，下一步看什么？</strong><p>该分钟工作线程单次获取数据库连接最多 1.214 ms，没有连接池超时。不能把 2,518 ms 归因于工单工具超时。计费锁和排队同时放大，谁先阻塞仍不明确。下次在慢窗触发时同步采集数据库等待事件、阻塞会话和容器调度指标。</p></div></div>
+<p><a href="verification/transport-timeline.json">逐分钟分段与慢单统计</a>　<a href="../scripts/transport_timeline.py">核验 SQL</a>　<a href="verification/transport-release.json">模拟上线记录</a></p>
+<details><summary>发布演练还要检查哪些边界？</summary>
+<p>同一镜像演练了两个发布版。提前晋级被拦，合成账号落在桶 3，阈值 4%，两个副本各完成一次候选查单。工具顺序都为 search_tools → biz_joint。独立故障演练触发自动切回，人工停止试验。A 摘流后新任务收到 503，B 能接手，恢复后双实例就绪。带工具的计划申请仍返回 400。单独的基础 CHAT 助手通过三次 LIVE 后 CI 才放行。整个过程没有接入外部客户。</p>
+<p>试点时先对少量获准账号核对工具接收次数、错误类别、尾延迟和 CPU。若再现漏单、重复、越权或查证结果未知，停止自动回复，回到原系统人工核实。回退应用不能改变外部服务的连接语义。切回时还需核对下游配置和在途请求。</p></details>
+<div class="jump"><a href="../server/src/main/java/io/cloudweave/tool/HttpAttempt.java">故障分类</a><a href="../scripts/http_boundary_probe.py">本机复现</a><a href="../scripts/transport_audit.py">三方对账</a><a href="verification/transport-controls.json">等长窗口</a><a href="verification/transport-saturation.json">最终原始记录</a><a href="verification/transport-review.txt">自测与审查</a><a href="#interview">试讲故障复盘</a></div>
+</section>
 <section id="interview"><div class="eyebrow">05　/　面试练习</div><h2>只讲一件事，直到面试官相信你的选择</h2>
 <p>先选一个你实际复现过的场景。把页面滚到证据之前，试着自己讲。可以直接说明这是用合成数据完成的技术验证。没接过生产系统就不要声称处理过真实故障、节省过客服人力或降低了投诉率。</p>
 <details open><summary>开场两分钟 · 先把三个场景讲成一个项目</summary>
 <p>“我做的是给多条业务线用的 Agent 配置平台和评测中心。业务线保留自己的前端，后台按发布版本调接口。为了验证这套设计，我用合成数据做了一组催修演练。客户问几点能修好，背后其实有三份不同的事实。工单能说明派修进度，合同能说明目标时限，网管和值班人员才能确认实际恢复情况。把这三件事混在一起，助手就可能拿一句真话作出错误承诺。</p>
 <p>所以我把权限交给服务端，合同归属交给可配置的证据规则，涉及升级的决定交给工作流和审批人。评测也分开做。先看工具请求有没有越权，再看资料能不能支持答复，最后看审批路径能不能核对。最值得复盘的是西区合同。换提示词后两份报告都过了，但新答复省掉了从何时起算，还多用了约三成半的 token。我的发布建议是先保留人工确认，把限定语补进验收题，再用新合同验证。”</p>
 <p class="brief">三例是三个独立实验。面试时选你亲手复现过的一条深入讲，说明哪部分由你完成。若被问到上线规模，用第 54 阶段模拟数据交代机器、负载、失败数和未放行的原因。</p></details>
-<div class="lab"><div class="pills" id="speakers"><button data-talk="home">宽带坐席</button><button data-talk="sla">政企合同</button><button data-talk="noc">网络值班</button></div>
+<div class="lab"><div class="pills" id="speakers"><button data-talk="home">宽带坐席</button><button data-talk="sla">政企合同</button><button data-talk="noc">网络值班</button><button data-talk="http">15 次失败复盘</button></div>
 <div class="pills" id="duration"><button data-mode="short">30 秒概述</button><button data-mode="long">90 秒复盘</button><button data-mode="board">5 分钟白板</button></div>
 <output class="answer" id="speech" aria-live="polite"></output><h4 id="challenge"></h4><details id="hint"><summary>我讲完了，查看参考回答</summary><p id="response"></p></details></div>
 <h3>面试官从业务追到代码，怎么接？</h3>
@@ -260,8 +340,9 @@ POST /v1/workflow-runs/{flowId}/decisions</pre></details>
 <section id="evidence"><div class="eyebrow">06　/　从代码重跑一次</div><h2>离线看结果，或在自己的隔离环境中复演</h2>
 <p>本文件内置案例数据，断网可用。所有按钮只切换本地记录、展示配置或做算术。下载的其他 JSON 供审计使用，打开本页无需启动服务。</p>
 <pre>python -B scripts/telecom_cases.py
-python -B scripts/evaluation_evidence.py</pre>
-<p>第一条命令核对三例、换库复验记录与页面，第二条核对历史长压。历史长压会显示 BLOCKED，表示资料一致但零错误要求没通过。需要亲自跑接口时，先按<a href="verification/telecom-review.txt">自测记录中的隔离步骤</a>启动服务。默认不调用外部模型。</p>
+python -B scripts/evaluation_evidence.py
+python -B scripts/transport_evidence.py</pre>
+<p>第一条命令核对三例、换库复验记录与页面，第二条核对历史长压，第三条核对本次复验、原始直方图、慢单和模拟上线。历史长压会显示 BLOCKED，表示资料一致但零错误要求没通过。需要亲自跑接口时，先按<a href="verification/telecom-review.txt">自测记录中的隔离步骤</a>启动服务。默认不调用外部模型。</p>
 <div class="trio"><div class="soft"><strong>01 · 只读工具</strong><p><a href="../scripts/telecom_home.py">实现</a>　<a href="verification/telecom-home.json">八条回答</a></p></div>
 <div class="soft"><strong>02 · 专线证据</strong><p><a href="../scripts/telecom_rag.py">实现</a>　<a href="verification/telecom-rag.json">原始数据</a></p></div>
 <div class="soft"><strong>03 · 审批与恢复</strong><p><a href="../scripts/telecom_flow.py">实现</a>　<a href="verification/telecom-workflow.json">原始数据</a></p></div></div>
@@ -411,12 +492,20 @@ capacity();
 
 
 const rehearsal = {
+  http:{
+    short:['我在双副本做合成查单长测，一小时失败 15 次。先查了超时，失败却都远早于截止时间。补上调用编号后，用旧方式自然复现了 4 次，都没进下游处理函数。再用受控实验看到下一个请求落到即将关闭的连接。修正模拟服务的连接管理后，65 分钟完成 93,275 单，三方对账一致。',
+      '可以说原来 15 次的根因都查清了吗？','不可以。原来只记了统一错误码。新实验定位了一条可复现的故障路径，解释力很强。旧请求缺少逐次证据。'],
+    long:['客服查单偶发失败，最危险的是把查不到结果解释成没有派修。我先把客户端的 15 次失败和服务端对账，发现都落在 HTTP 工具边界，完整工作线程耗时最长也只有 401 毫秒，远小于 2500 毫秒预算。我给每次出站调用生成独立编号，记录异常分类和收到响应头的时间，再向模拟工单服务核对接收记录。旧方式自然复现了四次，都在响应头之前失败。我故意把响应结束到断开连接之间的窗口加宽 4 毫秒，51 次失败中有 43 次能看到新的请求编号落到了上一条连接。只加显式关闭头就不再复现。接着做八轮等长对照。考虑 P99 和连接开销，我选持续复用并优化小包发送。65 分钟完成 93,275 单，三个计数一致。不过第 52 分钟尾延迟仍高，真实客户流量没有放行。',
+      '为什么不选吞吐最高的方案？','显式关闭每秒约 25.90 单，复用加 TCP_NODELAY 每秒约 24.76 单。为少一次主动建连和较低的 P99，我接受了约 4.4% 的短测吞吐差距。要根据对端是否支持持续连接、业务目标和长测结果再决定。'],
+    board:['0–1 分钟　画业务前端、Java 两个实例、模拟工单服务和数据库。先定义三种计数与零错误检查。\n1–2 分钟　画两条时间线。标出前一响应结束、连接入池、第二个 POST 和对端关闭。指出超时假设与 0–1 毫秒失败矛盾。\n2–3 分钟　讲同样等待 4 毫秒，只改关闭头。区分 51 次失败、43 次直接观察与历史 15 次。\n3–4 分钟　列 ABCD 四种方案，按吞吐、P99、主动建连和 CPU 解释代价。讲清对端修复与 Java 兼容开关。\n4–5 分钟　用第 52 分钟的 23 笔慢单反问“没有失败就可以上线吗”。补充灰度、回退与人工接管。',
+      '为什么工作线程 P99 和排队 P99 加起来大于服务端 P99？','两个 P99 未必对应同一个请求。应先按每笔运行的完成时间减创建时间算总耗时，再对这些总耗时取分位数。计费操作还包含在执行里面，不能重复相加。']
+  },
   home:{
     short:['我用合成宽带工单验证了两个风险。第一，模型可能把账户改掉，所以入口授权后，发请求前还要再核对参数。七次不合规尝试都没到下游。第二，查对状态也可能答错话。八条答复里字面规则误拦两条、漏放两条。所以先让坐席确认，不自动回复。',
       '你说的七次都是 403 吗？','六次入口返回 403。另一次入口合法，模拟模型改变账户，运行中失败。下游计数没有增加。'],
     long:['客户问今天能否修好。业务系统知道已派修，但没给出完工时间。我把需求拆成有权查、查对单、说得准。只看状态用表单更简单，Agent 用来解释追问。坐席后端传入可信工单范围，平台固定只读工具和输入映射。实验逐项撤掉工单、账户、两个区域的授权，再给空区域和未知区域，都是 403。另一次模拟模型改账户，在执行阶段被拦。我还要看下游实际收到几次，避免表面失败却发出了请求。然后我发现工具评测通过也不能代表答复安全。回放同一状态的八句话，“不能保证今天修好”被误判，“今晚肯定能恢复”反而漏过。两类各错一半。我保留规则用于提示，把最终答复交给坐席，下一步用独立质检人员和未见过的题确认风险。',
       '工具 LIVE 和回答 REPLAY 可以合并成一次端到端成功吗？','LIVE 的 OK 只说明工具链走通。REPLAY 用预先写好的答案检验判分方法。还要用获准的工单状态、真实生成和独立标签验证从查单到答复的完整链路。'],
-    board:['0–1 分钟　画客户、坐席后端、平台和工单系统。圈出谁认证、谁授权、谁拿下游凭据。\n1–2 分钟　写四个资源对象。走一遍跨区输入，再改一次账户，指出两处拦截位置。\n2–3 分钟　把 LIVE 工具轨迹和 REPLAY 八句分栏，在白板写下各两条误拦和漏放。\n3–4 分钟　用 15 次历史失败讲排障。先对账，再看错误码与耗时，最后对比短连接、复用和切回。说明观测不足。\n4–5 分钟　解释何时退回人工，下一轮如何验证请求没有越权、答复没有承诺。留出题不能从这八句里抽。',
+    board:['0–1 分钟　画客户、坐席后端、平台和工单系统。圈出谁认证、谁授权、谁拿下游凭据。\n1–2 分钟　写四个资源对象。走一遍跨区输入，再改一次账户，指出两处拦截位置。\n2–3 分钟　把 LIVE 工具轨迹和 REPLAY 八句分栏，在白板写下各两条误拦和漏放。\n3–4 分钟　用 15 次历史失败讲排障。先对账，再说明如何从模拟下游的接收编号找出关闭竞态。\n4–5 分钟　解释何时退回人工，下一轮如何验证请求没有越权、答复没有承诺。留出题不能从这八句里抽。',
       '如果只给一个监控图，你会看什么？','先看按运行标识关联的授权结果、工具发出次数和下游接收次数。出现未授权却有接收记录要立刻停用工具。错误承诺还需独立质检，不能从 HTTP 成功率得到。']
   },
   sla:{
@@ -449,5 +538,103 @@ function speak() {
 bind('talk',key => {topic = key; speak();});
 bind('mode',key => {mode = key; speak();});
 speak();
+</script>
+<script id="transportData" type="application/json">{"old":{"success":84770,"p50":468,"p95":843,"p99":1036,"failed":15,"sent":84785,"seconds":3600.413,"perSecond":23.545,"errorPct":0.01769,"opens":null,"cpuMs":null},"oldMinutes":[[1279,0,1065],[1406,0,891],[1465,0,939],[1503,0,829],[1513,0,880],[1519,0,924],[1508,1,1001],[1549,0,894],[1546,0,869],[1559,0,910],[1496,0,887],[1566,0,891],[1507,0,981],[1124,0,956],[1578,1,822],[1539,0,842],[1577,1,929],[1465,0,920],[1496,0,891],[1484,0,920],[1439,0,979],[1338,0,998],[1421,0,893],[1557,0,860],[1322,0,1327],[1042,1,1220],[1397,1,938],[1498,0,967],[1525,0,863],[1411,0,1274],[1081,1,1277],[1377,0,984],[1421,0,1151],[1186,1,991],[1516,1,877],[1502,0,902],[1508,0,984],[1575,1,984],[1291,0,1179],[1082,1,1195],[1404,0,940],[1103,0,1192],[1275,0,1225],[1374,0,1003],[1335,1,960],[1406,0,931],[1415,0,924],[1518,0,859],[1390,0,1019],[1425,1,1252],[1195,0,1329],[1389,0,1046],[1442,1,935],[1371,0,940],[1176,1,1009],[1502,1,953],[1513,0,961],[1475,0,946],[1372,0,969],[1522,0,958]],"newMinutes":[[1389,0,996],[1414,0,883],[1550,0,958],[1590,0,987],[1461,0,952],[1521,0,1000],[1197,0,979],[1535,0,823],[1570,0,901],[1517,0,847],[1479,0,963],[1515,0,923],[1168,0,1035],[1517,0,1091],[1548,0,932],[1547,0,924],[1477,0,975],[1541,0,981],[1447,0,1011],[1285,0,1068],[1357,0,985],[1517,0,964],[1579,0,1042],[1462,0,1054],[1572,0,924],[1340,0,976],[1283,0,1159],[1557,0,935],[1457,0,974],[1572,0,985],[1412,0,1051],[1232,0,1006],[1414,0,1012],[1509,0,966],[1487,0,962],[1339,0,1042],[1232,0,1344],[1358,0,990],[1545,0,987],[1476,0,1001],[1468,0,1531],[1165,0,1133],[1486,0,971],[1561,0,980],[1453,0,1036],[1552,0,932],[1356,0,994],[1251,0,1032],[1525,0,943],[1440,0,991],[1512,0,938],[1160,0,2518],[1352,0,962],[1390,0,1036],[1497,0,1013],[1439,0,951],[1280,0,1074],[1369,0,922],[1505,0,1037],[1478,0,1009],[1449,0,1069],[1160,0,1053],[1499,0,946],[1514,0,932],[1446,0,1000]],"natural":{"success":21802,"p50":454,"p95":816,"p99":947,"failed":4,"sent":21806,"seconds":900.447,"perSecond":24.212,"errorPct":0.01834,"opens":6.0017,"cpuMs":82.569,"reasons":{"EOF":3,"IO":1},"previous":0},"final":{"success":93275,"p50":458,"p95":851,"p99":1012,"failed":0,"sent":93275,"seconds":3900.371,"perSecond":23.914,"errorPct":0.0,"opens":5.0008,"cpuMs":82.146,"reasons":{},"previous":0},"firstHour":{"success":86207,"p50":458,"p95":850,"p99":1013,"failed":0,"sent":86207,"seconds":3600.0,"perSecond":23.946,"errorPct":0.0,"opens":null,"cpuMs":null},"groups":[{"success":5807,"p50":463,"p95":807,"p99":977,"failed":0,"sent":5807,"seconds":241.061,"perSecond":24.089,"errorPct":0.0,"opens":6.0009,"cpuMs":87.784},{"success":6234,"p50":441,"p95":716,"p99":966,"failed":0,"sent":6234,"seconds":240.73,"perSecond":25.896,"errorPct":0.0,"opens":6.0,"cpuMs":83.108},{"success":5711,"p50":452,"p95":846,"p99":997,"failed":0,"sent":5711,"seconds":240.765,"perSecond":23.72,"errorPct":0.0,"opens":5.0014,"cpuMs":84.063},{"success":5963,"p50":454,"p95":788,"p99":925,"failed":0,"sent":5963,"seconds":240.871,"perSecond":24.756,"errorPct":0.0,"opens":5.0013,"cpuMs":83.109}],"tests":{"x":{"success":1295,"p50":514,"p95":837,"p99":975,"failed":51,"sent":1346,"seconds":60.4,"perSecond":21.44,"errorPct":3.789,"opens":6.1575,"cpuMs":118.616,"reasons":{"EOF":48,"IO":3},"previous":43},"y":{"success":1366,"p50":493,"p95":842,"p99":1032,"failed":0,"sent":1366,"seconds":60.372,"perSecond":22.626,"errorPct":0.0,"opens":6.0,"cpuMs":101.402,"reasons":{},"previous":0},"a1":{"success":2702,"p50":489,"p95":839,"p99":1018,"failed":0,"sent":2702,"seconds":120.381,"perSecond":22.445,"errorPct":0.0,"opens":6.0,"cpuMs":93.176,"reasons":{},"previous":0},"b1":{"success":3105,"p50":445,"p95":710,"p99":945,"failed":0,"sent":3105,"seconds":120.38,"perSecond":25.793,"errorPct":0.0,"opens":6.0,"cpuMs":83.952,"reasons":{},"previous":0},"c1":{"success":2848,"p50":456,"p95":840,"p99":993,"failed":0,"sent":2848,"seconds":120.398,"perSecond":23.655,"errorPct":0.0,"opens":5.0014,"cpuMs":85.855,"reasons":{},"previous":0},"d1":{"success":2923,"p50":461,"p95":808,"p99":963,"failed":0,"sent":2923,"seconds":120.388,"perSecond":24.28,"errorPct":0.0,"opens":5.0014,"cpuMs":83.636,"reasons":{},"previous":0},"d2":{"success":3040,"p50":450,"p95":758,"p99":894,"failed":0,"sent":3040,"seconds":120.483,"perSecond":25.232,"errorPct":0.0,"opens":5.0013,"cpuMs":82.601,"reasons":{},"previous":0},"c2":{"success":2863,"p50":450,"p95":852,"p99":1008,"failed":0,"sent":2863,"seconds":120.367,"perSecond":23.786,"errorPct":0.0,"opens":5.0014,"cpuMs":82.28,"reasons":{},"previous":0},"b2":{"success":3129,"p50":435,"p95":717,"p99":1004,"failed":0,"sent":3129,"seconds":120.35,"perSecond":25.999,"errorPct":0.0,"opens":6.0,"cpuMs":82.27,"reasons":{},"previous":0},"a2":{"success":3105,"p50":442,"p95":736,"p99":919,"failed":0,"sent":3105,"seconds":120.68,"perSecond":25.729,"errorPct":0.0,"opens":6.0016,"cpuMs":83.092,"reasons":{},"previous":0}},"arm":"reuse","probe":[{"mode":"legacy","holdMs":0,"sent":1200,"received":1196,"unique":1196,"failed":4,"outcomes":{"ok":1196,"EOFException":4},"seenOnPreviousSocket":0,"seenAndMissing":0,"examples":[]},{"mode":"explicit","holdMs":0,"sent":1200,"received":1200,"unique":1200,"failed":0,"outcomes":{"ok":1200},"seenOnPreviousSocket":0,"seenAndMissing":0,"examples":[]},{"mode":"keep","holdMs":0,"sent":1200,"received":1200,"unique":1200,"failed":0,"outcomes":{"ok":1200},"seenOnPreviousSocket":0,"seenAndMissing":0,"examples":[]},{"mode":"legacy","holdMs":4,"sent":1200,"received":602,"unique":602,"failed":598,"outcomes":{"ok":602,"EOFException":598},"seenOnPreviousSocket":597,"seenAndMissing":597,"examples":[[5,10],[6,9],[7,13],[11,15],[12,18]]},{"mode":"explicit","holdMs":4,"sent":1200,"received":1200,"unique":1200,"failed":0,"outcomes":{"ok":1200},"seenOnPreviousSocket":0,"seenAndMissing":0,"examples":[]},{"mode":"keep","holdMs":4,"sent":1200,"received":1200,"unique":1200,"failed":0,"outcomes":{"ok":1200},"seenOnPreviousSocket":1192,"seenAndMissing":0,"examples":[]}],"client":[{"mode":"legacy","holdMs":0,"sent":1200,"received":1192,"unique":1192,"failed":8,"outcomes":{"ok":1192,"EOFException":7,"IOException":1},"seenOnPreviousSocket":0,"seenAndMissing":0,"examples":[],"client":"shared","elapsedMs":9059},{"mode":"legacy","holdMs":0,"sent":1200,"received":1200,"unique":1200,"failed":0,"outcomes":{"ok":1200},"seenOnPreviousSocket":0,"seenAndMissing":0,"examples":[],"client":"isolated","elapsedMs":9847},{"mode":"legacy","holdMs":0,"sent":1200,"received":1200,"unique":1200,"failed":0,"outcomes":{"ok":1200},"seenOnPreviousSocket":0,"seenAndMissing":0,"examples":[],"client":"isolated","elapsedMs":9800},{"mode":"legacy","holdMs":0,"sent":1200,"received":1198,"unique":1198,"failed":2,"outcomes":{"ok":1198,"EOFException":2},"seenOnPreviousSocket":0,"seenAndMissing":0,"examples":[],"client":"shared","elapsedMs":8966},{"mode":"legacy","holdMs":4,"sent":1200,"received":602,"unique":602,"failed":598,"outcomes":{"ok":602,"EOFException":598},"seenOnPreviousSocket":598,"seenAndMissing":598,"examples":[[6,9],[5,12],[7,11],[8,10],[15,17]],"client":"shared","elapsedMs":9264},{"mode":"legacy","holdMs":4,"sent":1200,"received":1200,"unique":1200,"failed":0,"outcomes":{"ok":1200},"seenOnPreviousSocket":0,"seenAndMissing":0,"examples":[],"client":"isolated","elapsedMs":9863},{"mode":"legacy","holdMs":4,"sent":1200,"received":1200,"unique":1200,"failed":0,"outcomes":{"ok":1200},"seenOnPreviousSocket":0,"seenAndMissing":0,"examples":[],"client":"isolated","elapsedMs":9813},{"mode":"legacy","holdMs":4,"sent":1200,"received":602,"unique":602,"failed":598,"outcomes":{"ok":602,"EOFException":598},"seenOnPreviousSocket":598,"seenAndMissing":598,"examples":[[6,9],[7,10],[5,11],[8,12],[14,18]],"client":"shared","elapsedMs":9259}],"example":{"slot":"a","mode":"SHARED","reason":"EOF","httpStatus":0,"headersMs":-1,"elapsedMs":8,"handled":0,"previousSocket":true},"hourGate":true,"jar":"6f5a2c655b8a3f58ae836db7d96fe85f07264ee743022c2e6b5352e99f3f7c73","tail":[{"minute":51,"n":1512,"queue_p99":368.38,"worker_p99":597.09,"server_p99":888.81,"server_max":1213.85,"slow":0,"bill":72.972},{"minute":52,"n":1160,"queue_p99":785.06,"worker_p99":2007.71,"server_p99":2413.83,"server_max":3062.54,"slow":23,"bill":555.408},{"minute":53,"n":1353,"queue_p99":424.29,"worker_p99":552.01,"server_p99":903.42,"server_max":975.61,"slow":0,"bill":52.653}]}</script>
+<script>
+(() => {
+  const t = JSON.parse($('transportData').textContent);
+  const socket = {
+    legacy:['返回完整响应','没有声明关闭','新 POST 借到旧连接','对端关闭，未处理',
+      '风险窗口出现在“读完响应”和“得知连接已关闭”之间。即使首个请求已经成功，下一笔也可能读到 EOF。'],
+    close:['返回完整响应','Connection: close','客户端不再借出','新 POST 另建连接',
+      '明确告诉客户端本连接将关闭。这次只改变一个响应头，保留相同的诊断延迟。'],
+    reuse:['HTTP/1.1 回包','保留当前连接','新 POST 复用','对端继续读请求',
+      '复用要求双端配合。若连接被中间代理提前关闭，仍然要处理结果不确定的情况。']
+  };
+  function explain(key) {
+    choose('socket',key);
+    const list = $('wireSteps');
+    list.replaceChildren();
+    socket[key].slice(0,4).forEach((s,i) => add(add(list,'div',''),'b',(i+1)+'　'+s));
+    write('wireFinding',socket[key][4]);
+  }
+  bind('socket',explain);
+  explain('legacy');
+  const event = t.example;
+  write('failureLine',['mode','reason','httpStatus','headersMs','elapsedMs','handled','previousSocket']
+    .map(k => k+'='+event[k]).join('  '));
+  for (const [i,title] of [[0,'旧方式，未注入'],[3,'旧方式，加 4 ms'],[4,'显式关闭，加 4 ms'],[5,'复用，加 4 ms']]) {
+    const x = t.probe[i];
+    row('triggerRows',['本机 · '+title,x.sent,x.failed,i===0?'未观察':x.seenAndMissing,x.received]);
+  }
+  for (const [k,name] of [['x','旧方式'],['y','显式关闭']]) {
+    const x = t.tests[k];
+    row('triggerRows',['双副本 · '+name+'，加 4 ms',x.sent,x.failed,x.previous,x.success]);
+  }
+  const n = t.natural;
+  write('naturalFinding','去掉 4 毫秒等待和探针，用旧方式再跑 15 分钟。'+n.sent+' 次中有 '+n.failed+
+    ' 次失败（'+n.errorPct+'%），其中 '+n.reasons.EOF+' 次 EOF，'+n.reasons.IO+
+    ' 次一般 I/O 错误。四次都只用了 0–1 ms，没有收到响应头，也没有进入模拟工单处理函数。结合控制实验，关闭时序是最有证据支持的解释。自然负载没有打开旧连接探针，不能为这四次逐笔证明字节去向。');
+  function comparison(key) {
+    choose('group',key);
+    $('perfRows').replaceChildren();
+    ['A　旧方式','B　显式关闭','C　普通复用','D　复用 + TCP_NODELAY'].forEach((title,i) => {
+      const x = key==='both' ? t.groups[i] : t.tests['abcd'[i]+key];
+      row('perfRows',[title,x.success+' / '+x.failed,x.perSecond,[x.p50,x.p95,x.p99].join(' / '),x.opens,x.cpuMs]);
+    });
+  }
+  bind('group',comparison);
+  comparison('both');
+  for (const hold of [0,4]) {
+    for (const mode of ['shared','isolated']) {
+      const a = t.client.filter(v => v.client===mode && v.holdMs===hold);
+      const sum = k => a.reduce((n,r) => n+r[k],0);
+      row('clientRows',[mode.toUpperCase(),hold+' ms',sum('failed')+' / '+sum('sent'),(sum('elapsedMs')/1000).toFixed(2)]);
+    }
+  }
+  for (const [name,x] of [['原始一小时',t.old],['新版本前 60 分钟',t.firstHour],['新版本完整 '+t.newMinutes.length+' 分钟',t.final]]) {
+    row('hourRows',[name,x.success+' / '+x.failed,x.perSecond,[x.p50,x.p95,x.p99].join(' / '),x.errorPct+'%']);
+  }
+  for (const x of t.tail) {
+    row('tailRows',[x.minute,x.n,x.queue_p99,x.worker_p99,x.bill,x.server_p99]);
+  }
+  let current;
+  const scale = Math.max(...t.oldMinutes.concat(t.newMinutes).map(w => w[2]));
+  const slider = $('httpMinute');
+  function minute(index) {
+    slider.value = String(index+1);
+    const [success,failed,p99] = current[index];
+    Array.from($('httpMinutes').children).forEach((bar,i) => bar.classList.toggle('picked',i===index));
+    write('httpWindow','第 '+(index+1)+' 分钟　成功 '+success+' 单，失败 '+failed+' 单，P99 为 '+p99+' ms。');
+  }
+  function render(period) {
+    choose('period',period);
+    current = period==='old'? t.oldMinutes : t.newMinutes;
+    const container = $('httpMinutes');
+    container.replaceChildren();
+    current.forEach((w,i) => {
+      const bar = add(container,'span','');
+      bar.style.height = Math.max(1,w[2]/scale*100)+'%';
+      bar.title = '第 '+(i+1)+' 分钟';
+      bar.classList.toggle('missed',w[1]>0);
+      bar.onclick = () => minute(i);
+    });
+    slider.max = current.length;
+    $('httpFail').disabled = !current.some(w => w[1]);
+    minute(0);
+  }
+  slider.oninput = () => minute(Number(slider.value)-1);
+  $('httpWorst').onclick = () => minute(current.findIndex(w => w[2]===Math.max(...current.map(v => v[2]))));
+  $('httpFail').onclick = () => {
+    const i = current.findIndex((r,i) => r[1]>0 && i>=Number(slider.value));
+    minute(i<0 ? current.findIndex(w => w[1]>0) : i);
+  };
+  bind('period',render);
+  render('old');
+  const x = t.final;
+  write('longDecision','最终版本 · '+(t.hourGate?'本批零错误检查通过':'本批零错误检查未通过')+'。成功 '+x.success+
+    ' 单，失败 '+x.failed+' 单。每成功单新增主动连接约 '+x.opens+' 个，五个容器累计消耗 '+x.cpuMs+
+    ' CPU 毫秒/成功单。模拟工单服务按编号核对，重复接收与未追踪均为零。没有把原来的一小时数据改成通过。');
+})();
 </script>
 </body></html>
