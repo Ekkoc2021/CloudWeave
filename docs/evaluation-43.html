@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 43 从调用链到外部回放</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153632;--pine:#0b302e;--jade:#126e5c;--slate:#44605b;--edge:#dbe7df;--pale:#edf6ef;--warn:#914121;--sand:#fff0dc}
+html{scroll-padding-top:20px}
+body{margin:0;background:#f4f7f5;color:var(--ink);font:16px/1.78 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;overflow-wrap:anywhere}
+a{color:#0b695c;text-underline-offset:4px}
+button,input{font:inherit}
+button{background:#fff;color:#155848;border:1px solid #aecbc1;border-radius:9px;padding:8px 14px;font-size:14px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#146655;color:white;border-color:#146655}
+:focus-visible{outline:3px solid #db992f;outline-offset:3px}
+aside{position:fixed;inset:0 auto 0 0;width:244px;background:var(--pine);padding:30px 19px;color:#e4f4ec;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.7px;font-weight:700}
+aside small{display:block;margin:12px 0 28px;color:#b1ccb9;letter-spacing:.1em}
+aside a{display:block;color:#deeee5;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
+aside a:hover,aside a[aria-current]{background:#22544d;color:white}
+aside a span{color:#bde78e;margin-right:12px;font:600 13px Consolas,monospace}
+aside hr{margin:22px 0;border:0;border-top:1px solid #35554d}
+main{margin-left:244px;padding:36px clamp(18px,4vw,74px) 70px}
+.paper{max-width:1024px;margin:auto}
+header{position:relative;padding:38px clamp(22px,4.3vw,52px) 36px;background:linear-gradient(115deg,#0f3936,#176458);color:white;border-radius:22px;overflow:hidden}
+header>*{position:relative}
+header svg{position:absolute;width:36%;right:-15px;top:19px;opacity:.65}
+.label{font:600 12px/1.7 Consolas,monospace;letter-spacing:.11em;color:#147461}
+header .label{color:#c7ef9e}
+h1,h2,h3{line-height:1.42;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.25vw,46px);margin:18px 0;max-width:80%}
+header p{color:#e1f3e7;max-width:71%;margin:0}
+header .facts{display:flex;margin-top:27px;gap:14px 34px;flex-wrap:wrap}
+.facts span{font-size:13px;color:#dbeee7}
+.facts b{display:block;font-size:24px;color:#ceef9d;line-height:1.35;letter-spacing:-.03em}
+.facts .stop{color:#ffcd97}
+section{margin:24px 0;background:white;border-radius:18px;border:1px solid var(--edge);padding:clamp(20px,3.3vw,42px);box-shadow:0 3px 9px #092b210c}
+h2{font-size:clamp(23px,2.15vw,32px);margin:9px 0 14px}
+h3{font-size:19px;margin:24px 0 9px}
+p{margin:10px 0 15px}
+code,pre{font:14px/1.6 Consolas,monospace}
+code{background:#ecf4ef;color:#18564d;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px 18px;color:#e7f4f0;background:#113b38;border-radius:9px}
+.note,.lesson{padding:17px 20px;background:var(--pale);border-radius:12px;margin:16px 0}
+.note{font-size:15px;border-left:4px solid #1a8168}
+.warning{background:var(--sand);color:#6f361c;border-color:#c76929}
+.lesson h3{margin:0 0 10px}
+.lesson p:last-child{margin-bottom:0}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 16px}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;list-style:none;padding:0;margin:22px 0}
+.track li{position:relative;border:1px solid #d2e5de;border-radius:12px;background:#f1f9f5;padding:14px}
+.track li:nth-child(even){background:#ecf5fd;border-color:#d5e8f4}
+.track li:last-child{background:#fff5df;border-color:#f2e4c4}
+.track li:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:calc(50% - 18px);font-size:20px;color:#678478}
+.track i{font:600 12px Consolas,monospace;letter-spacing:.04em;color:#387368}
+.track b,.track small{display:block}
+.track small,.minor{font-size:14px;color:var(--slate);line-height:1.6}
+.jump{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--edge);padding-top:14px;margin:18px 0 0}
+.scroll{overflow:auto;max-width:100%;border:1px solid var(--edge);border-radius:12px;margin:15px 0}
+table{border-collapse:collapse;width:100%;min-width:610px;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--edge)}
+th{background:#ecf5f0}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;color:#195648;min-width:120px}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.numbers span{display:block;background:white;border-radius:9px;padding:10px 12px;font-size:13px;color:var(--slate)}
+.numbers b{display:block;font:600 19px/1.6 Consolas,monospace;color:#176451}
+.decision{background:white;border-left:4px solid var(--jade);padding:13px 16px;font-size:15px;border-radius:7px}
+.decision[data-state=bad]{border-color:#ce702c;color:#713d1c}
+details{border:1px solid var(--edge);border-radius:10px;padding:13px 17px;margin:10px 0}
+summary{cursor:pointer;color:#12594d;font-weight:650}
+details p{font-size:15px}
+@media(max-width:1100px){.track{grid-template-columns:1fr 1fr;gap:12px}.track li:not(:last-child)::after{display:none}}
+@media(max-width:850px){aside{position:static;width:auto;padding:14px 18px}.brand{font-size:18px}aside small,aside hr,aside>a{display:none}nav{display:flex;flex-wrap:wrap;margin-top:9px}nav a{font-size:13px;padding:5px 10px 5px 0}aside a span{margin-right:4px}main{margin:0;padding:16px 12px 42px}header{padding:26px}header p,h1{max-width:none}header svg{opacity:.22}header .facts{gap:10px 18px}.facts b{font-size:21px}}
+@media(max-width:530px){.track{grid-template-columns:1fr;gap:22px}.track li:not(:last-child)::after{display:block;content:"↓";left:50%;right:auto;top:auto;bottom:-29px}.numbers{grid-template-columns:1fr 1fr}.lesson{padding:15px;margin-inline:-6px}.reading{grid-template-columns:36px 1fr 85px;gap:8px}.note{padding:13px 15px}.ranking{gap:6px}.controls button{padding:8px 10px}}
+@media print{aside,.controls,input,header svg,footer{display:none}body,main{background:white;margin:0;padding:0;color:#102f2b}header,section{background:white;box-shadow:none;color:inherit;padding:12px}header *,.facts b,.facts .stop{color:#123b31!important}details,pre,.lesson,tr{break-inside:avoid}details>p{display:block}a{color:#153632}table{min-width:auto}.scroll{overflow:visible}}
+</style></head><body>
+<aside>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#bde68e"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#143e38" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
+<small>评测中心　/　第 43 阶段</small><nav aria-label="本课目录">
+<a href="#start"><span>01</span>先看一条请求</a>
+<a href="#flow"><span>02</span>还原耗时与交接</a>
+<a href="#wire"><span>03</span>导入与回放</a>
+<a href="#audit"><span>04</span>错误和隐私边界</a>
+<a href="#bench"><span>05</span>三档规模对照</a>
+<a href="#oral"><span>06</span>面试与反例</a></nav><hr><a href="evaluation-42.html">← 第 42 阶段</a><a href="evaluation-32.html">配对评分原理</a><a href="guide.html">返回学习手册</a></aside><main><div class="paper"><header>
+<svg viewBox="0 0 300 200" aria-hidden="true"><path d="M20 34L130 108L240 42M20 156L130 108L240 164" stroke="#afebce" stroke-width="2" fill="none"/><g fill="#c3f192"><circle cx="20" cy="34" r="10"/><circle cx="20" cy="156" r="10"/><circle cx="240" cy="42" r="10"/><circle cx="240" cy="164" r="10"/><circle cx="130" cy="108" r="16"/></g></svg>
+<div class="label">CLOUDWEAVE　/　EVALUATION　43</div>
+<h1>外部助手为什么说<br>这张工单已处理？</h1>
+<p>把一次请求的调用树拆开，找到哪一步调了工具，哪些证据能复用，以及哪种缺失会让整批停止导出。</p>
+<div class="facts"><span><b>4 步</b>本地 SDK 合成样例</span><span><b>60 ms</b>请求整体耗时</span><span><b>1 次</b>跨助手交接</span><span><b class="stop">0 次</b>由本模块发起的工具调用</span></div></header>
+<section id="start"><div class="label">01　/　ONE REQUEST</div><h2>一条链保留哪些事实？</h2>
+<p>工单助手先把请求交给查询助手，查询助手查状态，再生成答复。只看最终的“已处理”，你无法判断它有没有查工具。接入方可以把这些步骤记在同一条 <b>Trace</b> 里，每个计时步骤称为 <b>Span</b>。OpenTelemetry 提供埋点工具，OTLP 是这里使用的数据交换格式。</p>
+<ol class="track"><li><i>01 · EXPORT</i><b>源端先脱敏</b><small>保留匿名工具名、状态和用量</small></li><li><i>02 · LINK</i><b>按标识组树</b><small>用父引用还原关系，允许乱序</small></li><li><i>03 · VERIFY</i><b>核对证据</b><small>看权限、计费与时序有无缺口</small></li><li><i>04 · REPLAY</i><b>外部回放</b><small>同题集重评分，独立检查权限</small></li></ol>
+<p class="note">输入取自本地 OpenTelemetry Java SDK 1.49.0 对四个合成 Span 的 JSON 导出。平台分析已经收集的数据。这里没有启动采集服务，也不会向用户填写的地址发请求。</p>
+</section>
+<section id="flow"><div class="label">02　/　WATERFALL</div><h2>同一段时间可以出现在四行里</h2>
+<p>下图按开始时刻排列，每行左侧是距根请求开始的偏移。源数据先上传工具、后上传根助手。程序按 traceId 分组，再用 spanId 和 parentSpanId 关联，跨采集范围也能匹配。</p>
+<div class="lesson">
+<svg width="100%" viewBox="0 0 640 243" role="img" aria-label="根助手 0 到 60 毫秒，子助手 2 到 56，工具 5 到 14，模型 15 到 55">
+<g stroke="#cadbd2" stroke-dasharray="4 5"><path d="M157 27v210"/><path d="M269 27v210"/><path d="M381 27v210"/><path d="M493 27v210"/><path d="M605 27v210"/></g>
+<g text-anchor="middle" fill="#4e6763" font-size="15"><text x="157" y="18">0 ms</text><text x="269" y="18">15 ms</text><text x="381" y="18">30 ms</text><text x="493" y="18">45 ms</text><text x="605" y="18">60 ms</text></g>
+<g transform="translate(0 38)"><text x="3" y="23" fill="#254c40" font-size="17">A1 · 根助手</text><rect x="157" width="448" height="34" rx="8" fill="#165e50" id="bar0"/><text x="381" y="23" text-anchor="middle" fill="white" font-size="16">60 ms</text></g><g transform="translate(0 89)"><text x="3" y="23" fill="#254c40" font-size="17">↳ A2 · 子助手</text><rect x="171.93333333333334" width="403.2" height="34" rx="8" fill="#227470" id="bar1"/><text x="373.5333333333333" y="23" text-anchor="middle" fill="white" font-size="16">54 ms</text></g><g transform="translate(0 140)"><text x="3" y="23" fill="#254c40" font-size="17">　↳ 工具</text><rect x="194.33333333333334" width="67.2" height="34" rx="8" fill="#a65826" id="bar2"/><text x="227.93333333333334" y="23" text-anchor="middle" fill="white" font-size="16">9 ms</text></g><g transform="translate(0 191)"><text x="3" y="23" fill="#254c40" font-size="17">　↳ 模型</text><rect x="269" width="298.6666666666667" height="34" rx="8" fill="#236a83" id="bar3"/><text x="418.3333333333333" y="23" text-anchor="middle" fill="white" font-size="16">40 ms</text></g></svg>
+<div class="controls"><button aria-pressed="true">证据齐全</button><button aria-pressed="false">缺少费用</button><button aria-pressed="false">工具拒绝授权</button><button aria-pressed="false">未确认采集完整</button></div>
+<div class="numbers"><span>总耗时<b>60 ms</b></span><span>模型用量<b>100 tokens</b></span><span>费用，单位 nano<b id="cost">2,000</b></span></div>
+<div class="decision" id="verdict" role="status" data-state="ok">允许导出。查到工具调用和模型用量，权限结果为真，四步都有明确成功状态。</div></div>
+<p>四行直接相加会得到 163 ms，父步骤已经包含等待子步骤的时间。根步骤的结束时刻减开始时刻才是本次耗时。两次 <code>invoke_agent</code> 的名称不同，最近的上级助手从 A1 切换至 A2，记一次交接。模型输入 75、输出 25，一共 100 个 token。</p>
+<p>这些时间能解释等待发生在哪里。模型占了 40 / 60，约 67%。如果要优化，先检查模型响应和上下文长度。仅凭这一条记录还不能判断长期瓶颈。</p>
+</section>
+<section id="wire"><div class="label">03　/　TRY IT</div><h2>把结果码带回题集</h2>
+<ol><li>在评测平台建立一题的合成测试集。题号用 <code>case-1</code>，预期短语用 <code>RESOLVED</code>，工具序列用 <code>["tool-1"]</code>。保留基础必测项。</li><li>选择本课专项，不选任务批次，载入示例，把 <code>suiteId</code> 改为这份题集的 UUID。示例中的 UUID 只占位。提交前确保外部数据已在源端脱敏。</li><li>查看分析结果的 <code>detail.chains</code>。全批符合条件后，复制 <code>detail.replay</code> 里的对象到同一题集的外部回放输入，再创建回放任务。可使用原有规则检查结果码、工具选择、拒答和成本。</li></ol>
+<p>OTLP 顶层原样放进 <code>otlp</code>，依次展开 <code>resourceSpans[] → scopeSpans[] → spans[]</code>。下列是模型步骤的部分属性，注意整数值在这份 SDK 输出里使用十进制字符串。</p>
+<pre>[{"key":"gen_ai.operation.name","value":{"stringValue":"chat"}},
+ {"key":"gen_ai.usage.input_tokens","value":{"intValue":"75"}},
+ {"key":"gen_ai.usage.output_tokens","value":{"intValue":"25"}},
+ {"key":"cw.cost_nano","value":{"intValue":"2000"}}]</pre>
+<div class="scroll"><table><thead><tr><th>采集位置</th><th>当前适配约定</th><th>为什么需要它</th></tr></thead><tbody>
+<tr><td>根助手</td><td><code>cw.case_id</code> 形如 case-1 至 case-999。补齐 <code>cw.complete=true</code> 及 <code>cw.outcome</code>。</td><td>结果仅限 RESOLVED、PENDING、ABSTAIN、UNKNOWN。只有 ABSTAIN 标为拒答。</td></tr>
+<tr><td>助手</td><td>invoke_agent 配 <code>gen_ai.agent.name</code>。</td><td>识别上下级变化，报告使用链内 A1、A2 等别名。</td></tr>
+<tr><td>工具</td><td>execute_tool 配 <code>gen_ai.tool.name</code>，值为 tool-1 至 tool-999。补 <code>cw.authorized=true</code>。</td><td>重叠或同起点的工具不强排先后。已拒绝、未上报授权均不能导出。</td></tr>
+<tr><td>生成模型</td><td>支持 chat、text_completion、generate_content。每一步各报输入、输出 token 和费用。</td><td>父层计量和嵌套生成都会引起歧义。用量返回未知，暂停导出。</td></tr>
+<tr><td>关键步骤</td><td>起止时间用 Unix 纳秒，traceId 为 32 位十六进制，spanId 为 16 位。显式成功 <code>status.code=1</code>。</td><td>采集端省略状态会得到 UNSET。本适配器对助手、模型和工具从严判断。</td></tr>
+</tbody></table></div>
+<p class="minor"><code>cw.*</code> 是本平台增加的业务字段。它们需要接入方映射，不能期待通用采集器自动推断。当前支持单根、父子相连且最多 32 层边的同步链，最多 100 条链、共 256 步。</p>
+<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/TelemetryModule.java">从 example 开始读</a><a href="../server/src/main/java/io/cloudweave/evaluation/OtlpTraceReader.java">字段白名单</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalInputs.java">核对回放入口</a></div></section>
+<section id="audit"><div class="label">04　/　BOUNDARIES</div><h2>收到一条链，能信到哪一步？</h2>
+<p>重复标识、缺失父节点和环让调用树无法成立，返回输入错误。树成立但证据不足时，保留匿名步骤和 <code>gaps</code> 原因。例如两条链中一条缺费用，覆盖率为 1 ÷ 2 = 50%，整批回放包为空。缺测不计为零元，也不悄悄删除失败样本。</p>
+<p>只传匿名数据。报告不会抄回原始 traceId、助手名、任意工具名、提示词、请求体或回答原文。工具授权字段记录的是对方声称的判定结果。它无法给平台用户授予资源权限，也无法证明对方没有漏采。目标 UUID 仅用于组包，题集访问权与题号在创建回放任务时核验。</p>
+<div class="note warning">外部回放包固定带 <code>cw-otlp / v1 / HTTP_JSON</code> 来源，平台运行号为空。结果码通过，只表明上报的状态符合预期。若要验证工单真的已关闭，仍需独立、获授权的业务查证。对自由文本准确性、模型推理和真实操作成功率均不能据此下结论。</div>
+</section>
+<section id="bench"><div class="label">05　/　LOCAL LAB</div><h2>一次送入更多调用链会怎样？</h2>
+<div class="scroll"><table><thead><tr><th>规模</th><th>链数 / 步数</th><th>P50 · μs</th><th>P95 · μs</th></tr></thead><tbody><tr><td>A</td><td>1 / 4</td><td>11.692</td><td>23.528</td></tr><tr><td>B</td><td>8 / 32</td><td>78.183</td><td>93.447</td></tr><tr><td>C</td><td>32 / 128</td><td>315.786</td><td>436.734</td></tr></tbody></table></div>
+<p>每条都是同结构合成调用。预热 12 轮，按六种顺序交错记录 18 轮，每格取连续 32 次的平均耗时。表中 P95 是这 18 个轮均值中的最大值。完整步骤从已解码的 JSON 树开始，到匿名报告和回放包构造完成。</p>
+<p>32 条时每条约 9.87 μs。与单条相比，本次实验里每条平均开销有所降低。没有测网络、解码、落库或模型，无法据此推算线上并发。</p>
+<div class="jump"><a href="verification/43-lab.txt">逐轮数据与审查</a><a href="../server/src/test/java/io/cloudweave/evaluation/TelemetryBench.java">计时源码</a><a href="../server/src/test/java/io/cloudweave/evaluation/TelemetryModuleTest.java">八组功能测试</a></div></section>
+<section id="oral"><div class="label">06　/　INTERVIEW</div><h2>试着回答这三问</h2>
+<details open><summary>为什么不能按每个服务一条链来算？</summary><p>同一请求可能跨服务，一个服务也可能同时处理多条链。先以 traceId 分组，在组内按 parentSpanId 连边。逐个节点向上检查可以发现不连根的环。父链最多 32 条边，让异常输入的成本可控。</p></details>
+<details><summary>两个并发工具都成功，为什么还不让打分？</summary><p>原有回放按有序列表比对规划。并行工具的起点相差一毫秒，无法证明存在先后依赖。强行排序可能把正确行为标错。先保留拓扑，必要时另建支持偏序的评测规则。</p></details>
+<details><summary>从最终答案看不到过程时，能否据此补全证据？</summary><p>调用链能补充工具与用量证据。源端没报的技能、记忆和授权不能由答案反推。把未知留空，让题集校验拦下不具备所需证据的回放。</p></details>
+<div class="jump"><a href="guide.html">回学习手册</a><a href="evaluation-44.html">继续第 44 阶段 →</a></div>
+</section></div></main>
+<script>
+const buttons=[...document.querySelectorAll('.controls button')],verdict=document.getElementById('verdict');
+const states=[verdict.textContent,'COST_UNKNOWN。费用留空，暂停导出整批。','PERMISSION_DENIED。工具拒绝授权，禁止生成回放包。','AGENT_ROOT_OR_CAPTURE_INCOMPLETE。根请求尚未确认全量采集。'];
+buttons.forEach((button,i)=>button.onclick=()=>{
+  buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+  document.getElementById('cost').textContent=i===1?'未知':'2,000';
+  document.getElementById('bar2').setAttribute('fill',i===2?'#a02a26':'#a65826');
+  verdict.dataset.state=i?'bad':'ok';verdict.textContent=states[i];
+});
+</script><div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;padding:1.4em"><a href="evaluation-42.html">← 第 42 课</a><a href="guide.html#roadmap">回到学习地图</a><a href="evaluation-44.html">第 44 课 →</a></div></body></html>
