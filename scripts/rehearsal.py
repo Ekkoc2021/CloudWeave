@@ -42,23 +42,23 @@ def provision(run):
 
 
 def fixtures():
-    # Only a numeric request counter is reachable over the private bridge.
+    # Only synthetic receipts and counts are reachable over the private bridge.
     def module(filename):
         return (ROOT/"scripts"/filename).read_text("utf8")
-    protocol = "HTTP/1.1" if FINAL and os.getenv("CW_LAB_TOOL_HTTP") == "keep" else "HTTP/1.0"
+    arm = os.getenv("CW_LAB_TOOL_HTTP", "reuse") if FINAL else "legacy"
+    hold = int(os.getenv("CW_LAB_HOLD_MS", 0)) if FINAL else 0
+    if arm not in ("legacy", "close", "keep", "reuse") or not 0 <= hold <= 100:
+        raise ValueError("Unknown transport arm or diagnostic delay")
     return f"""
 import threading, types, http.server
 model=types.ModuleType('chat')
 http_tool=types.ModuleType('tool')
 exec({module("model_fixture.py")!r}, model.__dict__)
 exec({module("http_fixture.py")!r}, http_tool.__dict__)
-http_tool.Fixture.protocol_version = {protocol!r}
-class Counter(http_tool.Fixture):
-    def do_GET(self):
-        self.reply(http_tool.count) if self.path=='/count' else self.send_error(404)
-    def do_POST(self):
-        self.send_error(405)
-for port,handler in [(18194,model.Handler),(18196,http_tool.Fixture)]:
+audit=types.ModuleType("audit")
+exec({module("fixture_receipts.py")!r},audit.__dict__)
+Lookup, Counter = audit.handlers(http_tool,{arm!r},{hold})
+for port,handler in [(18194,model.Handler),(18196,Lookup)]:
     server=http.server.ThreadingHTTPServer(('127.0.0.1',port),handler)
     threading.Thread(target=server.serve_forever,daemon=True).start()
 http.server.ThreadingHTTPServer(('0.0.0.0',18198),Counter).serve_forever()
@@ -83,6 +83,11 @@ def replica(run, slot):
     env = {key: os.environ[key] for key in (
         "CW_DB_PASSWORD", "CW_ADMIN_TOKEN", "CW_USER_TOKEN", "CW_SECOND_TOKEN")}
     if FINAL:
+        mode = os.getenv("CW_LAB_CLIENT", "SHARED")
+        if mode not in ("SHARED", "ISOLATED"):
+            raise ValueError("Unknown HTTP client mode")
+        for op in cw["enterprise"]["http"]:
+            op["connectionMode"] = mode
         cw["clients"] = [
             dict(project=p, client=c, user=u, admin=a, token=os.environ[t])
             for p, c, u, a, t in [

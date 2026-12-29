@@ -35,6 +35,12 @@ public record EnterpriseSettings(
 
     public record Resource(String project, String server, String remote, String field) {}
 
+    /** ISOLATED is a compatibility option for legacy peers with ambiguous close semantics. */
+    public enum ConnectionMode {
+        SHARED,
+        ISOLATED
+    }
+
     public record Operation(
             String project,
             String server,
@@ -46,8 +52,10 @@ public record EnterpriseSettings(
             Set<String> fields,
             boolean readOnly,
             String bearer,
-            int timeoutMs) {
+            int timeoutMs,
+            ConnectionMode connectionMode) {
         public Operation {
+            if (connectionMode == null) connectionMode = ConnectionMode.SHARED;
             Json.key(project);
             var uri = ReadOnlyMcp.endpoint(origin);
             if (!uri.getRawPath().isEmpty()

@@ -8,20 +8,25 @@ import io.cloudweave.tool.McpContracts.Target;
 import org.springframework.stereotype.Component;
 
 import java.util.Set;
+import java.util.UUID;
 
 /** Both read-only transports share the project policy, but never a breaker key. */
 @Component
 record ToolDispatch(
         Json json, ReadOnlyMcp mcp, HttpTools http, CircuitBreaker breaker, LaunchRules rules) {
-    String execute(Target target, String value, Runnable beforeCall) {
+    String execute(UUID run, Target target, String value, Runnable beforeCall) {
         return execute(
+                run,
                 target,
                 json.mapper().createObjectNode().put(target.binding().parameter(), value),
                 beforeCall);
     }
 
     String execute(
-            Target target, com.fasterxml.jackson.databind.JsonNode value, Runnable beforeCall) {
+            UUID run,
+            Target target,
+            com.fasterxml.jackson.databind.JsonNode value,
+            Runnable beforeCall) {
         String project = target.binding().project();
         var policy = rules.current(project).config().mcp();
         var key =
@@ -44,7 +49,7 @@ record ToolDispatch(
         try {
             result =
                     target.http()
-                            ? http.execute(target, value, beforeCall)
+                            ? http.execute(run, target, value, beforeCall)
                             : mcp.invoke(target, value, beforeCall);
         } catch (RuntimeException ex) {
             // Reconnect happens inside invoke. Contract, business and access failures are not

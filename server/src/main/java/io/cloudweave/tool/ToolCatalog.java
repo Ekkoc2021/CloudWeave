@@ -235,6 +235,7 @@ public class ToolCatalog implements ToolInputContract {
                                 expected,
                                 args ->
                                         remote.execute(
+                                                e.task.run().runId(),
                                                 target,
                                                 args,
                                                 () -> {
@@ -263,6 +264,7 @@ public class ToolCatalog implements ToolInputContract {
                                 if (!supplied.equals(value) || !e.actor.canCall(b.name(), supplied))
                                     throw Fault.forbidden();
                                 return remote.execute(
+                                        e.task.run().runId(),
                                         target,
                                         supplied,
                                         () -> {

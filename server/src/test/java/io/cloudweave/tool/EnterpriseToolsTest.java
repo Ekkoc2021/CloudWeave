@@ -26,7 +26,8 @@ class EnterpriseToolsTest {
                 Set.of("orderId", "note"),
                 approved,
                 "not-a-credential",
-                2000);
+                2000,
+                null);
     }
 
     final Operation get = route("GET", "/orders/{orderId}", true);

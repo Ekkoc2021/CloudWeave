@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import io.cloudweave.common.*;
 import io.cloudweave.identity.*;
+import io.cloudweave.tool.EnterpriseSettings.ConnectionMode;
 import io.cloudweave.tool.EnterpriseSettings.Operation;
 import io.cloudweave.tool.McpContracts.*;
 
@@ -23,11 +24,14 @@ import java.util.concurrent.*;
 final class HttpTools {
     private final EnterpriseSettings settings;
     private final Json json;
-    private final HttpClient client =
-            HttpClient.newBuilder()
-                    .connectTimeout(Duration.ofSeconds(3))
-                    .followRedirects(HttpClient.Redirect.NEVER)
-                    .build();
+    private final HttpClient client = newClient();
+
+    private static HttpClient newClient() {
+        return HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(3))
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .build();
+    }
 
     HttpTools(EnterpriseSettings settings, Json json) {
         this.settings = settings;
@@ -107,7 +111,7 @@ final class HttpTools {
         return URI.create(op.origin() + path + (query.length() == 0 ? "" : "?" + query));
     }
 
-    String execute(Target target, JsonNode args, Runnable beforeCall) {
+    String execute(UUID run, Target target, JsonNode args, Runnable beforeCall) {
         var b = target.binding();
         var op =
                 settings.find(b.project(), target.server(), target.remote())
@@ -124,8 +128,19 @@ final class HttpTools {
             request.header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(args.toString()));
         beforeCall.run();
+        var attempt = new HttpAttempt(run);
+        request.header(HttpAttempt.HEADER, attempt.callId());
+        // Never replay a POST. A private client cannot borrow a stale connection.
+        boolean isolated = op.connectionMode() == ConnectionMode.ISOLATED;
+        var transport = isolated ? newClient() : client;
         try {
-            var response = client.sendAsync(request.build(), ignored -> new CappedBody());
+            var response =
+                    transport.sendAsync(
+                            request.build(),
+                            info -> {
+                                attempt.headers(info.statusCode());
+                                return new CappedBody();
+                            });
             HttpResponse<byte[]> reply;
             try {
                 reply = response.get(op.timeoutMs(), TimeUnit.MILLISECONDS);
@@ -133,7 +148,10 @@ final class HttpTools {
                 if (!response.isDone()) response.cancel(true);
             }
             int status = reply.statusCode();
-            if (status == 429 || status >= 500) throw unavailable();
+            if (status == 429)
+                throw attempt.unavailable(op.connectionMode(), HttpAttempt.Reason.RATE_LIMIT);
+            if (status >= 500)
+                throw attempt.unavailable(op.connectionMode(), HttpAttempt.Reason.SERVER_ERROR);
             if (status < 200 || status >= 300) throw new Fault(502, "HTTP_REJECTED", "业务接口拒绝调用");
             String mime =
                     reply.headers()
@@ -157,17 +175,13 @@ final class HttpTools {
             return result.toString();
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw unavailable();
-        } catch (ExecutionException ex) {
+            throw attempt.unavailable(op.connectionMode(), HttpAttempt.Reason.INTERRUPTED);
+        } catch (ExecutionException | TimeoutException | CancellationException ex) {
             if (ex.getCause() instanceof Fault invalid) throw invalid;
-            throw unavailable();
-        } catch (TimeoutException ex) {
-            throw unavailable();
+            throw attempt.unavailable(op.connectionMode(), HttpAttempt.classify(ex));
+        } finally {
+            if (isolated) transport.shutdownNow();
         }
-    }
-
-    private static Fault unavailable() {
-        return new Fault(502, "HTTP_UNAVAILABLE", "业务查询服务暂不可用");
     }
 
     private static Fault invalid() {
