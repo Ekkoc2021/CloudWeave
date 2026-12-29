@@ -49,10 +49,23 @@ class RequiredToolTest {
                         null,
                         null,
                         null);
-        var e = new Execution(null, null, spec, (k, v) -> fail("must not emit"));
+        var receipts = new ArrayList<Map<String, ?>>();
+        var e =
+                new Execution(
+                        null,
+                        null,
+                        spec,
+                        (kind, data) -> {
+                            assertThat(kind).isEqualTo("tool.returned");
+                            receipts.add(data);
+                        });
         e.toolReturned("load_skill");
         assertThatThrownBy(e::requireTools).isInstanceOf(Fault.class);
         e.toolReturned("lookup");
         e.requireTools();
+        assertThat(receipts)
+                .containsExactly(
+                        Map.of("step", 0, "name", "load_skill"),
+                        Map.of("step", 0, "name", "lookup"));
     }
 }

@@ -45,9 +45,15 @@ where r.project=? and r.id=? and r.forgotten_at is null
                 "steps",
                 db.queryForList(
                         """
-select seq,kind,data->>'kind' as stage,data->>'pressure' as pressure,created_at,
+with timeline as (
+    select seq,kind,data->>'kind' as stage,data->>'pressure' as pressure,created_at,
+           lead(case when kind='tool.returned' then data->>'name' end) over(order by seq) as returned
+    from cw_event where run_id=?
+    and kind in ('step.started','tool.returned','run.started','run.completed','run.failed','run.cancelled')
+)
+select seq,kind,stage,pressure,created_at,case when stage='tool' then returned end as returned_tool,
 round(1000*extract(epoch from lead(created_at) over(order by seq)-created_at),3) as stage_ms
-from cw_event where run_id=? and kind in ('step.started','run.started','run.completed','run.failed','run.cancelled') order by seq
+from timeline where kind<>'tool.returned' order by seq
 """,
                         id));
         trace.put(

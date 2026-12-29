@@ -9,15 +9,16 @@ const toolRules=(()=>{
     ttlSeconds:Math.round(Number(value('callTtl'))*60),
     rules:Array.from(rules,([tool,mode])=>({tool,mode})).filter(r=>r.mode!=='AUTO')
   });
-  function init(fields,policy,draft){
+  function init(fields,policy,draft,copy=false){
     params=fields;
     rules=new Map((policy?.rules||[]).map(r=>[r.tool,r.mode]));
-    active=policy?.revision||0;
-    bound=draft?value('key'):'';
-    live=!!draft?.activeId;
+    active=copy?0:(policy?.revision||0);
+    bound=draft&&!copy?value('key'):'';
+    live=!copy&&!!draft?.activeId;
     el('callTtl').value=(policy?.ttlSeconds??900)/60;
     el('callTtl').readOnly=me.role!=='OWNER';
-    initial=JSON.stringify(read());
+    // A new key has no policy. Include copied restrictions in the first atomic save.
+    initial=copy?JSON.stringify({ttlSeconds:900,rules:[]}):JSON.stringify(read());
     draw();
   }
   function indicator(){
@@ -126,12 +127,14 @@ const approvalFlow=(()=>{
     node.replaceChildren(make('strong',labels[ticket.status]+' · '+ticket.approved+'/'+ticket.required),
       make('p',claims(ticket)),make('small','截止 '+dateLabel(ticket.expiresAt)+' · 原输入和授权仅在本页有效'));
     if(ticket.status==='PENDING'){
+      node.append(make('small','工具尚未执行。请另一位审批人在「审批中心 → 调用待审」核对申请。'));
       node.append(action('刷新审批状态',async()=>{
         const fresh=await api('/v1/tool-approvals/'+ticket.id);
         if(pending.get(id)!==entry)return;
         entry.ticket=fresh;render(id,entry);
       }));
     }else if(ticket.status==='APPROVED'){
+      node.append(make('small','只授权本次输入，确认执行后才会开始运行。'));
       node.append(action('执行已批准的请求',()=>{
         if(id==='chatApproval')el('compose').requestSubmit(el('send'));
         else el('studioRun').click();
@@ -162,6 +165,9 @@ const approvalFlow=(()=>{
     try{
       const run=await api(path+'/runs','POST',body,entry.headers);
       if(pending.get(id)===entry)clear(id);
+      if(entry.ticket?.status==='APPROVED'){
+        return {...run,approval:{id:entry.ticket.id,approved:entry.ticket.approved}};
+      }
       return run;
     }catch(err){
       if(err.code!=='TOOL_APPROVAL_REQUIRED'){

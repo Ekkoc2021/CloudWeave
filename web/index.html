@@ -27,6 +27,7 @@
 <script defer src="/studio.js"></script><script defer src="/enterprise.js"></script>
 <link rel="stylesheet" href="/workspace.css">
 <script defer src="/approvals.js"></script>
+<script defer src="/run-progress.js"></script>
 <script defer src="/workspace.js"></script>
 </head>
 <body>
@@ -940,7 +941,7 @@
 <div class="actions"><button type="button" id="devPreview">预检结构</button><button class="primary">保存草稿</button><button type="button" data-go="home">返回应用</button></div></form></section>
 <section id="chat" hidden>
 <div class="row"><div><p class="eyebrow" id="address"></p><h2 id="agent"></h2></div><button id="fresh">＋ 新对话</button></div>
-<div class="panel" id="contextPanel" hidden><div class="row"><small id="contextReport" aria-live="polite"></small><button id="runTrace" type="button">查看运行链路</button><button id="clearMemory" type="button">清除此版本对话</button></div><div id="runTimeline" aria-live="polite"></div></div>
+<div class="panel" id="contextPanel" hidden><div class="row"><small id="contextReport" aria-live="polite"></small><button id="runTrace" type="button">查看耗时与用量</button><button id="clearMemory" type="button">清除此版本对话</button></div><div id="runTimeline" aria-live="polite"></div></div>
 <details id="personalPanel" class="panel" hidden>
 <summary id="pinSummary">个人记忆</summary>
 <p>仅限本人和当前发布版。新对话可能把匹配的情景和优先偏好发给回答模型。请勿保存敏感信息。更正或移除后，依赖旧记录的问答将无法再查阅。</p>

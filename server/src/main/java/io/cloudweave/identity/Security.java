@@ -30,6 +30,7 @@ class Security {
                                                 "/workspace.css",
                                                 "/workspace.js",
                                                 "/approvals.js",
+                                                "/run-progress.js",
                                                 "/studio.js",
                                                 "/evaluation.js",
                                                 "/evaluation-insights.js",

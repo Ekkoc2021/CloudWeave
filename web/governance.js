@@ -155,7 +155,7 @@ listen(el('runTrace'),'click',async()=>{
  const t=await api('/v1/runs/'+run.runId+'/trace');
  if(reportedRun!==run)return;
  const items=['排队 '+(t.queue_ms??'—')+' ms　总耗时 '+(t.total_ms??'—')+' ms　'+(t.failure||t.status),
-   ...t.steps.map(x=>[x.seq,x.stage||x.kind,x.pressure||'',x.stage_ms==null?'':x.stage_ms+' ms',x.created_at||''].join('　')),
+   ...t.steps.map(x=>[x.seq,x.stage||x.kind,x.returned_tool||'',x.pressure||'',x.stage_ms==null?'':x.stage_ms+' ms',x.created_at||''].join('　')),
    ...t.usage.map(x=>[x.origin,x.decision,basisText[x.basis],x.input_tokens+' 入 / '+x.output_tokens+' 出',(x.elapsed_ms??'—')+' ms'].join('　')),
    ...t.attempts.map(x=>x.outcome+'　'+x.duration_ms+' ms')];
  el('runTimeline').replaceChildren(...items.map(x=>make('div',x)));

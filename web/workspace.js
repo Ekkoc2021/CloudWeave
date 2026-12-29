@@ -249,6 +249,7 @@ const workbench=(()=>{
     const link=make('a','独立页面 ↗');
     link.href='/apps/'+app.agentKey;link.target='_blank';link.rel='noopener';
     footer.append(link);
+    if(me.role==='OWNER')top.append(action('复制草稿',()=>edit(undefined,{source:app.agentKey}),'cloneDraft'));
     if(me.role==='DEVELOPER')footer.append(action('修改草稿',()=>openDraft(app.agentKey)));
     if(me.admin)footer.append(action('接口',()=>accessExample(app)),action('编辑',()=>edit(app.agentKey)));
     footer.append(action('开始对话',()=>openApp(app),'primary'));

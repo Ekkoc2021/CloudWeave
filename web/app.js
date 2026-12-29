@@ -146,16 +146,18 @@ listen(el('new'),'click',() => edit());
 async function edit(id, starter) {
   if (!workbench.canReplace()) return;
   const visit = ++navigation;
-  const path = '/admin/agents/'+id;
+  const source = starter?.source;
+  if(source && me.role!=='OWNER')throw Error('仅项目所有者可复制草稿和调用策略');
+  const path = '/admin/agents/'+(source||id);
   const [drafts,tools,draft,versions,policies,skills,plans,memories,fields,policy]=await Promise.all([
-    api('/admin/agents'),api('/admin/tools'),id && api(path),id && api(path+'/releases?limit=26'),
+    api('/admin/agents'),api('/admin/tools'),(source||id) && api(path),id && api(path+'/releases?limit=26'),
     api('/admin/policies'),api('/admin/skills'),api('/admin/retrieval'),api('/admin/memory'),
-    api('/admin/tools/parameters'),id && api(path+'/tool-policy'),loadIndexes()]);
+    api('/admin/tools/parameters'),(source||id) && api(path+'/tool-policy'),loadIndexes()]);
   const form=el('settings');
   if (visit !== navigation) return;
   form.reset();
-  editedDeployment=draft?.deploymentVersion??0;
-  releaseChecks.setup('releaseCheck',draft);
+  editedDeployment=source?0:(draft?.deploymentVersion??0);
+  releaseChecks.setup('releaseCheck',source?null:draft);
   approvalFlow.clear('studioApproval');
   optionList('skillRef',[['','不绑定 · 使用内联规范'],...skills.filter(r=>r.enabled).map(r=>[refOf(r),r.config.name+' · '+refOf(r)])],draft?.spec.skillRef||'');
   el('skill').disabled=!!draft?.spec.skillRef;
@@ -165,7 +167,7 @@ async function edit(id, starter) {
   optionList('modelRef',[['','部署默认对话模型'],...modelOptions('CHAT')],draft?.spec.modelRef || '');
   el('kbNames').replaceChildren(...indexes.map(i=>new Option(i.kb,i.kb)));
   el('useKnowledge').checked=!!draft?.spec.knowledgeBase;
-  revision = draft?.revision || 0;
+  revision = source?0:(draft?.revision || 0);
   text('draftTitle',id ? '编辑 Agent' : '新建 Agent');
   text('revision',revision ? '草稿 v'+revision : '尚未保存');
   el('key').value = id || '';
@@ -201,8 +203,8 @@ async function edit(id, starter) {
     el('tools').append(line);
   }
   switchMode();
-  toolRules.init(fields,policy,draft);
-  studio.load(draft?.spec, skills, draft?.activeId,drafts);
+  toolRules.init(fields,policy,draft,!!source);
+  studio.load(draft?.spec, skills, source?null:draft?.activeId,drafts);
   el('history').replaceChildren();
   if (versions?.length) el('history').append(make('h3','发布记录'));
   function appendReleases(page){
@@ -226,7 +228,14 @@ async function edit(id, starter) {
     }
   }
   if(versions)appendReleases(versions);
-  workbench.prepare(draft, starter);
+  workbench.prepare(draft,source?null:starter);
+  if(source){
+    text('draftTitle','从草稿复制 · '+source);
+    el('key').value='agent-'+crypto.randomUUID().slice(0,8);
+    el('name').value=draft.spec.name.slice(0,74)+' · 副本';
+    el('name').dispatchEvent(new Event('input',{bubbles:true}));
+    notify('已带入当前草稿和调用策略。请核对后另存，审批记录与发布历史不会复制。');
+  }
   show('edit');
 }
 function readAgentSpec() {
@@ -312,7 +321,7 @@ function openApp(app) {
   el('compose').reset();
   el('fields').replaceChildren();
   for (const name of app.inputNames) {
-    const label = make('label',name);
+    const label = make('label',name==='workOrderId'?'工单号 · workOrderId':name);
     const field = make('input');
     if (app.requiredInputs?.includes(name)) {
       label.append(' · 必填');
@@ -338,10 +347,24 @@ async function viewSource(id) {
   text('excerpt',source.excerpt);
   el('source').showModal();
 }
+// Keep structured output and code intact. Render a small subset of emphasis
+// with text nodes only. The provider never controls HTML, links or attributes.
+function displayAnswer(bubble,answer){
+  bubble.textContent=answer;
+  if(!answer.includes('**')||/^\s*(?:\[|\{)/.test(answer)||answer.includes('```'))return;
+  const body=document.createDocumentFragment();
+  let start=0;
+  for(const match of answer.matchAll(/\*\*([^*\n]{1,100})\*\*/g)){
+    body.append(answer.slice(start,match.index),make('strong',match[1]));
+    start=match.index+match[0].length;
+  }
+  body.append(answer.slice(start));
+  bubble.replaceChildren(body);
+}
 function follow() {
   window.scrollTo(0,document.body.scrollHeight);
 }
-async function receive(path, bubble) {
+async function receive(path, bubble, timeline) {
   let seq = 0;
   for (let attempt=0; attempt<3; attempt++) {
     try {
@@ -361,7 +384,8 @@ async function receive(path, bubble) {
             if (evt.seq <= seq) continue;
             if (evt.seq !== seq+1) throw Error('事件序号中断');
             seq = evt.seq;
-            if (evt.type === 'step.started') text('progress',({tool:'调用工具',retrieval:'检索资料',generation:'生成回答','skill.match':'选择技能','tool.search':'检索工具'})[evt.kind]);
+            const label=timeline.observe(evt);
+            if(label)text('progress',label);
             if (evt.type === 'answer.delta') {
               bubble.textContent += evt.text;
               follow();
@@ -395,27 +419,37 @@ listen(el('compose'),'submit',async () => {
   el('clearMemory').disabled = true;
   text('progress','提交中…');
   const bubble = make('div','','bubble');
+  let timeline;
   try {
     const run = await approvalFlow.start('chatApproval',current.agentKey,body);
-    if(!run){text('progress',el('chatApproval').hidden?'未提交':'请查看调用申请');return;}
+    if(!run){
+      const request=el('chatApproval');
+      text('progress',request.hidden?'未提交':'请查看调用申请');
+      if(!request.hidden)request.scrollIntoView({block:'nearest'});
+      return;
+    }
     running = run.runId;
     el('cancel').hidden = false;
     conversation = run.conversationId;
     rememberRun(run);
     el('message').value = '';
-    el('thread').append(make('div',body.message,'bubble mine'),bubble);
+    timeline=runProgress(run);
+    el('thread').append(make('div',body.message,'bubble mine'),timeline.panel,bubble);
     follow();
-    const result = await receive('/v1/runs/'+running,bubble);
+    const result = await receive('/v1/runs/'+running,bubble,timeline);
+    timeline.finish(result);
     if(result.status==='completed' && reportedRun===run)offerMemory(run,body.message);
-    bubble.textContent = result.answer || result.error?.message || '已停止运行';
+    if(result.answer)displayAnswer(bubble,result.answer);
+    else bubble.textContent=result.error?.message||'已停止运行';
     (result.citations || []).forEach((c,i) => {
       bubble.append(make('br'),action('['+(i+1)+'] '+c.title+' · '+c.locator,() => viewSource(c.sourceId)));
     });
     refreshMemoryReport(run);
     if(['AGENT','COMPOSED'].includes(current.mode))loadRunOutputs(bubble,run.runId).catch(e=>notify(e.message));
     text('progress',result.status+' · '+(result.error?.traceId || running));
-    follow();
+    if(timeline.panel.getBoundingClientRect().top < 0)timeline.panel.scrollIntoView({block:'start'});
   } catch (e) {
+    timeline?.interrupted();
     bubble.textContent = '本轮未取得最终结果';
     text('progress',running === 'starting' ? '提交未确认' : '运行 ID '+running);
     throw e;

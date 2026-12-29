@@ -70,6 +70,8 @@ public final class Execution {
     }
 
     public void toolReturned(String name) {
+        // Only an observed return, never tool arguments, output or the model's private reasoning.
+        events.accept("tool.returned", Map.of("step", attempts, "name", name));
         diagnostic("tool", Map.of("name", name));
         completedTools.add(name);
     }

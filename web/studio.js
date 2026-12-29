@@ -128,7 +128,7 @@ const studio=(()=>{
   function showEvent(evt){
     const detail={'studio.prepare':'匹配技能 '+((evt.skills||[]).join('、')||'无路由命中'),
       'agent.dispatched':'已派发子任务 '+evt.childRunId,'studio.search':'工具命中 '+(evt.names||[]).join('、'),
-      'studio.fallback':'关键词降级 '+evt.reason,'studio.tool':'工具返回 '+evt.name,'step.started':'步骤 '+evt.step+' / '+evt.limit+' · '+evt.kind,
+      'studio.fallback':'关键词降级 '+evt.reason,'tool.returned':'工具返回 '+evt.name,'step.started':'步骤 '+evt.step+' / '+evt.limit+' · '+evt.kind,
       'run.completed':'执行完成','run.started':'开始执行','run.failed':'执行失败','run.cancelled':'已停止'};
     if(detail[evt.type])el('studioTimeline').append(make('li',detail[evt.type]));
   }
