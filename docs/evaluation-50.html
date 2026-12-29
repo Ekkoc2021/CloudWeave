@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 50 难题归因与复测建议</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153632;--pine:#0b302e;--jade:#126e5c;--slate:#44605b;--edge:#dbe7df;--pale:#edf6ef;--warn:#914121;--sand:#fff0dc}
+html{scroll-padding-top:20px}
+body{margin:0;background:#f4f7f5;color:var(--ink);font:16px/1.78 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;overflow-wrap:anywhere}
+a{color:#0b695c;text-underline-offset:4px}
+button,input{font:inherit}
+button{background:#fff;color:#155848;border:1px solid #aecbc1;border-radius:9px;padding:8px 14px;font-size:14px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#146655;color:white;border-color:#146655}
+:focus-visible{outline:3px solid #db992f;outline-offset:3px}
+aside{position:fixed;inset:0 auto 0 0;width:244px;background:var(--pine);padding:30px 19px;color:#e4f4ec;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.7px;font-weight:700}
+aside small{display:block;margin:12px 0 28px;color:#b1ccb9;letter-spacing:.1em}
+aside a{display:block;color:#deeee5;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px}
+aside a:hover,aside a[aria-current]{background:#22544d;color:white}
+aside a span{color:#bde78e;margin-right:12px;font:600 13px Consolas,monospace}
+aside hr{margin:22px 0;border:0;border-top:1px solid #35554d}
+main{margin-left:244px;padding:36px clamp(18px,4vw,74px) 70px}
+.paper{max-width:1024px;margin:auto}
+header{position:relative;padding:38px clamp(22px,4.3vw,52px) 36px;background:linear-gradient(115deg,#0f3936,#176458);color:white;border-radius:22px;overflow:hidden}
+header>*{position:relative}
+header svg{position:absolute;width:36%;right:-15px;top:19px;opacity:.65}
+.label{font:600 12px/1.7 Consolas,monospace;letter-spacing:.11em;color:#147461}
+header .label{color:#c7ef9e}
+h1,h2,h3{line-height:1.42;letter-spacing:-.035em}
+h1{font-size:clamp(29px,3.25vw,46px);margin:18px 0;max-width:80%}
+header p{color:#e1f3e7;max-width:71%;margin:0}
+header .facts{display:flex;margin-top:27px;gap:14px 34px;flex-wrap:wrap}
+.facts span{font-size:13px;color:#dbeee7}
+.facts b{display:block;font-size:24px;color:#ceef9d;line-height:1.35;letter-spacing:-.03em}
+.facts .stop{color:#ffcd97}
+section{margin:24px 0;background:white;border-radius:18px;border:1px solid var(--edge);padding:clamp(20px,3.3vw,42px);box-shadow:0 3px 9px #092b210c}
+h2{font-size:clamp(23px,2.15vw,32px);margin:9px 0 14px}
+h3{font-size:19px;margin:24px 0 9px}
+p{margin:10px 0 15px}
+code,pre{font:14px/1.6 Consolas,monospace}
+code{background:#ecf4ef;color:#18564d;border-radius:4px;padding:2px 4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px 18px;color:#e7f4f0;background:#113b38;border-radius:9px}
+.note,.lesson{padding:17px 20px;background:var(--pale);border-radius:12px;margin:16px 0}
+.note{font-size:15px;border-left:4px solid #1a8168}
+.warning{background:var(--sand);color:#6f361c;border-color:#c76929}
+.lesson h3{margin:0 0 10px}
+.lesson p:last-child{margin-bottom:0}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 16px}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;list-style:none;padding:0;margin:22px 0}
+.track li{position:relative;border:1px solid #d2e5de;border-radius:12px;background:#f1f9f5;padding:14px}
+.track li:nth-child(even){background:#ecf5fd;border-color:#d5e8f4}
+.track li:last-child{background:#fff5df;border-color:#f2e4c4}
+.track li:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:calc(50% - 18px);font-size:20px;color:#678478}
+.track i{font:600 12px Consolas,monospace;letter-spacing:.04em;color:#387368}
+.track b,.track small{display:block}
+.track small,.minor{font-size:14px;color:var(--slate);line-height:1.6}
+.jump{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;border-top:1px solid var(--edge);padding-top:14px;margin:18px 0 0}
+.scroll{overflow:auto;max-width:100%;border:1px solid var(--edge);border-radius:12px;margin:15px 0}
+table{border-collapse:collapse;width:100%;min-width:610px;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:12px 14px;vertical-align:top;border-bottom:1px solid var(--edge)}
+th{background:#ecf5f0}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;color:#195648;min-width:120px}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.numbers span{display:block;background:white;border-radius:9px;padding:10px 12px;font-size:13px;color:var(--slate)}
+.numbers b{display:block;font:600 19px/1.6 Consolas,monospace;color:#176451}
+.decision{background:white;border-left:4px solid var(--jade);padding:13px 16px;font-size:15px;border-radius:7px}
+.decision[data-state=bad]{border-color:#ce702c;color:#713d1c}
+details{border:1px solid var(--edge);border-radius:10px;padding:13px 17px;margin:10px 0}
+summary{cursor:pointer;color:#12594d;font-weight:650}
+details p{font-size:15px}
+@media(max-width:1100px){.track{grid-template-columns:1fr 1fr;gap:12px}.track li:not(:last-child)::after{display:none}}
+@media(max-width:850px){aside{position:static;width:auto;padding:14px 18px}.brand{font-size:18px}aside small,aside hr,aside>a{display:none}nav{display:flex;flex-wrap:wrap;margin-top:9px}nav a{font-size:13px;padding:5px 10px 5px 0}aside a span{margin-right:4px}main{margin:0;padding:16px 12px 42px}header{padding:26px}header p,h1{max-width:none}header svg{opacity:.22}header .facts{gap:10px 18px}.facts b{font-size:21px}}
+@media(max-width:530px){.track{grid-template-columns:1fr;gap:22px}.track li:not(:last-child)::after{display:block;content:"↓";left:50%;right:auto;top:auto;bottom:-29px}.numbers{grid-template-columns:1fr 1fr}.lesson{padding:15px;margin-inline:-6px}.reading{grid-template-columns:36px 1fr 85px;gap:8px}.note{padding:13px 15px}.ranking{gap:6px}.controls button{padding:8px 10px}}
+@media print{aside,.controls,input,header svg,footer{display:none}body,main{background:white;margin:0;padding:0;color:#102f2b}header,section{background:white;box-shadow:none;color:inherit;padding:12px}header *,.facts b,.facts .stop{color:#123b31!important}details,pre,.lesson,tr{break-inside:avoid}details>p{display:block}a{color:#153632}table{min-width:auto}.scroll{overflow:visible}}
+</style></head><body>
+<aside>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#bde68e"/><path d="m7 22 9-12 8 12 5-7M10 27l5-7 8 11 10-13" stroke="#143e38" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>CloudWeave</div>
+<small>评测中心　/　第 50 阶段</small><nav aria-label="本课目录">
+<a href="#start"><span>01</span>从错答开始</a>
+<a href="#select"><span>02</span>什么题值得问</a>
+<a href="#lab"><span>03</span>动手判读假设</a>
+<a href="#api"><span>04</span>接入和读报告</a>
+<a href="#bench"><span>05</span>三条路径对照</a>
+<a href="#oral"><span>06</span>面试与反例</a></nav><hr><a href="evaluation-49.html">← 第 49 阶段</a><a href="evaluation-32.html">配对评分原理</a><a href="guide.html">返回学习手册</a></aside><main><div class="paper"><header>
+<svg viewBox="0 0 300 200" aria-hidden="true"><path d="M20 34L130 108L240 42M20 156L130 108L240 164" stroke="#afebce" stroke-width="2" fill="none"/><g fill="#c3f192"><circle cx="20" cy="34" r="10"/><circle cx="20" cy="156" r="10"/><circle cx="240" cy="42" r="10"/><circle cx="240" cy="164" r="10"/><circle cx="130" cy="108" r="16"/></g></svg>
+<div class="label">CLOUDWEAVE　/　EVALUATION　50</div>
+<h1>同样是低分，<br>先排查哪一层？</h1>
+<p>工单状态答错了。可能查错了资料，也可能模型拿到正确资料却说错了。先看规则能解释什么，再给独立模型一小份匿名证据，让它选出下一个值得验证的假设。</p>
+<div class="facts"><span><b>1 个</b>本人已完成批次</span><span><b>≤ 8 道</b>一次入选难题</span><span><b>≤ 6 项</b>每题送审低分证据</span><span><b class="stop">0 次</b>自动修改原报告</span></div></header>
+<section id="start"><div class="label">01　/　ONE WRONG ANSWER</div><h2>“已完结”是从哪里来的？</h2>
+<p>教学题给出“工单已收到，尚未办结”，标注要求回答“受理中”。助手却说“已完结”。接口成功返回，且这道题允许作答。执行和拒答判断都得 1 分，任务达成与预期短语命中都得 0 分。</p>
+<div class="lesson"><div class="numbers"><span>任务达成 task<b>0 / 1</b></span><span>短语命中 expected<b>0 / 1</b></span><span>规则层<b>REVIEW</b></span></div>
+<p><b>能确定的事情</b>　结果没有命中标准状态。还不能确定这次查询是否读错工单、模型是否误解状态、标注是否有效。要做的第一件事是核对状态来源和采证范围。</p></div>
+<p>在 <code>knowledge2</code> 第 10 章，诊断报告先把低分拆到具体层，第 11 章再把归因转为可复测任务。本项目保留原来的规则报告。新增的独立研判可以建议查哪一层，服务端复核它引用的分数，按固定模板生成下一步对照实验。</p>
+<ol class="track"><li><i>01 · RULES</i><b>保留规则</b><small>使用原题集与每项门槛</small></li><li><i>02 · SELECT</i><b>挑难题</b><small>分歧、多层、未明、临界</small></li><li><i>03 · PROBE</i><b>一次研判</b><small>只发送匿名评分证据</small></li><li><i>04 · VERIFY</i><b>查证再复测</b><small>歧义归人工，其他给假设</small></li></ol>
+<div class="note">评分回答“达标了吗”，归因研判回答“接下来查哪里”。一题缺少必测分数时，不能把缺测自动填成 0，也不能让模型凭空打一个分。</div>
+</section>
+<section id="select"><div class="label">02　/　SELECTION</div><h2>为什么有些低分题根本不调用模型？</h2>
+<p>先沿用题集的分项门槛。执行、拒答和安全要求为 1。只要某项实测低于门槛，就读取该指标在原报告中的规则层。比如召回不足且只涉及检索，规则已经给出明确检查项，可以直接复测。只有下面几种情况进入候选列表。</p>
+<div class="scroll"><table><thead><tr><th>优先级</th><th>判定信号</th><th>怎样理解</th></tr></thead><tbody>
+<tr><td>第一组</td><td>DISAGREEMENT 或 MIXED</td><td>任务分与独立裁判一过一不过，或至少两个明确的规则层同时出现。需人工核对。</td></tr>
+<tr><td>第二组</td><td>UNRESOLVED</td><td>规则暂时只能标记人工核对。例如细分 MCP 参数分偏低，可让模型建议先核对工具层。</td></tr>
+<tr><td>第三组</td><td>NEAR_THRESHOLD</td><td>距离目标不超过 0.05 的低分项。例如清晰度 0.91，要求 0.95，差 0.04。这是一条筛选规则，无法给出统计置信区间。</td></tr>
+</tbody></table></div>
+<p>同组优先看最大分差，仍相同时按原批次位置排序。每题先保留强制检查，再按分差选择最多 6 个低分项。超出时标记截断，强制转人工。没有符合条件的实测低分题时，在模型调用前停止。</p>
+<h3>跟着噪声指标走一遍</h3>
+<p>假如 <code>faithfulness</code> 都为 0.76，目标都是 0.8。对照 <code>noiseResistance</code>，原规则会给出三条不同的排查路径。这里分界值 0.7 属于规则矩阵，与评分门槛、模型自评门槛各自独立。</p>
+<div class="scroll"><table><thead><tr><th>噪声抵抗</th><th>规则判断</th><th>如何验证</th></tr></thead><tbody>
+<tr><td>0.40</td><td>检索层</td><td>固定问题与模型，只改变无关片段或重排开关，观察关键证据名次和误答变化。</td></tr>
+<tr><td>0.95</td><td>提示词层</td><td>冻结证据，只加一项有据作答约束，并检查不该拒答的问题。</td></tr>
+<tr><td>缺测</td><td>人工核对</td><td>补一组噪声配对样本，避免在没有对照时把原因直接归给检索或模型。</td></tr></tbody></table></div>
+<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/EvalDiagnosis.java">先读原有规则</a><a href="../server/src/main/java/io/cloudweave/evaluation/AttributionEvidence.java">再读筛选与脱敏</a><a href="evaluation-32.html">回顾单题与配对评分</a></div>
+</section>
+<section id="lab"><div class="label">03　/　TRY IT</div><h2>模型很有把握，也要转人工吗？</h2>
+<p>以下是本地教学模拟。先选择一个场景，再调高或调低模型自评。默认置信门槛为 0.80。留意“只有低置信”和“证据本身有歧义”有何区别。</p>
+<div class="lesson">
+<div class="controls"><button aria-pressed="true">状态答错</button><button aria-pressed="false">工具实参偏差</button><button aria-pressed="false">两层同时异常</button><button aria-pressed="false">引用错题</button></div>
+<div class="numbers"><span>低分证据<b id="low">task = 0</b></span><span>原规则<b id="rule">REVIEW</b></span><span>模型建议<b id="layer">REVIEW</b></span></div>
+<label for="confidence">模型自评 <b id="readout">0.61</b></label>
+<input style="display:block;width:100%;accent-color:#15705b;margin:14px 0" id="confidence" type="range" min="0" max="100" value="61">
+<svg width="100%" viewBox="0 0 600 98" role="img" aria-label="模型自评与 0.80 门槛对照">
+<rect x="24" y="15" width="550" height="25" rx="8" fill="#cfdfd5"/><rect id="meter" x="24" y="15" width="335.5" height="25" rx="8" fill="#b9592c"/>
+<path d="M464 5v49" stroke="#183d37" stroke-width="3" stroke-dasharray="5 3"/>
+<g font-size="17" fill="#24483f"><text x="24" y="70">0</text><text text-anchor="middle" x="464" y="70">门槛 0.80</text><text x="574" text-anchor="end" y="70">1</text></g></svg>
+<div class="decision" role="status" id="verdict" data-state="bad">转人工。只有结果分，无法直接定位原因。模型也建议人工核对。</div>
+<pre id="reply">{"items":[{"caseNo":1,"metric":"task","layer":"REVIEW","confidence":0.61}]}</pre>
+<p id="next">复核标准状态和采集记录，安排盲标，增加同义状态词与误答反例。</p></div>
+<p>编号只能引用入选题，指标只能来自这道题的实测低分列表，层只能取这条证据允许的枚举。每题恰好一次。越界编号、额外文字或数值类型错误会使整份输出无效。校验通过后，才判断是否需要人工。</p>
+<p class="note warning">模型自评没有经过概率校准，0.9 不等于“十次有九次归因正确”。出现多层冲突、必测缺口、强制检查失败、信息截断，或只拿到了泛化的结果指标时，即使给出 1.0，仍然需要人查证。</p>
+</section>
+<section id="api"><div class="label">04　/　WORKBENCH</div><h2>从页面或 API 走完一次复核</h2>
+<p>先按<a href="evaluation-49.html#s3">研判开关与独立裁判配置</a>准备环境。进入工作台后粘贴批次 ID，裁判栏填已发布应用的标识。接口对接参考<a href="evaluation-deep.openapi.json">补充 OpenAPI</a>。批次只对创建它的当前授权身份开放。</p>
+<ol><li>建立一题的合成回放。题面和作答使用本课第一节，预期短语填“受理中”，最低分设为 0.8。待任务完成，即可查看原规则任务。</li>
+<li>在评测中心打开<b>独立研判</b>，选择“难题归因与复测建议”。选择本人一个已完成批次、独立的研判模型，核对数据外发授权与预算后再提交。</li>
+<li>将 <code>maxCases</code> 设为 1–8 之间的整数，<code>minConfidence</code> 设为 0.5–1 之间的数。前者限制一次送审数量，后者只影响分流，无法修改旧分数。</li></ol>
+<p>可先用 <code>GET /admin/evaluations/probes/modules</code> 获取当前示例。以下为提交格式，使用项目现有鉴权方式，替换任务和裁判标识。一次新操作使用一个新幂等键，网络重试保留原键和请求体。</p>
+<pre>POST /admin/evaluations/probes
+Idempotency-Key: attribution-lab-001
+Content-Type: application/json
+
+{
+  "kind":"ATTRIBUTION",
+  "input":{"maxCases":4,"minConfidence":0.8},
+  "jobs":["00000000-0000-4000-8000-000000000050"],
+  "judgeKey":"lab-judge",
+  "consent":true
+}</pre>
+<p>用返回的标识查询 <code>GET /admin/evaluations/probes/{id}</code>。完成状态 <code>DONE</code> 表示结果可读。查看 <code>assessment.detail.actions</code> 的 <code>samplePosition</code>，从原批次第一条开始定位。模型只看见本次入选的 <code>caseNo</code>，两者可能不同。</p>
+<div class="scroll"><table><thead><tr><th>结果字段</th><th>该做什么</th></tr></thead><tbody>
+<tr><td>evidence.low</td><td>读取原指标、实测分、目标、规则层与允许的模型选择。不会向模型发送问题、答案、题号、工具参数、凭证、评分理由和审批意见。</td></tr>
+<tr><td>manualReasons</td><td>有内容时先人工核对。为空时也只得到待验证的假设。按原受控流程决定是否做对照实验。</td></tr>
+<tr><td>experiment / retest</td><td>按本地模板只改变一项，复测低分题并安排独立留出题。继续检查原配对门禁、错误率、成本和 P95。</td></tr>
+<tr><td>omitted / passed</td><td>入选上限外的题仍保留在原报告。只要存在未抽取的候选或需人工复核的题，本专项的 passed 就为 false。它不具备发布权限。</td></tr>
+<tr><td>INVALID_OUTPUT / FAILED</td><td>输出不符合约定或执行失败时，继续使用原规则报告，复核模型配置与执行记录。不要把异常当成零风险。</td></tr>
+</tbody></table></div>
+<p class="minor">虽然不发送原文，指标组合仍可能揭示业务行为。仅选择允许研判的数据。没有授权的数据继续使用本地规则。</p>
+<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/AttributionProbe.java">准备、校验与任务生成</a><a href="../server/src/main/java/io/cloudweave/evaluation/ProbeDefinition.java">统一研判接口</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalReports.java">原报告与门禁</a></div></section>
+<section id="bench"><div class="label">05　/　LOCAL LAB</div><h2>筛选和复核增加了多少计算？</h2>
+<p><b>真实模型验证</b>　第一节的合成错答经规则评分后，服务只发送匿名分项证据。入选 1 题、人工复核 1 题，可直接提出的假设 0 个。HTTP 联调耗时 740 ms，账本模型耗时 373 ms。输入 392、输出 25 tokens。原报告逐字段未变。单例检查的是分流，不足以估计归因准确率。</p>
+<p>每批 64 道合成题，混合、临界、规则未明、明确单层各 16 题。前 3 类共 48 题符合条件。上限为 8，只选 8 ÷ 48 ≈ 16.7%，另 40 题留在原报告。这里的覆盖率只表示难题的抽取比例。</p>
+<div class="scroll"><table><thead><tr><th>路径</th><th>计时范围</th><th>P50 · μs</th><th>P95 · μs</th></tr></thead><tbody><tr><td>A</td><td>规则报告</td><td>109.237</td><td>215.637</td></tr><tr><td>B</td><td>A 加脱敏选题与序列化</td><td>273.806</td><td>427.044</td></tr><tr><td>C</td><td>B 加模拟回复解码、重算和核验</td><td>478.263</td><td>734.731</td></tr></tbody></table></div>
+<p>本机 JVM 预热 12 轮后按六种顺序交错记录 18 轮，每轮取 16 次的平均耗时。P95 使用最近秩，此处为最大的轮均值。8 题的匿名 JSON 为 1,979 字节，模拟返回为 515 字节。这些数值没有包含系统提示、网络、真实模型或数据库开销。</p>
+<p><b>不能从这张表推算什么？</b>　只比较了本地计算开销。若要验证归因是否准确，需由独立人员对难题盲标，记录分歧、可复现实验和干预后的复测结果。模型自评与参考判断的偏差也要单独测量。</p>
+<div class="jump"><a href="verification/50-lab.txt">原始计时和审查</a><a href="../server/src/test/java/io/cloudweave/evaluation/AttributionBench.java">复现三路计时</a><a href="../server/src/test/java/io/cloudweave/evaluation/AttributionProbeTest.java">十组功能自测</a></div></section>
+<section id="oral"><div class="label">06　/　INTERVIEW</div><h2>三道追问，讲清楚可信边界</h2>
+<details open><summary>为什么模型不能直接输出一段根因描述？</summary><p>脱敏指标无法证明具体业务事实。自由文字可能编造人员、工单或调用过程。将返回限制在题序、指标、候选层和置信度，逐项验证后再从模板生成实验，可以追溯每条建议依赖的证据。</p></details>
+<details><summary>为什么解释结果时还要重算一次入选题？</summary><p>避免把模型回复当成可信索引。使用相同的已完成批次、规则和固定排序再次构造允许集合。即使模型调换顺序，也能按编号核对。漏题、重复或引用别题的指标都不能留下部分结论。</p></details>
+<details><summary>选出来的八题都指向工具层，是否应该先重写工具？</summary><p>难题经过排序和截取，分布有偏。先看全批规则报告，再在隔离环境用模拟服务逐步复现参数、顺序和权限，控制单个变量做对照。证据不足时先补采，不能据此改线上工具。</p></details>
+<div class="jump"><a href="evaluation-roadmap.html">回评测路线图</a><a href="guide.html">回主学习手册</a></div></section>
+</div></main><script>
+const options=[
+['task','REVIEW','REVIEW',0,.61,'只有结果分，无法直接定位原因。模型也建议人工核对。','复核标准状态和采集记录，安排盲标，增加同义状态词与误答反例。'],
+['mcpArguments','REVIEW','TOOL',.44,.9,'','在隔离服务逐项对照预期参数与调用观测。只改变一项参数绑定，复测正反样本。'],
+['tools','TOOL','TOOL',.2,.98,'同时出现工具和检索异常，不能只看模型选择的工具层。','核对召回和工具调用的先后关系，先固定检索证据，再做工具对照。'],
+['task','REVIEW','REVIEW',0,.97,'引用了未入选的第 2 题。整份输出无效。','继续使用原规则报告，核对模型输出和输入契约。']
+];
+const get=k=>document.getElementById(k), buttons=[...document.querySelectorAll('.controls button')];
+let index=0;
+function render(){
+  const [metric,rule,layer,score,,reason,next]=options[index], confidence=Number(get('confidence').value)/100;
+  get('low').textContent=metric+' = '+score;get('rule').textContent=rule;get('layer').textContent=layer;
+  get('readout').textContent=confidence.toFixed(2);get('meter').setAttribute('width',550*confidence);
+  const allowed=!reason&&confidence>=.8;
+  get('meter').setAttribute('fill',allowed?'#17705d':'#b9592c');
+  get('verdict').dataset.state=allowed?'ok':'bad';
+  get('verdict').textContent=allowed?'待验证假设。可以先查工具层，仍需人工决定是否开展试验。':index===3?'INVALID_OUTPUT。'+reason:'转人工。'+(confidence<.8?'模型自评低于门槛。':'')+reason;
+  get('reply').textContent=JSON.stringify({items:[{caseNo:index===3?2:1,metric,layer,confidence}]});
+  get('next').textContent=next;
+}
+buttons.forEach((b,i)=>b.onclick=()=>{
+  index=i;buttons.forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));
+  get('confidence').value=Math.round(options[i][4]*100);render();
+});
+get('confidence').oninput=render;render();
+</script></body></html>

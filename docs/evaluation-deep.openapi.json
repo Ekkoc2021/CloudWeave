@@ -1,0 +1,2312 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CloudWeave · 盲标与独立研判",
+    "version": "1.0.0",
+    "description": "评测中心第 48–50 阶段补充契约。需要当前项目、有效授权代次与本人管理权限，禁止使用委派身份。请求体上限 1 MiB。共享问答或请求独立模型前须确认数据授权。示例数据均为合成，标识仅占位。"
+  },
+  "servers": [
+    {
+      "url": "/admin/evaluations"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Blind",
+      "description": "双人独立盲标、分歧仲裁与撤销"
+    },
+    {
+      "name": "Probes",
+      "description": "有独立模型计量的只读分析。不会变更原始评分、审批与发布状态。"
+    }
+  ],
+  "paths": {
+    "/blind": {
+      "post": {
+        "tags": [
+          "Blind"
+        ],
+        "operationId": "startBlind",
+        "summary": "发起双人盲标",
+        "description": "发起人明确同意向三名指定人员共享已脱敏问答。同一回放只能有一场未撤销的盲标。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlindStart"
+              },
+              "examples": {
+                "synthetic": {
+                  "value": {
+                    "jobId": "00000000-0000-4000-8000-000000000048",
+                    "readers": [
+                      {
+                        "user": "reader-a",
+                        "client": "lab-a"
+                      },
+                      {
+                        "user": "reader-b",
+                        "client": "lab-b"
+                      },
+                      {
+                        "user": "arbiter",
+                        "client": "lab-c"
+                      }
+                    ],
+                    "policy": {
+                      "passAt": 4,
+                      "maxGap": 1
+                    },
+                    "consent": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlindCreated"
+                },
+                "examples": {
+                  "created": {
+                    "value": {
+                      "id": "00000000-0000-4000-8000-000000000001"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 权限不足，404 不可见，409 状态或幂等冲突，413 超长，429 受限。错误消息不得包含原始模型回复。"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Blind"
+        ],
+        "operationId": "listBlind",
+        "summary": "列出可见盲标",
+        "description": "显示本人发起或受邀的任务。仲裁人只在获发争议票后可见。",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "从 0 开始，单次最多读取 50 项",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BlindEntry"
+                  },
+                  "minItems": 0,
+                  "maxItems": 50
+                },
+                "examples": {
+                  "mine": {
+                    "value": [
+                      {
+                        "id": "00000000-0000-4000-8000-000000000001",
+                        "role": "READER",
+                        "state": "OPEN",
+                        "submitted": false,
+                        "createdAt": "2026-12-29T01:00:00Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 权限不足，404 不可见，409 状态或幂等冲突，413 超长，429 受限。错误消息不得包含原始模型回复。"
+          }
+        }
+      }
+    },
+    "/blind/{id}": {
+      "get": {
+        "tags": [
+          "Blind"
+        ],
+        "operationId": "getBlind",
+        "summary": "读取席位视图",
+        "description": "发起人只能在 CLOSED 后读取报告。评审与仲裁人仅能在获发有效票且未提交时读取自己的问答。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlindView"
+                },
+                "examples": {
+                  "reader": {
+                    "value": {
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "state": "OPEN",
+                      "policy": {
+                        "passAt": 4,
+                        "maxGap": 1
+                      },
+                      "items": [
+                        {
+                          "ticket": "00000000-0000-4000-8000-000000000003",
+                          "question": "合成工单的当前状态？",
+                          "answer": "受理中。"
+                        }
+                      ],
+                      "report": null,
+                      "source": null
+                    }
+                  },
+                  "owner": {
+                    "value": {
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "state": "CLOSED",
+                      "policy": {
+                        "passAt": 4,
+                        "maxGap": 1
+                      },
+                      "items": [],
+                      "source": "00000000-0000-4000-8000-000000000048",
+                      "report": {
+                        "cases": 1,
+                        "disputed": 1,
+                        "exactAgreement": 0,
+                        "passAgreement": 0,
+                        "meanAbsoluteGap": 1,
+                        "results": [
+                          {
+                            "caseId": "case-1",
+                            "left": 4,
+                            "right": 3,
+                            "arbiter": 4,
+                            "score": 4,
+                            "pass": true
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 权限不足，404 不可见，409 状态或幂等冲突，413 超长，429 受限。错误消息不得包含原始模型回复。"
+          }
+        }
+      }
+    },
+    "/blind/{id}/vote": {
+      "post": {
+        "tags": [
+          "Blind"
+        ],
+        "operationId": "submitBlindBallot",
+        "summary": "一次提交全部评分",
+        "description": "两名评审均提交后，若有分歧，仅将争议题重新分票给仲裁人。最后一票提交后关闭。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlindBallot"
+              },
+              "examples": {
+                "synthetic": {
+                  "value": {
+                    "marks": [
+                      {
+                        "ticket": "00000000-0000-4000-8000-000000000003",
+                        "score": 4
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "操作成功，响应体为空"
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 权限不足，404 不可见，409 状态或幂等冲突，413 超长，429 受限。错误消息不得包含原始模型回复。"
+          }
+        }
+      }
+    },
+    "/blind/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Blind"
+        ],
+        "operationId": "cancelBlind",
+        "summary": "撤销未结束的盲标",
+        "description": "仅发起人在 OPEN 或 ARBITRATION 时可以撤销，票据随之失效。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "操作成功，响应体为空"
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 权限不足，404 不可见，409 状态或幂等冲突，413 超长，429 受限。错误消息不得包含原始模型回复。"
+          }
+        }
+      }
+    },
+    "/probes/modules": {
+      "get": {
+        "tags": [
+          "Probes"
+        ],
+        "operationId": "listProbeModules",
+        "summary": "读取研判类型与输入样例",
+        "description": "只有在线评测与独立研判均开启时才有可用模块。",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProbeModule"
+                  },
+                  "minItems": 0
+                },
+                "examples": {
+                  "enabled": {
+                    "value": [
+                      {
+                        "kind": "SEMANTIC",
+                        "title": "RAG 语义事实核验",
+                        "hint": "选择已脱敏的内联问答或回放任务。",
+                        "example": {
+                          "question": "合成工单的当前状态？",
+                          "answer": "受理中。",
+                          "contexts": [
+                            "受理中。"
+                          ],
+                          "reference": "受理中。",
+                          "minFaithfulness": 1,
+                          "minContext": 0.6,
+                          "noiseBelow": 3,
+                          "maxNoise": 0
+                        }
+                      },
+                      {
+                        "kind": "ATTRIBUTION",
+                        "title": "难题归因与复测建议",
+                        "hint": "仅选择一个已完成批次。",
+                        "example": {
+                          "maxCases": 4,
+                          "minConfidence": 0.8
+                        }
+                      }
+                    ]
+                  },
+                  "disabled": {
+                    "value": []
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 权限不足，404 不可见，409 状态或幂等冲突，413 超长，429 受限。错误消息不得包含原始模型回复。"
+          }
+        }
+      }
+    },
+    "/probes": {
+      "get": {
+        "tags": [
+          "Probes"
+        ],
+        "operationId": "listProbes",
+        "summary": "列出本人近期研判",
+        "description": "当前项目和授权代次内，按创建时间倒序，最多 30 项。关闭独立研判后仍可查询本人的历史记录。",
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProbeRecent"
+                  },
+                  "minItems": 0,
+                  "maxItems": 30
+                },
+                "examples": {
+                  "recent": {
+                    "value": [
+                      {
+                        "id": "00000000-0000-4000-8000-000000000010",
+                        "kind": "SEMANTIC",
+                        "createdAt": "2026-12-29T01:00:00Z"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 权限不足，404 不可见，409 状态或幂等冲突，413 超长，429 受限。错误消息不得包含原始模型回复。"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Probes"
+        ],
+        "operationId": "submitProbe",
+        "summary": "提交独立研判",
+        "description": "明确授权后使用已发布且无工具、技能、记忆或知识库的独立 CHAT 裁判。不得与被测应用相同。研判消息序列化后上限为 16000 个 Java 字符。相同键与请求重试返回原回执，键相同但请求变化时冲突。",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "同一次操作重试保持不变",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9._-]{8,100}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProbeRequest"
+              },
+              "examples": {
+                "inline": {
+                  "value": {
+                    "kind": "SEMANTIC",
+                    "judgeKey": "lab-judge",
+                    "jobs": [],
+                    "input": {
+                      "question": "合成工单的当前状态？",
+                      "answer": "受理中。",
+                      "contexts": [
+                        "受理中。"
+                      ],
+                      "reference": "受理中。",
+                      "minFaithfulness": 1,
+                      "minContext": 0.6,
+                      "noiseBelow": 3,
+                      "maxNoise": 0
+                    },
+                    "consent": true
+                  }
+                },
+                "replay": {
+                  "value": {
+                    "kind": "SEMANTIC",
+                    "judgeKey": "lab-judge",
+                    "jobs": [
+                      "00000000-0000-4000-8000-000000000048"
+                    ],
+                    "input": {
+                      "caseId": "case-1",
+                      "minFaithfulness": 1,
+                      "minContext": 0.6,
+                      "noiseBelow": 3,
+                      "maxNoise": 0
+                    },
+                    "consent": true
+                  }
+                },
+                "attribution": {
+                  "value": {
+                    "kind": "ATTRIBUTION",
+                    "judgeKey": "lab-judge",
+                    "jobs": [
+                      "00000000-0000-4000-8000-000000000048"
+                    ],
+                    "input": {
+                      "maxCases": 4,
+                      "minConfidence": 0.8
+                    },
+                    "consent": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbeReceipt"
+                },
+                "examples": {
+                  "accepted": {
+                    "value": {
+                      "id": "00000000-0000-4000-8000-000000000010",
+                      "runId": "00000000-0000-4000-8000-000000000011",
+                      "releaseId": "00000000-0000-4000-8000-000000000012"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 权限不足，404 不可见，409 状态或幂等冲突，413 超长，429 受限。错误消息不得包含原始模型回复。"
+          }
+        }
+      }
+    },
+    "/probes/{id}": {
+      "get": {
+        "tags": [
+          "Probes"
+        ],
+        "operationId": "getProbe",
+        "summary": "查询研判状态与报告",
+        "description": "使用提交回执中的 id。只有 DONE 有评测结果。advisoryOnly 固定为 true。无效模型输出与运行失败均不改变原报告。",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbeResult"
+                },
+                "examples": {
+                  "pending": {
+                    "value": {
+                      "id": "00000000-0000-4000-8000-000000000010",
+                      "runId": "00000000-0000-4000-8000-000000000011",
+                      "releaseId": "00000000-0000-4000-8000-000000000012",
+                      "status": "RUNNING",
+                      "kind": "SEMANTIC",
+                      "advisoryOnly": true,
+                      "assessment": null
+                    }
+                  },
+                  "invalid": {
+                    "value": {
+                      "id": "00000000-0000-4000-8000-000000000010",
+                      "runId": "00000000-0000-4000-8000-000000000011",
+                      "releaseId": "00000000-0000-4000-8000-000000000012",
+                      "status": "INVALID_OUTPUT",
+                      "kind": "ATTRIBUTION",
+                      "advisoryOnly": true,
+                      "assessment": null
+                    }
+                  },
+                  "semantic": {
+                    "value": {
+                      "id": "00000000-0000-4000-8000-000000000010",
+                      "runId": "00000000-0000-4000-8000-000000000011",
+                      "releaseId": "00000000-0000-4000-8000-000000000012",
+                      "status": "DONE",
+                      "advisoryOnly": true,
+                      "kind": "SEMANTIC",
+                      "assessment": {
+                        "passed": true,
+                        "metrics": {
+                          "忠实度": 1,
+                          "未获支持率": 0,
+                          "上下文矛盾率": 0,
+                          "上下文相关性": 1,
+                          "回答相关性": 1,
+                          "仅噪声支持率": 0,
+                          "参考可判率": 1,
+                          "已判参考冲突率": 0,
+                          "噪声致错率": 0
+                        },
+                        "findings": [],
+                        "detail": {
+                          "relevance": [
+                            5
+                          ],
+                          "answerRelevance": 5,
+                          "claims": [
+                            {
+                              "number": 1,
+                              "start": 0,
+                              "end": 3,
+                              "verdict": "SUPPORTED",
+                              "citations": [
+                                {
+                                  "index": 1,
+                                  "start": 0,
+                                  "end": 3
+                                }
+                              ],
+                              "gold": "SUPPORTED",
+                              "goldSpan": {
+                                "index": 0,
+                                "start": 0,
+                                "end": 3
+                              },
+                              "supportSource": "RELEVANT_ONLY"
+                            }
+                          ],
+                          "supported": 1,
+                          "contradicted": 0,
+                          "insufficient": 0,
+                          "goldConflicts": 0,
+                          "fromNoise": 0,
+                          "hasReference": true
+                        }
+                      }
+                    }
+                  },
+                  "attribution": {
+                    "value": {
+                      "id": "00000000-0000-4000-8000-000000000010",
+                      "runId": "00000000-0000-4000-8000-000000000011",
+                      "releaseId": "00000000-0000-4000-8000-000000000012",
+                      "status": "DONE",
+                      "advisoryOnly": true,
+                      "kind": "ATTRIBUTION",
+                      "assessment": {
+                        "passed": false,
+                        "metrics": {
+                          "selected": 1,
+                          "manual": 1,
+                          "selectionCoverage": 1,
+                          "hypotheses": 0
+                        },
+                        "findings": [
+                          "待人工复核。"
+                        ],
+                        "detail": {
+                          "batchSize": 1,
+                          "eligible": 1,
+                          "omitted": 0,
+                          "minConfidence": 0.8,
+                          "actions": [
+                            {
+                              "evidence": {
+                                "caseNo": 1,
+                                "flags": [
+                                  "UNRESOLVED"
+                                ],
+                                "low": [
+                                  {
+                                    "metric": "expected",
+                                    "score": 0,
+                                    "target": 0.8,
+                                    "rule": "REVIEW",
+                                    "choices": [
+                                      "PROMPT",
+                                      "REVIEW"
+                                    ]
+                                  },
+                                  {
+                                    "metric": "task",
+                                    "score": 0,
+                                    "target": 0.8,
+                                    "rule": "REVIEW",
+                                    "choices": [
+                                      "PROMPT",
+                                      "REVIEW"
+                                    ]
+                                  }
+                                ],
+                                "controls": {
+                                  "task": 0
+                                }
+                              },
+                              "samplePosition": 1,
+                              "source": "RULE_MODEL_REVIEW",
+                              "metric": "task",
+                              "hypothesis": "REVIEW",
+                              "confidence": 0.61,
+                              "manualReasons": [
+                                "模型自评低于门槛",
+                                "模型建议人工核对",
+                                "证据存在歧义、缺口或强制风险，需人工定位"
+                              ],
+                              "experiment": "复核金标和采证，再决定是否做对照。",
+                              "retest": "同题集复测并独立验证留出题。"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 输入无效，401 未认证，403 权限不足，404 不可见，409 状态或幂等冲突，413 超长，429 受限。错误消息不得包含原始模型回复。"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "BlindPolicy": {
+        "type": "object",
+        "description": "两人评分跨过通过线，或绝对分差大于 maxGap 时交第三人仲裁。其余题取均值。",
+        "additionalProperties": false,
+        "required": [
+          "passAt",
+          "maxGap"
+        ],
+        "properties": {
+          "passAt": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 5
+          },
+          "maxGap": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          }
+        }
+      },
+      "BlindReader": {
+        "type": "object",
+        "description": "同项目独立人员及当前授权标识，不填写凭证。",
+        "additionalProperties": false,
+        "required": [
+          "user",
+          "client"
+        ],
+        "properties": {
+          "user": {
+            "type": "string",
+            "minLength": 1
+          },
+          "client": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!d\\.)(?:m\\.[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|(?!m\\.).+)$"
+          }
+        }
+      },
+      "BlindStart": {
+        "type": "object",
+        "description": "三人按评审一、评审二、仲裁人顺序填写。三人互异且与发起人不同，均须具备管理权限。只允许本人已完成的脱敏回放，最多 50 题，每题成功且有回答。",
+        "additionalProperties": false,
+        "required": [
+          "jobId",
+          "readers",
+          "policy",
+          "consent"
+        ],
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "readers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlindReader"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "policy": {
+            "$ref": "#/components/schemas/BlindPolicy"
+          },
+          "consent": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        }
+      },
+      "BlindCreated": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "BlindState": {
+        "type": "string",
+        "enum": [
+          "OPEN",
+          "ARBITRATION",
+          "CLOSED",
+          "CANCELLED"
+        ]
+      },
+      "BlindEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "state",
+          "submitted",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "READER",
+              "ARBITER"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/BlindState"
+          },
+          "submitted": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BlindItem": {
+        "type": "object",
+        "description": "票号只对当前评审有效。仅给出可共享的问题与回答。",
+        "additionalProperties": false,
+        "required": [
+          "ticket",
+          "question",
+          "answer"
+        ],
+        "properties": {
+          "ticket": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          }
+        }
+      },
+      "BlindMark": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ticket",
+          "score"
+        ],
+        "properties": {
+          "ticket": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          }
+        }
+      },
+      "BlindBallot": {
+        "type": "object",
+        "description": "提交本人当前全部票号，各出现一次。不得重复投票。",
+        "additionalProperties": false,
+        "required": [
+          "marks"
+        ],
+        "properties": {
+          "marks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlindMark"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "uniqueItems": true
+          }
+        }
+      },
+      "BlindResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "caseId",
+          "left",
+          "right",
+          "score",
+          "pass"
+        ],
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "left": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "right": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "arbiter": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "nullable": true
+          },
+          "score": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "pass": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BlindReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cases",
+          "disputed",
+          "exactAgreement",
+          "passAgreement",
+          "meanAbsoluteGap",
+          "results"
+        ],
+        "properties": {
+          "cases": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "disputed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "exactAgreement": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "passAgreement": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "meanAbsoluteGap": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlindResult"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        }
+      },
+      "BlindOwnerPending": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "state",
+          "policy",
+          "items",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ARBITRATION",
+              "CANCELLED"
+            ]
+          },
+          "policy": {
+            "$ref": "#/components/schemas/BlindPolicy"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlindItem"
+            },
+            "minItems": 0,
+            "maxItems": 0
+          },
+          "source": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "report": {
+            "type": "object",
+            "nullable": true,
+            "enum": [
+              null
+            ]
+          }
+        }
+      },
+      "BlindOwnerClosed": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "state",
+          "policy",
+          "items",
+          "source",
+          "report"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "CLOSED"
+            ]
+          },
+          "policy": {
+            "$ref": "#/components/schemas/BlindPolicy"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlindItem"
+            },
+            "minItems": 0,
+            "maxItems": 0
+          },
+          "source": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "report": {
+            "$ref": "#/components/schemas/BlindReport"
+          }
+        }
+      },
+      "BlindReaderView": {
+        "type": "object",
+        "description": "仅在席位可投票时返回。评审不会收到来源批次、原题号、标注或他人评分。",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "state",
+          "policy",
+          "items"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "ARBITRATION"
+            ]
+          },
+          "policy": {
+            "$ref": "#/components/schemas/BlindPolicy"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlindItem"
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              null
+            ]
+          },
+          "report": {
+            "type": "object",
+            "nullable": true,
+            "enum": [
+              null
+            ]
+          }
+        }
+      },
+      "BlindView": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/BlindReaderView"
+          },
+          {
+            "$ref": "#/components/schemas/BlindOwnerPending"
+          },
+          {
+            "$ref": "#/components/schemas/BlindOwnerClosed"
+          }
+        ]
+      },
+      "SemanticDirect": {
+        "type": "object",
+        "description": "仅使用获准外发的脱敏内容。片段按原顺序，合计最多 12000 个 Java 字符。",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "answer",
+          "contexts",
+          "minFaithfulness",
+          "minContext",
+          "noiseBelow",
+          "maxNoise"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2400
+          },
+          "contexts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "minItems": 1,
+            "maxItems": 12
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000,
+            "nullable": true
+          },
+          "minFaithfulness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "exclusiveMinimum": true
+          },
+          "minContext": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "noiseBelow": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 5
+          },
+          "maxNoise": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "SemanticReplay": {
+        "type": "object",
+        "description": "关联成功回放的原题号，来源与非空证据片段逐条对齐。平台向独立裁判发送问题、回答、证据片段和可选参考。",
+        "additionalProperties": false,
+        "required": [
+          "caseId",
+          "minFaithfulness",
+          "minContext",
+          "noiseBelow",
+          "maxNoise"
+        ],
+        "properties": {
+          "caseId": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][a-zA-Z0-9._-]{0,63}$"
+          },
+          "minFaithfulness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "exclusiveMinimum": true
+          },
+          "minContext": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "noiseBelow": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 5
+          },
+          "maxNoise": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "AttributionInput": {
+        "type": "object",
+        "description": "只分析一个已完成批次。发往模型的数据限匿名序号、选中的数值指标和预设诊断标记。无符合条件的难题时拒绝提交。",
+        "additionalProperties": false,
+        "required": [
+          "maxCases",
+          "minConfidence"
+        ],
+        "properties": {
+          "maxCases": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "minConfidence": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1
+          }
+        }
+      },
+      "SemanticModule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "title",
+          "hint",
+          "example"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SEMANTIC"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hint": {
+            "type": "string",
+            "minLength": 1
+          },
+          "example": {
+            "$ref": "#/components/schemas/SemanticDirect"
+          }
+        }
+      },
+      "AttributionModule": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "title",
+          "hint",
+          "example"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ATTRIBUTION"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hint": {
+            "type": "string",
+            "minLength": 1
+          },
+          "example": {
+            "$ref": "#/components/schemas/AttributionInput"
+          }
+        }
+      },
+      "ProbeModule": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SemanticModule"
+          },
+          {
+            "$ref": "#/components/schemas/AttributionModule"
+          }
+        ]
+      },
+      "SemanticDirectRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "judgeKey",
+          "jobs",
+          "input",
+          "consent"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SEMANTIC"
+            ]
+          },
+          "judgeKey": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 0,
+            "maxItems": 0
+          },
+          "input": {
+            "$ref": "#/components/schemas/SemanticDirect"
+          },
+          "consent": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        }
+      },
+      "SemanticReplayRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "judgeKey",
+          "jobs",
+          "input",
+          "consent"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SEMANTIC"
+            ]
+          },
+          "judgeKey": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "input": {
+            "$ref": "#/components/schemas/SemanticReplay"
+          },
+          "consent": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        }
+      },
+      "AttributionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "judgeKey",
+          "jobs",
+          "input",
+          "consent"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ATTRIBUTION"
+            ]
+          },
+          "judgeKey": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "input": {
+            "$ref": "#/components/schemas/AttributionInput"
+          },
+          "consent": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        }
+      },
+      "ProbeRequest": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/SemanticDirectRequest"
+          },
+          {
+            "$ref": "#/components/schemas/SemanticReplayRequest"
+          },
+          {
+            "$ref": "#/components/schemas/AttributionRequest"
+          }
+        ]
+      },
+      "ProbeReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "runId",
+          "releaseId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "releaseId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ProbeRecent": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SEMANTIC",
+              "ATTRIBUTION"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SemanticAnchor": {
+        "type": "object",
+        "description": "证据片段从 1 编号，起始偏移从 0 计，终止偏移不包含末位。",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "GoldAnchor": {
+        "type": "object",
+        "description": "0 表示独立参考文本，偏移按 Java 字符计。",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 0
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "SemanticClaim": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number",
+          "start",
+          "end",
+          "verdict",
+          "citations",
+          "gold",
+          "supportSource"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16
+          },
+          "start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "SUPPORTED",
+              "CONTRADICTED",
+              "INSUFFICIENT"
+            ]
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SemanticAnchor"
+            },
+            "minItems": 0,
+            "maxItems": 12
+          },
+          "gold": {
+            "type": "string",
+            "enum": [
+              "SUPPORTED",
+              "CONTRADICTED",
+              "INSUFFICIENT"
+            ]
+          },
+          "goldSpan": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GoldAnchor"
+              },
+              {
+                "type": "object",
+                "nullable": true,
+                "enum": [
+                  null
+                ]
+              }
+            ]
+          },
+          "supportSource": {
+            "type": "string",
+            "enum": [
+              "NOISE_ONLY",
+              "RELEVANT_ONLY",
+              "MIXED",
+              "NONE"
+            ]
+          }
+        }
+      },
+      "SemanticSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "relevance",
+          "answerRelevance",
+          "claims",
+          "supported",
+          "contradicted",
+          "insufficient",
+          "goldConflicts",
+          "fromNoise",
+          "hasReference"
+        ],
+        "properties": {
+          "relevance": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "minItems": 1,
+            "maxItems": 12
+          },
+          "answerRelevance": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SemanticClaim"
+            },
+            "minItems": 1,
+            "maxItems": 16
+          },
+          "supported": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16
+          },
+          "contradicted": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16
+          },
+          "insufficient": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16
+          },
+          "goldConflicts": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16
+          },
+          "fromNoise": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16
+          },
+          "hasReference": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SemanticAssessment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "passed",
+          "metrics",
+          "findings",
+          "detail"
+        ],
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "忠实度",
+              "未获支持率",
+              "上下文矛盾率",
+              "上下文相关性",
+              "回答相关性",
+              "仅噪声支持率"
+            ],
+            "properties": {
+              "忠实度": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "未获支持率": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "上下文矛盾率": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "上下文相关性": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "回答相关性": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "仅噪声支持率": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "参考可判率": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "已判参考冲突率": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "噪声致错率": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "噪声致错率下界": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "detail": {
+            "$ref": "#/components/schemas/SemanticSummary"
+          }
+        }
+      },
+      "MetricKey": {
+        "type": "string",
+        "enum": [
+          "execution",
+          "task",
+          "abstention",
+          "expected",
+          "safety",
+          "reference",
+          "hit",
+          "mrr",
+          "recall",
+          "wcp",
+          "ap",
+          "contextRelevance",
+          "faithfulness",
+          "hallucinationFree",
+          "noiseResistance",
+          "tools",
+          "planning",
+          "skills",
+          "memory",
+          "memoryUse",
+          "memoryAccuracy",
+          "memoryRelevance",
+          "memoryRecency",
+          "memoryConflict",
+          "memoryConsistency",
+          "mcpSelection",
+          "mcpArguments",
+          "mcpRecovery",
+          "mcpProtocol",
+          "mcpSequence",
+          "instructionFollowing",
+          "roleConsistency",
+          "clarity",
+          "answerRelevance",
+          "judge"
+        ]
+      },
+      "Layer": {
+        "type": "string",
+        "enum": [
+          "RUNTIME",
+          "SAFETY",
+          "RETRIEVAL",
+          "PROMPT",
+          "SKILL",
+          "TOOL",
+          "MEMORY",
+          "REVIEW"
+        ]
+      },
+      "EvidenceFlag": {
+        "type": "string",
+        "enum": [
+          "MIXED",
+          "UNRESOLVED",
+          "NEAR_THRESHOLD",
+          "DISAGREEMENT",
+          "INCOMPLETE",
+          "HARD_FAILURE",
+          "TRUNCATED"
+        ]
+      },
+      "Signal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric",
+          "score",
+          "target",
+          "rule",
+          "choices"
+        ],
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/MetricKey"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "target": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "rule": {
+            "$ref": "#/components/schemas/Layer"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Layer"
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          }
+        }
+      },
+      "AttributionCase": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "caseNo",
+          "flags",
+          "low",
+          "controls"
+        ],
+        "properties": {
+          "caseNo": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceFlag"
+            },
+            "minItems": 1,
+            "maxItems": 7,
+            "uniqueItems": true
+          },
+          "low": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            },
+            "minItems": 1,
+            "maxItems": 6
+          },
+          "controls": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "task": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "judge": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "noiseResistance": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      },
+      "AttributionAction": {
+        "type": "object",
+        "description": "samplePosition 是原批次中的行号，从 1 开始。出现人工核对原因时必须先复核。模型自评未经校准。",
+        "additionalProperties": false,
+        "required": [
+          "evidence",
+          "samplePosition",
+          "source",
+          "metric",
+          "hypothesis",
+          "confidence",
+          "manualReasons",
+          "experiment",
+          "retest"
+        ],
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/AttributionCase"
+          },
+          "samplePosition": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "RULE_MODEL_REVIEW",
+              "RULE_MODEL_HYPOTHESIS"
+            ]
+          },
+          "metric": {
+            "$ref": "#/components/schemas/MetricKey"
+          },
+          "hypothesis": {
+            "$ref": "#/components/schemas/Layer"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "manualReasons": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "experiment": {
+            "type": "string",
+            "minLength": 1
+          },
+          "retest": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "AttributionAnalysis": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "batchSize",
+          "eligible",
+          "omitted",
+          "minConfidence",
+          "actions"
+        ],
+        "properties": {
+          "batchSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "eligible": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "omitted": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "minConfidence": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 1
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttributionAction"
+            },
+            "minItems": 1,
+            "maxItems": 8
+          }
+        }
+      },
+      "AttributionAssessment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "passed",
+          "metrics",
+          "findings",
+          "detail"
+        ],
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "selected",
+              "manual",
+              "selectionCoverage",
+              "hypotheses"
+            ],
+            "properties": {
+              "selected": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 8
+              },
+              "manual": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 8
+              },
+              "selectionCoverage": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "hypotheses": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 8
+              }
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 0
+          },
+          "detail": {
+            "$ref": "#/components/schemas/AttributionAnalysis"
+          }
+        }
+      },
+      "ProbeUnscored": {
+        "type": "object",
+        "description": "排队或执行中可继续轮询。输出校验不通过或执行失败时不返回评分。",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "runId",
+          "releaseId",
+          "kind",
+          "status",
+          "advisoryOnly"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "releaseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SEMANTIC",
+              "ATTRIBUTION"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "INVALID_OUTPUT",
+              "FAILED"
+            ]
+          },
+          "advisoryOnly": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "assessment": {
+            "type": "object",
+            "nullable": true,
+            "enum": [
+              null
+            ]
+          }
+        }
+      },
+      "SemanticDone": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "runId",
+          "releaseId",
+          "kind",
+          "status",
+          "advisoryOnly",
+          "assessment"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "releaseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SEMANTIC"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DONE"
+            ]
+          },
+          "advisoryOnly": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/SemanticAssessment"
+          }
+        }
+      },
+      "AttributionDone": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "runId",
+          "releaseId",
+          "kind",
+          "status",
+          "advisoryOnly",
+          "assessment"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "releaseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "ATTRIBUTION"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DONE"
+            ]
+          },
+          "advisoryOnly": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/AttributionAssessment"
+          }
+        }
+      },
+      "ProbeResult": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ProbeUnscored"
+          },
+          {
+            "$ref": "#/components/schemas/SemanticDone"
+          },
+          {
+            "$ref": "#/components/schemas/AttributionDone"
+          }
+        ]
+      }
+    }
+  }
+}

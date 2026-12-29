@@ -130,6 +130,14 @@ class Handler(BaseHTTPRequestHandler):
                                    choices=[dict(index=0, message=dict(role="assistant", content=text),
                                                  finish_reason="stop")],
                                    usage=dict(prompt_tokens=5, completion_tokens=2, total_tokens=7)))
+        if "CW_PROBE_ATTRIBUTION" in str(body["messages"][0]):
+            if body.get("tools") or "合成工单" in prompt or "已完结" in prompt or "wo-a" in prompt:
+                return self.reply({}, 400)
+            text = json.dumps(dict(items=[dict(caseNo=1, metric="task", layer="REVIEW", confidence=.61)]))
+            return self.reply(dict(id="lab-attribute", model=model, object="chat.completion", created=12345,
+                                   choices=[dict(index=0, message=dict(role="assistant", content=text),
+                                                 finish_reason="stop")],
+                                   usage=dict(prompt_tokens=5, completion_tokens=2, total_tokens=7)))
         if "CW_EVAL_V2" in str(body["messages"][0]):
             exam = json.loads(prompt)
             if (body.get("tools") or set(exam) != {"question", "answer", "reference", "expected",
