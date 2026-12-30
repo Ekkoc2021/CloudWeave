@@ -1,0 +1,68 @@
+/* Shared controls are scoped to the quality workspace. */
+#quality{min-width:0}
+#quality .spaceHead .eyebrow{margin:0 0 3px;color:var(--green);font-size:12px}
+#quality .spaceHead h1{margin:0}
+#quality .qaActions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#quality .qaActions button{min-height:37px}
+#quality .qaPanel{padding:21px 23px;min-width:0;background:white;border:1px solid var(--edge);border-radius:14px;box-shadow:var(--lift);overflow-wrap:anywhere}
+#quality .qaScope{display:grid;grid-template-columns:minmax(205px,2.3fr) repeat(3,minmax(0,1fr));align-items:center;gap:20px}
+#quality .qaScope>div{border-left:1px solid var(--edge);padding-left:22px;display:grid;gap:6px}
+#quality .qaScope b{font-size:14px;font-weight:600}
+#quality .qaScope label{margin:0;min-width:0}
+#quality .qaScope :is(small,label){font-size:13px;color:var(--muted);font-weight:500}
+#quality .qaScope select{font-size:14px;color:var(--ink);font-weight:600}
+#quality .qaTabs{display:flex;gap:18px;margin:17px 0 20px;border-bottom:1px solid #dfe2ed}
+#quality .qaTabs button{background:transparent;border:none;border-bottom:3px solid transparent;box-shadow:none;border-radius:0;color:var(--muted);font-size:15px;padding:11px 6px}
+#quality .qaTabs button[aria-pressed=true]{border-color:var(--green);color:var(--green)}
+#quality .qaTabs button:hover{color:var(--green);background:#eeeff7}
+#qualityContent>div{min-width:0}
+#quality .qaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+#quality .qaGate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:18px;align-items:start}
+#quality .qaGate h2{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin:0;gap:9px}
+#quality .qaGate .qaPanel{display:grid;gap:15px}
+#quality .qaGate .qaActions{border-top:1px solid var(--edge);padding-top:16px}
+#quality .qaGate :is(label,p,h3,select,input){margin:0}
+#quality .qaGate label{display:grid;gap:6px;font-weight:550}
+#quality .qaGate label:has(input[type=checkbox]){display:flex;align-items:center}
+#quality .qaGate :is(p,small){font-size:13px;line-height:1.75;color:var(--muted)}
+#quality .qaGate .qaNote{background:#f6f7fb;border-radius:10px;padding:12px 15px}
+#quality .qaGate .qaState{font-size:12px;line-height:22px;padding:2px 10px;border-radius:18px;background:#edf0f7;color:var(--muted)}
+#quality .qaState[data-state=PASSED]{color:#00745b;background:#dcf8ef}
+#quality .qaState:is([data-state=RUNNING],[data-state=QUEUED],[data-state=READY]){color:#5246d3;background:var(--tint)}
+#quality .qaState:is([data-state=FAILED],[data-state=EXPIRED],[data-state=NOT_READY],[data-state=OTHER_OWNER]){color:#9d4514;background:#fff1df}
+#quality .qaGate .qaResult{display:grid;gap:10px}
+#quality .qaGate .qaResult div{display:flex;gap:12px;align-items:baseline;justify-content:space-between}
+#quality .qaResult code{font:12px/1.6 Consolas,monospace;text-align:right;min-width:0}
+#quality .qaResult div span{flex-shrink:0;color:var(--muted);font-size:13px}
+#quality .qaResult progress{width:100%;accent-color:var(--green)}
+#quality #qualityEvidence{padding:10px 0;border:0}
+#quality .qaGate .qaWarning{color:#964015;background:#ffefdf;padding:10px 14px;border-radius:10px}
+#quality .qaAccess h2{font-size:18px;margin:0}
+#quality .qaAccess p,#qaAccessResult small{font-size:13px;line-height:1.75;color:var(--muted)}
+#quality .qaAccess label{min-width:0;margin:0}
+#quality .qaAccess .qaActions{margin-top:18px}
+#qaAccessResult:not(:empty){margin-top:20px;padding-top:18px;border-top:1px solid var(--edge)}
+#qaAccessResult h3{font-size:16px;margin:0 0 5px;color:#00745b}
+#qaAccessResult :is(h3[data-verdict=DENY],li:not([data-status=PASS])){color:#974214}
+#qaAccessResult h3[data-verdict=REVIEW]{color:#5246d3}
+#qaAccessResult ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:9px;padding:0;list-style:none}
+#qaAccessResult li{background:#f6f7fb;border-radius:8px;padding:12px 15px;line-height:1.6;font-size:13px}
+#qaAccessResult li:not([data-status=PASS]){background:#fff4e7}
+#qaAccessResult li strong{font-weight:600}
+@media(max-width:1120px){
+ #quality .qaScope{gap:12px}
+ #quality .qaScope>div{padding-left:11px}
+ #quality .qaGate{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+ #quality .qaScope{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #quality .qaScope label{grid-column:1/-1}
+ #quality .qaScope>div{padding:0;border:0;align-self:start}
+ #quality .qaScope b{font-size:12px}
+ #quality .qaTabs{justify-content:space-between;gap:0}
+ #quality .qaTabs button{padding:10px 3px;font-size:14px}
+ #quality .qaPanel{padding:16px}
+ #quality .qaGrid{grid-template-columns:1fr}
+ #quality .spaceHead{align-items:start}
+ #quality .qaGate h2{font-size:16px}
+}

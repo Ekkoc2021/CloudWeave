@@ -72,6 +72,23 @@ public class EvaluationService {
 
     @Transactional
     public Job start(Actor a, String key, Launch input) {
+        return launch(a, key, input, null);
+    }
+
+    boolean liveEnabled() {
+        return live;
+    }
+
+    // Only the release gate calls this method, with a server-staged
+    // candidate. No user-supplied launch DTO accepts a release ID.
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Job startRegression(Actor a, String agent, Catalog.Published staged, Launch input) {
+        a.own();
+        if (!agent.equals(input.agentKey()) || staged == null) throw Fault.forbidden();
+        return launch(a, "gate-" + UUID.randomUUID(), input, staged);
+    }
+
+    private Job launch(Actor a, String key, Launch input, Catalog.Published pinned) {
         check(a);
         if (!key.matches("[a-zA-Z0-9._-]{8,100}")) throw Fault.invalid("评测幂等键无效");
         if (input.suiteId() == null) throw Fault.invalid("请选择题集版本");
@@ -86,7 +103,7 @@ public class EvaluationService {
             if (!live) throw Fault.forbidden();
             if (suite.policy().requiredMetrics().contains("memory"))
                 throw Fault.invalid("独立在线评测不读取个人记忆。请使用有记忆轨迹的回放题集");
-            var target = catalog.version(a, launch.agentKey(), null);
+            var target = pinned != null ? pinned : catalog.version(a, launch.agentKey(), null);
             if (target.spec().delegate() != null) throw Fault.invalid("评测助手不可异步委派");
             release = target.id();
             if (launch.judgeKey() != null) {

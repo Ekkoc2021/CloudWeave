@@ -1,0 +1,41 @@
+/* API workbench. Keep the event stream and schema scroll local to this panel. */
+.qaApi,.qaApiCard {display:grid;gap:16px;min-width:0;overflow-wrap:anywhere}
+.qaApi {grid-template-columns:minmax(0,1fr)}
+.qaApiIntro,.qaApiActions,.qaApiRow {display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.qaApiIntro>div {flex:1 1 228px;min-width:0}
+.qaApiIntro p,.qaApiCard p,.qaApiCard output {font-size:13px}
+.qaApiBadge,.qaApiRow output {color:#4f46c0;background:#efeeff;border-radius:7px;font-size:12px;padding:5px 10px;font-weight:600}
+.qaApiRow {justify-content:space-between}
+.qaApiGrid {display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.qaApiCard {grid-template-columns:minmax(0,1fr);padding:19px;background:white;border:1px solid var(--edge);border-radius:14px;box-shadow:var(--lift)}
+.qaApiCard>small {line-height:1.6}
+.qaApiAck {background:#fff8ea;color:#785529;padding:10px 12px;font-size:12px;font-weight:500;border-radius:9px;line-height:1.65}
+.qaApiAck input {vertical-align:-2px}
+.qaApiChannels,.qaApiValues {display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.qaApiValues>div,.qaApiChannels>div {padding:11px;border-radius:10px;background:#f6f7fb}
+.qaApiChannels>div {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;background:#f3f3ff;color:#524ca0;font-size:13px}
+.qaApiChannels>div b {color:#3f379c}
+.qaApiValues b {display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.qaApiCard output[data-tone=ok] {background:#e4f8f1;color:#07624e}
+.qaApiCard output[data-tone=error] {background:#fff0e9;color:#9d4223}
+.qaApiCard details {min-width:0;overflow-wrap:anywhere}
+.qaApiCard summary {cursor:pointer;color:#4e48bf;font-weight:600;font-size:13px}
+.qaApiCard details[open]>summary {margin-bottom:9px}
+.qaApiCard pre,.qaApiCard ol {padding:13px;background:#f5f7fb;color:var(--ink);border-radius:9px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;margin:0;font-size:13px;line-height:1.65}
+.qaApiCard ol {list-style:none}
+.qaApiCard details pre {margin:10px 0}
+#qaApiChecks,#qaApiIds {font:12px/1.75 Consolas,"Microsoft YaHei UI",monospace;white-space:normal;color:#48567b}
+#qaApiChecks {color:#514b9e}
+#qaApiChecks:empty,#qaApiIds:empty {display:none}
+#qaApiInputs {font:13px/1.5 Consolas,"Microsoft YaHei UI",monospace}
+#qaApiAnswer {font-family:inherit;min-height:72px}
+@media(max-width:1080px) {
+  .qaApiGrid {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px) {
+  .qaApiCard {padding:13px;gap:12px}
+  .qaApiChannels>div,.qaApiValues>div {padding:8px;font-size:12px}
+  .qaApiValues b {font-size:13px}
+  .qaApiChannels>div {display:grid;gap:2px}
+  .qaApiCard button {padding:8px 10px}
+}

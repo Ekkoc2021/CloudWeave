@@ -7,6 +7,7 @@ const glyph = (() => {
     edit:'M5 4h8M5 12h3m6 0h5M5 20h9m5 0h1M19 4h1M13 4a3 3 0 1 0 6 0 3 3 0 0 0-6 0M8 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0M14 20a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0',
     flows:'M3 3h7v6H3zM14 15h7v6h-7zM6.5 9v5q0 4 4 4H14M10 6h4q4 0 4 4v1',
     business:'M3 8h18v12H3zM8 8V5q0-1 1-1h6q1 0 1 1v3M3 12q9 5 18 0M12 13v3',
+    quality:'M12 3 3 7v5c0 4 4 7 9 9 5-2 9-5 9-9V7zM8 12l3 3 5-6',
     evaluations:'M4 3v17h17M8 15v-4m5 4V6m5 9V9',
     models:'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',
     kb:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
@@ -166,6 +167,7 @@ const workbench=(()=>{
   }
   function prepare(draft,starter){
     editing=true;dirty=false;
+    el('qualityFromDraft').hidden=!draft||!el('key').readOnly;
     el('editorTemplates').hidden=true;
     el('starterPick').hidden=!!draft;
     el('debugParams').open=!!draft?.spec.inputNames?.length;
@@ -225,6 +227,7 @@ const workbench=(()=>{
     const contract=await api(path+'/contract');
     if(visit!==navigation)return;
     const body=JSON.stringify({message:'请处理本次请求',inputs:Object.fromEntries(app.inputNames.map(k=>[k,'替换为已授权的值']))},null,2);
+    el('qualityFromContract').dataset.key=app.agentKey;
     text('integrationTitle',app.name+' · 接口接入');
     text('integrationVersion','当前发布 '+contract.releaseId);
     const mode=contract.apiOutput.mode;
@@ -293,7 +296,7 @@ const workbench=(()=>{
     cards.append(empty);
   }
   for(const b of el('appFilter').children)b.onclick=()=>{filter=b.dataset.view;draw();};
-  return {enter,show,prepare,home,draw,lock,canReplace,saved,locate,hasEditor:()=>editing};
+  return {enter,show,prepare,home,draw,lock,canReplace,saved,locate,dirty:()=>dirty,hasEditor:()=>editing};
 })();
 
 // Reuse the same approval controls as the resource and workflow pages, including server checks.

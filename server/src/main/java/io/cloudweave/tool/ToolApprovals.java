@@ -213,7 +213,8 @@ public class ToolApprovals {
         return run -> store.bind(a, ticket, run);
     }
 
-    private List<Claim> claims(Actor a, AgentSpec spec, Policy policy, Run.Input input) {
+    // Pure computation shared with the owner's read-only preview. Neither issues nor consumes a ticket.
+    List<Claim> claims(Actor a, AgentSpec spec, Policy policy, Run.Input input) {
         if (spec.tools().stream().allMatch(name -> policy.mode(name) == Mode.AUTO))
             return List.of();
         var result = new ArrayList<Claim>();

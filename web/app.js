@@ -54,6 +54,7 @@ async function api(path, method = 'GET', payload, extra = {}, stream = false) {
   return stream ? res : res.json();
 }
 function show(id) {
+  if (id !== 'quality') qualityCenter.leave();
   if (id !== 'permissions') clearIssued();
   document.querySelectorAll('main>section').forEach(section => { section.hidden = section.id !== id; });
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('selected', b.dataset.go === id));
@@ -75,10 +76,16 @@ function drawCards() {
 }
 // Only the most recent navigation may replace the visible section.
 let navigation = 0;
-async function go(id) {
+async function go(id, target) {
   if (running) throw Error('请先停止运行或等待本轮结束');
   if (id === 'edit') return edit();
+  if (id === 'quality' && !me.admin) throw Error('需要管理权限');
+  if (id === 'quality' && !el('edit').hidden && workbench.dirty()) throw Error('请先保存当前草稿再质检');
   const visit = ++navigation;
+  if (id === 'quality') {
+    show(id);
+    return qualityCenter.open(visit, target);
+  }
   if (id === 'reviews') await reviewDesk.load(visit);
   if (id === 'capabilities') await loadCapabilities();
   if (id === 'permissions') await loadPermissions();
@@ -90,7 +97,14 @@ async function go(id) {
   if (id === 'flows') await loadFlows();
   if (id === 'business') await loadBusiness();
   if (id === 'production') await loadProduction();
-  if (id === 'evaluations') await loadEvaluations(visit);
+  if (id === 'evaluations') {
+    const afterShow = await loadEvaluations(visit, target);
+    if (visit === navigation) {
+      show(id);
+      await afterShow?.();
+    }
+    return;
+  }
   if (id === 'home') {
     const [,drafts] = await Promise.all([refresh(),me.admin ? api('/admin/agents') : []]);
     if (visit !== navigation) return;
@@ -286,6 +300,7 @@ listen(el('settings'),'submit',async e => {
     try{
       await api(path+'/publish','POST',{revision,expectedDeploymentVersion,evidence:releaseChecks.evidence('releaseCheck')});
     }catch(err){
+      if(await qualityCenter.blocked(err,id,currentVisit))return;
       throw Error('草稿已保存，发布失败。'+err.message);
     }
     if(currentVisit!==navigation)return;

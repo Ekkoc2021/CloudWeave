@@ -24,6 +24,7 @@ public class DeploymentGuard {
     private final Identities identities;
     private final ReleasePolicy policy;
     private final ObjectProvider<ReleasePolicy.Verifier> verifier;
+    private final ObjectProvider<ReleasePolicy.Regression> regression;
     private final Audit audit;
     private final Json json;
 
@@ -33,6 +34,7 @@ public class DeploymentGuard {
             Identities identities,
             ReleasePolicy policy,
             ObjectProvider<ReleasePolicy.Verifier> verifier,
+            ObjectProvider<ReleasePolicy.Regression> regression,
             Audit audit,
             Json json) {
         this.db = db;
@@ -40,6 +42,7 @@ public class DeploymentGuard {
         this.identities = identities;
         this.policy = policy;
         this.verifier = verifier;
+        this.regression = regression;
         this.audit = audit;
         this.json = json;
     }
@@ -74,6 +77,7 @@ from cw_agent a where project=? and agent_key=? for update
     }
 
     public void verifyEvidence(Actor a, String key, UUID id, Evidence evidence) {
+        regression.getObject().verify(a, key, id);
         var shadow = policy.shadow(a, key);
         if (shadow == null) {
             if (evidence != null) throw Fault.invalid("当前应用未绑定影子应用，请勿附加未核验的评测证据");

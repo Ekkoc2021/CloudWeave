@@ -22,6 +22,12 @@ public final class ReleasePolicy {
         }
     }
 
+    /** Scheduling commits before the HTTP pending response. Verification joins the switch transaction. */
+    public interface Regression {
+        boolean prepare(Actor actor, String key, long revision, Long deploymentVersion);
+        void verify(Actor actor, String key, UUID candidate);
+    }
+
     public interface Verifier {
         void check(Actor actor, String shadow, UUID candidate, Evidence evidence);
     }

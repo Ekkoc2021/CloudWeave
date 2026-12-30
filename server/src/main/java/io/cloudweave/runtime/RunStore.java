@@ -355,7 +355,7 @@ and case when flow_id is null then true else cw_flow_visible(flow_id) end
                     + VISIBLE
                     + """
 ) r join cw_agent a on a.project=r.project and a.agent_key=r.agent_key
- and a.active_id is not null
+ and (a.active_id is not null or r.idem_key like 'ev:%')
 join cw_release v on v.id=r.release_id and v.project=r.project and v.agent_key=r.agent_key
 """;
 

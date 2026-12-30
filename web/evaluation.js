@@ -793,9 +793,11 @@ const loadEvaluations = (() => {
   });
 
   loadVersion(null);
-  return async visit=>{
+  return async (visit,open)=>{
     if(!me?.admin) throw Error('仅管理员可评测。');
     await refreshLists();
-    if(visit===navigation) showStep(step);
+    if(visit!==navigation)return;
+    showStep(open?.job?'evDesk':open?.suite?'evSuite':step);
+    if(open?.job)return ()=>showJob(open.job,true);
   };
 })();

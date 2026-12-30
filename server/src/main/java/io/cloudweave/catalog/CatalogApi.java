@@ -14,8 +14,11 @@ import java.util.*;
 public class CatalogApi {
     private final Catalog catalog;
 
-    CatalogApi(Catalog catalog) {
+    private final ReleasePolicy.Regression regression;
+
+    CatalogApi(Catalog catalog, ReleasePolicy.Regression regression) {
         this.catalog = catalog;
+        this.regression = regression;
     }
 
     record Change(@PositiveOrZero long expectedRevision, @NotNull @Valid AgentSpec spec) {}
@@ -65,6 +68,9 @@ public class CatalogApi {
     @PostMapping("/admin/agents/{key}/publish")
     Catalog.Release publish(
             @Caller Actor actor, @PathVariable String key, @Valid @RequestBody Publish request) {
+        // The scheduling transaction must commit even though publication is deferred.
+        if (regression.prepare(actor, key, request.revision(), request.expectedDeploymentVersion()))
+            throw new Fault(409, "REGRESSION_PENDING", "已排队或正在回归，请在接入中心查看结果，通过后再发布");
         return catalog.publish(
                 actor,
                 key,

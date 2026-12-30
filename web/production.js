@@ -206,9 +206,16 @@ const loadProduction=(()=>{
       el('rollActions').append(action(label,async()=>{
         if(!loaded||loaded.key!==key||!confirm('确认'+label+'？'))return;
         const {draftRevision,expectedVersion,expectedDeploymentVersion}=loaded;
-        await api('/admin/rollouts/'+key,'PUT',{action:cmd,draftRevision,expectedVersion,expectedDeploymentVersion,
-          evidence:['START','PROMOTE'].includes(cmd)?releaseChecks.evidence('rollEvidence'):undefined,
-          percent:Number(value('rollWeight')),minimum:Number(value('rollMin')),maxError:Number(value('rollMax'))});
+        const visit=navigation;
+        try {
+          await api('/admin/rollouts/'+key,'PUT',{action:cmd,draftRevision,expectedVersion,expectedDeploymentVersion,
+            evidence:['START','PROMOTE'].includes(cmd)?releaseChecks.evidence('rollEvidence'):undefined,
+            percent:Number(value('rollWeight')),minimum:Number(value('rollMin')),maxError:Number(value('rollMax'))});
+        } catch (error) {
+          if(await qualityCenter.blocked(error,key,visit))return;
+          throw error;
+        }
+        if(visit!==navigation)return;
         await rollout();
       },cmd==='START'?'primary':''));
     }

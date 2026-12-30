@@ -94,8 +94,13 @@ class EvalStore {
     }
 
     Suite insert(Actor a, Draft draft) {
-        // Concurrent writers with the same revision race on the unique index, not a
-        // read-then-overwrite.
+        // Serialize a new suite revision with the short final release check on its predecessor.
+        // The unique index and revision condition below remain authoritative for writers.
+        if (draft.expectedRevision() > 0)
+            db.queryForList(
+                    "select id from cw_eval_suite where project=? and client=? and actor=?"
+                            + " and suite_key=? and revision=? for update",
+                    UUID.class, a.project(), a.client(), a.user(), draft.key(), draft.expectedRevision());
         return db
                 .query(
                         """

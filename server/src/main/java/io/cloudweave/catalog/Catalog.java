@@ -298,12 +298,26 @@ not exists (
 
     private Published version(Actor actor, String key, UUID id, boolean admission) {
         if (!actor.canUse(key)) throw Fault.missing();
+        // No public lookup passes a caller-supplied version. The first release may be read
+        // by its evaluation worker before activation, never via the active-version route.
+        boolean pinned = id != null && actor.admin();
+        String visible = pinned
+                ? """
+(a.active_id is not null or exists (
+    select from cw_eval_job e where e.project=a.project and e.agent_key=a.agent_key
+        and e.release_id=r.id and e.mode='LIVE' and e.client=? and e.actor=?
+))
+"""
+                : "a.active_id is not null";
         String sql =
                 """
 select r.id,r.spec, %s from cw_agent a join cw_release r using(project,agent_key)
-where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,a.active_id)
+where project=? and agent_key=? and r.id=coalesce(?,a.active_id) and %s
 """
-                        .formatted(admission ? ROUTE_ENABLED : "true");
+                        .formatted(admission ? ROUTE_ENABLED : "true", visible);
+        Object[] arguments = pinned
+                ? new Object[] {actor.project(), key, id, actor.client(), actor.user()}
+                : new Object[] {actor.project(), key, id};
         var result =
                 db
                         .query(
@@ -317,9 +331,7 @@ where project=? and agent_key=? and a.active_id is not null and r.id=coalesce(?,
                                             release,
                                             publishedSpecs.decode(release, r.getString(2)));
                                 },
-                                actor.project(),
-                                key,
-                                id)
+                                arguments)
                         .stream()
                         .findFirst()
                         .orElseThrow(Fault::missing);

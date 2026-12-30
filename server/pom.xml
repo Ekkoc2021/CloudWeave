@@ -102,6 +102,9 @@
             <resource><directory>../web</directory><targetPath>static</targetPath>
                 <includes><include>*.html</include><include>*.js</include><include>*.css</include></includes>
             </resource>
+            <resource><directory>../integrations/agent</directory><targetPath>static</targetPath>
+                <includes><include>invoke.mjs</include></includes>
+            </resource>
         </resources>
         <plugins>
             <plugin>

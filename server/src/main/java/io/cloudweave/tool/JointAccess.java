@@ -55,6 +55,17 @@ final class JointAccess {
         return true;
     }
 
+    /** Explain every pinned dimension without echoing submitted object values. */
+    static Map<String, Boolean> dimensions(Actor actor, String tool, JsonNode contract, JsonNode input) {
+        if (contract == null || !contract.has(KEY)) return Map.of();
+        var result = new TreeMap<String, Boolean>();
+        contract.get(KEY).fields().forEachRemaining(rule -> {
+            String path = rule.getValue().asText();
+            result.put(rule.getKey() + " " + path, check(actor, tool, rule.getKey(), input, parts(path), 0));
+        });
+        return result;
+    }
+
     private static String[] parts(String path) {
         return path.substring(1).split("/");
     }
