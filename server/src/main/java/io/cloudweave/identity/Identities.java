@@ -10,8 +10,30 @@ import java.time.Instant;
 import java.util.*;
 
 @Service
-public record Identities(Access bootstrap, MemberDirectory directory, EnterpriseTokens enterprise) {
+public record Identities(
+        Access bootstrap,
+        MemberDirectory directory,
+        EnterpriseTokens enterprise,
+        LoginSessions sessions,
+        WorkspaceDirectory workspaces) {
     OAuth2AuthenticatedPrincipal authenticate(String token) {
+        try {
+            if (token.startsWith("cw8_p_")) {
+                var actor = sessions.ticket(token);
+                return new DefaultOAuth2AuthenticatedPrincipal(
+                        actor.user(), Map.of("actor", actor), List.of());
+            }
+            if (token.startsWith("cw8_s_")) throw LoginSessions.invalid();
+            var principal = existing(token);
+            Actor actor = principal.getAttribute("actor");
+            workspaces.requireEnabled(actor.project());
+            return principal;
+        } catch (Fault | org.springframework.dao.DataAccessException unavailable) {
+            throw LoginSessions.invalid();
+        }
+    }
+
+    private OAuth2AuthenticatedPrincipal existing(String token) {
         if (!token.startsWith("cw8_")) {
             try {
                 return bootstrap.authenticate(token);
@@ -33,6 +55,9 @@ public record Identities(Access bootstrap, MemberDirectory directory, Enterprise
     }
 
     public Actor resolve(String project, String client, String user, Instant until) {
+        if (client.startsWith("w.") && user.startsWith("u.") && !bootstrap.reserved(project, user))
+            return sessions.current(project, client, user);
+        workspaces.requireEnabled(project);
         if (!client.startsWith("m.") && !client.startsWith("d."))
             return bootstrap.resolve(project, client, user);
         if (until == null || !until.isAfter(Instant.now())) throw Fault.forbidden();
@@ -40,7 +65,8 @@ public record Identities(Access bootstrap, MemberDirectory directory, Enterprise
     }
 
     public void fresh(Actor a) {
-        if (a.channel() != MemberProfile.Channel.BOOTSTRAP)
-            resolve(a.project(), a.client(), a.user(), a.validUntil());
+        // Trusted application jobs can use a project system Actor without a client credential.
+        if (a.channel() == MemberProfile.Channel.BOOTSTRAP) workspaces.requireEnabled(a.project());
+        else resolve(a.project(), a.client(), a.user(), a.validUntil());
     }
 }

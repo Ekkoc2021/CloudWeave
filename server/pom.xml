@@ -113,6 +113,9 @@
                     <include>learn.html</include>
                     <include>interview.html</include>
                     <include>trace-lab.html</include>
+                    <include>identity-lab.html</include>
+                    <include>identity-workspaces.html</include>
+                    <include>identity-federation.html</include>
                     <include>guide.html</include>
                     <include>telecom-preview.html</include>
                     <include>quality-center.html</include>

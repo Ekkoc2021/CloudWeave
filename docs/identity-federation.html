@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>企业登录到项目授权 · CloudWeave 实训</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#213654;font:16px/1.78 "Microsoft YaHei",system-ui,sans-serif;overflow-wrap:anywhere}
+main,header>div{max-width:1084px;margin:auto;padding:20px 28px}
+header{background:linear-gradient(116deg,#132843,#123955 60%,#12555a);color:white}header>div{padding-block:30px}
+header p{color:#d5e8ef;margin:10px 0 20px;max-width:790px}a{color:#086863;text-underline-offset:4px}
+header a{color:#b9efe4}header nav,.line{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap}
+small,.meta{font-size:14px;color:#49637d}.upper{font-size:13px;letter-spacing:.09em;color:#b6ebe6}
+section{border:1px solid #d8e3ed;border-radius:18px;background:white;margin:14px 0 22px;padding:24px 30px}
+h1{font-size:clamp(26px,4vw,40px);margin:6px 0;line-height:1.4}h2{margin:0 0 12px;font-size:22px}h3{font-size:17px;margin:18px 0 6px}
+h2 span{color:#0b7976;margin-right:12px}p{margin:8px 0 12px}button,summary{cursor:pointer}button{border:1px solid #becfe2;color:#17395b;background:white;border-radius:10px;padding:9px 16px;font:inherit;line-height:1.5;text-align:left}
+button[aria-pressed="true"],button:hover{background:#156563;color:white;border-color:#156563}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #db9237;outline-offset:3px}
+#flow{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;list-style:none;padding:0}
+#flow li{border:1px solid #cee5df;border-radius:14px;background:#f0f9f6;padding:13px;position:relative}
+#flow li:not(:last-child)::after{position:absolute;content:"→";right:-17px;top:35%;font-weight:600;color:#197976}
+#flow b{color:#146861;display:block;margin-bottom:6px}#flow small{display:block}#flow li:last-child{background:#f0f5fe;border-color:#c9daf1}
+#flow li:last-child b{color:#254f84}
+.card{background:#f1f5fc;border-radius:12px;padding:16px 20px;margin-top:14px}
+.card strong{display:block;color:#284d7b}#reply{padding:12px 0 0;margin:0;color:#882d12}#reply[data-ok="yes"]{color:#0d675a}
+ul,ol{padding-left:22px}li{margin:6px 0}
+details{border-top:1px solid #dae5ed;padding:13px 0}summary{font-weight:600;color:#24516a}
+code{font:14px/1.65 Consolas,monospace;color:#204d72;background:#edf3fa;padding:2px 4px;border-radius:5px}
+pre{background:#172d46;color:#e5f6fb;padding:17px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.65 Consolas,monospace}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.compare>div{padding:15px 18px;border-radius:12px;border:1px solid #dbe6ed}
+.compare h3{margin:0 0 6px}footer{padding-bottom:24px}
+@media(max-width:780px){main,header>div{padding:14px 16px}section{padding:17px 16px}#flow,.compare{grid-template-columns:1fr}#flow{gap:6px}#flow li:not(:last-child)::after{content:"↓";left:22px;top:auto;bottom:-24px}h2{font-size:19px}.line{gap:8px}button{padding:9px 10px}.card{padding:12px}pre{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="upper">CLOUDWEAVE · 企业身份 / JAVA 实训</div>
+<h1>工号能登录，为什么还不能查单？</h1>
+<p>西区维护员林伟能通过企业登录，却看不到“专线工单助手”。沿这条链路找到负责验证身份的服务、保存绑定的表，以及决定业务权限的项目。</p>
+<nav><a href="#practice">推演两种登录</a><a href="#setup">接入清单</a><a href="#checks">排障与面试</a><a href="learn.html">学习门户 ↗</a></nav>
+</div></header>
+<main>
+<section id="practice">
+<h2><span>01</span>先判断失败在哪一层</h2>
+<p class="meta">以下推演全部使用合成数据。切换协议查看调用顺序，选择下一步并核对结果。页面不会向企业系统发请求。</p>
+<div class="line" id="buttons" role="group" aria-label="选择场景">
+<button type="button" data-kind="oidc" aria-pressed="true">企业单点登录</button>
+<button type="button" data-kind="ldap" aria-pressed="false">LDAP 目录登录</button>
+<button type="button" data-kind="sync" aria-pressed="false">组织同步</button>
+</div>
+<ol id="flow"></ol>
+<div class="card"><strong id="question"></strong><p id="hint"></p><div class="line" id="answers"></div><p id="reply" role="status"></p></div>
+<p id="source" class="meta"></p>
+</section>
+<section id="setup"><h2><span>02</span>接入前先画清三条边界</h2>
+<ol>
+<li><b>身份。</b>企业身份服务验证员工。CloudWeave 仅用已验证的主体定位平台账号。项目里的 <code>API 密钥</code> 与 <code>企业访问令牌</code> 仍供应用接入，保留原接口和校验规则。</li>
+<li><b>绑定。</b>登录成功但“企业身份尚未关联”时，通过公司可信渠道向管理员提供页面显示的标识。管理员须独立核实申请人和外部主体，在「平台成员 → 新增成员」选择 OIDC 或 LDAP 并填写标识。避免只凭姓名、邮箱或聊天截图授权。</li>
+<li><b>授权。</b>向该平台账号分配项目和角色。这个案例只开放目标应用、必要手册和一张合成工单。检查 <code>telco_lookup_ticket/WO-2026-001</code> 的精确范围，另用超范围工单验证拒绝。独立审批仍需另一个有权成员完成。</li>
+</ol>
+<div class="compare">
+<div><h3>已有企业统一登录平台</h3>优先考虑 OIDC。企业端处理密码与企业策略，应用仍可要求本地动态码。上线前逐一确认回调地址、签发者、客户端、密钥轮换和撤销流程。</div>
+<div><h3>只提供企业目录</h3>用 LDAPS 验证目录密码。应用会短暂接触密码，必须保护浏览器到网关、网关到后端及后端到目录的传输。限制服务账号的读取范围，禁用请求体日志。</div>
+</div>
+<h3>部署配置示例</h3>
+<p>两个连接默认关闭，可分别启用。以下主机名只用于说明。将所需段落合并进受管的 Spring 配置，密钥由部署系统注入。所有副本保持同一配置。保留已验证的本地超级管理员通道。</p>
+<details><summary>OIDC · 从企业登录页返回到根路径</summary>
+<pre>cw:
+  federation:
+    oidc:
+      enabled: true
+      issuer: https://id.example.org/realms/carrier
+      authorization-uri: https://id.example.org/realms/carrier/protocol/openid-connect/auth
+      token-uri: https://id.example.org/realms/carrier/protocol/openid-connect/token
+      redirect-uri: https://console.example.org/
+      client-id: cloudweave
+      client-secret: ${CW_OIDC_SECRET}
+      public-key: ${CW_OIDC_PUBLIC_KEY}</pre>
+<p>在企业端配置机密客户端，授权码模式、PKCE S256、scope <code>openid</code>、<code>client_secret_basic</code> 和 RS256。公钥为 X.509 格式的 PEM，至少 2048 位。本实现固定签发者和验证公钥，未自动发现端点或自动轮换 JWKS。换签前协调多副本变更并验证新签名。</p>
+<p>要求 HTTPS 根路径回调且与发起登录的浏览器源完全一致。不配置动态回跳、URL 查询参数或片段。在原标签页完成回调，浏览器要能读写 <code>sessionStorage</code> 中的一次性关联值。网关访问日志应去掉回调查询串。校准服务端时间。</p>
+<p>系统用独立事务在 PostgreSQL 中保存并消费 5 分钟内有效的验证记录。交换授权码失败、用户动态码错误或网页刷新后，应重新发起登录。交换时禁止 HTTP 重定向，连接超时 4 秒，读取超时 6 秒。</p>
+<p class="meta">对照 <a href="https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation" rel="noreferrer">OpenID Connect Core 的 ID Token 校验</a> 与 <a href="https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1" rel="noreferrer">RFC 9700 的授权码流程建议</a>。</p>
+</details>
+<details><summary>LDAP · 目录登录与人工触发同步</summary>
+<pre>cw:
+  federation:
+    ldap:
+      enabled: true
+      url: ldaps://directory.example.org:636
+      base-dn: ou=政企,dc=example,dc=org
+      bind-dn: cn=readonly,ou=services,dc=example,dc=org
+      bind-password: ${CW_LDAP_READER_PASSWORD}
+      login-attribute: uid
+      subject-attribute: entryUUID
+      display-attribute: displayName
+      object-class: person
+      max-entries: 500</pre>
+<p>只允许 LDAPS。配置 JVM 信任的企业 CA 及与地址匹配的服务器证书。拒绝关闭主机名校验的部署，不跟随目录转介。服务账号至少能搜索指定子树并读取账号、显示名称和不可变 ID。员工本人完成绑定后也应能读取自己的不可变 ID。</p>
+<p>登录账号由 1 至 128 位 ASCII 字母、数字、点、横线、下划线或 @ 组成，首字符为字母或数字。Active Directory 可按实际结构选 <code>sAMAccountName</code>、<code>objectGUID</code> 与 <code>user</code>，先用隔离目录核对样例。目录密码不会写入平台账号表。空密码在连接前即被拒绝，参阅 <a href="https://www.rfc-editor.org/rfc/rfc4513.html#section-5.1.2" rel="noreferrer">RFC 4513 的简单绑定说明</a>。</p>
+<p>超级管理员在「组织与部门 → 同步企业目录」手动导入。目录 DN 的 OU 从根到叶形成部门树。单次上限可设 1 至 1000。遇到结果截断、重复登录标识、重复主体或关键属性异常，拒绝应用不完整快照。目录账号转成小写后需符合平台账号格式 <code>[a-z][a-z0-9._-]{2,47}</code> 才能自动新增。重名等冲突会跳过。可用已核验的标识进行人工绑定。</p>
+<p>相同主体再次同步只更新展示名和组织归属，不调整项目角色。未返回人员不会自动删除。员工离职时，按内部流程同步停用平台账号、清理项目授权及其他凭据，验证旧会话不可用。</p>
+</details>
+</section>
+<section id="checks"><h2><span>03</span>验收清单与面试追问</h2>
+<details open><summary>一个账号如何证明没有跨租户访问？</summary>
+<p>预先准备两个隔离项目。仅在项目 A 对一个普通成员授权。完成单点登录后，先核对平台账号，再核对可选项目、项目身份和可访问的 Agent。用该成员验证项目 B 的授权申请被拒，随后撤销项目 A 的授权，确认旧访问凭据不能继续查单。保存脱敏后的操作者、时间、对象和结果。</p>
+</details>
+<details><summary>员工改名或转岗，为什么不能按显示名关联？</summary>
+<p>显示名可重复。OIDC 使用签发者和 sub，LDAP 使用固定目录地址、属性名和不可变 ID。系统将它们转换成带主机名的稳定指纹。该指纹只能定位用户。登录仍需要完整验证，授权另行检查。切换签发域或目录地址前，先比较映射并安排受控迁移。</p>
+</details>
+<details><summary>两个副本同时处理同一回调，为什么不会重复发会话？</summary>
+<p>读 <code>FederationFlows.consume</code>。一条 PostgreSQL <code>DELETE … RETURNING</code> 同时验证状态、浏览器关联与期限，只有一个请求能取走记录。消费在独立事务中提交。若随后身份源超时，重新发起比继续重试更容易确认状态。</p>
+</details>
+<details><summary>看到企业登录失败时，先查哪一层？</summary>
+<ul><li>没有入口时，先核对开关和部署副本的配置一致性。</li><li>回调拒绝时，确认原标签页、五分钟有效期、签发域、公钥、客户端和时钟。授权码或关联值过期后重新发起。</li><li>目录登录失败时，确认受信 CA、登录属性、查找范围以及本人读取稳定 ID 的权限。</li><li>已经登录但没有可用项目时，核对账号启用状态、项目角色和对象范围。认证成功不会自动授予业务权限。</li></ul>
+</details>
+<h3>如何复验</h3>
+<p>从工程根目录运行下面的单元测试。它们使用本地生成的签名和模拟目录，不访问真实身份源。</p>
+<pre>mvn -f server/pom.xml "-Dtest=FederationTest,FederationLdapTest" test</pre>
+<p>另在独立测试库按项目约定配置 <code>CW_DB_TEST=true</code> 与测试数据库连接，运行 <code>FederationFlowsTest</code> 复验双副本争用、过期和外层回滚。不要对生产库执行测试。</p>
+<p class="meta">上线前还须在获授权的企业测试环境验证真实回调、LDAPS 证书链、组织属性、账号冻结、签名轮换与故障回退。合成演练无法替代这些验收。</p>
+</section>
+<footer><a href="learn.html">返回学习门户</a>　<a href="#practice">重新练习 ↑</a></footer>
+</main>
+<script>
+'use strict';
+const examples={
+oidc:{
+ steps:[['浏览器','生成随机关联值，跳转企业登录页'],['企业身份源','验证员工，回调授权码和状态'],['服务端','一次性消费状态，换取并验证 ID Token'],['平台账号','匹配主体、检查启用状态和动态码']],
+ question:'林伟通过企业验证，看到“企业身份尚未关联”。下一步怎么做？',
+ hint:'企业登录成功只说明身份源认可这个主体。',
+ answers:[['按显示名合并旧账号','显示名可能相同。先核对企业主体，防止同名误绑。'],['核验主体后绑定','管理员核验并关联外部主体，再向对应项目申请授权。',true],['改用审批人的密钥','共享密钥无法保留个人操作责任，还可能引入额外权限。']],
+ source:'FederationOidc.callback → FederationFlows.consume → LoginManager.federated'
+},
+ldap:{
+ steps:[['目录账号','输入员工目录用户名和密码'],['只读检索','限定搜索范围，要求唯一匹配'],['员工绑定','使用匹配的 DN 绑定并复核不可变 ID'],['平台账号','本地检查通过后再发会话']],
+ question:'林伟成功登录工作台，却看不到专线助手，先查哪里？',
+ hint:'LDAP 认证成功，账号已关联。',
+ answers:[['改目录显示名称','更改显示名无助于获得 Agent 使用范围。'],['提升为超级管理员','应先区分缺少项目角色、缺少应用范围和未发布。'],['核对项目与应用授权','核对当前项目、角色、应用范围和发布状态，查询工具还需对象级授权。',true]],
+ source:'FederationLdap.login → LoginManager.federated → WorkspaceAccess'
+},
+sync:{
+ steps:[['读取目录','平台管理员触发受控同步'],['校验快照','检查账号唯一、主体唯一、数量完整'],['按主体比对','创建成员或更新显示名及部门'],['项目授权','独立分配应用、文档与工具对象']],
+ question:'目录里有一个账号与本地管理员同名，能自动继承权限吗？',
+ hint:'这个外部主体此前没有绑定本地账号。',
+ answers:[['跳过冲突并人工核验','不会把原管理员权限绑定给新主体。由管理员核实并另建普通账号。',true],['直接替换本地账号','同名无法证明是同一个人，更不能覆盖既有登录方式。'],['复制管理权限','组织同步仅处理人员与组织归属，项目权限由独立授权控制。']],
+ source:'FederationLdap.directory → LoginAccounts.sync → WorkspaceDepartments.importPath'
+}};
+const by=id=>document.getElementById(id);
+function display(kind){
+ const scene=examples[kind];
+ for(const button of by('buttons').children)button.setAttribute('aria-pressed',String(button.dataset.kind===kind));
+ by('flow').replaceChildren(...scene.steps.map(([title,body],index)=>{
+  const item=document.createElement('li'),label=document.createElement('b'),text=document.createElement('small');
+  label.textContent=(index+1)+' · '+title;text.textContent=body;item.append(label,text);return item;
+ }));
+ for(const id of ['question','hint','source'])by(id).textContent=scene[id];
+ by('reply').textContent='';delete by('reply').dataset.ok;
+ by('answers').replaceChildren(...scene.answers.map(([option,feedback,ok])=>{
+  const node=document.createElement('button');node.type='button';node.textContent=option;
+  node.onclick=()=>{by('reply').dataset.ok=ok?'yes':'no';by('reply').textContent=feedback;};return node;
+ }));
+}
+for(const button of by('buttons').children)button.onclick=()=>display(button.dataset.kind);
+display('oidc');
+</script></body></html>

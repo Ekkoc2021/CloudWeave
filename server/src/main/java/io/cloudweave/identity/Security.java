@@ -25,6 +25,8 @@ class Security {
                                         .requestMatchers(
                                                 "/",
                                                 "/index.html",
+                                                "/identity.js",
+                                                "/identity.css",
                                                 "/app.css",
                                                 "/app.js",
                                                 "/workspace.css",

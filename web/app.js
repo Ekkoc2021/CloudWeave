@@ -116,8 +116,12 @@ async function go(id, target) {
 document.querySelectorAll('[data-go]').forEach(b => listen(b,'click',() => go(b.dataset.go)));
 listen(el('search'),'input',drawCards);
 listen(el('login'),'submit',async () => {
-  token = value('token');
+  const credential = value('token');
   el('token').value = '';
+  await enterWorkspace(credential);
+});
+async function enterWorkspace(credential) {
+  token = credential;
   try {
     me = await api('/v1/me');
     await go('home');
@@ -136,8 +140,16 @@ listen(el('login'),'submit',async () => {
     const app = apps.find(a => '/apps/'+a.agentKey === location.pathname);
     if (app) openApp(app); else notify('该应用尚未发布或当前身份无权使用');
   }
+}
+listen(el('logout'),'click',async () => {
+  guided.close();
+  try {
+    if (me?.channel==='CONSOLE') await api('/v1/console/logout','POST',{});
+  } finally {
+    token = '';
+    location.replace('/');
+  }
 });
-listen(el('logout'),'click',() => { guided.close(); token = ''; location.replace('/'); });
 window.addEventListener('pagehide',()=>guided.close());
 
 function switchMode() {

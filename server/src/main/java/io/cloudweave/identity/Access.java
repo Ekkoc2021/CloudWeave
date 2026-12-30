@@ -53,8 +53,21 @@ public class Access {
                 throw new IllegalStateException("Duplicate service credential or identity");
             }
         }
-        if (configured.isEmpty())
-            throw new IllegalStateException("Configure a CloudWeave service credential");
+    }
+
+    boolean matchesCredential(String value) {
+        return configured.containsKey(value);
+    }
+
+    Set<String> projects() {
+        return configured.values().stream()
+                .map(Actor::project)
+                .collect(java.util.stream.Collectors.toSet());
+    }
+
+    boolean reserved(String project, String user) {
+        return configured.values().stream()
+                .anyMatch(a -> a.project().equals(project) && a.user().equals(user));
     }
 
     OAuth2AuthenticatedPrincipal authenticate(String token) {

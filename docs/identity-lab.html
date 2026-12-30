@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谁能管这张工单 · CloudWeave 身份实训</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#1c2a45;font:16px/1.76 system-ui,"Microsoft YaHei",sans-serif}
+main,nav{max-width:1100px;margin:auto;padding:16px 24px}nav{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap}nav b{margin-right:auto}a{color:#304bae;text-underline-offset:4px}
+header,section{border:1px solid #dee4f0;border-radius:22px;background:white;padding:clamp(16px,4vw,38px);margin:0 0 22px}
+header{color:white;background:radial-gradient(ellipse at 97% 120%,#4481b9,transparent 60%),#202752;border:0}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.28;margin:8px 0}h2{margin:0 0 12px;font-size:24px}h3{font-size:17px}
+header p{max-width:750px;color:#e1ebff}small{font-weight:700;letter-spacing:.1em;color:#456099}header small{color:#9fd7f9}
+p{margin:9px 0 16px}code{font: .9em/1.65 Consolas,monospace;color:#374b91;background:#eef2fe;padding:3px 5px;border-radius:5px}
+pre{color:#deedff;border-radius:13px;background:#141f39;padding:16px;white-space:pre-wrap;font-size:14px}
+pre,code,li,section{overflow-wrap:anywhere}strong{color:#0e6876}li{padding-bottom:7px}ol{padding-left:1.5rem}
+.steps,.pair,.switch{display:flex;gap:12px;flex-wrap:wrap}.pair article{flex:1 1 310px;background:#f6f8fd;padding:16px 19px;border-radius:16px}.pair p{margin:6px 0}
+.steps{margin:22px 0 12px;gap:20px}.steps div{flex:1 1 150px;border:1px solid #c4d1e7;border-radius:13px;padding:14px;position:relative}
+.steps div+div:before{content:'→';position:absolute;left:-19px;top:33%;font-weight:700;color:#6a7b93}
+.steps span{display:block;color:#5c708a;font-size:13px}.steps .yes{background:#e7f7f3;border-color:#91cfc2}.steps .no{background:#fff1e3;border-color:#dca76e}
+button{padding:9px 15px;color:#30427a;border-radius:10px;border:1px solid #ccd7ed;font:inherit;background:white;cursor:pointer}
+button[aria-pressed=true]{background:#3948ae;color:white;border-color:#3948ae}aside{padding:16px;margin-top:16px;border-radius:12px;background:#edf4ff}
+details{border-top:1px solid #e4e9f3;padding:14px 0}summary{cursor:pointer;font-weight:700}
+@media(max-width:810px){main,nav{padding:12px}.steps{display:grid;gap:20px}.steps div+div:before{content:'↓';left:18px;top:-25px}.steps div{padding:10px}nav b{width:100%}}
+</style></head>
+<body><nav><b>CloudWeave　/　身份实训</b><a href="learn.html">学习门户</a><a href="identity-workspaces.html">权限推演</a><a href="identity-federation.html">企业接入</a></nav>
+<main><header><small>JAVA 开发者　·　运营商场景</small><h1>谁能管这张专线工单？</h1>
+<p>平台管理员开通政企专线项目，值班长配置助手，坐席查单，另一位同事复核。用这四个人讲清首次安装、登录、项目身份与一次工具授权。</p></header>
+<section><small>01　首次安装</small><h2>第一个超级管理员从哪里来</h2>
+<p>全新部署先接好 PostgreSQL 和模型服务。部署负责人生成独立的初始化凭据，把它通过受信渠道交给安装人。在隔离主机上可以这样生成环境变量。</p>
+<pre>export CW_SETUP_TOKEN="$(openssl rand -hex 32)"
+export CW_MFA_KEY="$(openssl rand -base64 32)"
+# 两者均在启动前存入本组织的机密管理系统
+java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar</pre>
+<ol><li>访问服务根路径。首次选择「初始化平台」，从机密管理系统取出初始化凭据，填写账号、姓名、密码。只在可信本机回环或 HTTPS 使用。</li>
+<li>服务端在一个事务中创建账号、写入唯一安装记录并记审计。即使两个副本同时收到请求，也只有一个能提交。成功后移除初始化凭据并滚动重启，保留独立的 MFA 密钥。</li>
+<li>后续登录使用个人密码。新增第二个受控管理账号，分别绑定验证器并核对恢复流程。保存账号时设置的临时密码需由本人首次登录时更换。</li></ol>
+<aside>已有项目可继续走「使用项目令牌」。旧部署未设置安装凭据时不会开放抢注。丢失超级管理员密码时应由另一位超级管理员重置。部署者不能通过再次填初始化凭据冒领已安装实例。</aside>
+</section>
+<section><small>02　一次业务演练</small><h2>从后台开通到坐席查单</h2>
+<div class="pair"><article><b>平台身份中心</b><p>「租户与项目」新建生产线和项目。已有项目会归入“原有项目”。项目键全局唯一，预览项目使用 <code>line-a</code>。</p><p>「成员管理」添加个人，选部门。部门只表示组织关系。在「角色与授权」授予项目角色。权限范围需要按实际资源填写。</p></article>
+<article><b>项目工作台</b><p>「我的项目」进入工作台。超级管理员映射为该项目 OWNER。平台账号在业务侧显示为 <code>u.账号</code>。</p><p>旧申请人和审批人的记录保留在原身份。既有项目密钥由项目所有者在「访问权限」中管理，业务后端无需改造登录接口。</p></article></div>
+<ol><li>建一个基于 VIEWER 的项目角色，只给 <code>telco-line-desk</code>、所需的知识文档和 <code>telco_lookup_ticket/WO-2026-001</code> 对象授权，绑定给合成坐席。</li>
+<li>坐席登录后选择专线项目，请求查询 <code>WO-2026-001</code>。用另一名有权复核的账号在审批中心核对工具和对象，再让坐席确认执行。只授权工单 001 时，改查 002 应被阻断。</li>
+<li>停用坐席，再用旧窗口刷新。授权失效，原来的业务系统令牌不随个人密码更换而改变。只有停用整个项目或租户才会同时拦住该范围的旧接口。</li></ol>
+</section>
+<section><small>03　动手排障</small><h2>哪一层决定了请求结果</h2>
+<p>点击条件，先猜哪一道检查会失败，再看原因。练习只在当前页面运行。</p>
+<div class="switch" id="cases"></div>
+<div class="steps" id="path"></div>
+<aside id="answer" role="status"></aside></section>
+<section><small>04　源码阅读</small><h2>从一条请求追到事务边界</h2>
+<ol><li><code>LoginSecurity → LoginApi → LoginActions</code>　先看 /identity 的安全链。用户登录后，平台会话只能调用管理接口。临时密码或强制动态码未完成时，只开放必要的安全操作。</li>
+<li><code>LoginAccounts.setup → cw_install</code>　检查 V35 的单行唯一约束。测试四个并发初始化请求，只应留下一个账号。检查失败是否回滚。</li>
+<li><code>LoginSessions.enter → WorkspaceAccess</code>　进入项目后取得独立票据。浏览器用同源窗口握手传递。服务器存凭据摘要。重新进入同一项目会轮换该会话的票据，编辑未保存时优先切回原工作台。</li>
+<li><code>Identities.authenticate / resolve → Actor</code>　读清登录鉴权与后台执行复核的区别。退出平台、停用成员和撤销会话都会使关联票据失效。已执行的外部业务动作需要单独处理。</li>
+<li><code>LoginManager → LoginOtp</code>　观察验证器绑定与下一轮登录。已消费的时间步不接受重放。绑定后请等下一组动态码再登录。</li></ol></section>
+<section><small>05　面试追问</small><h2>先讲业务后果，再讲实现</h2>
+<details><summary>配置里已经有 OWNER，为什么还要超级管理员？</summary><p>一个 OWNER 管一个项目。需要跨生产线开通成员和停用租户时，平台管理员在独立的管理界面操作，进入具体项目才换取项目身份。审计时要区分平台操作人与原项目令牌身份。</p></details>
+<details><summary>为什么不能直接给浏览器一个能访问所有项目的令牌？</summary><p>泄漏后影响范围过大，项目容易被误选。两个凭据的接受端点分开，项目授权还要检查人员、租户、项目、角色和业务对象。代价是额外的存储读取，验收时用相同 /v1/me 比较不同路径。</p></details>
+<details><summary>撤销后又启用，旧窗口能继续吗？</summary><p>平台成员停用会删除登录会话，子票据随之失效。项目授权改变只撤销受影响的项目票据。重新启用后需要重新进入。独立配置的旧 API 令牌仍按原规则验权，停租户时暂时阻断，恢复租户后可恢复使用。</p></details>
+<details><summary>如何证明性能优化没有牺牲隔离？</summary><p>合并读取票据、人员、租户、项目和角色的 SQL。在同一条语句的数据库快照中作决定。复跑角色变更、禁用、跨项目、过期与原令牌用例，再对比同一网络路径的毫秒样本。单请求测量不能推算并发容量。</p></details>
+<p><a href="identity-workspaces.html">下一课 · 项目授权实训</a>　<a href="identity-federation.html">企业单点登录接入</a>　<a href="interview.html">综合答辩</a></p></section></main>
+<script>
+'use strict';
+const scenarios=[
+ ['正常查单',4,'有权的第二人同意后，申请人仍须确认执行。最终查单成功要看下游回执。'],
+ ['仅在同部门',1,'部门没有授予该项目。检查项目成员授权和角色，不要把部门名当作权限。'],
+ ['换成工单 002',2,'有项目权限仍需对象授权。应拒绝未授权编号，不应把 001 的审批沿用于 002。'],
+ ['未审批',3,'保留待审，不向工单接口发起查询。确认申请、审批与执行是三个动作。'],
+ ['管理员停用账号',0,'会话和项目票据都已失效。先核对人员状态和撤销记录，再考虑重新登录。']
+];
+const stages=['个人登录','进入专线项目','核对工单对象','独立工具审批'];
+function pick(i){
+ const [,pass,reason]=scenarios[i];
+ const route=document.getElementById('path');route.replaceChildren();
+ stages.forEach((s,k)=>{
+   const block=document.createElement('div'),label=document.createElement('b'),state=document.createElement('span');
+   label.textContent=s;state.textContent=k<pass?'通过':k===pass?'停在此处':'未执行';
+   block.className=k<pass?'yes':k===pass?'no':'';
+   block.append(label,state);route.append(block);
+ });
+ document.getElementById('answer').textContent=reason;
+ document.querySelectorAll('#cases button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+}
+scenarios.forEach(([s],i)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>pick(i);document.getElementById('cases').append(b);});pick(0);
+</script></body></html>

@@ -42,7 +42,7 @@ class Memberships {
         return members.list(actor.project());
     }
 
-    private void validateTargets(Actor actor, Rights rights) {
+    void validateTargets(Actor actor, Rights rights) {
         var allowed = new java.util.HashSet<>(tools.allowed(actor));
         // This grant is consumed only by workflow effects, never exposed as an MCP schema.
         allowed.add("export_report");
@@ -80,6 +80,7 @@ and document_key=split_part(d.value,'/',2)))
             Actor actor, String member, long version, MemberProfile profile) {
         actor.own();
         Json.key(member);
+        if (member.startsWith("u.") && version == 0) throw Fault.invalid("u. 前缀保留给平台账号");
         profile.check();
         if (profile.enabled()) validateTargets(actor, profile.rights());
         try {

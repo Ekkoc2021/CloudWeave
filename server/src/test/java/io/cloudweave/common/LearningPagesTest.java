@@ -12,6 +12,7 @@ class LearningPagesTest {
     @Test
     void eachBundledPageGetsAnIsolatedReaderAndScriptDigest() {
         for (String name : List.of(
+                "identity-lab", "identity-workspaces", "identity-federation",
                 "learn", "interview", "trace-lab", "guide", "telecom-preview", "quality-center",
                 "telecom-cases", "evaluation-start", "agent-api-delivery", "billing-tail",
                 "evaluation-scenarios")) {

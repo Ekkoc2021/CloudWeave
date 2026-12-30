@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谁能查这张专线工单？ · CloudWeave 身份实训</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6fa;color:#182b43;font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{max-width:1090px;margin:auto;padding:35px 22px 70px}
+header{background:linear-gradient(115deg,#123050,#164d60);color:white;border-radius:24px;padding:36px clamp(22px,5vw,62px)}
+header p{max-width:45em;color:#d0e8f4;margin:.6em 0}
+h1,h2,h3{line-height:1.34;margin:.4em 0}
+h1{font-size:clamp(27px,4vw,40px)}
+h2{font-size:24px}
+h3{font-size:18px}
+.badge{letter-spacing:.12em;font-size:13px;color:#a5e8dd}
+section{padding:26px clamp(20px,4vw,36px);border-radius:18px;margin-top:20px;background:white;border:1px solid #dce6ec}
+code,pre{font:14px/1.65 ui-monospace,Consolas,monospace;color:#285385;background:#eff5fd;border-radius:4px;padding:2px 5px}
+pre{white-space:pre-wrap;padding:14px}
+.tip{padding:12px 16px;background:#e7f7f2;border-left:4px solid #198575;border-radius:0 8px 8px 0;color:#13574d}
+.flex{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;padding:0;gap:14px}
+.stages li{position:relative;padding:17px 14px;background:#f2f6fb;border-radius:12px;border:2px solid transparent}
+.stages li:not(:last-child)::after{content:'→';position:absolute;top:39%;right:-15px;color:#254161;font-size:16px;font-weight:800}
+.stages li[data-state=pass]{color:#086357;background:#e4f6ef}
+.stages li[data-state=stop]{color:#8c4714;background:#fff2e5;border-color:#edad65}
+.stages small{display:block;font-size:13px;margin-top:4px}
+form{background:#f5f8fb;border-radius:12px;padding:16px}
+input{accent-color:#09665d;width:17px;height:17px;vertical-align:middle;margin:0 5px 3px 0}
+select,button{font:inherit;border:1px solid #bbcede;border-radius:8px;background:white;color:#1a3b5f;padding:7px 12px;cursor:pointer;max-width:100%}
+button:hover{border-color:#19786f}
+label{cursor:pointer;font-size:15px}
+select:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #1993c5;outline-offset:3px}
+.grid{display:grid;gap:12px 22px;grid-template-columns:1fr 1fr;margin:13px 0}
+.grid>div{padding:6px 0}
+#result{color:#183b5d;font-weight:600}
+summary{cursor:pointer;font-weight:650}
+details{padding:13px 0;border-top:1px solid #deebf5}
+details:first-of-type{border:0}
+ul,ol{padding-left:1.35rem}
+li,p{margin:.55em 0}
+aside,footer{color:#55667a;font-size:14px}
+footer{text-align:center;padding:22px 0}
+@media(max-width:770px){main{padding:14px 12px 38px}.stages,.grid{grid-template-columns:1fr;gap:5px}.stages li{margin:0;padding:10px 13px}.stages li:not(:last-child)::after{content:'↓';top:auto;right:20px;bottom:-16px;z-index:1}label{display:block}button,select{font-size:14px}section{padding:18px 15px}h2{font-size:21px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<span class="badge">CLOUDWEAVE　/　企业权限实验室</span>
+<h1>谁能查这张专线工单？</h1>
+<p>西区新同事小林加入网络值班部。他能登录平台，却看不到专线助手。管理员给他分配了一个项目角色，他又发现查单仍要审批。用下面这次演练找出每一步的依据。</p>
+</header>
+<section>
+<h2>01　先把三个概念拆开</h2>
+<div class="grid">
+<div><h3>部门决定通讯录里的归属</h3><p>账号 <code>lin</code> 隶属“总公司 / 西区 / 网络值班部”。部门可以从企业目录导入。调岗只改变组织信息，原有项目授权应由管理员单独复核。</p></div>
+<div><h3>租户和项目决定业务边界</h3><p>一个租户可以包含多个项目。应用、工具、工单审批都按项目标识隔离。项目名可以改，标识全局唯一，已有项目不能直接迁到另一租户。</p></div>
+</div>
+<h3>项目授权决定小林能做什么</h3>
+<p>账号与项目之间绑定一个内置或自定义角色。普通成员只能进入自己获准且已启用的项目。超级管理员从平台选择项目后获得该项目的 OWNER 身份。项目停用时，超级管理员也不能进入业务控制台。</p>
+<p class="tip">平台登录会话用于管理身份。明确选择项目后，服务端再签发该项目的访问票据。原有的业务令牌继续走原认证通道。三种凭据不要混用。</p>
+</section>
+<section>
+<h2>02　动手找出阻断点</h2>
+<p>假设账号已启用，专线工单助手已发布，只读工具采用单人审批。将查询对象固定为 <code>WO-2026-001</code>。点击预设或调整选项，观察流程中第一处需要处理的问题。</p>
+<form id="lab">
+<div class="flex">
+<button type="button" data-case="fresh">只有部门</button>
+<button type="button" data-case="admin">管理员漏配对象</button>
+<button type="button" data-case="review">待独立审批</button>
+<button type="button" data-case="stopped">租户停用</button>
+<button type="button" data-case="ok">申请通过</button>
+</div>
+<div class="grid">
+<label>本项目角色　<select id="role"><option value="none">未绑定</option><option value="VIEWER">使用者</option><option value="DEVELOPER">开发者</option><option value="ADMIN">项目管理员</option><option value="OWNER">项目所有者</option></select></label>
+<label><input type="checkbox" id="tenant" checked>租户已启用</label>
+<label><input type="checkbox" id="project" checked>项目已启用</label>
+<label><input type="checkbox" id="app">已授权专线助手</label>
+<label><input type="checkbox" id="kb">已授权对应手册文档</label>
+<label><input type="checkbox" id="object">已授权当前工具和工单号</label>
+<label><input type="checkbox" id="approval">另一名获授权同事已通过本次申请</label>
+</div>
+</form>
+<ol class="stages" id="flow" aria-label="授权判定顺序"></ol>
+<p id="result" role="status"></p>
+<aside>这是离线推演。切换选项不会发起请求。实际工具执行还要复核输入、审批有效期、策略版本、运行预算与下游回执。</aside>
+</section>
+<section>
+<h2>03　给专线值班员配置最小权限</h2>
+<ol>
+<li>使用隔离项目中的超级管理员账号，先建立普通成员。无须授予平台管理权。初始密码只通过安全渠道交付，成员首次登录应自行修改。</li>
+<li>在已准备好专线助手的项目里新增自定义角色，标识填 <code>line-duty</code>，基础角色选 VIEWER。填入以下三组精确标识。没有此案例时，替换成该项目已发布的应用、已入库的文档和已登记的工具。</li>
+</ol>
+<pre>应用         telco-line-desk
+知识库/文档  telco-line-guide/outage
+工具/对象    telco_lookup_ticket/WO-2026-001</pre>
+<ol start="3">
+<li>在项目授权中将成员和该角色绑定。让成员用自己的会话进入。上述角色只包含一篇全阻手册，不能据此断言丢包或恢复场景也有证据。</li>
+<li>分别输入 <code>WO-2026-001</code> 与 <code>WO-2026-002</code>。前者具备申请条件，后者缺少精确对象授权。若工具还要求额外授权维度，必须一起满足。</li>
+<li>由另一名具备相应权限的同事确认待审内容。申请人刷新状态后主动执行。仅在获准的测试环境操作，执行会消耗模型配额。核对工具回执、引用和最终状态。</li>
+<li>停用该项目授权。旧项目票据应失效，其他项目不应受此成员变更影响。恢复授权后重新进入，旧票据仍不可复用。</li>
+</ol>
+<p class="tip">直接分配内置 VIEWER 或 DEVELOPER 时，默认资源清单为空。要指定应用、文档、工具对象，请在项目内定义角色。ADMIN 具备管理权限并可访问项目应用和知识库，工具对象仍需明确授权。OWNER 权限较大，不能作为自定义角色的基础。</p>
+</section>
+<section>
+<h2>04　读源码，练面试追问</h2>
+<p>从 <code>server/src/main/java/io/cloudweave/</code> 开始，在 IDE 搜索以下类和方法。</p>
+<details><summary>为什么每个项目都要有全局唯一的标识？</summary>
+<p>已有 <code>cw_agent</code> 用 <code>(project, agent_key)</code> 标识一份应用。如果允许两个租户复用同一个 project，旧查询会把两个业务域看成一个。<code>V36__workspaces.sql</code> 为项目设独立主键，<code>identity/WorkspaceDirectory.save(Project)</code> 更新时还要匹配租户和修订号。</p></details>
+<details><summary>为什么分配新权限后旧会话不能直接继承？</summary>
+<p>旧工单可能基于原授权、对象和输入提交。<code>identity/LoginSessions</code> 将登录会话和项目票据分开。成员修改会撤回对应项目票据。修改角色、项目或租户时按影响项目撤票。<code>identity/WorkspaceAccess.actor</code> 读取当前授权并构造项目身份。复核时要同时证明项目可用和凭据仍有效。</p></details>
+<details><summary>怎么证明审批通过之后还没有执行工具？</summary>
+<p>查看 <code>tool/ToolApprovals.decide</code> 的投票和状态更新，再对照 <code>tool/InvocationFence</code> 的调用前复核。实验可比较审批前、审批后、确认执行后的只读服务调用计数。把审批记录和下游回执分开展示。</p></details>
+<details><summary>管理员同时调整部门，如何避免组织树成环？</summary>
+<p><code>identity/WorkspaceDepartments.save</code> 用递归查询检查拟议上级的祖先链。若两个请求同时让甲、乙互为上级，只做独立检查可能都通过。目录写操作先取得事务级建议锁，串行化结构变更。普通登录不需要该锁。</p></details>
+<details><summary>怎样做兼容性验收？</summary>
+<p>在一次性空库使用 <code>scripts/workspace_identity_check.py</code>，核对项目授权、部门成环拒绝、旧票失效以及停用和重新启用后原服务凭据的行为。它会初始化管理员和更改测试项目状态，禁止在共享或生产环境执行。</p></details>
+</section>
+<footer>合成专线案例 · 组织目录、资源范围、当次审批分别核对</footer>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const fields=['tenant','project','app','kb','object','approval'];
+const cases={
+  fresh:['none',true,true,false,false,false,false],
+  admin:['ADMIN',true,true,false,false,false,false],
+  review:['VIEWER',true,true,true,true,true,false],
+  stopped:['OWNER',false,true,true,true,true,true],
+  ok:['VIEWER',true,true,true,true,true,true]
+};
+function run(){
+  const role=byId('role').value;
+  const admin=role==='ADMIN'||role==='OWNER';
+  const [tenant,project,app,kb,object,approval]=fields.map(id=>byId(id).checked);
+  const rules=[
+    ['项目准入',tenant&&project&&role!=='none',!tenant?'租户已停用':!project?'项目已停用':'未绑定项目角色','先核对租户和项目状态，再分配项目角色。仅修改部门不能增加权限。'],
+    ['应用范围',admin||app,'缺少应用','检查该项目自定义角色的应用标识是否包含 telco-line-desk。'],
+    ['文档范围',admin||kb,'缺少知识库','确保角色可访问相关手册文档。查询其他文档仍需逐项授权。'],
+    ['工具对象',role==='OWNER'||object,'对象不在范围','绑定 telco_lookup_ticket/WO-2026-001。拥有 ADMIN 角色仍须核对业务对象。'],
+    ['本次审批',approval,'等待复核','由另一名获授权的同事核对输入。审批通过后，申请人还需确认执行。']
+  ];
+  let stop=false;
+  let output='可以确认执行。审批通过只表明允许本次操作，实际查询结果以下游回执为准。';
+  const nodes=rules.map(([label,pass,why,action],i)=>{
+    const li=document.createElement('li');
+    const b=document.createElement('b');
+    const note=document.createElement('small');
+    b.textContent=(i+1)+'　'+label;
+    li.dataset.state=stop?'wait':pass?'pass':'stop';
+    note.textContent=stop?'尚未判断':pass?'已满足':why;
+    if(!stop&&!pass){stop=true;output=action;}
+    li.append(b,note);
+    return li;
+  });
+  byId('flow').replaceChildren(...nodes);
+  byId('result').textContent=output;
+}
+for(const button of document.querySelectorAll('[data-case]')){
+  button.addEventListener('click',()=>{
+    const [role,...states]=cases[button.dataset.case];
+    byId('role').value=role;
+    fields.forEach((id,i)=>{byId(id).checked=states[i];});
+    run();
+  });
+}
+byId('lab').addEventListener('change',run);
+run();
+</script>
+</body>
+</html>

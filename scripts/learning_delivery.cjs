@@ -6,7 +6,8 @@ const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {CW_TEST_URL:base,CW_CHROME:chrome,CW_SOAK}=process.env;
 const docs=['learn','trace-lab','interview','guide','quality-center','agent-api-delivery',
-  'billing-tail','telecom-preview','telecom-cases','evaluation-start','evaluation-scenarios'];
+  'billing-tail','telecom-preview','telecom-cases','evaluation-start','evaluation-scenarios',
+  'identity-lab','identity-workspaces','identity-federation'];
 
 async function trace(page){
   const expected={ok:11,deny:2,cut:12};
@@ -80,6 +81,17 @@ async function verify(browser){
     assert.deepEqual(issues,[],name+' '+issues.join(' / '));
     if(name==='learn')await page.waitForSelector('#topic:not(:empty)');
     if(name==='interview')await page.waitForSelector('#nodes [data-step]',{state:'attached'});
+    if(name==='identity-lab'){
+      for(const [index,expected] of [4,1,2,3,0].entries()){
+        await page.locator('#cases button').nth(index).click();
+        assert.equal(await page.locator('#path .yes').count(),expected);
+        assert.ok(await page.innerText('#answer'));
+      }
+      for(const width of [1440,390,320]){
+        await page.setViewportSize({width,height:900});
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      }
+    }
     if(name==='quality-center'){
       await page.locator('a[href="#offline-source"]').first().click();
       await page.waitForSelector('dialog[open] code');
@@ -88,7 +100,7 @@ async function verify(browser){
     if(name==='trace-lab')await trace(page);
   }
   assert.deepEqual(issues,[]);
-  console.log('PASS 11 hosted lessons, isolated page policies, no credentials or external requests, repository references');
+  console.log('PASS 14 hosted lessons, isolated page policies, no credentials or external requests, repository references');
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:chrome,headless:true});

@@ -25,12 +25,15 @@ public record MemberProfile(
         BOOTSTRAP,
         KEY,
         ENTERPRISE,
-        DELEGATED
+        DELEGATED,
+        CONSOLE
     }
 
     public void check() {
-        if (role == Role.OWNER || channel == Channel.BOOTSTRAP || channel == Channel.DELEGATED)
-            throw Fault.invalid("此身份仅允许由平台建立");
+        if (role == Role.OWNER
+                || channel == Channel.BOOTSTRAP
+                || channel == Channel.DELEGATED
+                || channel == Channel.CONSOLE) throw Fault.invalid("此身份仅允许由平台建立");
         if (channel == Channel.ENTERPRISE) {
             if (clientId == null
                     || clientId.isBlank()
