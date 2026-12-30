@@ -2,6 +2,12 @@
 
 适用范围为 CloudWeave 服务、项目专用文本工具箱、PostgreSQL 与应用版本。先在独立环境演练。本文的 Deployment 和 Compose 是模板，实验用两份本机 JVM 和受限的 Docker 容器。没有对任何生产集群执行变更。
 
+## 培训入口与对外暴露范围
+
+培训环境默认启用学习门户。登录前也能访问 `GET /learn/status` 和 11 个选定的 `/learn/*.html` 页面，包含教学案例、历史实验数据及相对源码路径。对外部署前由项目负责人确认可见范围。仅开放业务服务时，给每个副本设置 `CW_LEARNING_ENABLED=false`（等价于 `--cw.learning.enabled=false`），滚动更新并确认每个实例的状态值均为 false、`/learn/learn.html` 返回 404、登录入口不再显示学习链接。回退时恢复开关并重新部署。离线文档可继续使用。
+
+打包清单在 `server/pom.xml`，学习页与控制台使用独立的响应策略。网关须保留 CSP 与 Referrer-Policy，禁用 HTML 注入与脚本改写。学习页不能联网请求数据。需要增加教材时同时检查服务端清单、`lesson-links.js`、`LearningPagesTest` 与 `learning_delivery.cjs`。不要把 docs 目录映射为静态根目录。核对未登录访问管理接口仍被拒绝。浏览器仅按路线记录本地学习进度，共用电脑请重置每条路线。
+
 ## 1. 版本放行
 
 | 门槛 | 核对方法 | 失败处置 |

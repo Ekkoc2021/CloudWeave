@@ -1,0 +1,154 @@
+{
+  "baseline": "333a4e2",
+  "dateLocal": "2026-12-30",
+  "binarySha256": "a38e7c02b3f1c736eb4db097d7222c65931ab932ba3fdf4700ddbe383594da75",
+  "environment": "Windows / JDK 21 / local Chrome headless 1440x920 / isolated PostgreSQL pgvector via tunnel, 1.2 CPU, 768 MiB",
+  "note": "Sequential alternating entry points, discard first round. Times include Playwright waits. The legacy editor benchmark stops before saving. The draft comparison uses identical CHAT instructions and model binding, a new key each time, the same one preflight and one create, no publication or run. Sample sizes are too small for tail or real user productivity claims.",
+  "legacy": {
+    "before": {
+      "metric": "click to visible editor (ms)",
+      "warmup": 1,
+      "samples": {
+        "blank": [
+          63,
+          62,
+          62,
+          61,
+          62,
+          61,
+          67,
+          46,
+          63
+        ],
+        "chatTemplate": [
+          62,
+          61,
+          47,
+          47,
+          62,
+          45,
+          61,
+          46,
+          46
+        ],
+        "instructions": [
+          57,
+          68,
+          70,
+          57,
+          57,
+          57,
+          58,
+          62,
+          55
+        ]
+      },
+      "medianMs": {
+        "blank": 62,
+        "chatTemplate": 47,
+        "instructions": 57
+      }
+    },
+    "after": {
+      "metric": "click to visible editor (ms)",
+      "warmup": 1,
+      "samples": {
+        "blank": [
+          62,
+          60,
+          61,
+          62,
+          62,
+          62,
+          61,
+          62,
+          45
+        ],
+        "chatTemplate": [
+          61,
+          47,
+          45,
+          62,
+          47,
+          47,
+          62,
+          47,
+          62
+        ],
+        "instructions": [
+          59,
+          58,
+          58,
+          58,
+          57,
+          61,
+          57,
+          56,
+          57
+        ]
+      },
+      "medianMs": {
+        "blank": 62,
+        "chatTemplate": 47,
+        "instructions": 58
+      }
+    }
+  },
+  "create": {
+    "metric": "first click to revision 1 visible (ms), input prefilled",
+    "warmup": 1,
+    "samples": {
+      "demo": [
+        129,
+        127,
+        130,
+        107,
+        126,
+        126,
+        130,
+        109,
+        108
+      ],
+      "guided": [
+        228,
+        243,
+        227,
+        211,
+        236,
+        227,
+        228,
+        213,
+        227
+      ],
+      "expert": [
+        165,
+        167,
+        153,
+        154,
+        164,
+        149,
+        153,
+        154,
+        156
+      ]
+    },
+    "medianMs": {
+      "demo": 126,
+      "guided": 227,
+      "expert": 154
+    }
+  },
+  "smoke": {
+    "realDeepSeekBeforeFinalPolish": {
+      "draftMs": 361,
+      "submitToCompletedMs": 2362,
+      "runs": 1
+    },
+    "finalSynthetic": {
+      "draftMs": 390,
+      "submitToCompletedMs": 837,
+      "runs": 1
+    },
+    "note": "Separate smoke checks. Both use a synthetic line outage question. No provider output or customer data retained. Not comparable benchmarks."
+  }
+}

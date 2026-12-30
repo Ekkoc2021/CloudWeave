@@ -2,6 +2,8 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
+- **第一次接触 Agent**　先打开[Java 开发者学习门户](docs/learn.html)，展开「第一次进控制台」，再用[运行号实训](docs/trace-lab.html)和[面试实训](docs/interview.html)练习。直接双击 HTML 可离线使用。启动服务后可从登录页进入，或访问 `/learn/learn.html`。
+- **想马上动手**　在隔离项目用配置管理账号点「生成专线演示草稿」，核对模型和授权后再决定是否发布。也可选「分步配置」自行绑定知识库、工具与审批。演示草稿只做信息梳理。发布后发送消息会消耗模型配额。
 - [Agent 学习与面试手册](docs/guide.html) 可离线阅读。按 [八个单元和 22 个主线章节](docs/guide.html#roadmap) 从一张工单学到模拟上线。章号保留用于查阅。
 - [生产线接入与自动化质量保障实训](docs/quality-center.html) 从区域授权、候选回归走到 SSE 续读，含 [方案对比](docs/quality-center.html#perf)、[一小时结果](docs/quality-center.html#load) 和 [复现与审查记录](docs/verification/quality-review.txt)。
 - [没有密钥也能做的实验](docs/guide.html#dryRun) · [断线推演](docs/guide.html#packet) · [跟着运行号读源码](docs/guide.html#traceMap) · [技术选型与取舍](docs/guide.html#decisions) · [慢请求复盘](docs/guide.html#incidentStory) · [闭卷答辩](docs/guide.html#oralExam) · [学习手册审查记录](docs/verification/guide-review.txt)
