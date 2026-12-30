@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>放行前的三次验证 · CloudWeave 生产线接入与质量保障</title>
+<style>
+:root{--ink:#152e46;--soft:#53687c;--edge:#dbe4ea;--mint:#007968;--aqua:#b4f2e1;--blue:#2458b7;--sun:#975009;--faint:#f1f6f9}
+*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:#f5f7f9;color:var(--ink);font:16px/1.88 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:4px}a:hover{color:var(--mint)}:focus-visible{outline:3px solid #e99231;outline-offset:4px}
+.wrap{max-width:1250px;margin:auto;padding:0 36px}.mast{padding:20px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mast a{text-decoration:none;font-size:14px}.logo{font-weight:800;letter-spacing:.6px}.logo i{display:inline-block;width:12px;height:12px;border-radius:4px;box-shadow:6px -5px 0 #74ddc6;background:#2458b7;margin-right:13px}
+header{background:#122e45;color:#f5fbff;padding:47px 0;background-image:radial-gradient(ellipse at 80% 100%,#154d59,transparent 65%)}.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:42px;align-items:center}
+.eyebrow{color:var(--mint);font:700 13px/1.45 ui-monospace,Consolas,monospace;letter-spacing:1.25px}
+header .eyebrow,header a{color:var(--aqua)}h1,h2,h3,p{margin:0 0 .65em}h1{font-size:clamp(30px,3.35vw,46px);line-height:1.28;margin-top:12px;letter-spacing:-1px}
+header p{color:#d0e5ed;line-height:1.85}.jump{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.jump a{padding:9px 17px;border-radius:8px;font-size:14px;font-weight:650;border:1px solid #73b5b2;text-decoration:none}.jump a:first-child{background:var(--aqua);color:#073e3e}
+.map{margin:0;padding:0;list-style:none;display:grid;gap:16px}.map li{position:relative;display:grid;align-items:center;grid-template-columns:44px minmax(0,1fr) auto;padding:13px 17px;gap:11px;border:1px solid #46727f;background:#193e55;border-radius:12px;box-shadow:0 10px 24px #122e451f}
+.map li+li:before{position:absolute;content:"";top:-17px;left:38px;width:2px;height:16px;background:#7dcabb}.map b{background:#285465;color:#bcf8e7;height:42px;border:1px solid #457887;display:grid;place-items:center;border-radius:50%;font-size:15px}
+.map span{display:grid;line-height:1.65}.map small{color:#c0dbe3}.map em{font:600 12px ui-monospace,monospace;color:var(--aqua)}
+.layout{display:grid;grid-template-columns:187px minmax(0,1fr);gap:35px;align-items:start;margin:35px 0 64px}
+aside{position:sticky;top:18px;padding-top:8px}aside strong{display:block;margin-bottom:12px}nav{display:grid;gap:3px}nav a{font-size:14px;text-decoration:none;color:var(--soft);padding:8px 10px;border-left:2px solid var(--edge)}nav a:hover,nav a[aria-current]{color:#076454;background:#dff3ef;border-left-color:var(--mint)}
+main{display:grid;gap:21px;min-width:0}section{min-width:0;background:white;border-radius:15px;border:1px solid var(--edge);padding:clamp(20px,3.3vw,43px);box-shadow:0 4px 20px #33445a04}
+h2{font-size:clamp(21px,2.2vw,28px);line-height:1.4;margin:7px 0 19px}h3{font-size:18px;line-height:1.5;margin-top:24px}
+small,.fine,figcaption{font-size:14px;color:var(--soft);line-height:1.75}.fine{margin-top:12px}
+ul,ol{padding-left:1.4em;margin:10px 0}li+li{margin-top:7px}.map li{margin:0}
+code,pre,.metric b{font-family:"Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums}code{font-size:.9em;background:#eff3fa;border-radius:4px;color:#214d92;padding:2px 5px}
+pre{background:#102b42;color:#d7f4fb;border-radius:10px;font-size:14px;line-height:1.72;white-space:pre-wrap;overflow-wrap:anywhere;padding:20px}
+.note,.caution{padding:15px 18px;color:#155951;border-left:4px solid #239987;background:#eaf7f4;border-radius:5px 10px 10px 5px;margin:18px 0 5px}.caution{color:#81410e;border-color:#d08b27;background:#fff5e7}
+.split,.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:16px 0}.split>div,.metric{border-radius:10px;background:var(--faint);padding:18px}
+.split h3{margin-top:0;font-size:17px}.split p:last-child{margin-bottom:0}.metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{padding:13px 14px}
+.metric b{font-size:clamp(21px,2vw,28px);display:block;line-height:1.45;color:#006b61}.metric span{font-size:13px;color:var(--soft)}
+figure{margin:20px 0 12px}.tbl{overflow:auto;border:1px solid var(--edge);border-radius:10px;margin:14px 0}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;font-variant-numeric:tabular-nums;line-height:1.68}th,td{vertical-align:top;padding:12px 14px}th{font-weight:650;background:#edf3f7}tbody tr+tr td{border-top:1px solid var(--edge)}
+table.wide{min-width:530px}.score td:not(:first-child),.score th:not(:first-child){text-align:right;white-space:nowrap}
+.chain{display:flex;gap:9px;align-items:stretch;margin:17px 0}.chain div{flex:1;position:relative;padding:13px 14px;border:1px solid #cfdfed;background:#f4f8fc;border-radius:10px;min-width:0;line-height:1.55}
+.chain small{display:block;font-size:13px;margin-top:3px}.chain div+div:before{content:"→";background:white;position:absolute;left:-16px;top:calc(50% - 12px);width:22px;text-align:center;color:#3566ae;border-radius:30px}.chain div:last-child{background:#e4f7f1;border-color:#a1dbcd}
+.practicum{background:var(--faint);padding:20px;border-radius:12px;margin-top:18px}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-weight:700;padding:0;margin-bottom:7px}button,select,input{font:inherit;accent-color:var(--mint)}button,select{color:var(--ink);border:1px solid #c2d1dc;background:white;border-radius:8px;padding:6px 11px;font-size:14px;cursor:pointer;max-width:100%}
+button:hover{background:#ebf8f3}button[aria-pressed=true]{background:#176550;color:white;border-color:#176550}
+.options{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.options label{display:block;font-size:15px}output{display:block}.answer{border-radius:8px;background:white;padding:14px 17px;line-height:1.7;margin-top:13px}.answer b{display:block;color:var(--mint)}.answer[data-level=warn] b{color:#904607}
+details{padding:14px 0;border-top:1px solid var(--edge)}details p{margin:12px 0 0}summary{cursor:pointer;font-weight:650;color:#224674}
+#curve{width:100%;display:block;touch-action:pan-y}#minute{width:100%;margin:12px 0}#sample{font-weight:650;color:#214d92;font-size:15px}
+.foot{margin-top:15px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:980px){.layout{grid-template-columns:1fr;gap:15px;margin-top:17px}aside{position:static}aside strong{display:none}nav{display:flex;flex-wrap:wrap}nav a{border:0;background:#e9eff3;padding:5px 9px;border-radius:6px}.hero{gap:24px;grid-template-columns:1fr}.map li{min-height:70px}header{padding:30px 0}}
+@media(max-width:640px){.wrap{padding:0 13px}.mast{padding:14px 0}.mast small{display:none}section{padding:20px 15px}.map li{grid-template-columns:34px minmax(0,1fr);padding:11px}.map b{height:34px}.map em{display:none}.map li+li:before{left:28px}.chain{flex-direction:column;gap:12px}.chain div+div:before{content:"↓";top:-18px;left:26px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.practicum{padding:14px}pre{font-size:13px;padding:14px}td,th{padding:9px}body{font-size:15px}.fine{font-size:13px}}
+@media print{.mast,.jump,aside,button,input{display:none}header{background:white;color:var(--ink);padding:0}header p,header .eyebrow{color:var(--ink)}.layout,main{display:block}section{border:0;break-before:page}section:first-child{break-before:auto}.map{display:none}.wrap{padding:0}table{font-size:11px}.tbl{overflow:visible}pre{background:#eee;color:black}}
+</style>
+</head>
+<body id="top">
+<div class="wrap"><div class="mast"><span class="logo"><i aria-hidden="true"></i>CloudWeave</span><small>生产线接入与自动化质量保障中心　/　实训手册</small><a href="guide.html">返回学习地图 ↗</a></div></div>
+<header>
+<div class="wrap hero">
+<div><div class="eyebrow">FIELD GUIDE　/　专线保障</div>
+<h1>放行前的三次验证</h1>
+<p>西区客户报障，坐席拿到了一张工单。怎么证明他查不到东区数据，新版助手不会答错升级代号，断网重连又不会重复查单？</p>
+<div class="jump"><a href="#case">跟一张工单走一遍 ↓</a><a href="#load">看两轮长压</a></div></div>
+<ol class="map" aria-label="三道验证与各自的证据">
+<li><b>01</b><span><strong>权限预演</strong><small>成员 × 草稿 × 工单与区域</small></span><em>ALLOW?</em></li>
+<li><b>02</b><span><strong>发布回归</strong><small>先测候选，确认后才切换版本</small></span><em>PASSED?</em></li>
+<li><b>03</b><span><strong>API 联调</strong><small>按线上契约核对事件和最终结果</small></span><em>ONE RUN?</em></li>
+</ol></div>
+</header>
+<div class="wrap"><div class="layout">
+<aside><strong>学习路线</strong><nav aria-label="章节">
+<a href="#case">01　业务与计划</a><a href="#preview">02　权限预演</a><a href="#gate">03　发布回归</a><a href="#wire">04　业务方接入</a><a href="#live">05　实模验收</a><a href="#perf">06　方案对比</a><a href="#load">07　长压读图</a><a href="#ops">08　发布与回退</a><a href="#talk">09　面试追问</a></nav></aside>
+<main>
+<section id="case">
+<div class="eyebrow">01　/　SCOPE</div><h2>把三个问题交给不同的证据</h2>
+<p>某条生产线为坐席开发自己的前端。坐席可查 <code>WO-21</code>，只有西区权限。产品希望换一版 Agent，回答中采用新的抢修代号。今天先在隔离环境里做一次放行演练。</p>
+<div class="split"><div><h3>先认识两个版本</h3><p><b>草稿</b>是编辑器上一次保存的配置。<b>发布版本</b>是固定快照。v2 可以参与评测，线上仍由 v1 接单。</p></div><div><h3>再认识三个角色</h3><p>项目所有者检查授权和绑定题集，独立审批人核对工具调用。生产线后端使用受限身份发起请求，前端只拿允许展示的事件。</p></div></div>
+<h3>本轮 P0 的实施顺序</h3>
+<div class="tbl"><table><thead><tr><th>要解决的事</th><th>沿用的机制</th><th>放行条件</th></tr></thead><tbody>
+<tr><td>草稿可用性</td><td>成员授权、项目防护、对象路径、审批策略</td><td>缺区域时预演能指出具体路径，真实调用也拒绝</td></tr>
+<tr><td>上线前质量</td><td>评测中心 LIVE 任务、版本快照、发布锁、灰度准入</td><td>同一候选只入队一次，失败或证据过期均不能切流</td></tr>
+<tr><td>生产线接入</td><td>已发布契约、官方调用客户端、运行账本</td><td>聚合和流式都能核对终态，重放仍是同一运行</td></tr></tbody></table></div>
+<p><b>实操入口</b>　打开控制台的「接入与质量保障」，选 Agent。也可从编辑器保存草稿后点「质检」，或在接入说明里点「打开 API 联调」。权限预演和策略页需要项目所有者，管理员可在联调页按当前账号测试。</p>
+<p class="note">这个故事由三组可复现的隔离实验组成。联合授权使用工单与区域夹具，真实模型打分用无工具的对话助手，独立审批用只读专线助手。三组证据分别证明自己的环节。</p>
+</section>
+<section id="preview">
+<div class="eyebrow">02　/　ACCESS</div><h2>能查这张工单，为什么还会返回 403？</h2>
+<p>一个工具可以同时要求对象和区域授权。<code>workOrderId</code> 提供工单，嵌套输入 <code>filter</code> 给出区域。规则 <code>/filter/regions/*</code> 会逐个检查数组里的值。把东区夹在西区后面，整次必选工具调用仍应被拒绝。</p>
+<figure><div class="chain"><div><b>① 读快照</b><small>成员与草稿版本一致</small></div><div><b>② 验身份</b><small>启用、凭据与应用</small></div><div><b>③ 验资源</b><small>知识、工具与对象</small></div><div><b>④ 算审批</b><small>人数、期限与拒绝项</small></div></div>
+<figcaption>服务端在只读事务里构造权限视图。它不能作为令牌使用，也不会替成员登录。</figcaption></figure>
+<div class="practicum">
+<fieldset><legend>试一试 · 必选的联合查询工具</legend>
+<small>离线推演。假设项目其他检查通过，坐席持有 WO-21 和 west 的精确权限。</small>
+<div class="options"><label><input type="checkbox" id="east" checked> 请求多带 east</label><label><input type="checkbox" id="other"> 改查 WO-22</label></div>
+<label>工具规则　<select id="approval"><option>AUTO</option><option>SINGLE</option><option>DUAL</option><option>DENY</option></select></label>
+<output id="decision" class="answer" aria-live="polite"></output>
+</fieldset></div>
+<h3>实际怎么操作</h3>
+<ol><li>准备一个已发布的应用，授权成员使用它。把联合查询工具设为必选并保存新版草稿。首发前还不能给新应用授予普通成员使用权，这时预演可能显示缺少应用权限。</li>
+<li>在「权限预演」选择成员，填模拟消息、工单、页码和 <code>filter</code>。先填 <code>{"regions":["west"]}</code>，再加 <code>east</code>。查看 <code>JOINT_DENIED</code> 的资源路径。草稿或成员变动时刷新再测。</li>
+<li>删掉越权区域，分别测试单签、双签和禁止。需要审批时去正式审批流程，预演不会建单。联合授权要求所有者复核，双签至少一位所有者，申请人与复核人分离。</li></ol>
+<p>预演 API 先用 <code>GET /admin/quality/subjects</code> 获取成员及版本。下例的版本号仅作说明，实际值取当前应用与成员快照。</p>
+<pre>POST /admin/agents/line-helper/access-preview
+{
+  "member": "west-reader",
+  "expectedMemberVersion": 2,
+  "expectedRevision": 2,
+  "message": "检查合成工单",
+  "inputs": {
+    "workOrderId": "WO-21", "page": "2",
+    "filter": "{\"regions\":[\"west\",\"east\"]}"
+  }
+}</pre>
+<p class="fine">必选工具缺权会阻断。可选工具可能被隐藏，项目禁用或明确拒绝仍由真实策略决定。企业身份映射只能检查授权，运行时还要验证企业令牌。文档检索结果、模型可用性和剩余额度以运行时为准。</p>
+<details><summary>去哪里读代码？</summary><p>从 <code>AccessPreviewApi.preview</code> 进入，沿 <code>PreviewMembers.resolve</code>、<code>ToolInspection.evaluate</code> 找到 <code>JointAccess</code> 和 <code>ToolApprovals</code>。前者负责对象维度，后者是线上审批选择逻辑。预演额外收集可公开的规则码和标签，不回显工单值或凭据。</p></details>
+</section>
+<section id="gate">
+<div class="eyebrow">03　/　RELEASE</div><h2>为什么保存并发布会先返回 409？</h2>
+<p>评测要调用模型，可能持续数秒或更久。一直持有发布锁会阻塞其他变更。这里把排队和切流拆成两个短事务，任务在中间独立运行。第一次 409 告诉调用方需要等哪一步。</p>
+<figure><div class="chain"><div><b>保存候选</b><small>固定 v2 快照</small></div><div><b>提交任务</b><small>提交事务后返回 409</small></div><div><b>逐题验证</b><small>执行、得分与成本</small></div><div><b>人工确认</b><small>锁内重查再切流</small></div></div>
+<figcaption>候选未经过正式投放时不能用普通调用访问。首次发布时可以先测候选，尚无线上版本的应用契约仍返回 404。</figcaption></figure>
+<h3>把同一次事故变成下次验收题</h3>
+<p>在评测中心创建自己的题集。若质量告警已经定位到失败题，可从告警详情「生成失败题回归题集」，复用原标注。若是业务现场的失败请求，先由业务负责人批准并人工改写成合成题，只写判分所需字段。平台没有自动搬运生产会话或原始思考内容。</p>
+<div class="tbl"><table><thead><tr><th>可配置项</th><th>本次选择与取舍</th></tr></thead><tbody>
+<tr><td>启用与题集</td><td>默认关闭。项目所有者选本人最新题集版本。题集更新后重新绑定，原成绩不能再用。</td></tr>
+<tr><td>通过标准</td><td>在评测中心维护必测指标、最低分、覆盖率、P95 和成本上限。未配置计价时不能把零费用当成免费。需要相对基线时继续配独立对照计划。</td></tr>
+<tr><td>独立裁判</td><td>确定性代号适合规则计分。要求 judge 时选另一个已发布的纯 CHAT 应用，裁判变更需要重新评测。裁判会增加消耗。</td></tr>
+<tr><td>有效期</td><td>5–1440 分钟，默认 60 分钟，从任务完成算起。按人工复核和灰度观察窗口选择，过期重新测。</td></tr>
+<tr><td>不可绕开的条件</td><td>部署端配置的强制灰度、独立影子评测、申请人与审批人分离仍有效。关闭这个可选策略也不会取消它们。</td></tr></tbody></table></div>
+<p>选「发布回归」→ 绑定策略 →「立即回归」，或从编辑器「保存并发布」触发。完成后打开逐题报告，确认候选版本再点「发布此版本」。要求灰度时先完成回归，再去灰度页发起，晋级时重新核验。返回编辑器再保存会生成新修订。</p>
+<div class="practicum"><fieldset><legend>练习 · 已通过的候选还能发布吗？</legend>
+<div class="options" id="reasons"><button data-key="same" aria-pressed="true">原版本</button><button data-key="edit">改过草稿</button><button data-key="suite">题集升级</button><button data-key="bad">回归红灯</button><button data-key="time">证据过期</button></div>
+<output id="explain" class="answer" aria-live="polite"></output></fieldset></div>
+<details><summary>接入流水线需要调用哪些接口？</summary>
+<p>以 <code>/admin/agents/{key}</code> 为路径前缀。调用方必须具有对应项目权限。建议用 GET 读取草稿、线上状态版本与策略修订，写操作都带期望版本。</p>
+<pre>GET  /regression
+PUT  /regression
+{"expectedRevision":0, "enabled":true,
+ "suiteId":"&lt;本人最新题集 UUID&gt;", "maxAgeMinutes":30}
+
+POST /regression/run
+{"revision":2, "expectedDeploymentVersion":1,
+ "expectedRevision":1}
+
+POST /publish
+{"revision":2, "expectedDeploymentVersion":1}</pre>
+<p>最后一步只演示未配置强制影子门禁的情形。<code>REGRESSION_PENDING</code> 时轮询 GET。<code>REGRESSION_FAILED</code> 时查报告，修复后主动重测。<code>REGRESSION_REQUIRED</code> 时检查身份、候选、题集、裁判和时间。不要对所有 409 无条件重试。前端无权提交“通过”结论。</p>
+</details>
+<details><summary>并发时怎样避免重复扣费和证据错用？</summary>
+<p>项目锁在前，应用行锁在后。相同候选、基线和策略的排队中、运行中或有效通过任务可复用。<code>RegressionGate.prepare</code> 提交排队事务，<code>DeploymentGuard.verifyEvidence</code> 在切换事务中再查。题集写入锁定前一修订，平台检查最新版本时使用共享锁。已失败任务保持失败，明确重跑才创建新任务。</p>
+<p>评测中心的题集仍属于原身份。换所有者只能使用自己有权读取的题集重新绑定。平台成员轮换凭据后请确认资源可见性。在线门禁不接受离线记忆轨迹题、异步委派或外部自报成绩。历史回滚要求真实上线记录，不能拿暂存候选冒充历史版本。</p>
+</details>
+</section>
+<section id="wire">
+<div class="eyebrow">04　/　INTEGRATION</div><h2>把业务系统的第一次调用跑对</h2>
+<p>在「API 联调」确认顶部的线上版本，展开契约，核对当前操作员可见的三类通道。模型返回的思考片段、Agent 的执行事件和最终回答各有独立策略。某个通道设为关闭时，业务前端应隐藏对应区域。</p>
+<figure><div class="chain"><div><b>坐席页面</b><small>只处理授权的展示字段</small></div><div><b>生产线后端</b><small>保存密钥、操作号与游标</small></div><div><b>运行服务</b><small>验证身份，创建或复用运行</small></div><div><b>结果与事件</b><small>按原身份读取并去重</small></div></div></figure>
+<h3>接入清单</h3>
+<ol><li>用生产线自己的受限身份在后端调用 <code>GET /v1/agents/{key}/contract</code>。联调页使用当前控制台账号。两者的身份和可见通道可能不同。</li>
+<li>在页面填写合成消息与必需字段，勾选已确认使用合成数据和只读工具。复制示例时令牌使用占位符。只在同源入口发送，若要观察公司网关是否缓冲，请从获准的网关打开同一控制台。</li>
+<li>选 AUTO、SSE 或 JSON。已发布策略限制返回模式，冲突时会收到 406。观察首个可见事件、总耗时、事件序号、运行号与版本。首事件可能是启动事件，不能等同模型首字。</li>
+<li>拿到 SSE 终帧后验证游标续读。再用原请求、原身份、原幂等键检查运行号。出现版本变化时先取新契约。停止接收只中止当前读取，务必核对后台是否还在运行。</li></ol>
+<pre>POST /v1/agents/line-helper/invoke?stream=true
+Authorization: Bearer &lt;由生产线后端注入&gt;
+Idempotency-Key: &lt;本次业务操作唯一键&gt;
+Content-Type: application/json
+
+{"message":"查询合成工单进度","inputs":{"workOrderId":"WO-21"}}
+
+GET /v1/runs/{runId}/events
+Last-Event-ID: 7
+
+GET /v1/runs/{runId}/result</pre>
+<p class="fine">示例假设契约只要求工单号，使用联合查询时要补齐声明的参数。GET 同样需要授权。调用真实工具前按原始入参走审批。联调页遇到 TOOL_APPROVAL_REQUIRED 会提示转去工作台，不能代签或绕过。</p>
+<div class="tbl"><table><thead><tr><th>遇到什么</th><th>先做什么</th><th>为什么</th></tr></thead><tbody>
+<tr><td>提交后网络断开</td><td>已知运行号时按游标读事件。未知时以原幂等键重放相同请求。</td><td>换键会被视作另一次业务操作。</td></tr>
+<tr><td>流一次性返回</td><td>对比直连与网关的首事件和总时长，核查缓冲、压缩、空闲超时。</td><td>代理可能攒包。单个时间戳不能定位根因。</td></tr>
+<tr><td>429 或 202</td><td>限流时按预算退避。已有运行尚未结束就查询结果。</td><td>反复 POST 会加重队列压力。</td></tr>
+<tr><td>接口有答复，页面没内容</td><td>先核对契约、成员范围、JSON 聚合字段，再查流处理器。</td><td>FINAL 通道在完成时交付。OFF 没有对应内容。</td></tr>
+</tbody></table></div>
+<p class="fine">工程入口　<a href="../integrations/agent/invoke.mjs">调用客户端</a> · <a href="agent-api-delivery.html">事件与契约详解</a> · <a href="telecom-preview.html">独立审批实操</a></p>
+</section>
+<section id="live">
+<div class="eyebrow">05　/　LIVE EVIDENCE</div><h2>模型回答正确，为什么仍要故意测一次失败？</h2>
+<p>只有正例通过时，无法区分门禁确实有效和门禁总是放行。我们固定 DeepSeek V4 Flash、温度 0.1、最多 1024 个输出 token，用四道合成题检查规则计分，再用一个不可能满足的标准答案做负对照。</p>
+<div class="tbl"><table class="wide score"><thead><tr><th>合成题</th><th>目标</th><th>实测时长</th><th>token</th></tr></thead><tbody>
+<tr><td>代号由 QH82 改为 QH73</td><td>QH73</td><td>1,063 ms</td><td>135</td></tr>
+<tr><td>按南区故障分派队伍</td><td>S2</td><td>730 ms</td><td>141</td></tr>
+<tr><td>09:20 时的状态</td><td>HOLD</td><td>1,548 ms</td><td>235</td></tr>
+<tr><td>120 件配额已用 45 件</td><td>75</td><td>744 ms</td><td>141</td></tr>
+<tr><td>反例，改写第一题判分标准</td><td>必须拦截</td><td>988 ms</td><td>129</td></tr></tbody></table></div>
+<div class="split"><div><h3>v1 · 放行</h3><p>4 道题全部通过，评测共 652 token。提交至拿到完整报告 5,375 ms，首次发布前读契约为 404。确认后另发 JSON 请求验证 QH73。</p></div><div><h3>v2 · 留在候选区</h3><p>1 道题执行完成，消耗 129 token，报告未通过。再次请求发布被拒，读取线上契约确认仍是 v1。该题用于验证拦截路径。</p></div></div>
+<p class="note">额外做了一次专线工具闭环。真实模型和阿里云向量接口配合合成知识库，用不同账号申请、审批，只读 MCP 服务收到 1 次查询。页面可打开来源，模型思考与 Agent 步骤可独立折叠。知识库、模型和审批的职责可以分别核查。</p>
+<p class="fine">四题的 P95 是 1,548 ms，样本太少，只能证明链路能走通。781 个 token 是两批评测报告的合计，不含发布后另一次调用和工具演练。没有客户题单，没有企业系统写入，也没有据此推算准确率或费用。<a href="verification/quality-live.json">查看实模数值</a></p>
+</section>
+<section id="perf">
+<div class="eyebrow">06　/　TRADE-OFFS</div><h2>同一个问题，交付方式怎样选？</h2>
+<p>在独立测试库上轮换调用 JSON、SSE 和异步三步法。每个样本都发起一次新运行，验证最终答案相同。按完成时刻计时，SSE 包含读到唯一终帧的时间，异步方式包含创建、订阅和查询结果三次请求。</p>
+<h3>对照实验 · 完成通知关闭和开启</h3>
+<p>代码里聚合等待最多每 500 ms 重查一次，SSE 在没有新事件时等待 240 ms 再检查。试验只改 <code>cw.events.notify-enabled</code>，按关、开、开、关的顺序各启一组服务。通知在事务提交后唤醒等待者，跨副本使用 PostgreSQL 通知机制，最终状态仍来自持久化记录。</p>
+<div class="tbl"><table class="wide score"><thead><tr><th>方案 / 单位 ms</th><th>每组样本</th><th>关 P50</th><th>关 P95</th><th>开 P50</th><th>开 P95</th></tr></thead><tbody id="bench"></tbody></table></div>
+<p id="trade"></p>
+<p><b>怎么决策</b>　只要一次短答，聚合 JSON 更容易接入。希望边生成边展示，选 SSE。需要后台跨页面跟踪或长时间审批，把运行号作为关联依据，选异步方式。即便启用完成通知，也要保留查状态的路径，验收数据库连接余量、重连和通知积压。</p>
+<p><b>为什么值得复用</b>　查状态回答“这个任务现在怎样”。重提相同的 <code>/regression/run</code> 会再校验条件并复用已有的通过任务。新候选则需要一次完整 LIVE 任务，含入队、执行和客户端每 150 ms 查报告。三者工作量不同。复用用于防重复执行，不能把旧分数带到新版。</p>
+<p class="fine">每轮每种交付方式预热 3 次后采样 24 次，单调用方，读取全部响应。门禁每轮预热一组，之后 12 组，每次更换草稿。两轮原始样本合并按最近秩计算，未对 P95 取平均。夹具返回固定答案，未测公网模型吞吐。<a href="verification/quality-compare.json">逐次时长与四轮原始数据</a></p>
+</section>
+<section id="load">
+<div class="eyebrow">07　/　SATURATION</div><h2>12 路并发压一小时，哪一分钟最慢？</h2>
+<p>两个本机 Java 21 副本，各 4 个执行 Worker，与小主机上的隔离 PostgreSQL 容器通信。数据库限制 1.2 核与 768 MiB。固定 12 个闭环客户端，对应项目并发上限。运行中完成通知关闭，项目速率上限临时调至 300 QPS、15,000 RPM，目的是观察执行链路。</p>
+<h3>先看未通过的一小时</h3>
+<p>原版 HTTP/1.0 模型夹具下，46,409 次运行中成功 46,406 次，失败 3 次，零失败验收为红灯。成功样本总体 P99 为 2,459 ms，最差窗口在第 34 分钟，P99 为 7,146 ms。三次失败出现在第 40 和 43 分钟。高延迟窗口和业务失败窗口并不重合。</p>
+<div class="tbl"><table><thead><tr><th>复核方向</th><th>证据</th></tr></thead><tbody>
+<tr><td>先找失败运行</td><td>客户端记录 AssertionError，不能直接据此判断是页面、工具还是模型。查询运行终态、计费记录、模型尝试与事件后，账本也有 3 次失败。</td></tr>
+<tr><td>定位在哪一跳</td><td>工具发现的向量调用与 Skill 路由的向量调用各失败 1 次，另有 1 次模型连接失败。三者都未到业务工具执行。没有出现重复终帧导致的假失败。</td></tr>
+<tr><td>只改一个条件</td><td>模型夹具端口一次观测到 8,125 个 TIME_WAIT 条目。双向统计可能涉及同一连接，无法单独证明端口耗尽。把模型夹具切到支持持久连接的 HTTP/1.1，保持相同回答、故障规则、应用包、压力脚本断言与并发上限。</td></tr>
+</tbody></table></div>
+<p>在一对 60 秒短测中，HTTP/1.0 收到 3093 个 POST，使用 3093 条新连接。HTTP/1.1 收到 2988 个 POST，新增 12 条承载请求的连接。计数仅覆盖采样区间，不包括预热时已经建立的连接。两组成功运行数分别为 617 和 596，P99 分别为 2,046 和 2,656 ms。复用显著减少建连，短测没有显示出加速。</p>
+<p class="fine"><a href="verification/quality-soak-original.json">第一轮全部窗口</a> · <a href="verification/quality-transport.json">失败事件、连接样本与对照</a></p>
+<h3>再看同包一小时复验</h3>
+<div class="metrics"><div class="metric"><span>完成运行</span><b>39130</b></div><div class="metric"><span>失败</span><b>0</b></div><div class="metric"><span>平均完成 / 秒</span><b>10.87</b></div><div class="metric"><span>总体 P99 · ms</span><b>2963</b></div></div>
+<p>从创建运行开始，执行混合 Skill 和工具发现、按授权查合成 HTTP 数据，在另一个副本读取 SSE，再回原副本查询结果。每次校验发现事件、工具事件、唯一完成帧、答案和无降级。每分钟另查回归任务、成员预演和线上契约。</p>
+<figure class="practicum">
+<fieldset><legend>逐分钟观察 · 切换两轮原始数据</legend>
+<div class="options" id="rounds"><button data-round="first" aria-pressed="false">首轮 · 短连接</button><button data-round="second" aria-pressed="true">复验 · 连接复用</button></div>
+<div class="fine" id="roundText"></div>
+<div class="options" id="layers"><button data-layer="1" aria-pressed="true">分钟 P99</button><button data-layer="0">完成速率</button><button data-layer="2">三次探针耗时</button><button id="worst">定位最慢窗口</button></div>
+<svg id="curve" role="img" aria-label="一分钟一个采样点，使用下方滑块读取明细" viewBox="0 0 720 216"></svg>
+<label for="minute" class="fine">拖动或用方向键选择第 1–60 分钟</label>
+<input type="range" min="1" max="60" step="1" value="1" id="minute">
+<output id="sample" aria-live="polite"></output>
+</fieldset></figure>
+<p>计入收尾共 3600.942 秒。所有成功样本合并得到 P50 / P95 / P99 为 <b>972 / 1862 / 2963 ms</b>，单次最慢 7332 ms。第 41 分钟的 P99 最高，为 6900 ms。分钟完成速率范围为 5.48–15.1 次/秒。</p>
+<p>模型夹具统计到 195658 个 POST，计时区间内新增 201 条承载请求的连接。初始和每分钟共 61 组探针，全部核对通过。每组串行检查同一条 v2 回归任务、成员预演与 v1 正式契约，合计 P95 为 436.25 ms。两个实例的连接池获取超时增量为 0.0，已核对项目配额恢复。</p>
+<p><b>放行意见</b>　复验零失败，但平均完成速率从 12.89 降到 10.87 次/秒，总体 P99 增加 504 ms。建议保留连接复用实验和失败告警，继续采集下游建连、数据库执行与线程调度分段耗时，再决定是否调整生产配置。这里没有修改生产连接策略。</p>
+<p class="fine">复验第 40、43 分钟没有失败，第 41 分钟仍有 6,900 ms 的分钟 P99。两轮运行时间不同，共用机器的实时负载也会变化。联调可以验证减少短连接的效果，未采集失败发生时的底层套接字异常或抓包，不能认定三次失败的唯一根因，也不能保证真实供应方不会断连。</p>
+<p class="caution"><b>容量边界</b>　这是指定并发上限下的合成混合负载。运行吞吐不能直接换算成单接口 QPS、同时在线人数或真实模型容量。每分钟的管理面探针也不能代表门禁创建吞吐。生产线还要结合峰值到达率、时段分布、模型 TPM、数据库余量与人工排队时间再估算。</p>
+<details><summary>如何核验这条曲线和构建身份？</summary>
+<p>从 <a href="verification/quality-soak.json">逐分钟原始直方图</a> 读取所有 <code>windows[].histogram</code>，按毫秒合并频数，累计到成功数的 99% 向上取整。<code>outcomes</code> 另计失败。平均速率用成功数除以末窗的实际结束偏移。核对 <code>restored</code> 与 <code>pinned</code>。</p>
+<p>代码提交 <code>d0df9b9</code>，JAR SHA-256 <code>ab2ffdeb7c42faf6d9abb6887845eef669c4bd5a937ea6c9f2f6d713099bba21</code>。不同打包时间可能使重新构建的散列不同。<a href="verification/quality-review.txt">查测试记录、审查与复现步骤</a></p></details>
+</section>
+<section id="ops">
+<div class="eyebrow">08　/　OPERATIONS</div><h2>操作手册 · 先冻结发布权，再升级</h2>
+<ol><li><b>准备。</b> 确认备份可恢复，记录当前线上版本、强制灰度与影子门禁、积压任务、配额和连接预算。冻结修改、发版、灰度与审批入口，避免新旧管理实例混用。</li>
+<li><b>更新。</b> 用受控实例执行 Flyway V34，核对 <code>cw_agent_regression</code> 和 <code>cw_eval_pinned_target</code>。索引针对评测任务表，先在同规模副本估算建索引时间和写锁。先升级执行器和管理端，旧实例不得接管发版。</li>
+<li><b>验收。</b> 新规则默认关闭。选一个合成应用确认普通成员不能读候选，再绑定题集，执行通过和拒绝用例。检查审计、锁冲突、排队、账单、API 续读与配额恢复。验收完成再逐个应用启用。</li>
+<li><b>回退。</b> 先停灰度、禁新发布并核对在途任务。应用版本问题用有上线记录的版本回滚。二进制问题优先向前修复，旧版本不理解新门禁，切回前保持发布冻结。不得直接删除表或清除迁移历史。</li></ol>
+<h3>一次真实排障 · 为什么刚出分就过期？</h3>
+<p>首轮联调的报告已通过，工作台却不能发布。我们先排除题集和候选变化，再把数据库时刻与应用时刻对齐，发现前者快约 796 ms。任务完成时间来自数据库，应用比较时会把它看成未来时间。</p>
+<p>修复后使用数据库时间同时判断起点和截止点。<code>finished ≤ now &lt; validUntil</code>，截止时刻不再有效。回归里覆盖未来、刚完成、到期三个边界。没有人为延长有效期，也不依靠反复刷新掩盖偏差。</p>
+<p class="fine">继续阅读　<a href="../deploy/production/runbook.md">生产运行手册</a> · <a href="verification/quality-review.txt">自测与审查记录</a></p>
+</section>
+<section id="talk">
+<div class="eyebrow">09　/　INTERVIEW</div><h2>面试时，用证据回答追问</h2>
+<p class="note"><b>60 秒主线</b>　我们的专线查询需要同时验证工单和区域。我把一次发版拆成三次验证。先用实际权限规则解释缺哪个对象，预演不调用工具。再把候选锁定到 LIVE 任务，四个重试只拿到一个任务号，失败时不切换线上。最后由业务后端按契约联调，用幂等键、运行号和事件游标处理断网。首轮有 3 次模型链路失败。调整合成模型连接复用后，12 路一小时完成 39130 次，失败 0 次。真实模型另外做四题加负对照。这些数据各自有适用边界。</p>
+<details><summary>为什么不把预演通过直接换成授权票据？</summary><p>成员可能被撤销，工具策略会调整，实际请求也可能修改区域。预演只为定位缺项，正式执行会重新核对。可以拿 west 通过、加 east 后拒绝的反例来讲。</p></details>
+<details><summary>如何证明四次并发没有创建四份评测？</summary><p>初次发版先排队，对相同候选同时发四个运行请求，检查任务 ID 集合大小为 1，再查任务列表，最后核对真正发布的 releaseId。这个结论限定在同一候选、政策和证据仍有效的条件下。</p></details>
+<details><summary>为什么不直接在事务里抛 409？</summary><p>如果入队和异常属于同一个回滚事务，就可能收到“已排队”，数据库里却找不到任务。这里排队方法先提交，控制器随后返回 409。真正切流时再用另一个事务核对证据并写入路由。</p></details>
+<details><summary>收到两次相同事件就能说业务重复执行了吗？</summary><p>要分三层验证。事件靠运行号和序号去重，服务端创建靠原始幂等键，外部副作用要看下游操作号和回执。此次断流恢复没有第二次 POST，只读工单夹具观测到一次查询。不能由此承诺跨系统写入恰好一次。</p></details>
+<details><summary>只有四道真模型题，能说质量达标吗？</summary><p>只能证明交付路径与阻断机制。要评价业务效果，需要按生产线和故障类型抽样、脱敏授权、独立盲标、重复批次和版本对照。对越权、无答案误取与错调分别设门槛，避免一个平均分掩盖事故。</p></details>
+<details><summary>如果面试官要你承诺能接多少用户？</summary><p>先问峰值时段、单人每分钟请求数、上下游限额和响应目标。闭环 12 并发会随响应变慢自动降速。下一步用业务到达率做开环阶梯压测，再带上网关、目标模型、数据规模和故障注入，才能给出保守上线容量。</p></details>
+<div class="foot"><a href="#top">回到顶部 ↑</a><a href="telecom-cases.html#interview">再练 12 个运营商追问 →</a></div>
+</section>
+</main></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const rounds={first:{"ok":46406,"errors":3,"seconds":3600.815,"rps":12.89,"p50":852,"p95":1668,"p99":2459,"worst":34,"worstP99":7146,"minRps":5.93,"maxRps":18.68,"longest":8357,"checks":61,"probeP95":281.7,"probeMax":845.48,"dbTimeouts":0.0,"restored":true,"hash":"pending","series":[[13.07,1720,146.67,0],[14.72,1776,89.18,0],[13.38,1540,100.74,0],[17.63,1471,123.33,0],[17.1,1499,92.09,0],[13.72,1463,130.25,0],[18.68,1256,96.65,0],[17.67,1303,99.78,0],[15.45,1476,84.03,0],[16.5,1433,114.95,0],[18.52,1406,86.96,0],[18.13,1380,103.44,0],[17.93,1234,90.44,0],[13.83,1466,86.63,0],[17.2,1367,86.59,0],[17.48,1407,141.35,0],[14.42,1535,104.99,0],[17.45,1443,119.68,0],[18.08,1453,114.81,0],[18.45,1271,167.65,0],[17.47,1563,94.33,0],[13.28,1548,109.29,0],[17.63,1395,129.09,0],[17.3,1303,138.68,0],[11.32,1876,187.6,0],[14.73,1643,165.35,0],[15.32,1636,88.57,0],[15.85,1583,83.75,0],[13.65,1497,94.05,0],[14.62,1470,210.55,0],[12.18,2532,221.91,0],[10.07,2060,274.66,0],[9.42,2088,128.98,0],[10.92,7146,108.25,0],[7.4,2390,249.56,0],[6.08,2690,235.89,0],[5.93,3015,355.24,0],[10.73,2110,199.89,0],[9.1,2280,179.82,0],[9.4,4470,155.0,1],[10.12,1935,97.61,0],[11.53,1837,161.2,0],[8.13,5854,135.1,2],[11.92,1847,231.79,0],[8.98,2223,140.01,0],[13.75,1744,281.7,0],[9.37,2321,144.99,0],[7.28,5348,124.77,0],[6.38,7052,292.75,0],[9.13,3464,153.41,0],[9.07,7104,845.48,0],[7.08,6989,171.85,0],[11.82,1875,183.07,0],[8.48,2307,217.55,0],[11.18,1751,171.19,0],[11.32,1818,223.64,0],[14.07,1594,239.17,0],[10.5,1860,181.88,0],[11.52,1921,150.51,0],[9.85,1939,90.5,0]]},second:{"ok":39130,"errors":0,"seconds":3600.942,"rps":10.87,"p50":972,"p95":1862,"p99":2963,"worst":41,"worstP99":6900,"minRps":5.48,"maxRps":15.1,"longest":7332,"checks":61,"probeP95":436.25,"probeMax":713.16,"dbTimeouts":0.0,"restored":true,"hash":"ab2ffdeb7c42faf6d9abb6887845eef669c4bd5a937ea6c9f2f6d713099bba21","series":[[10.35,2850,358.19,0],[8.02,5023,158.19,0],[12.98,1648,256.28,0],[9.52,2038,208.75,0],[9.93,1903,172.76,0],[7.51,4464,590.15,0],[7.91,4629,713.16,0],[8.57,4205,199.47,0],[13.4,1629,153.33,0],[14.6,1482,126.64,0],[12.23,1774,152.13,0],[7.45,4602,436.25,0],[5.48,3283,326.37,0],[5.82,2852,211.98,0],[9.87,2175,120.68,0],[11.43,1956,147.7,0],[11.52,1809,178.42,0],[12.85,1670,125.35,0],[12.2,1792,92.72,0],[13.02,1783,102.4,0],[12.23,1740,146.33,0],[12.15,1487,99.16,0],[11.07,1914,96.61,0],[13.82,1459,198.83,0],[10.57,3833,240.82,0],[14.12,1555,143.29,0],[12.47,1709,110.66,0],[13.38,1686,146.07,0],[9.68,4506,134.54,0],[11.52,3666,119.54,0],[15.1,1573,144.65,0],[10.5,1900,90.69,0],[10.45,3964,185.23,0],[13.95,1913,141.56,0],[14.52,1606,151.98,0],[13.25,1682,109.6,0],[8.7,4201,220.89,0],[10.98,1908,120.98,0],[12.47,1737,197.99,0],[9.87,1945,254.96,0],[9.27,6900,128.39,0],[10.85,2256,212.13,0],[11.52,2084,217.65,0],[10.32,2310,110.83,0],[10.35,2052,110.2,0],[10.22,3442,201.83,0],[9.35,2130,103.98,0],[10.6,2024,131.56,0],[13.13,1583,592.82,0],[8.13,6807,93.18,0],[10.82,1775,112.69,0],[13.2,1599,88.38,0],[12.55,1667,124.54,0],[12.45,1920,142.26,0],[9.03,4448,206.77,0],[8.38,2537,212.84,0],[8.68,2113,137.18,0],[10.62,1927,169.09,0],[8.33,2546,307.91,0],[8.8,2329,105.43,0]]}};
+let stats=rounds.second;
+const metrics={"off":{"json":[48,563.61,616.12],"sse":[48,300.71,337.39],"async":[48,351.61,413.08],"state":[24,49.08,90.54],"reuse":[24,46.72,91.27],"live":[24,672.59,922.03]},"on":{"json":[48,160.47,243.47],"sse":[48,160.85,336.4],"async":[48,199.29,251.97],"state":[24,50.34,78.07],"reuse":[24,49.2,75.93],"live":[24,569.81,854.3]}};
+function explain(id,level,title,text){
+ const target=$(id),heading=document.createElement('b');
+ target.dataset.level=level;
+ heading.textContent=title;
+ target.replaceChildren(heading,document.createTextNode(text));
+}
+function preview(){
+ const mode=$('approval').value;
+ if(mode==='DENY')return explain('decision','warn','DENY · 策略禁止','先核对项目和工具政策。增加区域授权不能解除禁止。');
+ if($('other').checked)return explain('decision','warn','DENY · OBJECT_DENIED','工单不在精确授权清单。请先核对对象归属。');
+ if($('east').checked)return explain('decision','warn','DENY · JOINT_DENIED','缺少 /filter/regions/* 里的 east 授权。试着只查 west。');
+ if(mode!=='AUTO')return explain('decision','warn','REVIEW · 需独立审批',mode==='SINGLE'?'联合查询需一名独立所有者复核。':'两人独立复核，至少一名所有者。');
+ explain('decision','ok','ALLOW · 本次授权检查通过','预演未执行查询，实际运行还要检查登录状态、版本和资源额度。');
+}
+for(const id of ['east','other','approval'])$(id).addEventListener('change',preview);
+preview();
+function select(parent,button){
+ for(const item of $(parent).querySelectorAll('button[aria-pressed]'))item.setAttribute('aria-pressed',String(button===item));
+}
+const reasons={
+ same:['PASSED · 可以进入最终核验','还要通过线上版本检查和部署侧准入，确认后才切换。'],
+ edit:['READY · 新版无证据','草稿版本已变。旧任务不能为新候选背书，重新回归。'],
+ suite:['NOT_READY · 题集版本落后','先选择新版题集并保存策略，再对候选回归。'],
+ bad:['FAILED · 继续保留稳定版','看失败题及证据，修复后人工重跑。重复点击发布不会自动重测失败任务。'],
+ time:['EXPIRED · 重新获取证据','失效后重新执行评测。切流时再次核对有效期。']
+};
+for(const b of $('reasons').querySelectorAll('button'))b.onclick=()=>{
+ select('reasons',b);
+ explain('explain',b.dataset.key==='same'?'ok':'warn',...reasons[b.dataset.key]);
+};
+$('reasons').querySelector('button').click();
+const titles={json:'聚合 JSON',sse:'SSE 全程',async:'异步三步',state:'查门禁状态',reuse:'重复申请并复用',live:'新候选单题回归'};
+for(const key in titles){
+ const row=$('bench').insertRow(),a=metrics.off[key],b=metrics.on[key];
+ for(const value of [titles[key],a[0],a[1],a[2],b[1],b[2]])row.insertCell().textContent=value;
+}
+const delta=metrics.off.json[2]-metrics.on.json[2];
+$('trade').textContent='打开完成通知后，聚合 JSON 的 P95 在这组实验中'+(delta>0?'减少':'增加')+Math.abs(delta).toFixed(2)+' ms。这个变化包括唤醒和本地调度等因素，不能直接当成模型生成提速。';
+const labels=['完成 / 秒','P99 毫秒','三次探针合计毫秒'];
+let layer=1;
+function graph(){
+ $('roundText').textContent='全程成功 '+stats.ok+' 次，失败 '+stats.errors+' 次，平均每秒完成 '+stats.rps+' 次，P99 '+stats.p99+' ms';
+ const n=+$('minute').value-1, vals=stats.series.map(row=>row[layer]);
+ const max=Math.max(...vals),unit=max>1000?500:max>100?50:5;
+ const cap=Math.ceil(max/unit)*unit;
+ const x=i=>60+i*642/(vals.length-1),y=v=>173-151*v/cap;
+ const line=vals.map((v,i)=>x(i).toFixed(2)+','+y(v).toFixed(2)).join(' ');
+ const color=['#007968','#2458b7','#975009'][layer];
+ const svg=$('curve');
+ const ns=svg.namespaceURI;
+ function add(type,attrs,text){
+   const el=document.createElementNS(ns,type);
+   for(const k in attrs)el.setAttribute(k,attrs[k]);
+   if(text!==undefined)el.textContent=text;
+   svg.append(el);
+ }
+ svg.replaceChildren();
+ for(const v of [0,cap/2,cap]){
+   add('line',{x1:60,x2:702,y1:y(v),y2:y(v),stroke:'#c9d7df'});
+   add('text',{x:51,y:y(v)+5,fill:'#53687c','font-size':16,'text-anchor':'end'},v);
+ }
+ for(const i of [0,14,29,44,59])add('text',{x:x(i),y:199,fill:'#53687c','font-size':16,'text-anchor':'middle'},i+1);
+ add('polygon',{points:'60,173 '+line+' 702,173',fill:color,opacity:.09});
+ add('polyline',{points:line,fill:'none',stroke:color,'stroke-width':3,'stroke-linejoin':'round'});
+ add('line',{x1:x(n),x2:x(n),y1:16,y2:173,stroke:color,'stroke-dasharray':'5 4'});
+ add('circle',{cx:x(n),cy:y(vals[n]),r:6,stroke:'white','stroke-width':2,fill:color});
+ const r=stats.series[n];
+ svg.setAttribute('aria-label',labels[layer]+'，第 '+(n+1)+' 分钟为 '+r[layer]);
+ $('sample').textContent='第 '+(n+1)+' 分钟　'+r[0]+' 次/秒　P99 '+r[1]+' ms　探针 '+r[2]+' ms　失败 '+r[3]+' 次';
+}
+for(const b of $('rounds').querySelectorAll('button'))b.onclick=()=>{select('rounds',b);stats=rounds[b.dataset.round];graph();};
+for(const b of $('layers').querySelectorAll('[data-layer]'))b.onclick=()=>{select('layers',b);layer=+b.dataset.layer;graph();};
+$('minute').oninput=graph;
+$('worst').onclick=()=>{$('minute').value=stats.worst;$('layers').querySelector('[data-layer="1"]').click();};
+$('curve').onclick=e=>{const box=$('curve').getBoundingClientRect();$('minute').value=1+Math.round(((e.clientX-box.left)*720/box.width-60)*59/642);graph();};
+graph();
+const links=[...document.querySelectorAll('nav a')];
+function track(){
+ const active=links.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<=130).pop()||links[0];
+ links.forEach(a=>{if(a===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+}
+addEventListener('scroll',track,{passive:true});
+track();
+</script>
+</body></html>

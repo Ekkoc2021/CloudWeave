@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+from http.client import HTTPConnection
 from pathlib import Path
 from time import perf_counter
 
@@ -15,6 +16,21 @@ from quality_access_check import subject
 from resilience_check import model
 from saturation_check import run
 from smoke import BASE, TAG, request
+
+
+def fixture_stats(protocol):
+    # Fixed loopback destination, no service token, proxy or redirects.
+    conn = HTTPConnection("127.0.0.1", 18194, timeout=6)
+    try:
+        conn.request("GET", "/quality-stats")
+        response = conn.getresponse()
+        assert response.status == 200
+        data = json.loads(response.read(1024))
+        assert data["protocol"] == "HTTP/" + protocol
+        return dict(protocol=data["protocol"], requests=int(data.get("requests", 0)),
+                    connections=int(data.get("connections", 0)))
+    finally:
+        conn.close()
 
 
 def monitoring_probe():
@@ -57,20 +73,38 @@ def main():
     parser.add_argument("--clients", type=int, default=12)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--jar", type=Path, required=True)
+    parser.add_argument("--fixture-protocol", choices=["1.0", "1.1"])
     args = parser.parse_args()
     local_environment()
     if (BASE != "http://127.0.0.1:8186" or os.getenv("CW_LOAD_PAIR") != "local"
             or args.seconds % 60 or args.output.exists() or args.jar.suffix != ".jar"):
         raise SystemExit("Use fresh isolated local replicas and full minutes")
     digest = hashlib.sha256(args.jar.read_bytes()).hexdigest()
+    protocol = args.fixture_protocol
+    if protocol:
+        fixture_stats(protocol)
     collect = monitoring_probe()
-    run(args.seconds, args.clients, args.output, collect=collect, workload=intelligence_soak.configure)
-    data = json.loads(args.output.read_text("utf8"))
-    assert hashlib.sha256(args.jar.read_bytes()).hexdigest() == digest
-    data.update(synthetic=True, jarSha256=digest,
-                workload="hybrid skills + tools + scoped HTTP lookup + cross-node SSE + result",
-                sentinel="passed v2 job unchanged + member preview + published v1 contract")
-    args.output.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf8")
+
+    def sample():
+        values = collect()
+        if protocol:
+            values["fixture"] = fixture_stats(protocol)
+        return values
+
+    try:
+        run(args.seconds, args.clients, args.output, collect=sample, workload=intelligence_soak.configure)
+    finally:
+        # Keep identifying evidence even if the strict zero-failure assertion rejects the result.
+        # Never turn an incomplete collection or failed request into a passing run.
+        if args.output.is_file():
+            data = json.loads(args.output.read_text("utf8"))
+            assert hashlib.sha256(args.jar.read_bytes()).hexdigest() == digest
+            data.update(synthetic=True, jarSha256=digest,
+                        workload="hybrid skills + tools + scoped HTTP lookup + cross-node SSE + result",
+                        sentinel="passed v2 job unchanged + member preview + published v1 contract")
+            temp = args.output.with_suffix(".metadata.partial")
+            temp.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf8")
+            temp.replace(args.output)
 
 
 if __name__ == "__main__":

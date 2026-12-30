@@ -3,6 +3,7 @@
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
 - [Agent 学习与面试手册](docs/guide.html) 可离线阅读。按 [八个单元和 22 个主线章节](docs/guide.html#roadmap) 从一张工单学到模拟上线。章号保留用于查阅。
+- [生产线接入与自动化质量保障实训](docs/quality-center.html) 从区域授权、候选回归走到 SSE 续读，含 [方案对比](docs/quality-center.html#perf)、[一小时结果](docs/quality-center.html#load) 和 [复现与审查记录](docs/verification/quality-review.txt)。
 - [没有密钥也能做的实验](docs/guide.html#dryRun) · [断线推演](docs/guide.html#packet) · [跟着运行号读源码](docs/guide.html#traceMap) · [技术选型与取舍](docs/guide.html#decisions) · [慢请求复盘](docs/guide.html#incidentStory) · [闭卷答辩](docs/guide.html#oralExam) · [学习手册审查记录](docs/verification/guide-review.txt)
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)

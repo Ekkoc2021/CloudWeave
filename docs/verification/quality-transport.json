@@ -1,0 +1,161 @@
+{
+  "controls": [
+    {
+      "test": "short66.json",
+      "protocol": "HTTP/1.0",
+      "windows": 1,
+      "seconds": 61.269,
+      "requests": 3093,
+      "connections": 3093,
+      "initial": {
+        "protocol": "HTTP/1.0",
+        "requests": 1,
+        "connections": 1
+      },
+      "final": {
+        "protocol": "HTTP/1.0",
+        "requests": 3094,
+        "connections": 3094
+      },
+      "outcomes": {
+        "ok": 617
+      },
+      "latency": {
+        "success": 617,
+        "p50": 1079,
+        "p95": 1757,
+        "p99": 2046
+      },
+      "quotaRestored": true,
+      "jarSha256": "ab2ffdeb7c42faf6d9abb6887845eef669c4bd5a937ea6c9f2f6d713099bba21"
+    },
+    {
+      "test": "keep66.json",
+      "protocol": "HTTP/1.1",
+      "windows": 1,
+      "seconds": 61.355,
+      "requests": 2988,
+      "connections": 12,
+      "initial": {
+        "protocol": "HTTP/1.1",
+        "requests": 1,
+        "connections": 1
+      },
+      "final": {
+        "protocol": "HTTP/1.1",
+        "requests": 2989,
+        "connections": 13
+      },
+      "outcomes": {
+        "ok": 596
+      },
+      "latency": {
+        "success": 596,
+        "p50": 1091,
+        "p95": 2228,
+        "p99": 2656
+      },
+      "quotaRestored": true,
+      "jarSha256": "ab2ffdeb7c42faf6d9abb6887845eef669c4bd5a937ea6c9f2f6d713099bba21"
+    },
+    {
+      "test": "reuse66.json",
+      "protocol": "HTTP/1.1",
+      "windows": 60,
+      "seconds": 3600.942,
+      "requests": 195658,
+      "connections": 201,
+      "initial": {
+        "protocol": "HTTP/1.1",
+        "requests": 1,
+        "connections": 1
+      },
+      "final": {
+        "protocol": "HTTP/1.1",
+        "requests": 195659,
+        "connections": 202
+      },
+      "outcomes": {
+        "ok": 39130
+      },
+      "latency": {
+        "success": 39130,
+        "p50": 972,
+        "p95": 1862,
+        "p99": 2963
+      },
+      "quotaRestored": true,
+      "jarSha256": "ab2ffdeb7c42faf6d9abb6887845eef669c4bd5a937ea6c9f2f6d713099bba21"
+    }
+  ],
+  "firstHour": {
+    "sha256AfterRun": "ab2ffdeb7c42faf6d9abb6887845eef669c4bd5a937ea6c9f2f6d713099bba21",
+    "querySource": "cw_run cw_usage cw_attempt cw_event, fixture workload only",
+    "failures": [
+      {
+        "utc": "05:18:13.047",
+        "code": "EMBEDDING_FAILED",
+        "queueMs": 255,
+        "executionMs": 547,
+        "usage": [
+          "SKILL_ROUTE:OK:78",
+          "CHAT:OK:49",
+          "TOOL_SEARCH:ERROR:20"
+        ],
+        "attempts": [
+          "OK:71"
+        ],
+        "events": [
+          "run.started",
+          "step.started",
+          "studio.prepare",
+          "step.started",
+          "step.started",
+          "step.started",
+          "run.failed"
+        ]
+      },
+      {
+        "utc": "05:21:01.828",
+        "code": "EMBEDDING_FAILED",
+        "queueMs": 897,
+        "executionMs": 196,
+        "usage": [
+          "SKILL_ROUTE:ERROR:0"
+        ],
+        "attempts": [],
+        "events": [
+          "run.started",
+          "step.started",
+          "run.failed"
+        ]
+      },
+      {
+        "utc": "05:21:03.849",
+        "code": "MODEL_CONNECTION",
+        "queueMs": 347,
+        "executionMs": 1783,
+        "usage": [
+          "SKILL_ROUTE:OK:804",
+          "CHAT:ERROR:20"
+        ],
+        "attempts": [
+          "MODEL_CONNECTION:53"
+        ],
+        "events": [
+          "run.started",
+          "step.started",
+          "studio.prepare",
+          "step.started",
+          "run.failed"
+        ]
+      }
+    ],
+    "socketSnapshot": {
+      "utcMinute": "05:26",
+      "modelPort": 18194,
+      "timeWaitLocal": 4832,
+      "timeWaitRemote": 3293
+    }
+  }
+}

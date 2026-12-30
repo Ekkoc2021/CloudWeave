@@ -1,0 +1,60 @@
+{
+  "model": "deepseek-v4-flash",
+  "synthetic": true,
+  "temperature": 0.1,
+  "maxTokens": 1024,
+  "batches": [
+    {
+      "passed": true,
+      "completed": 4,
+      "tokens": 652,
+      "p50Ms": 744,
+      "p95Ms": 1548,
+      "elapsedMs": 5375,
+      "samples": [
+        {
+          "id": "route",
+          "tokens": 135,
+          "status": "completed",
+          "latencyMs": 1063
+        },
+        {
+          "id": "owner",
+          "tokens": 141,
+          "status": "completed",
+          "latencyMs": 730
+        },
+        {
+          "id": "state",
+          "tokens": 235,
+          "status": "completed",
+          "latencyMs": 1548
+        },
+        {
+          "id": "count",
+          "tokens": 141,
+          "status": "completed",
+          "latencyMs": 744
+        }
+      ]
+    },
+    {
+      "passed": false,
+      "completed": 1,
+      "tokens": 129,
+      "p50Ms": 988,
+      "p95Ms": 988,
+      "elapsedMs": 1591,
+      "samples": [
+        {
+          "id": "route",
+          "tokens": 129,
+          "status": "completed",
+          "latencyMs": 988
+        }
+      ]
+    }
+  ],
+  "verifiedJson": true,
+  "negativeBlocked": true
+}
