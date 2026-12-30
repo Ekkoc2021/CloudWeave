@@ -136,3 +136,67 @@ function modelThinking(){
   }
   return {panel,observe,finish};
 }
+
+// Both chat and the workbench resume the same run. EOF is not a terminal event:
+// a proxy can close a successful HTTP response before the FINAL fields arrive.
+async function readRunEvents(path, observe, active = () => true, retrying = () => {}) {
+  let seq = 0;
+  const ended = new Set(['run.completed', 'run.failed', 'run.cancelled']);
+  for (let attempt = 0; attempt < 3 && active(); attempt++) {
+    if (attempt) {
+      retrying();
+      await new Promise(resolve => setTimeout(resolve, 400));
+      if (!active()) return;
+    }
+    let stream;
+    try {
+      stream = await api(path+'/events', 'GET', undefined, {'Last-Event-ID': String(seq)}, true);
+    } catch (error) {
+      if (error.status && error.status < 500) throw error;
+      continue;
+    }
+    if (!stream) break;
+    const reader = stream.body.pipeThrough(new TextDecoderStream()).getReader();
+    let pending = '';
+    try {
+      while (active()) {
+        let part;
+        try { part = await reader.read(); }
+        catch { break; }
+        if (!active()) return;
+        if (part.done) break;
+        const frames = (pending + part.value).split(/\r?\n\r?\n/);
+        pending = frames.pop();
+        for (const frame of frames) {
+          const data = frame.split(/\r?\n/).filter(line => line.startsWith('data:'))
+            .map(line => line.slice(5).trimStart()).join('\n');
+          if (!data) continue;
+          const event = JSON.parse(data);
+          if (event.seq <= seq) continue;
+          if (event.seq !== seq + 1) throw Error('事件序号中断，请重新读取运行记录');
+          seq = event.seq;
+          observe(event);
+          if (ended.has(event.type)) return event.result?.run || api(path);
+        }
+      }
+    } finally {
+      await reader.cancel().catch(() => {});
+    }
+  }
+
+  if (!active()) return;
+  const result = await api(path+'/result');
+  if (!active()) return;
+  if (['queued','running'].includes(result.run.status))
+    throw Error('事件流中断，请根据运行 ID 查询结果');
+  // A cursor can represent a hidden FINAL field. Only STREAM items may have
+  // already been rendered, so deduplicate just those by their original sequence.
+  const remaining = channel => {
+    const items = result[channel];
+    return result.apiOutput[channel] === 'STREAM' ? items?.filter(item => item.seq > seq) : items;
+  };
+  observe({apiOutput:result.apiOutput, result:{
+    steps:remaining('steps'), reasoning:remaining('reasoning')
+  }});
+  return result.run;
+}

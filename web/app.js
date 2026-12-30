@@ -366,44 +366,16 @@ function displayAnswer(bubble,answer){
 function follow() {
   window.scrollTo(0,document.body.scrollHeight);
 }
-async function receive(path, bubble, timeline, thinking) {
-  let seq = 0;
-  for (let attempt=0; attempt<3; attempt++) {
-    try {
-      const stream = await api(path+'/events','GET',undefined,{'Last-Event-ID':String(seq)},true);
-      if (stream) {
-        const reader = stream.body.pipeThrough(new TextDecoderStream()).getReader();
-        let pending = '';
-        while (true) {
-          const part = await reader.read();
-          if (part.done) break;
-          const blocks = (pending+part.value).split(/\r?\n\r?\n/);
-          pending = blocks.pop();
-          for (const block of blocks) {
-            const data = block.split(/\r?\n/).find(line => line.startsWith('data: '));
-            if (!data) continue;
-            const evt = JSON.parse(data.slice(6));
-            if (evt.seq <= seq) continue;
-            if (evt.seq !== seq+1) throw Error('事件序号中断');
-            seq = evt.seq;
-            thinking.observe(evt);
-            const label=timeline.observe(evt);
-            if(label)text('progress',label);
-            if (evt.type === 'answer.delta') {
-              bubble.textContent += evt.text;
-              follow();
-            }
-          }
-        }
-      }
-    } catch (err) {
-      text('progress','正在恢复事件流');
-      await new Promise(resolve => setTimeout(resolve,600));
+function receive(path, bubble, timeline, thinking) {
+  return readRunEvents(path, event => {
+    thinking.observe(event);
+    const label = timeline.observe(event);
+    if (label) text('progress', label);
+    if (event.type === 'answer.delta') {
+      bubble.textContent += event.text;
+      follow();
     }
-    const snapshot = await api(path);
-    if (!['queued','running'].includes(snapshot.status)) return snapshot;
-  }
-  throw Error('事件流中断，请根据运行 ID 查询结果');
+  }, undefined, () => text('progress', '正在恢复事件流'));
 }
 el('message').addEventListener('keydown',e => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {

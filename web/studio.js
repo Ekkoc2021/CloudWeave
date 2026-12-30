@@ -141,25 +141,12 @@ const studio=(()=>{
     currentRun=id;el('studioRunId').value=id;el('studioCancel').hidden=false;
     text('studioStatus','正在读取实际执行事件…');
     try{
-      const stream=await api(path+'/events','GET',undefined,{},true);
-      if(stream){
-        const reader=stream.body.pipeThrough(new TextDecoderStream()).getReader();
-        let pending='',seq=0;
-        for(;;){
-          const part=await reader.read();
-          if(n!==epoch){await reader.cancel();return;}
-          if(part.done)break;
-          const frames=(pending+part.value).split(/\r?\n\r?\n/);pending=frames.pop();
-          for(const block of frames){
-            const line=block.split(/\r?\n/).find(s=>s.startsWith('data: '));if(!line)continue;
-            const evt=JSON.parse(line.slice(6));
-            if(evt.seq!==++seq)throw Error('事件未连续，请重新读取运行记录');
-            thinking.observe(evt);
-            showEvent(evt);
-          }
-        }
-      }
-      const [run,trace]=await Promise.all([api(path),api(path+'/trace')]);
+      const run = await readRunEvents(path, event => {
+        thinking.observe(event);
+        showEvent(event);
+      }, () => n === epoch);
+      if(n!==epoch)return;
+      const trace=await api(path+'/trace');
       if(n!==epoch)return;
       thinking.finish(run);
       text('studioStatus',run.status+' · '+run.agentKey+' · '+run.releaseId);

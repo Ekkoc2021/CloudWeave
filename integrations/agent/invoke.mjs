@@ -3,14 +3,17 @@ export async function invokeAgent({
   base = '/cloudweave', agent, input, idempotencyKey, stream, signal,
   headers = {}, onEvent = () => {}, onRun = () => {}
 }) {
-  if (!/^[a-z][a-z0-9._-]{0,63}$/.test(agent) || !/^[a-zA-Z0-9._-]{8,128}$/.test(idempotencyKey))
+  if (typeof agent !== 'string' || !/^[a-z][a-z0-9._-]{0,63}$/.test(agent) ||
+      typeof idempotencyKey !== 'string' || !/^[a-zA-Z0-9._-]{8,128}$/.test(idempotencyKey))
     throw new TypeError('Supply an Agent ID and a stable idempotency key.');
   if (stream !== undefined && typeof stream !== 'boolean') throw new TypeError('Invalid stream flag');
   const root = base.replace(/\/$/, '') + '/v1';
   async function request(path, options = {}) {
+    const merged = new Headers(headers);
+    for (const [name, value] of Object.entries(options.headers || {})) merged.set(name, value);
     const response = await fetch(root + path, {
       ...options, signal, redirect: 'error', cache: 'no-store',
-      headers: {...headers, ...options.headers}
+      headers: merged
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
@@ -29,16 +32,23 @@ export async function invokeAgent({
   let runId, seq = 0;
   function identify(id) {
     if (!id) return;
-    if (!/^[0-9a-f-]{36}$/i.test(id) || (runId && id !== runId)) throw new Error('Unexpected run ID');
+    if (typeof id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)
+        || (runId && id !== runId)) throw new Error('Unexpected run ID');
     if (!runId) onRun(id);
     runId = id;
   }
-  identify(response.headers.get('X-CW-Run-Id'));
-  if (response.headers.get('Content-Type')?.includes('application/json')) {
-    const result = await response.json();
+  function checked(result) {
+    if (!result?.run?.runId) throw new Error('Unexpected run ID');
     identify(result.run.runId);
     return result;
   }
+  async function readResult() {
+    if (!runId) throw new Error('No run ID received. Retry with the same idempotency key.');
+    return checked(await (await request('/runs/' + runId + '/result')).json());
+  }
+  identify(response.headers.get('X-CW-Run-Id'));
+  if (response.headers.get('Content-Type')?.includes('application/json'))
+    return checked(await response.json());
 
   for (let attempt = 0; attempt < 3; attempt++) {
     if (response.status === 204) break;
@@ -66,11 +76,12 @@ export async function invokeAgent({
           identify(event.runId);
           if (event.seq <= seq) continue;
           if (event.seq !== seq + 1) throw new Error('Non-contiguous event stream');
+          if (event.result) checked(event.result);
           seq = event.seq;
           if (event.type !== 'cursor') onEvent(event);
           if (event.result) return event.result;
           if (['run.completed', 'run.failed', 'run.cancelled'].includes(event.type))
-            return (await request('/runs/' + runId + '/result')).json();
+            return readResult();
         }
       }
     } finally {
@@ -82,5 +93,5 @@ export async function invokeAgent({
     });
   }
   // A pending snapshot can be polled without reissuing the operation.
-  return (await request('/runs/' + runId + '/result')).json();
+  return readResult();
 }

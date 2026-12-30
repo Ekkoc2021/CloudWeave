@@ -48,6 +48,50 @@ const base='http://127.0.0.1:18164/';
    assert.equal(await p.locator('.runProgress:visible').count(),0);
    assert.equal(await p.locator('.thinkingText').count(),1);
    assert.equal(await p.locator('#thread .bubble:not(.mine)').innerText(),'查单完成');
+   // End a successful HTTP response early, even though the run has completed.
+   // A single interruption should resume, persistent truncation should use /result.
+   for(const cuts of [1,3]){
+      let requests=0,results=0;
+      const cursors=[];
+      const track=request=>{
+         const path=new URL(request.url()).pathname;
+         if(request.method()==='POST'&&path.endsWith('/runs'))requests++;
+         if(path.endsWith('/result'))results++;
+      };
+      p.on('request',track);
+      await p.route('**/v1/runs/*/events',async route=>{
+         cursors.push(Number(route.request().headers()['last-event-id']));
+         if(cursors.length>cuts)return route.continue();
+         const res=await route.fetch();
+         const frames=(await res.text()).split(/\r?\n\r?\n/).filter(frame=>frame.startsWith('id: '));
+         assert.ok(frames.length>2);
+         await route.fulfill({status:200,contentType:'text/event-stream',body:frames[0]+'\n\n'});
+      });
+      const count=await p.locator('#thread .bubble:not(.mine)').count()+1;
+      await p.fill('#message','合成查单断流 '+cuts);await p.click('#send');
+      await p.waitForFunction(n=>document.querySelectorAll('#thread .bubble:not(.mine)').length===n
+           &&document.querySelector('#progress').textContent.startsWith('completed'),count);
+      p.off('request',track);
+      await p.unroute('**/v1/runs/*/events');
+      console.log('disconnects',cuts,'submissions',requests,'cursors',cursors,'results',results);
+      assert.equal(requests,1);
+      assert.equal(results,cuts===1?0:1);
+      assert.deepEqual(cursors,cuts===1?[0,1]:[0,1,2]);
+      assert.equal(await p.locator('.runProgress:visible').count(),0);
+      assert.equal(await p.locator('.thinkingText').count(),count);
+      assert.equal(await p.locator('.thinkingText').last().textContent(),'token-Atoken-B');
+      assert.equal(await p.locator('#thread .bubble:not(.mine)').last().innerText(),'查单完成');
+   }
+   console.log('PASS SSE resume and aggregate fallback, one submit per turn, no duplicate text or hidden steps');
+   const {invokeAgent}=await import('../integrations/agent/invoke.mjs');
+   const opts={base,agent:key,input:{message:'合成接口联调'},idempotencyKey:crypto.randomUUID(),
+      headers:new Headers({Authorization:'Bearer '+token})};
+   const json=await invokeAgent({...opts,stream:false});
+   assert.equal(json.run.answer,'查单完成');
+   assert.equal(json.steps,undefined);
+   assert.equal((await invokeAgent(opts)).run.runId,json.run.runId);
+   await assert.rejects(invokeAgent({...opts,stream:true}),{status:406});
+   console.log('PASS integration client, JSON replay and fixed-mode 406');
    await p.click('#nav [data-go=home]');
    await card.locator('.cloneDraft').click();await p.waitForSelector('#settings');
    assert.equal(await p.inputValue('#deliveryMode'),'JSON');
