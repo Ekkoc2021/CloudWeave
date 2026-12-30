@@ -115,7 +115,7 @@ const workbench=(()=>{
     el('project').append(document.createTextNode(me.project));
     text('who',me.user);
     text('avatar',me.user.slice(0,1).toUpperCase());
-    text('spaceRole',({OWNER:'项目所有者',ADMIN:'管理员',DEVELOPER:'开发者'})[me.role]||'项目成员');
+    text('spaceRole',({OWNER:'项目所有者',ADMIN:'管理员',DEVELOPER:'开发者',REVIEWER:'工具审批人'})[me.role]||'项目成员');
     if(me.admin)paintWeave(el('weaveArt'));
     menu(false);
   }
@@ -348,6 +348,10 @@ const reviewDesk=(()=>{
   }
   async function load(visit){
     const request=++sequence;
+    if(me.role==='REVIEWER'){
+      if(tab!=='history')tab='call';
+      for(const b of el('reviewTabs').children)b.hidden=!['call','history'].includes(b.dataset.tab);
+    }
     const info=tabs[tab];
     text('reviewTitle',info.title);text('reviewHelp',info.help);text('reviewNext',info.button);
     el('resumeEdit').hidden=!workbench.hasEditor();

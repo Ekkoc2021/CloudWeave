@@ -136,14 +136,14 @@ public class ToolApprovals {
     }
 
     List<Receipt> queue(Actor a, boolean history) {
-        a.manage();
+        a.requireToolReviewer();
         identities.fresh(a);
         return store.list(a, history);
     }
 
     @Transactional
     public Receipt decide(Actor a, UUID id, Decision decision) {
-        a.manage();
+        a.requireToolReviewer();
         locks.lock(a.project());
         identities.fresh(a);
         var row = store.get(a.project(), id);
@@ -213,7 +213,8 @@ public class ToolApprovals {
         return run -> store.bind(a, ticket, run);
     }
 
-    // Pure computation shared with the owner's read-only preview. Neither issues nor consumes a ticket.
+    // Pure computation shared with the owner's read-only preview. Neither issues nor consumes a
+    // ticket.
     List<Claim> claims(Actor a, AgentSpec spec, Policy policy, Run.Input input) {
         if (spec.tools().stream().allMatch(name -> policy.mode(name) == Mode.AUTO))
             return List.of();

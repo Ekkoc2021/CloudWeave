@@ -154,6 +154,7 @@ from cw_invocation t join cw_agent a using(project,agent_key) where t.project=?
         var sql =
                 SELECT
                         + """
+ and (? or jsonb_exists(?::jsonb, t.agent_key))
  and (? or not exists (select from jsonb_array_elements(t.claims) as c
         where (c->>'joint')::boolean
         or not jsonb_exists(?::jsonb, (c->>'tool') || '/' || (c->>'object'))))
@@ -170,10 +171,14 @@ from cw_invocation t join cw_agent a using(project,agent_key) where t.project=?
 """);
         boolean owner = a.role() == MemberProfile.Role.OWNER;
         var rights = json.write(a.rights().objects());
+        boolean allAgents = a.role() != MemberProfile.Role.REVIEWER;
+        String agents = json.write(a.rights().agents());
         Object[] args =
                 history
-                        ? new Object[] {a.project(), owner, rights}
-                        : new Object[] {a.project(), owner, rights, a.user(), a.user(), owner};
+                        ? new Object[] {a.project(), allAgents, agents, owner, rights}
+                        : new Object[] {
+                            a.project(), allAgents, agents, owner, rights, a.user(), a.user(), owner
+                        };
         return db.query(sql, this::map, args).stream().map(Ticket::receipt).toList();
     }
 

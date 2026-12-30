@@ -124,7 +124,7 @@ async function enterWorkspace(credential) {
   token = credential;
   try {
     me = await api('/v1/me');
-    await go('home');
+    await go(me.role==='REVIEWER'?'reviews':'home');
   } catch (e) {
     token = '';
     throw e;
@@ -136,6 +136,11 @@ async function enterWorkspace(credential) {
   text('who', me.project+' / '+me.user);
   workbench.enter();
   document.querySelectorAll('.admin').forEach(b => { b.hidden = !me.admin; });
+  if(me.role==='REVIEWER'){
+    el('nav').querySelectorAll('[data-go]').forEach(b=>{ b.hidden=b.dataset.go!=='reviews'; });
+    el('nav').querySelectorAll('.navGroup').forEach(g=>{g.hidden=!g.querySelector('button:not([hidden])');});
+    return;
+  }
   if (location.pathname.startsWith('/apps/')) {
     const app = apps.find(a => '/apps/'+a.agentKey === location.pathname);
     if (app) openApp(app); else notify('该应用尚未发布或当前身份无权使用');

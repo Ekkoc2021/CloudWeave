@@ -7,12 +7,22 @@ import io.cloudweave.common.Fault;
 import jakarta.servlet.DispatcherType;
 
 import org.springframework.context.annotation.*;
+import org.springframework.security.authorization.*;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 
 @Configuration
 class Security {
+    // A new endpoint is closed to approval-only accounts unless explicitly listed below.
+    private static AuthorizationManager<RequestAuthorizationContext> standardWorkspace() {
+        return AuthorizationManagers.allOf(
+                AuthenticatedAuthorizationManager.authenticated(),
+                AuthorizationManagers.not(
+                        AuthorityAuthorizationManager.hasAuthority(Identities.REVIEW_ONLY)));
+    }
+
     @Bean
     SecurityFilterChain http(HttpSecurity http, Identities access, ObjectMapper json)
             throws Exception {
@@ -74,8 +84,18 @@ class Security {
                                                 "/learn/status",
                                                 "/learn/*.html")
                                         .permitAll()
+                                        .requestMatchers(
+                                                org.springframework.http.HttpMethod.GET,
+                                                "/v1/me",
+                                                "/admin/tool-approvals")
+                                        .authenticated()
+                                        .requestMatchers(
+                                                org.springframework.http.HttpMethod.POST,
+                                                "/v1/console/logout",
+                                                "/admin/tool-approvals/*/decisions")
+                                        .authenticated()
                                         .anyRequest()
-                                        .authenticated())
+                                        .access(standardWorkspace()))
                 .headers(
                         h ->
                                 h.contentSecurityPolicy(

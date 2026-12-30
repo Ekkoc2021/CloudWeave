@@ -2,6 +2,7 @@ package io.cloudweave.identity;
 
 import io.cloudweave.common.Fault;
 
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.*;
 import org.springframework.security.oauth2.server.resource.introspection.BadOpaqueTokenException;
 import org.springframework.stereotype.Service;
@@ -16,12 +17,18 @@ public record Identities(
         EnterpriseTokens enterprise,
         LoginSessions sessions,
         WorkspaceDirectory workspaces) {
+    static final String REVIEW_ONLY = "REVIEW_ONLY";
+
     OAuth2AuthenticatedPrincipal authenticate(String token) {
         try {
             if (token.startsWith("cw8_p_")) {
                 var actor = sessions.ticket(token);
                 return new DefaultOAuth2AuthenticatedPrincipal(
-                        actor.user(), Map.of("actor", actor), List.of());
+                        actor.user(),
+                        Map.of("actor", actor),
+                        actor.role() == MemberProfile.Role.REVIEWER
+                                ? List.of(new SimpleGrantedAuthority(REVIEW_ONLY))
+                                : List.of());
             }
             if (token.startsWith("cw8_s_")) throw LoginSessions.invalid();
             var principal = existing(token);
@@ -55,7 +62,7 @@ public record Identities(
     }
 
     public Actor resolve(String project, String client, String user, Instant until) {
-        if (client.startsWith("w.") && user.startsWith("u.") && !bootstrap.reserved(project, user))
+        if (client.startsWith("w.") && !bootstrap.reserved(project, user))
             return sessions.current(project, client, user);
         workspaces.requireEnabled(project);
         if (!client.startsWith("m.") && !client.startsWith("d."))

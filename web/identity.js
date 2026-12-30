@@ -405,11 +405,11 @@
     modal(heading,description,[],label,save);
   }
 
-  const names={OWNER:'项目所有者',ADMIN:'项目管理员',DEVELOPER:'开发者',VIEWER:'使用者'};
-  const roles=()=>Object.entries(names);
+  const names={OWNER:'项目所有者',ADMIN:'项目管理员',DEVELOPER:'开发者',VIEWER:'使用者',REVIEWER:'工具审批人'};
+  const roles=()=>Object.entries(names).filter(([key])=>key!=='REVIEWER');
   const statusPill=enabled=>enabled?badge('已启用','id-ok'):badge('已停用','id-off');
   function roleName(g){
-    return names[g.role]||snapshot.workspace.roles.find(r=>r.project===g.project&&r.key===g.role)?.name||g.role;
+    return g.roleName||names[g.role]||snapshot.workspace.roles.find(r=>r.project===g.project&&r.key===g.role)?.name||g.role;
   }
   const named=(name,key)=>box('id-stack',E('b','',name),E('small','',key));
   const empty=(heading,description)=>box('id-empty',glyph('layers'),title(3,heading),note(description));
@@ -447,6 +447,14 @@
     update();
     return box('id-search-group',line(box('id-search',glyph('search'),input),count),list);
   }
+  function linkReviewer(project,grant){
+    modal('核验原审批身份','项目中有同名成员。请用本人原项目管理员令牌验证一次。审批记录按同一人计算，令牌仍可独立使用，密码账号仅获得审批权限。',
+      [field('token','原成员令牌',{type:'password',autocomplete:'off'})],'核验并绑定',async data=>{
+        await request('/link-reviewer',{project:project.key,version:grant.version,token:compact(data.token)});
+        await refresh();
+        return '已绑定，可以进入审批中心。';
+      });
+  }
   function projectCards(){
     const w=snapshot.workspace;
     const tenantByKey=new Map(w.tenants.map(t=>[t.key,t]));
@@ -454,15 +462,19 @@
     const all=w.projects.filter(p=>p.enabled&&tenantByKey.get(p.tenant)?.enabled&&(snapshot.me.superAdmin||grants.has(p.key)));
     const head=box('id-hero',box('id-lead',E('span','id-overline','WORKSPACE'),
       title(2,'欢迎，'+snapshot.me.displayName),
-      note('工作台会在独立窗口打开。当前项目身份为 u.'+snapshot.me.username+'，不会继承原令牌的审批历史。')),
+      note('工作台会在独立窗口打开。项目授权由平台管理员分配，变更授权后请重新进入项目。')),
       box('id-figure',threads()));
     const projects=filterList('个项目','搜索项目、标识或租户',all,p=>[p.key,p.name,tenantByKey.get(p.tenant)?.name],items=>
       items.length?box('id-projects',...items.map(project=>{
         const role=snapshot.me.superAdmin?names.OWNER:roleName(grants.get(project.key));
-        const btn=primary('进入项目',()=>enter(project.key),'arrow');
+        const grant=snapshot.me.superAdmin?null:grants.get(project.key);
+        const btn=grant?.requiresProof?
+          primary('核验原审批身份',()=>linkReviewer(project,grant),'arrow'):
+          primary('进入项目',()=>enter(project.key),'arrow');
         btn.dataset.project=project.key;
         return box('id-project',box('id-between',box('id-square',glyph('box')),badge(role)),
-          title(3,project.name),note(tenantByKey.get(project.tenant)?.name+' · '+project.key),btn);
+          title(3,project.name),note(tenantByKey.get(project.tenant)?.name+' · '+project.key),
+          grant?.reviewMember?note('审批身份已绑定 · '+grant.reviewMember):null,btn);
       })):empty('还没有可进入的项目',snapshot.me.superAdmin?'到「租户与项目」新建租户和项目。':'请联系平台管理员，为当前账号分配项目角色。'));
     return box('id-flow',head,section('我的项目',null,projects,
       snapshot.me.superAdmin?button('管理项目',()=>change('tenants'),'','edit'):null));
@@ -608,29 +620,37 @@
     if(!w.projects.length)throw Error('请先新建项目。');
     const role=field('role','项目角色',{items:[],wide:true});
     const guidance=note('');
+    let current=row;
     const form=modal(row?'调整项目授权':'分配项目角色',
       '同一成员在一个项目中仅有一个角色。项目所有者对该项目有完整管理权限。',
       [field('username','成员',{items:linkOptions(users,row?.username),value:row?.username||prefill.username}),
        field('project','目标项目',{items:linkOptions(choices(w.projects),row?.project),value:row?.project||prefill.project}),
        role,box('id-wide',guidance),check('enabled','启用授权',row?.enabled??true)],
       '保存授权',data=>saveAdmin('grant',{project:data.project,username:data.username,role:data.role,
-        enabled:!!data.enabled,version:row?.version??0},'项目授权已保存。'));
+        enabled:!!data.enabled,version:current?.version??0},'项目授权已保存。'));
     const fields=form.elements;
     const describeRole=()=>{
       const key=fields.role.value;
       const custom=w.roles.find(r=>r.project===fields.project.value&&r.key===key);
-      guidance.textContent=custom?'基于'+names[custom.baseRole]+'，并发上限 '+custom.maxInFlight+'，应用 '+custom.rights.agents.length+' 项。':
+      const existing=current&&!row?'将更新现有授权「'+roleName(current)+'」。':'';
+      guidance.textContent=existing+(custom?'基于'+names[custom.baseRole]+'，应用 '+custom.rights.agents.length+' 项，文档 '+
+        custom.rights.documents.length+' 项，工具对象 '+custom.rights.objects.length+' 项。'+
+        (custom.baseRole==='REVIEWER'?'仅可审批，不能发起或执行调用。':'并发上限 '+custom.maxInFlight+'。'):
         ['VIEWER','DEVELOPER'].includes(key)?'内置开发者和使用者默认没有应用范围。请先创建自定义角色来指定可用应用。':
-        key==='OWNER'?'可管理成员、权限、工具和发布策略。':'可进入项目管理界面，敏感操作仍需项目所有者批准。';
+        key==='OWNER'?'可管理成员、权限、工具和发布策略。':'可进入项目管理界面，敏感操作仍需项目所有者批准。');
     };
     const setRoles=()=>{
-      const options=[...roles().reverse(),...choices(w.roles.filter(r=>r.project===fields.project.value))];
+      current=w.grants.find(g=>g.project===fields.project.value&&g.username===fields.username.value);
+      fields.enabled.checked=current?.enabled??true;
+      const scoped=w.roles.filter(r=>r.project===fields.project.value);
+      const options=current?.reviewMember?choices(scoped.filter(r=>r.baseRole==='REVIEWER')):
+        [...roles().reverse(),...choices(scoped)];
       fields.role.replaceChildren(...options.map(([key,name])=>new Option(name,key)));
-      if(row)fields.role.value=row.role;
+      if(current)fields.role.value=current.role;
       describeRole();
     };
     fields.role.onchange=describeRole;
-    fields.project.onchange=setRoles;
+    fields.username.onchange=fields.project.onchange=setRoles;
     setRoles();
   }
   function editRole(role){
@@ -643,8 +663,8 @@
       '基于项目角色授予精确范围。应用、文档与工具对象每行一项，也可用逗号分隔。编辑角色前请核对所有已绑定成员。',
       [field('project','所属项目',{items:linkOptions(choices(w.projects),role?.project),value:role?.project}),
        entityKey(role?.key,'角色标识'),entityName(role?.name),
-       field('baseRole','基础角色',{items:roles().filter(([k])=>k!=='OWNER').reverse(),value:role?.baseRole,
-         hint:'管理员可访问项目内全部应用及文档。'}),
+       field('baseRole','基础角色',{items:[...roles().reverse().filter(([k])=>k!=='OWNER'),['REVIEWER',names.REVIEWER]],value:role?.baseRole,
+         hint:'审批人仅可复核指定应用和工具对象，文档请留空。管理员可访问全部应用及文档。'}),
        field('maxInFlight','并发上限',{type:'number',min:1,max:1000,step:1,value:role?.maxInFlight??2}),
        scope('agents','应用标识','telco-line-desk'),
        scope('documents','知识库 / 文档','telco-line-guide/outage'),
@@ -662,7 +682,7 @@
         filterList('条授权','搜索成员、项目或角色',w.grants,
           g=>[g.username,g.project,project(g.project),roleName(g)],rows=>
             table(['账号','项目','角色','状态','操作'],rows.map(g=>[g.username,named(project(g.project),g.project),
-              roleName(g),statusPill(g.enabled),button('调整',()=>grant(g))]),'还没有项目授权','为普通成员指定项目与角色。')),
+              g.reviewMember?named(roleName(g),'已绑定 · '+g.reviewMember):roleName(g),statusPill(g.enabled),button('调整',()=>grant(g))]),'还没有项目授权','为普通成员指定项目与角色。')),
         primary('分配项目角色',()=>grant(),'plus')),
       section('自定义角色','先确定应用、文档及工具范围，再将角色分配给成员。',
         table(['角色','项目','基础角色','并发上限','操作'],w.roles.map(r=>[named(r.name,r.key),

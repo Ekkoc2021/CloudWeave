@@ -70,7 +70,10 @@ final class WorkspaceAccess {
                                             r.getString("username"),
                                             r.getString("role_key"),
                                             r.getBoolean("enabled"),
-                                            r.getLong("version"))));
+                                            r.getLong("version"),
+                                            r.getString("review_member"),
+                                            false,
+                                            null)));
         }
 
         var tenants = new LinkedHashMap<String, Tenant>();
@@ -79,11 +82,15 @@ final class WorkspaceAccess {
         db.query(
                 """
 select p.project,p.tenant,p.name,p.version,t.name tenant_name,t.version tenant_version,
-       g.role_key,g.version grant_version
+       g.role_key,g.version grant_version,g.review_member,r.name role_name,
+       (r.base_role='REVIEWER' and g.review_member is null and exists (
+          select 1 from cw_member m where m.project=g.project and m.member=g.username
+       )) requires_proof
 from cw_space_grant g
 join cw_space_project p using(project)
 join cw_space_tenant t using(tenant)
 join cw_account a using(username)
+left join cw_space_role r on r.project=g.project and r.role_key=g.custom_key
 where g.username=? and a.enabled and g.enabled and p.enabled and t.enabled
 order by p.tenant,p.project
 """,
@@ -110,7 +117,10 @@ order by p.tenant,p.project
                                     username,
                                     r.getString("role_key"),
                                     true,
-                                    r.getLong("grant_version")));
+                                    r.getLong("grant_version"),
+                                    r.getString("review_member"),
+                                    r.getBoolean("requires_proof"),
+                                    r.getString("role_name")));
                 },
                 username);
         return new Snapshot(List.copyOf(tenants.values()), projects, List.of(), List.of(), grants);
@@ -164,7 +174,7 @@ order by p.tenant,p.project
     }
 
     private static final String FIELDS =
-            "a.super_admin, g.role_key, r.base_role, r.rights, r.max_in_flight";
+            "a.super_admin, g.role_key, g.review_member, r.base_role, r.rights, r.max_in_flight";
     private static final String GRANT =
             """
 join cw_space_tenant t on t.tenant=p.tenant
@@ -172,6 +182,13 @@ left join cw_space_grant g on g.project=p.project and g.username=a.username and 
 left join cw_space_role r on r.project=p.project and r.role_key=g.custom_key
 where a.enabled and not a.must_change and t.enabled and p.enabled
   and (a.super_admin or g.role_key is not null)
+  and (a.super_admin or r.base_role is distinct from 'REVIEWER' or g.review_member is not null
+       or not exists (select 1 from cw_member m where m.project=p.project and m.member=a.username))
+  and (a.super_admin or g.review_member is null or (r.base_role='REVIEWER' and exists (
+      select 1 from cw_member linked where linked.project=p.project and linked.member=g.review_member
+        and linked.profile->>'role'='ADMIN' and linked.profile->>'channel'='KEY'
+        and linked.profile->>'enabled'='true'
+        and linked.profile->'rights'->'objects' @> (r.rights->'objects'))))
   and not exists (select 1 from cw_member m where m.project=p.project
                  and m.member='u.' || a.username)
 """;
@@ -215,6 +232,22 @@ join cw_account a on a.username=s.username join cw_space_project p on p.project=
             return projectActor(
                     project, client, username, expiry, MemberProfile.Role.OWNER, EMPTY, 1000);
         var base = r.getString("base_role");
+        if ("REVIEWER".equals(base)) {
+            var member = r.getString("review_member");
+            return new Actor(
+                    project,
+                    client,
+                    member == null ? "u." + username : member,
+                    false,
+                    Set.of(),
+                    Set.of(),
+                    MemberProfile.Role.REVIEWER,
+                    Channel.CONSOLE,
+                    false,
+                    r.getInt("max_in_flight"),
+                    expiry,
+                    json.read(r.getString("rights"), Rights.class));
+        }
         if (base == null)
             return projectActor(
                     project,

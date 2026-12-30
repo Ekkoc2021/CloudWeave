@@ -49,11 +49,11 @@ public record Actor(
     }
 
     public boolean canUse(String agent) {
-        return admin || agents.contains(agent);
+        return role != Role.REVIEWER && (admin || agents.contains(agent));
     }
 
     public boolean canRead(String kb) {
-        return admin || knowledge.contains(kb);
+        return role != Role.REVIEWER && (admin || knowledge.contains(kb));
     }
 
     public boolean fullLibrary() {
@@ -64,7 +64,22 @@ public record Actor(
         return canRead(kb) && (fullLibrary() || rights.documents().contains(kb + "/" + doc));
     }
 
+    public void requireToolReviewer() {
+        if (!admin && !(role == Role.REVIEWER && channel == Channel.CONSOLE))
+            throw Fault.forbidden();
+    }
+
+    public boolean canReview(String agent, String tool, String object) {
+        if (role == Role.REVIEWER)
+            return channel == Channel.CONSOLE
+                    && rights.agents().contains(agent)
+                    && Rights.validValue(object)
+                    && rights.objects().contains(tool + "/" + object);
+        return admin && canCall(tool, object);
+    }
+
     public boolean canCall(String tool, String value) {
+        if (role == Role.REVIEWER) return false;
         if (role == Role.OWNER) return true;
         if (tool.equals("current_date"))
             return channel == Channel.BOOTSTRAP || rights.objects().contains(tool);

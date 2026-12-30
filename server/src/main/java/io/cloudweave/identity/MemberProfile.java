@@ -18,6 +18,7 @@ public record MemberProfile(
         OWNER,
         ADMIN,
         DEVELOPER,
+        REVIEWER,
         VIEWER
     }
 
@@ -30,7 +31,8 @@ public record MemberProfile(
     }
 
     public void check() {
-        if (role == Role.OWNER
+        if (role == Role.REVIEWER
+                || role == Role.OWNER
                 || channel == Channel.BOOTSTRAP
                 || channel == Channel.DELEGATED
                 || channel == Channel.CONSOLE) throw Fault.invalid("此身份仅允许由平台建立");

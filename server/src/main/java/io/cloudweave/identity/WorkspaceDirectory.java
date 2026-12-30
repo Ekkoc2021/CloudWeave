@@ -48,7 +48,10 @@ public class WorkspaceDirectory {
             @NotBlank @Size(max = 48) String username,
             String role,
             boolean enabled,
-            @PositiveOrZero long version) {}
+            @PositiveOrZero long version,
+            String reviewMember,
+            boolean requiresProof,
+            String roleName) {}
 
     public record Snapshot(
             List<Tenant> tenants,
@@ -222,18 +225,27 @@ on conflict (project) do nothing
                 project,
                 key,
                 r.version());
+        validateLinks(project, key, null);
         LoginSessions.invalidateRole(db, project, key);
     }
 
     static void checkRole(Role r) {
-        if (r.baseRole() == null || !Set.of("ADMIN", "DEVELOPER", "VIEWER").contains(r.baseRole()))
-            throw Fault.invalid("自定义角色只能基于项目管理员、开发者或使用者");
+        if (r.baseRole() == null
+                || !Set.of("ADMIN", "DEVELOPER", "VIEWER", "REVIEWER").contains(r.baseRole()))
+            throw Fault.invalid("自定义角色只能基于项目管理员、开发者、使用者或工具审批人");
         if (r.maxInFlight() < 1 || r.maxInFlight() > 1000) throw Fault.invalid("成员并发上限应为 1 至 1000");
         if (r.rights() == null
                 || r.rights().agents() == null
                 || r.rights().documents() == null
                 || r.rights().objects() == null) throw Fault.invalid("请明确填写应用、文档和工具对象授权，未授权项使用空列表");
         r.rights().check();
+        if ("REVIEWER".equals(r.baseRole())
+                && (r.rights().agents().isEmpty()
+                        || r.rights().objects().isEmpty()
+                        || !r.rights().documents().isEmpty()
+                        || r.rights().objects().stream()
+                                .anyMatch(v -> v.indexOf('/') < 0 || v.contains(":"))))
+            throw Fault.invalid("工具审批人须指定应用与可审工具对象，不可授权文档或联合对象");
     }
 
     @Transactional
@@ -244,6 +256,16 @@ on conflict (project) do nothing
         if (g.role() == null || !Set.of("OWNER", "ADMIN", "DEVELOPER", "VIEWER").contains(g.role()))
             Json.key(g.role());
         lockProject(project);
+        // Only proof of both credentials can create a link, never a submitted grant field.
+        if (g.reviewMember() != null
+                && !Boolean.TRUE.equals(
+                        db.queryForObject(
+                                "select exists(select 1 from cw_space_grant where project=? and"
+                                        + " username=? and review_member=?)",
+                                Boolean.class,
+                                project,
+                                g.username(),
+                                g.reviewMember()))) throw Fault.forbidden();
         if (g.version() == 0) {
             change(
                     """
@@ -265,11 +287,29 @@ on conflict (project) do nothing
                     g.username(),
                     g.version());
         }
+        if (g.enabled()) validateLinks(project, null, g.username());
         LoginSessions.invalidateMember(db, project, g.username());
     }
 
+    // Validate only affected grants. Never prevent a suspension if old permissions were narrowed.
+    private void validateLinks(String project, String role, String username) {
+        String sql =
+                """
+                select exists (
+                    select 1 from cw_space_grant g
+                    join cw_member m on m.project=g.project and m.member=g.review_member
+                    left join cw_space_role r on r.project=g.project and r.role_key=g.custom_key
+                    where g.project=? and g.enabled and g.review_member is not null
+                    and (r.base_role is distinct from 'REVIEWER'
+                         or (m.profile->'rights'->'objects' @> (r.rights->'objects')) is not true)
+                    and (g.custom_key=? or g.username=?))
+                """;
+        if (Boolean.TRUE.equals(db.queryForObject(sql, Boolean.class, project, role, username)))
+            throw Fault.conflict("已绑定审批身份仅可使用原工具对象范围内的工具审批角色");
+    }
+
     /** Serialize role/grant changes with ticket issuance in this project only. */
-    private void lockProject(String project) {
+    void lockProject(String project) {
         if (db.queryForList(
                         "select project from cw_space_project where project=? for update",
                         String.class,
