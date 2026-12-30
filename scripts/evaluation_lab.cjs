@@ -53,6 +53,7 @@ async function check() {
         }
         seen.push(p);
         if(p==='/v1/me') return json({user:'teacher',project:'sandbox',role:'OWNER',admin:true});
+        if(p==='/admin/agents') return json([]);
         if(p==='/v1/agents') return json({items:[]});
         if(p===prefix+'/suites') return json(sheets);
         if(p===prefix+'/jobs') return json([...index.values()].map(x=>x.job));

@@ -30,10 +30,17 @@ for(const [,state,group,title,field,note,source] of rows){
 assert.deepEqual(totals,{P:58,D:8,F:25,L:20,N:7});
 console.log('PASS rows, states and links',totals);
 const links=[...html.matchAll(/<a href="([^"]+)"/g)].map(x=>x[1]);
-for(const f of links){if(f.startsWith('#'))assert.ok(html.includes('id="'+f.slice(1)+'"'),f);else assert.ok(fs.existsSync(path.resolve(root+'/docs',f)),f)}
-const spec=fs.readFileSync(root+'/server/src/main/java/io/cloudweave/catalog/AgentSpec.java','utf8');
-const fields=[...spec.split('public AgentSpec(')[0].matchAll(/(?:String|Mode|RunLimits|StudioSpec|int| String>) (\w+)[,)]/g)].map(x=>x[1]);
-assert.equal(fields.length,19);
+for (const link of links) {
+  const [file, anchor] = link.split('#');
+  const dest = file ? path.resolve(root, 'docs', file) : null;
+  if (dest) assert.ok(fs.existsSync(dest), link);
+  if (anchor) {
+    const page = dest ? fs.readFileSync(dest, 'utf8') : html;
+    assert.ok(page.includes('id="'+anchor+'"'), link);
+  }
+}
+const fields = require('./agent_fields.cjs')();
+assert.equal(fields.length,20);
 const section=html.split('<h3 id="fields">')[1].split('</table>')[0];
 for (const f of fields)assert.ok(section.includes('<code>'+f+'</code>'),f);
 console.log('PASS YAML field set matches',keys.size,'from',articles.length,'topics.',fields.length,'AgentSpec fields.',links.length,'working links.');

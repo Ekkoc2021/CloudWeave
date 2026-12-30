@@ -6,11 +6,13 @@
 - [没有密钥也能做的实验](docs/guide.html#dryRun) · [断线推演](docs/guide.html#packet) · [跟着运行号读源码](docs/guide.html#traceMap) · [技术选型与取舍](docs/guide.html#decisions) · [慢请求复盘](docs/guide.html#incidentStory) · [闭卷答辩](docs/guide.html#oralExam) · [学习手册审查记录](docs/verification/guide-review.txt)
 - [逐步推演一次工具调用](docs/guide.html#loop) · [架构与设计模式](docs/guide.html#patterns) · [动手实验](docs/guide.html#lab) · [两分钟介绍](docs/guide.html#pitch) · [77 道面试题与追问](docs/guide.html#interview)
 - [模型中心](docs/guide.html#models) · [Agent 能力组合与完整草稿](docs/guide.html#compose) · [容错策略中心](docs/guide.html#resilience) · [四方案实测](docs/guide.html#measure)
-- [应用 19 个顶层字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
+- [应用 20 个顶层字段与三份基础草稿](docs/guide.html#configuration) · [22 种降级与容错场景](docs/guide.html#failure) · [118 项参考配置对照，可筛选和导出](docs/guide.html#matrix)
 - [运行 API](docs/agent-runtime.openapi.json) · [第 25–30 阶段路线与容量、成本试算](docs/plan.md#从零到模拟上线) · [分阶段验证](docs/verification/)
 - [目标架构](docs/agent-platform-plan.md) · [参考项目评审](docs/spring-ai-graph-review.md)。两篇是前期设计，已交付范围见学习手册。
 
 ## 快速配置与生产整改
+
+[平台回归与联调报告](docs/verification/platform-regression.html) · 真实模型工单、断流恢复、用例清单、短时压测和上线前待验证项。
 
 打开「Agent 工作台」，输入职责或选模板。远程工具在「MCP 与 Skill」登记，另一位所有者复核后可选。项目所有者在编辑器配置调用策略。保存策略会立即影响该应用的线上版本。发布后从应用卡片进入独立页面或查看接口契约。受控查询须由另一个身份在「审批中心 → 调用待审」复核，申请人随后在原页面确认执行。
 

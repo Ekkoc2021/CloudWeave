@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 平台回归与联调</title>
+<style>
+:root{--ink:#172f42;--teal:#076b62;--note:#476070;--rule:#d6e2e6;--paper:#f4f8f9}*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 "Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1080px;padding:24px;margin:auto}h1,h2,h3,p{margin:0 0 .6em}h1{font-size:clamp(1.8rem,5vw,2.7rem);letter-spacing:.02em}h2{font-size:1.36rem;line-height:1.45}h3{font-size:1.02rem}
+a{color:var(--teal);text-underline-offset:4px}nav,.controls{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;margin:14px 0 22px}
+section,header{border-radius:17px;border:1px solid var(--rule);background:#fff;padding:clamp(17px,3vw,30px);margin-bottom:18px}
+header{background:#103047;color:#fff;border:none}header p{color:#d9e9ee}small,.note{font-size:.88rem;color:var(--note)}header small{color:#86e4cf;letter-spacing:.12em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,208px),1fr));gap:12px}
+.metric{padding:12px 16px;background:#ffffff0d;border:1px solid #ffffff30;border-radius:10px;color:#d3e5ec;font-size:.85rem}.metric b{display:block;color:white;font-size:1.8rem;line-height:1.45}
+strong{color:var(--teal)}.warn{padding:15px 17px;border-left:4px solid #bd740e;background:#fff7e8;border-radius:4px;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:.93rem}td,th{padding:11px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}th{background:#edf5f5;white-space:nowrap}td:first-child{font-weight:bold;color:var(--teal)}
+.scroll{overflow-x:auto}code{font: .9em/1.65 Consolas,monospace;overflow-wrap:anywhere}li{margin-bottom:8px}
+summary{cursor:pointer;color:var(--teal);font-weight:600;margin:12px 0}button,select,input{border-radius:8px;font:inherit;color:inherit;border:1px solid #afc4ce;max-width:100%;background:white;padding:6px 12px}
+button{background:var(--teal);color:white;border:0;cursor:pointer}
+.rail{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 20px}
+.rail b{flex:1 1 138px;background:#eaf6f3;padding:12px;border-radius:10px;text-align:center;font-size:.93rem}.rail small{display:block;font-weight:400}
+.track{display:grid;grid-template-columns:66px 1fr 92px;align-items:center;gap:10px;margin:8px 0}.track i{display:block;background:#168379;height:14px;border-radius:0 4px 4px 0}
+#list td:nth-child(2){min-width:200px;overflow-wrap:anywhere}#list td:last-child{white-space:nowrap}
+#list td:first-child{min-width:110px}#list td:nth-child(3){min-width:130px}#list td:nth-child(4){white-space:nowrap}
+@media(max-width:620px){main{padding:12px}.rail{display:grid;grid-template-columns:1fr}.rail span{text-align:center;transform:rotate(90deg)}header .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#load .grid{grid-template-columns:minmax(0,1fr)}.metric{padding:10px}.metric b{font-size:1.38rem}td{min-width:110px}td:last-child{min-width:180px}ol,ul{padding-left:20px}}
+@media print{body{background:white;font-size:11pt}header{print-color-adjust:exact}.controls,nav{display:none}tr{break-inside:avoid}}
+</style></head>
+<body><main>
+<header><small>CLOUDWEAVE　/　QA　 ·　2026-12-30</small>
+<h1>平台回归与联调</h1>
+<p>基线 bd379cf · 临时 PostgreSQL 16 + pgvector · 33 项迁移 · JDK 21 · 双实例 · Chrome</p>
+<div class="grid"><div class="metric">Java 测试<b>562 / 562</b>失败、错误、跳过均为 0</div><div class="metric">仓库脚本<b>86 / 86</b>按文件去重，含整改后复测</div><div class="metric">接入客户端<b>7 / 7</b>Node 独立测试</div><div class="metric">短压完成量<b>1,550</b>跨实例整轮，失败 0</div></div></header>
+<nav><a href="#story">工单联调</a><a href="#review">缺陷复盘</a><a href="#load">测量</a><a href="#scope">覆盖与边界</a><a href="#next">建议</a><a href="#matrix">脚本清单</a><a href="../guide.html">学习手册 ↗</a></nav>
+<section id="story"><h2>一张工单，从草稿到核验</h2>
+<div class="rail"><b>选模板<small>绑定模型与知识库</small></b><span>→</span><b>预检与发布<small>必调只读工具</small></b><span>→</span><b>独立复核<small>此时调用次数为 0</small></b><span>→</span><b>申请人确认<small>每单只查询 1 次</small></b><span>→</span><b>回答与回放<small>工单回执和知识引用</small></b></div>
+<p>真实 DeepSeek 对话、通义向量 API 和独立审批账号。问题、手册与专线工单均为合成数据。MCP 运行在本机，无企业网络写入。浏览器逐单核对工单号、故障类型、回执、可打开的引用、面板折叠、调试台回放和移动端宽度。</p>
+<div class="scroll"><table><thead><tr><th>演练工单</th><th>故障场景</th><th>确认后至完成</th><th>首段可见</th><th>模型输出分组</th></tr></thead>
+<tbody><tr><td>WO-2026-001</td><td>全阻</td><td>4.519 秒</td><td>1.493 秒</td><td>2</td></tr>
+<tr><td>WO-2026-002</td><td>丢包与切换</td><td>4.488 秒</td><td>1.175 秒</td><td>2</td></tr>
+<tr><td>WO-2026-003</td><td>恢复观察</td><td>3.520 秒</td><td>1.743 秒</td><td>1</td></tr></tbody></table></div>
+<p class="note">每行取最终版本一次成功执行。耗时不含人工等待，首段按点击前安装的浏览器监听器计时，分组依据实际有公开字段的模型调用步骤。三条样本仅验证链路，无法推断生产分位数或全量回答准确率。</p></section>
+<section id="review"><h2>这轮改了什么</h2>
+<div class="scroll"><table><thead><tr><th>位置</th><th>复现与影响</th><th>修复和验证</th></tr></thead><tbody>
+<tr><td>聊天与调试台</td><td>在首帧后截断成功响应。服务端已经完成，旧页面读取普通状态便结束，可能丢失 FINAL 通道，或错误显示应隐藏的步骤面板。</td><td>统一事件读取。仅遇到明确终态才结束，断开后从已读序号续传，三次读流未结束则取有权限的 <code>/result</code>。断一次实测游标 0 → 1，连续断三次为 0 → 1 → 2，聚合查询 1 次。每轮只有 1 次提交，正文、面板和隐藏策略正确。</td></tr>
+<tr><td>接入示例 · 幂等</td><td>漏传标识或幂等键，正则会先把 undefined 转成合法字符串。不同操作可能共用一个键。</td><td>先校验字符串类型再校验格式。缺失、数组、数字等非法输入在发请求前失败。</td></tr>
+<tr><td>接入示例 · 请求头</td><td>将原生 Headers 展开为普通对象时，调用方设置的请求头丢失。</td><td>复制 Headers，使用 set 写入本次操作的协议头。保留自定义头，不修改调用方对象。实测 JSON 重放仍返回同一运行，强制错误模式返回 406。</td></tr>
+<tr><td>接入示例 · 结果绑定</td><td>模拟代理返回与运行 ID 不符的终帧或查询结果，旧客户端可能直接交给调用方。服务端跨身份查询本轮仍返回拒绝。</td><td>JSON、SSE 终帧和补查均核对运行 ID。异常终帧在交给渲染回调前被拒绝。原 5 项用例有 3 项失败，修后加上断网与主动取消共 7 项通过。</td></tr>
+</tbody></table></div>
+<details open><summary>为什么有些红灯来自测试条件</summary>
+<ul><li>移动端收起导航栏，进阶配置和回放按钮移入折叠区。脚本改用界面入口。评测离线页面补齐管理员草稿请求。学习页按 AgentSpec 读取 20 个顶层字段，修正跨页锚点和版本可用性源码摘录。</li>
+<li>模型有时只在一次调用中返回公开思考字段。原先断言固定两段，现与授权结果中的实际步骤及回放比对。没有从正文猜测思考内容。</li>
+<li>“专线”已经属于向量夹具的正常词表，之前的降级用例没有触发超时或错误。改用明确的 ROUTE_DOWN 故障标记，验证混合检索确实退到关键词路径。</li>
+<li>首次区域授权演练漏载联合授权配置，未声明区域时请求进入队列。补上路径后旧工具发布返回 409，按新清单重新登记后缺少授权或跨区域均返回 403。验收时务必按生产线核对对象与区域路径。</li>
+<li>只读目的地与写入目的地同项目共配时启动被拒绝。拆库后分别跑只读查询与合成派单补偿。短压首次读取实例指标返回 403，使用隔离项目的运维授权后重新执行。未修改服务端授权逻辑。</li></ul></details>
+<p><a href="../../integrations/agent/invoke.mjs">接入客户端</a> · <a href="../../scripts/invoke_test.mjs">7 项复现测试</a> · <a href="../../web/run-progress.js">浏览器续读实现</a> · <a href="../../scripts/api_delivery_ui.cjs">断流注入</a></p></section>
+<section id="load"><h2>短压和并发对照</h2>
+<p><strong>8 客户端，60.325 秒，25.69 轮/秒。</strong> 两台本机 JVM 共用隔离库，模型为本地固定响应。A 节点提交 → B 节点消费 SSE → A 节点核对最终结果。复用 HTTP 连接，校验每轮恰好一次完成事件和指定回答，结束后核对配额恢复。</p>
+<div class="grid"><div><h3>整轮延迟</h3>
+<div class="track">P50<i style="width:66%"></i>300 ms</div>
+<div class="track">P95<i style="width:83%"></i>376 ms</div>
+<div class="track">P99<i style="width:100%"></i>455 ms</div></div>
+<div><h3>外部 Agent 采集 · 每批 12 题</h3>
+<div class="track">串行<i style="width:100%"></i>235.28 ms</div>
+<div class="track">2 并发<i style="width:51%"></i>119.36 ms</div>
+<div class="track">4 并发<i style="width:26%"></i>61.78 ms</div></div></div>
+<p class="note">右侧为独立本机模拟端点实验，每个并发度计时 6 批，轮换执行顺序，按中位数比较并校验顺序。左侧为完整运行，不能换算成实模 QPS。没有重复一小时测试，也没有据此推断容量上限。</p>
+<button id="download">下载脱敏测试数据 JSON</button> <small>含耗时直方图、并发对照样本及用例索引</small></section>
+<section id="scope"><h2>覆盖到哪里</h2>
+<ul><li><strong>配置与运行</strong>　预检、发布、克隆、回滚、SSE/JSON、成员可见性、旧版本回放、配额与降级。工具候选池覆盖 2、8、32 项。检查聚合前的对象权限和发布后撤销。</li>
+<li><strong>知识、记忆与学习</strong>　文档热区、无答案拒答、实体别名与混合文档、跨会话授权、撤回与漂移、预热、负反馈、三人复核。覆盖本地记忆，未连真实 OpenViking。</li>
+<li><strong>工单、工作流与生产治理</strong>　36 条父工作流中 12 条取消、24 条成功汇聚。审批竞争、补偿、灰度分组、排空与恢复、存活与就绪分离、临时输出过期和跨项目隔离通过。额外构造 101 条演练台账验证分页。工具箱在 Docker 内部网络以只读、非 root 方式运行。</li>
+<li><strong>评测中心</strong>　回放、趋势、盲标、仲裁、告警、准入、OTLP、外部 Agent 与跨项目访问。重复裁判联调使用相同题集和本机模型夹具，批量回放使用 quick 档。外部采集测试单独启用集成及计时后 7 项均执行。</li>
+<li><strong>学习材料</strong>　校验 11 个参考主题的 118 个字段映射、935 个链接、52+25 道面试题编号及两段 Java 源码。现场核验桌面与手机阅读路径。字段映射通过不代表 118 项全已产品化。</li></ul>
+<div class="warn"><b>两个历史红灯仍应保留。</b> 重算第 10 阶段合成题的盲评记录，旧 HYBRID 有 3 次无答案误取，旧 RERANK 有 2 次，均未过当时设定的门槛。重算第 54 阶段旧一小时记录仍为 84,770 成功、15 次异常，零错误门槛阻断。两项验证的是历史证据能否复算。当前实体拒答测试和短压不能替代新业务盲测与长稳测试。</div>
+<p class="note">未使用真实客户数据、生产写入、真实人工评分或运营商生产网关。未演练跨机容灾、生产证书轮换和所有第三方提供商组合。未在常用预览库部署此构建。老版和修后测试分批执行，最后重新构建完整 Java 包，并复测受影响链路。</p></section>
+<section id="next"><h2>接下来最值得加的功能</h2>
+<ol><li><strong>优先做发布前权限预演。</strong> 让管理员选成员、工单和区域，预览每个工具实际检查的对象路径，展示缺失路径及拒绝原因。只计算策略，不派单。用“有工单权限、缺区域权限”作为发布反例。</li>
+<li><strong>增加生产线接入自检页。</strong> 针对指定 Agent 版本生成合成请求，分栏显示允许的通道、首帧、断线游标、终态、幂等重放与错误码。支持经过业务网关验证代理缓冲和超时，不记录模型思考原文。</li>
+<li><strong>把失败运行转成脱敏回归题。</strong> 显式审批后仅保留必要字段与预期结果。对比新旧版本的无答案误取、错调、重复执行、延迟和计费，按生产线分开设门槛。</li></ol>
+<p><b>面试追问</b>　“审批通过后网络断了，怎么确认没有重复执行？” 先区分审批单和运行号。提交是否成功未知时用原身份、原请求与原幂等键核对。已有运行号时只续读或查询，不再提交。最后核对运行记录、业务回执和工具调用次数，分别证明页面没有重复展示、服务没有重复提交、业务没有重复生效。</p></section>
+<section id="matrix"><h2>脚本清单</h2>
+<p class="note">以仓库内 86 个 Python / CJS 文件名去重。重试、多个参数、预置数据助手不重复计数，Java 和 Node 用例另计。耗时是该脚本最近一次通过的墙钟秒数，含浏览器启动等开销。重测标志包括首次缺环境、脚本落后与产品修复。点击文件名可查看断言。</p>
+<div class="controls"><select id="module" aria-label="模块"><option value="">全部模块</option></select><input id="search" type="search" aria-label="过滤脚本" placeholder="筛选文件或模块"><label><input id="retry" type="checkbox"> 仅曾失败</label><strong id="total" aria-live="polite"></strong></div>
+<div class="scroll"><table id="list"><thead><tr><th>模块</th><th>可执行脚本</th><th>参数或范围</th><th>秒</th><th>最终结果</th></tr></thead><tbody></tbody></table></div>
+<details><summary>复现说明与 Java 模块分布</summary>
+<p id="java"></p><p>轻量自测可从仓库根执行 <code>node --test scripts/invoke_test.mjs</code>。文档检查使用 <code>node scripts/coverage_check.cjs</code> 与 <code>node scripts/guide_check.cjs</code>，需 yaml、Playwright、Chrome 和本机参考资料。</p>
+<p>需要环境的脚本会创建或修改业务记录。仅在隔离环境使用独立项目、空库与短期测试凭证。Java 构建启用 CW_DB_TEST 和媒体夹具。服务联调主要使用 deploy/test-resilience.json，工作台加 test-studio.json，多对象用 intelligence_lab.py。临时副本只重定向了回环端口，未向既有预览发请求。实模仅提供合成测试输入。</p>
+<p>断流复测使用 18164 独立服务和 18754 模型夹具。先运行 api_delivery_fixture.py，配置 local64 模型后端并启动服务，再依次运行 api_delivery_check.py、api_delivery_ui.cjs。详见 <a href="../agent-api-delivery.html">接口交付说明</a>。本页不包含令牌、对话原文、审批单号或远程地址。</p></details></section></main>
+<script>
+const data={"baseline":"bd379cf","synthetic":true,"suites":[["专线与业务","business_check.py","recipes heat tickets history",38.89,true],["专线与业务","business_ui.cjs","",2.61,true],["专线与业务","dispatch_ui.cjs","",2.84,true],["专线与业务","inquiry_check.py","--ui",7.77,false],["专线与业务","telecom_preview.py","resources → enroll → publish → thinking",0.27,false],["专线与业务","telecom_preview_check.cjs","WO-2026-001 / 002 / 003",8.85,true],["专线与业务","test_telecom_ticket_mcp.py","",0.28,false],["学习与文档","billing_docs.cjs","",2.99,false],["学习与文档","coverage_check.cjs","",0.22,true],["学习与文档","evaluation_deep_contract.py","",0.1,false],["学习与文档","evaluation_deep_docs.cjs","",9.42,false],["学习与文档","evaluation_docs.cjs","",4.0,false],["学习与文档","evaluation_lab.cjs","",5.18,true],["学习与文档","evaluation_learning.cjs","",3.22,false],["学习与文档","guide_check.cjs","",13.25,true],["学习与文档","telecom_cases_ui.cjs","",7.12,false],["工作台与路由","intelligence_check.py","",69.1,false],["工作台与路由","intelligence_edges.py","--quick",11.84,true],["工作台与路由","intelligence_ui_check.cjs","",4.36,true],["工作台与路由","studio_check.py","--quick",34.52,false],["工作台与路由","studio_cross_check.py","",2.54,false],["工作台与路由","studio_ui_check.cjs","",4.32,true],["工作流与发布","deployment_check.py","--gate --canary",12.25,false],["工作流与发布","go_live_test.py","",0.09,false],["工作流与发布","production_check.py","",62.85,false],["工作流与发布","production_race.py","",7.86,false],["工作流与发布","production_ui_check.py","",3.65,true],["工作流与发布","workflow_check.py","",19.42,false],["工作流与发布","workflow_live.py","--live",2.47,true],["工作流与发布","workflow_ui_check.py","",11.16,false],["接口与交付","api_delivery_check.py","",7.01,false],["接口与交付","api_delivery_ui.cjs","",10.44,true],["接口与交付","configuration_check.py","",3.45,false],["接口与交付","remediation_check.py","",4.61,false],["接口与交付","smoke.py","",2.57,false],["接口与交付","workspace_check.cjs","",4.07,false],["模型、工具与权限","access_check.py","",10.9,false],["模型、工具与权限","access_ui_check.cjs","",2.89,true],["模型、工具与权限","box_check.py","",0.3,false],["模型、工具与权限","capability_check.py","",20.72,false],["模型、工具与权限","capability_ui_check.cjs","",4.32,true],["模型、工具与权限","centers_check.cjs","",18.46,true],["模型、工具与权限","resilience_check.py","",19.32,false],["模型、工具与权限","tool_approval_check.py","",17.32,false],["治理与性能","admission_check.py","",14.25,false],["治理与性能","admission_ui_check.cjs","",10.37,true],["治理与性能","billing_evidence_test.py","",0.15,false],["治理与性能","governance_check.py","",8.48,false],["治理与性能","governance_ui_check.cjs","",2.45,true],["治理与性能","phase24_report_test.py","",0.2,false],["治理与性能","saturation_check.py","8 客户端 · 60 秒",61.18,true],["治理与性能","window_check.py","",12.88,false],["知识与记忆","blind_check.py","",0.82,false],["知识与记忆","browser_check.cjs","",7.94,false],["知识与记忆","drift_check.py","",3.31,false],["知识与记忆","entity_check.py","",3.29,false],["知识与记忆","evidence_check.py","",3.32,false],["知识与记忆","knowledge_check.py","",4.47,false],["知识与记忆","learning_check.py","--rounds 3",26.12,true],["知识与记忆","learning_ui_check.cjs","",3.07,true],["知识与记忆","memory_check.py","local",8.16,false],["知识与记忆","memory_ui_check.cjs","",3.12,true],["知识与记忆","personal_check.py","",8.09,false],["知识与记忆","personal_ui.py","",5.66,true],["知识与记忆","retrieval_check.py","",8.84,false],["知识与记忆","retrieval_ui_check.cjs","",3.99,true],["评测中心","evaluation_admission_check.py","",10.25,false],["评测中心","evaluation_alerts.py","",10.52,false],["评测中心","evaluation_alerts_ui.cjs","",2.87,false],["评测中心","evaluation_blind.py","",2.76,false],["评测中心","evaluation_blind_ui.cjs","",4.17,false],["评测中心","evaluation_bulk.py","bulk65.json --quick",1.32,false],["评测中心","evaluation_check.py","",1.91,false],["评测中心","evaluation_contract_check.py","",0.43,true],["评测中心","evaluation_evidence.py","",0.1,false],["评测中心","evaluation_extended.py","",1.19,false],["评测中心","evaluation_external_test.py","启用链路与计时",4.29,false],["评测中心","evaluation_gate_test.py","",0.13,false],["评测中心","evaluation_integration.cjs","",5.23,true],["评测中心","evaluation_memory_lifecycle_test.py","",0.15,false],["评测中心","evaluation_otlp.py","",0.64,false],["评测中心","evaluation_plans.py","",30.83,false],["评测中心","evaluation_probe_ui.cjs","--fixture",5.19,false],["评测中心","evaluation_quality_check.py","",1.2,true],["评测中心","evaluation_studies.py","",0.75,false],["评测中心","evaluation_ui.cjs","离线 + --live-local",3.53,true]],"java":{"catalog":19,"context":14,"evaluation":373,"governance":17,"identity":6,"knowledge":22,"model":11,"综合":17,"production":10,"runtime":13,"skill":13,"tool":32,"workflow":15},"load":{"seconds":60,"clients":8,"qps":300,"rpm":15000,"concurrent":12,"windows":[{"offset":60.325,"outcomes":{"ok":1550},"success":1550,"p50":300,"p95":376,"p99":455,"rps":25.69,"histogram":{"432":2,"464":1,"499":1,"711":1,"349":6,"397":1,"830":1,"841":1,"455":2,"451":1,"946":1,"333":9,"339":13,"355":3,"396":1,"434":1,"404":1,"418":2,"512":1,"465":1,"431":1,"413":3,"416":1,"412":1,"429":1,"442":1,"384":3,"382":2,"388":1,"371":3,"370":3,"357":3,"342":6,"362":4,"327":6,"340":5,"361":2,"338":10,"383":3,"351":1,"377":5,"406":3,"374":1,"352":13,"364":5,"329":13,"307":19,"306":23,"344":9,"376":4,"380":3,"356":4,"291":33,"317":13,"293":43,"292":40,"295":24,"289":24,"320":13,"302":18,"294":31,"280":34,"278":66,"311":16,"303":22,"325":12,"290":22,"324":15,"286":23,"308":31,"309":26,"277":45,"276":32,"279":55,"296":20,"274":9,"284":20,"282":27,"281":31,"298":19,"315":8,"304":28,"297":29,"287":19,"365":4,"354":6,"299":20,"300":17,"326":19,"283":29,"301":15,"322":9,"332":12,"334":9,"331":9,"343":5,"336":6,"363":4,"347":6,"316":11,"312":18,"310":18,"323":11,"335":8,"321":16,"285":12,"330":9,"319":17,"345":7,"313":9,"275":22,"328":7,"318":14,"305":13,"288":13,"350":8,"359":5,"385":1,"399":2,"417":1,"314":15,"373":2,"353":2,"337":3,"348":3,"271":4,"358":4,"346":2,"372":4,"273":5,"268":2,"269":1,"264":3,"263":3,"272":3,"341":4,"423":1,"475":1,"516":1,"502":1,"427":1,"459":2,"490":1,"367":3,"369":1,"381":3,"267":2,"389":2,"398":1,"411":1,"392":1,"366":3,"368":2,"420":1,"387":1,"425":1,"458":1,"446":1,"435":1,"266":1,"386":1,"410":1,"419":1,"408":1}}],"series":"durationMs -> completions","startUtc":"2026-12-30T03:57:59.867677+00:00","summary":{"success":1550,"p50":300,"p95":376,"p99":455},"outcomes":{"ok":1550},"restored":true},"externalParallel_1_2_4_ms":[[236.03,233.96,235.37,235.2,305.87,234.98],[119.17,118.04,118.78,120.02,119.55,119.93],[61.35,61.43,62.11,62.82,119.36,61.46]]};
+const get=id=>document.getElementById(id);
+const select=get('module'), table=get('list').tBodies[0];
+for(const item of new Set(data.suites.map(row=>row[0])))select.add(new Option(item,item));
+get('java').textContent=Object.entries(data.java).map(([k,n])=>k+' '+n).join(' · ');
+function render(){
+ const q=get('search').value.trim().toLowerCase();
+ table.replaceChildren();
+ for(const [category,name,options,elapsed,retest] of data.suites){
+   if(select.value&&select.value!==category||get('retry').checked&&!retest||!(name+category+options).toLowerCase().includes(q))continue;
+   const r=table.insertRow(),link=document.createElement('a');
+   r.insertCell().textContent=category;
+   link.href='../../scripts/'+name;link.textContent=name;r.insertCell().append(link);
+   for(const value of [options||'默认',elapsed.toFixed(2),retest?'复测通过':'通过'])r.insertCell().textContent=value;
+ }
+ get('total').textContent=table.rows.length+' / '+data.suites.length;
+}
+for(const id of ['module','search','retry'])get(id).oninput=render;
+render();
+get('download').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.download='cloudweave-regression.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+</script></body></html>

@@ -75,6 +75,7 @@ async function check(browser) {
   await fits(p);
   await p.click('#mcpTab');
   await fits(p);
+  await p.click('#toggleNav');
   await p.click('nav [data-go=edit]');
   await p.fill('#key',id);
   await p.fill('#name','工单助手 '+id);
@@ -83,15 +84,17 @@ async function check(browser) {
   const model=await p.locator('#modelRef option').evaluateAll(nodes=>nodes.find(n=>n.value.startsWith('no-tool-'))?.value);
   assert.ok(model,'run capability_check.py first');
   await p.selectOption('#modelRef',model);
+  await p.click('#expandAll');
   await p.selectOption('#skillRef',id+'@1');
   assert.ok(await p.isDisabled('#skill'));
   await p.check('.toolEnabled[value="'+alias+'"]');
   await p.check('.toolRequired[value="'+alias+'"]');
   await p.fill('#inputNames','workOrderId');
   await p.fill('#toolCalls','3');
-  await p.click('#settings button[value=publish]');
+  await p.click('button[form=settings][value=publish]');
   await p.waitForSelector('#home');
   assert.equal((await request('/admin/agents/'+id)).spec.skillRef,id+'@1');
+  await p.click('#toggleNav');
   await p.click('nav [data-go=capabilities]');
   await p.click('#skillsTab');
   await p.getByRole('button',{name:id+'@2',exact:true}).click();

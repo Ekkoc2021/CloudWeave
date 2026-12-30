@@ -41,6 +41,7 @@ const assert=require('node:assert/strict');
    await fits();
    await p.setViewportSize({width:390,height:844});
    await fits();
+   await p.click('#toggleNav');
    await p.click('#flowsNav');
    await p.click('#flowDesign');
    await p.click('#flowSample');

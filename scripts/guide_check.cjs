@@ -181,8 +181,7 @@ async function inspect(browser) {
     assert.ok(condensed(source).includes(condensed(excerpts[i])),path+' teaching excerpt needs review');
   }
   console.log('PASS two Java teaching excerpts match delivery sources');
-  const spec=fs.readFileSync(resolve(__dirname,'../server/src/main/java/io/cloudweave/catalog/AgentSpec.java'),'utf8');
-  const fields=[...spec.split('public AgentSpec(')[0].matchAll(/(?:String|Mode|RunLimits|StudioSpec|int| String>) (\w+)[,)]/g)].map(x=>x[1]);
+  const fields = require('./agent_fields.cjs')();
   const documented=await p.locator('#fields ~ .table').first().locator('tbody tr td:first-child code').allTextContents();
   assert.deepEqual(documented.sort(),fields.sort());
   console.log('PASS AgentSpec fields',fields.length,'links',links.length);

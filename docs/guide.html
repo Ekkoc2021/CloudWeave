@@ -365,6 +365,8 @@ curl -sS -H "$AUTH" "$BASE/v1/runs/$RUN"</pre>
 <p>下面摘自 <a href="../server/src/main/java/io/cloudweave/runtime/RunStore.java">RunStore.admit</a>。执行到这里时，平台已经查过当前身份和幂等键。老请求直接返回原运行。新请求先过项目防护，直调应用再选灰度分组，工作流和子任务保持锁定版本。普通任务和评测中心的目标运行（ev:）都用选中的版本校验参数。技能考核（qa:）和独立裁判（ej:）由内部入口构造输入，跳过这段业务模板校验。这三类前缀都保留给平台，外部不能靠请求头切换用途。启用工作台契约时还会校验输入，并对展开后的非空模板再次执行内容检查。</p>
 <pre>if (!old.isEmpty()) return require(a, old.getFirst().runId());
 
+// Replays still require read access, but do not need the model to remain enabled.
+var published = catalog.availableVersion(a, key, release);
 guard.check(a, input.message(), input.inputs());
 UUID trial = null;
 if (release == null) {
@@ -372,7 +374,7 @@ if (release == null) {
     if (route != null) {
         trial = route.trial();
         if (!route.release().equals(published.id()))
-            published = catalog.version(a, key, route.release());
+            published = catalog.availableVersion(a, key, route.release());
     }
 }
 var purpose = Run.Purpose.resolve(idem);
@@ -1862,13 +1864,14 @@ node scripts/browser_check.cjs</pre>
 <h3>只需单项能力时，先选基础模板</h3>
 <div class="table scroll"><table><thead><tr><th>能力</th><th>CHAT 对话</th><th>RAG 知识问答</th><th>AGENT 工具助手</th></tr></thead><tbody><tr><td>多轮历史</td><td>0–10 轮，可关</td><td>不回填</td><td>不回填</td></tr><tr><td>知识检索</td><td>无</td><td>1 个主库，可附加 4 个库</td><td>不能绑定知识库</td></tr><tr><td>工具调用</td><td>无</td><td>无</td><td>至少一个显式工具，可指定必调</td></tr><tr><td>Skill 操作规范</td><td>随系统指令加入</td><td>随系统指令加入</td><td>非空时提供 load_skill，按需读取</td></tr><tr><td>输入参数</td><td>白名单字段追加到用户消息</td><td>追加到消息，检索词取 message</td><td>追加到消息，工具实参与请求比对</td></tr><tr><td>回答交付</td><td>视模型流式配置分批或整段发送</td><td>引用核验后发送正文</td><td>决策结束后发送最终正文</td></tr><tr><td>适用示例</td><td>整理交班记录、续聊</td><td>手册问答、流程查证</td><td>查实时工单、获取当日日期</td></tr></tbody></table></div>
 <div class="note"><b>多种能力同用　</b>选择 COMPOSED，勾选知识与工具，设置历史轮数，按需填写 Skill。<a href="#compose">查看完整草稿和验收步骤 →</a></div>
-<h3 id="fields">应用编辑器里的 19 个顶层字段</h3>
+<h3 id="fields">应用编辑器里的 20 个顶层字段</h3>
 <p>入口为“配置与发布”。调用 <code>PUT /admin/agents/{key}</code> 时，标识在路径，以下字段在 <code>spec</code> 对象。表中默认值指新建页面的预填值。后端不会自动补齐所有数值。</p>
 <div class="table scroll"><table><thead><tr><th>字段</th><th>适用范围 / 预填值</th><th>能控制什么，何时生效</th></tr></thead><tbody><tr><td><code>name</code> 名称</td><td>全部 · 必填</td><td>1–80 个字符，不能全为空白。影响展示名称。</td></tr><tr><td><code>description</code> 简介</td><td>全部 · 空串</td><td>最多 400 个字符。接口需传非 null 字符串。展示给用户，不控制模型行为。</td></tr><tr><td><code>mode</code> 模板</td><td>全部 · CHAT</td><td>CHAT、RAG、AGENT、COMPOSED 四选一。模板变更保存为新修订，发布后供新运行使用。</td></tr><tr><td><code>instructions</code> 系统指令</td><td>全部 · 必填</td><td>1–8,000 个字符，不能全为空白。可写角色、范围、语气和输出要求，不会赋予工具权限。</td></tr><tr><td><code>knowledgeBase</code> 知识库</td><td>RAG 必填，COMPOSED 可选</td><td>主库标识。发布时检查全部库和授权，向量通道还检查模型及版本一致。其余模板传 null 或省略。</td></tr><tr><td><code>topK</code> 回答片段数</td><td>开启知识时 · 3</td><td>1–10，控制送入生成的候选上限。最终引用可能更少。接口对所有模式都校验此值。</td></tr><tr><td><code>historyTurns</code> 历史轮数</td><td>CHAT / COMPOSED · 3</td><td>0–10，0 关闭回填。同版本完整问答，历史字符上限由 limits.historyChars 约束。其余模板建议传 0。</td></tr><tr><td><code>timeoutSeconds</code> 运行期限</td><td>全部 · 60 秒</td><td>5–100 秒。提交入队即计时。不能单独设置每次模型读取或工具连接时限。</td></tr><tr><td><code>tools</code> 工具清单</td><td>AGENT / COMPOSED · 默认空</td><td>AGENT 至少 1 项，COMPOSED 可为空。最多 6 项，选择向量或混合工具发现可扩至 32 项。可选内置、远端及子任务工具，不可重复。</td></tr><tr><td><code>memoryRef</code> 记忆模板</td><td>CHAT、COMPOSED 开启历史时可选</td><td>标识@版本。留空使用原 SQL 整轮窗口。绑定后仍受历史轮数与字符上限约束，见<a href="#memoryLab">第 23 节</a>。</td></tr><tr><td><code>retrievalRef</code> 检索策略</td><td>开启知识时可选</td><td>标识@版本。绑定后沿用该版本的召回、融合、重排和证据策略。不填按默认单库混合检索。参见<a href="#retrievalLab">检索实测</a>。</td></tr><tr><td><code>skillRef</code> 独立技能</td><td>全部 · 默认无</td><td>绑定已发布的标识@版本。与内联 skill 互斥。工具版技能仅限能挂载相应工具的应用，配置<a href="#capabilities">见第 21 节</a>。</td></tr><tr><td><code>skill</code> 操作规范</td><td>全部 · 空串</td><td>最多 4,000 字符，内联一段文本。随应用版本发布。组合多个技能时清空内联内容，改用 studio.skills。自动加入的 load_skill 不占显式选择名额。</td></tr><tr><td><code>inputNames</code> 参数名</td><td>全部 · 空清单</td><td>最多 32 个唯一名称，字母开头，字母、数字和下划线，长 1–48。MCP 所需参数必须声明。可在 studio.input 中指定字段类型。线上仍提交字符串，未提供自动填充默认值。</td></tr>
 <tr><td><code>modelRef</code> 主模型</td><td>全部 · 可空</td><td>已启用的对话版本，如 main@1。省略时沿用部署默认。带工具须声明支持工具。</td></tr>
 <tr><td><code>requiredTools</code> 必调</td><td>工具模式 · 默认空</td><td>显式工具的子集，0–4 个且不重复。缺少结果时拦截模型最终正文。知识空命中可直接固定拒答。</td></tr>
 <tr><td><code>policyRef</code> 容错</td><td>全部 · 可空</td><td>绑定策略版本，如 stable@1。不选时不进行应用级模型切换或重试。</td></tr>
-<tr><td><code>limits</code> 运行预算</td><td>可省略，默认历史 12000、工具 4</td><td>historyChars 为 1–12000 个 Java 字符单元，按问答对回填。toolCalls 为 1–4 次，含 load_skill。必调数不能超过额度。</td></tr><tr><td><code>studio</code></td><td>全部模板 · 默认关闭</td><td>输入与输出 Schema、用户消息模板、多技能路由、单项及合计预算。可设置 discovery 语义策略和 delegate 子任务。留空兼容旧模板。</td></tr></tbody></table></div>
+<tr><td><code>limits</code> 运行预算</td><td>可省略，默认历史 12000、工具 4</td><td>historyChars 为 1–12000 个 Java 字符单元，按问答对回填。toolCalls 为 1–4 次，含 load_skill。必调数不能超过额度。</td></tr><tr><td><code>studio</code></td><td>全部模板 · 默认关闭</td><td>输入与输出 Schema、用户消息模板、多技能路由、单项及合计预算。可设置 discovery 语义策略和 delegate 子任务。留空兼容旧模板。</td></tr>
+<tr><td><code>apiOutput</code> 接口返回</td><td>可省略，默认 AUTO</td><td>通过 <code>POST /v1/agents/{key}/invoke</code> 调用。AUTO 允许调用方选择流式或 JSON，固定 SSE 或 JSON 时不兼容的请求返回 406。分别配置 reasoning、steps、answer 为 STREAM 或 FINAL，前两项还可以 OFF。JSON 会合并增量。思考内容需要模型实际提供，只有管理员和名单内的直连成员有权查看。执行进度和最终回答可以独立渲染。</td></tr></tbody></table></div>
 <p><b>另有一个应用标识</b> <code>key</code>，长度 1–64，以小写字母开头，后续支持小写字母、数字、点、横线与下划线。项目内唯一，已有应用编辑时只读。<code>revision</code> 和 <code>activeId</code> 是服务端版本状态。</p>
 <div class="lab"><b>接口提醒　</b>只发 CHAT 也要传 topK 和 timeoutSeconds，缺省整数 0 会违反校验。把参考 YAML 的 modelRef 或 faultTolerance 直接塞进 spec，会因未知字段被拒。把“失败就切换模型”写进提示词也不能改变模型路由。</div>
 <div class="path">顺着代码读　<a href="../server/src/main/java/io/cloudweave/catalog/AgentSpec.java">AgentSpec</a><a href="../server/src/main/java/io/cloudweave/catalog/CatalogApi.java">CatalogApi</a><a href="../server/src/main/java/io/cloudweave/catalog/Catalog.java">Catalog</a><a href="../server/src/main/java/io/cloudweave/runtime/GraphRunner.java">GraphRunner</a></div>

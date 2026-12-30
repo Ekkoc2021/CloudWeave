@@ -20,6 +20,7 @@ const assert=require('node:assert/strict');
       await p.goto(root);
       await p.fill('#token',process.env.CW_ADMIN_TOKEN);
       await p.click('#login button');
+      if(i)await p.click('#toggleNav');
       await p.click('nav [data-go=production]');
       await p.waitForSelector('#launchForm:visible');
       pages.push(p);

@@ -41,17 +41,19 @@ async function check(browser){
  await ready('memoryVersions .row:nth-child(2)');
  await p.setViewportSize({width:390,height:844});
  await fits();
- await click('nav [data-go=edit]');
+ await click('toggleNav');
+  await click('nav [data-go=edit]');
  await fill('key',id);
  await fill('name',id);
  await fill('instructions','依据本人历史记录作答');
  await select('mode','CHAT');
+ await click('expandAll');
  await fill('historyTurns','0');
  assert.ok(!await p.isVisible('#memoryRef'));
  await fill('historyTurns','2');
  await select('memoryRef',id+'@1');
  await select('modelRef',id+'@1');
- await click('settings button[value=publish]');
+ await p.click('button[form=settings][value=publish]');
  await ready('home');
  await p.locator('.card').filter({hasText:id}).getByText('开始对话').click();
  for(const msg of ['目标：CWM708','MEMORY_READ']){

@@ -62,6 +62,7 @@ async function test(p) {
   await fill('knowledgeBase',kb);
   await p.check('.toolEnabled[value="lookup_ticket"]');
   await p.check('.toolRequired[value="lookup_ticket"]');
+  await click('expandAll');
   await fill('inputNames','workOrderId');
   await fill('instructions','逐项回答。先调用 load_skill，再查询工单。列出升级代号和资料编号、实时服务状态和测试标签。');
   await fill('skill','保留工单服务返回的完整英文状态码，禁止缩写。');
@@ -72,7 +73,7 @@ async function test(p) {
   await fill('toolCalls','2');
   await fill('timeoutSeconds','85');
   await select('policyRef',policy+'@1');
-  await click('settings button[value=publish]');
+  await p.click('button[form=settings][value=publish]');
   await ready('#home');
   await p.locator('.card').filter({hasText:'组合测试 '+tag}).getByText('开始对话').click();
   const input=p.locator('[data-param="workOrderId"]');
@@ -117,15 +118,18 @@ async function test(p) {
     await route.continue();
   },{times:1});
   try {
+    await click('toggleNav');
     await click('nav [data-go=policies]');
     await started;
+    if(!await p.isVisible('#nav [data-go=models]'))await click('toggleNav');
     await click('nav [data-go=models]');
     await ready('#models');
   } finally { release(); }
-  await ready('nav [data-go=policies]:enabled');
+  await p.waitForSelector('nav [data-go=policies]:enabled',{state:'attached'});
   assert.equal(await p.locator('main>section:visible').getAttribute('id'),'models');
   console.log('PASS late policy response cannot replace newer model page');
   for(const name of ['edit','models']){
+    await click('toggleNav');
     await click('nav [data-go='+name+']');
     await ready('#'+name);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'overflow '+name);

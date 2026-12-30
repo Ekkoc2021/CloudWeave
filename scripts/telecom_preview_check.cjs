@@ -119,13 +119,26 @@ async function shot(p,name){
     assert.equal(await calls()-before,1);
     assert.ok(trace.includes('调用已获授权')&&trace.includes('工具已返回 · '+tool)&&trace.includes('检索知识库'));
     assert.ok(answer.includes(ticketNo)&&answer.includes(expected[ticketNo])&&answer.includes('LAB-')&&answer.includes('[1]'));
+    const runId=(await p.innerText('#progress')).split(' · ')[1];
+    let groups;
     if(thinking){
       phase='provider stream';
       const panel=p.locator('.modelThinking');
       const metrics=await p.evaluate(()=>window.previewMetrics);
-      const groups=await panel.locator('.thinkingText').count();
+      groups=await panel.locator('.thinkingText').count();
+      // Providers may emit public reasoning for only some model calls. Compare
+      // each visible group with the authorized result without logging its text.
+      const response=await p.request.get(url+'v1/runs/'+runId+'/result',{
+        headers:{Authorization:'Bearer '+process.env.CW_ADMIN_TOKEN},maxRedirects:0
+      });
+      assert.equal(response.status(),200);
+      const result=await response.json();
+      assert.equal(result.run.runId,runId);
+      assert.ok(!result.reasoningIncomplete);
+      const expectedGroups=new Set(result.reasoning.filter(item=>item.text).map(item=>item.step));
+      assert.equal(groups,expectedGroups.size);
       console.log('provider segments',groups,'DOM batches',metrics.batches,'first ms',Math.round(metrics.first),'live',!!metrics.live);
-      assert.ok(metrics.live&&metrics.batches>1&&groups===2);
+      assert.ok(metrics.live&&metrics.batches>1&&groups>0);
       assert.equal(await panel.evaluate(n=>n.open),false);
       await panel.locator('summary').click();assert.equal(await panel.evaluate(n=>n.open),true);
       await timeline.locator('summary').click();
@@ -138,7 +151,6 @@ async function shot(p,name){
     }else assert.equal(await p.locator('.modelThinking:visible').count(),0);
     await p.setViewportSize({width:390,height:844});await fits(p);if(!thinking)await shot(p,'phone');
     assert.equal(await p.locator('#compose').evaluate(n=>getComputedStyle(n).position),'static');
-    const runId=(await p.innerText('#progress')).split(' · ')[1];
     await p.locator('#thread .bubble button').first().click();
     await p.waitForSelector('#source[open]');assert.ok((await p.innerText('#excerpt')).includes('演练制度'));
     if(thinking){
@@ -152,7 +164,7 @@ async function shot(p,name){
       await p.fill('#studioRunId',runId);
       await p.click('#studioReplay');
       await p.locator('#studioThinking .modelThinking[data-state=settled]').waitFor();
-      assert.equal(await p.locator('#studioThinking .thinkingText').count(),2);
+      assert.equal(await p.locator('#studioThinking .thinkingText').count(),groups);
       assert.equal(await calls()-before,1);
       await p.click('#nav [data-go=models]');
       await p.locator('#modelList button').filter({hasText:'line-chat@2'}).first().click();

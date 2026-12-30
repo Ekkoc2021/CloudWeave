@@ -17,7 +17,7 @@ async function test(browser) {
     await page.goto(base+path);
     await page.fill('#token',token);
     await page.click('#login button');
-    await visible('#nav');
+    await visible(page.viewportSize().width < 768 ? '#toggleNav' : '#nav');
     assert.equal(await page.inputValue('#token'),'');
   }
   const click = id => page.click(id);
@@ -44,13 +44,14 @@ async function test(browser) {
       await page.waitForFunction(() => document.querySelector('#key').value === 'assistant');
     } else await fill('key','assistant');
     await fill('name','青禾宽带助手');
+    await click('#expandAll');
     await fill('description','按业务手册查询升级代号，并查看回答出处。');
     await page.selectOption('#mode','RAG');
     await fill('knowledgeBase','manual');
     await fill('instructions','简短回答。缺少依据时拒答。');
     await fits();
     const publish = async () => {
-      await click('#settings button[value=publish]');
+      await click('button[form=settings][value=publish]');
       await visible('#home');
     };
     await publish();
@@ -61,12 +62,12 @@ async function test(browser) {
     await fill('name','青禾宽带助手二版');
     await publish();
     console.log("PASS publish");
-    await visible('.card h2:text("青禾宽带助手二版")');
+    await visible('.card h3:text("青禾宽带助手二版")');
     await card.getByText('编辑').click();
     await click('#history button');
     await visible('#notice:text("已切换线上版本")');
     await click('nav [data-go=home]');
-    await visible('.card h2:text-is("青禾宽带助手")');
+    await visible('.card h3:text-is("青禾宽带助手")');
     console.log('PASS two live versions + rollback');
     await click('#logout');
     await visible('#entry');

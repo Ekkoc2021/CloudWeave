@@ -36,6 +36,7 @@ async function mock(page, errors) {
       }
       const admin=req.headers().authorization==='Bearer admin';
       if(p==='/v1/me') return json({admin,role:admin?'OWNER':'VIEWER',user:'worker',project:'lab'});
+      if(p==='/admin/agents') return json([]);
       if(p==='/v1/agents') return json({items:[
         {name:'助手',agentKey:'answer',mode:'RAG'},{name:'裁判',agentKey:'judge',mode:'CHAT'}]});
       assert.ok(admin);

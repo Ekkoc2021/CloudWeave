@@ -85,6 +85,7 @@ async function check(browser){
   await ready('hits small:has-text("型号或编号不符")');
   assert.match(await p.innerText('#hits'),/0 个命中/);
   await mobile();
+  await click('toggleNav');
   await click('nav [data-go=edit]');
   await fill('key',id);
   await fill('name','光纤助手');
@@ -93,10 +94,11 @@ async function check(browser){
   await fill('knowledgeBase',id);
   await select('retrievalRef',id+'@1');
   await fill('instructions','依据资料回答并引用来源。');
-  await click('settings button[value=publish]');
+  await p.click('button[form=settings][value=publish]');
   await ready('home');
   const agent=await p.request.get(root+'/admin/agents/'+id,{headers});
   assert.equal((await agent.json()).spec.retrievalRef,id+'@1');
+  await click('toggleNav');
   await click('nav [data-go=kb]');
   const doc='#documents .row:has-text("'+id+'/one")';
   await p.click(doc+' button');

@@ -187,7 +187,7 @@ def history():
         for i in range(4):
             old=memory.turn(agent,"INDEX_MARK 城域专线 CWM20"+str(i))
             latest=memory.turn(agent,"本轮只用新消息",old)
-            query="MEMORY_READ 城域专线"+("" if test=="FALLBACK" else " INDEX_MARK")
+            query="MEMORY_READ 城域专线"+(" ROUTE_DOWN" if test=="FALLBACK" else " INDEX_MARK")
             t=time.monotonic()
             result=memory.turn(agent,query,latest)
             elapsed=round((time.monotonic()-t)*1000)
