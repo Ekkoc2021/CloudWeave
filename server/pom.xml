@@ -118,6 +118,7 @@
                     <include>identity-federation.html</include>
                     <include>guide.html</include>
                     <include>telecom-preview.html</include>
+                    <include>telecom-identity.html</include>
                     <include>quality-center.html</include>
                     <include>telecom-cases.html</include>
                     <include>evaluation-start.html</include>

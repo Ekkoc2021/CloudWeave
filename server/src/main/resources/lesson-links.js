@@ -10,6 +10,7 @@
     "/learn/identity-federation.html",
     "/learn/guide.html",
     "/learn/telecom-preview.html",
+    "/learn/telecom-identity.html",
     "/learn/quality-center.html",
     "/learn/telecom-cases.html",
     "/learn/evaluation-start.html",

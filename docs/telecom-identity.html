@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>从开通账号到查单回执 · CloudWeave 专线实训</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182f46;background:#f4f7fa;font:16px/1.78 system-ui,"Microsoft Yahei",sans-serif;overflow-wrap:anywhere}
+main{max-width:1112px;margin:auto;padding:0 22px 70px}nav,nav div,.actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap}nav{justify-content:space-between;padding:22px 0;font-size:14px}
+a{color:#096763;text-underline-offset:4px}a:hover{color:#1660b5}b,strong{color:#153657}nav b{font-size:18px;letter-spacing:-.5px}
+nav b:before{content:"";display:inline-block;width:15px;height:15px;background:#178779;box-shadow:5px -4px #9ae0cf;border-radius:4px;transform:rotate(20deg);margin-right:13px}
+header{background:radial-gradient(ellipse at 100% 0,#145967,transparent 57%),#102c45;padding:clamp(23px,4.9vw,56px);border-radius:24px;color:#e6f5f3;position:relative}
+header small,.num{font:bold 12px/1.6 ui-monospace,monospace;letter-spacing:2px;color:#7bdfcc}h1,h2,h3{line-height:1.32;margin:12px 0}h1{font-size:clamp(30px,4.6vw,53px);color:white;letter-spacing:-1px}header p{max-width:690px;color:#ccdae5}
+header a,button{padding:10px 17px;border:0;border-radius:10px;text-decoration:none;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+header a{background:#adf2d8;color:#113849}header a+a{background:#284962;color:white}header a:hover{color:white;background:#1e736c}
+.route{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.route li{position:relative;padding:17px 12px 13px;border-radius:12px;background:#fff1;border:1px solid #ffffff2e}
+.route li:not(:last-child):after{content:"→";position:absolute;right:-15px;top:40%;color:#b8f2df;font-size:15px}
+.route b,.route span{display:block;color:white}.route span{font-size:13px;color:#bdd9eb}.route li:last-child{background:#167568}
+section{padding:34px 0 0}.num{display:block;color:#167469}h2{font-size:clamp(23px,3.4vw,31px)}h3{font-size:18px}p{margin:9px 0 15px}code{background:#eaf1f8;color:#153c63;border-radius:5px;padding:2px 5px;font: .9em/1.6 ui-monospace,Consolas,monospace}
+article,details,.lab,.sheet{background:#fff;border:1px solid #dde6ee;border-radius:16px;padding:20px;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 0}
+article p:last-child{margin-bottom:0}article h3{margin-top:0}article small,footer{color:#5b6c7d}
+aside{border-left:4px solid #228476;background:#e4f4ef;padding:15px 19px;border-radius:0 12px 12px 0;margin:16px 0}
+.warn{border-color:#c48b27;background:#fff4dd}ol.steps{counter-reset:point;list-style:none;padding:0;margin:0}
+.steps li{padding:16px 0 16px 46px;position:relative;border-bottom:1px solid #e8edf2}
+.steps li:last-child{border:none}.steps li:before{counter-increment:point;content:counter(point);position:absolute;left:0;top:18px;color:#196c63;background:#e2f4ee;border-radius:50%;width:30px;text-align:center;font-weight:bold}
+.lab{background:#112e47;color:#eaf1f8;border:0}.lab .actions{gap:8px}.lab button{color:#e1edf5;background:#254760}.lab button[aria-pressed=true]{background:#a9edd7;color:#123735}button:focus-visible,a:focus-visible{outline:3px solid #eeaa48}
+#path{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 12px}#path span{flex:1 1 100px;padding:9px;border-radius:9px;text-align:center;background:#2c4357;color:#bad0df;font-size:14px}
+#path .yes{color:#bdffe9;background:#13695f}#path .stop{background:#834727;color:#ffedd2}#verdict{color:#b8ffe3}#why{margin-bottom:0}
+summary{cursor:pointer;color:#153657;font-weight:bold}details{padding:15px 19px;margin-bottom:8px}
+details[open] summary{margin-bottom:8px}.compare{display:grid;grid-template-columns:64px 1fr;gap:12px}
+.compare b{padding-top:3px}.compare i{display:block;color:#fff;background:#176d67;font-style:normal;padding:3px 12px;border-radius:5px;font-size:14px;white-space:nowrap}
+.compare i:first-of-type{width:60%;background:#466580}.compare i:nth-of-type(2){width:86%}.compare i:last-of-type{width:100%}
+.tag{display:inline-block;font:bold 13px/1.8 monospace;color:#145a51;background:#def1ea;border-radius:6px;padding:1px 9px;margin-right:8px}
+footer{margin-top:28px;font-size:14px}
+@media(max-width:760px){main{padding:0 13px 44px}.grid,.route{grid-template-columns:1fr}.route li:not(:last-child):after{content:"↓";top:auto;bottom:-19px;right:50%}.route li{padding:9px 14px}.route b,.route span{display:inline;margin-left:9px}.route{gap:15px}nav,nav div,.actions{gap:10px}.sheet,article,.lab{padding:15px}}
+</style>
+</head><body><main>
+<nav><b>CloudWeave</b><div><a href="learn.html">学习门户</a><a href="#try">权限推演</a><a href="#compare">开源对照</a><a href="#talk">面试复盘</a></div></nav>
+<header><small>FIELD LAB　/　69　·　政企专线保障</small>
+<h1>一张工单，三个人，谁来执行？</h1>
+<p>政企客户追问主链路何时恢复。坐席需要查进度，网运值班员需要复核工单号。沿着一次只读查询，理解部门、角色、身份凭据和工具审批各自解决的问题。</p>
+<div class="actions"><a href="http://127.0.0.1:8186/">打开本机平台 ↗</a><a href="#steps">照着做一遍 ↓</a></div>
+<ol class="route"><li><small>01</small><b>管理员分权</b><span>只给一个项目</span></li><li><small>02</small><b>坐席申请</b><span>绑定本次输入</span></li><li><small>03</small><b>网运复核</b><span>只批准这次查单</span></li><li><small>04</small><b>坐席确认</b><span>执行前再验权限</span></li><li><small>05</small><b>工具回执</b><span>结合手册作答</span></li></ol></header>
+<section><span class="num">01　/　组织与边界</span><h2>部门说明归属，项目角色决定能做什么</h2>
+<p>本机演练租户为「华东电信运营分公司」<code>legacy</code>，项目为「政企专线保障中心」<code>line-a</code>。公司、人员与业务数据均为虚构。保留旧标识，原发布、知识库与 API 路径不变。</p>
+<div class="grid">
+<article><small>平台级　·　开通与回收</small><h3>超级管理员　<code>platform-admin</code></h3>管理账号、组织、租户和角色。进入项目时具有 OWNER 权限。日常查单用独立业务账号，避免高权限掩盖授权错误。</article>
+<article><small>政企客户部 / 专线服务台</small><h3>林晓　<code>line-seat</code></h3>专线坐席 <code>line-operator</code>，基于 VIEWER。只使用专线助手、三篇制度、三张工单，最多同时运行两次。不能审批或发布。</article>
+<article><small>网络运行维护部 / 值班复核组</small><h3>陈远　<code>line-reviewer</code></h3>专线独立审批人 <code>line-auditor</code>，基于 REVIEWER。只看指定应用与工单的调用待审和历史。不能查知识库、发起对话、执行或改配置。</article>
+<article><small>政企客户部 / 专线服务台</small><h3>周宁　<code>line-trainee</code></h3>见习坐席，初始未授予项目权限。和林晓属于同一部门。适合亲手做开通与撤权练习，不用改动已有坐席。</article>
+</div>
+<p><b>应用范围</b>　<code>telco-line-desk</code>。<b>文档范围</b>　<code>telco-line-guide</code> 下的 outage、degraded、restored。<b>工具范围</b>　<code>telco_lookup_ticket</code> 只读查证 WO-2026-001、002、003 三张合成工单。单人审批，策略有效期 900 秒，以页面实际截止时间为准。</p>
+</section>
+<section id="steps"><span class="num">02　/　上手练习</span><h2>先看没有权限的样子，再开通</h2>
+<aside>Windows 本机打开 <code>%LOCALAPPDATA%\CloudWeave\preview</code>。双击 <code>Open-Line.cmd</code> 可直接打开管理、坐席、审批三组窗口，预填 002，停在发送前。手动体验可开独立窗口访问首页，使用下方对应的复制密码脚本。请勿在共享电脑留存剪贴板；改密后旧脚本不会自动更新。冷启动沿用原有预览库和 SSH 隧道。</aside>
+<div class="sheet"><ol class="steps">
+<li><b>先登录见习坐席。</b>用 <code>Copy-TraineePassword.cmd</code>，账号 <code>line-trainee</code>。首次只能看到“还没有可进入的项目”。若已做过练习，在「角色与授权」核对现有授权。</li>
+<li><b>换超级管理员开通。</b>用 <code>Copy-PlatformPassword.cmd</code> 登录。进入「成员管理」，周宁一行点击「授权」，选「政企专线保障中心」和「专线坐席 · line-operator」，核对 1 个应用、3 篇文档、3 个工具对象，勾选启用并保存。内置「使用者」默认没有助手范围。</li>
+<li><b>提交查询。</b>见习坐席点身份中心的「刷新」再进入项目，或直接用林晓和 <code>Copy-SeatPassword.cmd</code>。打开专线工单助手，点击「开始对话」，填 <code>WO-2026-002</code>，输入「请查询专线工单进度，说明故障通报时限和下一步建议。」发送后保留窗口，记下申请号。</li>
+<li><b>独立复核。</b>陈远用 <code>Copy-ApproverPassword.cmd</code> 登录并进入项目，自动进入「审批中心 → 调用待审」。点页面「刷新」，逐项核对申请号、申请人 <code>u.line-trainee</code> 或 <code>u.line-seat</code>、工具和工单，填写依据，点「同意调用」并确认。只处理自己本轮的合成申请。保留登录。</li>
+<li><b>坐席执行。</b>回原对话点「刷新审批状态 → 执行已批准的请求」。002 应有丢包、备路承载、LAB 回执号与制度引用。30 分钟是本演练首次通报时限，不代表 30 分钟内修复。通报制度来自知识库，工单实时状态来自工具。审批人在「调用记录」核对结果。</li>
+<li><b>收回权限。</b>管理员在「角色与授权 → 项目成员」调整周宁的授权，取消启用，保存。旧项目票据应失效，刷新身份中心后项目消失。若要再练，重新启用，重新进入项目。只改周宁，不停用整个租户。</li>
+</ol></div>
+<aside class="warn"><b>查不到待审？</b> 先看是不是本人申请、已经投票、超出应用或对象范围、过期，或应用已换版本。用页面内的刷新按钮。浏览器整页刷新会丢失内存中的请求。批准后若退出审批账号、授权被撤销或改了输入，请核对后重新申请。管理员重置密码后请走正常改密流程。</aside>
+</section>
+<section id="try"><span class="num">03　/　五种结果</span><h2>猜一猜，哪一步会停？</h2>
+<p>离线模拟，不调用工具和模型。每次只改变一个条件。</p>
+<div class="lab"><div class="actions" id="cases"></div><div id="path"></div><div aria-live="polite"><b id="verdict"></b><p id="why"></p></div></div>
+</section>
+<section><span class="num">04　/　Java 实现</span><h2>同一个人可以有两种凭据，投票仍然只能算一次</h2>
+<div class="grid"><article><h3>身份中心和业务 API 两条入口</h3>
+<p><code>/identity/login</code> 创建平台会话，<code>/identity/enter</code> 根据启用状态和项目授权签发项目票据，业务 API 只收业务凭据。普通成员在项目中为 <code>u.账号</code>。</p>
+<p>旧的「使用项目令牌」和业务端 <code>Authorization: Bearer …</code> 继续走原通道。原 <code>maintainer</code> 和 <code>line-reviewer</code> 的密钥、角色、到期日都保留。</p></article>
+<article><h3>同名只是线索，要证明两边都是本人</h3>
+<p>给已有同名成员分配审批角色时先阻止进入。本人完成平台登录后，项目卡片「核验原审批身份」使用有效的同项目同名管理员成员密钥做一次证明。已在本机完成，不需要再次粘贴。</p>
+<p>绑定只记录项目内的复核人标识。角色的工单范围不得超过原对象授权。新票据仍是 REVIEWER，旧令牌仍为 ADMIN。两者对同一申请投票时使用相同复核人标识。</p></article></div>
+<aside class="warn"><b>离职检查需覆盖两条通道。</b> 停用密码账号或撤销项目授权不会注销原 API 密钥。原管理员令牌仍有项目管理能力，勿分发给坐席。需要彻底回收时还要在项目「访问权限」停用原成员或按用途轮换密钥。绑定后的审批权限依赖原成员仍启用且范围覆盖；旧密钥到期只影响该密钥的后续认证。</aside>
+<details><summary>从哪个类开始读？</summary>
+<p>先看 <code>identity/ReviewerLinkApi</code> 的双凭据核验和版本条件更新，再看 <code>WorkspaceDirectory</code> 保存授权及票据失效、<code>WorkspaceAccess</code> 查询实际范围和 <code>Security</code> 的接口白名单。</p>
+<p>再读 <code>tool/InvocationStore.list</code>，先过滤应用与对象再取最近 100 条。<code>ToolApprovals.decide</code> 再校验项目、审批人、版本与已投票人。<code>InvocationFence</code> 在执行前重新解析凭据，核实有效票数和原始输入。双人策略仍须至少一位 OWNER，联合对象需 OWNER。</p></details>
+<details><summary>为什么没有统一给审批人管理员权限？</summary>
+<p>隐藏菜单挡不住直接 API 调用。审批人只需要查看与决定指定申请。服务端把复核范围与调用范围分开，默认关闭其他业务接口。管理员只在授权和项目治理环节使用高权限。</p></details>
+</section>
+<section><span class="num">05　/　测试证据</span><h2>现场核对一次回执，再看策略成本</h2>
+<div class="grid"><article><small>本机真实模型 · 合成工单 001 · 单次观察</small>
+<h3>4.626 秒　/　执行确认到页面终态</h3>
+<p>浏览器先验证同部门两人没有项目。管理员从页面给林晓授权。林晓申请，陈远在 390px 宽界面同意。提交后、批准后工具调用增量均为 0，手动执行后增量为 1。真实模型输出包含 001、全阻、LAB 回执和引用 [1]。</p>
+<p>复用现有 DeepSeek 与向量模型配置。只读合成 MCP，未接触企业工单系统。未记录模型思考文本、访问凭据或客户数据。</p></article>
+<article><small>隔离回归 · 模拟模型与工具 · 到终态中位数</small><h3>多一次决定，多一次鉴权和留痕</h3>
+<div class="compare"><b>自动</b><i>409.53 ms</i><b>单人</b><i>582.88 ms</i><b>双人</b><i>676.52 ms</i></div>
+<p>从请求开始到受理的中位数分别为 60.84、243.87、305.70 ms。每种策略预热 1 次、交错计时 9 次，脚本立即复核，不计人工排队。该对比涵盖不同 HTTP 往返数，无法据此估算生产并发或真实人工等待。</p></article></div>
+<details><summary>复现、自测和审查边界</summary>
+<p>Java 21、PostgreSQL 16，空库迁移和原 V36 预览库升级到 V37。后端 605 项通过。隔离回归见 <code>scripts/reviewer_identity_check.py</code>、<code>tool_approval_check.py</code>、<code>workspace_identity_check.py</code>。覆盖伪造绑定、范围外对象、双通道投票、撤权后零外调、5 路重试只执行一次和原 JSON/SSE 接口。</p>
+<p>本机用 <code>scripts/telecom_accounts.py</code> 核对配置，<code>scripts/telecom_password_lab.cjs --check</code> 验证独立窗口。<code>--execute-synthetic</code> 会产生一笔真实模型费用，仅用于已授权的本机演练。默认打开窗口不自动提交或审批。证据见 <a href="verification/telecom-identity.json">验证摘要</a>。</p>
+<p>测试窗口由同一人操作，验证的是账号隔离。真实值班交接、企业目录停权、企业工单及生产并发需另验。</p></details>
+</section>
+<section id="compare"><span class="num">06　/　开源项目对照</span><h2>把这套流程交给真实生产线，还差哪几步？</h2>
+<p>对照的是公开代码和文档中的具体能力。以下为建议优先级和验收条件，尚未作为新功能交付。开源组件替换之前需要核对许可证、数据边界与运维成本。</p>
+<div class="grid">
+<article><h3><span class="tag">P0</span>人员离职与双通道回收</h3>
+<p>现有 OIDC、LDAP、MFA、手动目录同步和账号停用。目录未返回的成员不会自动删除，密码停用与旧密钥撤销也是两件事。参考 <a href="https://github.com/open-webui/docs/blob/main/docs/features/authentication-access/auth/scim.mdx">Open WebUI 的 SCIM 用户和组同步</a>。</p>
+<p><b>先补</b>　列出个人账号、项目授权、关联成员、委托和独立服务账号。支持离职预览、一键停用人员凭据、差异复核。目录缺页不得批量停用。</p>
+<small>验收　模拟离职后，旧会话、票据和个人令牌均被拒绝，未关联的服务账号照常工作。重复事件不能二次变更。</small></article>
+<article><h3><span class="tag">P0</span>待审提醒、超时与交接班</h3>
+<p>现有待审、拒绝、过期、审计和工作流人工节点。工具待审仍需主动刷新。参考 <a href="https://docs.dify.ai/en/self-host/use-dify/nodes/human-input">Dify 人工输入</a> 与 <a href="https://github.com/langgenius/dify/blob/main/api/tasks/human_input_timeout_tasks.py">超时任务</a>。</p>
+<p><b>先补</b>　接入值班表，配置站内提醒、提前量和升级路径。通知仅带申请号和登录入口，打开后重查授权。用事务发件箱去重、重试和记录投递结果。</p>
+<small>验收　模拟当班人离线、重复投递和交班。过期不得自动放行，转派不能绕过对象权限或双签。</small></article>
+<article><h3><span class="tag">P1</span>改权限前预演影响</h3>
+<p>已有权限预检、按项目授权、精确对象校验和自动回归。缺少管理员可维护、随角色版本执行的人员 × 动作 × 资源用例集。参考 <a href="https://openfga.dev/docs/modeling/testing">OpenFGA 的模型测试</a> 与 <a href="https://github.com/openfga/cli">CLI</a>。</p>
+<p><b>先补</b>　存储允许和拒绝样例，用现有 Java 授权逻辑计算变更前后差异。先复用 Actor 和审批校验，复杂跨组织委托出现后再评估外置权限引擎。</p>
+<small>验收　把审批角色误改为管理员，发布前列出新增可见资源、受影响成员和失败样例。</small></article>
+<article><h3><span class="tag">P1</span>制度更新自动同步</h3>
+<p>已有 PDF 和文本解析、预览、异步入库、混合检索、重排和证据校验。运营商制度库仍需持续追踪变更和删除。参考 <a href="https://github.com/infiniflow/ragflow/blob/main/docs/guides/data_source/add_to_knowledge_base_and_sync.md">RAGFlow 数据源同步</a>。</p>
+<p><b>先补</b>　先接一个只读文档源，记录源版本、水位、删除标记和失败重试。同步批次必须保留项目与原文访问边界。</p>
+<small>验收　替换通报制度后新问答引用新版，撤回文档不再参与检索，失败批次可重放且不重复入库。</small></article>
+<article><h3><span class="tag">P1</span>提示词级回归和归因</h3>
+<p>已有应用发布版本、评测中心、外部 OTLP 导入和回归门禁。应用版本包含多种变化，不能直接证明是哪些提示词改动带来的改善。参考 <a href="https://langfuse.com/docs/prompt-management/features/link-to-traces">Langfuse 提示词与追踪关联</a>。</p>
+<p><b>先补</b>　为模板单独记录版本和摘要，按运行号关联模板、模型、知识快照、检索参数及评分。复用评测中心做固定变量回放。</p>
+<small>验收　固定模型、文档和题集，只变更提示词，能比较通报时限错答率、引用、延迟与单次成本，可回滚。</small></article>
+<article><h3><span class="tag">P2</span>纠错后重新申请</h3>
+<p>现有工具审批支持同意和拒绝，工作流另有检查点。参考 <a href="https://docs.langchain.com/oss/python/langchain/human-in-the-loop">LangChain 人工介入与参数编辑</a>。本场景中由审批人直接改工单再执行会让申请依据失真。</p>
+<p><b>可选</b>　增加退回补充说明。把建议参数给申请人确认，派生新申请，保留新旧参数差异和关联号。旧审批不得沿用。</p>
+<small>验收　把 001 换成 002 后只能走新一轮授权。旧申请无法触发新对象，重复提交仍只查一次。</small></article>
+</div></section>
+<section id="talk"><span class="num">07　/　面试复盘</span><h2>把技术决定讲成业务结果</h2>
+<article><p>“我们接入政企专线坐席时，原复核人持有项目管理员令牌。直接复制权限会让复核人同时能改应用，另建一个无关联账号又可能让同一个人投两票。我们保留旧 API，给网页单独设限定应用和工单的审批角色，用两边的有效凭据绑定复核人。提交、审批、执行分开计数。实测批准时外调为 0，坐席确认后才查 1 次。另一次测试在批准后撤权，调用被拦住。现阶段仍需把个人令牌纳入离职处置，并补齐交接班通知。”</p></article>
+<details><summary>追问一　为什么不用部门直接授权？</summary>同部门有正式坐席和见习人员。人员归属变化不应直接扩大数据范围。用项目内角色约束资源，用审批限制某一次动作。</details>
+<details><summary>追问二　审批和最终业务成功有什么区别？</summary>审批只说明满足本次调用条件。还要验证运行状态、工具回执、引用是否匹配。将来接写接口还需独立幂等号、结果对账和补偿，不能把模型的文字当成成功凭证。</details>
+<details><summary>追问三　为什么不一开始就引入独立权限服务？</summary>当前主要是一个用户在一个项目内的一种角色，加精确资源范围。新增远程权限服务需处理额外往返、一致性和故障拒绝。先积累权限样例与实际组织关系，再用相同用例和负载比较。</details>
+</section>
+<footer><a href="identity-workspaces.html">回顾租户和项目边界</a>　·　<a href="telecom-preview.html">原令牌流程</a>　·　<a href="interview.html">面试实训</a></footer>
+</main>
+<script>
+const scenarios=[
+ ['正常执行',5,'一次只读调用','申请、审批与执行分别留痕。只有坐席明确确认后才能访问下游。'],
+ ['只进部门',1,'无法进入项目','组织归属没有带来项目授权。管理员给账号分配专线坐席角色后，再从身份中心进入。'],
+ ['越范围查 004',2,'不允许申请','工单不在工具对象清单内。即使能打开助手，也不能查询清单之外的工单。'],
+ ['换令牌再投票',3,'第二票不算','双人审批按复核人去重。绑定的密码账号与旧密钥代表同一个人。还需要另一位满足条件的项目所有者。'],
+ ['批准后撤权',4,'执行被拦截','申请依旧可供审计，执行前重新检查复核人票据。已撤权无法通过检查，工具调用增量为零。']
+];
+const by=id=>document.getElementById(id);
+const steps=['密码登录','进入项目','提交申请','独立复核','确认执行'];
+function show(index){
+  const [,count,result,info]=scenarios[index];
+  Array.from(by('cases').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index?'true':'false'));
+  by('path').replaceChildren(...steps.map((label,i)=>{
+    const node=document.createElement('span');
+    node.className=i<count?'yes':i===count?'stop':'';
+    node.textContent=(i<count?'通过 · ':i===count?'停止 · ':'等待 · ')+label;
+    return node;
+  }));
+  by('verdict').textContent=result;
+  by('why').textContent=info;
+}
+scenarios.forEach(([name],i)=>{
+  const b=document.createElement('button');
+  b.textContent=name;
+  b.onclick=()=>show(i);
+  by('cases').append(b);
+});
+show(0);
+</script></body></html>

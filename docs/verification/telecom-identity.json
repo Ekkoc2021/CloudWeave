@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-31",
+  "baseline": "c9768e5",
+  "environment": {
+    "java": "21.0.8",
+    "postgres": "pgvector pg16",
+    "dockerCpuLimit": 1.2,
+    "dockerMemoryMiB": 768,
+    "data": "synthetic only",
+    "note": "资源上限仅指临时数据库，应用与 Chrome 在 Windows 本机运行"
+  },
+  "packages": {
+    "business": "a04b02b328bfde7cb8d1238b79be8cf73e1050a176011d8ffdd18b9f195f4f81",
+    "portal": "78a967be61101d48ea58da357c93d41902043efdc48defc7ed4d0c616dddfe4e",
+    "identicalClassAndStaticEntries": 972
+  },
+  "maven": {
+    "tests": 605,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "checks": [
+    {
+      "script": "reviewer_identity_check.py",
+      "exitCode": 0,
+      "wallSeconds": 3.56,
+      "package": "business"
+    },
+    {
+      "script": "tool_approval_check.py",
+      "exitCode": 0,
+      "wallSeconds": 20.28,
+      "package": "business"
+    },
+    {
+      "script": "remediation_check.py",
+      "exitCode": 0,
+      "wallSeconds": 4.2,
+      "package": "business"
+    },
+    {
+      "script": "workspace_check.cjs",
+      "exitCode": 0,
+      "wallSeconds": 5.08,
+      "package": "business"
+    },
+    {
+      "script": "identity_ui.cjs",
+      "exitCode": 0,
+      "wallSeconds": 8.42,
+      "package": "business"
+    },
+    {
+      "script": "workspace_identity_check.py",
+      "exitCode": 0,
+      "wallSeconds": 3.44,
+      "package": "business"
+    },
+    {
+      "script": "quality_api_ui.cjs",
+      "exitCode": 0,
+      "wallSeconds": 9.38,
+      "package": "business"
+    },
+    {
+      "script": "api_delivery_check.py",
+      "exitCode": 0,
+      "wallSeconds": 6.24,
+      "package": "business"
+    },
+    {
+      "script": "api_delivery_ui.cjs",
+      "exitCode": 0,
+      "wallSeconds": 8.86,
+      "package": "business"
+    },
+    {
+      "script": "reviewer_identity_check.py",
+      "exitCode": 0,
+      "wallSeconds": 3.12,
+      "package": "portal"
+    },
+    {
+      "script": "learning_delivery.cjs",
+      "exitCode": 0,
+      "wallSeconds": 9.46,
+      "package": "portal"
+    }
+  ],
+  "strategy": {
+    "scope": "临时库与回环模拟模型、MCP。轮换顺序，1 次预热后每组 9 次。脚本即时处理审批，无人工排队。P95 取最大样本。仅保留脚本输出的汇总。",
+    "unit": "ms",
+    "order": [
+      "startToAccepted",
+      "startToTerminal"
+    ],
+    "summary": {
+      "AUTO": [
+        {
+          "p50": 60.84,
+          "p95": 86.04
+        },
+        {
+          "p50": 409.53,
+          "p95": 452.27
+        }
+      ],
+      "SINGLE": [
+        {
+          "p50": 243.87,
+          "p95": 299.53
+        },
+        {
+          "p50": 582.88,
+          "p95": 648.23
+        }
+      ],
+      "DUAL": [
+        {
+          "p50": 305.7,
+          "p95": 382.63
+        },
+        {
+          "p50": 676.52,
+          "p95": 978.85
+        }
+      ]
+    }
+  },
+  "live": {
+    "package": "business",
+    "browser": "Chrome",
+    "identity": "three isolated browser contexts",
+    "api": "DeepSeek + synthetic read-only MCP",
+    "workOrder": "WO-2026-001",
+    "requester": "u.line-seat",
+    "reviewer": "line-reviewer",
+    "deltaCallsAfterRequest": 0,
+    "deltaCallsAfterApproval": 0,
+    "deltaCallsAfterExecution": 1,
+    "confirmToTerminalMs": 4626,
+    "observations": 1,
+    "checks": [
+      "completed",
+      "LAB receipt",
+      "ticket number",
+      "全阻",
+      "retrieval",
+      "citation [1]"
+    ]
+  },
+  "limits": [
+    "没有企业工单或客户数据",
+    "同一操作者的多会话模拟",
+    "不推算生产容量与真实排队时延"
+  ]
+}
