@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跟一张工单读懂 Agent · CloudWeave</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#15304a;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:1120px;margin:auto;padding:0 28px}header{background:linear-gradient(120deg,#122f49,#105456);color:white;padding:32px 0 44px}
+nav,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{font-size:14px}nav b{letter-spacing:.7px}a{color:#1d549d;text-underline-offset:4px}header a{color:#b7ffec}
+h1{font-size:clamp(26px,4vw,39px);line-height:1.3;letter-spacing:-1px;margin:30px 0 10px}p{margin:8px 0}header p{color:#d6e7f3;max-width:810px}
+h2,h3{margin:0 0 10px;line-height:1.4}h2{font-size:23px}h3{font-size:17px}main{padding-bottom:56px}
+small,.muted,li p{font-size:14px;color:#536b80}.panel,aside,article{background:white;border:1px solid #dce5ed;box-shadow:0 3px 8px #10223604;border-radius:16px;min-width:0;padding:25px}
+.panel{margin:20px 0}.row button,button{appearance:none;border:1px solid #ccd8e3;background:#fff;color:#184061;border-radius:9px;padding:8px 15px;cursor:pointer;font:600 14px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+button:hover{background:#eff7fc}button:disabled{opacity:.48;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #ef9745;outline-offset:3px}
+button[aria-pressed=true],button.main{border-color:#006f64;background:#006f64;color:white}
+.actions{justify-content:flex-start;margin-top:13px}#scenario{background:#f0f7f8;border-radius:9px;padding:13px 17px;margin:16px 0 0}
+#progress{height:6px;width:100%;accent-color:#008375;margin-top:18px}#lane{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
+aside{padding:15px}aside strong{display:block;font-size:14px;margin:4px 9px 10px}
+#route{display:grid;gap:6px}#route button{background:none;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid transparent;padding:9px 10px;font-size:14px}
+#route button:hover{background:#f2f6fb}#route button[aria-current=step]{color:#006354;background:#edfaf5;border-color:#b3dece}
+#route i{font:700 13px/1.4 Consolas,monospace;border-radius:8px;background:#eef3fa;width:29px;height:29px;display:grid;place-items:center}
+#route [aria-current] i{background:#087367;color:white}#route button[data-done=yes] i{color:#01665b;background:#dcf5ec}
+#stage{color:#017465;font:700 13px/1.5 Consolas,monospace;letter-spacing:.7px;margin-bottom:10px}
+pre{background:#112f47;color:#d8ffef;white-space:pre-wrap;word-break:break-word;border-radius:11px;padding:17px 20px;font:14px/1.7 Consolas,monospace}
+#decision{border-top:1px solid #dce6ed;padding:18px 0 12px;margin-top:18px}#answers{display:grid;gap:9px;margin:12px 0}#answers button{text-align:left}
+#feedback:not(:empty){display:block;background:#fff4e6;color:#864b11;padding:12px 16px;border-radius:9px}
+#feedback[data-correct=yes]:not(:empty){background:#e7f7f1;color:#086654}
+#score{font-size:14px;color:#126957}#source{background:#edf3fa;border-radius:10px;padding:14px;margin-top:18px;font-size:14px}
+code{color:#245397;font:14px/1.7 Consolas,monospace}details{border-top:1px solid #dee8f1;margin-top:15px;padding-top:15px}summary{cursor:pointer;font-weight:650}
+li+li{margin-top:9px}ol{padding-left:22px}footer{padding:0 0 46px}#detail{scroll-margin-top:16px}
+@media(max-width:800px){#lane{grid-template-columns:1fr}#route{grid-template-columns:1fr 1fr}#route button{font-size:13px;padding:7px 4px;gap:6px}#route i{width:20px;flex-shrink:0;height:23px}aside{padding:10px}.panel,article{padding:17px}.wrap{padding:0 13px}body{font-size:15px}button{padding:8px 10px}}
+</style>
+</head>
+<body><header><div class="wrap">
+<nav><b>CloudWeave　/　运行实训</b><a href="learn.html">学习门户 ↗</a></nav>
+<h1>一张专线工单，为什么要问两次模型？</h1>
+<p>从 Java 后端熟悉的 Controller 出发，沿一笔请求走到队列、模型和工具。每一步都要做判断，选错可立即重试。</p>
+</div></header>
+<main class="wrap">
+<section class="panel">
+<div class="row"><h2>选择演练现场</h2><small>合成案例 · 离线推演 · 不会调用模型或写工单</small></div>
+<div class="actions" id="scenes">
+<button data-case="ok" aria-pressed="true">正常查询</button><button data-case="deny" aria-pressed="false">区域越权</button><button data-case="cut" aria-pressed="false">网络断开</button>
+</div><p id="scenario"></p>
+</section>
+<div id="lane">
+<aside><strong>执行路径</strong><div id="route"></div><progress max="10" value="0" id="progress" aria-label="本场景答对题数"></progress>
+<div id="score" role="status"></div></aside>
+<article id="detail"><div id="stage"></div>
+<h2 id="heading"></h2><p id="reason"></p><pre id="evidence"></pre>
+<div id="source"><b>在 IDE 里验证</b><br><code id="method"></code><p id="read"></p></div>
+<section id="decision"><h3 id="question"></h3><div id="answers"></div><output id="feedback" aria-live="polite"></output></section>
+<div class="row"><button id="prev">上一步</button><button class="main" id="next">下一步 →</button></div>
+</article></div>
+<section class="panel">
+<h2>现在换成你自己的一次运行</h2>
+<ol>
+<li>进入「Agent 工作台」。有管理权限且已配置对话模型时，选「生成专线演示草稿」。核对测试消息，先预检再确认发布。演示草稿用于报障信息收集，不会真的查工单。</li>
+<li>在已发布应用里发送一次合成消息。如果还想观察知识或工具步骤，使用已绑定相应能力且获准测试的应用。受控工具需原请求先申请、独立复核、原人确认。</li>
+<li>对话结束后点「跟着这次运行学原理」，也可从工作台点「按运行号复盘」。登录账号必须能查看这条运行的诊断信息。已关闭步骤通道的运行不会提供此入口。</li>
+<li>比较排队时间与各步耗时。真实运行可能只经过部分阶段。点击阶段名会定位本页对应原理，学习页不接收你的运行号、问题、回答或令牌。</li>
+</ol>
+<details><summary>为什么不能把每一步的时间直接算成模型延迟？</summary><p>读取 <code>governance/Operations.java → trace</code>。服务端用相邻步骤的时间差估计阶段耗时，包括调度、数据准备和收尾。要区分模型请求、网络等待与计费，应结合尝试、用量和连接观测。人工审批发生在运行提交前。</p></details>
+<details><summary>怎样在面试中复述？</summary><p>先说“工单号和区域同时受限”，再说“准入后才分配运行号”。工具返回成为下一轮的证据，模型据此组织答案。最后解释幂等键与事件游标的不同职责。用真实运行验证自己说过的每个环节。此页的步骤来自教学推演，不能当成企业上线记录。</p></details>
+</section>
+<footer class="row"><a href="guide.html#traceMap">沿运行号读源码</a><a href="quality-center.html#wire">接入 API 与断流恢复</a><a href="interview.html#incident">练习故障排查 ↗</a></footer>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+// Each decision keeps the symptom, implementation entry point and corrective explanation together.
+const nodes={
+ admit:['提交请求','运行接口','业务后端代表受限坐席发起一笔操作。平台先核对身份和发布版本，运行号由服务端生成。','POST /v1/agents/line-helper/runs\nIdempotency-Key: demo-21','runtime/RunApi.java → create','从 create 追到 RunStore，找到请求和幂等标识在哪里一起参与判断。','双击提交后业务后端应该怎么做？',['原身份、原请求、原幂等键核对','第二次换一个新键'],0,'同一个业务操作复用原键。另起新键会被理解为另一笔业务。'],
+ auth:['对象授权','安全检查','工具要同时核对工单和区域。所有者登记规则，服务端逐个检查区域成员。','工单 WO-21 ✓\n区域 west ✓','tool/JointAccess.java → check','顺着联合授权的维度读取，检查对象范围与工具参数来源。','缺少工单授权时能否让模型自行决定？',['可以，指令里写清楚就行','不可以，必须由代码校验'],1,'提示词不能授予访问权限。'],
+ deny:['阻断越权','安全检查','west 和 east 被放在同一个查询里。坐席有工单权限，缺少东区授权，必选工具不能执行。','/filter/regions/*\nwest ✓　east ×\n拒绝提交','tool/JointAccess.java → check','对照权限预演中的 JOINT_DENIED 和正式提交的拒绝结果。','能否把这次失败归因为向量模型不可用？',['不能，执行器尚未接到任务','可以，模型可能超时了'],0,'先确认是否真正创建了运行。这次失败发生在模型调用之前。'],
+ approval:['审批与确认','身份分离','假设这次授权需要审批。业务操作员先申请，另一位授权人员复核，原操作员再用相同输入确认执行。','TOOL_APPROVAL_REQUIRED\n申请 → 独立复核 → 原人确认','tool/ToolApprovals.java → authorize','向上查 RunStore.admit，核对提交时如何重新验证调用条件。','审批通过后能直接改查另一张工单吗？',['可以沿用批准记录','不能，原票据限定了请求范围'],1,'审批结果和请求绑定。改变业务对象需要重新验证。'],
+ queue:['等待调度','运行队列','运行先有身份和状态，执行器领取任务后才开始生成。排队久可能是工作线程忙，也可能是下游处理慢。','202 Accepted\nqueued → running','runtime/Worker.java → execute','先找 store.claim()，再看普通请求如何进入 runner.run。','排队明显变慢时，第一步做什么？',['增大模型最大输出','比较队列、在途数和执行时间'],1,'把排队与执行拆开，才能知道应该排查哪一段。'],
+ 'skill.match':['匹配技能','准备上下文','本例启用了技能路由。候选技能告诉模型如何处理抢修业务，模型仍要遵守授权边界。','prepare → 技能候选 → 专线抢修规范','skill/SemanticRouter.java → select','区分技能候选与工具候选。注意低分和降级规则。','Skill 能自行扩大可查工单的范围吗？',['可以，模型会参考规范','不能，实际权限由平台校验'],1,'技能提供业务规范。身份、权限和工具审批交给执行链路。'],
+ retrieval:['检索资料','企业知识','先查合成抢修手册，找到“未确认恢复时刻不得承诺”的规则。手册描述流程，不能说明工单现在的状态。','知识库 → 抢修规范 §3\n引用 [1]　没有预计恢复时刻','knowledge/RetrievalEngine.java → search','从查询准备、召回和证据检查，到 RagMode 对不足证据的处理。','还需要查询工单吗？',['需要，工单状态来自业务系统','不用，手册足够推出当前状态'],0,'知识库给规则，工具提供当前事实。分清数据的新鲜度。'],
+ generation:['第一次模型决策','Graph 条件边','模型建议查询工单。它提出调用并给出参数，工具执行前仍会核验。','prepare → generate\n建议调用 lookup_ticket','runtime/GraphRunner.java → generate','查看 generate 后的条件边和模式实现。只有需要继续的调用才进入下一轮。','模型输出工具名是否说明业务系统已经查询成功？',['是，屏幕上可以直接显示已派单','否，还要核查调用和返回'],1,'意图、尝试、回执是三件事。'],
+ 'tool.search':['发现工具','工具范围','应用启用了动态工具发现，候选集由授权与当前任务共同限定。检索命中不会自动执行。','搜索候选 → lookup_ticket\n范围限于这个应用可用的工具','tool/ToolCatalog.java → search','对照 allowed 与 search，区分可用工具、搜索命中和实际回调。','检索到工具后应该检查什么？',['调用对象与参数是否获准','相似度够高就能执行'],0,'相关性不足以证明有权执行。'],
+ tool:['读取工单','受控工具','授权已核实，合成业务服务返回处理中，预计恢复时刻为空。执行器将这份结果交给下一轮生成。','工具查询 1 次\nstatus = PROCESSING\nrepairTime = null','tool/AgentMode.java → generate','沿 callback.call 看工具返回如何参与后续对话，留意工具调用上限。','为什么还要再问一次模型？',['为了再次调用同一工具','让模型依据回执组织用户能理解的回复'],1,'本例第二次生成负责表达结果，不等于执行了第二次业务操作。'],
+ quality:['第二次生成与核验','输出检查','模型根据工单状态和手册写出回答。执行模式可以检查证据、必调工具及输出契约，有的应用还会配置质量评判。','generate → verify\n“工单正在处理中，暂未确认恢复时间。”','runtime/GraphRunner.java → verify','先看模式级 verify，再看 Execution.verifyOutput。简单 CHAT 可以复用节点直接执行。','如果生成了一个未经证实的完工时间呢？',['照常展示，事后再调整','拦住不合格的输出并排查证据规则'],1,'要在交付前核查证据。实际覆盖哪些规则取决于应用配置。'],
+ cut:['流式连接断开','故障现场','工具读取已经成功，消费端收到第 7 帧后断开。它已经持有本轮运行号。','已知 runId\n最后确认序号 7\n连接中断','runtime/RunApi.java → stream','查看事件游标与聚合结果接口。接口断开并不等于后台运行取消。','下一次请求如何避免重复提交？',['携 Last-Event-ID: 7 读取原运行事件','换一个幂等键重新提交任务'],0,'以原身份从原运行续读，必要时查询结果。下游写操作还需独立幂等与回执。'],
+ response:['核对终态','最终交付','检查唯一终态，展示允许的结果与引用。执行事件、最终回答和模型提供的思考内容分别受发布策略约束。','GET /v1/runs/{runId}/result\n终态 completed · 查询 1 次','runtime/RunOutput.java → result','查看不同通道的可见性与聚合过程。只有执行步骤可见时才可以读取对应诊断。','本例有两次生成和一次工具查询，应如何统计？',['两次独立工单办理','一次 Agent 运行，分别核对模型与工具次数'],1,'运行号关联整笔请求。模型尝试、工具回执、计费和终帧各自核对。']
+};
+const normal=['admit','auth','approval','queue','skill.match','retrieval','generation','tool.search','tool','quality','response'];
+const cases={
+ ok:[normal,'西区坐席问“WO-21 什么时候能修好？” 以组合助手为例，观察一次有证据的查询。'],
+ deny:[['admit','deny'],'把 east 混入请求，先判断是否应该生成运行记录。'],
+ cut:[[...normal.slice(0,-1),'cut','response'],'工单服务已经返回，页面却断开了。如何在不重复查单的情况下拿回结果？']
+};
+let scene='ok',index=0;
+const solved={ok:new Set(),deny:new Set(),cut:new Set()};
+function score(){
+ const count=solved[scene].size,total=cases[scene][0].length;
+ byId('score').textContent=count===total?'全部通过 · 换一个现场再试':'已答对 '+count+' / '+total+' 题';
+ byId('progress').max=total;
+ byId('progress').value=count;
+}
+function focusTask(){
+ if(innerWidth<=800)byId('detail').scrollIntoView({block:'start'});
+ byId('heading').tabIndex=-1;byId('heading').focus({preventScroll:true});
+}
+function display(){
+ const [order,description]=cases[scene],id=order[index];
+ const [title,phase,reason,evidence,method,read,question,options,right,tip]=nodes[id];
+ byId('scenario').textContent=description;
+ document.querySelectorAll('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===scene)));
+ byId('route').replaceChildren();
+ order.forEach((key,i)=>{
+   const b=document.createElement('button'),n=document.createElement('i');
+   n.textContent=String(i+1).padStart(2,'0');
+   if(solved[scene].has(key))b.dataset.done='yes';
+   b.append(n,document.createTextNode(nodes[key][0]));b.dataset.step=key;
+   if(index===i)b.setAttribute('aria-current','step');
+   b.onclick=()=>{index=i;display();focusTask();};byId('route').append(b);
+ });
+ for(const [field,text] of Object.entries({heading:title,stage:phase,reason,evidence,method,read,question}))byId(field).textContent=text;
+ byId('prev').disabled=index===0;
+ byId('next').textContent=index===order.length-1?'换一个场景 →':'下一步 →';
+ const feedback=byId('feedback');
+ feedback.textContent=solved[scene].has(id)?'本题已通过。'+tip:'';
+ feedback.dataset.correct=solved[scene].has(id)?'yes':'no';
+ const area=byId('answers');
+ area.replaceChildren();
+ options.forEach((label,i)=>{
+   const button=document.createElement('button');
+   button.textContent=label;button.setAttribute('aria-pressed','false');
+   button.onclick=()=>{
+     for(const choice of area.children)choice.setAttribute('aria-pressed',String(button===choice));
+     const ok=i===right;
+     if(ok)solved[scene].add(id);else solved[scene].delete(id);
+     feedback.dataset.correct=ok?'yes':'no';
+     feedback.textContent=(ok?'答对了。':'再试一次。')+tip;
+     byId('route').children[index].dataset.done=feedback.dataset.correct;
+     score();
+   };
+   area.append(button);
+ });
+ score();
+}
+function start(name,at=0){
+ scene=name;index=at;display();
+}
+byId('next').onclick=()=>{
+ if(index+1<cases[scene][0].length)start(scene,index+1);
+ else start({ok:'deny',deny:'cut',cut:'ok'}[scene]);
+ focusTask();
+};
+byId('prev').onclick=()=>{if(index>0)start(scene,index-1);focusTask();};
+for(const b of document.querySelectorAll('[data-case]'))b.onclick=()=>start(b.dataset.case);
+function deepLink(){
+ const key=location.hash.slice(1);
+ const target=normal.indexOf(key==='evaluation'?'quality':key);
+ start('ok',Math.max(0,target));
+ if(target>=0)focusTask();
+}
+addEventListener('hashchange',deepLink);
+deepLink();
+</script></body></html>

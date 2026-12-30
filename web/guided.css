@@ -1,0 +1,79 @@
+/* Component-scoped styles. Keep the footer and step indicator reachable on small screens. */
+#guided{padding:0;width:min(776px,95vw);max-width:none;max-height:91vh;max-height:91dvh;
+  overflow:hidden;border:0;border-radius:20px;box-shadow:0 28px 110px #15204c46;
+  --inset:clamp(16px,4vw,32px)}
+#guided[open]{display:flex;flex-direction:column}
+#guided::backdrop{background:#19244470;backdrop-filter:blur(3px)}
+#guided form{display:flex;flex-direction:column;min-height:0}
+.gdHead,.gdFooter,.gdReturn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:none}
+.gdHead,.gdFooter{justify-content:space-between;padding:18px var(--inset)}
+.gdHead h2{font-size:21px}
+#gdClose{color:var(--muted);border:0}
+.gdRail{list-style:none;margin:0;display:flex;flex:none;padding:0 var(--inset) 18px}
+.gdRail li{display:flex;align-items:center;gap:9px;color:var(--muted)}
+.gdRail li:not(:last-child){flex:1}
+.gdRail li:not(:last-child):after{content:"";height:1px;background:var(--edge);flex:1;margin:0 17px}
+.gdRail span{display:grid;place-items:center;color:var(--muted);background:#f0f2f8;border-radius:50%;
+  width:28px;height:28px;font-size:13px;font-weight:650}
+.gdRail [aria-current],.gdRail .gdDone{color:#5145c4}
+.gdRail [aria-current] span{background:#5d53df;color:white;box-shadow:0 3px 8px #5640ae36}
+.gdRail .gdDone span{background:#ddf7ec;color:#04734f}
+.gdScroll{overflow:auto;overscroll-behavior:contain;padding:23px var(--inset);border-block:1px solid var(--edge);background:#fcfcff}
+.gdBody{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.gdBody small{display:block;color:#68728b;line-height:1.65;font-weight:400;font-size:12px;margin-top:5px}
+.gdBody strong,.gdBody b{font-weight:630}
+.gdPair,.gdParams,.gdModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.gdModes{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gdModes button{padding:15px 13px;line-height:1.4;text-align:left;align-self:stretch;
+  border-radius:12px;display:flex;flex-direction:column;min-height:88px}
+.gdModes b{font-size:14px}
+.gdModes button[aria-pressed=true]{background:#f1f0ff;color:#5046ce;border-color:#8278ea;box-shadow:inset 0 0 0 1px #8278ea}
+.gdModes button[aria-pressed=true] small{color:#5046a4}
+.gdBox{padding:13px 16px;border-radius:10px;background:#eff2fa;color:#37436b}
+.gdBox small{color:#515f7b}
+.gdToolList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px;
+  max-height:225px;overflow:auto;padding:4px}
+.gdToolList label{display:flex;border:1px solid var(--edge);border-radius:10px;align-items:center;
+  background:white;padding:10px 13px;gap:7px;cursor:pointer;overflow-wrap:anywhere}
+.gdToolList label:has(input:checked){border-color:#8278ea;color:#5046ce;background:#f7f6ff}
+.gdToolList label:has(input:disabled){cursor:not-allowed;color:var(--muted)}
+.gdToolList input{flex:none}
+.gdToolList small{margin:2px 0 0}
+.gdBody>button{justify-self:start}
+.gdAlert,.gdReturn{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  padding:12px 15px;gap:10px;font-size:13px}
+.gdAlert{border-radius:10px;margin-top:18px;background:#fff1e4;color:#924511;overflow-wrap:anywhere}
+.gdAlert button{color:inherit;border-color:#dcba9b}
+.gdSummary{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px 23px;
+  font-size:14px;overflow-wrap:anywhere}
+.gdSummary dd{margin:0;font-weight:550}
+.gdSummary dt{color:var(--muted)}
+.gdFooter{justify-content:flex-end}
+#gdBack{margin-right:auto}
+.gdReturn{background:var(--tint);border-bottom:1px solid #dddaf7;justify-content:flex-end;padding-inline:4vw}
+.gdReturn span{margin-right:auto;color:#49418b}
+@media(max-width:660px){
+  #guided{border-radius:15px;max-height:95vh;max-height:95dvh}
+  .gdPair,.gdParams{grid-template-columns:minmax(0,1fr)}
+  .gdModes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .gdModes button{padding:10px;min-height:65px}
+  .gdModes b{font-size:13px}
+  .gdRail{justify-content:space-between;gap:4px;padding-bottom:12px}
+  .gdRail li,.gdRail li:not(:last-child){font-size:12px;gap:4px;flex:none}
+  .gdRail li:not(:last-child):after{display:none}
+  .gdRail span{width:20px;height:20px;font-size:12px}
+  .gdHead,.gdFooter{padding-block:12px;gap:6px}
+  .gdFooter button{font-size:13px;padding:8px 9px}
+  .gdHead h2{font-size:18px}
+  .gdScroll{padding-block:14px}
+  .gdBody{gap:13px}
+  .gdSummary{gap:8px 13px;font-size:13px}
+}
+@media(max-width:380px){
+  .gdFooter #gdExpert{order:-1;flex:1 1 100%}
+}
+@media(max-height:470px){
+  #guided{overflow:auto}
+  #guided form{flex:none}
+  .gdScroll{overflow:visible}
+}

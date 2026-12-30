@@ -1,0 +1,63 @@
+/* Keep the existing shell and spacing in every perspective. */
+#schoolLinks{display:grid;gap:3px;margin-top:14px;padding-top:12px;border-top:1px solid #353c58}
+#schoolLinks a{padding:8px 13px;color:#d6d9f3;text-decoration:none;border-radius:9px;gap:12px;font-weight:550;font-size:13px}
+#schoolLinks a:hover{background:#303654;color:#fff}
+.entryLearn{text-align:center;font-size:13px;color:#5147ce;text-decoration:none}
+#deskHelp{margin:3px 0 0;font-size:13px;color:var(--muted)}
+#home .spaceHead{flex-wrap:wrap;justify-content:space-between}
+#home .actions{gap:9px}
+#home #perspectives button,#editorMode button{font-size:13px;background:transparent;color:var(--muted);border:none;box-shadow:none;padding:6px 13px}
+#home #perspectives button[aria-pressed=true],#editorMode button[aria-pressed=true]{background:#fff;color:#5146cc;box-shadow:0 1px 4px #33305216}
+#perspectives,#editorMode .segmented{padding:4px;gap:0;display:flex;background:#ebedf5;border-radius:10px}
+#deskActions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;background:linear-gradient(106deg,#edecff,#e7f7fe);border:1px solid #e1e3fa;border-radius:16px;padding:24px}
+#deskActions strong{font-size:19px}
+#deskActions p{margin:6px 0 0;color:#51597b}
+body:is([data-desk=build],[data-desk=use]) #home .admin,
+body:is([data-desk=build],[data-desk=use]) #nav :is([data-go=edit],[data-go=business],[data-go=production],[data-go=governance],.navGroup:has([data-go=models])),
+body[data-desk=use] #nav .admin,body[data-desk=use] .topReview,
+body[data-managed=true]:is([data-desk=use],[data-desk=build]) #nav [data-go=permissions],body[data-managed=true][data-desk=use] #nav .navGroup:has([data-go=production]){display:none!important}
+
+#quickForm .row{align-items:center;justify-content:space-between;flex-wrap:wrap}
+#quickForm #quickExpert{background:none;color:#5449bb;border:1px solid #e4e3f0;box-shadow:none}
+#quickForm #quickExpert:hover,.starterDemo button:hover{background:#f0edff}
+.starterDemo{display:flex;gap:9px 14px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.starterDemo button{border-color:#d3cff9;padding:6px 10px;color:#4a44ac;background:#ffffffb8}
+.starterDemo small{font-size:12px;color:#596285}
+.starterDemo .glyph{width:15px;height:15px}
+.deskLearn{display:flex;gap:10px 25px;align-items:center;flex-wrap:wrap;margin-top:17px;font-size:13px}
+.deskLearn a,.deskLearn button,#editorMode a,#runLesson a{color:#5048b4;text-decoration:none;font-weight:550}
+.deskLearn a:hover,.deskLearn button:hover,#editorMode a:hover,#runLesson a:hover{text-decoration:underline;text-underline-offset:3px}
+.deskLearn button{padding:1px;border:none;background:transparent}
+#editorMode,#fixDraft{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-bottom:18px}
+#editorMode a{margin-left:auto;font-size:13px}
+.simpleEdit :is(.advancedTitle,.sectionFold,.jumpPanel){display:none}
+#fixDraft{justify-content:space-between;background:#fff4df;border:1px solid #f9d599;color:#8b490e;padding:14px 18px;border-radius:12px}
+#fixDraft p{margin:3px 0;font-size:13px}
+#fixDraft div{max-width:100%;overflow-wrap:anywhere}
+#runLesson{width:min(590px,93vw);padding:25px;max-height:88dvh;overflow-y:auto;color:var(--ink)}
+#runLesson .row{align-items:center;justify-content:space-between;gap:8px}
+#runLesson :is(h2,p){margin:0}
+#runLesson p,#lessonResults small{color:var(--muted);font-size:13px;line-height:1.7}
+#runLesson>p{margin-top:10px}
+#traceLookup{margin:15px 0}
+#lessonId{flex:1 1 280px;min-width:0}
+#lessonResults{overflow-wrap:anywhere;margin-bottom:16px}
+#lessonResults ol{display:grid;gap:16px;background:#f6f7fd;padding:18px 22px 18px 40px;border-radius:12px;margin:9px 0}
+#lessonResults small{margin-left:12px}
+#lessonResults li::marker{color:#6d67bd}
+@media(max-width:680px){
+ #home .spaceHead,#home .actions{gap:9px}
+ #home #perspectives button{padding:6px 9px;font-size:12px}
+ #quickForm .actions{width:100%}
+ #quickForm .actions button{flex:1 1 auto}
+ #quickForm #guideNew{justify-content:center;gap:5px}
+ .starterDemo{gap:6px;margin-top:10px}
+ .deskLearn{display:grid;grid-template-columns:1.2fr 1fr;gap:8px 12px}
+ .deskLearn button{text-align:left}
+ #editorMode a{margin:0}
+ #runLesson{padding:18px}
+ #runLesson h2{font-size:17px}
+ #traceLookup button{width:100%}
+}
+#resumeEdit{margin-bottom:15px;background:#fff7e9;color:#854508;border-color:#e9cda4}
+#schoolLinks{border-bottom:1px solid #353c58;padding-bottom:12px}

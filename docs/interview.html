@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>专线工单助手 · Java 面试实训 | CloudWeave</title>
+<style>
+:root{--ink:#152e46;--sub:#52687c;--edge:#dae4eb;--mint:#007667;--ice:#e7f7f3;--blue:#2458b7;--paper:#f4f7fa;--sun:#8b470b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--mint)}
+h1,h2,h3,p,fieldset{margin:0}h1{font-size:clamp(29px,3.6vw,44px);line-height:1.3;margin:10px 0 14px;letter-spacing:-1px}
+h2{line-height:1.4;font-size:clamp(22px,2.4vw,28px);margin:5px 0 9px}
+h3,legend{font-size:17px;font-weight:680;line-height:1.6;margin-bottom:7px}
+small,.hint{color:var(--sub);font-size:14px}strong{font-weight:680}code,.num,.kicker{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+code{color:#204887;background:#eaf1fb;padding:2px 5px;border-radius:4px}
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%;min-width:0}
+button,select,input[type=number],textarea{border:1px solid #bcccda;background:white;border-radius:9px;padding:9px 13px;line-height:1.55}
+button,select{cursor:pointer;font-size:15px;font-weight:560}button:not(:disabled):hover{border-color:var(--mint);background:#f0faf8;color:#00564e}button:disabled{opacity:.44;cursor:default}
+button.primary{background:var(--mint);color:white;border-color:var(--mint)}button.primary:not(:disabled):hover{color:white;background:#045d54}
+textarea{width:100%;display:block;resize:vertical;margin-top:6px;font-size:15px}
+input[type=checkbox]{accent-color:var(--mint);width:18px;height:18px;flex:none;margin:4px 0}
+:focus-visible{outline:3px solid #ed931c;outline-offset:3px}
+[hidden]{display:none!important}fieldset{padding:0;border:0;min-width:0}
+.wrap{width:min(1170px,94%);margin:auto}
+.mast,.row,.controls,footer,.track{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.mast,.row,footer{justify-content:space-between}
+.mast{padding:16px 0;font-size:14px}.brand{font-size:17px;font-weight:800}.brand i{display:inline-block;width:12px;height:12px;background:var(--blue);box-shadow:5px -5px #64d5c0;border-radius:4px;margin-right:12px}
+.mast a{font-weight:600;text-decoration:none}
+header{background:radial-gradient(ellipse at 85% 120%,#19505a,transparent 70%),#122e45;color:white}
+.hero{display:grid;grid-template-columns:1.45fr 1fr;gap:40px;align-items:center;padding:35px 0 42px}
+.hero p{max-width:650px;color:#c6dce6}.kicker{font-size:13px;font-weight:bold;color:var(--mint);letter-spacing:1px}.hero .kicker{color:#9debd5}
+.ticket{border:1px solid #507382;background:#183b51;padding:19px 23px;border-radius:14px;box-shadow:0 10px 18px #051b2d30}
+.ticket small,.ticket p{color:#bcdae0}.ticket .num{font-size:21px;color:#c1f5e7}.ticket p{font-size:14px}
+.track{gap:5px;margin:13px 0 8px;flex-wrap:nowrap}.track span{height:6px;border-radius:99px;background:#476478;flex:1}.track span.done{background:#8ae9d2}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:26px;align-items:start;margin:28px auto 42px}
+aside{position:sticky;top:16px}nav{display:grid;gap:4px}nav a{display:flex;align-items:center;gap:10px;padding:11px 10px;color:#3c546c;border-radius:9px;font-size:15px;font-weight:600;text-decoration:none}
+nav a[aria-current]{background:#dbf1ec;color:#006757}nav b{font:600 13px Consolas,monospace;color:#527185}
+nav .done:after{content:"✓";color:var(--mint);margin-left:auto}aside p{padding:16px 10px;margin-top:16px;border-top:1px solid var(--edge)}
+main{min-width:0}section{background:white;border:1px solid var(--edge);padding:clamp(20px,3vw,34px);border-radius:16px;box-shadow:0 5px 22px #2f465903;scroll-margin-top:16px}
+section>p:first-of-type{color:var(--sub)}
+.box,.soft,.prompt,.feedback,.fact,.board,.ledger{padding:18px 20px;border:1px solid var(--edge);border-radius:12px;min-width:0}
+.soft,.prompt{border:none;background:var(--paper)}.prompt{padding:22px 24px;background:#eef4fb}.prompt h3{font-size:19px;margin:6px 0}
+.stack{display:grid;gap:15px;min-width:0;grid-template-columns:minmax(0,1fr)}.spaced{margin-top:22px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.split{display:grid;grid-template-columns:1fr 1.2fr;gap:17px}.split>.stack{align-content:start}
+.pair>*,.split>*,.row>*{min-width:0}.choices{display:grid;gap:9px;counter-reset:choice}
+.choices button{text-align:left;display:flex;align-items:baseline;gap:12px;font-weight:500}
+.choices button:before{counter-increment:choice;content:counter(choice,upper-alpha);color:var(--sub);font-size:13px;font-weight:bold}
+.choices button[aria-pressed=true],button[aria-pressed=true].pick{border-color:var(--mint);color:#005d51;background:var(--ice);box-shadow:inset 2px 0 var(--mint)}
+.feedback{color:#0d574c;background:var(--ice);border-color:#bde8df}.feedback.warn{background:#fff6e9;border-color:#f2d8ad;color:var(--sun)}
+.feedback strong{display:block}.feedback:empty{display:none}.feedback p{font-size:15px;margin-top:5px}
+.tag{display:inline-block;color:#27539c;background:#eaf1fb;padding:3px 10px;border-radius:6px;font-size:13px;font-weight:600}
+.clock{font-size:20px;letter-spacing:1px}.late{color:#a14908}
+.check{display:flex;align-items:flex-start;gap:10px;font-size:15px;cursor:pointer;margin-top:7px}
+#reviewBox:focus{outline:0}.foot{border-top:1px solid var(--edge);padding-top:16px;margin-top:20px}
+footer{padding-bottom:32px;font-size:14px}
+.board{background:radial-gradient(#cddae5 .9px,transparent .9px) 0 0/15px 15px,#f6f9fc;padding:15px}
+#nodes,#path{display:grid;gap:8px;list-style:none;padding:0;margin:0;grid-template-columns:minmax(0,1fr)}
+#nodes button{text-align:left;font-size:14px}#nodes button:before{content:"＋";color:var(--mint);font-weight:bold;margin-right:5px}
+#path li{font-size:14px;position:relative;padding:9px 11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid #bccedc;border-radius:8px;background:white}
+#path li.bad{border-color:#e69761;background:#fff4e5}
+#path li+li:before{content:"";position:absolute;top:-9px;height:8px;border-left:2px solid #7393a8;left:22px}
+#path li span{flex:1;min-width:100px}#path li .num{color:var(--mint)}
+#path button{font-size:14px;padding:4px 9px}
+.tally{display:flex;gap:5px;flex-wrap:wrap}
+.tally span{color:#375d83;background:#eef4fb;padding:3px 10px;border-radius:7px;font-size:14px}
+dl{margin:0}dt{font-weight:700}dd{margin:2px 0 12px;font-size:15px}dd:last-child{margin-bottom:0}
+.fact{margin-top:8px;background:#f7f9fc;font-size:15px}
+.ledger{background:#123448;color:white;border:0}.ledger p{color:#dbebf1}.ledger strong{color:#9af3db;font-size:25px}
+.ledger .hint{color:#b8d8e0}
+.fields label{display:grid;gap:4px;font-weight:600;font-size:14px}.fields input{font-size:16px;background:white}
+.table{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--edge);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{background:#edf4f8}
+#speech{white-space:pre-wrap}.story label{font-weight:650}.story textarea{font-weight:400}
+details{border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer;color:var(--blue);font-weight:600}details p{margin-top:8px}
+@media(max-width:940px){.layout{grid-template-columns:1fr;gap:17px;margin-top:19px}aside{position:static}nav{grid-template-columns:repeat(3,minmax(0,1fr))}aside p{display:none}.hero{gap:18px}.ticket{padding:15px}.hero p{font-size:15px}}
+@media(max-width:720px){.hero,.split,.pair{grid-template-columns:1fr}.hero{padding:25px 0}.brand{font-size:16px}.mast small{display:none}.wrap{width:calc(100% - 28px)}nav a{font-size:14px;padding:8px 5px;gap:5px}.prompt,.box,.soft,.feedback,.ledger{padding:15px}.ticket p{display:none}.ticket .track{margin-bottom:2px}.prompt h3{font-size:17px}.stack{gap:12px}.controls{gap:8px}section{padding:18px 15px}#path button{min-height:35px}button{font-size:14px}#nodes{grid-template-columns:repeat(2,minmax(0,1fr))}#nodes button{padding:8px}#path li{gap:4px;padding:9px 6px}.board{padding:8px}}
+@media(max-width:510px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}.controls>*{max-width:100%}.row{gap:9px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.fields label{font-size:13px}.clock{font-size:18px}body{font-size:15px}button,select,input[type=number]{padding:9px 10px}}
+</style>
+</head>
+<body>
+<div class="wrap mast"><span class="brand"><i aria-hidden="true"></i>CloudWeave</span><small>学习空间　/　Java 开发实训</small><a href="learn.html">返回学习门户 ↗</a></div>
+<header><div class="wrap hero">
+<div><div class="kicker">INTERVIEW LAB　/　专线保障</div><h1>把一张工单讲到上线</h1>
+<p>从“为什么需要审批”讲到“这组数据能支撑多少业务”。先独立作答，再核对实现和实验记录。</p></div>
+<div class="ticket"><div class="row"><b>本轮实训</b><span id="score" class="num" aria-live="polite">0 / 6</span></div>
+<div class="track" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<p>离线练习。作答只在当前页面使用，刷新后重来。</p></div>
+</div></header>
+<div class="wrap layout">
+<aside><nav aria-label="练习选择">
+<a href="#mock"><b>01</b>连续追问</a>
+<a href="#board"><b>02</b>架构白板</a>
+<a href="#incident"><b>03</b>故障排查</a>
+<a href="#decision"><b>04</b>技术选型</a>
+<a href="#capacity"><b>05</b>容量推算</a>
+<a href="#story"><b>06</b>项目表达</a>
+</nav><p class="hint">适合学过 Java、刚接触 Agent 的开发者。每站完成一轮就打勾。练习自评仅作复习参考。</p>
+</aside>
+<main>
+<section id="mock">
+<div class="kicker">01　/　MOCK INTERVIEW</div><h2>面试官会沿着你的回答追问</h2>
+<p>选一条业务线索，口述或写下自己的方案。每轮三问，每问建议 60 秒。选项决定后续提问，不录音。</p>
+<div class="stack spaced">
+<div class="row">
+<label>场景　<select id="case"><option value="access">专线查询 · 对象权限</option><option value="stream">坐席断线 · 幂等恢复</option><option value="gate">新版上线 · 质量门禁</option></select></label>
+<button id="restart">重开本轮</button>
+</div>
+<div class="tally" id="trail"></div>
+<div class="prompt"><div class="row"><span class="kicker" id="qNo"></span>
+<div class="controls"><span id="time" class="clock num">00:00</span><button id="timer">开始计时</button></div></div>
+<h3 id="question"></h3><p id="context" class="hint"></p></div>
+<label for="oral">我的思路 <small>可直接口述。只用合成内容，切换场景会重新开始。</small>
+<textarea id="oral" autocomplete="off" spellcheck="false" maxlength="1500" rows="3" placeholder="先讲结论，再讲代码中的检查点，最后说如何验证。"></textarea></label>
+<fieldset id="branches"><legend>哪条思路最接近你的回答？</legend><div id="choices" class="choices"></div></fieldset>
+<div id="reviewBox" hidden class="stack" tabindex="-1"><div id="answer" class="feedback"></div>
+<fieldset><legend>自评 · 勾选刚才主动提到的要点</legend><div id="rubric"></div></fieldset>
+<div class="row"><span class="hint" id="timeHint"></span><button id="nextQuestion" class="primary">继续追问 →</button></div></div>
+<div id="result" class="feedback" role="status"></div>
+</div>
+<div class="row foot"><a href="guide.html#traceMap">沿运行号读源码 ↗</a><a href="#board">去架构白板 →</a></div>
+</section>
+<section id="board" hidden>
+<div class="kicker">02　/　WHITEBOARD</div><h2>把权限与执行画到同一条链上</h2>
+<p>西区坐席要查合成工单 WO-21。假设该工具必须先经独立审批，本题只走首次申请成功的路径。把九个模块放进白板，推演谁依赖谁。</p>
+<div class="split spaced">
+<div class="stack"><div><h3>候选模块</h3><p class="hint">点选加入白板。可上下调整，也能移回候选区。</p></div>
+<div id="nodes"></div>
+<details><summary>需要一点提示？</summary><p>把“批准”和“执行”分开。运行入队后，Worker 执行分支与事件订阅分支可以独立推进。这里按业务依赖演示，具体调用顺序以 <code>RunStore</code> 为准。</p></details>
+</div>
+<div class="board"><div class="row"><h3>业务时序</h3><span class="tag" id="boardCount"></span></div><p id="empty" class="hint">从核对工单归属开始。</p>
+<ol id="path"></ol></div></div>
+<div class="controls spaced"><button class="primary" id="validateBoard">校验依赖</button><button id="clearBoard">清空白板</button></div>
+<div id="boardFeedback" class="feedback spaced" role="status"></div>
+<div class="row foot"><a href="quality-center.html#preview">复习区域授权 ↗</a><a href="#incident">去故障排查 →</a></div>
+</section>
+<section id="incident" hidden>
+<div class="kicker">03　/　INCIDENT ROOM</div><h2>只拿到报警，下一步查什么？</h2>
+<p>先定位失败所在的环节，再选处置方案。每个案例有三类证据，至少检查两项。点击线索仅展开本地演练记录。</p>
+<div class="stack spaced">
+<label>选择报警　<select id="incidentPicker"><option>一小时压测出现 3 次失败</option><option>新鲜的回归报告被判过期</option><option>加一个区域后突然返回 403</option></select></label>
+<div class="prompt"><div class="row"><b id="incidentCode" class="num"></b><span id="incidentCount" class="tag"></span></div>
+<h3 id="brief"></h3><p class="hint" id="origin"></p></div>
+<div><h3>打开证据</h3><div id="signals" class="controls"></div><div id="evidence" aria-live="polite"></div></div>
+<fieldset><legend>此刻最有依据的处置是什么？</legend><div id="fixes" class="choices"></div></fieldset>
+<div class="feedback" id="fixReview" role="status"></div>
+</div>
+<div class="row foot"><a href="quality-center.html#ops">复习部署与回退 ↗</a><a href="#decision">去技术选型 →</a></div>
+</section>
+<section id="decision" hidden>
+<div class="kicker">04　/　TRADE-OFFS</div><h2>换一个约束，你还会选同一套方案吗？</h2>
+<p>先看业务限制，再选最贴近约束的一项。练习用一句话说清楚备选方案在什么条件下更合适。</p>
+<div class="stack spaced">
+<div id="decisions" class="controls"></div>
+<div class="prompt"><h3 id="goal"></h3><p id="limit" class="hint"></p></div>
+<div id="alternatives" class="choices"></div><div id="tradeReview" role="status" class="feedback"></div>
+<div class="soft" id="compare" hidden><h3>权衡依据</h3><dl id="tradeNotes"></dl></div>
+</div>
+<div class="row foot"><a href="guide.html#decisions">复习技术选型 ↗</a><a href="#capacity">去容量推算 →</a></div>
+</section>
+<section id="capacity" hidden>
+<div class="kicker">05　/　CAPACITY PLANNING</div><h2>这套配置能支撑多少坐席？</h2>
+<p>下面是同一应用包的两次一小时压测。两个本机副本、12 路闭环并发、合成模型和只读工具。每轮统计完整运行，P99 只取成功样本。</p>
+<div class="table spaced" tabindex="0" role="region" aria-label="压测基线，窄屏可左右滚动">
+<table><thead><tr><th>模型夹具</th><th>成功</th><th>失败</th><th>耗时 / 秒</th><th>完成 / 秒</th><th>P99 / ms</th></tr></thead><tbody id="baselines"></tbody></table></div>
+<p class="hint">连接复用组没有复现失败，但吞吐更低。两轮的主机负载可能不同。正式容量还要经过生产线峰值到达率、网关、业务样本与真实模型配额的验证。</p>
+<form id="budget" class="stack spaced" autocomplete="off" novalidate>
+<div class="row"><label>选择基线　<select id="baseline"><option value="reuse">复验 · 连接复用</option><option value="original">首轮 · 短连接</option></select></label>
+<button id="restore" type="button">还原参数</button></div>
+<div class="pair fields">
+<label>峰值活跃坐席数<input id="seats" type="number" min="1" max="1000000" required value="100"></label>
+<label>每人每分钟请求<input id="freq" type="number" min="0.1" max="60" step="0.1" required value="2"></label>
+<label>供应方 TPM 上限<input id="tpm" type="number" min="1" max="1000000000" required value="300000"></label>
+<label>每次运行总 token<input id="tokens" type="number" min="1" max="1000000" required value="1200"></label>
+<label>预留比例 / %<input id="reserve" type="number" min="0" max="95" required value="30"></label>
+<label>假设 P99 目标 / ms<input id="slo" type="number" min="1" max="300000" required value="3000"></label>
+</div>
+<p class="hint">上面六个值都是练习假设。TPM 指每分钟可用的 token 总数，按每轮多次调用的总消耗估算。假设每次请求对应一次运行，费用和其他限额另算。</p>
+<div class="ledger" id="clue"></div>
+<label>先算一遍，按吞吐和 TPM 取较小值并留足余量，最多有多少名活跃坐席？
+<input type="number" id="guess" required min="0" max="1000000" placeholder="填写整数，向下取整"></label>
+<div class="controls"><button class="primary">核对答案</button><button type="button" id="showCalc">展开推导</button></div>
+<div id="mathReview" class="feedback" role="status"></div></form>
+<div class="row foot"><a href="quality-center.html#load">看 120 个原始窗口 ↗</a><a href="#story">去项目表达 →</a></div>
+</section>
+<section id="story" hidden>
+<div class="kicker">06　/　PRACTICE PITCH</div><h2>用 90 秒讲一段可核验的项目经历</h2>
+<p>从自己实际做过的部分开始。只读过报告就说“我复盘了”，亲自跑过实验再说“我复现了”。这组记录来自隔离演练，没有投产或客户收益证据。</p>
+<form class="stack spaced story" id="speechForm" autocomplete="off">
+<label>我做了什么<select id="role"><option>我阅读并复盘了</option><option>我在本地复现了</option><option>我参与设计并实现了</option></select></label>
+<label>① 业务目标<textarea id="business" rows="2" maxlength="450" spellcheck="false" placeholder="例如，专线坐席要按工单和区域查进度，同时避免越权。"></textarea></label>
+<label>② 方案与取舍<textarea id="choice" rows="2" maxlength="450" spellcheck="false" placeholder="你考虑了什么方案，为什么保留原有授权、独立审批或幂等机制？"></textarea></label>
+<label>③ 数据证据<select id="proof"><option>两轮长压的连接取舍</option><option>完成通知对 JSON 的影响</option><option>候选回归的正反例</option></select></label>
+<div class="soft" id="citation"></div>
+<label>④ 局限和下一步<textarea id="boundary" rows="2" maxlength="450" spellcheck="false" placeholder="哪些结论还不能得出？试点时打算怎么验证？"></textarea></label>
+<label class="check"><input type="checkbox" id="honest">我已核对自己的贡献和实验范围，没有把演练数据写成生产成绩。</label>
+<div class="controls"><button class="primary">生成演练提纲</button><button type="reset">清空草稿</button></div>
+<div class="feedback" id="storyFeedback" role="status"></div>
+<div id="pitch" class="stack" hidden><div class="box" id="speech"></div>
+<div class="row"><span class="num clock" id="pitchTime">00:00</span><div class="controls"><button type="button" id="pitchToggle">开始口述</button><button type="button" id="pitchEnd">结束并复盘</button></div></div>
+<div id="pitchReview" class="feedback" role="status"></div>
+</div>
+</form>
+<div class="row foot"><a href="guide.html#interview">继续练面试题 ↗</a><a href="learn.html#career">返回 45 天路线 →</a></div>
+</section>
+</main>
+</div>
+<footer class="wrap"><a href="quality-center.html">核对验收与压测数据 ↗</a><small>作答不写入存储，不发送至模型或服务器。请勿输入真实工单和凭据。</small></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const sections=Array.from(document.querySelectorAll('main section'));
+const nav=Array.from(document.querySelectorAll('nav a'));
+const done=new Set();
+function node(tag,message,kind){
+  const n=document.createElement(tag);
+  if(message!==undefined)n.textContent=message;
+  if(kind)n.className=kind;
+  return n;
+}
+function button(message,act){
+  const el=node('button',message);
+  el.type='button';
+  el.addEventListener('click',act);
+  return el;
+}
+function feedback(id,title,detail,warn=false){
+  const panel=$(id);
+  panel.classList.toggle('warn',warn);
+  panel.replaceChildren(node('strong',title),node('p',detail));
+}
+function complete(id){
+  done.add(id);
+  $('score').textContent=done.size+' / '+sections.length;
+  nav.forEach((a,i)=>{
+    const finished=done.has(a.hash.slice(1));
+    a.classList.toggle('done',finished);
+    a.setAttribute('aria-label',a.textContent+(finished?'，已练习':''));
+    document.querySelectorAll('.track span')[i].classList.toggle('done',finished);
+  });
+}
+function selectButtons(parent,selected){
+  for(const b of parent.children)b.setAttribute('aria-pressed',String(b===selected));
+}
+function stopwatch(output,toggle,startLabel,target){
+  let started=null,elapsed=0,job;
+  const seconds=()=>Math.floor((elapsed+(started===null?0:performance.now()-started))/1000);
+  function draw(){
+    const s=seconds();
+    $(output).textContent=[Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':');
+    $(output).classList.toggle('late',s>target);
+  }
+  function pause(){
+    if(started!==null)elapsed+=performance.now()-started;
+    clearInterval(job);
+    started=null;
+    $(toggle).textContent=elapsed?'继续计时':startLabel;
+    draw();
+  }
+  function reset(){
+    pause();
+    elapsed=0;
+    $(toggle).textContent=startLabel;
+    $(toggle).disabled=false;
+    draw();
+  }
+  $(toggle).addEventListener('click',()=>{
+    if(started!==null)return pause();
+    started=performance.now();
+    $(toggle).textContent='暂停';
+    job=setInterval(draw,350);
+  });
+  return {pause,reset,seconds};
+}
+const timer=stopwatch('time','timer','开始计时',60);
+const pitchTimer=stopwatch('pitchTime','pitchToggle','开始口述',90);
+function pause(){timer.pause();pitchTimer.pause();}
+function showPage(){
+  pause();
+  const current=sections.find(s=>s.id===location.hash.slice(1))||sections[0];
+  for(const s of sections)s.hidden=s!==current;
+  for(const a of nav){
+    if(a.hash==='#'+current.id)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+  if(location.hash)current.scrollIntoView({block:'start'});
+}
+addEventListener('hashchange',showPage);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+
+// Each first choice leads to a different follow-up, then an evidence question.
+const interviews={
+ access:{
+   first:[
+    '坐席能看 WO-21，为什么带上 east 区域后反而收到 403？',
+    '工单授权精确到 WO-21，区域只有 west。必选工具支持一次查询多个区域。',
+    ['先核对成员角色和工单号','连同嵌套的区域数组逐项核对'],1,
+    '查工单还需要同时满足区域条件。只验角色或第一项，可能漏掉数组里未授权的对象。参看 JointAccess。',
+    ['工单和区域要同时满足','逐项检查 /filter/regions/*','必选工具缺权会阻断']],
+   narrow:[
+    '只看工单号会漏掉什么请求？你怎么写反例？',
+    '工单号不变，第一次只传 west，第二次传 west 和 east。',
+    ['比较两次预演，再对照真实调用结果','只验证系统成功列出工具'],0,
+    '正例与负例只改一个字段。预演给出 JOINT_DENIED，正式提交也应返回 403。能看到工具名称并不代表能查所有对象。',
+    ['保持工单号和身份一致','只改变区域范围','验证预演与实际拒绝一致']],
+   wide:[
+    '预演放行后，能把这个结论当成调用许可吗？',
+    '想象成员权限刚被调整，草稿版本也变化了。',
+    ['只要还在当前浏览器会话就可以','执行前重新检查身份、版本和实际参数'],1,
+    '预演只读，不会签发票据或代用户审批。访问时仍要重新检查权限、输入和资源限制。',
+    ['预演无业务副作用','检查实际版本和入参','权限可能撤销']],
+   last:[
+    '单签改成双签，怎样证明没有让申请人自己放行？',
+    '联合查询需所有者复核，已配置 DUAL。把“审批”和“执行”分成两步说明。',
+    ['独立复核后由申请人执行，再核对运行与业务回执','由申请人签两次并直接调用工具'],0,
+    '要求两位独立审批人，至少一位项目所有者。执行端需核对许可与请求是否匹配，最后检查业务工具收到几次调用。看 ToolApprovals 与 RunStore。',
+    ['申请人与审批人分离','双签至少一名所有者','核对审批、运行和下游回执']]
+ },
+ stream:{
+   first:[
+    '坐席发送查单请求后断网，恢复时第一步做什么？',
+    'POST /v1/agents/{key}/invoke 已经发出，暂时不知道服务端走到哪一步。',
+    ['先判断手里是否已有运行号','立刻用新操作号再发一次'],0,
+    '有运行号先续读或查结果。提交结果未知时，要用原身份、同一请求和同一个 Idempotency-Key 重放。新键有重复执行风险。',
+    ['区分是否已有运行号','保持提交身份、键与请求不变','先查状态再考虑重试']],
+   narrow:[
+    '新键为什么危险？旧键可否改一个字段后复用？',
+    '坐席第二次把工单号从 WO-21 改成了 WO-22。',
+    ['相同键且改了请求会冲突，明确新业务意图才换键','请求内容不同也返回第一次的结果'],0,
+    'RunStore 在项目、调用方、用户、应用和幂等键范围内核对请求内容。内容变化应被拒绝，新业务操作才生成新键。',
+    ['幂等范围包含身份和应用','同键异参冲突','先确认上一次操作终态']],
+   wide:[
+    '你有 runId 和最后确认的第 7 帧，怎么避免重复渲染？',
+    '提交已成功，前端网络切换中断了 SSE。',
+    ['重新 POST 并拼接所有旧帧','带 Last-Event-ID 续读，按运行号和序号去重'],1,
+    '用原身份 GET /v1/runs/{runId}/events，传 Last-Event-ID 为 7。必要时 GET /result 核对终态。保留游标要以已成功处理的帧为准。',
+    ['已知运行号不重复提交','从已处理的序号续读','按运行号和序号合并']],
+   last:[
+    '页面没有重复文本，就足以保证没有重复执行吗？',
+    '如果把查询升级成派单，服务已写入但回执丢失了。',
+    ['展示与业务分开查，核对下游操作号与回执','只需检查 SSE 的最后一帧'],0,
+    '分别核验事件去重、服务端幂等和下游回执。发单结果未知时先查证再按协议补偿。当前验收只覆盖合成只读工单。',
+    ['区分事件、运行和业务副作用','下游幂等与回执','说明只读演练的边界']]
+ },
+ gate:{
+   first:[
+    '编辑器保存并发布后返回 409，是系统失败了吗？',
+    '此应用已经绑定了自动回归，返回码是 REGRESSION_PENDING。',
+    ['再次保存，直到不出现 409','先查同一候选的评测状态'],1,
+    '当前候选可能已经排队，先读取 /regression。通过后还要确认原候选。再次保存可能引入新修订。',
+    ['根据错误码分类','检查评测任务状态','通过后仍需确认']],
+   narrow:[
+    '如果返回 409 时事务回滚了，任务在哪里？',
+    '为什么把评测入队和最后激活分成两个事务？',
+    ['把整次模型调用放在同一事务里等待','排队事务先提交，控制器再回应待处理'],1,
+    'CatalogApi 先经 RegressionGate.prepare 完成调度再返回待处理。切流时由 DeploymentGuard.verifyEvidence 在另一个事务重新核对，避免长时间持锁。',
+    ['排队结果先提交','避免持锁等模型','切流事务重新核对']],
+   wide:[
+    '昨天有通过报告，今天还能直接发布吗？',
+    '草稿不变，但题集管理员已提交新修订。',
+    ['题集变化使旧证据失效，重新绑定并评测','只要报告还在就能发布'],0,
+    '需要核对候选、题集、稳定基线、裁判和有效期。题集更新后要绑定最新题集并重测。部署端强制灰度仍然有效。',
+    ['核对多个版本','核对有效期','保留部署端硬约束']],
+   last:[
+    '如何证明门禁真的能挡住错误版本？',
+    '正例是四道确定性合成题。现在设计一个负对照。',
+    ['只要四题通过就宣布业务准确率 100%','让模型正常作答，故意设置无法通过的判分条件'],1,
+    '负对照应执行完成但质量未通过。确认再次发布被拒并检查线上版本未变化。链路验证不能代替真实盲标。',
+    ['分开执行成功和质量通过','核对线上契约未切换','不外推真实准确率']]
+ }
+};
+let questionKey,rounds,chosen;
+function ask(key){
+  const q=interviews[$('case').value][key];
+  questionKey=key;
+  chosen=null;
+  timer.reset();
+  $('qNo').textContent='追问 '+(rounds.length+1)+' / 3';
+  $('question').textContent=q[0];
+  $('context').textContent=q[1];
+  $('oral').value='';
+  $('oral').readOnly=false;
+  $('reviewBox').hidden=true;
+  $('result').replaceChildren();
+  $('trail').replaceChildren(...rounds.map((r,i)=>node('span','第 '+(i+1)+' 问 · '+r.points+'/3 项')));
+  $('trail').hidden=!rounds.length;
+  $('choices').replaceChildren(...q[2].map((item,i)=>button(item,ev=>{
+    if(chosen!==null)return;
+    chosen=i===q[3];
+    timer.pause();
+    $('timer').disabled=true;
+    $('oral').readOnly=true;
+    selectButtons($('choices'),ev.currentTarget);
+    for(const b of $('choices').children)b.disabled=b!==ev.currentTarget;
+    feedback('answer',chosen?'思路命中，补上验证方法':'这里容易被追问',q[4],!chosen);
+    $('rubric').replaceChildren(...q[5].map(text=>{
+      const label=node('label',undefined,'check'), box=node('input');
+      box.type='checkbox';
+      label.append(box,text);
+      return label;
+    }));
+    const sec=timer.seconds();
+    $('timeHint').textContent=sec>60?'用了 '+sec+' 秒，下一问先讲结论。':sec?'用了 '+sec+' 秒，建议留时间给验证结论。':'本题未满 1 秒或未计时。';
+    $('reviewBox').hidden=false;
+    $('reviewBox').focus({preventScroll:true});
+    $('reviewBox').scrollIntoView({block:'nearest'});
+    $('nextQuestion').textContent=rounds.length===2?'查看本轮复盘':'继续追问 →';
+  })));
+}
+function restart(){rounds=[];ask('first');}
+$('case').onchange=$('restart').onclick=restart;
+$('nextQuestion').onclick=()=>{
+  if(chosen===null||rounds.length>=3)return;
+  const rubric=interviews[$('case').value][questionKey][5];
+  const missing=rubric.filter((_,i)=>!$('rubric').children[i].firstChild.checked);
+  rounds.push({points:rubric.length-missing.length,missing,chosen,sec:timer.seconds()});
+  if(rounds.length<3){
+    ask(rounds.length===1?(chosen?'wide':'narrow'):'last');
+    $('mock').scrollIntoView({block:'start'});
+    return;
+  }
+  const gaps=rounds.flatMap(r=>r.missing);
+  const picks=rounds.filter(r=>r.chosen).length;
+  const timed=rounds.reduce((sum,r)=>sum+r.sec,0);
+  $('reviewBox').hidden=true;
+  $('trail').hidden=true;
+  feedback('result','方案命中 '+picks+'/3 · 自评覆盖 '+(9-gaps.length)+'/9 · 计时 '+timed+' 秒',
+    (gaps.length?'下一轮重点补充 '+gaps.join('、')+'。':'尝试脱稿重述每一步的反例和证据。')+' 可重开本轮改选另一条线索。',gaps.length>0||picks<3);
+  $('result').scrollIntoView({block:'nearest'});
+  complete('mock');
+};
+restart();
+
+// Edges are prerequisites, not an opaque equality check on one ideal order.
+const steps={
+ worker:['执行已授权工具',['queued'],'Worker 只能领取已入队的任务。'],
+ check:['执行前复核对象与审批',['request','dedup'],'以正式提交的版本、身份和参数核对审批。'],
+ ticket:['核对范围并申请审批',[],''],
+ result:['合并终帧并核对回执',['stream','worker'],'需要运行终态和业务侧证据。'],
+ stream:['按运行号订阅事件',['queued'],'本题采用异步提交，先获得运行号。'],
+ vote:['另一位审批人复核',['ticket'],'独立审批必须关联申请单。'],
+ request:['申请人提交原请求',['vote'],'这里只演练审批已通过的首次执行。'],
+ queued:['运行入队并绑定许可',['check','dedup'],'在准入及审批核验后落库，避免许可被重复使用。'],
+ dedup:['核验身份与幂等请求',['request'],'幂等查重需要已提交的身份、请求和操作号。']
+};
+const order=[];
+function drawBoard(){
+  $('boardFeedback').replaceChildren();
+  $('empty').hidden=order.length>0;
+  $('boardCount').textContent=order.length+' / '+Object.keys(steps).length;
+  $('nodes').replaceChildren(...Object.keys(steps).filter(k=>!order.includes(k)).map(k=>{
+    const b=button(steps[k][0],ev=>{
+      const index=Array.from($('nodes').children).indexOf(ev.currentTarget);
+      order.push(k);
+      drawBoard();
+      if(ev.detail===0){
+        const available=$('nodes').querySelectorAll('button');
+        (available[index]||available[available.length-1]||$('validateBoard')).focus();
+      }
+    });
+    b.dataset.step=k;
+    return b;
+  }));
+  if(order.length===Object.keys(steps).length)$('nodes').append(node('p','模块已放齐。检查是否存在依赖倒置。','hint'));
+  $('path').replaceChildren(...order.map((k,i)=>{
+    const item=node('li'),name=steps[k][0];
+    item.dataset.step=k;
+    item.append(node('b',String(i+1).padStart(2,'0'),'num'),node('span',name));
+    const tools=node('div');
+    for(const [glyph,delta,label] of [['↑',-1,'上移'],['↓',1,'下移'],['×',0,'移除']]){
+      const b=button(glyph,()=>{
+        order.splice(i,1);
+        if(delta)order.splice(i+delta,0,k);
+        drawBoard();
+        const focus=delta?$('path').children[i+delta].querySelector('button:enabled'):$('nodes').querySelector('[data-step="'+k+'"]');
+        focus?.focus({preventScroll:true});
+      });
+      b.setAttribute('aria-label',label+name);
+      b.disabled=i+delta<0||i+delta>=order.length;
+      tools.append(b);
+    }
+    item.append(tools);
+    return item;
+  }));
+}
+$('clearBoard').onclick=()=>{order.length=0;drawBoard();};
+$('validateBoard').onclick=()=>{
+  const missing=Object.keys(steps).filter(k=>!order.includes(k));
+  const conflicts=[];
+  for(const [i,k] of order.entries()){
+    const [name,deps,why]=steps[k];
+    const bad=deps.find(d=>!order.slice(0,i).includes(d));
+    $('path').children[i].classList.toggle('bad',!!bad);
+    if(bad)conflicts.push('“'+name+'”前需要“'+steps[bad][0]+'”。'+why);
+  }
+  if(conflicts.length||missing.length)return feedback('boardFeedback',
+   '还缺 '+missing.length+' 个模块，'+conflicts.length+' 处依赖未满足',
+   conflicts[0]||'待加入 '+missing.map(k=>steps[k][0]).join('、'),true);
+  complete('board');
+  feedback('boardFeedback','依赖成立 · 解释两条并行路径','运行记录提交后可以先订阅也可以先执行。先执行时，事件可从账本续读。幂等命中已有运行时应读回原运行，不重新消费许可。');
+};
+drawBoard();
+
+const incidents=[
+  {
+    code:'AssertionError × 3',title:'先从 SSE 续读开始查，还是先排除模型链路？',origin:'首轮压测记录 · quality-transport.json',
+    clues:[
+      ['运行终态','共 46,409 次运行，服务端有 3 条 failed。失败的运行都以 run.failed 结束，不能只查页面拼接。'],
+      ['调用与事件','两条 EMBEDDING_FAILED，分别在工具发现和 Skill 路由。另一条 MODEL_CONNECTION。三个样本均未进入业务工具执行。'],
+      ['连接对照','模型端口快照有 8,125 个 TIME_WAIT 条目。改用持久连接后复验零失败，但平均完成速率从 12.89 降至 10.87 次/秒。']
+    ],
+    actions:[
+      ['前端统一忽略断流，收到过第一帧就记成功','先看终态。客户端见到启动事件时，后台仍可能失败。'],
+      ['认定本地端口耗尽，直接提高连接上限','单次快照无法证明端口耗尽。缺少失败瞬间的底层异常和分配记录。'],
+      ['核对调用阶段，再固定负载验证连接和网络假设','证据把问题收敛到模型链路。下一步收集建连耗时、底层异常和网络证据，固定流量复测，分开看失败率、吞吐和尾延迟。']
+    ],correct:2,required:1
+  },
+  {
+    code:'EXPIRED',title:'刚刚通过的回归任务在发布前被判过期。',origin:'实际联调故障复盘 · RegressionGate.fresh',
+    clues:[
+      ['候选版本','草稿、题集、稳定基线、裁判都没有变化，完成数量与题数一致。'],
+      ['时间线','完成时间取自数据库。采样发现数据库时钟比应用快约 796 ms，应用读到的完成时间落在未来。'],
+      ['有效区间','合法条件为 finished ≤ now < validUntil。起点包含，截止时刻排除。']
+    ],
+    actions:[
+      ['统一使用数据库时钟验证，并补起止边界测试','还应复测完成时间在未来的情况。使用相同时间源可避免在开始边界混用两个时钟。'],
+      ['将每份证据的有效期延长 30 分钟','起点仍然位于应用时钟的未来。延后截止时间解决不了起点问题。'],
+      ['切流时只看页面显示的通过标记','真正切流前必须再验证证据，不能跳过时效检查。']
+    ],correct:0,required:1
+  },
+  {
+    code:'403 / JOINT_DENIED',title:'同一张工单，坐席昨天能查，今天改了筛选条件就失败。',origin:'联合授权合成演练 · JointAccess',
+    clues:[
+      ['成员快照','账号启用、凭据有效。该应用允许西区成员访问，当前授予 WO-21、west。'],
+      ['请求差异','工单没有变，filter.regions 从 [west] 变成 [west,east]。'],
+      ['检查结果','权限预演指向 /filter/regions/*。正式请求在执行工具前收到 403。']
+    ],
+    actions:[
+      ['让所有坐席共用管理员凭据','借用高权限身份破坏对象隔离和审计。'],
+      ['确认实际需要的区域，限定查询范围或单独申请授权','先用 west 做对照，再核对 east 是否获批。不可静默丢弃一个区域，却声称已查全。'],
+      ['当作模型繁忙，退避后自动重试','权限不足不会因为退避消失。先查对象范围和成员状态。']
+    ],correct:1,required:1
+  }
+];
+function incident(){
+  const issue=incidents[$('incidentPicker').selectedIndex],opened=new Set();
+  $('incidentCode').textContent=issue.code;
+  $('brief').textContent=issue.title;
+  $('origin').textContent=issue.origin;
+  $('incidentCount').textContent='0 / 3 份证据';
+  $('evidence').replaceChildren();
+  $('fixReview').replaceChildren();
+  $('signals').replaceChildren(...issue.clues.map(([title,body],i)=>{
+    const b=button(title,()=>{
+      if(opened.has(i))return;
+      opened.add(i);
+      b.setAttribute('aria-pressed','true');
+      const p=node('p',undefined,'fact');
+      p.append(node('b',title+'　'),body);
+      $('evidence').append(p);
+      $('incidentCount').textContent=opened.size+' / 3 份证据';
+      $('fixReview').replaceChildren();
+    });
+    b.className='pick';
+    b.setAttribute('aria-pressed','false');
+    return b;
+  }));
+  $('fixes').replaceChildren(...issue.actions.map(([text,reason],i)=>button(text,ev=>{
+    selectButtons($('fixes'),ev.currentTarget);
+    if(opened.size<2||!opened.has(issue.required))return feedback('fixReview','证据还不够',
+      opened.has(issue.required)?'再查一份独立证据，之后重新判断。':'先检查“'+issue.clues[issue.required][0]+'”，之后重新判断。',true);
+    const ok=i===issue.correct;
+    if(ok)complete('incident');
+    feedback('fixReview',ok?'处置合理 · 还要验证什么？':'该结论缺少支撑',reason,!ok);
+  })));
+}
+$('incidentPicker').onchange=incident;
+incident();
+
+const trades=[
+ ['短答接入','已有同步 JSON 客户端，只要一次最终答案。','不改现有调用方协议，优先减少短答完成后的等待。',[
+   ['改用 SSE','适合需要尽早看到回答片段的坐席页面，客户端要处理事件序号和重连。'],
+   ['保留 JSON，试点完成通知','RunApi 聚合等待有 500 ms 轮询兜底。短答夹具中，通知关/开两轮合并后 JSON P95 为 616.12 / 243.47 ms，每组 48 次。需检查连接与重连预算。'],
+   ['改为异步三步调用','适合后台长任务和跨页面跟踪。额外调用次数和运行号管理需要客户端配合。']
+ ],1],
+ ['知识检索','设备编号必须精确，故障描述又常用同义表达。','允许增加一次检索成本，须能说明无答案如何处理。',[
+   ['仅靠向量相似度','有助于同义召回，但语义靠近不能证明设备编号一致。'],
+   ['仅靠字词匹配','比较容易匹配精确代号，口语改写和同义检索可能漏掉。'],
+   ['混合检索，加实体证据校验','分别做编号正确、同义改写和库外问题对照。无充分证据时拒答或转人工，比较误取、漏取和 P95。']
+ ],2],
+ ['质量判分','严格判断最新升级代号 QH73，并禁止旧代号 QH82。','标准答案可穷举，发布前要求可解释且避免额外裁判费用。',[
+   ['明确列出预期与禁止代号','规则计分适用于可穷举的检查点。另测大小写、边界和否定句，开放式质量不要仅靠关键词。'],
+   ['让同一个应用给自己打分','门禁禁止目标应用自评。独立裁判适合需要语义判断的问题，仍然需要用盲标校准。'],
+   ['每次都由人工双盲评分','适合构造标注集、解决争议和校准裁判。对确定性规则逐次人工验证成本更高。']
+ ],0],
+ ['流程编排','抢修需要并行查两个系统，之后独立审批，允许故障恢复。','会等待人工操作，要求能说明任务中断后如何恢复。',[
+   ['单次聊天让模型口头确认审批','自然语言能解释计划，无法代替可核验的独立审批记录。'],
+   ['有状态工作流与检查点','分别记录分支结果、审批和恢复位置。恢复时核对凭据、已执行操作和回执，避免重放外部副作用。'],
+   ['同步 HTTP 请求一直阻塞到审批结束','同步链路适合短时无人工等待任务。长时间持有请求增加断连和重新提交风险。']
+ ],1]
+];
+function decision(i){
+  const [,title,limit,options,correct]=trades[i];
+  selectButtons($('decisions'),$('decisions').children[i]);
+  $('goal').textContent=title;
+  $('limit').textContent=limit;
+  $('tradeReview').replaceChildren();
+  $('compare').hidden=true;
+  $('alternatives').replaceChildren(...options.map(([name,why],idx)=>button(name,ev=>{
+    selectButtons($('alternatives'),ev.currentTarget);
+    const ok=idx===correct;
+    if(ok)complete('decision');
+    feedback('tradeReview',ok?'符合本题约束':'再看限制条件',why,!ok);
+    $('tradeNotes').replaceChildren(...options.flatMap(([k,v])=>[node('dt',k),node('dd',v)]));
+    $('compare').hidden=false;
+  })));
+}
+trades.forEach(([name],i)=>{
+  const b=button(name,()=>decision(i));
+  b.className='pick';
+  $('decisions').append(b);
+});
+decision(0);
+
+// Keep raw completion counts and elapsed seconds. Do not round before calculating capacity.
+const baselines={
+ original:['短连接',46406,3,3600.815,2459],
+ reuse:['连接复用',39130,0,3600.942,2963]
+};
+for(const [label,ok,errors,elapsed,p99] of Object.values(baselines)){
+  const row=$('baselines').insertRow();
+  for(const value of [label,ok,errors,elapsed,(ok/elapsed).toFixed(2),p99])row.insertCell().textContent=value;
+}
+const fields=['seats','freq','tpm','tokens','reserve','slo'];
+function budget(show=false,check=false){
+  $('mathReview').replaceChildren();
+  const invalid=fields.find(k=>!$(k).validity.valid);
+  if(invalid){
+    $('clue').textContent='请检查“'+$(invalid).parentNode.firstChild.textContent+'”，需在 '+$(invalid).min+'–'+$(invalid).max+' 之间，步长 '+($(invalid).step||1)+'。';
+    if(show)$(invalid).focus();
+    return;
+  }
+  const [seats,freq,tpm,tokens,reserve,slo]=fields.map(k=>$(k).valueAsNumber);
+  const [,ok,errors,elapsed,p99]=baselines[$('baseline').value];
+  const service=ok*60/elapsed,provider=tpm/tokens;
+  const rate=Math.min(service,provider)*(100-reserve)/100;
+  const maxSeats=Math.floor(rate/freq+1e-9);
+  const bottleneck=service<=provider?'实测完成速率':'TPM';
+  const margin=seats<=maxSeats;
+  const within=p99<=slo;
+  $('clue').replaceChildren(
+    node('strong','需求 '+(seats*freq).toFixed(1)+' 次/分'),
+    node('p','系统基线 '+service.toFixed(2)+' 次/分 · 模型预算 '+provider.toFixed(2)+' 次/分'),
+    node('p','坐席上限 = 两者取小 × (1 − 预留比例) ÷ 每人频率。用未舍入的值计算。','hint')
+  );
+  if(!show)return;
+  if(check&&!$('guess').validity.valid){
+    $('guess').focus();
+    return feedback('mathReview','请先填入非负整数','也可以选择“展开推导”学习计算方法。',true);
+  }
+  const matches=check&&$('guess').valueAsNumber===maxSeats;
+  if(matches)complete('capacity');
+  const title=(check?(matches?'计算正确':'再算一次'):'推导示例')+' · 最多 '+maxSeats+' 人';
+  const note='限制项为'+bottleneck+'，预留后 '+rate.toFixed(3)+' 次/分，除以 '+freq+' 并向下取整。'
+    +(margin?'当前需求在预算内。':'当前需求超出预算。')+' 成功样本 P99 '+p99+' ms，'+(within?'在假设目标内。':'超出假设目标。')
+    +(errors?' 该轮还有 '+errors+' 次失败。':' 该轮零失败。')+' 此处只估算吞吐和 TPM 预算，不承诺真实容量。';
+  feedback('mathReview',title,note,check&&!matches||!margin||!within||errors>0);
+}
+$('budget').onsubmit=ev=>{ev.preventDefault();budget(true,true);};
+$('budget').oninput=ev=>{
+  if(ev.target!==$('guess'))$('guess').value='';
+  budget();
+};
+$('showCalc').onclick=()=>budget(true);
+$('restore').onclick=()=>{$('budget').reset();budget();};
+budget();
+
+const proof=[
+ '两轮 12 路闭环长压各持续一小时。短连接组 46,406 次成功、3 次失败。连接复用组 39,130 次成功、0 次失败，但 P99 从 2,459 升到 2,963 ms。仅凭两轮结果无法确定唯一根因。',
+ '短答夹具交叉对照中，每组 48 次，JSON 完整耗时 P95 从 616.12 降到 243.47 ms。SSE 全程 P95 只从 337.39 变为 336.40 ms。还要在目标环境复核。',
+ '真实模型对四道合成题的回归全部通过。另一次故意设置错误标准的评测完成但未放行，线上指针仍指向原版本。小样本不能说明整体业务准确率。'
+];
+function clearSpeech(){
+  pitchTimer.reset();
+  $('pitch').hidden=true;
+  for(const id of ['speech','storyFeedback','pitchReview'])$(id).replaceChildren();
+  $('citation').textContent=proof[$('proof').selectedIndex];
+}
+$('speechForm').oninput=e=>{
+  if(e.target!==$('honest'))$('honest').checked=false;
+  clearSpeech();
+};
+$('speechForm').onreset=()=>queueMicrotask(clearSpeech);
+$('speechForm').onsubmit=e=>{
+  e.preventDefault();
+  clearSpeech();
+  const ids=['business','choice','boundary'];
+  const missing=ids.find(id=>$(id).value.trim().length<6);
+  if(missing){
+    $(missing).focus();
+    return feedback('storyFeedback','还有内容没有说清','业务目标、技术取舍和局限都需要具体说明，每项至少 6 个字符。',true);
+  }
+  if(!$('honest').checked)return feedback('storyFeedback','先确认个人贡献','如实选择复盘、复现或实现，再核对演练范围。',true);
+  const [business,choice,boundary]=ids.map(id=>$(id).value.trim());
+  const parts=[$('role').value+' CloudWeave 的专线助手案例。'+business,choice,
+    '隔离环境里的实验记录如下。'+$('citation').textContent,boundary];
+  const risk=/(已在生产上线|已在全公司上线|万名真实用户|百分百准确|保证零故障|准确率\s*100%)/.test([business,choice,boundary].join(' '));
+  $('speech').textContent=parts.join('\n\n');
+  $('pitch').hidden=false;
+  feedback('storyFeedback',risk?'请核对此处可能越界的表述':'提纲已准备好 · 试讲 90 秒',
+    (risk?'检测到可能暗示真实上线或绝对效果的措辞。若引用反例，口述时说清楚前提。':'')+'这里只检查结构与少量风险词，不自动验证事实。当前提纲约 '+parts.join('').length+' 字。',risk);
+  $('pitch').scrollIntoView({block:'nearest'});
+};
+$('pitchEnd').onclick=()=>{
+  pitchTimer.pause();
+  const sec=pitchTimer.seconds();
+  if(!sec)return feedback('pitchReview','先点击开始口述','至少计时 1 秒后再结束，独立讲完更有价值。',true);
+  const advice=sec>90?'删去工具清单，保留关键取舍与数据。':sec<45?'补上一个反例、一个替代方案和证据来源。':'再试一遍，明确哪些贡献由你亲自完成。';
+  feedback('pitchReview','本次口述 '+sec+' 秒',advice+' 追问：如果明天真要上线，还缺谁的授权和哪些验收？');
+  complete('story');
+  pitchTimer.reset();
+};
+clearSpeech();
+showPage();
+addEventListener('pagehide',()=>{
+  pause();
+  $('oral').value='';
+  $('speechForm').reset();
+  $('budget').reset();
+  clearSpeech();
+});
+</script>
+</body>
+</html>

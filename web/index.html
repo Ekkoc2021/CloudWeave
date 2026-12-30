@@ -35,6 +35,10 @@
 <script defer src="/quality-api.js"></script>
 <script defer src="/quality-regression.js"></script>
 <script defer src="/quality.js"></script>
+<link rel="stylesheet" href="/onboarding.css">
+<link rel="stylesheet" href="/guided.css">
+<script defer src="/guided.js"></script>
+<script defer src="/onboarding.js"></script>
 </head>
 <body>
 <header id="shell">
@@ -51,6 +55,10 @@
 <button data-go="business" class="admin">业务助手</button>
 <button data-go="evaluations" class="admin">评测中心</button>
 <button data-go="quality" class="admin">接入与质量保障</button></div>
+<div id="schoolLinks" data-school hidden>
+<a href="/learn/learn.html" target="_blank" rel="noopener noreferrer" data-icon="kb">学习门户</a>
+<a href="/learn/interview.html" target="_blank" rel="noopener noreferrer" data-icon="chat">面试实训</a>
+</div>
 <div class="navGroup admin"><span>能力资源</span>
 <button data-go="models" class="admin">模型中心</button>
 <button data-go="kb" class="admin">知识库</button>
@@ -61,7 +69,8 @@
 <button data-go="permissions" id="accessNav" hidden>访问权限</button>
 <button data-go="governance" class="admin">资源与运营</button>
 <button data-go="policies" class="admin">容错策略</button>
-<button data-go="production" class="admin">生产治理</button></div></nav>
+<button data-go="production" class="admin">生产治理</button></div>
+</nav>
 <div id="account" hidden><b id="avatar"></b><div><span id="who"></span><small id="spaceRole"></small></div><button id="logout" aria-label="退出" title="退出登录" data-icon="logout"></button></div></header>
 <button id="shade" type="button" hidden aria-label="收起侧边栏"></button>
 <div id="topline" hidden>
@@ -79,10 +88,15 @@
 <label>项目访问令牌<input id="token" type="password" required autocomplete="off" spellcheck="false" placeholder="输入平台密钥或企业访问令牌"></label>
 <small>请使用项目管理员分配的令牌。刷新或退出即清除。<br>不要填写模型服务的 API Key。</small>
 <button class="primary">进入工作空间 →</button>
+<a class="entryLearn" data-school hidden href="/learn/learn.html" target="_blank" rel="noopener noreferrer">没有令牌？先用合成工单体验 Agent →</a>
 </form>
 </section>
 <section id="home" hidden>
-<div class="row spaceHead"><h1>Agent 工作台</h1><button data-go="edit" class="admin" data-icon="plus">空白创建</button></div>
+<div class="row spaceHead"><div><h1>Agent 工作台</h1><p id="deskHelp"></p></div>
+<div class="actions"><div class="segmented" role="group" aria-label="切换工作台视图" id="perspectives"></div>
+<button data-go="edit" class="admin" data-icon="plus">空白创建</button></div></div>
+<button type="button" id="resumeEdit" hidden>继续上次未保存的编辑 →</button>
+<div id="deskActions" hidden></div>
 <div class="startZone admin">
 <canvas id="weaveArt" aria-hidden="true"></canvas>
 <div class="quickCopy"><h2 data-icon="spark">快速创建 Agent</h2>
@@ -90,8 +104,16 @@
 <textarea rows="2" id="quickPrompt" maxlength="8000" aria-label="Agent 的系统指令" placeholder="写下 Agent 的职责，例如：你是宽带客服，帮助用户排查网络故障，给出分步建议。"></textarea>
 <div class="row"><label class="quickMode" data-icon="bot"><select id="quickMode" aria-label="创建模式">
 <option value="CHAT">通用对话</option><option value="RAG">知识问答</option><option value="AGENT">工具助手</option><option value="COMPOSED">自由组合</option></select></label>
-<button class="primary" data-icon="arrow">开始配置</button></div></form>
+<div class="actions"><button type="button" id="quickExpert">专家配置</button>
+<button type="submit" id="guideNew" class="primary" data-icon="arrow">分步配置</button></div></div></form>
+<div class="starterDemo"><button type="button" id="guideDemo" data-icon="spark">生成专线演示草稿</button><small>使用可用模型，不发布、不发起对话</small></div>
 </div></div>
+<div class="deskLearn" id="deskLearn" data-school hidden>
+<a href="/learn/learn.html#week" target="_blank" rel="noopener noreferrer" data-icon="kb">学习门户 · 7 天入门</a>
+<a href="/learn/trace-lab.html" target="_blank" rel="noopener noreferrer">图解一次运行</a>
+<button type="button" id="lookupRun">按运行号复盘</button>
+<a href="/learn/interview.html#mock" target="_blank" rel="noopener noreferrer">模拟面试 ↗</a>
+</div>
 <div class="admin" id="starters"><h2>从模板开始</h2><div id="starterCards"></div></div>
 <div class="row shelfHead"><h2>我的 Agent <span id="agentCount"></span></h2>
 <div class="shelfFilters">
@@ -134,6 +156,9 @@
 <section id="edit" hidden>
 <div class="row spaceHead"><div class="row"><button type="button" data-icon="back" data-go="home" aria-label="返回工作台"></button><h1 id="draftTitle">新建 Agent</h1><small id="revision"></small></div>
 <div class="actions"><button type="button" id="new" data-icon="plus">新建</button><button id="qualityFromDraft" type="button" hidden>质检</button><button form="settings" type="submit">保存草稿</button><button form="settings" type="submit" value="publish" class="primary" data-icon="publish">保存并发布</button></div></div>
+<div id="editorMode"><div role="group" class="segmented" aria-label="编辑模式"><button type="button" id="basicView">基础</button><button type="button" id="fullView">专家</button></div>
+<small id="modeHelp"></small><a data-school hidden href="/learn/learn.html#week" rel="noopener noreferrer" target="_blank">查看实操指引 ↗</a></div>
+<div id="fixDraft" role="alert" hidden></div>
 <form id="settings" class="builder">
 <div class="builderBody">
 <div class="panel basicFields">
@@ -992,7 +1017,7 @@
 <div class="actions"><button type="button" id="devPreview">预检结构</button><button class="primary">保存草稿</button><button type="button" data-go="home">返回应用</button></div></form></section>
 <section id="chat" hidden>
 <div class="row"><div><p class="eyebrow" id="address"></p><h2 id="agent"></h2></div><button id="fresh">＋ 新对话</button></div>
-<div class="panel" id="contextPanel" hidden><div class="row"><small id="contextReport" aria-live="polite"></small><button id="runTrace" type="button">查看耗时与用量</button><button id="clearMemory" type="button">清除此版本对话</button></div><div id="runTimeline" aria-live="polite"></div></div>
+<div class="panel" id="contextPanel" hidden><div class="row"><small id="contextReport" aria-live="polite"></small><button id="runTrace" type="button">查看耗时与用量</button><button id="reviewTrace" type="button" hidden>跟着这次运行学原理</button><button id="clearMemory" type="button">清除此版本对话</button></div><div id="runTimeline" aria-live="polite"></div></div>
 <details id="personalPanel" class="panel" hidden>
 <summary id="pinSummary">个人记忆</summary>
 <p>仅限本人和当前发布版。新对话可能把匹配的情景和优先偏好发给回答模型。请勿保存敏感信息。更正或移除后，依赖旧记录的问答将无法再查阅。</p>
@@ -1031,6 +1056,13 @@
 </div><output id="blindMessage" role="alert"></output>
 </div></dialog>
 <dialog id="source"><h2 id="sourceTitle"></h2><p id="excerpt"></p><form method="dialog"><button>关闭</button></form></dialog>
+<dialog id="runLesson" aria-labelledby="runLessonTitle">
+<div class="row"><h2 id="runLessonTitle">跟着运行号学原理</h2><button type="button" id="closeLesson">关闭</button></div>
+<p>只读取当前账号有权查看的执行记录。诊断关闭时，请使用合成案例。</p>
+<form id="traceLookup"><label for="lessonId">运行 ID</label><div class="row"><input id="lessonId" required maxlength="36" spellcheck="false" autocomplete="off" placeholder="粘贴自己的运行号"><button class="primary">读取步骤</button></div></form>
+<div id="lessonResults" aria-live="polite"></div>
+<a href="/learn/trace-lab.html" target="_blank" rel="noopener noreferrer">打开合成工单实训 ↗</a>
+</dialog>
 <dialog id="integration" aria-labelledby="integrationTitle">
 <form method="dialog" class="row"><h2 id="integrationTitle"></h2><button aria-label="关闭">关闭</button></form>
 <button id="qualityFromContract" type="button" class="primary">打开 API 联调</button>

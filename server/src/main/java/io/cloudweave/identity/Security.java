@@ -29,6 +29,10 @@ class Security {
                                                 "/app.js",
                                                 "/workspace.css",
                                                 "/workspace.js",
+                                                "/guided.js",
+                                                "/guided.css",
+                                                "/onboarding.js",
+                                                "/onboarding.css",
                                                 "/quality.js",
                                                 "/quality.css",
                                                 "/quality-regression.js",
@@ -62,6 +66,11 @@ class Security {
                                                 "/actuator/health/liveness",
                                                 "/apps/*",
                                                 "/actuator/health")
+                                        .permitAll()
+                                        .requestMatchers(
+                                                org.springframework.http.HttpMethod.GET,
+                                                "/learn/status",
+                                                "/learn/*.html")
                                         .permitAll()
                                         .anyRequest()
                                         .authenticated())

@@ -3,8 +3,8 @@ const el = id => document.getElementById(id);
 const value = id => el(id).value.trim();
 const text = (id, content) => { el(id).textContent = content; };
 const keyPattern = /^[a-z][a-z0-9._-]{0,63}$/;
-const key = id => {
-  if (!keyPattern.test(value(id))) throw Error('请用小写字母开头，标识只能包含小写英文、数字、点、横线或下划线，最多 64 位');
+const key = (id, label='') => {
+  if (!keyPattern.test(value(id))) throw Error(label+'请用小写字母开头，标识只能包含小写英文、数字、点、横线或下划线，最多 64 位');
   return value(id);
 };
 const make = (tag, label, style) => {
@@ -137,7 +137,8 @@ listen(el('login'),'submit',async () => {
     if (app) openApp(app); else notify('该应用尚未发布或当前身份无权使用');
   }
 });
-listen(el('logout'),'click',() => { token = ''; location.replace('/'); });
+listen(el('logout'),'click',() => { guided.close(); token = ''; location.replace('/'); });
+window.addEventListener('pagehide',()=>guided.close());
 
 function switchMode() {
   const mode=value('mode');
@@ -261,7 +262,7 @@ function readAgentSpec() {
     modelRef:value('modelRef')||null,policyRef:value('policyRef')||null,
     memoryRef:el('memoryRef').disabled ? null:value('memoryRef')||null,
     retrievalRef:el('retrieval').hidden ? null:value('retrievalRef')||null,
-    knowledgeBase:el('retrieval').hidden ? null:key('knowledgeBase'),
+    knowledgeBase:el('retrieval').hidden ? null:key('knowledgeBase','知识库标识有误。'),
     tools:el('bindings').hidden ? [] : [...el('tools').querySelectorAll('.toolEnabled:checked')].map(box=>box.value),
     requiredTools:el('bindings').hidden ? [] : [...el('tools').querySelectorAll('.toolRequired:checked')].map(box=>box.value),
     limits:{historyChars:el('historyChars').disabled?12000:+value('historyChars'),
@@ -274,6 +275,16 @@ function readAgentSpec() {
   return spec;
 }
 listen(el('settings'),'submit',async e => {
+  const visit=navigation;
+  onboarding.clearIssue();
+  try {
+    await saveAgent(e);
+  } catch(error) {
+    if(visit===navigation&&!el('edit').hidden)onboarding.repair(error);
+    else throw error;
+  }
+});
+async function saveAgent(e) {
   const id=key('key'),spec=readAgentSpec();
   const path = '/admin/agents/'+id;
   const currentVisit = navigation;
@@ -307,7 +318,7 @@ listen(el('settings'),'submit',async e => {
     await go('home');
     notify('已发布 '+spec.name+' v'+revision);
   } finally { unlock(); }
-});
+}
 listen(el('ingest'),'submit',async () => {
   const kb = key('kbKey');
   const path = '/admin/knowledge-bases/'+kb+'/documents/'+key('docKey');
@@ -423,6 +434,7 @@ listen(el('compose'),'submit',async () => {
     conversation = run.conversationId;
     rememberRun(run);
     el('runTrace').hidden=true;
+    onboarding.runVisible(false);
     el('message').value = '';
     timeline=runProgress(run);
     thinking=modelThinking();
@@ -439,6 +451,7 @@ listen(el('compose'),'submit',async () => {
     });
     refreshMemoryReport(run);
     el('runTrace').hidden=timeline.panel.hidden;
+    onboarding.runVisible(!timeline.panel.hidden);
     if(!timeline.panel.hidden&&['AGENT','COMPOSED'].includes(current.mode))loadRunOutputs(bubble,run.runId).catch(e=>notify(e.message));
     text('progress',result.status+' · '+(result.error?.traceId || running));
     if(timeline.panel.getBoundingClientRect().top < 0)timeline.panel.scrollIntoView({block:'start'});

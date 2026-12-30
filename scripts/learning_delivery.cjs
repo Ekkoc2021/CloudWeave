@@ -1,0 +1,96 @@
+'use strict';
+// Tests the web and file editions. No credentials, model calls, remote navigation or run data.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {resolve}=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {CW_TEST_URL:base,CW_CHROME:chrome,CW_SOAK}=process.env;
+const docs=['learn','trace-lab','interview','guide','quality-center','agent-api-delivery',
+  'billing-tail','telecom-preview','telecom-cases','evaluation-start','evaluation-scenarios'];
+
+async function trace(page){
+  const expected={ok:11,deny:2,cut:12};
+  for(const [name,total] of Object.entries(expected)){
+    await page.click('[data-case="'+name+'"]');
+    assert.equal(await page.locator('#route button').count(),total);
+    for(let i=0;i<total;i++){
+      await page.locator('#route button').nth(i).click();
+      assert.match(await page.innerText('#method'),/\.java → /);
+      for(const option of [0,1]){
+        await page.locator('#answers button').nth(option).click();
+        if(await page.getAttribute('#feedback','data-correct')==='yes')break;
+      }
+      assert.equal(await page.getAttribute('#feedback','data-correct'),'yes');
+    }
+    assert.match(await page.innerText('#score'),/全部通过/);
+  }
+  for(const size of [1440,960,390,320]){
+    await page.setViewportSize({width:size,height:900});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+size);
+  }
+}
+async function verify(browser){
+  const page=await browser.newPage({viewport:{width:1440,height:930},serviceWorkers:'block'});
+  const issues=[];
+  page.setDefaultTimeout(8000);
+  page.on('pageerror',e=>issues.push('page error '+e.message.slice(0,90)));
+  page.on('console',m=>{if(m.type()==='error'&&/content security|CSP|inline script/i.test(m.text()))issues.push('policy '+m.text().slice(0,95));});
+  await page.route(/^https?:/,route=>{
+    const req=route.request();
+    if(req.url().startsWith(base+'/learn/')&&req.method()==='GET'&&!req.headers().authorization)return route.continue();
+    issues.push('unexpected request '+new URL(req.url()).pathname);
+    return route.abort();
+  });
+  const location=pathToFileURL(resolve(__dirname,'../docs/trace-lab.html')).href;
+  await page.goto(location);
+  await trace(page);
+  assert.deepEqual(issues,[]);
+  console.log('PASS file edition, normal/denied/interrupted paths, 25 decisions, four viewport sizes');
+  if(!base)return;
+  assert.ok(CW_SOAK==='isolated'&&/^http:\/\/127\.0\.0\.1:\d+$/.test(base));
+  const get=suffix=>fetch(base+suffix,{redirect:'error'});
+  const status=await (await get('/learn/status')).json();
+  if(process.argv.includes('--disabled')){
+    assert.equal(status.enabled,false);
+    assert.equal((await get('/learn/learn.html')).status,404);
+    const consolePage=await browser.newPage();
+    const check=consolePage.waitForResponse(r=>r.url()===base+'/learn/status');
+    await consolePage.goto(base);
+    await check;
+    assert.ok(await consolePage.isVisible('#login'));
+    assert.ok(!await consolePage.isVisible('#entry .entryLearn'));
+    await consolePage.close();
+    console.log('PASS disabled deployment, no public lesson, login still visible');
+    return;
+  }
+  assert.equal(status.enabled,true);
+  assert.equal((await get('/admin/agents')).status,401);
+  for(const path of ['/learn/guide.md','/learn/app.js','/learn/application.yml','/lessons/guide.html',
+      '/learn/verification/quality-live.json','/learn/unlisted.html']){
+    assert.ok([401,403,404].includes((await get(path)).status),path);
+  }
+  const consoleCsp=(await get('/')).headers.get('content-security-policy');
+  assert.ok(consoleCsp.includes("default-src 'self'")&&!consoleCsp.includes('unsafe-inline'));
+  await page.setViewportSize({width:1440,height:920});
+  for(const name of docs){
+    const res=await page.goto(base+'/learn/'+name+'.html');
+    assert.equal(res.status(),200,name);
+    assert.ok(res.headers()['content-security-policy']?.includes("connect-src 'none'"),name);
+    assert.equal(res.headers()['referrer-policy'],'no-referrer');
+    assert.deepEqual(issues,[],name+' '+issues.join(' / '));
+    if(name==='learn')await page.waitForSelector('#topic:not(:empty)');
+    if(name==='interview')await page.waitForSelector('#nodes [data-step]',{state:'attached'});
+    if(name==='quality-center'){
+      await page.locator('a[href="#offline-source"]').first().click();
+      await page.waitForSelector('dialog[open] code');
+      assert.ok((await page.innerText('dialog[open] code')).length>2);
+    }
+    if(name==='trace-lab')await trace(page);
+  }
+  assert.deepEqual(issues,[]);
+  console.log('PASS 11 hosted lessons, isolated page policies, no credentials or external requests, repository references');
+}
+(async()=>{
+  const browser=await chromium.launch({executablePath:chrome,headless:true});
+  try{await verify(browser);}finally{await browser.close();}
+})().catch(e=>{console.error(e.stack.slice(0,920));process.exitCode=1;});

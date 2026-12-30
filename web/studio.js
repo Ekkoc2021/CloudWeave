@@ -162,13 +162,18 @@ const studio=(()=>{
       const k=key('key'),body=sample();
       if(mode==='preview'){
         const result=await api('/admin/agents/'+k+'/preflight','POST',{spec:readAgentSpec(),sample:body});
-        if(n===epoch){text('studioStatus','预检通过 · 未调用模型与工具');text('studioAnswer',pretty(result));}
+        if(n===epoch){onboarding.clearIssue();text('studioStatus','预检通过 · 未调用模型与工具');text('studioAnswer',pretty(result));}
         return;
       }
       const run=await approvalFlow.start('studioApproval',k,body);
       if(!run)return;
       if(n===epoch)await monitor(run.runId,n);
-    }catch(e){if(n===epoch)text('studioStatus',e.message);}
+    }catch(e){
+      if(n===epoch){
+        text('studioStatus',e.message);
+        if(mode==='preview'&&!el('edit').hidden)onboarding.repair(e);
+      }
+    }
   }
   const click=(id,fn)=>listen(el(id),'click',fn);
   for(const [label,id] of [['基础与模型','studioSummary'],['指令与工具','instructions'],['技能路由','studioSkills'],['语义检索','smartRouting'],['经验学习','experiencePanel'],['子任务','agentTool'],['输入与输出','studioContracts'],['调试与记录','studioDebug']])

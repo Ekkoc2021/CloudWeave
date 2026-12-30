@@ -105,6 +105,24 @@
             <resource><directory>../integrations/agent</directory><targetPath>static</targetPath>
                 <includes><include>invoke.mjs</include></includes>
             </resource>
+            <!-- Curated, offline lessons only. Keep repository sources, test records and references private. -->
+            <resource>
+                <directory>../docs</directory>
+                <targetPath>lessons</targetPath>
+                <includes>
+                    <include>learn.html</include>
+                    <include>interview.html</include>
+                    <include>trace-lab.html</include>
+                    <include>guide.html</include>
+                    <include>telecom-preview.html</include>
+                    <include>quality-center.html</include>
+                    <include>telecom-cases.html</include>
+                    <include>evaluation-start.html</include>
+                    <include>agent-api-delivery.html</include>
+                    <include>billing-tail.html</include>
+                    <include>evaluation-scenarios.html</include>
+                </includes>
+            </resource>
         </resources>
         <plugins>
             <plugin>

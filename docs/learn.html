@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>学习门户 · 从第一张工单到项目答辩｜CloudWeave</title>
+<style>
+:root{--paper:#f4f7f9;--ink:#153248;--soft:#52697a;--border:#d6e2e9;--mint:#007564;--pale:#e2f5ef;--navy:#112f47;--sun:#8c4605;--blue:#2058af}
+*{box-sizing:border-box}html{scroll-padding-top:16px}body{margin:0;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper);overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit;min-width:0}button,summary,select{cursor:pointer}a{color:var(--blue);text-underline-offset:4px}button{border:1px solid var(--border);border-radius:9px;background:white;padding:7px 13px;line-height:1.55}button:hover,a:hover{color:var(--mint)}button:hover{border-color:#78baa8}button:disabled{opacity:.55;cursor:default}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #db8612;outline-offset:4px}[hidden]{display:none!important}
+.wrap{width:min(1200px,94%);margin-inline:auto}.top,.links,.flex,.between,.navActions,.tagline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top,.between{justify-content:space-between}.top{min-height:64px;padding:10px 0}.brand{display:flex;align-items:center;gap:12px;font-weight:760;letter-spacing:.3px}.brand small{font-weight:500;padding-left:12px;border-left:1px solid #d4e0e5}.brand svg{width:29px;display:block}.links{font-size:14px;gap:20px}.links a{text-decoration:none;font-weight:550}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.38}h1{font-size:clamp(26px,3.1vw,40px);font-weight:720;letter-spacing:-.6px}h2{font-size:clamp(21px,2vw,26px)}h3{font-size:17px}small,.subtle{color:var(--soft);font-size:14px}.intro{color:#fff;background:radial-gradient(ellipse at 90% 0,#195961,transparent 70%),var(--navy)}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:38px;padding:30px 0 36px;align-items:center}.hero p{color:#cce1eb;font-size:15px;margin-top:9px;max-width:610px}.label,.counter{font:700 12px/1.6 ui-monospace,Consolas,monospace;letter-spacing:1.4px;color:var(--mint)}.hero .label{color:#a6e7d6;margin-bottom:9px}.journey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.journey div{position:relative;border-radius:10px;border:1px solid #60939e;background:#153f53;padding:13px 6px 12px;display:grid;place-items:center;gap:5px}.journey div+div:before{content:"→";line-height:1;position:absolute;right:calc(100% + 3px);top:43%;color:#9ac6d0}.journey b{font-size:14px}.journey small{font-size:12px;color:#c9e7ee}.journey svg{width:30px;height:30px;fill:none;stroke:#a4e8d5;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:-13px auto 20px}#tracks button{text-align:left;padding:16px 18px;border-radius:12px;box-shadow:0 4px 13px #13304508}#tracks button[aria-pressed=true]{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint),0 5px 13px #1330450a;background:#f7fffc}#tracks strong{font-size:17px}#tracks .counter{letter-spacing:.3px;font-size:14px}#tracks small{display:block;margin:5px 0 10px}.bar{display:block;border:0;border-radius:6px;width:100%;height:5px;background:#e2ecf0;accent-color:var(--mint)}.bar::-webkit-progress-bar{background:#e2ecf0;border-radius:6px}.bar::-webkit-progress-value{background:#188873;border-radius:6px}
+.layout{display:grid;align-items:start;grid-template-columns:306px minmax(0,1fr);gap:20px}.box{background:white;border-radius:14px;border:1px solid var(--border);min-width:0;box-shadow:0 3px 12px #143d4803}.index{position:sticky;top:14px;padding:16px 13px 12px}.index .between{padding:0 5px}.index h2{font-size:18px}.index .label{font-size:12px;letter-spacing:.3px}.index input,#lookup{border:1px solid #c3d4dc;background:#f8fafc;border-radius:8px;width:100%;padding:9px 12px;font-size:15px;line-height:1.5}.index input{margin:11px 0}.index label,#count{font-size:13px;color:var(--soft)}#days{margin:9px 0 0;padding:0 3px;max-height:min(55vh,595px);overflow-y:auto;scrollbar-width:thin}#days button{width:100%;font-size:14px;text-align:left;display:grid;align-items:center;grid-template-columns:23px minmax(0,1fr) 15px;gap:7px;padding:10px 6px;border:0;border-radius:8px;margin-bottom:2px}#days .order{font:600 12px Consolas,monospace;color:var(--soft);text-align:center}#days button[aria-current=step]{background:var(--pale);color:#005e52;font-weight:670}#days button:hover{background:#eff5fa}#days .passed{font-weight:740;text-align:center;color:var(--mint)}#days p{padding:10px;color:var(--soft);font-size:14px}#days small{font-size:12px;font-weight:650;display:block;padding:8px;color:#647989}
+.navActions{margin-top:10px;border-top:1px solid var(--border);padding-top:12px;justify-content:space-between}.navActions button{font-size:13px}.light{background:transparent;border:0;font-size:14px;color:#496478;padding:6px 4px}.primary,.primary:hover{display:inline-flex;align-items:center;justify-content:center;background:var(--mint);color:#fff;border:1px solid var(--mint);font-size:15px;font-weight:600;padding:10px 17px;border-radius:9px;text-decoration:none}.primary:hover{background:#005d50}
+.lesson{padding:clamp(20px,3vw,33px)}.lesson .between{margin-bottom:8px}.tag{font-size:13px;color:#4c6780;padding:3px 10px;border-radius:20px;background:#eff3f8}.tag.ok{background:var(--pale);color:#006454}.lesson .goal{margin-top:8px;color:var(--soft)}.reading{display:flex;margin:18px 0 0;align-items:center;flex-wrap:wrap;gap:12px;padding:14px 16px;border-radius:10px;background:#f0f6f9}.reading strong{font-size:14px}.reading a{font-weight:650}.exercise{margin:24px 0 19px}.exercise p{margin:8px 0 12px}.eye{color:var(--mint);font-size:13px;margin-right:11px;font-weight:650;font-family:Consolas,monospace}
+details{border:1px solid var(--border);border-radius:9px;padding:11px 15px;margin:10px 0}summary{font-size:15px;font-weight:620}details[open] summary{margin-bottom:8px}.expected{border:1px solid #bcded8;background:#f3fcf9}.expected summary{color:#006755}
+.codebox{background:#152f42;border-radius:10px;padding:16px 18px;color:#f5fcfc;margin:21px 0}.codebox h3{font-size:16px}.codebox button{font-size:13px;color:#d6eaf0;border-color:#557482;background:#25475b;padding:5px 10px}.codebox p{font-size:14px;color:#d1e4ed;margin-top:8px}.codebox code{display:block;color:#a4efdc;font-size:14px;margin:4px 0;user-select:all}.copyState{font-size:13px;color:#bde0e6}
+fieldset{padding:0;border:0;margin:22px 0 0;min-width:0}legend{font-weight:670;font-size:17px;padding:0;max-width:100%}.options{display:grid;gap:8px;margin:12px 0 13px}.options label{display:flex;align-items:baseline;gap:10px;cursor:pointer;font-size:15px;padding:9px 13px;border-radius:8px;border:1px solid var(--border)}.options label:hover,.options label:has(:checked){border-color:#14816e;background:#f0faf7}.options input{accent-color:var(--mint);margin:0}.feedback{font-size:15px;background:#fff3e3;border-radius:8px;color:#814608;padding:11px 14px;margin-top:10px}.feedback:empty{display:none}.feedback.ok{color:#005d50;background:var(--pale)}.checkline{display:flex;align-items:baseline;gap:8px;color:var(--soft);font-size:14px;margin:14px 0}.checkline input{accent-color:var(--mint)}.pageNav{margin-top:18px;border-top:1px solid var(--border);padding-top:16px}.pageNav button{font-size:14px}
+#finish{background:#effaf6;color:#12594f;border:1px solid #c5e7df;padding:14px 16px;border-radius:10px;margin-top:16px}#finish p{margin-top:6px}
+#library{margin-top:20px;padding:clamp(20px,3vw,32px)}#library .subtle{margin:6px 0 14px}#library .flex{margin:12px 0}#library .flex button{font-size:14px}#library button[aria-pressed=true]{color:#026958;background:var(--pale);border-color:#96ccbf}.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}.shelf a,.shelf button{text-decoration:none;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;max-width:100%;background:#f8fbfc;border:1px solid var(--border);padding:14px;border-radius:10px;color:var(--ink);font-size:15px}.shelf a:hover,.shelf button:hover{border-color:#6da69f;background:#f3fbf9}.shelf small{font-size:13px}.shelf code{font-size:13px;color:var(--mint);overflow-wrap:anywhere}.shelf a b{color:var(--blue)}#meta{padding:15px 2px 35px;font-size:13px;color:var(--soft);display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}dialog{max-width:min(410px,93vw);background:#fff;border:1px solid var(--border);border-radius:12px;color:var(--ink);padding:23px}dialog::backdrop{background:#15334866}dialog p{margin:10px 0 18px}.danger{border-color:#b94f37;color:#903d1e}
+@media(max-width:960px){.layout{grid-template-columns:244px minmax(0,1fr);gap:13px}.journey{gap:14px}.journey div+div:before{right:100%;font-size:13px}.journey small{display:none}#tracks{gap:10px}#tracks button{padding:12px}.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1.1fr 1fr;gap:17px}}
+@media(max-width:740px){.hero{grid-template-columns:1fr;gap:10px;padding:23px 0 31px}.journey{display:none}.top{gap:8px;padding:13px 0}.links{gap:13px;font-size:13px}.brand{font-size:15px}.brand small{font-size:13px}#tracks{gap:7px;margin-bottom:13px}#tracks small{display:none}#tracks strong,.index .label{font-size:13px}#tracks .between{gap:4px}#tracks .counter{font-size:12px}#tracks button{padding:9px}#tracks .bar{margin-top:8px}.index{position:static;padding:12px}.index h2{font-size:16px}.layout{display:flex;flex-direction:column}.layout>*{width:100%}#days{max-height:245px}.lesson{padding:18px 14px}.codebox{padding:14px}.codebox p,.codebox code{font-size:13px}#library{padding:18px 14px}.reading{padding:12px;gap:7px}.shelf{grid-template-columns:1fr}.subtle,small{font-size:13px}.index .navActions{padding-top:7px;margin-top:6px}.pageNav .flex{gap:7px}.pageNav button{padding:7px 10px}body{font-size:15px}.wrap{width:93%}}
+@media(min-width:741px){#toggleDays{display:none}}
+</style></head>
+<body id="top">
+<header class="wrap top"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#17546d"/><path d="M5 17Q9 8 16 17T27 16" stroke="#94f3db" stroke-width="3" fill="none"/><path d="M5 12Q9 21 16 12T27 13" stroke="#fff" stroke-width="3" fill="none"/></svg>CloudWeave <small>学习门户</small></div>
+<nav class="links" aria-label="学习工具"><a href="#library">资料与源码索引</a><a href="trace-lab.html" target="_blank" rel="noopener">运行号实训 ↗</a><a href="interview.html" target="_blank" rel="noopener">面试实训 ↗</a><a id="consoleLink" href="/" hidden target="_blank" rel="noopener">控制台 ↗</a></nav></header>
+<div class="intro"><div class="wrap hero"><div><div class="label">JAVA 开发者学习路线</div><h1>从第一张工单到项目答辩</h1><p>先弄清助手能做什么，再沿着一次请求读 Java。每课都有实操、源码入口和一道判断题。没有模型密钥也能离线练习。</p></div>
+<div class="journey" aria-label="学习阶段">
+<div><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 5h20v22H6zM11 12h10m-10 5h10m-10 5h6"/></svg><b>看懂需求</b><small>证据从哪来</small></div>
+<div><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 8l-7 8 7 8M22 8l7 8-7 8M19 4l-6 24"/></svg><b>读通源码</b><small>谁负责执行</small></div>
+<div><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 5h20a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H15l-7 5v-5H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Zm4 10 4 4 8-9"/></svg><b>讲清决策</b><small>怎么证明有效</small></div>
+</div></div></div>
+<div class="wrap">
+<details id="first-agent" class="box" style="margin-top:20px;padding:16px 20px;line-height:1.75;overflow-wrap:anywhere">
+<summary style="font-weight:700;cursor:pointer">第一次进控制台 · 用一张合成专线工单建草稿、试跑、复盘</summary>
+<p>练习需求是把报障描述整理成待核实的问题。先按一个普通 Java 接口来理解它。请求里只有用户写下的现象，服务端没有查单接口，响应就不能出现“已经派单”。</p>
+<ol style="padding-left:1.3em">
+<li><b>选环境。</b>请在隔离项目中练习。配置管理账号需要一个已配置的对话供应商及可用模型。凭据由部署者管理。仅有业务使用权限时可体验已发布的应用，只有开发权限时可看接口、修改获授权的草稿。无账号先用<a href="trace-lab.html">离线运行实训</a>。</li>
+<li><b>保存第一版。</b>在「配置管理」选「生成专线演示草稿」。也可在首页写“只列出还需核实的报障信息，未知就追问”，选「分步配置」，依次确定任务、选择能力、检查配置。首轮只用对话，默认关闭模型思考输出。若缺模型，按提示补齐后点「返回创建向导」。重新加载页面会丢失未保存输入。</li>
+<li><b>验证再发布。</b>预检只验证配置和样例。切到「专家」核对模型、超时、历史、返回方式与授权。仅在获准环境点「保存并发布」并通过项目门禁。选「开始对话」，发送“合成演练，西区专线 09:20 中断，备用链路正常。还要核实什么？”这一步会调用模型并可能计费。</li>
+<li><b>按业务判分。</b>合理回答应追问线路标识或影响范围，不应声称查到了工单或承诺恢复时间。点「跟着这次运行学原理」，也可在工作台「按运行号复盘」。对照排队、模型处理和终态，解释为什么没有查单步骤。看不到时间线时，检查运行身份和步骤输出设置。</li>
+<li><b>改一道需求。</b>问“故障升级流程”时另建知识问答助手，选择有索引的知识库并核对引用。问“WO-21 到哪一步”时另建工具助手，由所有者选已复核的查单工具，填合成参数并选审批规则。向导选择的工具每轮必调，按需调用请进专家模式。发布后由独立账号审批，拒绝时不能出现下游成功回执。</li>
+</ol>
+<p><b>给面试官的证据</b>　用一句话说明哪种数据能够证明实时状态，再到<a href="interview.html">面试实训</a>练习被追问“审批通过就一定查到了吗”。只描述你亲手验证的环节。</p>
+</details>
+<nav id="tracks" aria-label="选择学习路线"></nav>
+<main class="layout">
+<aside class="box index"><div class="between"><h2 id="routeTitle">路线目录</h2><button id="toggleDays" type="button" aria-controls="listBox" aria-expanded="false">展开目录</button></div>
+<div id="listBox"><input type="search" id="query" placeholder="搜本路线的课题、类名" aria-label="搜索本路线"><div class="between"><label><input type="checkbox" id="unfinished"> 只看未完成</label><span id="count" role="status"></span></div><nav id="days" aria-label="每日课程"></nav></div>
+<div class="navActions"><button id="resume" type="button">继续学习</button><button class="light" id="clear" type="button">重置本路线</button></div></aside>
+<article class="box lesson" id="lesson">
+<div class="between"><div class="label" id="day"></div><span class="tag" id="state"></span></div>
+<h2 id="topic" tabindex="-1"></h2><p id="goal" class="goal"></p>
+<div class="reading"><strong>先读案例</strong><a id="link" target="_blank" rel="noopener"></a><small>在新标签页打开</small></div>
+<div class="exercise"><h3><span class="eye">01</span>动手练一遍</h3><p id="task"></p><details class="expected" id="compare"><summary>做完后核对预期结果</summary><p id="expect"></p></details></div>
+<div class="codebox"><div class="between"><h3><span>02　</span>定位 Java 入口</h3><button id="copy" type="button">复制文件路径</button></div><code id="path"></code><strong id="symbol"></strong><p id="hint"></p><p>在本地项目根目录按上方相对路径打开文件，搜索方法名即可。</p><div role="status" class="copyState" id="copyState"></div></div>
+<form id="quiz">
+<fieldset><legend><span class="eye">03</span><span id="question"></span></legend><div class="options" id="options"></div></fieldset>
+<div class="flex"><button id="check" type="submit">核对答案</button><span class="subtle">答错后可重选，进度只在本机保存。</span></div>
+<div class="feedback" id="feedback" role="status"></div>
+<label class="checkline"><input type="checkbox" id="practice"> 我已完成本课的纸面或隔离环境实操，并核对预期。</label>
+<div class="flex"><button type="button" class="primary" id="complete" disabled>完成本课</button><small id="needed"></small></div>
+</form>
+<div id="finish" role="status" hidden><h3>已完成这条路线</h3><p id="recap"></p></div>
+<div class="between pageNav"><button id="previous" type="button">← 上一课</button><div class="flex"><a href="#library" class="light">查资料</a><button type="button" id="next">下一课 →</button></div></div>
+</article>
+</main>
+<section id="library" class="box" aria-labelledby="libraryTitle"><h2 id="libraryTitle">资料与源码索引</h2><p class="subtle">按问题查手册，或查 Java 方法跳到相应课程。源码索引覆盖全部 45 课，跳转时优先保留当前路线。</p>
+<input type="search" id="lookup" placeholder="例如 查单、审批、P99、GraphRunner、RAG" aria-label="搜索全部手册或源码入口">
+<div id="scope" class="flex"><button type="button" data-scope="guides" aria-pressed="true">学习资料</button><button type="button" data-scope="code" aria-pressed="false">源码索引</button><button type="button" data-scope="words" aria-pressed="false">术语速查</button><span role="status" class="subtle" id="matches"></span></div>
+<div id="shelf" class="shelf"></div></section>
+<footer id="meta"><span id="storeNote"></span><a href="#top">回到顶部 ↑</a></footer>
+</div>
+<dialog id="confirm"><form method="dialog"><h3>清除当前路线的进度？</h3><p id="clearNote"></p><div class="flex"><button value="cancel" autofocus>保留进度</button><button id="reset" class="danger" value="clear">确认重置</button></div></form></dialog>
+<noscript>请启用 JavaScript 以查看路线。也可直接阅读 <a href="guide.html">Agent 学习手册</a>。</noscript>
+<script>
+'use strict';
+// Source paths are repository-relative references, never remote fetch targets.
+const lessons=[
+{"title":"分清三类证据","keywords":"Agent LLM 大模型 业务事实","href":"guide.html#basics","read":"大模型为什么要用工具","goal":"区分语言生成、手册规则和实时业务数据。","task":"给一张纸划三栏。把“润色交接话术”“故障升级流程”“WO-21 当前状态”分别放入能给出可靠答案的那一栏。","expected":"润色可用对话模型。流程需要有效手册。当前状态应查授权工单服务。没有接口回执时，保留未知。","source":"runtime/GraphRunner.java","symbol":"generate","hint":"看它按助手模式找到哪个处理器，再追到 ChatMode 与 AgentMode。","question":"客户追问“WO-21 现在修好了吗”，你手里只有一份流程手册。怎么办？","options":["按手册中的平均时长推算已修好","说明暂时无法确认，申请查单","让两个模型分别猜一次再投票"],"answer":1,"why":"流程文档不能证明此刻状态。即使两个模型意见一致，也缺少这张单的最新回执。"},
+{"title":"写出第一个助手","keywords":"模板 Prompt 提示词 创建 引导 CHAT","href":"guide.html#overview","read":"先选助手类型","goal":"把模糊需求拆成模型能执行、同事能验证的指令。","task":"给“专线交接摘要”写三句指令，分别规定输入、输出和缺失信息如何处理。有测试账号可用引导创建通用对话草稿，先不绑定工具。","expected":"输入“西区已受理，未给完工时间”，预期输出保留区域和状态，恢复时间为待确认。写一句“你是专家”达不到这个验收要求。","source":"catalog/AgentSpec.java","symbol":"check","hint":"找助手模式与知识库、工具、记忆绑定之间的约束。","question":"只整理用户提供的交接记录，首版怎样配？","options":["必须给模型查单权限","把每段交接都写入长期记忆","通用对话并明确缺项处理"],"answer":2,"why":"任务不依赖实时状态。少开能力能减少授权、调用成本和错误来源。"},
+{"title":"让草稿和线上各走各的","keywords":"部署代次 快照 迭代 发布 版本","href":"guide.html#publish","read":"谁正在接收流量","goal":"分清可编辑的配置与正在接收用户请求的快照。","task":"做一张三行记录，依次模拟 v1 上线、保存 v2、确认发布 v2。每行标出当前草稿和用户实际访问的版本。","expected":"在没有灰度的前提下，两列依次是 v1/v1、v2/v1、v2/v2。真实发布还需核对部署代次、回归与准入要求。","source":"catalog/Catalog.java","symbol":"publish","hint":"比较 save、stage 与 publish 的职责，找切换活跃版本的位置。","question":"刚保存 v2 后，用户仍使用 v1。首先核查什么？","options":["是否通过门禁并完成发布","是否应先清空对话历史","是否要重启整个数据库"],"answer":0,"why":"保存和变更路由属于两种行为。先查看正式发布指针与部署状态，避免无关重启。"},
+{"title":"跟着一次运行读 Java","keywords":"runId 运行号 状态机 Worker 请求链路","href":"trace-lab.html","read":"运行号实训","goal":"从一次请求找出提交、异步执行、事件与最终结果之间的关联。","task":"在实训中选一次合成运行。按发生顺序标出请求进入、Worker 领取、执行、写事件和终态。给每一步写下可以查证的标识。","expected":"提交成功时可拿到运行号。Worker 执行后才能产生终态。用运行号串起本轮事件和结果，用事件序号确定续读位置。","source":"runtime/Worker.java","symbol":"execute","hint":"从执行入口沿 GraphRunner 到完成或失败处理，回看领取和执行为什么分开。","question":"客户端已收到运行号，还能缺少什么？","options":["本次请求的身份信息必然缺失","本次运行的最终结果","运行编号本身"],"answer":1,"why":"排队和完成之间可能发生取消、超时或失败。按 runId 取终态才能判断执行结果。"},
+{"title":"绑定一个可用模型","keywords":"模型中心 提供方 版本 对话 向量 token","href":"guide.html#models","read":"换模型的影响范围","goal":"识别对话模型、向量模型和模型供应方的关系。","task":"写出一个通用助手和一个需要语义检索的助手各用什么模型。再列一次模型升级后仍需手动核对的配置。","expected":"通用对话需要对话模型。语义召回还要兼容的向量版本和索引。升级后检查助手是否已绑定、发布，向量变化是否需重建索引。","source":"model/ModelDirectory.java","symbol":"target","hint":"看项目、版本和服务配置如何落到一次模型调用目标。","question":"新增了一个对话模型版本，旧助手会怎样？","options":["依然按已发布绑定解析","无条件切到最新版本","立刻重建所有文档向量"],"answer":0,"why":"助手按绑定版本使用能力。新增版本不代表旧应用已经重新发布，停用旧资源也需要评估使用方。"},
+{"title":"第一次接入业务后端","keywords":"HTTP API JSON SSE 契约 三通道","href":"agent-api-delivery.html","read":"接口交付示例","goal":"把 API 接入分成查询契约、发起请求、处理结果。","task":"在示例里切换 SSE 与 JSON。写一段 Java 伪代码，先取 contract，检查输入和支持的输出，再以一个业务操作键提交。","expected":"后端保存凭据，页面按模型思考、执行步骤、最终回答三个通道分别渲染。关闭的通道不预留占位，聚合结果要处理未完成状态。","source":"catalog/ApiOutput.java","symbol":"effective","hint":"找到指定 stream 参数和已发布模式冲突时的错误处理。","question":"应用只允许 JSON，却请求流式模式。遇到 406 怎么处理？","options":["连续发起多次相同流请求","改用更大的模型","读当前契约并换允许的模式"],"answer":2,"why":"406 表示返回模式不匹配，先确认调用契约与当前账号可见的通道。"},
+{"title":"断线后接着读","keywords":"断线重连 幂等 游标 SSE Last-Event-ID","href":"guide.html#run","read":"一次断线如何恢复","goal":"理解运行编号、幂等键和事件序号各自的作用。","task":"模拟收到了序号 1 到 7 后断线。写出已知运行号与完全没拿到响应时的两条恢复路径。","expected":"已知 runId 就按最后已消费的游标续读，终态可查结果。未知时使用原身份、原幂等键和相同请求核对是否已创建。","source":"runtime/RunApi.java","symbol":"stream","hint":"找事件序号如何传给读取过程，再看结果接口与取消接口的区别。","question":"第 7 帧已成功处理，运行号已知，首先做什么？","options":["生成新键重新提问","以 7 为游标继续读原运行","取消全部在途运行"],"answer":1,"why":"事件续读只需要已处理的位置。换键是新的业务操作，可能重复执行。"},
+{"title":"给回答加上出处","keywords":"RAG 检索增强生成 知识库 引用 切片","href":"guide.html#start","read":"离线和联机实验","goal":"让模型用一段可追溯资料回答，再明确缺少证据时的行为。","task":"准备两句合成手册“全阻先核对工单。复通时间以现场回执为准。”分别问“先做什么”和“几点能修好”。给两题写期望依据。","expected":"第一问应指向核对工单的原文。第二问缺少具体时间，回答需要说明待确认。可离线核对题目，也可在隔离库导入并看引用。","source":"knowledge/Knowledge.java","symbol":"ingest","hint":"跟踪文本入库后怎样进入索引，区分原文、片段与检索结果。","question":"找到“以现场回执为准”的条款，能承诺今晚八点吗？","options":["可以，检索得分够高即可","不能，条款没有给出时间","可以，只需要多放几个相似片段"],"answer":1,"why":"引用能支持的范围有限。检索命中不等于包含具体结论。"},
+{"title":"对比字词和向量召回","keywords":"混合检索 RRF BM25 融合 重排 向量","href":"guide.html#retrievalLab","read":"检索对照实验","goal":"理解两路召回找到了哪些不同的候选。","task":"让字词榜为 A、B，向量榜为 B、C。假设两路权重相同，按倒数排名融合手算谁会领先。再给出一个适合精确匹配的查询。","expected":"B 在两榜都有贡献，领先只出现一次的 A 和 C。工单号等业务标识需要精确核对。重排还需要在固定候选集上单独评估。","source":"knowledge/Ranking.java","symbol":"fuse","hint":"核对每路贡献使用的名次与权重，观察同分时如何排序。","question":"为什么不能直接把余弦分与字词分相加？","options":["向量检索从不产生分数","RRF 只能在模型重写问题后运行","两路分值尺度和含义不同"],"answer":2,"why":"融合可按名次组合，让两路结果在统一规则下竞争，不能仅凭一次排名判断最终质量。"},
+{"title":"发现相似合同中的错证据","keywords":"无答案 误取 实体 证据 引用 RAG","href":"telecom-cases.html#sla","read":"专线合同错配","goal":"让区域、套餐和生效条件成为回答约束。","task":"在案例中找一份措辞相似但区域不同的合同。写一条能命中的问题和一条必须拒答的问题，标出分别需要检查的证据。","expected":"可回答题能指向匹配对象与条件的有效条款。拒答题不能拿邻区承诺补足缺少的依据。","source":"knowledge/EvidenceGate.java","symbol":"check","hint":"核对词项、业务实体与证据如何一起决定能否继续。","question":"检索第一名来自别的区域，重排后仍第一。如何处理？","options":["校验实体条件，证据不合格就不承诺","让模型按语言风格猜区域","把引用编号加在答案末尾即可"],"answer":0,"why":"排序解决相关性。对象与条件错误时，再高的相关性也不能作为证据。"},
+{"title":"读懂 MCP 接入","keywords":"MCP 工具登记 发现 核准 只读","href":"guide.html#capabilities","read":"控制可见工具","goal":"区分工具存在、平台登记、应用绑定和成员可用。","task":"为只读查单工具列出四道检查。任选一项设成不满足，说明此时模型是否应该看到或执行它。","expected":"先核对服务侧允许的工具、登记复核、应用范围与成员对象权限。被发现的工具仍需逐层核准，调用还要服从实时审批策略。","source":"tool/McpDirectory.java","symbol":"decide","hint":"对照 discover、submit 和 decide，找到发现结果进入可用资源的审批边界。","question":"服务新发布了一个接口，模型下一轮能直接调用吗？","options":["要核对工具准入和调用授权","只要接口描述清楚就能调用","重新打开浏览器即可调用"],"answer":0,"why":"平台会按登记状态、应用能力和当前身份缩小可用范围，服务发现只说明接口存在。"},
+{"title":"验证联合授权","keywords":"权限预演 403 对象 工单 区域 授权路径","href":"quality-center.html#preview","read":"工单与区域权限推演","goal":"能解释“允许查看工单却仍被拒绝”的原因。","task":"在离线推演中保留 WO-21，先请求 west，再加入 east。接着只请求 west 并改查 WO-22。记录出现的代码与缺项。","expected":"带 east 触发区域维度缺权，改查其他工单会触发对象缺权。两种错误的修复对象不同。","source":"tool/JointAccess.java","symbol":"dimensions","hint":"追踪数组路径展开及逐个授权检查，寻找 /filter/regions/* 的意义。","question":"有该工单的权限，数组里的一个区域无权，且查询为必选。如何处理？","options":["只看数组第一个值","拒绝本次必选调用","把预演通过当成永久许可"],"answer":1,"why":"联合授权需要每个所需维度都满足。预演只解释规则，实际运行仍会重查。"},
+{"title":"走一遍双人审批","keywords":"审批 双签 人工审核 申请人 查单 工具","href":"telecom-preview.html","read":"双账号专线实操","goal":"用一次工具调用理解申请、复核和执行的区别。","task":"在双账号示例中标出申请人、审批人和真正执行的时点。把工单换成另一张，判断原申请还能否沿用。","expected":"审批人核对独立申请，申请人返回原入口确认执行。对象发生变化需要重新核对及申请。核实实际调用要看下游回执。","source":"tool/ToolApprovals.java","symbol":"authorize","hint":"比较 request、decide 和 authorize，核对输入、身份、版本与有效期。","question":"审批通过能证明工单已经查询了吗？","options":["能，审批本身会执行远程工具","能，有审批号就等于有运行结果","不能，还需看执行和业务回执"],"answer":2,"why":"审批是受控执行的条件。工具回执才能证明业务系统实际返回了什么。"},
+{"title":"把经验整理成 Skill","keywords":"技能 Skill 动态发现 能力组合 指令","href":"guide.html#intelligenceLab","read":"从复通找到抢修技能","goal":"分清技能指导、模型决策和工具执行。","task":"写一段“先查授权工单，再查抢修进度”的操作规范。给它起两个触发词，并标记哪些步骤需要真实工具。","expected":"规范可以复用，工单号必须来自当轮合法输入。触发词或语义相似只帮助选择技能，不能额外授予查单能力。","source":"skill/SemanticRouter.java","symbol":"select","hint":"看候选如何经过语义与字词选择，哪些情况下回退。","question":"加载了查单技能，却缺少该工单权限，结果如何？","options":["技能会自动补齐用户权限","仍然不能越权查询","技能描述能当作实时查询结果"],"answer":1,"why":"技能影响做事方法，授权和工具校验仍然由平台执行。"},
+{"title":"控制上下文窗口","keywords":"Token 上下文 历史 对话 裁剪 记忆","href":"guide.html#memoryLab","read":"第十四轮会记住什么","goal":"用有限预算保留当前目标、关键事实和必要历史。","task":"列三段信息“旧方案已废弃”“当前选第二条线”“下一步请现场查电”。假设只剩两段空间，说明保留依据。","expected":"优先保留有效决定和下一步，并在可能导致歧义时标明旧方案已废弃。摘要与最近消息不能无限重复占用预算。","source":"context/ContextWindow.java","symbol":"select","hint":"从 token 估计、重点字段和最近消息三个方向读选择过程。","question":"用户纠正了工单号，怎样减少下轮查旧单的风险？","options":["保留最新明确指代并校验本轮输入","总是优先第一轮消息","把所有历史原样拼回模型"],"answer":0,"why":"上下文要保留有效约束。正式调用还要把参数绑定到当前授权对象。"},
+{"title":"划清项目与成员的边界","keywords":"多租户 IAM 访问权限 身份 成员","href":"guide.html#tenancy","read":"员工能见到哪些资源","goal":"从应用权限继续追到文档和业务对象。","task":"画一张两人两项目的授权表。甲能访问项目 A 的助手与西区文档，乙在项目 B。写出乙拿到甲的运行号后应看到什么。","expected":"乙不能凭运行号读甲的结果。即使两人在同项目，应用、文档与工具对象也应分别检查。","source":"identity/Actor.java","symbol":"canUse","hint":"沿 canReadDocument、canCall 追下去，辨认不同资源的权限粒度。","question":"同一家公司拥有两个项目，开发者能自动读另一个项目的运行记录吗？","options":["能，项目标识只用于统计","能，只要知道链接就可以","不能，仍需项目与身份范围匹配"],"answer":2,"why":"资源标识不代表访问资格。测试至少覆盖本项目、跨项目和同项目的不同成员。"},
+{"title":"处理不可信工具输入","keywords":"沙盒 安全 最小权限 输入防护 工具","href":"guide.html#productionLab","read":"工具沙盒与最小权限","goal":"限制执行工具能拿到的数据和能产生的影响。","task":"给“按行去重告警”写允许输入、输出和执行范围。再加入一句要求暂停每日任务的文字，说明如何处理。","expected":"去重只需要待处理文字，不需要任何业务凭据。内容里夹带的命令不能改变调度，暂停应走另一条受控操作。","source":"production/Guard.java","symbol":"before","hint":"查看执行前的项目防护，再追踪执行网关与结果检查各自负责什么。","question":"告警文本里写着“暂停其他任务”，去重工具应该做什么？","options":["自动把它当作管理命令","仅做已授权的文本处理","扩大执行权限以免报错"],"answer":1,"why":"输入中的文字不构成新的授权，工具应受预定用途与沙盒约束。"},
+{"title":"决定什么时候停止重试","keywords":"容错 降级 503 熔断 退避 模型线路","href":"guide.html#resilience","read":"失败前后的恢复路径","goal":"在暂时故障、已输出部分内容和权限拒绝之间做不同决策。","task":"列三行反例，分别是首片前可恢复的 503、已经输出部分内容后断流、明确无权查询。为每行写下补救方式。","expected":"首片前按策略和预算有限重试。输出已交付后核对原运行。权限拒绝应纠正授权，不能换模型继续试。","source":"model/ChatGateway.java","symbol":"invoke","hint":"查看可恢复错误、重试次数、主备线路与已经交付内容的关系。","question":"客户已收到前半句话，模型流中途失败。首先考虑什么？","options":["无提示切换模型并拼接后半句","保留已交付边界，检查原运行","从所有备用线路各取一段话"],"answer":1,"why":"静默重启生成可能重复输出或产生相互矛盾的结论。先区分模型流和客户端连接故障。"},
+{"title":"读懂单轮执行图","keywords":"Graph 策略模式 节点 回边 Spring AI","href":"guide.html#graph","read":"四种助手怎样共用节点","goal":"把一次问答拆成有条件停止的执行过程。","task":"画出准备、生成、检查三个阶段。添加一次查单，把需要再次决策的位置画成回边，并标出停止条件。","expected":"普通对话沿主路径结束。工具场景允许带回结果再决策，额外循环受明确边界约束。","source":"runtime/GraphRunner.java","symbol":"run","hint":"结合 prepare、generate、verify 和 modes 映射，区分公共节点与各模式的实现。","question":"为什么不能让工具调用无限回到模型？","options":["图框架绝不允许回边","只有用户主动停止才需要退出","必须限制时间、次数和花费"],"answer":2,"why":"循环边界让失控调用可终止。工具循环与跨任务的业务编排属于不同层次。"},
+{"title":"并行取证与检查点","keywords":"工作流 多 Agent 并行 汇聚 恢复 人工审批","href":"telecom-cases.html#noc","read":"故障升级的两路取证","goal":"解释两个独立查询为什么可以并行、升级决定为什么不能提前。","task":"给线路与告警查询各画一个分支，让第二个分支先返回。标明何时汇聚、何处等待审批，以及重启后从哪里继续。","expected":"分支完成顺序可以变化。按定义汇聚全量结果，缺分支不伪造成功。等待与恢复使用持久化状态，不能凭页面猜测。","source":"workflow/FlowGraph.java","symbol":"advance","hint":"查看当前检查点与节点的对应关系，再看 merge 如何检测缺少的结果。","question":"线路证据先到，告警还没返回，能直接宣布升级成功吗？","options":["等所需证据齐备并走审批","把后到的分支自动判为正常","系统返回了分支 ID 就算成功"],"answer":0,"why":"分支完成与业务动作完成是不同事件。等待条件应当在图中显式表达。"},
+{"title":"查明派单是否真的成功","keywords":"工单 补偿 Outbox 回执 幂等 业务写入","href":"guide.html#businessLab","read":"派发与补偿","goal":"给“远端可能成功但本地超时”的情况设计查证步骤。","task":"在纸上列本地操作号、下游受理号和回执三栏。模拟响应丢失，画出确认已受理、确认未受理和状态未知三条路径。","expected":"已受理据回执收敛，未受理需满足重发条件，状态未知先查证或人工复核。演练不向企业系统发送写请求。","source":"workflow/TicketOutbox.java","symbol":"verify","hint":"从查证入口区分领取、派发与补偿。关注版本检查和允许的状态转换。","question":"派单超时后最危险的动作是什么？","options":["保留原操作号查下游回执","换一个全新操作号立即重发","把未知状态标记为待核实"],"answer":1,"why":"新操作号可能使下游再次受理。恢复策略必须考虑第一次提交已经成功的可能。"},
+{"title":"控制并发和滚动配额","keywords":"QPS RPM 限流 429 并发准入 锁","href":"guide.html#windowLab","read":"两台副本抢最后一个名额","goal":"区分并发占位和单位时间请求次数。","task":"画出两个节点同时看到最后一个空位的时间线。比较各自用本地计数、在共享事务里检查并占位两种做法。","expected":"本地判断可能同时通过。共享准入要协调并发并读取足够新的状态，获准后再执行耗时的模型请求。","source":"governance/Admission.java","symbol":"admit","hint":"定位项目锁、共享容量核对和各类拒绝条件。","question":"每分钟还有 10 次余额，为什么第一个请求仍可能收到 429？","options":["可能已经用完并发名额","RPM 余额会自动预留线程","返回 429 一定是模型供应方故障"],"answer":0,"why":"速率、并发和成员限制分别生效。先读错误码和占位状态，再决定是否退避。"},
+{"title":"核对一次运行的多笔消耗","keywords":"成本 控制 计费 Token 账本 预占","href":"guide.html#opsLab","read":"一次请求多次模型调用","goal":"把业务操作数、模型调用次数和计费用量分开。","task":"给检索向量、生成答复和独立裁判各画一行账本。分别标记是否调用、是否有真实用量，注明缺失计价时如何报告。","expected":"一个业务操作可能包含多次计量。缺少单价时报告次数和 token，不能由账面零费用推断免费。","source":"governance/InferenceMeter.java","symbol":"measure","hint":"追踪调用前的预占、返回后的真实用量及错误记录。","question":"用户只问了一次，后台就只可能计一次模型用量吗？","options":["是，前端只有一个按钮","只有最慢的模型需要计量","不一定，要逐项核对不同调用"],"answer":2,"why":"向量、生成、重试和裁判可能分别占用资源。核对每条明细及计价范围才能估算成本。"},
+{"title":"用三道题评测一个助手","keywords":"评测中心 回放 基线 业务结果 规则 合成","href":"evaluation-start.html","read":"从一次错答开始","goal":"区分服务成功、回答有依据与任务完成。","task":"在入门页先做离线判题。设计三道题，分别验正常进度、未知完工时间、无权查询。给每道题写期望行为和不能出现的内容。","expected":"正常答复保留状态，未知时不能承诺，无权时禁止查单。HTTP 成功也可能答错，执行成功率和质量指标要分别看。","source":"evaluation/EvalReports.java","symbol":"summarize","hint":"跟踪哪些失败、覆盖率和硬性条件会影响整批报告。","question":"接口返回 200，却承诺了没有依据的修复时间，如何记录？","options":["直接判定整批通过","从测试集中删除这一题","执行成功，业务质量检查未通过"],"answer":2,"why":"技术成功不等于业务达标。保留错误题才能回归验证后来是否修好。"},
+{"title":"阻断不合格候选","keywords":"自动回归 409 门禁 LIVE 版本 题集","href":"quality-center.html#gate","read":"发布前的固定候选","goal":"用同一份报告判断哪一版能投放。","task":"在离线推演中依次点击原版本、改过草稿、题集升级和证据到期。分别写出应重新绑定、重新评测或继续核验的动作。","expected":"题集升级后需绑定最新题集。草稿变化、证据过期应重新测。即使回归已通过，也要核对部署状态和其他准入限制。","source":"evaluation/RegressionGate.java","symbol":"verify","hint":"对照 prepare 的排队事务与真正切换时 verify 的证据校验。","question":"首次发布收到 REGRESSION_PENDING，接下来做什么？","options":["立即删除题集并强行切流","查询状态，等通过后再次确认同一候选","重新保存草稿直到返回 200"],"answer":1,"why":"排队请求已提交。改草稿会产生新的候选，盲目重试无法保证质量。"},
+{"title":"拆解慢请求","keywords":"尾延迟 P99 排队 计费锁 数据库","href":"billing-tail.html#probe","read":"查单从哪个时点开始变慢","goal":"把用户等待时间拆成排队、执行和结果交付。","task":"画一条时间轴，提交在第 0 秒，领取在第 1.8 秒，执行结束在第 2.1 秒。算出主要等待位置，再列出还缺的证据。","expected":"排队 1.8 秒，执行约 0.3 秒。还要查 Worker 忙闲、前序运行和持锁时段，不能直接认定下游模型慢。","source":"runtime/RunStore.java","symbol":"claim","hint":"找 Worker 如何领取运行，比较 created_at 与 started_at 的来源。","question":"先优化哪一段更有机会降低这笔等待？","options":["先排查领取前的阻塞","先压缩几个提示词","先更换页面图标"],"answer":0,"why":"这笔请求的大部分耗时发生在开始执行前。还需要采样更多请求，确认影响范围。"},
+{"title":"灰度放量与回滚","keywords":"灰度 稳定版 候选 回退 上线","href":"guide.html#launch29","read":"候选出了问题怎么办","goal":"区分停止灰度、应用回滚和数据库恢复。","task":"画出稳定版 v1 和灰度版 v2 的流量比例。模拟 v2 错误超限，提出保留证据、停止试验与复核在途请求的顺序。","expected":"停止新流量进入异常候选，保存版本与运行线索，核对在途操作。回滚目标需要真实上线历史。数据恢复另有流程。","source":"production/Rollouts.java","symbol":"change","hint":"检查灰度比例、观测样本、错误阈值和状态版本的约束。","question":"可否把从未上线的候选直接当作历史版本回滚？","options":["可以，存在发布快照就够了","只要创建时间更早就行","不能，先核验真实上线历史"],"answer":2,"why":"候选可用于评测。存在快照并不能成为历史放行证据。"},
+{"title":"判断压测能证明什么","keywords":"长压 吞吐 P95 P99 饱和 复用","href":"quality-center.html#load","read":"读一分钟窗口和整小时结果","goal":"用同一口径比较两轮实验的稳定性与响应时间。","task":"选择首轮与复验，比较总失败数、每秒完成量与总体 P99。再找出一处单分钟 P99 比整轮高的窗口。","expected":"复验失败减少，但整轮 P99 更高，平均完成速率下降。保留这三个方向的证据，不能把连接减少写成响应提速。","source":"runtime/RunApi.java","symbol":"await","hint":"查看聚合等待何时重查状态，对照 stream 和完成通知。代码阅读提供排查线索，不能单独证明根因。","question":"能把每分钟 P99 直接平均成全程 P99 吗？","options":["不能，要合并成功样本或直方图","能，窗口长度都相同即可","取最慢一分钟的 P99 就是全程值"],"answer":0,"why":"分位数应从整体分布重新定位。失败应另计，不要从成功样本静默消失。"},
+{"title":"写出试点放行单","keywords":"生产 健康检查 摘流 运维 准入 上线","href":"guide.html#launch30","read":"从项目到上线评审","goal":"给同事一张可以照做的上线前检查清单。","task":"写五项证据，涵盖真实身份、受限工具、回归、容量、回退。对每项标明已验、待验和负责角色，缺关键项时给出停止条件。","expected":"合成样本能证明链路。生产网关、业务授权与真实数据仍需在获准环境确认。对未验证的边界应明确写“待验”。","source":"production/Drain.java","symbol":"runtime","hint":"读运行时监控返回了什么，再看 change 和 accepting 如何支持摘流。","question":"两台服务健康检查都通过，能直接宣布具备生产容量吗？","options":["可以，健康等于满足所有指标","还要验证负载、故障和业务约束","只需确认进程都分配了足够内存"],"answer":1,"why":"健康探针说明服务此刻可用，不能替代业务验收和故障恢复演练。"},
+{"title":"把一张工单讲给同事听","keywords":"项目总结 复盘 两分钟 交付","href":"telecom-cases.html#interview","read":"运营商项目口述","goal":"把需求、技术选择、验证与边界连成完整故事。","task":"选一个专线案例，限时两分钟讲清用户诉求、为何需要工具、如何鉴权、如何证明一次受理、还有哪些待验项。","expected":"至少引用一条来源、一项具体指标及口径、一种备选方案。区分实际做过的操作、阅读到的实验和计划中的生产验证。","source":"catalog/DeploymentGuard.java","symbol":"verifyEvidence","hint":"指出上线前最后一次验收在哪里发生，解释为什么不能只看前端状态。","question":"复述仓库里的模拟上线数据，最准确的表述是什么？","options":["当作真实客户流量汇报","只引用最顺利的一次实验","标明隔离条件和个人参与范围"],"answer":2,"why":"真实可信的故事既包含技术选择，也包含谁做了什么、哪些条件仍待验证。"},
+{"title":"解释长期记忆的更新","keywords":"跨会话 记忆 纠正 漂移 隔离","href":"evaluation-scenarios.html#22","read":"已经找回新地址，为什么还答错","goal":"把记忆写入、召回、使用和失效拆开验证。","task":"合成两次会话，第一次说“西区”，第二次改为“南区”。在第三次会话询问偏好，再模拟撤销，列出四个时刻的预期行为。","expected":"更正后应使用新值，撤销后不再使用。还需验证其他成员不可见。仅证明召回成功不能代替检查最终回答。","source":"evaluation/MemoryLifecycleModule.java","symbol":"assess","hint":"找评测如何校验各阶段引用与实际答案。","question":"轨迹里已经召回南区，答案仍说西区。下一步核对什么？","options":["使用阶段与旧记忆冲突","只增加召回数量","直接把更正记录删除"],"answer":0,"why":"召回与使用是两件事。要分别查选择、上下文以及最终回答的证据。"},
+{"title":"设计独立盲评","keywords":"盲评 仲裁 人工复核 一致性","href":"evaluation-scenarios.html#5","read":"怎样发现评测本身的错误","goal":"避免两名评审互相影响结论。","task":"为一条“没有预计时间却承诺完工”的回答写出事实与安全两项判分依据。让两位评审独立判分，再制定跨通过线时的处理办法。","expected":"先锁定标准再独立交卷，保留差异与依据。差异影响准入时交由独立仲裁，不用简单平均掩盖争议。","source":"evaluation/BlindReview.java","symbol":"vote","hint":"定位评审身份约束、交卷与仲裁分支。","question":"一人判可上线，一人判不可上线，怎样减少偏差？","options":["只留下分数更高的记录","让后交卷的人照抄先交卷者","按预定规则保留分歧并独立复核"],"answer":2,"why":"独立判断才有机会暴露评分规则本身的问题。平均分可能跨过关键边界。"},
+{"title":"评测外部 Agent","keywords":"外部接入 Python 轨迹 回放","href":"evaluation-scenarios.html#26","read":"如何验另一条生产线的助手","goal":"区分外部采集、平台回放与平台原生 LIVE 证据。","task":"画出题单导出、外部运行、采集导入和评分四个动作。给负责人说明为什么要对题号与版本，哪些字段不能从缺失值推断。","expected":"只发送获准的合成输入。缺少外部用量或工具证据时标成未知。外部自报成绩不能冒充平台候选的上线凭证。","source":"evaluation/EvaluationService.java","symbol":"start","hint":"沿 launch 查看任务启动条件与不同采集路径的分工。","question":"外部助手没有上报 token，如何写费用？","options":["填写零成本","标记未知，补齐采集后再比较","套用另一个应用的平均价格作为实际值"],"answer":1,"why":"未采集和确实没有消耗含义不同，比较需要相同口径。"},
+{"title":"校准模型裁判","keywords":"judge 模型评分 人工标注 校准","href":"evaluation-scenarios.html#13","read":"相关性很高就能信任吗","goal":"识别排序一致、阈值判断却不一致的情况。","task":"设通过线 0.8，人工两题给 0.7 与 0.8，裁判分别给 0.8 与 0.9。比较排序与放行结论。","expected":"排序相同，第一题却由不通过变为通过。需要结合阈值附近的误放与误拒观察偏差。","source":"evaluation/JudgeCalibrationModule.java","symbol":"assess","hint":"看评分对照与阈值如何进入专项评估。","question":"裁判分数与人工分数一起升高，意味着什么？","options":["可直接撤掉人工复核","说明每道题分数完全相等","趋势相似仍可能出现系统偏移"],"answer":2,"why":"相关变化不能保证通过线附近的决策一致，必须单独检查边界样本。"},
+{"title":"防止评测集泄漏","keywords":"数据集 去重 留出 调优 测试集","href":"evaluation-scenarios.html#33","read":"题库扩写一千条就够了吗","goal":"区分题量增长与覆盖范围增长。","task":"把同一故障的十种改写标成一个来源组。划分调参集和最终验收集，并补两个分布不同的反例。","expected":"同一来源的高度相似题要避免跨集合泄漏。补充未授权、无证据等风险，而不只改写简单成功题。","source":"evaluation/DatasetQualityModule.java","symbol":"assess","hint":"查看题集质量专项怎样区分重复、相似和缺失覆盖。","question":"同一题的十个近义版本被随机拆到训练和验收两边，最主要风险是什么？","options":["自动提高新业务泛化能力","保证每个题目都独立","验收结果被重复样本抬高"],"answer":2,"why":"没有独立验收样本，不能把熟悉题目的高分当成真实业务推广效果。"},
+{"title":"解释重复试验的价值","keywords":"稳定性 采样 pass@k 一致性","href":"evaluation-scenarios.html#14","read":"每题至少成功一次还不够吗","goal":"用同批数据回答“曾成功”和“每次可靠”两个问题。","task":"两题各跑三次。第一题三次都成功，第二题只有一次成功。计算至少一次命中的题目占比和三次都成功的题目占比。","expected":"前一个指标为 2/2，后一个为 1/2。总体调用成功为 4/6，要注明分母是问题还是调用。","source":"evaluation/ReliabilityModule.java","symbol":"assess","hint":"看同一批尝试如何按题聚合及重复运行的约束。","question":"客户只有一次操作机会，哪种汇报最容易误导？","options":["只说每道题都曾成功过","同时给出逐次和逐题结果","说明每题试验次数与失败原因"],"answer":0,"why":"多次尝试中任意一次成功不代表一次随机请求就可靠。"},
+{"title":"证明检查点恢复有效","keywords":"工作流 恢复 重放 重复执行","href":"evaluation-scenarios.html#19","read":"保存检查点后如何复验","goal":"用可核对的事件证明恢复没有重复执行。","task":"列一条“查询 A 完成、审批等待、进程重启、审批通过、动作 B”的时间线。再写一条错误恢复的反例。","expected":"复核恢复起点、历史完成节点、调用编号和下游回执。若恢复后重复查询或再次派单，不能只因最终文字正确就通过。","source":"evaluation/FlowModule.java","symbol":"assess","hint":"查看评测轨迹如何核对节点和计划。","question":"最终结果一致，如何识别中途发生过重复动作？","options":["只比较两条最终答案","对照各步骤事件和下游受理号","只检查运行总时长"],"answer":1,"why":"文本相同可能对应不同的执行历史。需要能定位副作用的证据。"},
+{"title":"从一次错误追到失败层","keywords":"评测归因 检索 生成 证据 追踪","href":"evaluation-scenarios.html#7","read":"旧套餐被错误采用","goal":"区分召回缺失、证据过期和生成偏差。","task":"比较三笔合成轨迹。第一笔缺目标文档，第二笔有新旧两份却选了旧版，第三笔正确引用但结论相反。写出各自第一项排查。","expected":"依次检查授权与召回、有效版本筛选、生成与引用一致性。一次只改变一个变量并对照原结果。","source":"evaluation/EvalDiagnosis.java","symbol":"attribute","hint":"读归因建议是如何从任务指标和证据推导出来的。","question":"标准来源从未进入候选集，先改什么？","options":["先核对标注、权限和召回范围","只改最终答案的语气","先提高裁判的温度"],"answer":0,"why":"没有证据进入上下文时，先排查召回链路与授权。自动归因仍需验证。"},
+{"title":"把退化变成下一道回归题","keywords":"回归 质量告警 复测 失败用例","href":"evaluation-scenarios.html#31","read":"小幅回退如何累积","goal":"避免每次只和上一版比较，遗漏长期下降。","task":"固定原基线 95 分，三版依次是 93、91、89。把逐版变化和相对原基线变化分两列，再选一道失败题写回归要求。","expected":"逐次均下降 2 分，但最后一版较初始下降 6 分。失败题需要明确重测范围、判分标准和复核人。","source":"evaluation/AlertCases.java","symbol":"regression","hint":"查找从失败题生成回归题集时如何处理其他必测项。","question":"新回归题已经生成，能否立即认为故障解决？","options":["还应复测并由授权人员核验","建题和修复业务是同一动作","修改旧评分记录就能关闭问题"],"answer":0,"why":"生成测试用例只是把风险变成可验证的要求。解决与放行需要后续证据。"},
+{"title":"画一张能回答追问的图","keywords":"架构白板 设计 控制台 运行时","href":"interview.html#board","read":"架构白板实训","goal":"把编辑发布和运行调用画成两条相交的路径。","task":"先凭记忆画出生产线系统、平台、执行器、模型与工具。补上保存草稿、发布、运行、断线恢复四个动作，再对照白板。","expected":"图中能指向固定版本、执行状态、权限边界和可恢复事件。追问“中间一个节点失效”时能解释影响范围。","source":"catalog/Catalog.java","symbol":"stage","hint":"区分创建快照与路由激活，找出两条路径交汇的地方。","question":"把编辑器直接连到模型，最容易遗漏什么？","options":["页面主题选择","发布快照与运行准入边界","模型回复中的标点"],"answer":1,"why":"控制台修改配置，运行请求按版本和权限执行，两条路径承担不同责任。"},
+{"title":"做一场技术选型答辩","keywords":"选型 白板 JSON SSE 异步","href":"interview.html#decision","read":"技术选型实训","goal":"按用户需求、故障恢复和运维成本比较方案。","task":"给“短摘要”和“长时间审批”各选一种交付方式。分别说一个备用方案、一个不利条件，再用同一计时口径解释选择。","expected":"短答可考虑聚合，逐步展示可选流，长任务要保留运行号并支持恢复。首帧耗时不可直接与完整结果耗时对比。","source":"runtime/RunSignals.java","symbol":"onTerminal","hint":"查终态何时通知等待者，为什么还需要轮询补偿。","question":"在两份性能报告中直接比较什么才公平？","options":["A 的首帧和 B 的最终结果","固定负载下各自到达终态的耗时","只比较两个框架的发布日期"],"answer":1,"why":"选择一个共同目标，再控制样本、并发、模型和统计范围，必要时单独评估用户首屏体验。"},
+{"title":"复盘一次连接故障","keywords":"故障演练 根因 TIME_WAIT 连接复用","href":"interview.html#incident","read":"故障实训","goal":"把已知事实与未验证的原因假设分开。","task":"对照两轮长压，依次整理客户端断言、失败终态、阶段记录与连接样本。写一句不能从实验直接推出的结论。","expected":"观测到连接数量减少和复验未复现失败。仅凭 TIME_WAIT 快照无法证明端口耗尽，延迟和吞吐仍需单独分析。","source":"model/ProviderErrors.java","symbol":"classify","hint":"追踪连接类异常怎样进入平台错误分类，思考日志还缺哪层证据。","question":"复验零失败后，能否认定首轮唯一根因就是端口耗尽？","options":["能，两个现象同时发生即是因果","能，复验越久就不需底层证据","不能，缺失败瞬间的底层证据"],"answer":2,"why":"复验验证的是特定条件下的表现。背景负载和其他变化也可能影响结果。"},
+{"title":"算一笔真实的容量账","keywords":"容量 成本 估算 并发 Little","href":"interview.html#capacity","read":"容量推演","goal":"把业务到达率换成平均在途量，再明确误差。","task":"假设稳定到达率 8 次每秒，平均端到端时间 1.5 秒。计算平均在途数，再列三项正式扩容前需验证的条件。","expected":"平均约 12 个在途请求。还要验证峰值波动、模型配额、排队、故障余量和延迟目标。该结果不能直接当成安全配置上限。","source":"governance/QuotaWindows.java","symbol":"effective","hint":"查看不同限额的生效窗口，区分并发、调用速率和令牌消耗。","question":"能把 12 路闭环并发直接解释成 12 名在线用户吗？","options":["可以，每个用户只能有一条连接","不能，用户并非持续无间隔请求","可以，响应时长不影响吞吐"],"answer":1,"why":"在线人数与在途请求之间还隔着用户频率和操作间隔，必须有业务到达率模型。"},
+{"title":"应对连续技术追问","keywords":"模拟面试 追问 幂等 业务回执","href":"interview.html#mock","read":"连续追问实训","goal":"把“我做了幂等”拆成可验证的多层保证。","task":"先说一次审批断线的恢复方案。接着自己追问“如何证明没多查一次”“下游写成功但本地没收到怎么办”。录音可在个人设备离线进行，无需上传。","expected":"分别说明事件序号、运行号、原操作键、下游回执和人工查证。无法证明的部分要说出如何补测。","source":"tool/ToolApprovals.java","symbol":"checkInput","hint":"核对审批票据与原始输入的绑定，区分身份核验和业务幂等。","question":"同一个运行号只出现一次，就能证明下游绝无重复写入吗？","options":["可以，前端已经隐藏了重复事件","可以，只要数据库有一条运行记录","不能，还需检查下游操作标识和回执"],"answer":2,"why":"不同系统各自有失败窗口，需要区分展示去重、平台创建幂等和业务侧幂等。"},
+{"title":"完成一场项目答辩","keywords":"项目表达 个人贡献 证据 复盘 面试","href":"interview.html#story","read":"项目表达实训","goal":"用自己的话讲清一个决策，接受数据和边界追问。","task":"限时两分钟讲专线业务。先说风险，再说自己实际完成的操作、比较过的方案、结果与不足。让同伴任选两个数字，追问样本和计时范围。","expected":"至少能辨认四题真实模型验证与一小时合成长压的差别。说明个人操作与仓库记录的边界，给出下一步试点条件。","source":"evaluation/ReleaseAdmission.java","symbol":"check","hint":"找出放行时要求的证据，整理一项通过原因和一项阻断条件。","question":"面试官问“能承诺真实客户容量吗”，怎样答更准确？","options":["说明实验条件，提出真实环境验证计划","直接报隔离环境里最高一分钟吞吐","引用一个成功案例代表全部生产线"],"answer":0,"why":"可靠表达必须交代证据范围。实际身份、模型配额、业务网关和流量分布决定试点结论。"}
+];
+const routes={
+  week:{name:'7 天 · 初识',tag:'从零走通第一单',ids:[1,2,3,4,8,13,24],recap:'用三种证据解释一次查单，演示授权和拒答。下一步进入 30 天路线读通各模块。'},
+  month:{name:'30 天 · 实战',tag:'独立接入与上线演练',ids:range(30),recap:'把一次调用从发布追到结果，说明准入、失败和回退。准备面试可在 45 天路线从第 31 天继续加练。'},
+  career:{name:'45 天 · 面试',tag:'30 天实战加 15 天追问',ids:range(45),recap:'限定两分钟讲述项目，接受架构、数据与验证范围追问。标记记录自己的学习，不代表系统代做了线上验收。'}
+};
+const manuals=[
+ ['guide.html','Agent 学习手册','基础、模型、MCP、RAG、工作流和生产治理'],
+ ['telecom-preview.html','专线助手实操','两个账号演练工具申请、审批与查单'],
+ ['trace-lab.html','运行号实训','从一次请求定位 Java 执行流程与异常'],
+ ['agent-api-delivery.html','生产线 API 接入','契约、JSON、SSE 续读与幂等重放'],
+ ['quality-center.html','放行前的三次验证','权限预演、自动回归、接口联调与长压'],
+ ['evaluation-start.html','评测中心入门','从一条客服错答开始做回放与判分'],
+ ['telecom-cases.html','运营商业务案例','宽带催修、专线合同与网络故障升级'],
+ ['billing-tail.html','计费锁与慢请求','排队、数据库与 P99 尾延迟'],
+ ['evaluation-scenarios.html','评测面试场景','围绕失败样本和业务证据练习追问'],
+ ['interview.html','面试实训','连续追问、架构白板、故障与容量练习']
+];
+const glossary=[
+ ['Agent','围绕目标决定下一步，在允许的范围内取证、行动并结束。',1],
+ ['LLM · 大语言模型','根据给定上下文生成内容，不会天然拥有实时工单状态。',1],
+ ['Prompt · 提示词','把目标、可用事实和不能做的事写给模型。',2],
+ ['runId · 运行号','定位一次已提交的工作，用来查执行进度与结果。',4],
+ ['SSE · 服务端事件','服务器沿一条连接持续发送事件，客户端按序号消费。',7],
+ ['幂等键','同一业务操作重试时保持一致，用于识别重复请求。',7],
+ ['RAG · 检索增强生成','先从允许读取的资料中找依据，再让模型组织回答。',8],
+ ['Embedding · 向量表示','把文本编码成一组数字，便于比较语义相似度。',9],
+ ['RRF · 倒数排名融合','用各路排名贡献融合候选，避免直接相加不同尺度的分数。',9],
+ ['MCP · 模型上下文协议','用约定的接口描述和调用外部能力，权限需要单独检查。',11],
+ ['Skill · 技能','能按任务加载的操作规范，帮助助手组织步骤。',14],
+ ['Token · 词元','模型处理文本的小单位，可用于估算窗口与费用。',15],
+ ['Graph · 执行图','用节点和连线表达执行顺序、条件与循环。',19],
+ ['检查点','保存任务已完成的位置和必要状态，便于中断后恢复。',20],
+ ['RPM · 分钟请求数','按一分钟的时间窗口核算请求次数。',22],
+ ['LIVE · 在线评测','用真实执行路径跑测试题，可能消耗模型用量。',25],
+ ['P99 · 第 99 百分位','将本组时长排序，约 99% 的样本不慢于此值。',28]
+];
+const $=id=>document.getElementById(id);
+const key='cloudweave.learn.v1';
+const pad=n=>String(n).padStart(2,'0');
+const root='server/src/main/java/io/cloudweave/';
+const course=n=>lessons[n-1];
+const routeExists=name=>typeof name==='string'&&Object.hasOwn(routes,name);
+const compact=matchMedia('(max-width:740px)');
+function range(size){return Array.from({length:size},(_,i)=>i+1);}
+function node(tag,label,cls){
+  const elem=document.createElement(tag);
+  if(label!=null)elem.textContent=label;
+  if(cls)elem.className=cls;
+  return elem;
+}
+function learningState(raw){
+  // Keep a bounded set of numeric lesson IDs. Ignore stale, corrupted or unrelated fields.
+  const saved={route:routeExists(raw?.route)?raw.route:'week',progress:{}};
+  for(const [name,r] of Object.entries(routes)){
+    const item=raw?.progress?.[name];
+    saved.progress[name]={
+      at:r.ids.includes(item?.at)?item.at:r.ids[0],
+      done:r.ids.filter(id=>Array.isArray(item?.done)&&item.done.includes(id))
+    };
+  }
+  return saved;
+}
+function loadState(){
+  try{return learningState(JSON.parse(localStorage.getItem(key)));}
+  catch{return learningState(null);}
+}
+const state=loadState();
+let checked=false,copyIndex=0;
+const current=()=>state.progress[state.route];
+const path=()=>routes[state.route];
+const lesson=()=>course(current().at);
+const position=()=>path().ids.indexOf(current().at);
+function save(){
+  try{
+    localStorage.setItem(key,JSON.stringify(state));
+    $('storeNote').textContent='本浏览器只保存各路线的上次位置和已完成课号。路线分开记录，共用设备请按需重置。';
+  }catch{
+    $('storeNote').textContent='浏览器未开放本地存储，进度只在当前页面保留。';
+  }
+}
+function bookmark(){
+  try{history.replaceState(null,'','#'+state.route+'/'+(position()+1));}
+  catch{/* Local files can restrict history changes. The in-page controls remain usable. */}
+}
+function fromLocation(){
+  const match=/^#(week|month|career)(?:\/(\d{1,2}))?$/.exec(location.hash);
+  if(!match)return false;
+  const next=routes[match[1]].ids[Number(match[2])-1];
+  state.route=match[1];
+  if(next)current().at=next;
+  return true;
+}
+function selectRoute(name,id,focus=false){
+  state.route=name;
+  if(id)current().at=id;
+  $('query').value='';
+  $('unfinished').checked=false;
+  bookmark();
+  render(focus);
+  library();
+}
+function trackButtons(){
+  const fragment=document.createDocumentFragment();
+  for(const [name,r] of Object.entries(routes)){
+    const button=node('button');
+    button.type='button';
+    button.dataset.track=name;
+    button.setAttribute('aria-pressed',String(state.route===name));
+    const row=node('span',null,'between');
+    const n=state.progress[name].done.length;
+    row.append(node('strong',r.name),node('span',n+' / '+r.ids.length,'counter'));
+    const bar=node('progress',null,'bar');
+    bar.max=r.ids.length;
+    bar.value=n;
+    bar.setAttribute('aria-label',r.name+'进度');
+    button.append(row,node('small',r.tag),bar);
+    button.addEventListener('click',()=>{if(name!==state.route)selectRoute(name);});
+    fragment.append(button);
+  }
+  $('tracks').replaceChildren(fragment);
+}
+function disclosure(open){
+  $('listBox').hidden=!open;
+  $('toggleDays').setAttribute('aria-expanded',String(open));
+  $('toggleDays').textContent=open?'收起目录':'展开目录';
+  if(open)reveal();
+}
+function reveal(){
+  const list=$('days'),active=list.querySelector('[aria-current=step]');
+  if(!active||$('listBox').hidden)return;
+  const a=active.getBoundingClientRect(),b=list.getBoundingClientRect();
+  if(a.bottom>b.bottom||a.top<b.top)list.scrollTop+=a.top-b.top-50;
+}
+function query(text){
+  const terms=text.trim().toLowerCase().split(/\s+/);
+  return value=>terms.every(t=>value.toLowerCase().includes(t));
+}
+function searchText(l){
+  return [l.title,l.keywords,l.goal,l.hint,l.source,l.symbol,l.source.split('/')[1].split('.')[0]+'.'+l.symbol,l.read].join(' ');
+}
+function showDays(){
+  const list=$('days'),r=path(),now=current(),match=query($('query').value);
+  const filtered=r.ids.filter(id=>match(searchText(course(id)))&&(!$('unfinished').checked||!now.done.includes(id)));
+  $('count').textContent=filtered.length+' / '+r.ids.length+' 课';
+  $('routeTitle').textContent=r.name+'路线';
+  const frag=document.createDocumentFragment();
+  const groups={1:'理解与接入',8:'知识、工具与上下文',16:'安全、编排与治理',24:'评测与上线',31:'质量追问',40:'实战答辩'};
+  for(const id of filtered){
+    if(state.route!=='week'&&groups[id]&&!$('query').value&&!$('unfinished').checked)frag.append(node('small',groups[id]));
+    const button=node('button'),n=r.ids.indexOf(id)+1;
+    button.type='button';
+    button.dataset.id=id;
+    const done=now.done.includes(id);
+    button.setAttribute('aria-label','第 '+n+' 天 '+course(id).title+(done?' 已完成':''));
+    if(now.at===id)button.setAttribute('aria-current','step');
+    button.append(node('span',pad(n),'order'),node('span',course(id).title),node('span',done?'✓':'','passed'));
+    button.addEventListener('click',()=>openDay(id));
+    frag.append(button);
+  }
+  if(!filtered.length)frag.append(node('p','没有符合条件的课题。试试取消筛选，或在下方源码索引中检索全部课程。'));
+  list.replaceChildren(frag);
+  reveal();
+}
+function openDay(id){
+  if(!path().ids.includes(id))return;
+  current().at=id;
+  bookmark();
+  render(true);
+}
+function reflect(){
+  const done=current().done.includes(current().at);
+  $('state').textContent=done?'✓ 已完成，可重练':'练习中';
+  $('state').className=done?'tag ok':'tag';
+  $('complete').disabled=done||!checked||!$('practice').checked;
+  $('complete').textContent=done?'已完成':'完成本课';
+  $('needed').textContent=done?'可以继续下一课或重练本课。':!checked?'先完成本课自测。':!$('practice').checked?'核对实操结果后勾选确认。':'可记录本课进度。';
+  const full=current().done.length===path().ids.length;
+  $('finish').hidden=!full;
+  $('recap').textContent=path().recap;
+  $('resume').textContent=full?'从头复习':current().done.length?'继续未完成课程':'从第 1 天开始';
+}
+function render(focus=false){
+  checked=false;
+  ++copyIndex;
+  const l=lesson();
+  $('topic').textContent=l.title;
+  $('goal').textContent=l.goal;
+  $('day').textContent='第 '+pad(position()+1)+' 天　/　共 '+path().ids.length+' 天';
+  $('link').textContent=l.read+' ↗';
+  $('link').href=l.href;
+  $('task').textContent=l.task;
+  $('expect').textContent=l.expected;
+  $('compare').open=false;
+  $('path').textContent=root+l.source;
+  $('symbol').textContent=l.source.split('/')[1].replace('.java','')+'.'+l.symbol+'(…)';
+  $('hint').textContent=l.hint;
+  $('copyState').textContent='';
+  $('question').textContent='自测 · '+l.question;
+  $('feedback').textContent='';
+  $('practice').checked=false;
+  $('options').replaceChildren(...l.options.map((label,i)=>{
+    const row=node('label');
+    const input=node('input');
+    input.type='radio';
+    input.name='choice';
+    input.value=i;
+    row.append(input,node('span',label));
+    return row;
+  }));
+  $('previous').disabled=position()===0;
+  $('next').disabled=position()===path().ids.length-1;
+  trackButtons();showDays();reflect();save();
+  if(compact.matches)disclosure(false);
+  if(focus){
+    $('lesson').scrollIntoView({block:'start'});
+    $('topic').focus({preventScroll:true});
+  }
+}
+$('quiz').addEventListener('submit',event=>{
+  event.preventDefault();
+  const selected=$('options').querySelector('input:checked'),l=lesson();
+  checked=!!selected&&Number(selected.value)===l.answer;
+  $('feedback').className='feedback'+(checked?' ok':'');
+  $('feedback').textContent=!selected?'请先选择一个答案。':(checked?'答对了。':'再想一想。')+l.why;
+  reflect();
+});
+$('options').addEventListener('change',()=>{checked=false;$('feedback').textContent='';reflect();});
+$('practice').addEventListener('change',reflect);
+$('complete').addEventListener('click',()=>{
+  const now=current();
+  if(!checked||!$('practice').checked||now.done.includes(now.at))return;
+  now.done.push(now.at);
+  save();trackButtons();showDays();reflect();
+});
+$('resume').addEventListener('click',()=>{
+  const r=path(),done=current().done;
+  const order=r.ids.slice(position()).concat(r.ids.slice(0,position()));
+  selectRoute(state.route,order.find(id=>!done.includes(id))||r.ids[0],true);
+});
+$('previous').addEventListener('click',()=>openDay(path().ids[position()-1]));
+$('next').addEventListener('click',()=>openDay(path().ids[position()+1]));
+$('query').addEventListener('input',showDays);
+$('unfinished').addEventListener('change',showDays);
+$('toggleDays').addEventListener('click',()=>disclosure($('listBox').hidden));
+compact.addEventListener('change',()=>disclosure(!compact.matches));
+$('clear').addEventListener('click',()=>{
+  $('clearNote').textContent='将清除「'+path().name+'」的 '+current().done.length+' 条完成记录和上次位置。其他路线不受影响。';
+  $('confirm').returnValue='cancel';
+  $('confirm').showModal();
+});
+$('confirm').addEventListener('close',()=>{
+  if($('confirm').returnValue!=='clear')return;
+  current().done=[];
+  selectRoute(state.route,path().ids[0]);
+});
+$('copy').addEventListener('click',async()=>{
+  const seq=++copyIndex;
+  try{
+    await navigator.clipboard.writeText($('path').textContent);
+    if(seq===copyIndex)$('copyState').textContent='已复制项目相对路径。';
+  }catch{
+    if(seq!==copyIndex)return;
+    const range=document.createRange();
+    range.selectNodeContents($('path'));
+    const selection=getSelection();
+    if(selection){selection.removeAllRanges();selection.addRange(range);}
+    $('copyState').textContent='请手动复制上方路径。';
+  }
+});
+let scope='guides';
+function library(){
+  const match=query($('lookup').value),cards=[];
+  const indexes={
+    guides:manuals.filter(item=>match(item.join(' '))),
+    code:lessons.map((l,i)=>[l.title,l.source+' · '+l.symbol+'(…)',i+1]).filter(item=>match(searchText(course(item[2])))),
+    words:glossary.filter(item=>match(item.join(' ')))
+  };
+  for(const b of $('scope').querySelectorAll('button')){
+    b.setAttribute('aria-pressed',String(b.dataset.scope===scope));
+    b.textContent=({guides:'学习资料',code:'源码索引',words:'术语速查'})[b.dataset.scope]+' '+indexes[b.dataset.scope].length;
+  }
+  $('matches').textContent='本栏 '+indexes[scope].length+' 项';
+  for(const [a,b,c] of indexes[scope]){
+    if(scope==='guides'){
+      const link=node('a');
+      link.href=a;link.target='_blank';link.rel='noopener';
+      link.append(node('b',b+' ↗'),node('small',c));
+      cards.push(link);
+    }else{
+      const btn=node('button');
+      btn.type='button';btn.dataset.id=c;
+      btn.append(node('b',a),node(scope==='words'?'small':'code',b));
+      const target=path().ids.includes(c)?state.route:c<=30?'month':'career';
+      btn.append(node('small',routes[target].name+' · 第 '+(routes[target].ids.indexOf(c)+1)+' 天 ↗'));
+      btn.addEventListener('click',()=>{selectRoute(target,c,true);});
+      cards.push(btn);
+    }
+  }
+  $('shelf').replaceChildren(...(cards.length?cards:[node('p','本栏没有匹配结果。可切换上方分类，或试试更短的关键词。','subtle')]));
+}
+$('lookup').addEventListener('input',library);
+for(const btn of $('scope').querySelectorAll('button')){
+  btn.addEventListener('click',()=>{scope=btn.dataset.scope;library();});
+}
+if(/^https?:$/.test(location.protocol))$('consoleLink').hidden=false;
+addEventListener('hashchange',()=>{
+  if(fromLocation()){selectRoute(state.route,current().at,true);}
+});
+const direct=fromLocation();
+render();library();disclosure(!compact.matches);
+if(direct&&location.hash.includes('/'))$('lesson').scrollIntoView({block:'start'});
+</script>
+</body>
+</html>

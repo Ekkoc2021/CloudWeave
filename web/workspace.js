@@ -142,7 +142,9 @@ const workbench=(()=>{
     if(running)throw Error('请等待当前运行结束');
     return edit(undefined,{mode,prompt});
   }
-  listen(el('quickForm'),'submit',()=>create(value('quickMode'),value('quickPrompt')));
+  listen(el('quickExpert'),'click',()=>create(value('quickMode'),value('quickPrompt')));
+  listen(el('quickForm'),'submit',()=>guided.open({mode:value('quickMode'),prompt:value('quickPrompt')}));
+  listen(el('guideDemo'),'click',()=>guided.open({demo:true}));
   el('quickPrompt').onkeydown=e=>{
     if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing)el('quickForm').requestSubmit();
   };
@@ -167,6 +169,7 @@ const workbench=(()=>{
   }
   function prepare(draft,starter){
     editing=true;dirty=false;
+    onboarding.editor();
     el('qualityFromDraft').hidden=!draft||!el('key').readOnly;
     el('editorTemplates').hidden=true;
     el('starterPick').hidden=!!draft;
@@ -203,14 +206,15 @@ const workbench=(()=>{
     syncFolds();
   };
   function locate(id){
-    const target=el(id),fold=target.closest('details');
-    if(fold)fold.open=true;
+    const target=el(id);
+    reveal(target);
     target.scrollIntoView({block:'center'});
   }
-  settings.addEventListener('invalid',e=>{
-    const fold=e.target.closest('details');
-    if(fold)fold.open=true;
-  },true);
+  function reveal(target){
+    if(target.closest('.sectionFold'))onboarding.expert();
+    for(let fold=target.closest('details');fold;fold=fold.parentElement?.closest('details'))fold.open=true;
+  }
+  settings.addEventListener('invalid',e=>reveal(e.target),true);
   function lock(){
     el('edit').inert=true;
     return ()=>{el('edit').inert=false;};
@@ -220,6 +224,7 @@ const workbench=(()=>{
   }
   function saved(){dirty=false;editing=false;}
   function home(rows){
+    onboarding.home();
     drafts=rows;filter='all';el('search').value='';
   }
   async function accessExample(app){
@@ -227,6 +232,7 @@ const workbench=(()=>{
     const contract=await api(path+'/contract');
     if(visit!==navigation)return;
     const body=JSON.stringify({message:'请处理本次请求',inputs:Object.fromEntries(app.inputNames.map(k=>[k,'替换为已授权的值']))},null,2);
+    el('qualityFromContract').hidden=!me.admin;
     el('qualityFromContract').dataset.key=app.agentKey;
     text('integrationTitle',app.name+' · 接口接入');
     text('integrationVersion','当前发布 '+contract.releaseId);
@@ -259,9 +265,10 @@ const workbench=(()=>{
     const link=make('a','独立页面 ↗');
     link.href='/apps/'+app.agentKey;link.target='_blank';link.rel='noopener';
     footer.append(link);
-    if(me.role==='OWNER')top.append(action('复制草稿',()=>edit(undefined,{source:app.agentKey}),'cloneDraft'));
-    if(me.role==='DEVELOPER')footer.append(action('修改草稿',()=>openDraft(app.agentKey)));
-    if(me.admin)footer.append(action('接口',()=>accessExample(app)),action('编辑',()=>edit(app.agentKey)));
+    if(onboarding.manageView()&&me.role==='OWNER')top.append(action('复制草稿',()=>edit(undefined,{source:app.agentKey}),'cloneDraft'));
+    if(onboarding.buildView()&&me.role==='DEVELOPER')footer.append(action('修改草稿',()=>openDraft(app.agentKey)));
+    if(onboarding.buildView())footer.append(action('接口',()=>accessExample(app)));
+    if(onboarding.manageView())footer.append(action('编辑',()=>edit(app.agentKey)));
     footer.append(action('开始对话',()=>openApp(app),'primary'));
     card.append(top,make('h3',app.name),make('small',app.agentKey),
        make('p',app.description||agentStarters[app.mode]?.line||'已发布'),footer);
@@ -282,7 +289,7 @@ const workbench=(()=>{
     const matches=a=>(a.name+' '+a.agentKey).toLowerCase().includes(query);
     const live=new Set(apps.map(a=>a.agentKey));
     if(filter!=='draft')for(const app of apps.filter(matches))cards.append(liveCard(app));
-    if(filter!=='live'&&me.admin){
+    if(filter!=='live'&&onboarding.manageView()){
       for(const row of drafts.filter(matches)){
         if(filter==='draft'||!live.has(row.agentKey))cards.append(draftCard(row));
       }
@@ -292,7 +299,7 @@ const workbench=(()=>{
     if(cards.childElementCount)return;
     const empty=make('div','','emptyShelf');
     empty.append(glyph(query?'search':'bot'),make('span',query?'没有找到匹配的 Agent':
-      filter==='draft'?'暂无草稿':filter==='live'?'暂无已发布的 Agent':me.admin?'选择上方模板，创建第一个 Agent':'暂无可用的 Agent，请联系项目管理员'));
+      filter==='draft'?'暂无草稿':filter==='live'?'暂无已发布的 Agent':onboarding.manageView()?'选择上方模板，创建第一个 Agent':'暂无可用的 Agent，请联系项目管理员'));
     cards.append(empty);
   }
   for(const b of el('appFilter').children)b.onclick=()=>{filter=b.dataset.view;draw();};
