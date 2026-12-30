@@ -2,6 +2,7 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
+- **部署者和管理员**　先看[首次安装与身份实训](docs/identity-lab.html)，再看[租户与项目授权](docs/identity-workspaces.html)和[企业单点登录](docs/identity-federation.html)。[部署检查](deploy/production/runbook.md) · [联调与复核](docs/verification/identity-review.txt)。
 - **第一次接触 Agent**　先打开[Java 开发者学习门户](docs/learn.html)，展开「第一次进控制台」，再用[运行号实训](docs/trace-lab.html)和[面试实训](docs/interview.html)练习。直接双击 HTML 可离线使用。启动服务后可从登录页进入，或访问 `/learn/learn.html`。
 - **想马上动手**　在隔离项目用配置管理账号点「生成专线演示草稿」，核对模型和授权后再决定是否发布。也可选「分步配置」自行绑定知识库、工具与审批。演示草稿只做信息梳理。发布后发送消息会消耗模型配额。
 - [Agent 学习与面试手册](docs/guide.html) 可离线阅读。按 [八个单元和 22 个主线章节](docs/guide.html#roadmap) 从一张工单学到模拟上线。章号保留用于查阅。
@@ -145,7 +146,7 @@
 
 需要 JDK 21、Maven 3.9、PostgreSQL 16 和 pgvector。页面随服务端打包，启动无需 Node.js 或 Python。
 
-1. 向当前进程注入 `CW_DB_PASSWORD`、`CW_ADMIN_TOKEN`、`CW_CHAT_KEY`、`CW_EMBED_KEY`。前两项分别是开发库密码和自定义项目所有者令牌，后两项是 DeepSeek 与百炼的模型密钥。令牌使用独立随机值，32–192 位大小写字母、数字或 `._~-`。不要把凭证写入仓库或粘进对话。
+1. 注入 `CW_DB_PASSWORD`、模型密钥 `CW_CHAT_KEY`、`CW_EMBED_KEY`。首次安装为 `CW_SETUP_TOKEN` 生成独立的 32–192 位随机值，仅限字母、数字或 `._~-`。启用验证器还需固定的 `CW_MFA_KEY`，使用 Base64 编码的随机 32 字节。保存到机密管理系统。已部署项目可保留 `CW_ADMIN_TOKEN` 等原有身份，未初始化时若只有旧身份，仍可从令牌入口使用原项目。
 2. 在项目根目录启动本地依赖。若有现成数据库可跳过 Compose，设置 `CW_DB_URL` 和 `CW_DB_USER`。需提供可执行迁移的空库和 vector 扩展。开发容器使用持久卷，首次创建的密码要保留。
 3. 在根目录依次执行以下命令。
 
@@ -155,12 +156,15 @@ mvn -f server/pom.xml package
 java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
 ```
 
-打开 [本机应用中心](http://127.0.0.1:8186/)，用平台令牌进入。选「配置与发布」，填写标识 `assistant`、名称和系统指令，保存并发布。独立页在 `/apps/assistant`，同样要求令牌。知识问答需先导入知识库。关闭程序后可执行 `docker compose -f deploy/compose.yaml down`，保留数据卷。
+打开 [本机应用中心](http://127.0.0.1:8186/)，用初始化凭据创建首位平台超级管理员，随后用账号密码登录。进入「租户与项目」新建租户和项目，从「我的项目」进入工作台。已有项目可以直接用原项目令牌。选「配置与发布」，填写标识 `assistant`、名称和系统指令，保存并发布。独立页在 `/apps/assistant`，同样要求令牌。知识问答需先导入知识库。关闭程序后可执行 `docker compose -f deploy/compose.yaml down`，保留数据卷。
 
 | 配置 | 默认或含义 |
 | --- | --- |
 | CW_BIND / CW_PORT | 127.0.0.1 / 8186 |
 | CW_DB_URL / CW_DB_USER | jdbc:postgresql://127.0.0.1:55479/cloudweave / cloudweave |
+| CW_SETUP_TOKEN | 仅限初始化一次，与项目凭据分开。成功后从部署环境移除 |
+| CW_MFA_KEY / CW_IDENTITY_MFA_REQUIRED | 验证器密钥加密与是否强制绑定，默认不强制 |
+| CW_IDENTITY_SESSION_HOURS / CW_IDENTITY_MAX_ATTEMPTS | 会话小时数 1–24，默认 8。单一身份每 5 分钟最多尝试 3–50 次，默认 10 |
 | CW_ADMIN_TOKEN / CW_SECOND_TOKEN | line-a 和 line-b 各自的所有者，仅配置的身份生效 |
 | CW_USER_TOKEN | line-a 成员，默认授权应用 assistant、知识库 manual |
 | CW_ALLOWED_AGENTS / CW_ALLOWED_KBS | 上述成员的授权清单，逗号分隔 |
