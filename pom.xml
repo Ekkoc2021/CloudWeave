@@ -27,6 +27,7 @@
         <module>services/iam</module>
         <module>services/model</module>
         <module>services/knowledge</module>
+        <module>services/tool</module>
     </modules>
 
     <properties>
