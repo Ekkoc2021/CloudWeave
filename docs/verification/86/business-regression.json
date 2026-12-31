@@ -1,0 +1,2701 @@
+{
+  "scope": "Local synthetic functional regression · 2027-01-01 UTC+08. Baseline and fixes combined. No load or production traffic.",
+  "baseline": "626515f",
+  "app": "adde736",
+  "jarSha256": "7b05ca1025d97342c7e6ea0132813eb5feaaaf0025028b3fed18e91c26bf107b",
+  "routeLegend": {
+    "gateway": "Nginx loopback, two upstream configurations, cumulative status groups, includes checks during startup and injected failures. 2xx means reached only.",
+    "direct": "Two API JVMs through scripts/acceptance/drain.py, excluded from gateway counters.",
+    "LDAPS": "directory/check.py real JNDI, synthetic directory",
+    "OIDC": "oidc/verify.py real HTTPS, synthetic identity provider"
+  },
+  "gateway": {
+    "total": 218,
+    "observed": 211,
+    "success": 211,
+    "routes": [
+      {
+        "route": "DELETE /admin/knowledge-bases/{kb}/documents/{key}",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 6,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "DELETE /admin/workflow-schedules/{key}",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "DELETE /v1/conversations/{conversationId}/memory",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 41,
+          "4xx": 3
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "DELETE /v1/memories/{id}",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 5,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "DELETE /v1/workflow-runs/{id}",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/access/audit",
+        "owner": "iam",
+        "responses": {
+          "2xx": 2,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/access/members",
+        "owner": "iam",
+        "responses": {
+          "2xx": 4,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/agents",
+        "owner": "studio",
+        "responses": {
+          "2xx": 62,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/agents/{agentKey}/experience",
+        "owner": "studio",
+        "responses": {
+          "2xx": 26,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/agents/{agentKey}/experience/tests/{exam}",
+        "owner": "studio",
+        "responses": {
+          "2xx": 1,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/agents/{agentKey}/feedback",
+        "owner": "studio",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/agents/{agentKey}/tool-policy",
+        "owner": "tool",
+        "responses": {
+          "2xx": 17
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/agents/{key}",
+        "owner": "studio",
+        "responses": {
+          "2xx": 57,
+          "4xx": 6
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/agents/{key}/regression",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 42,
+          "4xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/agents/{key}/releases",
+        "owner": "studio",
+        "responses": {
+          "2xx": 6,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/dispatches",
+        "owner": "tool",
+        "responses": {
+          "2xx": 54,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/dispatches/page",
+        "owner": "tool",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/dispatches/{id}/decisions",
+        "owner": "tool",
+        "responses": {
+          "2xx": 3
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/alerts",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 80,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/alerts/{id}",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 64,
+          "4xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/blind",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 44,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/blind/{id}",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 120,
+          "4xx": 24
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/jobs",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 65,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/jobs/{id}",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 1928,
+          "4xx": 39
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/jobs/{id}/compare",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 28,
+          "4xx": 20
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/plans",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 362,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/probes",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 16
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/probes/modules",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 11,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/probes/{id}",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 63,
+          "4xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/studies",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/studies/archive",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 12,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/studies/modules",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 16,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/evaluations/suites",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 60,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/governance",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 22,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/governance/metrics",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 1,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/governance/overview",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 2,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/governance/statement",
+        "owner": "model",
+        "responses": {
+          "2xx": 3
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/governance/tails",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 1,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/governance/versions",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/governance/windows",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/guard",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 10,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/heat",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/heat/{kb}",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 18,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/http-tools",
+        "owner": "tool",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/inbox/history",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/inbox/policy",
+        "owner": "iam",
+        "responses": {
+          "2xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/instance",
+        "owner": "runtime",
+        "responses": {},
+        "source": "direct"
+      },
+      {
+        "route": "GET /admin/instance/runtime",
+        "owner": "runtime",
+        "responses": {},
+        "source": "direct"
+      },
+      {
+        "route": "GET /admin/knowledge-bases",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 9
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/knowledge-bases/documents",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 6
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/knowledge-bases/jobs",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 19
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/launch",
+        "owner": "studio",
+        "responses": {
+          "2xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/mcp/registrations",
+        "owner": "tool",
+        "responses": {
+          "2xx": 6
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/mcp/reviews",
+        "owner": "tool",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/mcp/servers",
+        "owner": "tool",
+        "responses": {
+          "2xx": 1,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/mcp/servers/{alias}/tools",
+        "owner": "tool",
+        "responses": {
+          "2xx": 4,
+          "4xx": 2,
+          "5xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/memory",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 6
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/models",
+        "owner": "model",
+        "responses": {
+          "2xx": 22
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/models/providers",
+        "owner": "model",
+        "responses": {
+          "2xx": 11
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/policies",
+        "owner": "model",
+        "responses": {
+          "2xx": 6,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/policies/attempts",
+        "owner": "model",
+        "responses": {
+          "2xx": 22
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/policies/circuits",
+        "owner": "model",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/quality/subjects",
+        "owner": "iam",
+        "responses": {
+          "2xx": 14,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/retrieval",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 6
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/rollouts/{key}",
+        "owner": "studio",
+        "responses": {
+          "2xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/skills",
+        "owner": "studio",
+        "responses": {
+          "2xx": 6
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/skills/{ref}/export",
+        "owner": "studio",
+        "responses": {
+          "2xx": 2,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/templates",
+        "owner": "studio",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/ticket-inquiries",
+        "owner": "tool",
+        "responses": {
+          "2xx": 3,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/ticket-inquiries/{ticket}",
+        "owner": "tool",
+        "responses": {
+          "2xx": 10,
+          "4xx": 5,
+          "5xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/tool-approvals",
+        "owner": "tool",
+        "responses": {
+          "2xx": 52,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/tools",
+        "owner": "tool",
+        "responses": {
+          "2xx": 16
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/tools/parameters",
+        "owner": "tool",
+        "responses": {
+          "2xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/workflow-reviews",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 8,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/workflow-schedules",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /admin/workflows",
+        "owner": "studio",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /identity/overview",
+        "owner": "iam",
+        "responses": {
+          "2xx": 38,
+          "4xx": 12
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /identity/scim/v2/Users",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /identity/scim/v2/Users/{id}",
+        "owner": "iam",
+        "responses": {
+          "2xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /identity/status",
+        "owner": "iam",
+        "responses": {
+          "2xx": 76,
+          "4xx": 1,
+          "5xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /learn/status",
+        "owner": "studio",
+        "responses": {
+          "2xx": 98
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /learn/{file}",
+        "owner": "studio",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/access",
+        "owner": "iam",
+        "responses": {
+          "2xx": 5
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/agents",
+        "owner": "studio",
+        "responses": {
+          "2xx": 112,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/agents/{agentKey}/contract",
+        "owner": "studio",
+        "responses": {
+          "2xx": 48,
+          "4xx": 12
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/agents/{agentKey}/memories",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 42,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/delegations",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/inbox",
+        "owner": "iam",
+        "responses": {
+          "2xx": 5
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/inbox/messages",
+        "owner": "iam",
+        "responses": {
+          "2xx": 141
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/inbox/messages/deliveries",
+        "owner": "iam",
+        "responses": {
+          "2xx": 64
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/me",
+        "owner": "iam",
+        "responses": {
+          "2xx": 251,
+          "4xx": 16
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/runs/{runId}",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 220,
+          "4xx": 74
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/runs/{runId}/context",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 68,
+          "4xx": 30
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/runs/{runId}/events",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 308,
+          "4xx": 28
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/runs/{runId}/outputs",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 60,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/runs/{runId}/outputs/{output}",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 1,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/runs/{runId}/result",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 10,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/runs/{runId}/trace",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 46,
+          "4xx": 3
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/sources/{sourceId}",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 17,
+          "4xx": 6
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/tool-approvals/{id}",
+        "owner": "tool",
+        "responses": {
+          "2xx": 15,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/workflow-runs",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/workflow-runs/{id}",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 155,
+          "4xx": 7
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/workflow-runs/{id}/reports/{node}",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 1,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "GET /v1/workflows",
+        "owner": "studio",
+        "responses": {
+          "2xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PATCH /identity/scim/v2/Users/{id}",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/access/members/{key}/revoke",
+        "owner": "iam",
+        "responses": {
+          "2xx": 5,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/access/members/{key}/rotate",
+        "owner": "iam",
+        "responses": {
+          "2xx": 80,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/agents/{agentKey}/experience",
+        "owner": "studio",
+        "responses": {
+          "2xx": 10,
+          "4xx": 15
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/agents/{agentKey}/experience/tests",
+        "owner": "studio",
+        "responses": {
+          "2xx": 6,
+          "4xx": 6
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/agents/{agentKey}/feedback/{runId}/resolve",
+        "owner": "studio",
+        "responses": {
+          "2xx": 2,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/agents/{agentKey}/preflight",
+        "owner": "studio",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/agents/{agentKey}/warm",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 5,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/agents/{key}/access-preview",
+        "owner": "studio",
+        "responses": {
+          "2xx": 15,
+          "4xx": 11
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/agents/{key}/publish",
+        "owner": "studio",
+        "responses": {
+          "2xx": 214,
+          "4xx": 32
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/agents/{key}/regression/run",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 20,
+          "4xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/agents/{key}/rollback",
+        "owner": "studio",
+        "responses": {
+          "2xx": 1,
+          "4xx": 11
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/dispatches/{id}/compensate",
+        "owner": "tool",
+        "responses": {
+          "2xx": 1,
+          "4xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/dispatches/{id}/verify",
+        "owner": "tool",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/admission",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 73,
+          "4xx": 20
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/alerts/rules",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 16,
+          "4xx": 52
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/alerts/rules/{id}/scan",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 28,
+          "4xx": 12
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/alerts/rules/{id}/stop",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 16
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/alerts/{id}/read",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 8,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/alerts/{id}/regression",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 12,
+          "4xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/alerts/{id}/review",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 8,
+          "4xx": 36
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/alerts/{id}/verify",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 28,
+          "4xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/blind",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 28,
+          "4xx": 20
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/blind/{id}/cancel",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 8,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/blind/{id}/vote",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 56,
+          "4xx": 32
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/insights",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 8,
+          "4xx": 24
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/jobs",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 270,
+          "4xx": 100
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/jobs/{id}/cancel",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 8,
+          "4xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/jobs/{id}/review",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 20,
+          "4xx": 24
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/plans",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 28,
+          "4xx": 28
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/plans/{id}/approve",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 24,
+          "4xx": 24
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/plans/{id}/stop",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/probes",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 48,
+          "4xx": 48
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/studies",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 76,
+          "4xx": 48
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/evaluations/suites",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 156,
+          "4xx": 44
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/heat/{kb}/refresh",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/http-tools/preview",
+        "owner": "tool",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/http-tools/registrations",
+        "owner": "tool",
+        "responses": {
+          "2xx": 1,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/knowledge-bases/preview",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 1,
+          "4xx": 3
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/knowledge-bases/{kb}/documents/{key}/jobs",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 4,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/mcp/registrations",
+        "owner": "tool",
+        "responses": {
+          "2xx": 4,
+          "4xx": 5
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/mcp/registrations/{alias}/decision",
+        "owner": "tool",
+        "responses": {
+          "2xx": 6,
+          "4xx": 6
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/models/{ref}/probe",
+        "owner": "model",
+        "responses": {
+          "2xx": 1,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/skills/compact",
+        "owner": "studio",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/skills/import",
+        "owner": "studio",
+        "responses": {
+          "2xx": 1,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/skills/{key}/retire",
+        "owner": "studio",
+        "responses": {
+          "2xx": 1,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/templates/apply",
+        "owner": "studio",
+        "responses": {
+          "2xx": 4,
+          "4xx": 3
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /admin/tool-approvals/{id}/decisions",
+        "owner": "tool",
+        "responses": {
+          "2xx": 23,
+          "4xx": 6
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/admin/account",
+        "owner": "iam",
+        "responses": {
+          "2xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/admin/department",
+        "owner": "iam",
+        "responses": {
+          "2xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/admin/grant",
+        "owner": "iam",
+        "responses": {
+          "2xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/admin/offboarding/execute",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/admin/offboarding/preview",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/admin/project",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/admin/reset",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/admin/role",
+        "owner": "iam",
+        "responses": {
+          "2xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/admin/sync",
+        "owner": "iam",
+        "responses": {},
+        "source": "LDAPS"
+      },
+      {
+        "route": "POST /identity/admin/tenant",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/enter",
+        "owner": "iam",
+        "responses": {
+          "2xx": 34,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/ldap",
+        "owner": "iam",
+        "responses": {},
+        "source": "LDAPS"
+      },
+      {
+        "route": "POST /identity/link-personal-key",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/link-reviewer",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/login",
+        "owner": "iam",
+        "responses": {
+          "2xx": 63,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/logout",
+        "owner": "iam",
+        "responses": {
+          "2xx": 46
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/mfa/confirm",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/mfa/disable",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/mfa/start",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/oidc/callback",
+        "owner": "iam",
+        "responses": {},
+        "source": "OIDC"
+      },
+      {
+        "route": "POST /identity/oidc/start",
+        "owner": "iam",
+        "responses": {},
+        "source": "OIDC"
+      },
+      {
+        "route": "POST /identity/password",
+        "owner": "iam",
+        "responses": {
+          "2xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/revoke",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/scim/v2/Users",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /identity/setup",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1,
+          "4xx": 3
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/agents/{agentKey}/invoke",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 35,
+          "4xx": 14
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/agents/{agentKey}/memories/{slot}/quarantine",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 1,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/agents/{agentKey}/memories/{slot}/review",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 2,
+          "4xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/agents/{agentKey}/runs",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 310,
+          "4xx": 90
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/agents/{agentKey}/tool-approvals",
+        "owner": "tool",
+        "responses": {
+          "2xx": 22,
+          "4xx": 3
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/console/logout",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/delegations",
+        "owner": "iam",
+        "responses": {
+          "2xx": 8,
+          "4xx": 5
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/delegations/{id}/revoke",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/gateway/runs",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/inbox/handover",
+        "owner": "iam",
+        "responses": {
+          "2xx": 6,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/inbox/messages/deliveries/{id}/retry",
+        "owner": "iam",
+        "responses": {
+          "2xx": 27,
+          "4xx": 3
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/inbox/messages/read-all",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/inbox/messages/{id}/read",
+        "owner": "iam",
+        "responses": {
+          "2xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/inbox/remind",
+        "owner": "iam",
+        "responses": {
+          "2xx": 2,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/knowledge-bases/{kbKey}/search",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 27,
+          "4xx": 8,
+          "5xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/runs/{runId}/cancel",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/runs/{runId}/feedback",
+        "owner": "studio",
+        "responses": {
+          "2xx": 2,
+          "4xx": 3
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/workflow-runs/{id}/decisions",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 17,
+          "4xx": 38
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "POST /v1/workflows/{key}/runs",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 32,
+          "4xx": 11
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/access/members/{key}",
+        "owner": "iam",
+        "responses": {
+          "2xx": 77,
+          "4xx": 15
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/agents/{agentKey}/configured-draft",
+        "owner": "studio",
+        "responses": {
+          "2xx": 5,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/agents/{agentKey}/tool-policy",
+        "owner": "tool",
+        "responses": {
+          "2xx": 9
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/agents/{key}",
+        "owner": "studio",
+        "responses": {
+          "2xx": 223,
+          "4xx": 5
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/agents/{key}/regression",
+        "owner": "evaluation",
+        "responses": {
+          "2xx": 17,
+          "4xx": 16
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/governance",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 17,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/guard",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 7,
+          "4xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/heat/{kb}",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 3,
+          "4xx": 3
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/inbox/policy",
+        "owner": "iam",
+        "responses": {
+          "2xx": 2,
+          "4xx": 3
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/instance",
+        "owner": "runtime",
+        "responses": {},
+        "source": "direct"
+      },
+      {
+        "route": "PUT /admin/knowledge-bases/{kb}/documents/{key}",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 37
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/launch",
+        "owner": "studio",
+        "responses": {
+          "2xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/memory/{key}",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 20,
+          "4xx": 20,
+          "5xx": 1
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/models/{key}",
+        "owner": "model",
+        "responses": {
+          "2xx": 139
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/policies/{key}",
+        "owner": "model",
+        "responses": {
+          "2xx": 11
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/retrieval/{key}",
+        "owner": "knowledge",
+        "responses": {
+          "2xx": 18,
+          "4xx": 14
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/rollouts/{key}",
+        "owner": "studio",
+        "responses": {
+          "2xx": 8,
+          "4xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/skills/{key}",
+        "owner": "studio",
+        "responses": {
+          "2xx": 47,
+          "4xx": 4
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/templates/{key}",
+        "owner": "studio",
+        "responses": {
+          "2xx": 2,
+          "4xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/workflow-schedules/{key}",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 2
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /admin/workflows/{key}",
+        "owner": "studio",
+        "responses": {
+          "2xx": 23,
+          "4xx": 8
+        },
+        "source": "gateway"
+      },
+      {
+        "route": "PUT /v1/agents/{agentKey}/memories/{slot}",
+        "owner": "runtime",
+        "responses": {
+          "2xx": 16,
+          "4xx": 21
+        },
+        "source": "gateway"
+      }
+    ]
+  },
+  "tests": {
+    "io.cloudweave.catalog.CatalogTest": 2,
+    "io.cloudweave.catalog.CombinationTest": 4,
+    "io.cloudweave.catalog.PublishedSpecsTest": 1,
+    "io.cloudweave.catalog.ReleaseCacheTest": 2,
+    "io.cloudweave.catalog.ReleasePolicyTest": 7,
+    "io.cloudweave.catalog.StudioSpecTest": 5,
+    "io.cloudweave.cluster.JobOutboxTest": 4,
+    "io.cloudweave.cluster.NodeRolesTest": 4,
+    "io.cloudweave.common.LearningPagesTest": 4,
+    "io.cloudweave.context.ArchiveRecallTest": 3,
+    "io.cloudweave.context.ContextWindowTest": 8,
+    "io.cloudweave.context.MemoryGateTest": 1,
+    "io.cloudweave.context.TermOverlapTest": 2,
+    "io.cloudweave.contracts.ContractInventoryTest": 1,
+    "io.cloudweave.evaluation.AlertScoringTest": 10,
+    "io.cloudweave.evaluation.AttributionProbeTest": 10,
+    "io.cloudweave.evaluation.BlindScoringTest": 3,
+    "io.cloudweave.evaluation.ContinuousEvaluationTest": 2,
+    "io.cloudweave.evaluation.DialogueModuleTest": 8,
+    "io.cloudweave.evaluation.EvalEngineTest": 10,
+    "io.cloudweave.evaluation.EvalInputsTest": 12,
+    "io.cloudweave.evaluation.EvalReportsTest": 9,
+    "io.cloudweave.evaluation.EvalTrendsTest": 9,
+    "io.cloudweave.evaluation.EvidenceEvaluatorTest": 13,
+    "io.cloudweave.evaluation.FlowModuleTest": 58,
+    "io.cloudweave.evaluation.GradeMathTest": 5,
+    "io.cloudweave.evaluation.GradeReplayTest": 1,
+    "io.cloudweave.evaluation.MediaModuleTest": 10,
+    "io.cloudweave.evaluation.MemoryLifecycleModuleTest": 7,
+    "io.cloudweave.evaluation.OptimizationModuleTest": 10,
+    "io.cloudweave.evaluation.ProbeRegistryTest": 2,
+    "io.cloudweave.evaluation.QualityControlTest": 50,
+    "io.cloudweave.evaluation.QualityStudyTest": 5,
+    "io.cloudweave.evaluation.RegressionGateTest": 4,
+    "io.cloudweave.evaluation.RubricTest": 6,
+    "io.cloudweave.evaluation.SelectionModuleTest": 11,
+    "io.cloudweave.evaluation.SelectionRetainedRouteTest": 5,
+    "io.cloudweave.evaluation.SemanticProbeTest": 62,
+    "io.cloudweave.evaluation.StudyArchiveTest": 2,
+    "io.cloudweave.evaluation.TelemetryModuleTest": 8,
+    "io.cloudweave.evaluation.TerminalModuleTest": 45,
+    "io.cloudweave.governance.LedgerTest": 5,
+    "io.cloudweave.governance.QuotaWindowsTest": 9,
+    "io.cloudweave.governance.RunProbeTest": 3,
+    "io.cloudweave.identity.AccessTest": 1,
+    "io.cloudweave.identity.EnterpriseTokensTest": 2,
+    "io.cloudweave.identity.FederationBindingsTest": 3,
+    "io.cloudweave.identity.FederationFlowsTest": 3,
+    "io.cloudweave.identity.FederationLdapTest": 6,
+    "io.cloudweave.identity.FederationTest": 5,
+    "io.cloudweave.identity.LoginPolicyTest": 4,
+    "io.cloudweave.identity.MemberDirectoryTest": 3,
+    "io.cloudweave.identity.OffboardingTest": 3,
+    "io.cloudweave.identity.PreviewMembersTest": 3,
+    "io.cloudweave.identity.ReviewerRoleTest": 2,
+    "io.cloudweave.identity.WorkspaceDirectoryTest": 6,
+    "io.cloudweave.knowledge.EntityDimensionTest": 4,
+    "io.cloudweave.knowledge.EvidenceGateTest": 3,
+    "io.cloudweave.knowledge.EvidenceLimitTest": 3,
+    "io.cloudweave.knowledge.HotSummaryTest": 1,
+    "io.cloudweave.knowledge.KnowledgeTest": 3,
+    "io.cloudweave.knowledge.RetrievalTest": 8,
+    "io.cloudweave.model.ModelDirectoryTest": 2,
+    "io.cloudweave.model.PolicyTest": 3,
+    "io.cloudweave.model.ProviderTransportTest": 1,
+    "io.cloudweave.model.ThinkingChatTest": 5,
+    "io.cloudweave.notification.NotificationGatewayTest": 4,
+    "io.cloudweave.notification.NotificationStoreTest": 6,
+    "io.cloudweave.operations.DutyRulesTest": 3,
+    "io.cloudweave.PlatformTest": 17,
+    "io.cloudweave.production.DrainPathTest": 1,
+    "io.cloudweave.production.LaunchPolicyTest": 5,
+    "io.cloudweave.production.ProductionTest": 5,
+    "io.cloudweave.runtime.ApiOutputTest": 3,
+    "io.cloudweave.runtime.ChatDispatchTest": 2,
+    "io.cloudweave.runtime.EventFramesTest": 1,
+    "io.cloudweave.runtime.QualityJudgeTest": 1,
+    "io.cloudweave.runtime.ReasoningRelayTest": 4,
+    "io.cloudweave.runtime.ReasoningWindowTest": 1,
+    "io.cloudweave.runtime.RequiredToolTest": 2,
+    "io.cloudweave.runtime.RunPurposeTest": 2,
+    "io.cloudweave.runtime.RunSignalsTest": 1,
+    "io.cloudweave.skill.LearningTest": 4,
+    "io.cloudweave.skill.SemanticRouterTest": 3,
+    "io.cloudweave.skill.SharedVectorsTest": 2,
+    "io.cloudweave.skill.SkillBudgetTest": 1,
+    "io.cloudweave.skill.SkillProfileTest": 3,
+    "io.cloudweave.skill.SkillQualityTest": 2,
+    "io.cloudweave.tool.AccessPreviewTest": 3,
+    "io.cloudweave.tool.ApiCompositionTest": 3,
+    "io.cloudweave.tool.BindingTest": 1,
+    "io.cloudweave.tool.EnterpriseToolsTest": 5,
+    "io.cloudweave.tool.HttpTransportTest": 7,
+    "io.cloudweave.tool.InvocationDatabaseTest": 7,
+    "io.cloudweave.tool.InvocationTest": 3,
+    "io.cloudweave.tool.JointAccessTest": 3,
+    "io.cloudweave.tool.McpContractsTest": 2,
+    "io.cloudweave.tool.ToolPolicyTest": 2,
+    "io.cloudweave.workflow.DispatchLedgerTest": 3,
+    "io.cloudweave.workflow.DispatchQueryTest": 1,
+    "io.cloudweave.workflow.FlowGraphTest": 6,
+    "io.cloudweave.workflow.TicketInquiryTest": 2,
+    "io.cloudweave.workflow.TicketSafetyTest": 3
+  },
+  "compatibility": {
+    "commit": "626515fdcbef302dc3a31f7679aefdc0e546bd4b",
+    "sources_verified": 1136,
+    "source_archive_sha256": "29d8542e71f28a36cbb4846e81d70d922ebcf416e8ef1937ad0c8513c51150b8",
+    "run_start_utc": "2026-12-31T16:37:35.107463+00:00",
+    "run_end_utc": "2026-12-31T16:39:58.338820+00:00",
+    "script_exit": 0,
+    "compat_json_sha256": "35b2907779a0d4f3435b563339e433e2e31178aae04ea5aabd3a36b00f622852",
+    "observations": [
+      "Ran 13 tests in 0.907s",
+      "TC after callback Counts[globals=3, branches=0, locks=0]",
+      "TC records cleared for 3 synthetic transactions",
+      "[INFO] Total time:  02:19 min",
+      "nginx version: nginx/1.28.3",
+      "Full validation passed. Maven cases: 28"
+    ],
+    "standalone_compat_guard_cases": 3,
+    "nginx": [
+      "PASS JSON POST + query, Authorization, Idempotency-Key, request ID, XID isolation",
+      "PASS SSE first frame before release, terminal frame, Last-Event-ID",
+      "PASS upstream disconnect after POST, 502 returned, no replay"
+    ],
+    "pgsql_read_only": [
+      "2026-12-31T16:38:43.841896700Z",
+      "read_only=on globals=3 branches=0 locks=0 ",
+      "read_only=on probe_schemas=0 ",
+      "2026-12-31T16:40:08.414320900Z",
+      "read_only=on globals=0 branches=0 locks=0 ",
+      "read_only=on probe_schemas=0"
+    ],
+    "maven": {
+      "MapperContractTest": {
+        "seconds": 0.221,
+        "count": 1,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      },
+      "PostgresCompatibilityTest": {
+        "seconds": 5.117,
+        "count": 8,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      },
+      "ParserInteropTest": {
+        "seconds": 11.625,
+        "count": 5,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      },
+      "TripleTransportTest": {
+        "seconds": 17.776,
+        "count": 5,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      },
+      "MiddlewareIT": {
+        "seconds": 1.075,
+        "count": 2,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      },
+      "ModelGraphTest": {
+        "seconds": 1.061,
+        "count": 2,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      },
+      "ProbeLedgerTest": {
+        "seconds": 0.102,
+        "count": 3,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      },
+      "TccCoordinatorTest": {
+        "seconds": 76.862,
+        "count": 2,
+        "skipped": 0,
+        "errors": 0,
+        "failures": 0
+      }
+    },
+    "case_names": {
+      "compat-data": {
+        "MapperContractTest": [
+          "returningMutationIsMarkedDirtyEvenWithoutDatabase"
+        ],
+        "PostgresCompatibilityTest": [
+          "orphanOutboxWritesAreRejected",
+          "poolMigrationsAndMapperShareOneDataSource",
+          "rejectedOutboxWriteRollsBackBaseMapperInsert",
+          "returningUpdateIsRolledBackAndNotReplayedFromCache",
+          "scopePrecedesLexicalLimitAndEmptyRightsDeny",
+          "scopePrecedesVectorLimitEvenWhenOtherTenantsMatchExactly",
+          "secondConnectionSkipsLockedHeadAndCannotReclaimIt",
+          "staleAckAndDuplicateDeliveryCannotWin"
+        ]
+      },
+      "compat-parser": {
+        "ParserInteropTest": [
+          "checksBodyLimitAtBothEdges",
+          "checksTypeEncodingDigestAndPolicy",
+          "refusesTruncatedResults",
+          "roundTripsUnicodeBlocksAndVersionWithoutFabricatedPageNumbers",
+          "timeoutReachesPythonThenTheSameClientCanRecover"
+        ]
+      },
+      "compat-rpc": {
+        "TripleTransportTest": [
+          "cancellationReachesProvider",
+          "errorAfterFirstFrameDoesNotReplay",
+          "propagatesSyntheticTransactionIdAndClearsContext",
+          "streamsOrderedTypedUtf8Deltas",
+          "unaryCrossesProcessBoundaryAndTraceDoesNotLeak"
+        ]
+      },
+      "compat-stack": {
+        "MiddlewareIT": [
+          "roundTripThroughBrokerUsingDiscoveredQueue",
+          "staleComputationCannotOverwriteNewSnapshot"
+        ],
+        "ModelGraphTest": [
+          "authorizedGraphBranchCallsLocalSpringAiEndpointOnlyOnce",
+          "checkFrameworkGeneration"
+        ]
+      },
+      "compat-tcc": {
+        "ProbeLedgerTest": [
+          "emptyRollbackBlocksLateTryAndRepeatedCancelIsHarmless",
+          "repeatedPrepareAndCommitDoNotDoubleCharge",
+          "replayInAnotherTransactionCannotReleaseTheOriginalHold"
+        ],
+        "TccCoordinatorTest": [
+          "commitsBothHoldsAndRejectsNewTransactionForSameRun",
+          "rejectedBudgetReleasesHeldSlot"
+        ]
+      }
+    },
+    "scope": "Synthetic compatibility probes. Real local middleware and nginx. HTTP model and nginx backend are local fixtures. No high availability/load tests, no remote production data."
+  },
+  "evaluation": {
+    "checks": {
+      "admit": true,
+      "alerts": true,
+      "aui": true,
+      "blind": true,
+      "bui": true,
+      "check": true,
+      "contract": true,
+      "extended": true,
+      "external": true,
+      "extra": true,
+      "gate": true,
+      "live": true,
+      "liveui": true,
+      "memory": true,
+      "opt": true,
+      "otlp": true,
+      "plans": true,
+      "probe": true,
+      "pui": true,
+      "quality": true,
+      "rubric": true,
+      "select": true,
+      "ui": true
+    },
+    "missing": [],
+    "passed": true,
+    "routes": {
+      "GET /admin/agents/{key}/regression": {
+        "200": 9,
+        "403": 1,
+        "404": 1
+      },
+      "GET /admin/evaluations/alerts": {
+        "200": 18,
+        "403": 1
+      },
+      "GET /admin/evaluations/alerts/{id}": {
+        "200": 14,
+        "403": 1,
+        "404": 1
+      },
+      "GET /admin/evaluations/blind": {
+        "200": 1,
+        "403": 1
+      },
+      "GET /admin/evaluations/blind/{id}": {
+        "200": 25,
+        "404": 6
+      },
+      "GET /admin/evaluations/jobs": {
+        "200": 5,
+        "403": 1
+      },
+      "GET /admin/evaluations/jobs/{id}": {
+        "200": 480,
+        "403": 2,
+        "404": 7
+      },
+      "GET /admin/evaluations/jobs/{id}/compare": {
+        "200": 4,
+        "400": 1,
+        "403": 1,
+        "404": 1,
+        "409": 2
+      },
+      "GET /admin/evaluations/plans": {
+        "200": 82,
+        "403": 1
+      },
+      "GET /admin/evaluations/probes": {
+        "200": 1
+      },
+      "GET /admin/evaluations/probes/modules": {
+        "200": 1,
+        "403": 1
+      },
+      "GET /admin/evaluations/probes/{id}": {
+        "200": 11,
+        "403": 1,
+        "404": 1
+      },
+      "GET /admin/evaluations/studies": {
+        "200": 2
+      },
+      "GET /admin/evaluations/studies/archive": {
+        "200": 3,
+        "403": 1
+      },
+      "GET /admin/evaluations/studies/modules": {
+        "200": 4,
+        "403": 1
+      },
+      "GET /admin/evaluations/suites": {
+        "200": 5,
+        "403": 1
+      },
+      "POST /admin/agents/{key}/regression/run": {
+        "200": 5,
+        "409": 2
+      },
+      "POST /admin/evaluations/admission": {
+        "200": 17,
+        "400": 1,
+        "403": 1,
+        "404": 2,
+        "409": 1
+      },
+      "POST /admin/evaluations/alerts/rules": {
+        "200": 4,
+        "400": 9,
+        "403": 1,
+        "404": 2,
+        "409": 1
+      },
+      "POST /admin/evaluations/alerts/rules/{id}/scan": {
+        "200": 7,
+        "404": 1,
+        "409": 2
+      },
+      "POST /admin/evaluations/alerts/rules/{id}/stop": {
+        "204": 4
+      },
+      "POST /admin/evaluations/alerts/{id}/read": {
+        "200": 2,
+        "403": 1
+      },
+      "POST /admin/evaluations/alerts/{id}/regression": {
+        "200": 3,
+        "403": 1,
+        "409": 1
+      },
+      "POST /admin/evaluations/alerts/{id}/review": {
+        "200": 2,
+        "400": 1,
+        "403": 2,
+        "404": 1,
+        "409": 5
+      },
+      "POST /admin/evaluations/alerts/{id}/verify": {
+        "200": 7,
+        "409": 2
+      },
+      "POST /admin/evaluations/blind": {
+        "200": 5,
+        "400": 3,
+        "404": 1,
+        "409": 1
+      },
+      "POST /admin/evaluations/blind/{id}/cancel": {
+        "204": 1,
+        "404": 1
+      },
+      "POST /admin/evaluations/blind/{id}/vote": {
+        "204": 11,
+        "400": 3,
+        "404": 1,
+        "409": 4
+      },
+      "POST /admin/evaluations/insights": {
+        "200": 2,
+        "400": 3,
+        "403": 1,
+        "404": 1,
+        "409": 1
+      },
+      "POST /admin/evaluations/jobs": {
+        "200": 60,
+        "400": 21,
+        "403": 1,
+        "404": 1,
+        "409": 2
+      },
+      "POST /admin/evaluations/jobs/{id}/cancel": {
+        "200": 2,
+        "403": 1,
+        "404": 1
+      },
+      "POST /admin/evaluations/jobs/{id}/review": {
+        "200": 4,
+        "400": 2,
+        "403": 1,
+        "404": 1,
+        "409": 2
+      },
+      "POST /admin/evaluations/plans": {
+        "200": 7,
+        "400": 5,
+        "404": 1,
+        "409": 1
+      },
+      "POST /admin/evaluations/plans/{id}/approve": {
+        "200": 6,
+        "403": 1,
+        "404": 1,
+        "409": 4
+      },
+      "POST /admin/evaluations/plans/{id}/stop": {
+        "200": 1
+      },
+      "POST /admin/evaluations/probes": {
+        "200": 10,
+        "400": 7,
+        "409": 5
+      },
+      "POST /admin/evaluations/studies": {
+        "200": 19,
+        "400": 6,
+        "403": 3,
+        "404": 3
+      },
+      "POST /admin/evaluations/suites": {
+        "200": 33,
+        "400": 8,
+        "403": 1,
+        "409": 1,
+        "413": 1
+      },
+      "PUT /admin/agents/{key}/regression": {
+        "200": 4,
+        "400": 2,
+        "404": 1,
+        "409": 1
+      }
+    },
+    "statuses": {
+      "200": 865,
+      "204": 16,
+      "400": 72,
+      "403": 29,
+      "404": 36,
+      "409": 38,
+      "413": 1
+    }
+  },
+  "identity": {
+    "sha256": "1c5a93565a4542f34c382605a294fa056d396da3ce3c09376f087ad45b24abd6",
+    "groups": {
+      "reviewer": [
+        "PASS proof required, invalid and reused proof rejected, scope validation and no elevation",
+        "PASS agent and object filtering before history limit, one subject cannot vote twice",
+        "PASS approval revocation before execution, zero MCP calls, independent key remains valid"
+      ],
+      "operations": [
+        "PASS requester isolation, 8 concurrent reminders, cap, warning, escalation",
+        "OMIT measure (performance benchmark excluded)",
+        "PASS three queues, requester results and limited scope",
+        "PASS reject, cancel, accept, stale handover, route to incoming shift, no post-approval reminder",
+        "PASS retirement promotes available backup",
+        "PASS hard expiry denied 60.9 seconds, zero MCP",
+        "PASS stale retirement preview, 60s shift timeout retained duty, MCP SLA requires manual decision"
+      ],
+      "shifts": [
+        "PASS owner policy guard, setup and delivery overview",
+        "PASS distinct duty accounts, handover notification, read, accept and updated shift",
+        "PASS reminder cooldown, message, source review and preserved original input, no execution",
+        "PASS offboarding impact, typed confirmation, revoked account has no edit/enable actions",
+        "PASS desktop/mobile 1440/940/390/320 with isolated local Chrome"
+      ],
+      "offboarding": [
+        "PASS self and member refused, personal proof, preview mismatch and explicit confirmation",
+        "PASS retirement won once, old session, ticket, key and delegation rejected, unrelated service preserved",
+        "PASS previously linked reviewer key and password access revoked together",
+        "PASS isolated SCIM credential, no account takeover, ordinary account, filter and idempotent disable"
+      ],
+      "optional": [
+        "PASS setup credential, weak password, four simultaneous requests one winner; replay closed",
+        "PASS manual enrollment, MFA logging, replay rejected, factor change revoked sessions",
+        "PASS token isolation, project exit, cross-session revocation, logout cascade, bootstrap compatibility",
+        "PASS reset, temporary password gate, self-disable blocked, sensitive data not in overview",
+        "PASS shared login budget 429"
+      ],
+      "mandatory": [
+        "PASS setup credential, weak password, four simultaneous requests one winner; replay closed",
+        "PASS forced enrollment, OTP replay rejected, cannot disable mandatory MFA",
+        "PASS zero bootstrap projects -> first tenant + first project -> OWNER"
+      ],
+      "workspace": [
+        "PASS CAS, immutable tenant, organization cycle, no inherited grants, separate credentials",
+        "PASS project-scoped roles, target validation, member revocation, no ticket resurrection",
+        "PASS project/tenant stop, live grant recheck, legacy API resumes with unchanged credential"
+      ],
+      "portal": [
+        "PASS guarded setup, owner login, visible legacy form, 1440/920/390/320",
+        "PASS tenant, project, department, member, custom role and scoped grant",
+        "PASS two scoped workspaces, forced password change, no credential in project URL",
+        "PASS stale revision refused, refreshed, disabled session revoked, re-enable, password reset, audit, sign-out"
+      ],
+      "joint": [
+        "PASS nested region preview and actual deny agree",
+        "PASS owner, project fence, credential epoch, exact object, approval quorum and zero calls"
+      ]
+    },
+    "preliminaryAttempts": [
+      [
+        "optional-625be4344f7e",
+        "no script result"
+      ],
+      [
+        "operations-1c305617b478",
+        "script returned nonzero"
+      ],
+      [
+        "portal-452e6531a343",
+        "no script result"
+      ],
+      [
+        "joint-8749e312a16d",
+        "no script result"
+      ]
+    ],
+    "observations": [
+      "reviewer readonly=on accounts=2 administrators=1 administratorsMfa=0 departed=0 activeDeparted=0",
+      "reviewer comboApproved=0 policyHistory=3 requests=4 votes=2 used=0",
+      "operations readonly=on accounts=4 administrators=1 administratorsMfa=0 departed=1 activeDeparted=0",
+      "operations notifications=LOCAL count=29 reason=NONE",
+      "operations comboApproved=0 policyHistory=2 requests=3 votes=2 used=0",
+      "timer TOOL effectiveState=EXPIRED kind=DUE_SOON afterSeconds=9.11",
+      "timer TOOL effectiveState=EXPIRED kind=ESCALATED afterSeconds=12.13",
+      "timer TOOL effectiveState=EXPIRED kind=ESCALATED afterSeconds=24.18",
+      "timer TOOL effectiveState=EXPIRED kind=ESCALATED afterSeconds=30.21",
+      "timer TOOL effectiveState=EXPIRED kind=EXPIRED afterSeconds=60.30",
+      "timer TOOL effectiveState=EXPIRED kind=TIMEOUT_ESCALATED afterSeconds=60.31",
+      "timer MCP effectiveState=REJECTED kind=DUE_SOON afterSeconds=22.46",
+      "timer MCP effectiveState=REJECTED kind=ESCALATED afterSeconds=40.50",
+      "timer MCP effectiveState=REJECTED kind=SLA_BREACH afterSeconds=61.57",
+      "timer MCP effectiveState=REJECTED kind=TIMEOUT_ESCALATED afterSeconds=61.58",
+      "dutyEvents=5 latestHandoverTimeoutSeconds=61.78",
+      "shifts readonly=on accounts=3 administrators=1 administratorsMfa=0 departed=1 activeDeparted=0",
+      "shifts notifications=LOCAL count=5 reason=NONE",
+      "shifts comboApproved=0 policyHistory=1 requests=1 votes=1 used=0",
+      "offboarding readonly=on accounts=4 administrators=1 administratorsMfa=0 departed=3 activeDeparted=0",
+      "offboarding receipts=3 scimAccounts=1 activeRetiredKeys=0",
+      "optional readonly=on accounts=2 administrators=1 administratorsMfa=0 departed=0 activeDeparted=0",
+      "mandatory readonly=on accounts=1 administrators=1 administratorsMfa=1 departed=0 activeDeparted=0",
+      "workspace readonly=on accounts=2 administrators=1 administratorsMfa=0 departed=0 activeDeparted=0",
+      "portal readonly=on accounts=2 administrators=1 administratorsMfa=0 departed=0 activeDeparted=0",
+      "joint readonly=on accounts=0 administrators=0 administratorsMfa=0 departed=0 activeDeparted=0",
+      "joint comboApproved=1 policyHistory=3 requests=0 votes=0 used=0"
+    ]
+  },
+  "ldap": {
+    "jar_sha256": "7b05ca1025d97342c7e6ea0132813eb5feaaaf0025028b3fed18e91c26bf107b",
+    "passed": [
+      "untrusted refused before reader bind (503)",
+      "wrong-san refused before reader bind (503)",
+      "valid but unmapped subject gets no session",
+      "duplicate immutable ID rejected without a partial import",
+      "initial sync, local name collision skipped and unchanged snapshot idempotent",
+      "wrong bind credential, missing account and local password fallback rejected",
+      "entryUUID mismatch on user-bound reread rejected",
+      "display update, real LDAP login, ordinary user denied sync before directory access"
+    ],
+    "complete": true,
+    "eventCounts": {
+      "tls-valid": 13,
+      "bind-reader": 9,
+      "login-search": 5,
+      "bind-user": 3,
+      "verify-uuid": 3,
+      "sync-search": 4,
+      "bind-invalid": 1
+    },
+    "fixtureErrors": []
+  },
+  "oidc": {
+    "kind": "integration",
+    "environment": {
+      "service": "loopback-https-all-roles",
+      "provider": "loopback-https-synthetic",
+      "transport": "verified TLS with temporary CA and private JVM truststore",
+      "database": "isolated PGVector",
+      "redis": "isolated namespace",
+      "rocketmq": false,
+      "cryptography": "45.0.7"
+    },
+    "checks": [
+      {
+        "case": "issuer-scoped unbound subject",
+        "passed": true
+      },
+      {
+        "case": "wrong browser binding rejected without exchange",
+        "status": 401
+      },
+      {
+        "case": "bound user callback with S256 and RS256",
+        "status": 200
+      },
+      {
+        "case": "state replay rejected without a second exchange",
+        "status": 401
+      },
+      {
+        "case": "project entry",
+        "role": "VIEWER"
+      },
+      {
+        "case": "admin route blocked",
+        "status": 403
+      },
+      {
+        "case": "logout revokes both session and project credentials",
+        "passed": true
+      },
+      {
+        "case": "wrong signed nonce",
+        "status": 401
+      },
+      {
+        "case": "wrong nonce replay",
+        "status": 401
+      }
+    ],
+    "httpsTokenExchanges": 3,
+    "remainingCertificateFiles": 0,
+    "realEnterpriseProvider": false,
+    "browser": false,
+    "jarSha256": "7B05CA1025D97342C7E6EA0132813EB5FEAAAF0025028B3FED18E91C26BF107B",
+    "source": "Manual summary of successful local clean/scripts/acceptance/oidc/verify.py run (exit 0), assertions and inspected JAR hash. No raw OIDC traffic retained.",
+    "passed": true,
+    "firstAttempt": "Python strict TLS rejected the initial server certificate because the Authority Key Identifier was missing. Added AKI/SKI and certificate usage fields and reran without disabling verification."
+  },
+  "ticketCases": [
+    {
+      "id": "WO-2026-001",
+      "approval": "c06f976c-901d-44c6-a1e4-337b28371017",
+      "runId": "ffc304d6-385c-40df-a502-99b2fc19397f",
+      "receipt": "LAB-00001",
+      "ms": 2009
+    },
+    {
+      "id": "WO-2026-002",
+      "approval": "7ec5963f-a93e-4dbe-97b0-f86a21bd5003",
+      "runId": "d66bd925-ffdb-4130-b881-f8e2ad9eeea9",
+      "receipt": "LAB-00002",
+      "ms": 557
+    },
+    {
+      "id": "WO-2026-003",
+      "approval": "0141ceda-cf30-4ad5-aab8-0a1ec1823966",
+      "runId": "f091a475-b7dc-4cf4-a39f-0e248aeadbca",
+      "receipt": "LAB-00003",
+      "ms": 974
+    }
+  ],
+  "sql": [
+    "transaction_read_only=on ",
+    "migrations=42 ",
+    "kind=EVAL total=308 sent=308 received=308 dead=0 max_attempts=3 ",
+    "kind=INGEST total=4 sent=4 received=4 dead=0 max_attempts=1 ",
+    "reasoning_markers=54 contains_text=0 ",
+    "project=eval-a status=cancelled runs=4 ",
+    "project=eval-a status=completed runs=388 ",
+    "project=eval-a status=failed runs=12 ",
+    "project=line-a status=cancelled runs=3 ",
+    "project=line-a status=completed runs=288 ",
+    "project=line-a status=failed runs=29 ",
+    "project=line-c status=completed runs=13 ",
+    "duplicate_keys=0 ",
+    "state=BLOCKED tickets=1 ",
+    "state=COMPENSATED tickets=1 ",
+    "state=MANUAL tickets=1 ",
+    "status=CANCELLED jobs=4 ",
+    "status=COMPLETED jobs=304 ",
+    "state=DONE ingests=1 ",
+    "state=FAILED ingests=3 ",
+    "state=DELIVERED last_error=null notifications=27 ",
+    "project=eval-a failure=INVALID_ASSESSMENT n=12 ",
+    "project=line-a failure=ACCESS_DENIED n=5 ",
+    "project=line-a failure=BUDGET_LIMIT n=1 ",
+    "project=line-a failure=CONFLICT n=1 ",
+    "project=line-a failure=EMBEDDING_FAILED n=1 ",
+    "project=line-a failure=FAILURE_LIMIT n=1 ",
+    "project=line-a failure=IDLE_TIMEOUT n=1 ",
+    "project=line-a failure=INPUT_INVALID n=2 ",
+    "project=line-a failure=INVALID_ASSESSMENT n=1 ",
+    "project=line-a failure=LOW_OUTPUT n=1 ",
+    "project=line-a failure=MCP_UNAVAILABLE n=1 ",
+    "project=line-a failure=MODEL_AUTH n=1 ",
+    "project=line-a failure=MODEL_PROTOCOL n=1 ",
+    "project=line-a failure=MODEL_SERVER n=3 ",
+    "project=line-a failure=PRICE_MISSING n=1 ",
+    "project=line-a failure=RATE_LIMITED n=1 ",
+    "project=line-a failure=TIMEOUT n=1 ",
+    "project=line-a failure=TOOL_LIMIT n=1 ",
+    "project=line-a failure=TOOL_OUTPUT n=1 ",
+    "project=line-a failure=TOOL_REQUIRED n=2 ",
+    "project=line-a failure=TPM_LIMIT n=2 ",
+    "failure=CONFLICT n=1 ",
+    "failure=EMBEDDING_FAILED n=1 ",
+    "failure=INPUT_INVALID n=1 ",
+    "run_id=f091a475-b7dc-4cf4-a39f-0e248aeadbca required=1 approvals=1 uses=1 citations=1 ",
+    "run_id=d66bd925-ffdb-4130-b881-f8e2ad9eeea9 required=1 approvals=1 uses=1 citations=1 ",
+    "run_id=ffc304d6-385c-40df-a502-99b2fc19397f required=1 approvals=1 uses=1 citations=1 ",
+    "id=734a20f0-f8e0-413d-830b-0606a6631baa attempts=3 sent=t received=t dead=f status=COMPLETED done=3 total=3 seconds=0.45 seconds_after_job=6.02 "
+  ],
+  "query": [
+    "show transaction_read_only",
+    "select count(*) as migrations from flyway_schema_history where success",
+    "select kind,count(*) as total,count(sent_at) sent,count(received_at) received,count(dead_at) dead,max(attempts) max_attempts from cw_job_outbox group by 1 order by 1",
+    "select count(*) as reasoning_markers,count(*) filter(where data::jsonb->>'text' is not null or data::text like '%token-A%' or data::text like '%token-B%') as contains_text from cw_event where kind='reasoning.delta'",
+    "select project,status,count(*) as runs from cw_run group by 1,2 order by 1,2",
+    "select count(*) as duplicate_keys from (select 1 from cw_run where idem_key is not null group by project,client,actor,agent_key,idem_key having count(*)>1) x",
+    "select state,count(*) as tickets from cw_dispatch group by 1 order by 1",
+    "select status,count(*) as jobs from cw_eval_job group by 1 order by 1",
+    "select state,count(*) as ingests from cw_ingest group by 1 order by 1",
+    "select state,last_error,count(*) as notifications from cw_notification where project='line-a' group by 1,2",
+    "select project,error->>'code' as failure,count(*) n from cw_run where status='failed' group by 1,2 order by 1,2",
+    "select failure,count(*) n from cw_ingest where state='FAILED' group by 1",
+    "select i.run_id, i.required, (select count(*) from cw_invocation_vote v where v.id=i.id and v.action='APPROVE') as approvals,(select count(*) from cw_invocation_use u where u.id=i.id) as uses, jsonb_array_length(r.citations) citations from cw_invocation i join cw_run r on i.run_id=r.id where i.project='line-c' order by i.created_at desc limit 3",
+    "select q.id,q.attempts,q.sent_at is not null as sent,q.received_at is not null as received,q.dead_at is not null as dead,j.status,j.done,j.total,round(extract(epoch from (j.finished_at-j.created_at)),2) as seconds,round(extract(epoch from (q.received_at-j.finished_at)),2) as seconds_after_job from cw_job_outbox q join cw_eval_job j on j.id=q.id where q.id='734a20f0-f8e0-413d-830b-0606a6631baa'"
+  ],
+  "scenarioLog": [
+    "cluster 0 2.10s",
+    "access 0 13.88s",
+    "resilience 0 16.96s",
+    "api_delivery 1 1.42s",
+    "configuration 0 2.96s",
+    "retrieval 1 1.10s",
+    "memory_check.py:local 0 6.58s",
+    "personal 0 7.09s",
+    "business_check.py:recipes:heat:tickets 0 23.44s",
+    "workflow 1 4.44s",
+    "quality_access 0 0.98s",
+    "retrieval 0 7.66s",
+    "workflow 0 16.80s",
+    "governance 0 7.94s",
+    "intelligence_check.py:--quick 0 22.18s",
+    "learning_check.py:--rounds:3 0 18.14s",
+    "temp_smalls.py:approval 0 2.49s",
+    "temp_smalls.py:capability 0 7.35s",
+    "quality_access_check.py:--joint 1 0.66s",
+    "business_check.py:history 0 16.16s",
+    "api_delivery 0 9.17s",
+    "quality_access_check.py:--joint 1 0.24s",
+    "deployment 0 1.17s",
+    "inquiry_check.py:--ui 0 7.41s",
+    "drift 0 3.48s",
+    "workflow_sources.py 0 3.48s",
+    "api_delivery_ui.cjs 0 9.29s",
+    "quality_api_ui.cjs 0 8.98s",
+    "quality_gate_ui.cjs 0 6.98s",
+    "temp_guard.py 0 61.95s",
+    "acceptance/drain.py:58902:58903 0 5.06s",
+    "api_delivery 0 7.18s",
+    "acceptance/evaluation/quality_stream.cjs 0 1.67s",
+    "api_delivery_ui.cjs 0 9.38s",
+    "quality_api_ui.cjs 0 8.36s",
+    "acceptance/notification.py 1 23.99s",
+    "cluster 0 0.93s",
+    "workflow_sources.py 0 3.14s",
+    "acceptance/notification.py 0 3.07s",
+    "acceptance/retrieval_cluster.py:58902:58903 0 1.26s",
+    "cluster 0 0.93s"
+  ],
+  "logLegend": "Runner command / exit / wall time. Includes failed preliminary attempts. temp_ names refer to local test adapters. See report for fixture changes and follow-up. Not a benchmark.",
+  "followUp": {
+    "quality_access_check.py:--joint": "Reran on a clean DB with object/path declarations present at registration. See identity.groups.joint.",
+    "workflow": "Pinned peer 8186 initially absent. Enabled the extra loopback proxy and reran workflow.",
+    "retrieval": "Original test assumes one L1. Pinned run and new two-node test passed.",
+    "api_delivery": "Marker-only reproduction. Reran delivery, cursor, cold and warm peers with encrypted relay.",
+    "acceptance/notification.py": "Initial duty not enabled. Configured two on-duty recipients. Confirmed 503, manual redrive, then recovered backlog."
+  }
+}

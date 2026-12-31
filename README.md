@@ -6,6 +6,8 @@ CloudWeave 面向多个业务项目提供 Agent 配置、知识检索、工具�
 
 **Dubbo 迁移进度**　根目录的 `pom.xml` 是微服务兼容验证工程。原应用仍从 `server/pom.xml` 构建。第 86 阶段使用本机合成数据验证依赖与通信，尚未切换原有的业务入口。
 
+**业务联调复验**　[查 218 个接口及工单、故障、审批证据](docs/architecture/86-business-acceptance.html) · [按组自行复验](scripts/acceptance/README.md) · [脱敏记录](docs/verification/86/business-regression.json)
+
 [改造路线](docs/architecture/microservice-roadmap.html) · [微服务架构](docs/architecture/dubbo-v1.html) · [324 项功能清单](docs/architecture/migration/index.html) · [兼容性验收和复现](docs/architecture/86-compatibility.html) · [面试实训](docs/learning/86-interview.html)
 
 | 想先做什么 | 入口 |
@@ -68,6 +70,10 @@ Set-Location deploy/cluster
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 if (!(Test-Path cluster.local.yml)) { Copy-Item cluster.example.yml cluster.local.yml }
 ```
+
+模型片段跨节点显示是可选项。向 API 和 RUN 注入同一份独立的 `CW_REASONING_KEY`，使用 32 字节安全随机值的标准 Base64。请勿复用登录、MFA 或服务 Token。Redis 需放行当前环境命名空间下的 `:reasoning:v1` 发布和订阅，并在正式环境启用 TLS。不配置时仍可运行，分离部署的 API 只能读到对应片段标记。启用后保留 120 秒内存窗口，断线、淘汰和重启可能导致部分内容不可用。答案与执行事件按原授权策略读取。
+
+实例维护需在可信管理网内直连目标 API 配合 `cw.operator-project` 使用，默认关闭。先从网关移出目标，核对实例编号，再执行摘流。通过网关访问 `/admin/instance` 到达控制台，不能据此确认 API 已摘流。
 
 编辑 `cluster.local.yml`。填写主库 JDBC 地址与凭据、Redis 地址和密码、RocketMQ NameServer、环境命名空间与 TLS 选项。示例命名空间 cw-line-dev 对应 cw-line-dev-eval 和 cw-line-dev-ingest 两个 Topic。**原电脑的 config/application.yml 不会自动挂载到容器。** 沿用已有环境时，保留原 MFA 密钥、Token、模型和工具配置，按项目确认各服务地址可从容器访问。新库才需要首次初始化令牌 CW_SETUP_TOKEN。
 

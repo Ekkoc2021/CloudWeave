@@ -1,0 +1,55 @@
+# 在独立环境复验 CloudWeave
+
+[本轮报告和界面截图](../../docs/architecture/86-business-acceptance.html) · [脱敏路由、SQL 和测试明细](../../docs/verification/86/business-regression.json)
+
+这些场景会发布 Agent、创建用户、审批、停用演练账号、修改入口状态和重投通知。只用本机回环、独立空库与合成用户，禁止指向业务环境。所有脚本启用断言运行。不要使用 Python 的 `-O`。执行前从仓库根目录开始。
+
+## 1. 启动和分组
+
+1. 按[应用集群说明](../../README.md)构建 `server/pom.xml`，使用 JDK 21。准备独立 PostgreSQL 16 + pgvector，Redis 和 RocketMQ。不同环境使用独立库、集群前缀、两条独立 Topic 和密钥。首次安装时仅控制台启用 Flyway。用 Python 3.11+、Node、Playwright 和本机 Chrome 运行脚本。
+2. 本轮将 Nginx、控制台、两个 API 分别映射到回环 58900、58901、58902、58903。58904–58905 为在线 RUN，58906 为评测 RUN，58907–58909 分别负责 EVAL、INGEST、OPERATIONS 与 WORKFLOW。网关关闭 SSE 缓冲，隐藏 actuator，按 `deploy/cluster/nginx.conf` 分流。Windows 实验移除容器 DNS，替换成固定回环上游，并改为本地日志、PID。对照测试将 8186 固定到第一个 API，8187 指向双 API。旧的 API 交付脚本固定使用 18164，这个端口也要指向实验网关。
+3. 仅在测试终端设置 `CW_SOAK=isolated`、`CW_TEST_URL=http://127.0.0.1:58900`、`CW_CHROME`。确认 `node -e "require('playwright')"` 成功。各组使用不同的调用者令牌，令牌不得复用、打印或提交。配置临时项目时注意 Spring 绑定的 `cw.clients` 列表是整体替换，完整定义所有临时用户。
+4. 先检查每个进程的 `/actuator/health/readiness`，再从网关读 `/identity/status`。网关直接访问 actuator 应返回 404。下列是分组复验，名称固定或需要全新部署的脚本各用独立库。当前目录里的脚本不负责自动创建中间件。
+
+## 2. 工单组
+
+配置独立项目 `line-c`，另保留 `line-b` 用于验证跨项目拒绝。`CW_ADMIN_TOKEN` 对应 console/maintainer OWNER。设置 `CW_LINE_LAB=synthetic`、随机生成的 `CW_LAB_MCP` 和 `CW_SETUP_TOKEN`。首次验收用无超级管理员的新库，不向该项目配置外发通知。单独终端先启动 `python -B scripts/acceptance/ticket/fixture.py`。这些条目合并到测试配置，测试端密钥仅能用于此回环模型。
+
+```yaml
+cw:
+  inference:
+    allow-loopback: true
+    backends:
+      - {project: line-c, alias: telchat, kind: CHAT, url: "http://127.0.0.1:58981", key: synthetic-ticket, allowedModels: [ticket-lab]}
+      - {project: line-c, alias: telvec, kind: EMBEDDING, url: "http://127.0.0.1:58981", key: synthetic-ticket, allowedModels: [ticket-vector]}
+  mcp:
+    servers:
+      - {project: line-c, alias: telco, endpoint: "http://127.0.0.1:58982/mcp", bearer: "${CW_LAB_MCP}", allowedTools: [lookup_ticket]}
+```
+
+- `python -B scripts/acceptance/ticket/verify.py fresh` 从初始化跑到双签、催办、超时、交接和回收。内存中生成演练密码，运行结束不保留。首次运行要等待真实过期时间。
+- `python -B scripts/acceptance/ticket/verify.py replay` 用于已有相同合成配置且持有独立坐席和复核口令的演练库。注入 `CW_SEAT_PASSWORD` 和 `CW_APPROVER_PASSWORD`。只复跑三单。可把 `CW_UI_SHOTS` 指向独立的临时截图目录，分享前复查敏感信息。
+
+## 3. 评测组
+
+- 使用独立的 eval-a 与 eval-b。在 eval-a 下配置 `CW_ADMIN_TOKEN` console/maintainer、`CW_REVIEW_TOKEN` audit/inspector、`CW_RATER_TOKEN` qa/tester、`CW_ARBITER_TOKEN` panel/arbiter 为四个独立 OWNER，`CW_USER_TOKEN` 为 portal/staff VIEWER，`CW_SECOND_TOKEN` 对应 eval-b 的 console/maintainer OWNER。
+- 先运行 `python -B scripts/model_fixture.py`。将 `deploy/test-resilience.json` 中 inference 的两个实验后端复制到 eval-a，保留 lab 与 lab-vector 和允许模型清单。打开 `cw.evaluation` 下的 enabled、live-enabled、probes-enabled 和 plans-enabled。实验用 plans-min-seconds=1、plans-tick-ms=1000、alerts-tick-ms=1000，保持归档关闭。勿将实验时间阈值带入生产。
+- `python -B scripts/acceptance/evaluation/verify.py --out ../isolated-results` 要求新目录。打开 summary.json 逐项核对。HTTP 数量包括详情轮询，不包括浏览器与派生 CLI 请求。
+- `node scripts/acceptance/evaluation/quality_stream.cjs` 单独验证联调台的缺片、截断和清理。这个场景在浏览器内模拟网络，单独计数。
+
+## 4. 双节点与通知组
+
+使用 line-a 与 line-b，按 `application.yml` 给临时 OWNER、VIEWER、第二项目 OWNER 分别注入 `CW_ADMIN_TOKEN`、`CW_USER_TOKEN`、`CW_SECOND_TOKEN`，另设 line-a 的独立 audit/inspector OWNER 令牌 `CW_REVIEW_TOKEN`。合并 `deploy/test-resilience.json`，启动 `scripts/model_fixture.py` 和 `scripts/mcp_fixture.py`。仅本机打开 rerank 的 test-port=18194，key=fixture-only，projects=line-a。只有实验集群配置 `cw.operator-project=line-a`，授权本组操作摘流。
+
+- 设置独立随机 `CW_DELIVERY_FIXTURE_KEY` 并运行 `python -B scripts/api_delivery_fixture.py`。为 line-a 新增 `local64` 类型 CHAT、地址 `http://127.0.0.1:18754`，密钥与该环境变量相同，允许模型 fixture64。API 和 RUN 注入同一专用 `CW_REASONING_KEY`，值为 32 个随机字节的标准 Base64。先执行 `python -B scripts/api_delivery_check.py`，再运行 `node scripts/api_delivery_ui.cjs` 和 `node scripts/quality_api_ui.cjs`。
+- `python -B scripts/acceptance/replicas.py ../case.json --warm 58902 58903`。首次用新文件，复用文件会重放相同请求。只重启第一个 API，120 秒内用 `--cold 58902 --warm 58903` 核对冷启动。过期后用 `--cold 58902 58903`。
+- `python -B scripts/acceptance/drain.py 58902 58903`。两个参数必须为不同的实际 API 实例，脚本在 finally 中恢复首台。中断时确认实例 readiness 恢复 200。
+- `python -B scripts/acceptance/retrieval_cluster.py 58902 58903`。分别预热，撤销文档，逐节点读取。旧版 `scripts/retrieval_check.py` 要固定单一 API 验证第三次本地命中。
+- 通知需预先启用 line-a 的值班策略，配两位可接收任务的合成值班人员。使用 `CW_LINE_LAB=synthetic`，设置独立 `CW_LOCAL_WEBHOOK`。仅 line-a 绑定 `http://127.0.0.1:58985/notify`，secret 同该变量，`cw.notifications` 下 enabled 和 allowLoopback 为 true，maxAttempts=1。运行 `python -B scripts/acceptance/notification.py`。只在专用环境运行，接收端模拟首轮 503。完成后在控制台核对其他收件人是否仍有待处理投递。
+- 停止本机专用 Broker 后执行 `python -B scripts/cluster_check.py`，记录 job ID，恢复 Broker 后通过报告中的 SELECT 查询该 ID 的任务与 outbox 时间。此操作只能用于可中断的独立 Broker。
+
+## 5. 身份源和证据
+
+[LDAPS 本地目录](directory/README.md)与 [OIDC 授权码验证](oidc/verify.py)分别用单独空库和临时证书。OIDC 脚本开头列出命令行参数。使用 Python cryptography 45+ 与 JDK 21。不要把测试 CA 导入全局信任库。
+
+本机网关临时日志采用 `$request_id $request_method $uri $status upstream=$upstream_addr`，不记录参数、请求体和头。原始路径可能包含资源标识，仅限隔离环境。执行 `python -B scripts/acceptance/route_coverage.py <日志文件>` 输出模板级统计。`python -B scripts/acceptance/test_coverage.py` 检查固定路由优先、敏感字段剔除和页面排除。直连与独立环境需另外核查。测试失败要保留首次错误，区分启动次序、测试前置与代码缺陷。
