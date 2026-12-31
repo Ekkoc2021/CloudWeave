@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudWeave 集群部署图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f7;color:#162e46;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:24px}header,.title,.tally,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(22px,3vw,32px);margin:4px 0}p{margin:5px 0}small,code,.tag{font-size:13px;letter-spacing:.04em;color:#47637a}a{color:#14685e}header b{color:#037f79}nav{justify-content:start;margin:16px 0}button{font:inherit;padding:7px 15px;background:white;border-radius:9px;border:1px solid #b6c8d7;cursor:pointer;color:#203d57}button[aria-pressed=true]{background:#143d55;color:white;border-color:#143d55}.tally{border-radius:16px;color:white;background:#123149;padding:14px 26px}.tally strong{font-size:26px;color:#92edd8;margin-right:6px}.tally span{white-space:nowrap}section{padding:20px;border:1px solid #d0dfe9;background:white;border-radius:20px;margin-top:15px}.title b{font-size:17px}.tag{font-weight:600;color:#256397}.router{text-align:center;width:fit-content;max-width:100%;margin:14px auto 0;padding:10px 26px;background:#173d5a;color:white;border-radius:12px}.router small{color:#cbe6f9}.arrow{text-align:center;color:#557990;font-weight:700;font-size:18px}.row{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:12px}.card{min-width:0;background:#edf5ff;border:1px solid #c7dff5;border-radius:12px;padding:12px 15px}.card b{display:block;font-size:16px}.card i{font-style:normal;float:right;font-weight:700;color:#07566d}.card p{font-size:14px;margin-bottom:0}.db{background:#e0f5ec;border:1px solid #addccc;border-radius:12px;padding:11px;text-align:center;color:#0a5b4c}.work .card{background:#eff8f7;border-color:#c6e5e1}.mq{text-align:center;border:1px dashed #ca8d35;background:#fff8ec;border-radius:12px;margin-top:12px;padding:10px;color:#774505}.deps{background:#f8fafc;border:2px dashed #c0ced9}.note{border-left:4px solid #21887c;padding-left:14px;margin:16px 0}pre{overflow:auto;font:14px/1.65 Consolas,monospace;color:#efffff;background:#16344b;border-radius:12px;padding:16px}.muted{color:#526b7e}.top{text-align:center;margin-top:14px}.top span{display:inline-block;margin:0 6px;background:#f0f2f7;padding:4px 14px;border-radius:20px}footer{padding:14px 0}#work{grid-template-columns:repeat(auto-fit,minmax(153px,1fr))}
+@media(max-width:620px){main{padding:12px}section{padding:14px}.row,#work{grid-template-columns:1fr}.tally{display:grid;grid-template-columns:1fr 1fr;padding:10px}.tally strong{font-size:22px}}
+@media print{body{background:white}main{padding:0}nav{display:none}section{break-inside:avoid}.tally,.router,pre{background:white;color:#173d5a}.tally strong,.router small{color:#15756b}}
+</style></head><body><main>
+<header><div><b>CloudWeave　/　应用架构</b><h1>一次启动，要跑几个进程？</h1></div><a href="cluster.html">缓存同步与面试题 →</a></header>
+<p>同一份 Spring Boot 应用通过角色配置分工。下图表示职责和数据流，数据库旁的箭头表示由应用主动读写或领取任务。</p>
+<nav aria-label="节点布局"><button aria-pressed="true">当前 Compose 默认</button><button aria-pressed="false">减少副本</button><button aria-pressed="false">合并角色示意</button></nav>
+<div class="tally" aria-live="polite"><span><strong id="svc">8</strong>种服务</span><span><strong id="jvm">9</strong>个 Java 进程</span><span><strong>1</strong>个 Nginx</span><span><strong id="total">10</strong>个容器</span></div>
+<section><div class="title"><b>应用集群</b><span class="tag">统一入口 · 只发布网关端口</span></div>
+<div class="top"><span>坐席与审批人</span><span>其他生产线</span></div>
+<div class="arrow">↓</div><div class="router" style="margin-top:0"><b>Nginx 网关 × 1</b><br><small>宿主 8186 → 容器 8080 · 关闭 SSE 缓冲</small></div>
+<div class="arrow">↙　　↘</div>
+<div class="row"><div class="card"><i>× 1</i><b>控制台 console</b><code>页面、/identity/、/admin/</code><p>登录、权限、配置发布、评测管理、学习门户</p></div><div class="card"><i id="api">× 2</i><b>业务接口 api</b><code>/v1/</code><p>认证、按项目限流、提交请求、SSE 和结果回读</p></div></div>
+<div class="arrow">↕</div>
+<div class="db"><b>共享状态　·　PostgreSQL 存任务和版本，Redis 共享缓存和入口限流</b><br><small>二者均由外部提供，不占上方容器数</small></div>
+<div class="arrow">↕</div><div class="row work" id="work"></div>
+<div class="mq"><b>RocketMQ · 外部消息服务</b><br>后台转发 → 两个普通 Topic → 入库和评测消费者<br><small>用于唤醒任务，实时回答走 SSE。数据库保留任务状态和补扫机制。</small></div>
+<p class="note" id="note"></p></section>
+<section class="deps"><div class="title"><b>启动前已有的依赖</b><span class="tag">不在应用清单内</span></div>
+<div class="row" style="--n:3;margin-top:12px"><div><b>PostgreSQL + pgvector</b><p>一个可写库。vector 是库内扩展。</p></div><div><b>Redis</b><p>一个可写端点。Caffeine 运行在 Java 进程内。</p></div><div><b>RocketMQ</b><p>提供 NameServer 与可达的 Broker、两个 Topic。</p></div></div>
+<p class="muted">真实对话另接模型服务，业务工具按项目接入。若三个中间件均自建，按 PostgreSQL、Redis、NameServer、Broker 各一容器估算，再加 4 个。该估算不含高可用副本。</p></section>
+<section><b id="how">在 deploy/cluster 目录启动</b><pre id="cmd"></pre><p>先准备应用镜像、.env 和 cluster.local.yml。切换本页布局只改变示意图，不会启动服务。默认浏览器入口为 http://127.0.0.1:8186/ 。</p></section>
+<footer class="muted">配置依据　deploy/cluster/compose.yaml · nginx.conf · NodeRoles.java</footer>
+<script>
+const el=id=>document.getElementById(id);
+const choices=[...document.querySelectorAll('nav button')];
+const desc=['默认部署 7 类 Java 服务。API 和在线执行各两个副本，其余五类各一个。扩容 API 可以增加接入能力，在线执行位由 online 决定。','保持职责拆分，仅把 API 和在线执行都缩至一个副本。进程更少，单个服务停止时可能中断对应功能。','配置设计示意。将评测执行、评测调度、入库、运营和工作流放在一个后台节点，在线执行保持独立。需要另写 Compose 覆盖清单，默认配置不会自动合并。'];
+function layout(i){
+ choices.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ el('svc').textContent=[8,8,5][i];el('jvm').textContent=[9,7,4][i];el('total').textContent=[10,8,5][i];
+ el('api').textContent=i===0?'× 2':'× 1';
+ const groups=[['在线执行','online','领取非评测任务，调用模型和工具',i===0?2:1]];
+ if(i===2)groups.push(['合并后台','assessment + 后台角色','负责评测执行、调度、入库和后台转发',1]);
+ else groups.push(['评测执行','assessment','领取标记为评测的模型任务',1],['评测调度','evaluation','推进题目、评分和计划',1],['文档入库','ingest','解析、切片、向量化',1],['后台运营','operations','消息转发、工作流和补偿',1]);
+ el('work').replaceChildren(...groups.map(([name,service,text,n])=>{
+  const box=document.createElement('div');box.className='card';
+  for(const [tag,v] of [['i','× '+n],['b',name],['code',service],['p',text]]){const item=document.createElement(tag);item.textContent=v;box.appendChild(item)}return box;
+ }));
+ el('note').textContent=desc[i];
+ el('how').textContent=i===2?'合并后台的角色配置示意':'在 deploy/cluster 目录启动';
+ el('cmd').textContent=['docker compose up -d --wait','docker compose up -d --wait --scale api=1 --scale online=1','CW_NODE_ROLES=RUN,EVAL,INGEST,OPERATIONS,WORKFLOW\nCW_NODE_LANE=ASSESSMENT'][i];
+}
+choices.forEach((b,i)=>b.addEventListener('click',()=>layout(i)));layout(0);
+</script></main></body></html>

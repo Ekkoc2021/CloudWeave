@@ -1,6 +1,6 @@
 # CloudWeave 应用集群部署与运维
 
-[首页](../../README.md) · [集群课与面试练习](../../docs/cluster.html) · [配置示例](cluster.example.yml) · [应用拓扑](compose.yaml) · [网关](nginx.conf)
+[首页](../../README.md) · [应用拓扑图](../../docs/cluster-topology.html) · [集群课与面试练习](../../docs/cluster.html) · [配置示例](cluster.example.yml) · [应用拓扑](compose.yaml) · [网关](nginx.conf)
 
 ## 1. 本次发布的边界
 

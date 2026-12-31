@@ -6,6 +6,7 @@ CloudWeave 面向多个业务项目提供 Agent 配置、知识检索、工具�
 
 | 想先做什么 | 入口 |
 |---|---|
+| 看架构图，弄清服务数量 | [应用拓扑与副本数](docs/cluster-topology.html) · 默认 8 个服务、10 个容器，其中 9 个 Java 进程 |
 | 第一次部署、从原环境升级 | [完整部署手册](deploy/cluster/README.md) · [应用清单](deploy/cluster/compose.yaml) · [配置示例](deploy/cluster/cluster.example.yml) |
 | 从业务理解系统 | [三题合成回放](#replay) → [配置并发布助手](#first-agent) → [专线审批](#ticket) |
 | 理解集群原理和面试追问 | [节点分工与缓存同步](docs/cluster.html) · [学习路线](#study) |
