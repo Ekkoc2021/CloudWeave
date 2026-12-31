@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import json
 import argparse
+import os
 from pathlib import Path
 import math
 import statistics
@@ -110,6 +111,13 @@ def turn(token, agent, expected="completed", message="MCP09"):
 
 
 def compare(groups, output):
+    if os.environ.get("CW_FUNCTIONAL_ONLY") == "1":
+        for name, agent in groups.items():
+            fixture("normal")
+            turn(ADMIN, agent)
+            assert fixture()["calls"] == 1
+            print("PASS single authorized MCP call", name)
+        return
     samples = {name: [] for name in groups}
     first = {}
     for i in range(9):

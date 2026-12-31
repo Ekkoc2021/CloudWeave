@@ -92,6 +92,12 @@ def main():
     trial(agents["DUAL"], voters["DUAL"], True)
     assert fixture()["calls"] == 1
     print("PASS atomic rollback, DENY, DUAL, independent reviewers, changed object rejected, 5 retries -> 1 MCP")
+    if os.environ.get("CW_FUNCTIONAL_ONLY") == "1":
+        for mode in voters:
+            trial(agents[mode], voters[mode])
+        assert fixture()["calls"] == 4
+        print("PASS AUTO, SINGLE and DUAL dispatched once each")
+        return
     samples = {key:[] for key in voters}
     modes = list(samples)
     for rnd in range(10):

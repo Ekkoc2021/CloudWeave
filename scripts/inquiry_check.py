@@ -101,7 +101,7 @@ def check():
     assert alternate(ok)==expected and request(ok)==expected
     assert request("/admin/dispatches")==baseline
     assert all(method=="GET" and path.startswith("/orders/WO-") for method,path in calls)
-    print("PASS per-node capacity, shared circuit across replicas, half-open probe, no dispatch mutation",len(calls),"GETs")
+    print("PASS per-node capacity, circuit via configured endpoint, half-open probe, no dispatch mutation",len(calls),"GETs")
 
 
 if __name__=="__main__":

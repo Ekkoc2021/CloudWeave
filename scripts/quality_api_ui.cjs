@@ -4,7 +4,8 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const {randomUUID} = require('node:crypto');
-const base = 'http://127.0.0.1:18164';
+const base = (process.env.CW_SOAK === 'isolated' && process.env.CW_TEST_URL === 'http://127.0.0.1:58900'
+    ? 'http://127.0.0.1:58900' : 'http://127.0.0.1:18164') + '';
 const tag = randomUUID().slice(0, 8);
 const admin = process.env.CW_ADMIN_TOKEN;
 delete process.env.CW_ADMIN_TOKEN;

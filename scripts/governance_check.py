@@ -11,7 +11,12 @@ import urllib.request
 import urllib.error
 
 BASE = "/admin/governance"
-PORTS = (18357, 18358) if ORIGIN == "http://127.0.0.1:18357" else (8186, 8187)
+# In the seven-domain rehearsal both requests intentionally hit the same gateway.
+# This exercises idempotency and quota races, without claiming replica failover.
+PORTS = {
+    "http://127.0.0.1:58900": (58900, 58900),
+    "http://127.0.0.1:18357": (18357, 18358),
+}.get(ORIGIN, (8186, 8187))
 PRICES = {"lab/" + k: dict(input=1000, output=3000) for k in [
     "ok", "transient", "once", "always-down", "latency", "auth", "no-tool", "blank"]}
 PRICES["lab-vector/index-only"] = dict(input=500, output=0)
@@ -139,7 +144,7 @@ def main():
         config(q,qps=1,rpm=1)
         time.sleep(1.1)
         assert submit(PORTS[0],primary,"reject")[1]["code"]=="RPM_LIMIT"
-        print("PASS 8 concurrent requests, two replicas, member/search sharing, replay, QPS, RPM")
+        print("PASS 8 concurrent requests, member/search sharing, replay, QPS, RPM")
         config(q)
         queued=app("bounded",model("no-tool",tools=True),None,mode="AGENT",tools=["current_date"])
         config(q,maxSteps=1)

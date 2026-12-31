@@ -2,7 +2,8 @@
 'use strict';
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
-const base='http://127.0.0.1:18164/';
+const base=(process.env.CW_SOAK === 'isolated' && process.env.CW_TEST_URL === 'http://127.0.0.1:58900'
+    ? 'http://127.0.0.1:58900' : 'http://127.0.0.1:18164') + '/';
 (async()=>{
  const token=process.env.CW_ADMIN_TOKEN;
  delete process.env.CW_ADMIN_TOKEN;

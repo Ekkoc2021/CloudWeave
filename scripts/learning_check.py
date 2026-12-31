@@ -1,5 +1,6 @@
 """Stage 23. Local synthetic labels only. Requires two isolated application replicas."""
 import argparse
+import os
 import json
 from pathlib import Path
 from time import perf_counter
@@ -186,7 +187,7 @@ def heat(vector):
     request(path+"/refresh",{},status=204)
     updated,=alternate(path)
     assert updated["source"]!=row["source"] and "新修订" in updated["summary"]
-    print("PASS source verbatim, no evidence change, cross-replica replacement, recompute")
+    print("PASS source verbatim, no evidence change, replacement, recompute")
 
 
 if __name__=="__main__":
@@ -194,7 +195,7 @@ if __name__=="__main__":
     parser.add_argument("--rounds",type=int,default=8)
     parser.add_argument("--output",type=Path)
     args=parser.parse_args()
-    if BASE!="http://127.0.0.1:8186" or not 3<=args.rounds<=32:
+    if (BASE != "http://127.0.0.1:8186" and not (BASE == "http://127.0.0.1:58900" and os.getenv("CW_SOAK") == "isolated")) or not 3<=args.rounds<=32:
         raise SystemExit("Use local isolated lab, 3 to 32 rounds")
     vector=model("index-only")
     chat=model("no-tool",tools=True)

@@ -1,5 +1,5 @@
 """Run against a disposable two-replica project. Only models from model_fixture are used."""
-from smoke import ADMIN, OTHER, VIEWER, request, TAG
+from smoke import ADMIN, OTHER, VIEWER, request, TAG, BASE as ORIGIN
 from resilience_check import app, model, policy
 from access_check import MEMBERS, profile, scope, save, rotate, grant
 from concurrent.futures import ThreadPoolExecutor
@@ -65,7 +65,8 @@ def decision(record,action,note="",token=ADMIN,status=200):
 def race(record,attempts):
     def respond(item):
         n,(action,token)=item
-        url=f"http://127.0.0.1:{8186+n%2}"+ROOT+record["id"]+"/decisions"
+        origin = ORIGIN if ORIGIN == "http://127.0.0.1:58900" else f"http://127.0.0.1:{8186+n%2}"
+        url=origin+ROOT+record["id"]+"/decisions"
         body=json.dumps(dict(epoch=record["epoch"],action=action,note="checked")).encode()
         try:
             with urllib.request.urlopen(urllib.request.Request(url,data=body,headers={

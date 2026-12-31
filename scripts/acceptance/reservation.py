@@ -25,6 +25,7 @@ def audit(*args):
 
 def main():
     if (not __debug__ or os.getenv("CW_SOAK") != "isolated"
+            or os.getenv("CW_REHEARSAL_DB") not in ("cw_split87", "cw_accept87")
             or os.getenv("CW_TEST_URL") != "http://127.0.0.1:58900"):
         raise SystemExit("Only an isolated gateway on 127.0.0.1:58900 is supported.")
     checks = Checks(lambda: HTTPConnection("127.0.0.1", 58900, timeout=45),
@@ -60,8 +61,8 @@ def main():
             time.sleep(.5)
         assert " active=0 pending=0" in report and re.search(r"pairedCancelled=[1-9]", report)
         print(report.strip())
-        for run_id, expected in ((normal, "RELEASED"), (number, "CANCELLED"), (restored, "RELEASED")):
-            print(audit("pair", "line-a", run_id, expected).strip().splitlines()[-1])
+    for run_id, expected in ((normal, "RELEASED"), (number, "CANCELLED"), (restored, "RELEASED")):
+        print(audit("pair", "line-a", run_id, expected).strip().splitlines()[-1])
 
 
 if __name__ == "__main__":

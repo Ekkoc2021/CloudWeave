@@ -22,7 +22,7 @@ model = cache(register_model)
 def race(path, token, body, keys):
     def send(pair):
         index, key = pair
-        base = BASE if index % 2 == 0 else "http://127.0.0.1:8187"
+        base = BASE if index % 2 == 0 or BASE == "http://127.0.0.1:58900" else "http://127.0.0.1:8187"
         req = urllib.request.Request(base+path, json.dumps(body).encode(), headers={
             "Idempotency-Key": key, "Content-Type": "application/json", "Authorization": "Bearer "+token})
         try:
@@ -79,7 +79,7 @@ def recipes():
     start(token,key,status=409)
     rotate(member,2)
     request("/v1/runs/"+run["runId"]+"/events",token=token,status=401)
-    print("PASS release drift, two replicas four competing keys, same-key replay, SSE and parent rotation")
+    print("PASS release drift, four competing keys, same-key replay, SSE and parent rotation")
 
 
 def heat():
@@ -113,7 +113,7 @@ def heat():
     assert request(path)[0]["hits"]==1
     request(path,dict(data,expectedRevision=1,enabled=False),"PUT",status=204)
     assert not alternate(path)
-    print("PASS heat cold/cache, scheduled/manual, ACL, replica, revision invalidation, disable")
+    print("PASS heat cold/cache, scheduled/manual, ACL, revision invalidation, disable")
 
 
 def tickets():

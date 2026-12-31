@@ -7,7 +7,9 @@ const assert=require('node:assert/strict');
   p.on('pageerror',e=>errors.push(e.name));
   p.setDefaultTimeout(12000);
   try{
-    await p.goto('http://127.0.0.1:8186');
+    const base = process.env.CW_TEST_URL || 'http://127.0.0.1:8186';
+    assert(['http://127.0.0.1:8186','http://127.0.0.1:58900'].includes(base));
+    await p.goto(base);
     await p.fill('#token',process.env.CW_ADMIN_TOKEN);
     await p.click('#login button');
     await p.click('nav [data-go=business]');

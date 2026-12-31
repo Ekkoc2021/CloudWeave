@@ -1,5 +1,6 @@
 """Disposable loopback integration. Requires model_fixture, http_fixture and test-studio deployment."""
 import argparse
+import os
 import json
 import uuid
 from pathlib import Path
@@ -183,7 +184,7 @@ if __name__=="__main__":
     parser.add_argument("--quick",action="store_true")
     parser.add_argument("--output",type=Path)
     args=parser.parse_args()
-    if BASE!="http://127.0.0.1:8186":
+    if (BASE != "http://127.0.0.1:8186" and not (BASE == "http://127.0.0.1:58900" and os.getenv("CW_SOAK") == "isolated")):
         raise SystemExit("Disposable lab only")
     if not args.reuse:
         provision()

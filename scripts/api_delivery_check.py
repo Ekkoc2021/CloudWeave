@@ -1,5 +1,5 @@
 """Isolated API acceptance. Requires a loopback fixture with two notes and two answer chunks.
-Creates synthetic members and releases only on the disposable 18164 lab. Never use production keys.
+Creates synthetic members and releases only in the 18164 lab or the isolated 58900 gateway. Never use production keys.
 """
 import json
 import os
@@ -7,7 +7,8 @@ import urllib.request
 import urllib.error
 import uuid
 
-BASE='http://127.0.0.1:18164'
+BASE = ('http://127.0.0.1:58900' if os.getenv('CW_SOAK') == 'isolated'
+        and os.getenv('CW_TEST_URL') == 'http://127.0.0.1:58900' else 'http://127.0.0.1:18164')
 ADMIN=os.environ['CW_ADMIN_TOKEN']
 TAG=uuid.uuid4().hex[:8]
 AGENT='render-'+TAG

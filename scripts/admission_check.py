@@ -6,7 +6,7 @@ import json
 import urllib.request
 import urllib.error
 
-from smoke import ADMIN, OTHER, VIEWER, TAG, request
+from smoke import BASE, ADMIN, OTHER, VIEWER, TAG, request
 from access_check import save, profile, scope, rotate, MEMBERS, finish, start
 from resilience_check import app, model
 from production_check import alternate
@@ -67,10 +67,13 @@ def routes(chat):
     try:
         request("/admin/instance",dict(instance=rec["instance"],draining=True),"PUT")
         routed(code=503)
-        result=alternate(GATE,dict(message="专线"),202)
-        finish(ADMIN,result)
+        if BASE != "http://127.0.0.1:58900":
+            result=alternate(GATE,dict(message="专线"),202)
+            finish(ADMIN,result)
     finally:
         request("/admin/instance",dict(instance=rec["instance"],draining=False),"PUT")
+    if BASE == "http://127.0.0.1:58900":
+        assert finish(ADMIN, routed())["agentKey"] == peer
     print("PASS route validation, ACL, channel, peer > team > default, idempotency after change, drain")
 
 
@@ -112,7 +115,8 @@ def libraries(chat):
     # Two replicas compete for the two remaining slots. Hot hits obey the same shared window.
     set_rules(libraries={d:limit(3)})
     def race(i):
-        req=urllib.request.Request(f"http://127.0.0.1:{8186+i%2}/v1/knowledge-bases/{d}/search",
+        port = 58900 if BASE == "http://127.0.0.1:58900" else 8186 + i % 2
+        req=urllib.request.Request(f"http://127.0.0.1:{port}/v1/knowledge-bases/{d}/search",
             json.dumps(dict(query="alpha",topK=3,retrievalRef=ref)).encode(),
             {"Authorization":"Bearer "+ADMIN,"Content-Type":"application/json"})
         try:
