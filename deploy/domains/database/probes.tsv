@@ -18,3 +18,5 @@ evaluation	StudyArchive.drop	delete from cw_eval_month where ctid in (select cti
 studio,model,runtime,knowledge,tool,evaluation	Identities.resolve	select m.*,d.id,d.rights,d.expires_at from cw_delegation d join cw_member m on m.project=d.project and m.member=d.member and m.scope_id=d.parent_scope where d.revoked_at is null and d.expires_at>clock_timestamp()
 studio,model,runtime,knowledge,tool,evaluation	WorkspaceAccess.resolveTicket	select k.id,k.project,s.username,s.expires_at from cw_console_ticket k join cw_login_session s on s.id=k.session_id join cw_account a on a.username=s.username where s.expires_at>clock_timestamp() and a.mfa_secret is not null
 iam,studio,model,runtime,knowledge,tool,evaluation	RocketBridge.cleanup	delete from cw_job_outbox where id in (select id from cw_job_outbox where false for update skip locked)
+runtime	Rollouts.trip	update cw_rollout set status='TRIPPED',version=version+1,changed_at=clock_timestamp() where status='ACTIVE'
+runtime	Deployment.routeChanged	update cw_agent set deployment_version=deployment_version+1,linear_release=false where active_id is not null

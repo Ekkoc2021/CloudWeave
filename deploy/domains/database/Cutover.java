@@ -411,7 +411,8 @@ public class Cutover {
         exec(sql);
     }
     static void reviewGuard() throws SQLException, IOException {
-        exec(Files.readString(Path.of("review.sql")).replace("@studio@", role("studio")));
+        exec(Files.readString(Path.of("review.sql")).replace("@studio@", role("studio"))
+                .replace("@runtime@", role("runtime")));
         exec("drop trigger if exists cutover_lock on evaluation.cw_eval_suite");
         lockOnly("cw_eval_suite", "id", "studio");
     }
@@ -460,6 +461,9 @@ public class Cutover {
                 + " for each row execute function studio.cutover_lock_only(" + args + ")");
     }
     static void removeAccess() throws SQLException {
+        exec("drop trigger if exists cutover_trip on studio.cw_rollout");
+        exec("drop trigger if exists cutover_route on studio.cw_agent");
+        exec("drop function if exists studio.cutover_trip_only()");
         exec("drop trigger if exists cutover_lock on evaluation.cw_eval_suite");
         exec("drop trigger if exists cutover_ticket_policy on tool.cw_invocation");
         exec("drop function if exists tool.cutover_invalidate_ticket()");
@@ -505,6 +509,11 @@ public class Cutover {
                 + " where n.nspname in (" + SCHEMAS + ") and starts_with(p.proname,'cw_')"
                 + " and not p.prosecdef and p.proconfig::text like '%search_path=pg_catalog,%pg_temp%'")
                 .equals("21"), "V42 function ownership or search_path drift");
+        require(scalar("select count(*) from pg_trigger where tgenabled='O' "
+                + "and tgfoid='studio.cutover_trip_only()'::regprocedure "
+                + "and ((tgrelid='studio.cw_rollout'::regclass and tgname='cutover_trip') "
+                + "or (tgrelid='studio.cw_agent'::regclass and tgname='cutover_route'))").equals("2"),
+                "Missing canary fences");
         System.out.println("PASS 8 partitions, 13 V42 triggers, 21 routines, 4 RLS tables");
     }
     static void validateLayout() throws SQLException {
@@ -827,6 +836,26 @@ public class Cutover {
             }
         }
     }
+    // Exercise both trigger guards only if a canary has actually been created in the local lab.
+    // Leave all business records untouched even if a guard has regressed.
+    static void verifyTripFence() throws SQLException {
+        if (!scalar("select exists(select from cw_rollout)").equals("t")) return;
+        conn.setAutoCommit(false);
+        try {
+            exec("set local lock_timeout='2s'");
+            denied("update cw_rollout set status='PROMOTED',version=version+1 "
+                    + "where ctid=(select ctid from cw_rollout limit 1)");
+            conn.rollback();
+            exec("set local lock_timeout='2s'");
+            denied("update cw_agent set deployment_version=deployment_version+1,linear_release=false "
+                    + "where ctid=(select ctid from cw_agent limit 1)");
+            System.out.println("PASS Runtime denied promotion and independent route mutation");
+        } finally {
+            conn.rollback();
+            conn.setAutoCommit(true);
+        }
+    }
+
     static void verify() throws Exception {
         validateLayout();
         for (String d : DOMAINS) {
@@ -845,6 +874,7 @@ public class Cutover {
                     denied("select token_hash from iam.cw_console_ticket limit 0");
                 }
                 checkWorkerPermissions(d);
+                if (d.equals("runtime") && db.equals("cw_accept87")) verifyTripFence();
                 String probe = switch (d) {
                     case "studio" -> "cw_agent";
                     case "model" -> "cw_usage";

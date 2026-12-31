@@ -12,6 +12,16 @@ import static org.assertj.core.api.Assertions.*;
 
 class BoundaryTest {
     @Test
+    void transportFailureDoesNotLeakProviderOrEncourageBlindRetry() {
+        var result = new RpcFailures().unavailable(new org.apache.dubbo.rpc.RpcException("secret-target"));
+        assertThat(result.getStatusCode().value()).isEqualTo(503);
+        var problem = Objects.requireNonNull(result.getBody());
+        assertThat(problem.code()).isEqualTo("DOMAIN_UNAVAILABLE");
+        assertThat(problem.retryable()).isFalse();
+        assertThat(problem.message()).doesNotContain("secret-target");
+    }
+
+    @Test
     void bindingReplayAndCallerAreCheckedBeforeInvocation() throws Exception {
         var keys = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
         var encoder = Base64.getEncoder();

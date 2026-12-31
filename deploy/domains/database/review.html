@@ -29,4 +29,7 @@
 <p>本次合成库迁入 31 行，演练后 81 行完整回退。82 张表的内容摘要、7 条序列的状态在每次切换前后相同，15 项对账异常均为 0。行数受秒桶聚合影响。该演练验证数据库权限与派生状态，页面和 Dubbo 流程需另做联调。</p>
 <p><a href="../../../docs/architecture/89-data.html">回到数据迁移指南</a>　<a href="access.tsv">权限矩阵</a>　<a href="review.sql">失效触发器</a>　<a href="Cutover.java">查看 rehearseStudioPolicy</a></p>
 </section>
-<section><h2>联调后的权限复核</h2><p>在第二个空的 PostgreSQL 16.15 库重新执行 42 版迁移，并对最终授权清单执行 refresh。逐个登录七个角色，通过 82 张表及列、例程授权核对和越权拒绝检查。额外确认 8 个分区、13 个原始触发器、21 个例程和 4 张行级安全表。上线前由数据所有者逐项审查 access.tsv，特别留意跨域的读写权限。独立的接入账号仍然可以通过被授权的 SQL 访问其他 schema 的部分数据。</p><p>入口保护见 services/domain-boot 的 DatabaseBoundary。MyBatis 启动检查数据库角色、schema 顺序和建表等权限，防止错误账号接管流量。跨域访问与剩余风险见第 99 阶段。</p></section></main></body></html>
+<section><h2>联调后的权限复核</h2><p>在第二个空的 PostgreSQL 16.15 库重新执行 42 版迁移，并对最终授权清单执行 refresh。逐个登录七个角色，通过 82 张表及列、例程授权核对和越权拒绝检查。额外确认 8 个分区、13 个原始触发器、21 个例程和 4 张行级安全表。上线前由数据所有者逐项审查 access.tsv，特别留意跨域的读写权限。独立的接入账号仍然可以通过被授权的 SQL 访问其他 schema 的部分数据。</p><p>入口保护见 services/domain-boot 的 DatabaseBoundary。MyBatis 启动检查数据库角色、schema 顺序和建表等权限，防止错误账号接管流量。跨域访问与剩余风险见第 99 阶段。</p></section><section><h2>自动熔断时的拒绝写入</h2>
+<p>真实请求暴露了权限矩阵遗漏。第一次候选运行失败后，第二次请求本应切回稳定版，却遇到 cw_rollout 写权限不足。查 Rollouts.choose 和 Deployment.routeChanged 可见它需要在原事务关停试验并递增路由版本。</p>
+<p>Runtime 现在只能更新状态、版本和时间，由触发器强制 ACTIVE → TRIPPED 且版本加一。路由更新还须命中本事务刚熔断的同一项目、Agent 和稳定版本。授权不能调整权重或提升候选。依赖 PostgreSQL 的 xmin，在当前本地事务中检查，切换事务模型时需重新设计。</p>
+<p>复验先制造候选失败，下一笔命中稳定版本。向有数据的隔离库执行 verify 时还尝试提升候选和脱离熔断更新路由，两次都被 42501 拒绝；验证事务始终回滚。防护、审批、灰度和输出到期整组复测 62.18 秒。</p></section></main></body></html>

@@ -61,13 +61,13 @@ cw_personal_memory	runtime	-	S(project,id,source_run,revision,review_at,removed_
 cw_run	runtime	-	SIU(assessment,memory_eligible,seq)	S	SIU	S	SU(id)	SU(status,finished_at,seq)	RunStore.assess/cancel，Guard 行锁，评测取证
 cw_tool_result	runtime	-	-	-	SIU(id)D	-	SI	-	Guard 写回结果；清理按 id 行锁
 cw_viking_cleanup	runtime	-	-	-	SIUD	-	-	-	ShadowCleanup
-cw_agent	studio	SU(project)	SIU	S	SU(project)	S	SU(project)	SU(project)	Delegations、RunStore、InvocationStore、RegressionGate 行锁；跨域 UPDATE 由触发器拒绝
+cw_agent	studio	SU(project)	SIU	S	SU(project,deployment_version,linear_release)	S	SU(project)	SU(project)	Delegations、RunStore、InvocationStore、RegressionGate 行锁；仅允许 Runtime 熔断后在原事务递增路由版本
 cw_cache_revision	studio	-	SIU	SIU	SIU	SIU	S	S	Catalog + SemanticRouter，V42 触发器写
 cw_deployment	studio	-	SI	-	S	-	S	S	DeploymentGuard
 cw_release	studio	S	SI	S	S	S	S	SI(id,project,agent_key,revision,spec,created_by)	Catalog.stage 仅追加受回归规则、草稿和 LIVE 任务约束的候选版本
 cw_resource	studio	S	SIU(revision,enabled)	SIU(revision,enabled)	SIU(revision,enabled)	SIU(revision,enabled)	S	S	Registry.save，RLS 按 kind 写入
 cw_resource_version	studio	S	SI	SI	SI	SI	S	S	仅追加，RLS 按 kind 写入
-cw_rollout	studio	-	SIU	-	S	-	S	S	Rollouts.choose
+cw_rollout	studio	-	SIU	-	SU(status,version,changed_at)	-	S	S	Rollouts.choose 仅可自动熔断
 cw_skill_exam	studio	-	SIU	-	-	-	-	-	经验沉淀
 cw_skill_feedback	studio	-	SIU	-	-	-	-	-	经验沉淀
 cw_skill_review	studio	-	SIU(state,reviewer,samples,reviewed_skill,published_ref,exam,reviewed_at)	-	-	-	-	-	独立复核；冲突更新限列

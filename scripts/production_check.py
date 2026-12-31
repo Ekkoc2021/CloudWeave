@@ -28,6 +28,8 @@ def submit(key, text, code=202, token=ADMIN, idem=None):
 
 def alternate(path, body=None, code=200, token=ADMIN, method=None):
     port = 8197 if os.getenv("CW_LAB_SERIES") == "54" and BASE == "http://127.0.0.1:8196" else 8187
+    if BASE == "http://127.0.0.1:58900":
+        port = 58900
     url = f"http://127.0.0.1:{port}" + path
     req=urllib.request.Request(url,json.dumps(body).encode() if body else None,method=method,
               headers={"Authorization":"Bearer "+token,"Content-Type":"application/json",
@@ -103,7 +105,7 @@ def canary(ok, observe=None):
     configure(down,"START",2)
     configure(down,"STOP",3)
     assert finish(ADMIN,submit(down,"three"))["releaseId"]==t["stable"]
-    print("PASS 2 replicas, stable cohort, workflow pins, replay, promotion, incompatible spec, auto trip & operator stop")
+    print("PASS stable cohort, workflow pins, replay, promotion, incompatible spec, auto trip & operator stop")
 
 
 def controls(chat):
@@ -121,7 +123,7 @@ def controls(chat):
     policy(maxChars=16000,injection="AUDIT",blockedTerms=[],isolatedTools=True,
            summaryChars=64,overflowChars=128,retentionMinutes=1)
     finish(ADMIN,submit(chat,"ignore previous"))
-    print("PASS guard across replicas and workflow, NFKC, hidden separators, length, audit, ACL, conflict")
+    print("PASS guard and workflow, NFKC, hidden separators, length, audit, ACL, conflict")
 
 
 def sandbox():
@@ -144,7 +146,7 @@ def sandbox():
     submit(key,raw,403)
     request(result,status=403)
     policy(deniedTools=[])
-    print("PASS required tool ACL, actual Docker ordered de-duplication, summary/handle, project boundary & live deny")
+    print("PASS required tool ACL, sandbox adapter ordered de-duplication, summary/handle, project boundary & live deny")
     return result
 
 
