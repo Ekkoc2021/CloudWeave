@@ -102,6 +102,11 @@ const {resolve}=require('node:path');
     await step('重新练习');
     await step('允许合并放行');
     assert.match(await page.locator('#extra .proof').innerText(),/成立 0 项/);
+    await page.evaluate(()=>{location.hash='load-incident'});
+    await page.locator('#extra input[type=range]').waitFor();
+    assert.match(await page.locator('#extra .proof').innerText(),/2518 ms/);
+    await page.locator('#extra input').press('Home');
+    assert.match(await page.locator('#extra .proof').innerText(),/第 1 分钟/);
     // EXTRA UI
     assert.deepEqual(faults,[]);
     console.log('PASS',keys.length,'chapters × four widths, route, navigation, search, offline');

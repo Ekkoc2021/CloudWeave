@@ -178,6 +178,17 @@ def gate():
     jobs = {x["job"]: (x["mode"], x["task"], x["live_runs"]) for k in ("final","career")
             for x in sessions[k]["jobs"]}
     assert jobs["8596719c"] == ("LIVE",0,3) and jobs["1818bccd"] == ("REPLAY",1,0)
+    pressure = json.loads(read(DOC.parent/"verification/transport-saturation.json"))
+    windows = []
+    all_ms = []
+    for w in pressure["windows"]:
+        ms = sorted(int(k) for k, count in w["histogram"].items() for _ in range(count))
+        assert len(ms) == w["success"]
+        windows.append([len(ms), ms[(len(ms)*95-1)//100], ms[(len(ms)*99-1)//100]])
+        all_ms.extend(ms)
+    assert data(html,"minutes") == windows and len(windows) == 65
+    assert len(all_ms) == 93275 and sorted(all_ms)[(len(all_ms)*99-1)//100] == 1012
+    assert windows[51][2] == 2518
     # EXTRA CHECKS
     print("PASS", len(sections(html)), "stages", sum(len(x["items"]) for x in sections(html)),
           "chapters", len(refs), "source targets")
