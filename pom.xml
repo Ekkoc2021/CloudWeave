@@ -26,6 +26,7 @@
         <module>services/reservation</module>
         <module>services/iam</module>
         <module>services/studio</module>
+        <module>services/runtime</module>
         <module>services/model</module>
         <module>services/knowledge</module>
         <module>services/tool</module>
