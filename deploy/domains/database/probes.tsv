@@ -1,0 +1,20 @@
+# domains	operation	EXPLAIN-only statement, never ANALYZE
+iam	LoginEvents	insert into cw_login_limit(bucket) values (null) on conflict(bucket) do update set attempts=excluded.attempts,window_end=excluded.window_end returning attempts
+iam	LoginSessions	insert into cw_console_ticket(session_id,project) values(null,null) on conflict(session_id,project) do update set token_hash=excluded.token_hash
+iam	Delegations	select agent_key from cw_agent where false for share
+iam	InboxWorker	select project from cw_inbox_task where false for update skip locked
+studio	Experience	insert into cw_skill_review(project,release_id,path) values(null,null,null) on conflict(project,release_id,path) do update set state=excluded.state,reviewer=excluded.reviewer,samples=excluded.samples,reviewed_skill=excluded.reviewed_skill,published_ref=excluded.published_ref,exam=excluded.exam,reviewed_at=clock_timestamp()
+runtime	Guard.purge	delete from cw_tool_result where id in (select id from cw_tool_result where expires<=clock_timestamp() limit 256 for update skip locked)
+runtime	Guard.purge.effect	update cw_flow_effect set body=null where (flow_id,node) in (select flow_id,node from cw_flow_effect where body is not null and expires<=clock_timestamp() limit 256 for update skip locked)
+runtime	RunStore.bind	update cw_delegation set bound_run=case when task_release is null then null else gen_random_uuid() end where revoked_at is null and bound_run is null
+runtime,model	QuotaWindows.prune	delete from cw_quota_second where bucket in (select bucket from cw_quota_second where false for update skip locked)
+knowledge	LibraryBudget.purge	delete from cw_library_charge where id in (select id from cw_library_charge where charged_at<statement_timestamp()-interval '2 minutes' order by charged_at limit 10000 for update skip locked)
+knowledge	DocumentHeat	insert into cw_heat_hour(project,kb,source,bucket) values(null,null,null,null) on conflict(project,kb,source,bucket) do update set hits=cw_heat_hour.hits+1
+tool	InvocationStore.insert	insert into cw_invocation_policy(project,agent_key) values(null,null) on conflict(project,agent_key) do update set revision=cw_invocation_policy.revision+1,rules=excluded.rules,ttl_seconds=excluded.ttl_seconds
+tool	InvocationStore.purge	select id from cw_invocation where false for update skip locked
+evaluation	StudyArchive.move	delete from cw_eval_study where id in (select id from cw_eval_study where false for update skip locked)
+evaluation	StudyArchive.compact	insert into cw_eval_month(month,project,client,actor,phase,kind) values(null,null,null,null,null,null) on conflict(month,project,client,actor,phase,kind) do update set total=cw_eval_month.total+excluded.total,passed=cw_eval_month.passed+excluded.passed
+evaluation	StudyArchive.drop	delete from cw_eval_month where ctid in (select ctid from cw_eval_month where false for update skip locked)
+studio,model,runtime,knowledge,tool,evaluation	Identities.resolve	select m.*,d.id,d.rights,d.expires_at from cw_delegation d join cw_member m on m.project=d.project and m.member=d.member and m.scope_id=d.parent_scope where d.revoked_at is null and d.expires_at>clock_timestamp()
+studio,model,runtime,knowledge,tool,evaluation	WorkspaceAccess.resolveTicket	select k.id,k.project,s.username,s.expires_at from cw_console_ticket k join cw_login_session s on s.id=k.session_id join cw_account a on a.username=s.username where s.expires_at>clock_timestamp() and a.mfa_secret is not null
+iam,studio,model,runtime,knowledge,tool,evaluation	RocketBridge.cleanup	delete from cw_job_outbox where id in (select id from cw_job_outbox where false for update skip locked)

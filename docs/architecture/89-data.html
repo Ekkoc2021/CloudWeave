@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>89 · 业务表如何交给七个服务 | CloudWeave</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f0f4f6;color:#152d42;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1140px;margin:auto;padding:22px}header,section{border:1px solid #dce5eb;border-radius:20px;background:white;padding:clamp(20px,3.3vw,42px);margin:0 0 20px}header{background:#102e43;color:white}nav{display:flex;gap:10px 24px;flex-wrap:wrap}a{color:#006761;text-underline-offset:4px}header a,header small{color:#91f2d9}h1,h2,h3{line-height:1.4;margin:12px 0}h1{font-size:clamp(26px,4vw,41px)}h2{font-size:clamp(21px,3vw,28px)}header p{color:#e3eff3;max-width:58em}p{margin:10px 0}small{color:#08695f;font-weight:bold;letter-spacing:.06em}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(209px,100%),1fr));gap:12px;margin:20px 0}.cards article{border-radius:14px;background:#eef6f6;padding:17px}.cards strong{display:block;font-size:24px;color:#09635d}.scroll{overflow:auto;margin:18px 0}table{width:100%;border-collapse:collapse;min-width:690px;font-size:15px;text-align:left}th,td{padding:11px 13px;border-bottom:1px solid #dbe6ea;vertical-align:top}th{background:#e4f0f0;white-space:nowrap}tbody tr:hover{background:#f4fafb}code,pre{font:14px/1.65 Consolas,monospace}code{overflow-wrap:anywhere}pre{white-space:pre;overflow:auto;padding:18px;border-radius:14px;background:#122f44;color:#e3f7f3}aside{background:#fffae9;border-left:4px solid #b57212;padding:14px 19px;margin:16px 0;border-radius:5px}svg{display:block;width:100%;min-width:850px}svg text{font-size:15px;text-anchor:middle;fill:#153448}svg .strong{font-size:16px;font-weight:bold}svg .dim{font-size:13px;fill:#416075}svg .route{stroke:#216b6d;fill:none;stroke-width:2;marker-end:url(#arrow)}summary{cursor:pointer;font-weight:bold}details{border-top:1px solid #dce5e9;padding:14px 0}button{border:1px solid #b4cbd0;border-radius:22px;background:white;color:#154351;padding:7px 15px;margin:3px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#0a635b;color:white}.note{font-size:14px;color:#496077}#result{font-weight:bold;color:#006761}#acl td:first-child,#acl td:nth-child(3){font-family:Consolas,monospace}#acl td:nth-child(3){overflow-wrap:anywhere;max-width:250px}#matrix{max-height:530px}#matrix thead{position:sticky;top:0}@media(max-width:600px){main{padding:8px}header,section{border-radius:12px}body{font-size:15px}}@media print{body{background:white}main{padding:0}nav,#filter{display:none}#matrix{max-height:none}svg,table{min-width:0}header{background:white;color:#14364b}header p{color:inherit}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>CLOUDWEAVE　/　89　·　数据所有权</small>
+<h1>一张专线工单，要查哪几个库？</h1>
+<p>用户进工作台，选一个已发布的 Agent，申请工具审批，通过后发起执行。接手这个项目的第一步，是理解业务数据放在哪、哪些动作必须一起提交，以及为什么启动七个服务后部分 SQL 仍然能跨域。</p>
+<nav><a href="88-edge.html">上一步 · 入口路由</a><a href="#map">看数据流</a><a href="#acl">查权限</a><a href="#run">本地复现</a><a href="#verify">验收证据</a><a href="#interview">面试追问</a><a href="97-reservation.html">双库预留</a></nav>
+</header>
+<section id="map">
+<small>01　/　先画清楚边界</small>
+<h2>七个业务 schema，另有两个物理预留库</h2>
+<div class="cards">
+<article><strong>82 张</strong>V42 业务表，各有一个管理归属。原 <code>public</code> 留下 Flyway 历史和扩展。</article>
+<article><strong>7 个</strong>独立登录角色，按服务配置。DDL 由专用迁移账号执行。</article>
+<article><strong>10 种</strong>配置资源按 kind 分到四域，资源头和历史版本共八个分区。</article>
+<article><strong>2 个</strong>独立数据库分别承载运行名额和模型预算。Seata 协调两项预留。</article>
+</div>
+<div class="scroll">
+<svg viewBox="0 0 1000 414" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">一次专线工单的业务数据和资源预留</title>
+<desc id="diagram-desc">业务表按服务分布在同一个 PostgreSQL 数据库的七个 schema。触发器同步维护待办和计量，执行前由 Seata 协调两个独立预留数据库。</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#216b6d"/></marker></defs>
+<rect x="4" y="4" width="992" height="265" rx="20" fill="#f3f8fa" stroke="#c0d9e5"/>
+<text x="500" y="33" class="strong">一个 V42 业务库　·　局部事务、外键和触发器仍然有效</text>
+<g fill="#d6efeb" stroke="#8cbfba">
+<rect x="28" y="55" width="202" height="70" rx="11"/>
+<rect x="275" y="55" width="202" height="70" rx="11"/>
+<rect x="522" y="55" width="202" height="70" rx="11"/>
+<rect x="769" y="55" width="202" height="70" rx="11"/>
+</g>
+<text x="129" y="82" class="strong">Tool · 工具审批</text><text x="129" y="106" class="dim">cw_invocation</text>
+<text x="376" y="82" class="strong">IAM · 独立复核</text><text x="376" y="106" class="dim">cw_inbox_task</text>
+<text x="623" y="82" class="strong">Runtime · 创建运行</text><text x="623" y="106" class="dim">cw_run · cw_admission</text>
+<text x="870" y="82" class="strong">Model · 费用与配额</text><text x="870" y="106" class="dim">cw_usage · cw_quota_second</text>
+<path class="route" d="M230 90H275"/><path class="route" d="M724 90H769"/>
+<text x="253" y="75" class="dim">V40</text><text x="746" y="75" class="dim">V18</text>
+<g fill="#fff" stroke="#afcbd8"><rect x="28" y="169" width="302" height="71" rx="11"/><rect x="349" y="169" width="302" height="71" rx="11"/><rect x="670" y="169" width="302" height="71" rx="11"/></g>
+<text x="179" y="198" class="strong">Studio · 发布与回退</text><text x="179" y="222" class="dim">cw_agent · cw_release</text>
+<text x="500" y="198" class="strong">Knowledge · 知识证据</text><text x="500" y="222" class="dim">cw_kb · cw_chunk</text>
+<text x="821" y="198" class="strong">Evaluation · 评测与回归</text><text x="821" y="222" class="dim">cw_eval_job · cw_eval_sample</text>
+<text x="500" y="151" class="dim">上方箭头表示同库同步维护的派生数据，业务调用另走服务接口</text>
+<rect x="4" y="288" width="992" height="120" rx="20" fill="#fbf4e8" stroke="#d4b682"/>
+<text x="500" y="313" class="strong">执行前的容量约束　·　独立物理库</text>
+<rect x="45" y="331" width="275" height="55" rx="11" fill="#fff"/>
+<rect x="373" y="331" width="254" height="55" rx="11" fill="#ffe2af"/>
+<rect x="680" y="331" width="275" height="55" rx="11" fill="#fff"/>
+<text x="182" y="364">Runtime 库 · 运行名额</text>
+<text x="500" y="364" class="strong">Seata · Try / Confirm / Cancel</text>
+<text x="817" y="364">Model 库 · token 预算</text>
+<path class="route" d="M373 359H320"/><path class="route" d="M627 359H680"/>
+</svg>
+</div>
+<p><b>怎么判断“分库”做到哪一步？</b> 先看连接的数据库名，再看登录角色和 search_path。同库七 schema 能约束普通应用角色，也保留原有跨域外键和事务。它们共享实例、锁资源和故障范围。独立运行库、模型库只记录预留，实际推理费用仍在 <code>model.cw_usage</code>。两个独立库也可能位于同一个 PostgreSQL 实例。</p>
+<aside>尚未达到七个业务域各自拥有独立物理数据库的目标。共享库授权是旧逻辑的过渡接口。七套进程、七套账号、七套物理故障域是三个不同的指标。</aside>
+</section>
+<section id="acl">
+<small>02　/　从代码定位权限</small>
+<h2>为什么一次审批会写到 IAM？</h2>
+<p>Tool 把工单申请写入 <code>tool.cw_invocation</code>，V40 触发器同步维护 <code>iam.cw_inbox_task</code>。任一步失败，事务整体回滚。待办只负责提醒。真正是否允许执行，要回到业务票据、审批票数、授权期限和运行绑定重新判断。</p>
+<div class="scroll"><table>
+<thead><tr><th>旧业务依赖</th><th>兼容机制</th><th>拆物理库前还需要做什么</th></tr></thead>
+<tbody>
+<tr><td>身份与复核</td><td>IAM 负责认证。其他域用本域 <code>cw_account</code> 和 <code>cw_member</code> 视图复核主体，MFA 仅显示是否已配置，票据和委托按列读取。</td><td>改用可即时撤销的身份复核接口，验证离职、撤权时缓存失效。</td></tr>
+<tr><td>配置资源</td><td>Studio 管 SKILL、WORKFLOW、LAUNCH、TEMPLATE。Runtime 管 MEMORY、GUARD、QUOTA。Model 管 MODEL、POLICY。Knowledge 管 RETRIEVAL。按 kind 分区，行策略限制写入。</td><td>迁出时保留项目、资源键、版本和禁用语义。V42 同事务刷新缓存代际的保障需由事件和版本校验接替。</td></tr>
+<tr><td>运行、评测、经验</td><td>评测入队与执行分开。评测取消仍会写运行状态和事件，Studio 考试仍需创建会话、运行和准入记录。</td><td>用幂等命令和回执迁移，防止试题、样本和运行记录各自成功一半。</td></tr>
+<tr><td>计费与配额</td><td>Runtime、Knowledge 兼容路径会更新 Model 计量。V18 触发器维护秒桶。原始准入与用量明细用于复核。</td><td>预留、结算、撤销都要能按业务键重试。核对跨日、重放与重复结算。</td></tr>
+<tr><td>工具、工作流、消息</td><td>Runtime 绑定审批、写发单意图。Tool 管执行与查证。V40 待办和 V42 缓存采用行级安全策略限制普通直接写。审计允许追加。Outbox 提供投递和回执。</td><td>消息可重投。消费端需去重、补跑、死信查证。工单已生效时要由业务补偿，取消预留无法撤销工单。</td></tr>
+</tbody></table></div>
+<p>核对具体权限请打开 <a href="../../deploy/domains/database/access.tsv">82 表权限矩阵</a>，从 <a href="../../scripts/migration/ownership.tsv">218 个接口与 23 个定时任务</a> 查入口归属。<code>S I U D</code> 分别表示查、增、改、删，括号表示限列，横线表示无直接授权。归属列代表管理责任，DDL 对象所有者仍为迁移账号。跨域权限仅用于兼容，不能用它替代租户、项目或业务对象鉴权。</p>
+<h3>部署前的例外 · 评测服务怎样保存候选？</h3>
+<p>当专线助手的发布规则要求先通过 LIVE 回归，评测必须引用一个可复现的版本。<code>RegressionGate.submit</code> 先锁定 Agent，再调用 <code>Catalog.stage</code> 插入快照，接着创建评测任务、绑定证据，最后一次提交。只有 Studio 能改变当前线上版本。</p>
+<div class="scroll"><table><thead><tr><th>时间点</th><th>评测账号可以做什么</th><th>数据库如何拒绝错误</th></tr></thead><tbody>
+<tr><td>① 写入前</td><td>仅能向 <code>studio.cw_release</code> 插入 id、project、agent_key、revision、spec、created_by 六列。时间戳由数据库生成。</td><td>前置触发器在当前事务中再次获取同一 Agent 行锁，校验修订号及 JSONB 草稿相等。回归规则须已启用，操作人与规则所有者一致，题集属于同项目、客户端和操作人。</td></tr>
+<tr><td>② 创建任务</td><td>使用该候选 ID 创建 LIVE 任务，把 job_id 绑定回规则。重复请求遇到相同项目、Agent 与修订号时沿用旧快照。</td><td>只有实际新增的快照才安排延迟检查。此时线上 active_id 未变化，任务入队无法切换流量。</td></tr>
+<tr><td>③ 提交时</td><td>在部署事务边界一次提交。Studio 原有写入权限保持不变。</td><td>延迟约束触发器要求规则已绑定相同项目、客户端、执行人、题集、裁判、Agent 和快照的 LIVE 回归任务，幂等键以 <code>gate-</code> 开头。缺少证据时回滚整个事务。</td></tr>
+</tbody></table></div>
+<p><b>本机实测。</b> 独立库 <code>cw_schema_007</code> 完成候选提交、重复提交只保留一个版本，拒绝无规则、禁用规则、错版本、错草稿、错执行人、自定时间戳、缺少绑定任务、修改快照、删除快照、直接切换线上版本共 10 个操作。迁入 31 行，演练后 73 行完整回退。测试用 SQL 直接验证权限和约束，业务端仍需验证登录身份、项目权限与实际评测质量。</p>
+<p class="note">数据库校验的是记录之间的一致性。终端用户的真实身份仍由 IAM 与应用授权保证。历史草稿 JSON 若在新客户端反序列化时补入默认字段，重序列化结果可能与原 JSONB 不同，此时先在 Studio 明确保存新修订再提交回归。参阅 <a href="../../deploy/domains/database/regression.sql">数据库约束源码</a>。</p>
+</section>
+<section id="run">
+<small>03　/　一次性演练</small>
+<h2>先在空库走一遍，再换成 V42 的离线副本</h2>
+<p>在仓库根目录使用 Python 3、JDK 21、本机 PostgreSQL 16 和 pgvector。先构建原 <code>server</code> 可执行 Spring Boot JAR，命令从中提取 PostgreSQL JDBC 和 Flyway。数据库连接固定到 127.0.0.1。迁移管理员需要创建数据库、角色和扩展的能力。应用进程只使用各自的登录凭据。</p>
+<pre><code># PowerShell。CW_DB_USER 和 CW_DB_PASSWORD 事先注入本机迁移管理员凭据。
+$env:CW_DB_PORT='58487'
+$runner='deploy/domains/database/run.py'
+$jar='server/target/cloudweave-server-0.1.0-SNAPSHOT.jar'
+# 仅演练时临时生成。正式接入通过密钥管理系统保存并逐服务下发。
+'IAM','STUDIO','MODEL','RUNTIME','KNOWLEDGE','TOOL','EVALUATION' | ForEach-Object {
+    $secret = python -c "import secrets;print(secrets.token_urlsafe(36))"
+    [Environment]::SetEnvironmentVariable("CW_${_}_DB_PASSWORD",$secret,'Process')
+}
+python -B $runner rehearse cw_schema_training01 --jar $jar</code></pre>
+<p><code>rehearse</code> 只接受全新 <code>cw_schema_*</code> 库，自动建库、跑 V1–V42、导入合成工单和向量、迁移、七账号实测、只读对账，最后退回 public。库留给本机复盘，重跑请换新库名。下列命令按场景选用。</p>
+<pre><code># 新应用从空库起步
+python -B $runner bootstrap cw_trial01 --jar $jar
+
+# 或者针对已还原的 V42 专用副本，事先停写、断开应用、备份
+python -B $runner migrate cw_trialcopy01 --jar $jar
+
+# 以下使用新库举例
+python -B $runner verify cw_trial01 --jar $jar
+python -B $runner audit cw_trial01 --jar $jar
+
+# 仅在确认矩阵变更后，在维护窗口更新授权
+python -B $runner refresh cw_trial01 --jar $jar
+# 停止业务进程后回退，保留演练期间写入，撤销应用角色
+python -B $runner rollback cw_trial01 --jar $jar</code></pre>
+<p>例如 Runtime 使用 <code>jdbc:postgresql://127.0.0.1:58487/cw_trial01</code>，用户名 <code>cw_trial01_runtime</code>，密码取 <code>CW_RUNTIME_DB_PASSWORD</code>。关闭业务库的 <code>SPRING_FLYWAY_ENABLED</code>，保留角色 search_path。预留库仍走自己的迁移历史。<code>audit</code> 用管理员只读快照，<code>verify</code> 另外真实登录七账号，做拒绝写入和无业务执行的 SQL 计划检查。</p>
+<aside>仅供隔离环境演练。不能直接迁移在线库。先审查自定义 DDL、额外授权、触发器和扩展。迁移事务需要全表排他锁与扫描，两张注册表会重建，依赖旧对象编号、DDL 订阅或自定义策略时应单独设计。建库、Flyway 与切换事务分开，失败后先查库处于哪一步，不能盲目重复 bootstrap。回退不会撤销外部工单、消息或其他物理库的提交。</aside>
+</section>
+<section id="verify">
+<small>04　/　验收记录</small>
+<h2>怎样证明数据没有丢？</h2>
+<p>切换前后分别对每张表的完整 JSONB 行计算 SHA-256，按摘要排序并流式汇总，保留重复行的影响。序列比较 <code>last_value</code> 和 <code>is_called</code>。任何不一致都中止切换事务。日志只给总量，避免打印文档、工单和成员数据。</p>
+<div class="scroll"><table><thead><tr><th>本机验证</th><th>观察结果</th><th>证据边界</th></tr></thead><tbody>
+<tr><td>合成副本 <code>cw_schema_006</code></td><td>31 行迁入。七账号执行后，68 行回退，再迁入 68 行。每次 82 张表和 7 条序列前后核对相等。</td><td>秒桶按实际秒聚合，其他演练总行数可有差异。未接触生产数据。</td></tr>
+<tr><td>结构与权限</td><td>8 个分区、13 个 V42 触发器、21 个函数、4 张 RLS 表通过检查。七账号分别验证原表名解析、敏感字段拒读与越权写拒绝。</td><td>权限矩阵检查覆盖允许的 SQL 能力。验收业务授权仍需页面与接口的正反例。</td></tr>
+<tr><td>跨域对账</td><td>3 次准入、3 条结算、3 条待办、1 条评测样本，<a href="../../deploy/domains/database/audit.sql">15 项一致性检查</a>异常计数为 0。</td><td>本轮工具消耗记录为 0，须另验真实执行。分母为 0 时不能把异常为 0 解释为通过业务覆盖。</td></tr>
+<tr><td>原 server 回归</td><td>隔离库 <code>cw_legacy87</code> 跑 103 个测试类，640 项通过，0 失败、0 错误、0 跳过。含 57 项 PG 条件测试、1 项 Redis 共享缓存与 1 项合成本地媒体测试。</td><td>原布局回归只能证明旧代码在旧模式测试通过。七服务联调及 Seata 双库恢复需要独立证据。未压测。</td></tr>
+</tbody></table></div>
+<p><b>现场修复。</b> 定时清理已有 DELETE 仍报权限错误。原因在子查询 <code>FOR UPDATE SKIP LOCKED</code>，它还要求 UPDATE 权限。清理用到的库配额、工具结果和归档表按列授权。登录限频、票据、工具策略等 <code>ON CONFLICT DO UPDATE</code> 同样需要冲突分支的列权限。<a href="../../deploy/domains/database/probes.tsv">权限探针</a>使用 EXPLAIN 校验执行计划，触发器行为由合成写入验证。</p>
+</section>
+<section id="interview">
+<small>05　/　面试追问</small>
+<h2>从一个真实失败讲清技术决策</h2>
+<details open><summary>七个库和七个 schema 的取舍怎么讲？</summary><p>从一个工单说明。审批状态变化和待办过去在同一事务提交。先按角色切断越权路径，保留这个一致性边界。若拆成独立库，提交审批后服务宕机，待办可能漏发。先引入可靠事件、幂等收件箱和周期对账，再迁对应业务表。检查跨库外键、函数、历史 SQL 和离线任务都已替换，才能撤销旧授权。</p></details>
+<details><summary>只迁主表，哪里可能留下客户信息？</summary><p>从项目、工单和运行 ID 追到事件、审批理由、向量分片、长期记忆、评测样本、审计和备份。跨库后要传播删除或停用标记，记录每个消费者的确认，定期检查孤儿引用。缓存代际失效只限制读取，磁盘上的原始数据还需要遵循保留和清理政策。</p></details>
+<details><summary>为什么不能说 Seata 已经接管整个工单？</summary><p>它协调两个可撤销的容量预留。外部模型生成、工单写入和实际费用属于另外的业务动作。超时先查证业务幂等键，再决定补偿。跨库对账应核对项目、运行、XID、分支和释放状态，单个业务库的只读快照无法证明两个预留分支已同时释放。</p></details>
+<p class="note">继续阅读 <a href="microservice-roadmap.html">改造路线</a> · <a href="dubbo-v1.html">技术基线</a> · <a href="97-reservation.html">预留事务与恢复</a> · <a href="../../deploy/domains/database/Cutover.java">切换源码</a></p>
+</section>
+</main>
+</body>
+</html>

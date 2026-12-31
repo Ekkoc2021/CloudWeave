@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio 快速配置与发布复核 · 跨域写入边界</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f6;color:#163346;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1050px;margin:auto;padding:18px}header,section{padding:clamp(15px,3vw,34px);border-radius:18px;margin-bottom:18px;background:white;border:1px solid #dde8eb}header{background:#103245;color:white}header small{color:#84ead9}h1,h2{line-height:1.45;margin:8px 0}h1{font-size:clamp(23px,4vw,34px)}h2{font-size:23px}small,a{color:#01695c}p{margin:9px 0}ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));padding:0;gap:12px;list-style:none}li{padding:14px;border-radius:11px;background:#ebf7f5}b{display:block;color:#086d5e}code{font:14px/1.6 Consolas,monospace;overflow-wrap:anywhere}.scroll{overflow:auto}table{border-collapse:collapse;text-align:left;width:100%;min-width:620px}th,td{padding:12px;border-bottom:1px solid #dbe6ea;vertical-align:top}th{background:#edf5f6}aside{background:#fff6df;border-left:4px solid #ab721b;padding:12px 17px;margin:16px 0}
+</style></head>
+<body><main>
+<header><small>CLOUDWEAVE · 89 / STUDIO</small><h1>审批规则改了，已经通过的旧票还能用吗？</h1>
+<p>专线工单助手从单人审批改成双人审批。管理员在快速配置页保存版本，旧审批不能继续授权新策略。Studio 需要让旧票失效，独立审批权仍归 Tool。</p></header>
+<section><small>01 · 同一笔事务</small><h2>从保存草稿到撤销旧授权</h2>
+<ol>
+<li><b>① 锁定 Agent</b>检查项目、角色和草稿版本。给定 Agent 的并发配置修改排队执行。</li>
+<li><b>② 保存策略</b>更新规则、有效期和修订号，同事务新增一条不可变的历史记录。</li>
+<li><b>③ 失效旧票</b>筛选待审批或已通过且未过期的旧票，仅修改状态和版本。</li>
+<li><b>④ 同步待办</b>V40 触发器更新 IAM 待办，任何环节失败则整笔事务回滚。</li>
+</ol>
+<div class="scroll"><table><thead><tr><th>表</th><th>Studio 的权限</th><th>校验和限制</th></tr></thead><tbody>
+<tr><td><code>cw_invocation</code></td><td>读取项目、Agent、状态、版本、过期时间，只更新状态和版本。</td><td>必须满足当前规则版本高于原票版本，原状态为 PENDING 或 APPROVED，执行语句时未过期。新状态固定 INVALIDATED，版本恰好加一，其他字段保持原值。</td></tr>
+<tr><td><code>cw_inbox_task</code></td><td>仅提供 V40 派生更新所需的字段权限。</td><td>普通直接写入受 RLS 限制。提醒状态不能代替审批证据。</td></tr>
+<tr><td><code>cw_eval_suite</code></td><td>查询题集，切流前用 FOR SHARE 锁定所选版本。</td><td>PostgreSQL 对行锁要求至少一列 UPDATE 权限。仅提供 id 列权限，再以写入触发器阻断 Studio 的实际修改。</td></tr>
+<tr><td><code>cw_eval_sample</code> 与 <code>cw_eval_review</code></td><td>样本只读 job_id、position、payload。人工复核按原 SQL 读取整行。</td><td>切流只核验已有证据。Studio 无法给自己增加评测分数、修改复核意见。</td></tr>
+</tbody></table></div>
+<aside>此方案依赖同库事务。若后续迁移到独立库，先在 Tool 消费审批时检查当前策略修订，再异步回收过期授权和刷新待办。只靠异步失效会在消息送达前留下旧票可用的窗口。</aside>
+</section>
+<section><small>02 · 合成数据验证</small><h2>正常、越权、回退三类证据</h2>
+<p>独立库 <code>cw_schema_008</code> 运行 <code>rehearse</code>。用实际 Studio 数据库账号保存策略及历史。四张票据中，旧策略下待审批和已通过的两张失效，已过期和已拒绝的两张保持原样。两条对应待办状态与票据一致。普通直接更新待办影响零行。</p>
+<p>九项写入均被拒绝，包括改题集 id、改评测样本、改人工评审、使当前策略的票失效、伪造审批通过、版本跳两级、改动工具参数、失效过期票和已拒绝票。回归候选的独立校验与幂等重放同时通过。</p>
+<p>本次合成库迁入 31 行，演练后 81 行完整回退。82 张表的内容摘要、7 条序列的状态在每次切换前后相同，15 项对账异常均为 0。行数受秒桶聚合影响。该演练验证数据库权限与派生状态，页面和 Dubbo 流程需另做联调。</p>
+<p><a href="../../../docs/architecture/89-data.html">回到数据迁移指南</a>　<a href="access.tsv">权限矩阵</a>　<a href="review.sql">失效触发器</a>　<a href="Cutover.java">查看 rehearseStudioPolicy</a></p>
+</section>
+<section><h2>联调后的权限复核</h2><p>在第二个空的 PostgreSQL 16.15 库重新执行 42 版迁移，并对最终授权清单执行 refresh。逐个登录七个角色，通过 82 张表及列、例程授权核对和越权拒绝检查。额外确认 8 个分区、13 个原始触发器、21 个例程和 4 张行级安全表。上线前由数据所有者逐项审查 access.tsv，特别留意跨域的读写权限。独立的接入账号仍然可以通过被授权的 SQL 访问其他 schema 的部分数据。</p><p>入口保护见 services/domain-boot 的 DatabaseBoundary。MyBatis 启动检查数据库角色、schema 顺序和建表等权限，防止错误账号接管流量。跨域访问与剩余风险见第 99 阶段。</p></section></main></body></html>
