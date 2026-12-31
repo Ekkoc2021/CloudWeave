@@ -81,6 +81,28 @@ class LocalTests(unittest.TestCase):
         with self.assertRaises(run.Refused):
             run.settings(self.args.config)
 
+    def test_online_secret_is_scoped_to_exactly_one_eligible_service(self):
+        values = {d: chr(97 + i) * 36 for i, d in enumerate(run.ONLINE_DOMAINS)}
+        self.write("online.json", values)
+        self.write("config.json", {**self.config, "online": "online.json"})
+        inputs = run.settings(self.args.config)
+        for d in run.DOMAINS:
+            app = run.configure(d, self.home, {}, inputs)
+            found = {owner for owner, secret in values.items() if secret in json.dumps(app)}
+            self.assertEqual(found, {d} if d in values else set())
+            if d in values:
+                pool = app["cw"]["online"]
+                self.assertEqual(pool["url"], app["CW_DB_URL"] + "_online")
+                self.assertEqual(pool["username"], "cw_split87_online_" + d)
+                self.assertTrue(pool["enabled"])
+            else:
+                self.assertNotIn("online", app["cw"])
+        for bad in ({**values, "tool": self.roles["iam"]}, {"tool": values["tool"]},
+                    {**values, "runtime": values["model"]}, {**values, "iam": "x"*32}):
+            self.write("online.json", bad)
+            with self.assertRaises(run.Refused):
+                run.settings(self.args.config)
+
     def test_refuse_busy_port_before_other_checks(self):
         with patch.object(run.socket, "socket") as factory, patch.object(run, "reachable") as probe:
             factory.return_value.__enter__.return_value.bind.side_effect = OSError()

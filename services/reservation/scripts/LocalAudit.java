@@ -10,10 +10,14 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 
-/** Standalone observer for the isolated local split87 rehearsal. Never add these credentials to a service. */
+/** Standalone observer for isolated local rehearsals. Never add these credentials to a service. */
 class LocalAudit {
-    private static final boolean ACCEPTANCE = "cw_accept87".equals(System.getenv("CW_REHEARSAL_DB"));
-    private static final String BUSINESS = ACCEPTANCE ? "cw_accept87" : "cw_split87";
+    private static final String BUSINESS = switch (System.getenv().getOrDefault("CW_REHEARSAL_DB", "cw_split87")) {
+        case "cw_split87" -> "cw_split87";
+        case "cw_accept87" -> "cw_accept87";
+        case "cw_schema_105final" -> "cw_schema_105final";
+        default -> throw new IllegalArgumentException("Unknown local rehearsal database");
+    };
     private static final String HOST = "jdbc:postgresql://127.0.0.1:58487/";
     private static final Set<String> TERMINAL = Set.of("failed", "completed", "cancelled");
     private final Path secrets;
@@ -53,8 +57,8 @@ class LocalAudit {
     }
 
     private Connection ledger(boolean runtime, boolean readOnly) throws Exception {
-        String db = ACCEPTANCE ? (runtime ? "cw_accept87_r" : "cw_accept87_m")
-                : (runtime ? "cw_msr" : "cw_msm");
+        String db = BUSINESS.equals("cw_split87") ? (runtime ? "cw_msr" : "cw_msm")
+                : BUSINESS + (runtime ? "_r" : "_m");
         var connection = DriverManager.getConnection(HOST + db, db, Files.readString(secrets.resolve(db + ".pw")).trim());
         try {
             connection.setReadOnly(readOnly);
@@ -114,7 +118,7 @@ class LocalAudit {
     private Map<Run, String> runs(String project) throws SQLException {
         String user = System.getenv("CW_DB_USER");
         if (!Set.of(BUSINESS + "_runtime", "cw_probe").contains(user == null ? "" : user)) {
-            throw new IllegalArgumentException("Set CW_DB_USER and CW_DB_PASSWORD for the split87 runtime");
+            throw new IllegalArgumentException("Set CW_DB_USER and CW_DB_PASSWORD for the rehearsal runtime");
         }
         var result = new HashMap<Run, String>();
         try (var db = DriverManager.getConnection(HOST + BUSINESS, user, System.getenv("CW_DB_PASSWORD"))) {

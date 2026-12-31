@@ -24,14 +24,18 @@ class PrepareReservation {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 5 || !List.of("local", "acceptance", "test").contains(args[0])) {
-            throw new IllegalArgumentException("Expected local|acceptance|test port admin adminPasswordFile secretDirectory");
+        if (args.length != 5 || !List.of("local", "acceptance", "domains111", "test").contains(args[0])) {
+            throw new IllegalArgumentException("Expected local|acceptance|domains111|test port admin adminPasswordFile secretDirectory");
         }
         var setup = new PrepareReservation(Integer.parseInt(args[1]), Path.of(args[4]));
         Files.createDirectories(setup.secrets);
-        var databases = args[0].equals("local") ? List.of("cw_msr", "cw_msm")
-                : args[0].equals("acceptance") ? List.of("cw_accept87_r", "cw_accept87_m")
-                : List.of("cw_tcc_test_r", "cw_tcc_test_m");
+        var databases = switch (args[0]) {
+            case "local" -> List.of("cw_msr", "cw_msm");
+            case "acceptance" -> List.of("cw_accept87_r", "cw_accept87_m");
+            case "domains111" -> List.of("cw_schema_105final_r", "cw_schema_105final_m");
+            case "test" -> List.of("cw_tcc_test_r", "cw_tcc_test_m");
+            default -> throw new IllegalArgumentException("Unknown local database pair");
+        };
         String password = Files.readString(Path.of(args[3])).trim();
         try (var admin = DriverManager.getConnection(setup.url + "postgres", args[2], password)) {
             for (String name : databases) setup.provision(admin, name);

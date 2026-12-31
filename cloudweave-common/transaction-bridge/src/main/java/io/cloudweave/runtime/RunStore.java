@@ -350,6 +350,13 @@ and case when context_sources='[]'::jsonb then true else cw_live_sources(project
 and case when flow_id is null then true else cw_flow_visible(flow_id) end
 """;
 
+    public interface EventBodies {
+        void hydrate(UUID run, List<Run.Event> events);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private EventBodies bodies;
+
     record Page(boolean terminal, List<Run.Event> events, ApiOutput.View output) {
         Page(boolean terminal, List<Run.Event> events) {
             this(terminal, events, null);
@@ -455,6 +462,7 @@ and case when flow_id is null then true else cw_flow_visible(flow_id) end
                         a.client(),
                         a.user());
         var spec = release(a, batch.agent(), batch.release(), false).spec();
+        if (bodies != null) bodies.hydrate(id, batch.page().events());
         var view = spec.outputPolicy().forCaller(a);
         if (view.reasoning() == ApiOutput.Delivery.STREAM) {
             var events = batch.page().events();
@@ -558,12 +566,14 @@ update cw_run set status='running',assessment_claimed=assessment,progress_at=clo
     }
 
     public List<Run.Event> events(UUID id, int after) {
-        return db.query(
+        var result = db.query(
                 "select seq,kind,data from cw_event where run_id=? and seq>? order by seq limit"
                         + " 100",
                 (rs, n) -> new Run.Event(rs.getInt(1), rs.getString(2), rs.getString(3)),
                 id,
                 after);
+        if (bodies != null) bodies.hydrate(id, result);
+        return result;
     }
 
     // A single PostgreSQL statement locks the run, advances its sequence and writes the event.

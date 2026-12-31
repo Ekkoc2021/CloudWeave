@@ -23,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 HOST = "127.0.0.1"
 DOMAINS = ("iam", "studio", "runtime", "model", "knowledge", "tool", "evaluation")
+ONLINE_DOMAINS = ("runtime", "model", "knowledge", "tool")
 PORTS = {d: (58900 + i, 58910 + i) for i, d in enumerate(DOMAINS, 1)}
 LEDGERS = {"runtime": ("cw_msr", 8), "model": ("cw_msm", 65536)}
 STOP = threading.Event()
@@ -44,8 +45,8 @@ def private_file(path):
 
 
 def ledgers(database):
-    if database == "cw_accept87":
-        return {"runtime": ("cw_accept87_r", 8), "model": ("cw_accept87_m", 65536)}
+    if database in ("cw_accept87", "cw_schema_105final"):
+        return {"runtime": (database + "_r", 8), "model": (database + "_m", 65536)}
     return LEDGERS
 
 
@@ -83,8 +84,13 @@ def application(source):
                "CW_SECOND_TOKEN", "CW_ALLOWED_AGENTS", "CW_ALLOWED_KBS", "CW_MFA_KEY", "CW_REASONING_KEY",
                "CW_CHAT_KEY", "CW_EMBED_KEY", "CW_MODEL", "CW_EMBED_MODEL", "CW_CHAT_URL", "CW_EMBED_URL"}
     groups = {"redis", "rocket", "identity", "clients", "inference", "mcp", "enterprise", "operator-project",
-              "tickets", "inquiries", "isolation", "evaluation", "events", "rerank", "notifications"}
+              "tickets", "inquiries", "isolation", "evaluation", "events", "rerank", "notifications",
+              "faq-routing", "workers", "assessment-workers"}
     cw = app["cw"]
+    workers = cw.get("workers", 6)
+    reserved = cw.get("assessment-workers", 0)
+    require(type(workers) is int and type(reserved) is int and 0 <= reserved < workers <= 128,
+            "Local execution requires 0 <= assessment-workers < workers <= 128")
     require(set(app) <= allowed and set(cw) <= groups, "Unexpected application settings; see 98-start.html")
     for key in ("CW_CHAT_URL", "CW_EMBED_URL"):
         app.setdefault(key, "https://" + HOST)
@@ -115,6 +121,13 @@ def settings(path):
         require(re.fullmatch("[0-9a-f]{64}", value), "Expected PrepareReservation local files")
         passwords[name] = value
     require(len(set(passwords.values())) == 9, "Database credentials must be distinct")
+    if "online" in conf:
+        online = load(home / conf["online"])
+        require(not db.endswith("_online") and set(online) == set(ONLINE_DOMAINS)
+                and all(isinstance(value, str) and re.fullmatch("[a-zA-Z0-9_-]{32,128}", value)
+                        for value in online.values()), "Expected four Online credentials from online/run.py")
+        passwords.update({"online_" + domain: value for domain, value in online.items()})
+        require(len(set(passwords.values())) == 13, "Online credentials must be distinct")
     nacos = conf["nacos"]
     require(nacos["username"] and nacos["password"], "Missing Nacos credentials")
     deps["Nacos"] = port(nacos.get("port", 18848))
@@ -150,6 +163,9 @@ def configure(domain, folder, rpc, inputs):
     name = "cw-" + domain
     jdbc = f"jdbc:postgresql://{HOST}:{deps['PostgreSQL']}/"
     cw["rpc"] = rpc
+    if domain in ONLINE_DOMAINS and "online_" + domain in passwords:
+        cw["online"] = {"enabled": True, "url": jdbc + db + "_online",
+                        "username": db + "_online_" + domain, "password": passwords["online_" + domain]}
     app.update(CW_DB_URL=jdbc + db, CW_DB_USER=db + "_" + domain, CW_DB_PASSWORD=passwords[domain])
     app["server"] = {"address": HOST, "port": PORTS[domain][0]}
     app["spring"] = {"application": {"name": name}, "flyway": {"enabled": False},
@@ -242,7 +258,14 @@ CALL_LOCK = threading.Lock()
 SUCCESS = re.compile(rb"domain rpc=([a-z]+[.][a-z]+) from=([a-z]+) id=[0-9a-f-]{36} ok")
 
 
-def diagnostics(name, stream):
+class Children(dict):
+    def __init__(self, trace):
+        super().__init__()
+        self.trace = trace
+        self.readers = []
+
+
+def diagnostics(name, stream, trace=None):
     # Arbitrary application logs may contain credentials. Only emit fixed categories, once each.
     hints = {b"psqlexception": "PostgreSQL", b"flywayexception": "schema", b"jedisexception": "Redis",
              b"nacosexception": "Nacos", b"mqclientexception": "RocketMQ", b"bindexception": "bind",
@@ -250,10 +273,15 @@ def diagnostics(name, stream):
              b"transactionexception": "Seata", b"outofmemoryerror": "JVM memory"}
     with stream:
         for raw in iter(lambda: stream.readline(8192), b""):
+            if trace and name in DOMAINS:
+                trace.receive(name, raw)
             match = SUCCESS.search(raw)
             if match and match[2].decode("ascii") in DOMAINS:
                 with CALL_LOCK:
                     CALLS[f"{match[2].decode('ascii')} -> {name} / {match[1].decode('ascii')}"] += 1
+            missing = re.search(rb"required a bean of type '(io\.cloudweave\.[\w.$]+)'", raw)
+            if missing:
+                print(f"{name} missing {missing[1].decode('ascii')}", file=sys.stderr, flush=True)
             for marker in list(hints):
                 if marker in raw.lower():
                     print(f"{name}: check {hints.pop(marker)}", file=sys.stderr, flush=True)
@@ -273,7 +301,9 @@ def spawn(children, name, folder, command, env):
     proc = subprocess.Popen(command, cwd=folder, env=env, stdin=subprocess.DEVNULL,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **options)
     children[name] = proc
-    threading.Thread(target=diagnostics, args=(name, proc.stdout), daemon=True).start()
+    reader = threading.Thread(target=diagnostics, args=(name, proc.stdout, children.trace), daemon=True)
+    reader.start()
+    children.readers.append(reader)
     print(f"Started {name} pid={proc.pid}", flush=True)
 
 
@@ -361,6 +391,11 @@ def run(args):
         require(not report.is_relative_to(ROOT) and not report.exists() and report.parent.is_dir(),
                 "Pick a new aggregate report file outside the checkout")
     marker = (args.stop_file or args.config.resolve().with_name("domains.stop")).resolve()
+    trace_file = getattr(args, "trace_report", None)
+    if trace_file:
+        trace_file = trace_file.resolve()
+        require(not trace_file.is_relative_to(ROOT) and trace_file.parent.is_dir() and not trace_file.exists()
+                and trace_file != marker and trace_file != report, "Pick a new private trace file outside the checkout")
     require(not marker.is_relative_to(ROOT) and marker.parent.is_dir() and not marker.exists(),
             "Stop marker exists or its location is invalid; use a new path outside the checkout")
     java, jars = preflight(inputs[-1], args.nginx)
@@ -370,10 +405,14 @@ def run(args):
         return
     with tempfile.TemporaryDirectory(prefix="cw-local-", dir=args.config.resolve().parent) as tmp:
         root = Path(tmp)
-        children = {}
+        trace = None
+        if trace_file:
+            from trace_sink import TraceWriter
+            trace = TraceWriter(trace_file, ROOT)
+        children = Children(trace)
 
         def gateway():
-            for sub in ("logs", "conf"):
+            for sub in ("logs", "conf", "temp"):
                 (root / sub).mkdir()
             for file in ("nginx.conf", "routes.conf"):
                 shutil.copyfile(HERE.parent / "edge" / file, root / "conf" / file)
@@ -388,6 +427,9 @@ def run(args):
                 folder = root / domain
                 folder.mkdir()
                 app = configure(domain, folder, rpc[domain], inputs)
+                if trace:
+                    app["logging"]["level"]["io.cloudweave.telemetry"] = "INFO"
+                    app["cw"]["observability"] = {"log-sample-rate": 1.0}
                 if report:
                     app["logging"]["level"]["io.cloudweave.transport.Channel"] = "DEBUG"
                 env = environment()
@@ -401,7 +443,14 @@ def run(args):
                 STOP.wait(0.6)
             supervise(children, args.timeout, gateway if args.nginx else None, marker)
         finally:
-            stop(children)
+            try:
+                stop(children)
+            finally:
+                for reader in children.readers:
+                    reader.join(timeout=1)
+                if trace:
+                    trace.close()
+                    print(f"Trace spans: saved={trace.written} dropped={trace.dropped}", flush=True)
             if report:
                 with CALL_LOCK, report.open("x", encoding="utf-8") as out:
                     json.dump({"completedRpc": dict(CALLS)}, out, indent=2, sort_keys=True)
@@ -411,6 +460,7 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rpc-report", type=Path, help="Write only successful RPC counts on shutdown")
+    parser.add_argument("--trace-report", type=Path, help="Collect up to 100000 sanitized spans as private JSON Lines")
     parser.add_argument("--config", type=Path, help="Path to an external local JSON configuration")
     parser.add_argument("--nginx", type=Path, help="Also manage this Nginx executable on 58900")
     parser.add_argument("--stop-file", type=Path, help="Stop when this file appears (default: domains.stop beside config)")

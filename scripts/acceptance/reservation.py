@@ -25,7 +25,7 @@ def audit(*args):
 
 def main():
     if (not __debug__ or os.getenv("CW_SOAK") != "isolated"
-            or os.getenv("CW_REHEARSAL_DB") not in ("cw_split87", "cw_accept87")
+            or os.getenv("CW_REHEARSAL_DB") not in ("cw_split87", "cw_accept87", "cw_schema_105final")
             or os.getenv("CW_TEST_URL") != "http://127.0.0.1:58900"):
         raise SystemExit("Only an isolated gateway on 127.0.0.1:58900 is supported.")
     checks = Checks(lambda: HTTPConnection("127.0.0.1", 58900, timeout=45),
@@ -53,7 +53,7 @@ def main():
         audit("restore", "line-a", marker[1])
     restored, _ = checks.chat(agent)
     print("PASS restored invocation", restored)
-    if os.getenv("CW_REHEARSAL_DB") == "cw_accept87":
+    if os.getenv("CW_REHEARSAL_DB") in ("cw_accept87", "cw_schema_105final"):
         for attempt in range(12):
             report = audit("report", "line-a")
             if " active=0 pending=0" in report:

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 105 一次能安全回退的 Online 分库</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f8;color:#21364a;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1030px;margin:auto;padding:24px 14px 42px}header,section{border-radius:18px;padding:clamp(18px,3vw,34px);margin-bottom:16px;background:white;border:1px solid #dce6ee}
+header{background:linear-gradient(120deg,#132944,#095862);color:#fff}header small{color:#8ce5db;font:700 13px monospace;letter-spacing:.14em}
+h1,h2,h3,p{margin:0 0 .6em}h1{font-size:clamp(25px,3.3vw,36px);line-height:1.45;margin-top:14px}
+h2{font-size:22px;color:#123d5a}h3{font-size:17px;margin-top:1.1em;color:#006c6b}p:last-child{margin-bottom:0}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}nav a{color:#fff;border:1px solid #68a3a8;border-radius:8px;padding:3px 12px;text-decoration:none}
+nav a:hover,nav a:focus{background:#125465}code,pre{font:14px/1.7 Consolas,monospace}code{color:#0a5364;overflow-wrap:anywhere}
+pre{padding:16px;background:#112744;color:#d3f3e9;border-radius:12px;overflow:auto}b{color:#006660}strong{font-weight:650}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #d6e5eb}
+th{background:#edf6f8}td:first-child{width:23%}li{margin-bottom:.35em}ol,ul{padding-left:1.45em}aside{background:#fff4dc;border-left:4px solid #c88826;padding:12px 16px;border-radius:8px;margin-top:14px}
+details{padding:10px 0;border-bottom:1px solid #deeaee}details p{padding:10px 14px;background:#edf8f5;border-radius:8px}summary{cursor:pointer;font-weight:650;color:#175275}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid div{background:#f1f7fa;border:1px solid #dae7ee;border-radius:12px;padding:14px}
+.grid b{display:block}svg{display:block;width:100%;min-width:690px;font:15px system-ui,"Microsoft YaHei";fill:#132d47}svg .sub{font-size:13px;fill:#48657b}
+@media(max-width:650px){.grid{grid-template-columns:1fr}td,th{padding:8px}td:first-child{width:26%}}
+@media print{nav{display:none}main{padding:0}header,section{break-inside:avoid}pre{white-space:pre-wrap}details>p{display:block!important}}
+</style></head>
+<body><main>
+<header><small>CLOUDWEAVE / 105 · POSTGRESQL</small>
+<h1>工单助手答完以后，正文应该放在哪？</h1>
+<p>模型断路状态、知识库限额和历史答案高频读写。把适合独立提交的部分放进第二个数据库，同时让执行状态、账务和审批保持原来的事务约束。</p>
+<nav><a href="#split">数据归属</a><a href="#story">一次工单</a><a href="#hands">实操</a><a href="#undo">故障回退</a><a href="#test">验收</a><a href="#talk">面试</a></nav></header>
+<section id="split"><h2>01　两座业务库，四类 Online 数据</h2>
+<p>这里的“独立”可用 <code>select current_database(), current_user</code> 验证。两个 PostgreSQL 数据库有不同名称、登录角色和连接池。本机演练共用一个 PostgreSQL 实例，实例失效会同时影响两库。另两份 Seata TCC 预留库维持原样。</p>
+<div class="scroll"><svg viewBox="0 0 940 330" role="img" aria-labelledby="schema-title">
+<title id="schema-title">七域通过主连接池访问原业务库，运行、模型、工具和知识域另有独立 Online 连接池。数据库间不直接通信。</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#367894"/></marker></defs>
+<g fill="#f1f7fa" stroke="#bbd8e5"><rect x="8" y="18" width="228" height="86" rx="12"/><rect x="8" y="175" width="228" height="102" rx="12"/></g>
+<g text-anchor="middle"><text x="122" y="53">身份 · 工作台 · 评测</text><text x="122" y="79" class="sub">只收到本域原库凭据</text>
+<text x="122" y="211">运行 · 模型 · 工具 · 知识</text><text x="122" y="239" class="sub">每个进程再领一份 Online 凭据</text></g>
+<g stroke="#367894" stroke-width="2" fill="none" marker-end="url(#arrow)"><path d="M236 61 H349"/><path d="M236 196 H274 V85 H349"/>
+<path d="M236 241 H349"/><path d="M539 73 H626"/><path d="M539 241 H626"/></g>
+<g fill="#dce9fc" stroke="#94b5dc"><rect x="350" y="33" width="188" height="80" rx="13"/><rect x="627" y="6" width="302" height="135" rx="13"/></g>
+<g fill="#def5ed" stroke="#86cdbc"><rect x="350" y="197" width="188" height="88" rx="13"/><rect x="627" y="161" width="302" height="162" rx="13"/></g>
+<g text-anchor="middle"><text x="444" y="64">主连接池</text><text x="444" y="89" class="sub">Spring 管理原业务事务</text><text x="444" y="231">OnlineStore</text><text x="444" y="256" class="sub">独立 Hikari 与本地事务</text></g>
+<g><text x="648" y="35" font-weight="700">业务库 · cw_…</text><text x="648" y="66">会话、任务、事件序号和状态</text><text x="648" y="91">账务、审批、权限、已发布规格</text><text x="648" y="116" class="sub">删除事件与清理请求同事务</text>
+<text x="648" y="192" font-weight="700">Online 库 · cw_…_online</text><text x="648" y="223">断路器状态、知识库用量窗口</text><text x="648" y="249">已归档的答案片段、发布快照</text><text x="648" y="277" class="sub">应用持有独立 JDBC 连接</text><text x="648" y="299" class="sub">无 FDW、dblink、跨库外键</text></g>
+</svg></div>
+<div class="scroll"><table><thead><tr><th>Online 表</th><th>应用权限</th><th>为什么这样切</th></tr></thead><tbody>
+<tr><td><code>cw_breaker</code></td><td>运行、模型、工具、知识均可读、新增、更新</td><td>整表接管。不同进程共同观察故障代次和半开探测租约。原表冻结，服务不能重置旧计数。</td></tr>
+<tr><td><code>cw_library_charge</code></td><td>仅知识域可读、写入、删除</td><td>整表接管。清理使用 <code>FOR UPDATE SKIP LOCKED</code>，单独给 id 列锁权限，触发器拒绝实际改号。</td></tr>
+<tr><td><code>cw_event_body</code></td><td>仅运行域可读、写入、删除</td><td>主键为 <code>(run_id, seq)</code>。已归档片段以这里的正文为准。原事件保留类型、顺序和指针，恢复前必须找到唯一原文。</td></tr>
+<tr><td><code>cw_release_snapshot</code></td><td>仅运行域可读、写入、删除</td><td>已发布且不可变的规格副本，按项目、发布版本与 Agent 标识精确查找。授权仍按现有流程判断。</td></tr>
+</tbody></table></div>
+<aside>角色限制到服务和表。四个服务共享断路状态，属于明确保留的共享基础设施。当前保留原库 <code>cw_run</code>、<code>cw_event</code> 和主账本，也保留原表的受控读权限用于核对。旧表内容会过时，不能当作在线查询结果。</aside>
+</section>
+<section id="story"><h2>02　专线工单的一次请求如何落库</h2>
+<ol><li><b>用户查询工单。</b> 原业务库验证身份、项目和 Agent 版本。运行域按发布 ID 读取固定规格，快照不存在时由原发布路径获取。相同主键写入不同规格会被拒绝。</li>
+<li><b>知识库检索。</b> 主库按项目加锁并读取配置。一个问题如果同时查“线路”和“合同”，同一 Online 事务去重并按名称排序预留。第二个库超过 RPM，第一笔一起回滚。索引容量仍根据原库有效分块计算。</li>
+<li><b>模型连续超时。</b> 四个域读同一断路记录。故障代次递增，旧请求晚到的成功回调不能把新故障清零。冷却到期后，只有一条请求拿到半开探测资格，探测租约为 110 秒。</li>
+<li><b>用户看到答案。</b> 活跃流仍写原事件表，保持和运行状态的本地事务。终态任务由运行域锁定，最多取 100 条 <code>answer.delta</code>，在 Online 插入并核对原文，再让受限函数把对应事件改为 <code>{"_cw_online_v1":true}</code>。历史回放按页批量取回正文。缺少正文返回 <code>503 ANSWER_UNAVAILABLE</code>，避免把指针发给用户。</li>
+<li><b>用户要求遗忘。</b> 删除答案片段时，原库触发器在同一事务写入 <code>cw_online_guard.cw_event_erasure</code>，按任务 ID 合并。运行域每次消费最多 32 个任务。删 Online 失败，原库清理请求随事务回滚，留给下次。无指针的普通答案也发清理请求，覆盖已写 Online、主库更新中途失败的情况。</li></ol>
+<div class="grid"><div><b>为何不用一个 @Transactional？</b>Spring 默认事务管理器只管原连接。OnlineStore 内部绑定自己的 JdbcTemplate 与事务模板。主库后续出错，已提交的检索预留仍占用最多 60 秒的活动窗口，2 分钟后的记录进入清理范围。提交结果不明时不要盲目重放。</div>
+<div><b>哪些原子性可以承诺？</b>多知识库一次预留、主库删除与清理请求各自原子。归档按主键重试并核对内容，跨库清理最终一致。Seata 预留业务照旧，不能据此宣称任意跨库写都有全局回滚。</div></div>
+</section>
+<section id="hands"><h2>03　先跑独立演练，再切应用</h2>
+<h3>准备环境</h3>
+<p>在仓库根目录执行。准备 JDK 21、Python 3、本机 PostgreSQL 16 和可信的 PostgreSQL JDBC 42.7.x。通过外部私密文件或进程环境提供 <code>CW_DB_USER</code>、<code>CW_DB_PASSWORD</code> 和 <code>CW_DB_PORT</code>，端口默认 58487。切换账号需有建库、建角色和修改 V42 对象的权限。业务进程仅使用受限账号。</p>
+<p>下例 PowerShell 中 <code>$driver</code> 指向 JDBC JAR，<code>$boot</code> 指向含 Flyway 的原 CloudWeave 可执行 JAR。<code>$private</code> 是已限制访问、位于仓库外的目录。脚本只连接 127.0.0.1。</p>
+<pre>python -B deploy/domains/online/rehearse.py cw_schema_105demo `
+  --private "$private/first-rehearsal" --jar $boot --driver $driver</pre>
+<p>该命令需要从未使用过的演练库名和私密子目录，自动创建一对数据库、角色与合成数据，故意制造失败并断言恢复。末尾应见 <code>PASS synthetic handoff</code>。演练结束停在 RETURNED，保留库用于检查。不要把此命令指向已有业务库。</p>
+<h3>已有 V42 七域演练库接管</h3>
+<ol><li>先备份并确认恢复办法，关入口、排空任务，停七个应用、调度和数据库客户端。迁移检查两库连接，不会自动踢掉会话。若要刷新七域账号权限，先在未切换时用原工具完成。</li>
+<li>将下例库名改成原业务库名。首次 <code>activate</code> 会新建 Online 库和私密四角色文件。后续使用同一个文件，保管方式同数据库密码。两次命令都要成功。</li></ol>
+<pre>$db = "cw_example"
+$params = @($db, "--roles", "$private/online.json", "--driver", $driver)
+python -B deploy/domains/online/run.py activate @params
+python -B deploy/domains/online/run.py verify @params</pre>
+<p>预期 <code>state=ACTIVE roles=4 sourceFrozen=true</code>。在外部 <code>local.json</code> 顶层新增 <code>"online":"online.json"</code>，与 <code>database</code>、<code>roles</code> 同级。文件相对 local.json 解析。按原七域方式启动，启动器给四个域各发自己的凭据。主库已冻结却漏配时，客户端会拒绝启动。</p>
+<pre>python -B deploy/domains/local/run.py --config "$private/local.json" --check
+python -B deploy/domains/local/run.py --config "$private/local.json" --nginx $nginx</pre>
+<p>运行前还需按 <a href="98-start.html">七域启动说明</a> 准备全部依赖。<code>--check</code> 仅检查配置、构建产物和端口，数据库归属检查发生在真实 JVM 启动时。四个域的 <code>cw.online.pool-size</code> 默认各 4，支持 1 至 16。这里给出的数值用于本机演练，尚无容量结论。</p>
+</section>
+<section id="undo"><h2>04　停写、对账和回退</h2>
+<p>迁移程序在主库获得与七域切换工具共用的 advisory lock。它先给旧表加禁止写入的触发器，提交后才复制。每次按 512 条搬运，按主键排序逐行比较完整字段，并核对自增序列的下一值。最后在同一个 Online 事务开放授权并切换状态。任何时点都避免两边同时接受业务写入。</p>
+<div class="scroll"><table><thead><tr><th>状态</th><th>此时允许什么</th><th>中断时怎么处理</th></tr></thead><tbody>
+<tr><td>PREPARED</td><td>已建目标库，未开放业务写入。</td><td>保持停机。已有主库写保护时可重试 activate 或执行 rollback。若刚建库就中断且没有所有权标识，工具拒绝接管，需先核实空库和权限。</td></tr>
+<tr><td>ACTIVE</td><td>新库持有在线状态，原表写入被拒。重复 activate 不会重抄旧表。</td><td>服务异常先检查账号、池和主库写保护。启用期间原七域布局工具的 migrate、refresh、rollback 都会拒绝，verify 仍可用。</td></tr>
+<tr><td>RETURNING</td><td>撤销 Online 业务权限。恢复正文期间，新指针写入会被拒。保持所有业务客户端停机。</td><td>缺正文先从可信备份核对并恢复对应键，再重跑 restore-events。禁止凭空补内容、直接删除指针或重开服务。</td></tr>
+<tr><td>RETURNED</td><td>主库重新持有在线状态。派生正文与规格副本已清空，旧库自增号不倒退。</td><td>去掉 local.json 里的 online 配置再启动。新库与账号保留但已撤销业务表访问。重复 rollback 不会覆盖随后在主库写入的数据。</td></tr>
+</tbody></table></div>
+<h3>实际回退命令</h3>
+<p>完成备份后，再次排空并停掉所有客户端。以下命令复用上节 <code>$params</code>。第一条命令一旦开始，整个过程应继续到 RETURNED，不能把中间状态作为可运行版本。</p>
+<pre>python -B deploy/domains/online/run.py restore-events @params --batch-size 128
+# 确认 PASS 且 remaining=0。遇到任何失败都应停下查证。
+python -B deploy/domains/online/run.py rollback @params
+python -B deploy/domains/online/run.py verify @params</pre>
+<p>恢复工具按 <code>(run_id uuid, seq integer)</code> 向前扫描，默认每批 128 条，可设 1～1000。只处理 <code>kind='answer.delta'</code> 且精确匹配标记的 JSON 对象，遇到异常标记、缺正文或内容不匹配即停止。每批核对原库写入的 JSONB、更新数量与目标主键，提交完毕才释放正文行锁。</p>
+<p>补齐故障后重试会跳过已还原的批次。完成恢复时仍保留 Online 原件供核对，运行 rollback 后才清空正文与发布快照。若还有任何未解引用的答案片段，直接 rollback 将失败。迁移期间不要同时操作数据库，尤其禁止人工关闭触发器或绕过权限。</p>
+<aside>接管或回退会重写接收端的断路记录与额度窗口。停写时间取决于数据量、索引和日志吞吐。这个阶段没有零停机迁移、主从切换、异地容灾或容量压测结论。</aside>
+</section>
+<section id="test"><h2>05　用失败路径验收</h2>
+<p>本阶段在本机 PostgreSQL 16.15、JDK 21、JDBC 42.7.14 下使用合成数据。<code>rehearse.py</code> 的全新 <code>cw_schema_105d</code> 演练共走了 23 个命令步骤，包含 7 次预期拒绝。独立空白库 <code>cw_schema_105final</code> 另做了接管和权限复核。</p>
+<div class="scroll"><table><thead><tr><th>场景</th><th>验收依据</th></tr></thead><tbody>
+<tr><td>原有权限体系</td><td>激活后及回退后均通过 8 个分区、13 个原始触发器、21 个例程、4 张 RLS 表和原七域账号的 82 表授权检查。新增 Online 角色单独校验。评测域对事件只保留写入。</td></tr>
+<tr><td>状态迁移</td><td>主库断路代次 5、微秒时间戳完整迁入。运行域写到代次 6，工具域能读到。额度 ID 2 已被删除，下一条仍为 3。两条额度合计 68，回退后主库再加 10 得 78。</td></tr>
+<tr><td>权限和删除</td><td>旧表写入返回 SQLSTATE 55000，越权访问正文或改动额度 ID 返回 42501。运行中、已遗忘、原文不符、重复指针、非答案事件均不能被归档。一个任务删除多条片段只产生一条清理请求，撤销事务后事件和队列一致。</td></tr>
+<tr><td>恢复中断</td><td>3 条指针，故意缺第 2 条正文。每批 1 条，第一批提交后停止。中间尝试 rollback、activate 及新建指针均失败。补齐原件后恢复 2 条，再次运行恢复 0 条。包含换行、中文、嵌套数组的 JSON 与非目标事件通过检查。归还后派生副本为 0。</td></tr>
+<tr><td>Java 事务边界</td><td>当前 Maven 工程独立编译复核。server 中两个测试类共 4 项，domain-boot 中 2 项，全部通过且未跳过。包括跨角色半开探测、Online 故障不回落、第二个知识库拒绝整笔撤销、主库回滚已提交的 Online 预留仍存在。</td></tr>
+<tr><td>启动器隔离</td><td><code>deploy/domains/local/test_local.py</code> 共 11 项通过。检查每个进程只拿自己的 Online 密码，拒绝缺角色、重复密码或把管理库密码重新用于 Online。</td></tr>
+</tbody></table></div>
+<details><summary>如何复跑 6 项 Java 专项测试？</summary>
+<p>只在独立的、已激活的 <code>cw_schema_105…</code> 合成库运行。先把 <code>CW_ONLINE_TEST_DB</code> 设为其原库名，再从仓库外私密文件注入原库 <code>CW_KNOWLEDGE_DB_PASSWORD</code> 和 Online 的 <code>CW_ONLINE_RUNTIME_PASSWORD</code>、<code>CW_ONLINE_TOOL_PASSWORD</code>、<code>CW_ONLINE_KNOWLEDGE_PASSWORD</code>。测试会写入随机项目名。没有启用演练库时，涉及真实数据库的测试会跳过，要看报告中的 Skipped。</p>
+<pre>mvn -f server/pom.xml "-Dtest=OnlineCircuitTest,OnlineLibraryBudgetTest" test
+mvn -pl services/domain-boot -am "-Dtest=OnlineDataTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
+python -B -m unittest discover -s deploy/domains/local -p test_local.py</pre>
+</details>
+<h3>代码阅读路线</h3>
+<ul><li><code>deploy/domains/online/OnlineCutover.java</code> 先读 activate、beginReturn、rollback，再读 copyAndCompare。配合 <code>online.sql</code> 和 <code>freeze.sql</code> 核对权限。</li>
+<li><code>services/domain-boot/.../transport/OnlineData.java</code> 观察私有连接池如何避免覆盖 Spring 主事务管理器。沿 OnlineStore 看 CircuitBreaker 与 LibraryBudget。</li>
+<li><code>services/runtime/src/business/.../runtime/AnswerArchive.java</code> 和 <code>deploy/domains/online/RestoreEvents.java</code> 对照看目标先提交、源库后更新和反向恢复。用 Rehearsal.java 的 repair 理解为何保留原件。</li></ul>
+</section>
+<section id="talk"><h2>06　面试官继续追问</h2>
+<details open><summary>上了独立 Online 库，主库停机还能继续接新请求吗？</summary><p>不能。鉴权、任务创建、主账本和事件推进还在原业务库。当前把断路状态和检索窗口独立提交，并能分开存放历史答案与规格。要承诺主库失效时仍能服务，需要另行设计可用的授权快照、任务写入与恢复机制，并做故障演练。</p></details>
+<details><summary>为什么不一次迁走整个 cw_event？</summary><p>原表和任务有外键，事件序号、状态推进和业务提交有关。直接拆开会遇到状态提交但事件丢失的问题。先把不再变化的答案片段移出，保留事件顺序，归档失败仍能读取原文。已有指针却读不到正文时明确报错。</p></details>
+<details><summary>如果正文已经写入，主库更新失败怎么办？</summary><p>同一主键重试时比较原文，完全一致才继续。若用户恰好遗忘会话，原事件删除触发清理请求，覆盖还没变成指针的片段。清理由运行域重试，不能把异步处理中说成所有副本已立即消失。</p></details>
+<details><summary>怎样证明回退不是只改开关？</summary><p>用 3 条片段缺第 2 条的反例。只改开关会让旧程序拿到指针。这里先撤权、锁住新归档、逐批恢复并复核。补齐后再执行返回 0，原库计数从 68 增至 78，重复回退也不会覆盖新增记录。</p></details>
+</section><section><h2>通过 Nginx 验证真实回放</h2><p>本机使用空白 cw_schema_105final、独立 Online 和两个 TCC 账本。scripts/acceptance/online.py 经 58900 发布助手、创建用户、调用模型替身。ArchiveAudit.java 只读取该次演练的行数。迁移后有 1 份版本、2 个指针、2 段正文，回放顺序与内容一致，另一个用户被拒绝。删除会话后主库指针、Online 正文、擦除待办全部为 0。擦除是异步操作。</p><p>归档与工作流遗忘均先锁运行行，再动事件。即使首次复制后主事务失败，删除原文仍会触发清理。每轮最多搬 1 次运行的 100 个事件，处理 32 个擦除请求。持续积压需要监控，尚未测量吞吐。</p></section></main></body></html>

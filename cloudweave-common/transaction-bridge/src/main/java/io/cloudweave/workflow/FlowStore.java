@@ -286,14 +286,15 @@ insert into cw_flow_point(flow_id,seq,node,kind,branch,content,reviewer,note) va
 
     void erase(Row row) {
         if (row.active()) throw Fault.conflict("请先终止流程");
-        db.update(
-                "delete from cw_event where run_id in (select id from cw_run where flow_id=?)",
-                row.id);
+        // Archive and erasure both lock the parent run before any child event.
         db.update(
                 """
 update cw_run set forgotten_at=clock_timestamp(),request='{}',answer=null,citations='[]',context_sources='[]',
 error=null,context_trace=null,memory_eligible=false where flow_id=?
 """,
+                row.id);
+        db.update(
+                "delete from cw_event where run_id in (select id from cw_run where flow_id=?)",
                 row.id);
         db.update("update cw_flow_point set content=null,note=null where flow_id=?", row.id);
         db.update("update cw_flow_effect set body=null where flow_id=?", row.id);

@@ -106,6 +106,7 @@ public class Cutover {
                 try {
                     exec("set local lock_timeout='5s'");
                     exec("select pg_advisory_xact_lock(hashtext(current_database()), 89)");
+                    requireOnlineReturned();
                     checkMarker();
                     projections(false);
                     candidateGuard();
@@ -161,12 +162,19 @@ public class Cutover {
         require(list("select s from (select distinct kind s from public.cw_resource) k where s not in ("
                 + String.join(",", KINDS.values()) + ")").isEmpty(), "Unknown registry kinds");
     }
+    // Use the same advisory lock as OnlineCutover. The layout is part of its rollback contract.
+    static void requireOnlineReturned() throws SQLException {
+        require("t".equals(scalar("select to_regnamespace('cw_online_guard') is null")),
+                "Complete the Online rollback before changing the domain layout");
+    }
+
     static void handoff(boolean reverse) throws Exception {
         conn.setAutoCommit(false);
         try {
             exec("set local lock_timeout='5s'");
             exec("set local search_path=pg_catalog,public,pg_temp");
             exec("select pg_advisory_xact_lock(hashtext(current_database()), 89)");
+            requireOnlineReturned();
             require(list("select pid from pg_stat_activity where datname=current_database() and pid<>pg_backend_pid()"
                     + " and backend_type='client backend'").isEmpty(), "Stop applications; migrate an offline copy");
             if (reverse) checkMarker();
