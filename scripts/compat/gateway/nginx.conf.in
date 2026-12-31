@@ -1,0 +1,43 @@
+# Local compatibility probe only. Do not use this synthetic upstream as a deployment file.
+daemon off;
+master_process off;
+worker_processes 1;
+pid logs/gateway.pid;
+error_log logs/error.log warn;
+
+events { worker_connections 64; }
+
+http {
+    access_log off;
+    upstream probe {
+        server 127.0.0.1:@PRIMARY@;
+        server 127.0.0.1:@BACKUP@ backup;
+    }
+
+    server {
+        listen 127.0.0.1:@EDGE@;
+        server_tokens off;
+        location / { return 404; }
+
+        location ^~ /v1/ {
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+            proxy_set_header Host $http_host;
+            # This fixture only forwards the headers required for the runtime API.
+            # External clients may never select a Seata transaction or an internal identity.
+            proxy_pass_request_headers off;
+            proxy_set_header Authorization $http_authorization;
+            proxy_set_header Content-Type $http_content_type;
+            proxy_set_header Accept $http_accept;
+            proxy_set_header Idempotency-Key $http_idempotency_key;
+            proxy_set_header Last-Event-ID $http_last_event_id;
+            proxy_set_header X-Request-ID $request_id;
+            add_header X-Request-ID $request_id always;
+            proxy_next_upstream off;
+            proxy_buffering off;
+            proxy_connect_timeout 2s;
+            proxy_read_timeout 10s;
+            proxy_pass http://probe;
+        }
+    }
+}

@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package io.cloudweave.parser.v1;
+option java_package = "io.cloudweave.parser.v1";
+option java_multiple_files = true;
+
+// Internal, synchronous extraction only. No URLs, credentials or database handles.
+service DocumentParser {
+  rpc Parse(ParseRequest) returns (ParseResult);
+}
+
+message ParseRequest {
+  string job_id = 1;
+  bytes body = 2;
+  bytes sha256 = 3;
+  string media_type = 4;
+  string policy_version = 5;
+  uint32 max_output_bytes = 6;
+  // Time budget travels as a gRPC deadline, not a client-selected wall clock.
+}
+
+message ParseResult {
+  string job_id = 1;
+  bytes sha256 = 2;
+  string engine_version = 3;
+  repeated Block blocks = 4;
+  repeated string warnings = 5;
+  string policy_version = 6;
+}
+
+message Block {
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    HEADING = 1;
+    PARAGRAPH = 2;
+    TABLE = 3;
+  }
+  uint32 ordinal = 1; // 1-based in reading order.
+  Kind kind = 2;
+  string text = 3;
+  optional uint32 page = 4; // 1-based when stable page information exists.
+  repeated string section = 5;
+  repeated TableRow rows = 6;
+}
+
+message TableRow {
+  repeated string cells = 1;
+  bool header = 2;
+}

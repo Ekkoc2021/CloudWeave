@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package io.cloudweave.probe.v1;
+option java_multiple_files = true;
+option java_package = "io.cloudweave.probe.v1";
+
+service RuntimeProbe {
+  rpc Inspect(ProbeRequest) returns (ProbeReceipt);
+  rpc Generate(ProbeRequest) returns (stream Delta);
+}
+
+message ProbeRequest {
+  string run_id = 1;
+  enum Scenario {
+    NORMAL = 0;
+    FAIL_AFTER_FIRST = 1;
+    WAIT_FOR_CANCEL = 2;
+  }
+  Scenario scenario = 2;
+}
+
+message ProbeReceipt {
+  string run_id = 1;
+  int64 provider_pid = 2;
+  string trace_id = 3;
+  bool cancelled = 4;
+  string probe_xid = 5;
+  bool tcc = 6;
+  int64 thread_id = 7;
+}
+
+message Delta {
+  string run_id = 1;
+  int32 sequence = 2;
+  enum Kind {
+    UNKNOWN = 0;
+    EXECUTION = 1;
+    ANSWER = 2;
+  }
+  Kind kind = 3;
+  string text = 4;
+}

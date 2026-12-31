@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.cloudweave.compat.data.DocumentMapper">
+    <!-- Both branches must filter the full authorization scope before ranking and LIMIT. -->
+    <sql id="allowed">
+        d.tenant = #{scope.tenant} and d.project = #{scope.project} and d.active
+        and jsonb_exists(#{scope.basesJson}::jsonb, d.kb)
+        and jsonb_exists(#{scope.documentsJson}::jsonb, d.kb || '/' || d.document_key)
+    </sql>
+
+    <select id="lexical" resultType="java.util.UUID">
+        select d.id
+          from probe_document d cross join to_tsquery('simple', #{terms}) q
+         where <include refid="allowed"/> and to_tsvector('simple', d.title) @@ q
+         order by ts_rank_cd(to_tsvector('simple', d.title), q) desc, d.id
+         limit #{k}
+    </select>
+
+    <select id="vector" resultType="java.util.UUID">
+        select d.id
+          from probe_document d join probe_embedding e on e.id = d.id
+         where <include refid="allowed"/>
+         order by e.embedding operator(public.&lt;=&gt;) #{needle}::public.vector, d.id
+         limit #{k}
+    </select>
+</mapper>
