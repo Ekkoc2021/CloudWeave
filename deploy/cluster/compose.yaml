@@ -1,0 +1,102 @@
+name: cloudweave-cluster
+
+# Only the application layer. PostgreSQL, Redis and RocketMQ are supplied by the deployment.
+x-env: &env
+  CW_BIND: 0.0.0.0
+  CW_PORT: "8186"
+  SPRING_CONFIG_IMPORT: file:/run/cw/cluster.yml
+  SPRING_FLYWAY_ENABLED: "false"
+  JAVA_TOOL_OPTIONS: "-Duser.home=/tmp -XX:ActiveProcessorCount=2 -XX:MaxRAMPercentage=60"
+x-app: &app
+  image: ${CW_APP_IMAGE:-cloudweave:cluster}
+  init: true
+  restart: unless-stopped
+  read_only: true
+  user: "65532:65532"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:rw,nosuid,nodev,size=128m"]
+  mem_limit: 1024m
+  stop_grace_period: 90s
+  volumes:
+    - type: bind
+      source: ${CW_CONFIG_FILE:-./cluster.local.yml}
+      target: /run/cw/cluster.yml
+      read_only: true
+      bind:
+        create_host_path: false
+    - ./ready.sh:/opt/cloudweave/ready.sh:ro
+  healthcheck:
+    test: ["CMD", "bash", "/opt/cloudweave/ready.sh"]
+    start_period: 80s
+    interval: 10s
+    timeout: 4s
+    retries: 4
+x-ready: &ready
+  console:
+    condition: service_healthy
+
+services:
+  console:
+    <<: *app
+    environment:
+      <<: *env
+      CW_NODE_ROLES: CONSOLE
+      # Only control-plane replicas migrate. Flyway serializes migrations.
+      SPRING_FLYWAY_ENABLED: "${CW_CONSOLE_MIGRATE:-true}"
+  api:
+    <<: *app
+    deploy: {replicas: 2}
+    depends_on: *ready
+    environment:
+      <<: *env
+      CW_NODE_ROLES: API
+  online:
+    <<: *app
+    depends_on: *ready
+    deploy: {replicas: 2}
+    environment:
+      <<: *env
+      CW_NODE_ROLES: RUN
+      CW_NODE_LANE: ONLINE
+      CW_WORKERS: "${CW_ONLINE_WORKERS:-6}"
+  assessment:
+    <<: *app
+    depends_on: *ready
+    environment:
+      <<: *env
+      CW_NODE_ROLES: RUN
+      CW_NODE_LANE: ASSESSMENT
+      CW_WORKERS: "${CW_ASSESSMENT_WORKERS:-2}"
+  evaluation:
+    <<: *app
+    depends_on: *ready
+    environment:
+      <<: *env
+      CW_NODE_ROLES: EVAL
+  ingest:
+    <<: *app
+    depends_on: *ready
+    environment:
+      <<: *env
+      CW_NODE_ROLES: INGEST
+  operations:
+    <<: *app
+    depends_on: *ready
+    environment:
+      <<: *env
+      CW_NODE_ROLES: OPERATIONS,WORKFLOW
+  gateway:
+    image: ${CW_NGINX_IMAGE:-nginx:1.28-alpine}
+    restart: unless-stopped
+    ports:
+      - "${CW_GATEWAY_BIND:-127.0.0.1}:${CW_GATEWAY_PORT:-8186}:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      console:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      online:
+        condition: service_healthy

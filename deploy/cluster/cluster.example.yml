@@ -1,0 +1,45 @@
+# Copy to cluster.local.yml. This is shared by all application containers.
+# Bind to a writable PostgreSQL primary. Use a dedicated database per environment.
+CW_DB_URL: "jdbc:postgresql://pg-primary.internal:5432/cloudweave?targetServerType=primary&connectTimeout=3"
+CW_DB_USER: "cloudweave"
+CW_DB_PASSWORD: ""
+CW_DB_POOL: 8
+CW_DB_IDLE: 1
+# Set only for a new installation. Delete after creating the first platform administrator.
+CW_SETUP_TOKEN: ""
+# Retain the exact keys and tokens of the environment you are upgrading.
+CW_MFA_KEY: ""
+CW_ADMIN_TOKEN: ""
+CW_USER_TOKEN: ""
+CW_SECOND_TOKEN: ""
+CW_CHAT_KEY: ""
+CW_EMBED_KEY: ""
+# Environment-specific. Do not reuse across databases, test and production.
+CW_CLUSTER_NAMESPACE: "cw-line-dev"
+
+cw:
+  node:
+    report: true
+    report-ms: 60000
+  redis:
+    host: "redis-primary.internal"
+    port: 6379
+    username: "default"
+    password: ""
+    tls: true
+    ingress-qps: 60
+    projects:
+      line-a: 30
+      line-b: 10
+  rocket:
+    nameserver: "mq-namesrv.internal:9876"
+    tls: true
+    attempts: 8
+    batch: 10
+    poll-ms: 500
+  # Reconciliation intervals, NOT delivery guarantees. Keep evaluation cursor polling bounded.
+  ingest-poll-ms: 5000
+  evaluation:
+    tick-ms: 1000
+  events:
+    notify-enabled: false
