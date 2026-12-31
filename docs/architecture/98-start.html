@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>98 · 七个服务的本机启动与故障定位 | CloudWeave</title>
+<style>
+:root{--ink:#173348;--muted:#496579;--line:#d6e3ea;--teal:#00695f;--navy:#102f43}
+*{box-sizing:border-box}body{margin:0;background:#eef4f6;color:var(--ink);font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1060px,100%);margin:auto;padding:20px}header,section{border:1px solid var(--line);border-radius:16px;background:white;margin-bottom:18px;padding:clamp(16px,3vw,32px)}
+header{background:linear-gradient(120deg,#112e47,#11545d);color:white}header small{letter-spacing:.12em;color:#98f3dc}header p{max-width:800px;color:#e2f3f7}
+h1,h2,h3{line-height:1.4;margin:0 0 12px}h1{font-size:clamp(25px,4vw,38px);margin-top:10px}h2{font-size:24px}h3{font-size:18px;margin-top:22px}
+nav,.flow{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}nav{padding:0 6px 17px}a{color:var(--teal);text-underline-offset:4px}p{margin:8px 0 13px}
+.flow{gap:8px;color:#a1f6df}.flow strong{border:1px solid #66989d;color:white;border-radius:7px;padding:6px 12px}
+.scroll,pre{overflow:auto}table{border-collapse:collapse;width:100%;min-width:620px;text-align:left}th,td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}th{background:#eff6f8}
+code,pre{font:14px/1.65 Consolas,"Microsoft YaHei",monospace}code{color:#075d61;overflow-wrap:anywhere}pre{background:var(--navy);color:#effafa;padding:16px;border-radius:10px;tab-size:2}
+aside{margin:15px 0;padding:14px 18px;border-left:4px solid var(--teal);background:#ecf8f5}.warning{background:#fff5e2;border-color:#c17b12}li{margin:5px 0}
+summary{cursor:pointer;font-weight:650;color:var(--teal)}details{border-top:1px solid var(--line);padding:12px 0}footer{text-align:center;color:var(--muted);padding:0 0 20px}
+@media(max-width:640px){main{padding:9px}h2{font-size:21px}.flow{font-size:14px}pre{font-size:13px}ul,ol{padding-left:21px}}
+@media print{body{background:white}main{padding:0}header,header p,header small,.flow strong,pre{color:#111;background:white}pre{white-space:pre-wrap;overflow-wrap:anywhere}table{min-width:0}.scroll{overflow:visible}tr,h2,h3,aside{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main id="top">
+<header>
+<small>CLOUDWEAVE　/　98　/　本机运行手册</small>
+<h1>七个服务如何一起启动，在哪一层查错</h1>
+<p>从一份独立的空库起步，经过角色校验、进程启动和只读请求，验证 Studio 能否通过 Nacos 找到 IAM 并完成鉴权。已经准备好数据的环境可从配置检查开始。</p>
+<div class="flow" aria-label="只读验证链路"><strong>客户端</strong> → <strong>Nginx · 58900</strong> → <strong>Studio · 58902</strong> → <strong>IAM · tri 58911</strong></div>
+</header>
+<nav aria-label="章节"><a href="#ports">端口与依赖</a><a href="#db">准备数据库</a><a href="#settings">外部配置</a><a href="#start">启动与停止</a><a href="#probe">只读联调</a><a href="#debug">排查</a><a href="#qa">审查与自测</a><a href="#interview">面试</a></nav>
+
+<section id="ports">
+<h2>01　先明确哪些进程由谁管理</h2>
+<p><a href="../../deploy/domains/local/run.py">run.py</a> 前台托管七个独立 JVM。已有本机网关时保留它，传入 <code>--nginx</code> 才会额外管理一个前台 Nginx。PostgreSQL、Redis、RocketMQ、Nacos 和 Seata TC 由本机环境提供。全部使用专用的开发实例和测试数据。</p>
+<div class="scroll"><table>
+<thead><tr><th>域</th><th>HTTP</th><th>Triple</th><th>检查重点</th></tr></thead>
+<tbody>
+<tr><td>iam</td><td>58901</td><td>58911</td><td>身份解析、运维任务与消息投递</td></tr>
+<tr><td>studio</td><td>58902</td><td>58912</td><td>应用目录、发布、前端静态资源</td></tr>
+<tr><td>runtime</td><td>58903</td><td>58913</td><td>运行、工作流、并发槽位库 cw_msr</td></tr>
+<tr><td>model</td><td>58904</td><td>58914</td><td>模型调用、预算预留库 cw_msm</td></tr>
+<tr><td>knowledge</td><td>58905</td><td>58915</td><td>检索、摄入任务</td></tr>
+<tr><td>tool</td><td>58906</td><td>58916</td><td>工具调用与审批</td></tr>
+<tr><td>evaluation</td><td>58907</td><td>58917</td><td>评测计划与执行</td></tr>
+</tbody></table></div>
+<h3>运行前的准备</h3>
+<ul>
+<li>使用 JDK 21、Maven 3.9.x、Python 3.10 以上及带 Ed25519 的 <code>cryptography</code>。例如在独立环境中安装 <code>python -m pip install cryptography</code>。下文从仓库根目录运行，带 <code>$</code> 的命令使用 PowerShell。</li>
+<li>示例使用 PostgreSQL 58487、带密码的 Redis 6379、Nacos 18848 和客户端 gRPC 19848、RocketMQ NameServer 9876、Seata 2.7.0 TC 18091。均绑定回环。Broker 向 NameServer 公告可达的本机地址，提前准备 <code>前缀-ingest</code> 与 <code>前缀-eval</code> 两个主题及生产消费权限。Nacos 需允许接口注册和订阅，避免与其他集群共用注册表。</li>
+<li>核对本机时钟。签名校验使用系统时间，允许过去 60 秒到未来 5 秒的请求。休眠恢复后先校时，再检查注册租约和事务状态。启动等待由单调时钟计时。</li>
+<li>每个 JVM 最大堆 320 MiB，另外需要本地内存和中间件资源。七个主连接池各最多 12 条连接，两个预留池各最多 4 条，另留迁移和运维余量。</li>
+</ul>
+<pre>mvn -B -pl services/iam,services/studio,services/runtime,services/model,services/knowledge,services/tool,services/evaluation -am -DskipTests package
+python -B deploy/domains/local/run.py --dry-run</pre>
+<p><code>--dry-run</code> 只列端口和预留库分配，无需配置、依赖包或网络。打包跳过测试，后续仍需单独验证。</p>
+</section>
+
+<section id="db">
+<h2>02　第一次建库与后续复用分开处理</h2>
+<aside class="warning">仅对全新的隔离环境执行 <code>bootstrap</code>。已有拆域库直接执行 <code>verify</code>。准备好已备份的 V42 离线副本后才考虑 <code>migrate</code>。七进程启动器不会执行主库建库、切换、回滚或密码重置。</aside>
+<p>使用已安装 pgvector 的 PostgreSQL 16。V3 迁移会创建 <code>vector</code> 扩展，管理员需要建库、建角色和创建扩展的权限。迁移前的检查与回滚条件见<a href="89-data.html">业务库拆分手册</a>。</p>
+<p>在仓库外创建仅当前用户可读写的目录，例如 <code>$HOME/.cw-local</code>。Windows 收紧目录 ACL，类 Unix 系统可使用目录权限 700 和文件权限 600。将 PostgreSQL 管理员口令单独保存在该目录的 <code>pg-admin.pw</code>。</p>
+<h3>生成一次业务角色口令</h3>
+<p>已有 <code>roles.json</code> 时跳过生成。它包含七个小写域名，值为各自独立的 32–128 位字母、数字、下划线或连字符。以下命令用独占创建方式写文件，不输出口令。</p>
+<pre>$dir = Join-Path $HOME '.cw-local'
+python -c "import json,secrets,pathlib; p=pathlib.Path.home()/'.cw-local'/'roles.json'; f=p.open('x',encoding='utf-8'); json.dump({d:secrets.token_urlsafe(36) for d in 'iam studio runtime model knowledge tool evaluation'.split()},f); f.close()"</pre>
+<h3>在单独的管理终端初始化或核验</h3>
+<pre>$dir = Join-Path $HOME '.cw-local'
+$jar = 'services/iam/target/iam-1.0.0-SNAPSHOT.jar'
+$env:CW_DB_PORT = '58487'
+$env:CW_DB_USER = 'postgres'
+$env:CW_DB_PASSWORD = (Get-Content "$dir/pg-admin.pw" -Raw).Trim()
+$roles = Get-Content "$dir/roles.json" -Raw | ConvertFrom-Json
+foreach ($item in $roles.psobject.Properties) {
+  [Environment]::SetEnvironmentVariable("CW_$($item.Name.ToUpperInvariant())_DB_PASSWORD", $item.Value, 'Process')
+}
+# 只在第一次创建空库时运行下一行
+python -B deploy/domains/database/run.py bootstrap cw_split87 --jar $jar
+# 复用时从校验开始
+python -B deploy/domains/database/run.py verify cw_split87 --jar $jar</pre>
+<p>每步先检查退出码，失败即停。<a href="../../deploy/domains/database/Cutover.java">Cutover</a> 将业务库迁至 V42，分配七个 schema 和七个登录角色，通过访问矩阵及投影视图控制跨域权限。校验时逐个以实际角色登录，检查搜索路径、授权以及应被拒绝的读取。</p>
+<h3>创建独立预留库</h3>
+<pre>$pg = "$HOME/.m2/repository/org/postgresql/postgresql/42.7.11/postgresql-42.7.11.jar"
+java -cp $pg services/reservation/scripts/PrepareReservation.java local 58487 postgres "$dir/pg-admin.pw" "$dir/reservation"</pre>
+<p>如使用自定义 Maven 仓库，请将 <code>$pg</code> 指向实际 JDBC 驱动。<a href="../../services/reservation/scripts/PrepareReservation.java">PrepareReservation</a> 的 <code>local</code> 模式校验两库归属和相互隔离，保存 <code>cw_msr.pw</code>、<code>cw_msm.pw</code>。已有角色丢失原口令文件时会拒绝替换。两套预留表在对应服务初始化时迁移。完成后关闭管理终端。</p>
+</section>
+
+<section id="settings">
+<h2>03　外部配置只描述本机环境</h2>
+<p>在同一个私有目录中保存以下两个 UTF-8 JSON 文件。相对路径以 <code>local.json</code> 所在目录为准。所有空凭据都需在本机填写。配置中使用字面值，禁止放入 Spring 占位表达式。</p>
+<h3>local.json</h3>
+<pre>{
+  "application": "application.json",
+  "roles": "roles.json",
+  "reservation": "reservation",
+  "database": "cw_split87",
+  "postgres": 58487,
+  "nacos": { "port": 18848, "username": "", "password": "" },
+  "tc": 18091
+}</pre>
+<p>也可以省略 <code>roles</code> 字段，向启动器提供七个 <code>CW_&lt;大写域名&gt;_DB_PASSWORD</code> 环境变量。业务角色按 <code>库名_域名</code> 推导。启动阶段无需管理员凭据。</p>
+<h3>application.json</h3>
+<pre>{
+  "CW_CLUSTER_NAMESPACE": "cw-local87",
+  "CW_ADMIN_TOKEN": "",
+  "cw": {
+    "redis": {
+      "host": "127.0.0.1", "port": 6379,
+      "username": "default", "password": "", "tls": false
+    },
+    "rocket": {
+      "enabled": true, "nameserver": "127.0.0.1:9876", "tls": false
+    }
+  }
+}</pre>
+<p>使用独立 Redis 命名空间和 RocketMQ 前缀。示例两者均取 <code>CW_CLUSTER_NAMESPACE</code>。只读请求示例使用 <code>line-a</code> 的独立本机管理员令牌，可用下方命令在空字段中写入随机值。请先填好其他设置，不要覆盖已有令牌。</p>
+<pre>python -c "import json,secrets,pathlib; p=pathlib.Path.home()/'.cw-local'/'application.json'; c=json.loads(p.read_text('utf-8-sig')); c['CW_ADMIN_TOKEN']=c.get('CW_ADMIN_TOKEN') or 'local_'+secrets.token_urlsafe(32); p.write_text(json.dumps(c,ensure_ascii=False,indent=2),'utf-8')"</pre>
+<p>这份最小配置覆盖启动与目录读取。生成、嵌入、工具和工单测试需要额外准备本机测试端点及对应的 <code>cw.inference</code>、<code>cw.mcp</code>、<code>cw.enterprise</code> 等配置。模型测试后端使用 <code>allow-loopback</code>、项目级别名和显式模型白名单。默认模型地址指向回环，没有外部模型凭据。请勿把完整的单体部署配置直接传入。</p>
+</section>
+
+<section id="start">
+<h2>04　检查、启动、停止</h2>
+<pre>$dir = Join-Path $HOME '.cw-local'
+$runner = 'deploy/domains/local/run.py'
+$config = "$dir/local.json"
+
+# 已有外置网关，或只启动七个应用
+python -B $runner --config $config --check
+python -B $runner --config $config</pre>
+<p>需要托管网关时，改用下列一组命令，二选一。启动器从 <a href="../../deploy/domains/edge/nginx.conf">nginx.conf</a> 和 <a href="../../deploy/domains/edge/routes.conf">routes.conf</a> 创建独立的运行目录。只有七个应用均就绪后才启动托管网关。</p>
+<pre>$nginx = (Get-Command nginx -CommandType Application).Source
+python -B $runner --config $config --nginx $nginx --check
+python -B $runner --config $config --nginx $nginx --timeout 240</pre>
+<ol>
+<li><code>--check</code> 读取外部配置和口令文件，核验角色数量、格式、JDK 路径、七个 JAR 的入口、14 个端口是否可绑定、<code>localhost.</code> 的 IPv4 解析、六个依赖端口的 TCP 连通性和签名库可用性。托管网关时另查 58900。检查不会登录数据库或启动服务。</li>
+<li>实际启动时每隔 0.6 秒拉起一个 JVM，使用各自的工作目录和注册缓存。每次启动新生成七对 Ed25519 密钥。每个进程收到一份 PKCS#8 私钥及全部公钥，私钥不作为命令行参数，也不写入项目。密钥按本轮运行更换，没有额外的到期时间字段。</li>
+<li>等待每个 <code>/actuator/health/readiness</code> 返回 HTTP 200 和 <code>UP</code>，同时确认对应 Triple 端口可连接。默认启动等待 240 秒，使用 <code>--timeout</code> 调整。看到 <code>READY</code> 再发联调请求。持续运行期间，任一子进程退出或连续三轮就绪检查失败会停止本轮子进程。</li>
+</ol>
+<h3>结束一次联调</h3>
+<p>先停止发起新任务，等运行结束和预留释放，再按 <kbd>Ctrl</kbd> + <kbd>C</kbd>。也可从第二个终端创建空文件，启动器按路径检查文件是否出现，不读取内容。自定义路径用 <code>--stop-file</code> 指向仓库外尚未存在的文件。</p>
+<pre>New-Item -ItemType File -Path "$HOME/.cw-local/domains.stop"
+# 等待前台启动器退出。下次启动前只移走自己创建的停止标记
+Rename-Item -LiteralPath "$HOME/.cw-local/domains.stop" -NewName "stopped-$(Get-Date -Format yyyyMMddHHmmss).txt"</pre>
+<p>已有标记会阻止下一次启动。Linux 和 macOS 下使用 SIGTERM，Windows 尝试向本轮各 JVM 的独立隐藏控制台发送 Ctrl+C，控制台不可用时回退为终止进程。发出停止请求后共享 40 秒等待预算，超时才强制结束仍在运行的子进程。外置网关、数据库和其他中间件保持运行。</p>
+<aside>业务配置和私钥通过各进程的 <code>SPRING_APPLICATION_JSON</code> 传入。同一系统账号或管理员可能读取进程环境，应使用独立开发账号。启动器只打印固定错误类别，不转发原始日志。第三方组件可能在私有临时目录产生日志或缓存。正常退出会清理临时目录，异常断电后检查遗留目录，禁止上传配置、环境快照、原始日志或转储。</aside>
+</section>
+
+<section id="probe">
+<h2>05　用只读请求区分三层结果</h2>
+<p>在另一个终端运行。下方使用最小配置中的 <code>CW_ADMIN_TOKEN</code>。自定义 <code>cw.clients</code> 时改用实际有权限的本机项目令牌。命令仅输出状态、请求 ID 和数量。</p>
+<pre># 单机就绪探针直接连服务
+foreach ($p in 58901..58907) {
+  $r = Invoke-RestMethod "http://127.0.0.1:$p/actuator/health/readiness" -TimeoutSec 4
+  "$p $($r.status)"
+}
+# 入口拒绝暴露管理探针，预期 404
+python -c "import http.client as h; c=h.HTTPConnection('127.0.0.1',58900,timeout=4); c.request('GET','/actuator/health'); print(c.getresponse().status); c.close()"
+# 通过网关发出需要鉴权的目录请求
+$cfg = Get-Content "$HOME/.cw-local/application.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+$headers = @{ Authorization = "Bearer $($cfg.CW_ADMIN_TOKEN)" }
+$r = Invoke-WebRequest 'http://127.0.0.1:58900/v1/agents?limit=1' -Headers $headers -UseBasicParsing -TimeoutSec 15
+$body = $r.Content | ConvertFrom-Json
+"HTTP $($r.StatusCode) request=$($r.Headers['X-Request-ID']) items=$(@($body.items).Count)"</pre>
+<p>七个 <code>UP</code> 说明应用就绪且主数据源可用。入口 404 验证网关的暴露边界。最后一次 HTTP 200 和 <code>items</code> 数组表明 Studio 目录读取及其鉴权路径可用。新库的空数组合法。用另一个无效令牌重复只读请求应被拒绝。此处尚未验证模型推理、消息消费、工具执行或 TCC 释放。</p>
+<p>追踪代码时，从 <a href="../../scripts/migration/ownership.tsv">ownership.tsv</a> 里的 <code>GET /v1/agents</code> 到 Studio，再读 <a href="../../services/domain-boot/src/main/java/io/cloudweave/identity/IdentityClient.java">IdentityClient</a> 及 <a href="../../services/domain-boot/src/main/java/io/cloudweave/transport/Channel.java">Channel</a>。客户端限定远程 Triple、零重试，服务端校验动作、调用者、时间窗、签名和请求 ID。HTTP 请求 ID 与 RPC 请求 ID 分开生成，排查时同时记录时间和域名。</p>
+</section>
+
+<section id="debug">
+<h2>06　按最早失败的一层定位</h2>
+<div class="scroll"><table>
+<thead><tr><th>现象</th><th>先查什么</th><th>恢复判断</th></tr></thead>
+<tbody>
+<tr><td>端口 unavailable 或停止标记已存在</td><td>核对端口拥有者和此前的启动终端。Windows 用 <code>Get-NetTCPConnection -State Listen</code>，Linux 用 <code>ss -ltnp</code>。不要批量结束 Java 进程。</td><td>确认旧进程已退出，移走自己的停止标记，再运行检查。</td></tr>
+<tr><td>PostgreSQL、schema、预留库失败</td><td>核对业务库 V42、域名后缀和 <code>verify</code>。对照 <code>local</code> 与 <code>test</code> 模式，排除预留账号互换。主库 Flyway 被关闭，预留库独立迁移。</td><td>七个角色检查通过，两套预留库各自归属正确。</td></tr>
+<tr><td>都 UP 但返回 5xx 或 No provider</td><td>检查 Nacos 账号权限、主端口和加 1000 的 gRPC 端口。提供方注册模式为 <code>interface</code>，消费端为 <code>FORCE_INTERFACE</code>，协议 <code>tri</code>。核对注册地址为有效回环和预期端口。不要用硬编码直连掩盖注册故障。</td><td>等注册和订阅收敛，再重复只读鉴权请求。端口可达本身无法证明发现成功。</td></tr>
+<tr><td>401、403 或 RPC identity</td><td>分开检查项目令牌、操作权限、系统时钟和本轮公钥表。确认没有混入旧 JVM、不同运行环境的注册实例或重放请求。</td><td>同批七进程使用新请求重新验证，保留无权请求的拒绝结果。</td></tr>
+<tr><td>Redis 或 RocketMQ 报错</td><td>检查认证、TLS、独立命名空间、Broker 公告地址和两个主题。NameServer TCP 成功无法说明主题存在或消费者可用。</td><td>观察摄入或评测任务的真实终态，检查积压和重复处理。</td></tr>
+<tr><td>模型未配置、工具缺失</td><td>只有 Model 持有模型后端和两种模型密钥。IAM、Model、Knowledge 的 MCP 与企业工具清单被清空。核对项目配置、工具归属和测试服务。</td><td>分别验证模型解析、模型调用和工具回执。</td></tr>
+<tr><td>运行卡在预留阶段</td><td>核对 TC 端口、事务组映射、Runtime 与 Model 的登录角色及项目上限。等待恢复任务后再核对账本。</td><td>运行终态后两侧都已释放或取消，核查孤立行和未释放占用。</td></tr>
+</tbody></table></div>
+<h3>预留账本的只读核验</h3>
+<p>下例限定默认业务库 <code>cw_split87</code> 和端口 58487。使用单独观察终端，<code>$pg</code> 与前文一致。<a href="../../services/reservation/scripts/LocalAudit.java">LocalAudit</a> 仅用于受控环境，不把两套观察凭据交给业务服务。</p>
+<pre>$dir = Join-Path $HOME '.cw-local'
+$pg = "$HOME/.m2/repository/org/postgresql/postgresql/42.7.11/postgresql-42.7.11.jar"
+$env:CW_DB_USER = 'cw_split87_runtime'
+$env:CW_DB_PASSWORD = (Get-Content "$dir/roles.json" -Raw | ConvertFrom-Json).runtime
+java -cp $pg services/reservation/scripts/LocalAudit.java "$dir/reservation" report line-a</pre>
+<p>观察 <code>missingRun</code>、<code>missingRuntime</code>、<code>missingModel</code>、<code>mismatch</code>、<code>activeAfterTerminal</code>。三库查询分时发生，运行中短暂差异应在任务排空后复查。空账本无法证明预留流程已执行。故障演练与恢复步骤见 <a href="97-reservation.html">预留与 TCC</a>。</p>
+</section>
+
+<section id="qa">
+<h2>07　代码审查与可重跑自测</h2>
+<p>本机两轮启动已经用独立进程验证。应用轮次共享一个 Nginx 入口但不同时运行。先用 cw_accept87 与预留库 cw_accept87_r、cw_accept87_m 验证工单与评测，再用 cw_split87、cw_msr、cw_msm 验证企业工单补偿等场景。预留初始化工具对前者使用 acceptance，对后者使用 local。每组的业务库、预留库、Redis 命名空间与 RocketMQ 前缀必须配套。每组先停旧服务再启动新服务。</p>
+<pre>python -B $runner --config $config --rpc-report "$dir/rpc-first.json"</pre>
+<p>报告文件必须位于仓库外，父目录存在、文件尚未创建。此模式只累计签名调用成功日志中的调用者、接收者和动作，停机时写 JSON。成功响应可能是业务拒绝，失败请求、队列时延和模型消费不由此报告计算。验收样例见 <a href="../verification/99/rpc.json">真实进程汇总</a>。</p>
+<p>Windows 复测时停止文件触发了进程回收。当前终端不能发独占控制台信号，启动器提示 private console unavailable 并调用 terminate。已先停止引流、核对两个预留库没有残留，再重启并复用端口。没有证明在途请求能无损排空。生产环境应另配摘流、优雅终止和超时策略。</p>
+<p>运行时排错顺序。若 Triple 端口能连，但找不到提供方，先检查 Nacos 的接口级注册与订阅是否一致。若 RocketMQ 只重试，不要先放宽磁盘保护，检查存储卷剩余空间、写入权限和积压；本机改到空间充足的独立演练盘后恢复投递。若项目能登录而工单查询返回 502，先核对本地模拟接收端与服务端从同一凭据文件取值。</p>
+<p><a href="99-acceptance.html">查看最终操作、缺陷复验及覆盖分母</a></p>
+<pre>python -B deploy/domains/local/test_local.py -v
+python -B deploy/domains/local/run.py --dry-run</pre>
+<p><strong>本次离线记录</strong>　Python 3.13、cryptography 45.0.7。10 项测试通过。已静态核对七个现有 JAR 的入口类以及 <code>routes.conf</code> 的端口顺序。测试使用临时伪凭据、模拟网络和模拟子进程。这些单测不拉起真实进程。下面另列真实部署与停机结果。</p>
+<ul>
+<li>签名与配置测试核对每轮密钥轮换、签名验证、七个角色、两套预留配置、模型密钥和工具分配，以及拒绝远程地址和重复口令。</li>
+<li>启动与停机测试覆盖端口冲突、部分启动失败、等待超时、提前退出、HTTP 与 Triple 就绪组合、强制回收、停止标记和误重启保护。</li>
+<li>机密检查确认管理员环境变量及 JVM 注入选项不会继承，模拟错误正文不会进入启动器输出。若有新增配置，先检查 <code>application()</code> 允许的键、进程归属和回环限制。</li>
+</ul>
+<aside>复验记录建议包含代码版本、操作系统、依赖版本、七个就绪结果、匿名与授权请求的 HTTP 状态、请求 ID、非空业务样本数和停止后端口归属。避免保存令牌、用户数据与完整响应。</aside>
+</section>
+
+<section id="interview">
+<h2>08　面试时怎样说明设计取舍</h2>
+<details open><summary>七个进程都就绪，为什么还要请求一次应用目录？</summary><p>就绪探针覆盖本进程和主数据源，Triple 端口连通只说明监听已建立。目录查询经过网关路由、Studio 和 IAM 的远程鉴权，能识别注册、订阅与签名错误。要验证模型和分布式事务，还需要有真实预留记录的运行样本。</p></details>
+<details open><summary>七个账号与两个单独的预留库各自解决什么问题？</summary><p>主业务数据按 schema 和角色分权，保留受控投影视图，仍共享同一 PostgreSQL 业务库。并发槽位与模型预算有独立的连接池、凭据和事务分支。TC 协调预留确认与取消，长期占用还需通过恢复任务和账本核验处理。</p></details>
+<details open><summary>为什么本机启动时按组轮换签名密钥？</summary><p>每个 JVM 只拿自己的签名私钥，其他域用公钥验签，能定位声称的调用者与所持密钥是否一致。全组重启简化本机信任关系。生产滚动更新需要设计新旧公钥共存和撤销机制，签名本身也不提供传输加密。</p></details>
+<details open><summary>一台机器上的七进程联调能证明什么？</summary><p>它能检验进程边界、接口契约、路由和本机依赖组合。跨机网络故障、独立扩缩容、容灾恢复与容量目标还需要单独测试和记录。</p></details>
+</section>
+<footer><a href="#top">返回顶部</a>　·　<a href="88-edge.html">入口路由</a>　·　<a href="97-reservation.html">预留账本</a></footer>
+</main>
+</body>
+</html>
