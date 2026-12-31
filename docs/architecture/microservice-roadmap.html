@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudWeave · 从角色集群到独立服务</title>
+<style>body{margin:0;color:#172e43;background:#f3f7f9;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1080px;margin:auto;padding:20px}header,section{background:white;padding:clamp(16px,3vw,32px);border-radius:17px;margin-bottom:17px}header{background:#12384e;color:white}header span{color:#8fead7}h1,h2{line-height:1.35;margin:6px 0 16px}a{color:#096967;text-underline-offset:4px}article{display:grid;grid-template-columns:42px minmax(145px,1fr) 2fr 1.6fr;gap:16px;border-top:1px solid #dae3ea;padding:15px 0}article strong{color:#087264}article small{font-size:15px;color:#445f70}aside{padding:14px 18px;background:#ecf6ff;border-radius:10px}nav{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}nav a{background:white;border-radius:8px;padding:6px 14px}em{font-style:normal;color:#805020} @media(max-width:680px){main{padding:10px}article{grid-template-columns:30px auto;gap:7px}article :is(div,small){grid-column:2}h1{font-size:24px}}</style>
+<main><header><span>CloudWeave / 86 — 100</span><h1>先证明能协作，再迁移每一条业务路径</h1>从 6825733 的角色集群出发。目标为七个 Java 服务和按需启动的 Python 解析器。全功能验收前不做压测。本页描述先后关系，不表示阶段已经通过。</header>
+<nav><a href="dubbo-v1.html">服务边界与技术栈</a><a href="#plan">阶段验收</a><a href="#rollback">上线与回退</a></nav>
+<section><h2>先走一张专线工单</h2><p>管理员登录并分权 → 编辑专线助手 → 发布引用模型、知识和工具的快照 → 坐席提问 → 命中授权合同 → 申请工具调用 → 独立审批人核验 → 申请人执行一次 → 回读结果与账本 → 评测决定下次发布。</p>
+<aside>每迁一个模块，拿同一套合成合同走一遍。保留原来的请求路径、旧 Token、账号登录、幂等键、错误码、引用编号、模型推理增量、执行过程和最终回答。历史专线助手和审批账号留在原环境。测试库独立，禁止导入真实工单。</aside>
+<p>所有应用进程均在 Windows 开发机启动。两台小主机只按可用资源运行隔离中间件。第一台优先利用现有容器，资源紧张时释放本次实验的闲置实例。第二台 Linux 环境需验证 ARM64、内核、磁盘和后台存活。任何不可用的依赖均在本机另建独立实例，不能回退到真实预览库。</p></section>
+<section id="plan"><h2>阶段、交付物与通过条件</h2>
+<article><strong>86</strong><b>兼容性验证</b><div>最小 JVM 验证父依赖、Triple、Nacos、SQL、缓存、消息、AI 及 Seata。并行生成现有接口、表、调度任务底账。</div><small>直接与注册发现两条路径、分支回滚及版本冲突有原始证据。未验证项逐条列出。</small></article>
+<article><strong>87</strong><b>多模块与工程约束</b><div>契约、公共基础组件、业务服务分层。约束 Java 版本、依赖方向、生成工具和依赖树。旧 server 保持独立构建。</div><small>从干净目录可构建。引入服务实现依赖或错误版本时检查失败。</small></article>
+<article><strong>88</strong><b>服务通信与接入</b><div>Nginx 保留旧地址和 SSE。Dubbo 传播请求号、授权与截止时间，取消能释放资源。</div><small>验证伪造身份、授权过期、实例摘除和流式断开。</small></article>
+<article><strong>89</strong><b>数据所有权与迁移</b><div>按库表、函数、外键和触发器拆事务边界，建立各自 Flyway 历史。资源注册表按类型迁移。</div><small>旧数据副本回放后行数、版本、摘要、引用一致。确认唯一写方。</small></article>
+<article><strong>90</strong><b>IAM 身份与待办</b><div>迁移账号、企业身份、部门、角色、值班、撤权和消息。</div><small>旧 Token 与密码登录均可用。离职后不能再审批，独立复核不能自批。</small></article>
+<article><strong>91</strong><b>Model 模型与账本</b><div>迁移多模型、路由、熔断、推理流、嵌入、重排和费用。</div><small>首帧后禁止重放。额度不足、重复请求和部分失败均可对账。</small></article>
+<article><strong>92</strong><b>Knowledge 与 Parser</b><div>迁移文档、任务、权限和混合检索，保留 pgvector，接通结构化解析和 Milvus 对照。</div><small>过期文档与撤权内容零返回。故障可回退，旧引用可查证。</small></article>
+<article><strong>93</strong><b>Tool 工具与审批</b><div>迁移 MCP、HTTP、沙盒、授权票据、工单查证与补偿。</div><small>重试只产生一次业务效果。结果未知先查证，禁止自动重复派单。</small></article>
+<article><strong>94</strong><b>Studio 编排与发布</b><div>迁移 Agent 快速配置、Skill、工作流定义、灰度、门禁和快照。</div><small>已发布快照不受草稿修改影响。多管理员并发变更可识别冲突。</small></article>
+<article><strong>95</strong><b>Runtime 执行与记忆</b><div>迁移运行队列、Graph、跨会话记忆、流程实例、人工审批、流输出。</div><small>故障后从检查点恢复。保留三类输出、非流式结果和委托引用。</small></article>
+<article><strong>96</strong><b>Evaluation 评测</b><div>迁移内外部 Agent 评测、盲评、告警、学习质量和门禁。</div><small>同一合成题集回放，能定位差异。评测记忆与线上隔离。</small></article>
+<article><strong>97</strong><b>跨服务一致性</b><div>验证缓存版本、重复和乱序事件、预留与结算。对需要联合预留的生产线引入 TCC。</div><small>故障恢复后无重复占用、脏读旧权限或未解释的悬挂记录。</small></article>
+<article><strong>98</strong><b>可观测与运维</b><div>统一日志、指标、链路、告警与排空。</div><small>从一个 runId 能查到调用、审批、消耗与出错服务，日志无凭据。</small></article>
+<article><strong>99</strong><b>本机整体验收</b><div>分组启动全部服务。独立人员从 UI 和 API 回归主流程、异常分支和回退。</div><small>接口、表、任务、历史账号和页面都能对应到证据。此时仍不压测。</small></article>
+<article><strong>100</strong><b>切换决策</b><div>审查全部验收证据后才安排最终性能验证。按发布单灰度和回退。</div><small>功能齐备、回退演练通过后才允许切流。未获实际切换授权前保留旧路径。</small></article>
+</section><section id="rollback"><h2>每阶段都要交付什么</h2>
+<p>实现与自测 → 独立联调 → 代码审查与缺陷复测 → 证据、技术说明、面试复盘与 Git 提交。代码量和通过用例数不能证明完全等价。每条旧能力关联新归属和实际结果，未跑、被阻塞和失败分开标注。</p>
+<p>先让新读路径与旧结果对照，再切换单一写入权。回退前停止新写、核对增量和未决任务、确认旧版本能读新数据。事务未结、跨项目数据不一致或无法核对的外部写入，均阻止切换。一个短期兼容模块通过不代表一个业务微服务已完成。</p></section></main></html>
