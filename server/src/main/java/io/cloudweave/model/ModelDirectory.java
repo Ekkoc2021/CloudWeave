@@ -20,7 +20,7 @@ public class ModelDirectory {
     public record Target(ModelProfile profile, ModelPort client) {}
 
     public interface Remote {
-        ModelPort connect(Actor actor, String ref, ModelProfile profile);
+        Target connect(Actor actor, String ref, ModelProfile.Kind kind);
     }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -125,6 +125,7 @@ public class ModelDirectory {
     }
 
     public Target target(Actor actor, String ref, ModelProfile.Kind kind) {
+        if (remote != null) return remote.connect(actor, ref, kind);
         ModelProfile profile;
         if (ref != null)
             profile = registry.resolve(actor, Registry.Kind.MODEL, ref, ModelProfile.class);
@@ -144,7 +145,6 @@ public class ModelDirectory {
                             false,
                             false);
         if (profile.kind() != kind) throw Fault.invalid("模型用途与调用不匹配");
-        if (remote != null) return new Target(profile, remote.connect(actor, ref, profile));
         return new Target(profile, clients.get(new CacheKey(actor.project(), profile)));
     }
 }

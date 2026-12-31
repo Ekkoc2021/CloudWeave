@@ -23,7 +23,9 @@
         <module>contracts/domain-api</module>
         <module>services/business-kernel</module>
         <module>services/domain-boot</module>
+        <module>services/reservation</module>
         <module>services/iam</module>
+        <module>services/model</module>
     </modules>
 
     <properties>
