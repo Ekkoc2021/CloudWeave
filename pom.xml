@@ -30,6 +30,7 @@
         <module>services/model</module>
         <module>services/knowledge</module>
         <module>services/tool</module>
+        <module>services/evaluation</module>
     </modules>
 
     <properties>
