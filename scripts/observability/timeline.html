@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudWeave · 本机调用链</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:clamp(12px,3vw,42px);background:#eef3f6;color:#12304b;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+header,article{padding:clamp(16px,3vw,30px);border-radius:18px;margin-bottom:16px;background:white}header{background:linear-gradient(125deg,#0c283f,#095959);color:white}h1,h2,p{margin:0 0 .6em}header small{color:#8be4e7;letter-spacing:2px}header p{max-width:850px}
+b{font-variant-numeric:tabular-nums}label{display:inline-block;margin:0 10px 8px 0;max-width:100%}
+input,button,select{font:inherit;color:#16455b;background:white;padding:7px;border:1px solid #bccbd7;border-radius:8px;max-width:100%}input[type="search"]{width:23rem}
+button{cursor:pointer}button:hover{background:#d7f4ed}.list{max-height:310px;overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:8px 10px;border-bottom:1px solid #e1e8ee;text-align:left}th{position:sticky;top:0;background:#edf7f7}tr:hover td{background:#f4fbfd}code{overflow-wrap:anywhere}
+.track{display:grid;grid-template-columns:minmax(210px,34%) 1fr 120px;align-items:center;gap:12px;padding-block:8px;border-top:1px solid #deeaee}
+.track div{background:repeating-linear-gradient(to right,#e8eef0 0 1px,#f5f8fa 1px 20%);border-radius:8px;padding:6px 0}
+.track i{display:block;background:#088582;height:1rem;min-width:3px;border-radius:6px}.track b{text-align:right}.broken{color:#ac4321}.muted{color:#506679;font-size:14px}.track small{display:block;font:12px monospace;color:#52687a}
+@media(max-width:650px){.track{grid-template-columns:1fr 90px}.track div{grid-row:2;grid-column:1/3}}
+</style></head><body>
+<header><small>CLOUDWEAVE / TRACE</small><h1>一次调用，哪些服务参与了？</h1><p>范围为当前文件收集到的脱敏记录。点选入口或执行任务可查看同一运行的异步链路。橙色表示异常或拒绝，仍需结合当时的业务断言。</p><b id="stats"></b></header>
+<article><h2>检索调用</h2>
+<label>Trace ID、运行号或操作 <input type="search" placeholder="例如 model.generate" id="keyword"></label>
+<label>服务 <select id="domain"><option value="">全部</option></select></label>
+<label><input type="checkbox" id="onlyErrors"> 只看 5xx</label>
+<p class="muted" id="count"></p>
+<div class="list"><table><thead><tr><th>查看</th><th>调用方向</th><th>操作</th><th>状态</th><th>耗时</th><th>运行号</th></tr></thead><tbody id="list"></tbody></table></div>
+</article>
+<article><h2>耗时分布</h2><div id="detail">没有匹配记录</div><p class="muted">每个横条相对本组最早的开始时间绘制，粒度为毫秒。跨度内部耗时使用单调时钟。嵌套调用不能相加，缺少父跨度可能由采样、代理边界或脱离请求的后台任务导致。</p></article>
+<script>
+const data=/*SPANS*/ [];
+const el=id=>document.getElementById(id);
+const text=(parent,tag,value)=>{const t=document.createElement(tag);t.textContent=value;parent.append(t);return t};
+const duration=r=>(r.durationUs/1000).toFixed(2)+' ms';
+const ids=new Set(data.map(v=>v.domain));
+for(const id of Array.from(ids).sort())el('domain').add(new Option(id,id));
+el('stats').textContent=data.length+' 个跨度　'+ids.size+' 个服务　'+data.filter(r=>r.status>=500).length+' 个 5xx';
+function draw(event){
+  const ids=new Set([event.traceId]);
+  if(event.runId)for(const r of data)if(r.runId===event.runId)ids.add(r.traceId);
+  const all=data.filter(r=>ids.has(r.traceId)), detail=el('detail');
+  detail.replaceChildren();
+  text(detail,'p',ids.size+' 条 Trace · '+all.length+' 个跨度'+(all.length>300?'，仅显示前 300 个':''));
+  text(detail,'code','Trace '+event.traceId+(event.runId?' · Run '+event.runId:''));
+  const rows=all.slice(0,300);
+  const start=Math.min(...rows.map(r=>r.startMs));
+  const width=Math.max(0.1,...rows.map(r=>r.startMs-start+r.durationUs/1000));
+  for(const r of rows){
+    const row=document.createElement('section');row.className='track';detail.append(row);
+    const name=text(row,'span',r.domain+' · '+r.operation);
+    text(name,'small',r.spanId+' ← '+(r.parent||'root'));
+    const area=text(row,'div',''), bar=text(area,'i','');
+    bar.style.marginLeft=100*(r.startMs-start)/width+'%';
+    bar.style.width=r.durationUs/10/width+'%';
+    if(r.status>=400)bar.style.background='#d36d34';
+    text(row,'b',r.status+' · '+duration(r));
+  }
+}
+function update(){
+  const q=el('keyword').value.trim().toLowerCase(), domain=el('domain').value;
+  const view=data.filter(r=>(!domain||domain===r.domain)&&(!el('onlyErrors').checked||r.status>=500)&&
+      (!q||[r.traceId,r.runId,r.operation.toLowerCase()].some(v=>v.includes(q))));
+  el('count').textContent='命中 '+view.length+' 条，按时间展示前 200 条。';
+  el('list').replaceChildren();
+  for(const r of view.slice(0,200)){
+    const row=el('list').insertRow();
+    text(row.insertCell(),'button',r.traceId.slice(0,10)).onclick=()=>draw(r);
+    for(const v of [r.peer+' → '+r.domain,r.operation,r.status,duration(r),r.runId||'—'])row.insertCell().textContent=v;
+    if(r.status>=400)row.className='broken';
+  }
+  if(view.length)draw(view[0]);else el('detail').textContent='没有匹配记录';
+}
+el('keyword').oninput=el('onlyErrors').onchange=el('domain').onchange=update;update();
+</script></body></html>

@@ -3,6 +3,7 @@ package io.cloudweave.model;
 import io.cloudweave.common.Fault;
 import io.cloudweave.resilience.ResiliencePolicy.Failure;
 import io.cloudweave.transport.Subject;
+import io.cloudweave.telemetry.DomainTelemetry.BusinessStatus;
 
 import org.springframework.ai.chat.messages.*;
 import org.springframework.ai.tool.ToolCallback;
@@ -112,7 +113,10 @@ final class ModelWire {
         }
     }
 
-    record Result(List<float[]> vectors, Turn decision, Usage usage, Problem failure) {
+    record Result(List<float[]> vectors, Turn decision, Usage usage, Problem failure) implements BusinessStatus {
+        @Override
+        public int telemetryStatus() { return failure == null ? 200 : failure.status(); }
+
         void settle(BiConsumer<Integer, Integer> receipt) {
             if (usage != null) receipt.accept(usage.input(), usage.output());
             if (failure != null) throw failure.error();
@@ -120,7 +124,10 @@ final class ModelWire {
     }
 
     /** A non-null terminal is the only successful completion marker. */
-    record Frame(String answer, String thinking, Result terminal) {
+    record Frame(String answer, String thinking, Result terminal) implements BusinessStatus {
+        @Override
+        public int telemetryStatus() { return terminal == null ? 200 : terminal.telemetryStatus(); }
+
         @Override
         public String toString() {
             return "Frame[terminal=" + (terminal != null) + "]";

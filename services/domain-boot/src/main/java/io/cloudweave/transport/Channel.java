@@ -7,6 +7,7 @@ import com.google.protobuf.ByteString;
 import io.cloudweave.common.Fault;
 import io.cloudweave.domain.v1.Call;
 import io.cloudweave.domain.v1.Reply;
+import io.cloudweave.telemetry.DomainTelemetry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
@@ -30,8 +31,16 @@ public final class Channel {
     private final PrivateKey signing;
     private final Map<String, PublicKey> keys = new HashMap<>();
     private final ObjectMapper json;
+    private final DomainTelemetry telemetry;
 
     public Channel(Environment env, ObjectMapper json) throws GeneralSecurityException {
+        this(env, json, new DomainTelemetry(env.getRequiredProperty("cw.domain"),
+                new io.micrometer.core.instrument.simple.SimpleMeterRegistry(), 0));
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public Channel(Environment env, ObjectMapper json, DomainTelemetry telemetry) throws GeneralSecurityException {
+        this.telemetry = telemetry;
         this.json = json;
         this.domain = env.getRequiredProperty("cw.domain");
         var factory = KeyFactory.getInstance("Ed25519");
@@ -53,6 +62,7 @@ public final class Channel {
     public Call request(String action, Object value, String xid) {
         var unsigned = Call.newBuilder().setCaller(domain).setAction(action)
                 .setId(UUID.randomUUID().toString()).setIssued(System.currentTimeMillis())
+                .setTraceparent(DomainTelemetry.carrier())
                 .setXid(xid).setBody(encode(value)).build();
         try {
             var signature = Signature.getInstance("Ed25519");
@@ -81,18 +91,38 @@ public final class Channel {
         if (!action.equals(call.getAction()) || !allowed.contains(call.getCaller())
                 || call.getIssued() < now - 60_000 || call.getIssued() > now + 5_000
                 || call.getId().length() != 36 || call.getBody().size() > 8 * 1024 * 1024
+                || call.getTraceparent().length() > 55
                 || (!action.equals("model.prepare") && !call.getXid().isEmpty())
-                || !valid(call) || seen.asMap().putIfAbsent(call.getId(), true) != null)
-            return failure(Fault.forbidden());
-        try {
-            var result = success(work.apply(decode(call.getBody(), type)));
-            log.debug("domain rpc={} from={} id={} ok", action, call.getCaller(), call.getId());
-            return result;
-        } catch (Fault fault) {
-            return failure(fault);
-        } catch (RuntimeException ex) {
-            log.warn("domain rpc={} id={} errorType={}", action, call.getId(), ex.getClass().getSimpleName());
-            return failure(new Fault(503, "DOMAIN_UNAVAILABLE", "业务服务暂不可用"));
+                || !valid(call) || seen.asMap().putIfAbsent(call.getId(), true) != null) {
+            // A rejected request must never select a parent trace or a metric label.
+            try (var rejected = telemetry.rpc(action, "unknown", "")) {
+                rejected.finish(403);
+                return failure(Fault.forbidden());
+            }
+        }
+        try (var span = telemetry.rpc(action, call.getCaller(), call.getTraceparent())) {
+            int status = 503;
+            try {
+                var request = decode(call.getBody(), type);
+                if (request instanceof Messages.Reservation r) span.link(r.run());
+                if (request instanceof Messages.Invoke r) span.link(r.run());
+                if (request instanceof Messages.Search r) span.link(r.run());
+                var value = work.apply(request);
+                if (value instanceof io.cloudweave.runtime.Run run) span.link(run.runId());
+                var result = success(value);
+                status = value instanceof DomainTelemetry.BusinessStatus observed ? observed.telemetryStatus() : 200;
+                if (action.equals("model.prepare") && Boolean.FALSE.equals(value)) status = 429;
+                log.debug("domain rpc={} from={} id={} ok", action, call.getCaller(), call.getId());
+                return result;
+            } catch (Fault fault) {
+                status = fault.status;
+                return failure(fault);
+            } catch (RuntimeException ex) {
+                log.warn("domain rpc={} id={} errorType={}", action, call.getId(), ex.getClass().getSimpleName());
+                return failure(new Fault(503, "DOMAIN_UNAVAILABLE", "业务服务暂不可用"));
+            } finally {
+                span.finish(status);
+            }
         }
     }
 

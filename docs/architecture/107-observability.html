@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>107 · 从一次专线工单追到模型调用 | CloudWeave</title>
+<style>
+:root{--ink:#183349;--muted:#475f71;--teal:#006b61;--line:#d6e3ea;--navy:#102f43}
+*{box-sizing:border-box}
+body{margin:0;background:#edf3f6;color:var(--ink);font:16px/1.78 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1120px,96%);margin:24px auto 50px}header,section{padding:clamp(17px,3vw,35px);margin:0 0 18px;background:#fff;border:1px solid var(--line);border-radius:20px}
+header{background:linear-gradient(112deg,#102f43,#085960);color:white}header p{max-width:800px}header small{color:#a7ebe0;letter-spacing:2px}
+h1,h2,h3,p{margin:0 0 .7em}h1{font-size:clamp(24px,4vw,40px);line-height:1.35}h2{font-size:clamp(20px,2.5vw,26px);line-height:1.5}h3{font-size:17px;color:var(--teal)}
+a{color:var(--teal);text-underline-offset:4px}nav{display:flex;gap:14px;flex-wrap:wrap}nav a{color:#d8fffb}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin-block:16px}
+article,aside{background:#f0f7f8;border-radius:14px;padding:17px}article p:last-child,aside p:last-child{margin:0}
+aside{border-left:4px solid #b76326;background:#fff5e8;margin-top:16px}
+figure{margin:16px 0}.wide{max-width:100%;overflow-x:auto}svg{display:block;width:100%;min-width:770px;background:#f4f9fa;border:1px solid var(--line);border-radius:15px}
+svg text{fill:#17384e;font-size:16px}svg .note{font-size:14px;fill:#425e71}svg .label{font-size:14px;fill:#065f57;font-weight:700}
+figcaption,small{color:var(--muted);font-size:14px}figcaption{padding:10px 0}
+table{width:100%;min-width:700px;border-collapse:collapse;text-align:left}th,td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#e8f3f3}td:first-child{width:23%;font-weight:600}li{margin-bottom:6px}
+code,pre{font:14px/1.65 Consolas,monospace}code{background:#edf3f5;padding:2px 4px;border-radius:5px;overflow-wrap:anywhere}pre{padding:18px;color:#d9f9f6;background:var(--navy);border-radius:12px;overflow:auto}
+details{padding:14px 0;border-top:1px solid var(--line)}summary{cursor:pointer;color:var(--teal);font-weight:650}details p{margin:12px 0 0}
+@media(max-width:560px){main{margin:10px auto}body{font-size:15px}ol,ul{padding-left:1.3em}}
+</style>
+</head>
+<body><main>
+<header>
+<small>CLOUDWEAVE　/　107　/　可观测性</small>
+<h1>工单已受理，为什么助手还没回答？</h1>
+<p>客服提交了“专线中断，请定位故障”。页面很快显示受理成功，过了几秒才有回答。我们从一个运行号出发，分清入口鉴权、等待领取、知识检索和模型生成各占哪一段。</p>
+<nav><a href="#flow">读懂链路</a><a href="#try">本机实操</a><a href="#diagnose">排障</a><a href="#limits">指标与告警</a><a href="#check">自测审查</a><a href="#interview">面试</a></nav>
+</header>
+<section id="flow">
+<h2>01　先看同步调用，再看异步任务</h2>
+<div class="grid">
+<article><h3>Trace ID　同一条调用链</h3><p>HTTP 入口创建或继承 32 位十六进制 ID。Dubbo 下游继续使用，适合查一次请求经过了哪些服务。</p></article>
+<article><h3>Span ID　一次操作</h3><p>每段工作都有独立的 16 位 ID。下游用 parent 指向调用方，借此区分并排和嵌套的耗时。</p></article>
+<article><h3>Run ID　一次业务运行</h3><p>服务返回的运行 UUID。任务稍后可能被另一进程领取，因此用它把受理和执行两条链关联起来。</p></article>
+</div>
+<figure>
+<div class="wide">
+<svg viewBox="0 0 1000 363" role="img" aria-label="同步链从 Nginx 经 Runtime 到 IAM。异步任务通过运行号关联，Worker 新建链调用 Studio、Knowledge、Model 或 Tool。">
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 0,6Z" fill="#16766f"/></marker>
+<marker id="link" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 0,6Z" fill="#b56329"/></marker>
+</defs>
+<text x="26" y="30" class="label">A　同步受理 / HTTP 与 Dubbo</text>
+<g stroke="#8cbfbe" fill="white">
+<rect x="25" y="51" width="192" height="68" rx="12"/><rect x="300" y="51" width="266" height="68" rx="12"/><rect x="708" y="51" width="258" height="68" rx="12"/>
+<rect x="300" y="229" width="266" height="84" rx="12" fill="#daf3ed"/>
+<rect x="708" y="171" width="258" height="50" rx="12"/><rect x="708" y="231" width="258" height="50" rx="12"/><rect x="708" y="291" width="258" height="50" rx="12"/>
+</g>
+<g stroke="#16766f" fill="none" stroke-width="2" marker-end="url(#arrow)">
+<path d="M217,85 H297"/><path d="M566,85 H705"/>
+<path d="M566,269 H633 V196 H705"/><path d="M633,256 H705"/><path d="M633,269 V316 H705"/>
+</g>
+<path d="M432,119 V226" stroke-dasharray="6 4" fill="none" stroke="#b56329" stroke-width="2" marker-end="url(#link)"/>
+<g text-anchor="middle">
+<text x="121" y="78">Nginx</text><text class="note" x="121" y="101">转发 traceparent</text>
+<text x="433" y="78">Runtime · POST /runs</text><text class="note" x="433" y="101">受理后返回 202 和 Location</text>
+<text x="837" y="78">IAM · 鉴权</text><text class="note" x="837" y="101">核验调用方，沿用 Trace A</text>
+<text x="635" y="73" class="label">签名 RPC</text>
+<text x="433" y="264">Runtime · Worker</text><text class="note" x="433" y="288">领取任务，生成 Trace B</text>
+<text x="837" y="202">Studio · 已发布版本</text><text x="837" y="262">Knowledge / Tool · 按需调用</text><text x="837" y="322">Model · 决策或生成</text>
+</g>
+<text x="450" y="163" class="note">以同一个 Run ID 关联</text><text x="450" y="185" class="note">不假定同线程、同进程</text>
+<text x="26" y="253" class="label">B　异步执行</text><text x="26" y="279" class="note">独立 ID，独立采样</text>
+</svg>
+</div>
+<figcaption>实线表示同步调用关系，虚线表示业务关联。图中展示典型路径，实际调用取决于 Agent 配置。Evaluation 等其他入口也复用相同的 Channel。使用小屏幕时可水平查看全图。</figcaption>
+</figure>
+<p><b>读源码从四处下手。</b> <code>TraceHttp</code> 在鉴权前安装上下文。<code>Channel.request</code> 将当前 traceparent 放入签名的 Protobuf Call 字段 8。<code>Channel.serve</code> 先验签、判断调用权限和防重放，再创建子跨度。<code>Worker.execute</code> 通过 Micrometer Observation 连接 <code>WorkerTrace</code>，业务模块只依赖观察接口。</p>
+<aside>业务请求响应头里的 <code>X-Trace-ID</code> 适合查 HTTP。Nginx 的 <code>X-Request-ID</code> 在缺少有效入站 traceparent 时可成为入口 Trace ID。业务异常里的 <code>Fault.problem.traceId</code> 仍按原机制生成。外部传入的 ID 可以重复，不能用于授权、幂等或证明用户身份。</aside>
+</section>
+<section id="try">
+<h2>02　本机做一次演练</h2>
+<p>先按<a href="98-start.html">本机启动说明</a>准备应用与中间件。下面在仓库根目录用 PowerShell 操作。把 <code>$config</code> 和 <code>$nginx</code> 指向已有的外部配置与 Nginx 程序。仅使用合成工单，暂停其他自动化流量，避免把无关请求算进同一批。</p>
+<pre>$base = Join-Path $env:TEMP ("cw-" + [guid]::NewGuid())
+$trace = "$base.jsonl"
+python -B deploy/domains/local/run.py --config $config --nginx $nginx --trace-report $trace</pre>
+<ol>
+<li>等七个服务和网关就绪。使用已有测试账号，在已发布助手发起一次会调用模型的运行，记下运行 UUID。开发者工具里查 <code>POST /v1/agents/{agentKey}/runs</code> 的响应头和 <code>Location</code>。保留运行号即可，无需保存请求正文或 Token。</li>
+<li>等到业务终态，记录回答是否符合预期。用 Ctrl+C 正常停止此次启动器，检查 <code>saved</code> 与 <code>dropped</code>。若丢弃数非零，先排查字段、容量或文件权限。下面仍在同一个 PowerShell 中执行。</li>
+</ol>
+<pre>python -B scripts/observability/report.py $trace --require-run --html "$base.html" --otlp "$base.json" --alerts deploy/observability/alerts.json
+# 可选，将 $run 设为刚才的运行 UUID，缩小到单次业务验收
+python -B scripts/observability/report.py $trace --run $run --require-run --html "$base-run.html"</pre>
+<p>打开本机生成的 HTML，按服务、运行号、Trace ID 或操作过滤。点击列表中的短 ID 展开瀑布。入口或 Worker 带运行号，点击它们可看跨链关联。仅知道 Trace ID 时也可用 <code>--trace</code> 单独检索，同一命令只能选择一种过滤方式。</p>
+<p><code>--require-run</code> 要求至少一次成功受理、同运行号的成功 Worker 和以该 Worker 为直接父跨度的成功 <code>model.generate</code> 或 <code>model.decide</code>。验收特定工单时务必配合 <code>--run</code>。纯查询、未执行模型的流程单独核对。该条件只证明已记录的调用关系，回答质量、最终工单状态还需业务断言。</p>
+<aside><b>数据边界</b>　启动器要求全新的仓库外文件，最多保存 100,000 条跨度。报告文件也采用独占创建，重跑请换文件名。只在受控目录生成并及时清理，运行号仍具有关联性。导出的 OTLP/HTTP JSON 按服务分组，保留实际父子关系和运行号属性。工具只生成文件，不联网、不自动上报。</aside>
+</section>
+<section id="diagnose">
+<h2>03　从现象找到第一条可核查的证据</h2>
+<div class="wide"><table>
+<thead><tr><th>看到的现象</th><th>先看哪里</th><th>如何继续</th></tr></thead>
+<tbody>
+<tr><td>接口很快，回答慢</td><td>区分 202 受理和执行完成。查看 Worker 开始时间与受理结束的间隔，再看模型、检索耗时。</td><td>间隔大先核对领取能力、并发上限、任务状态和时钟。精确排队时长应查任务入队与领取时间。入口响应前任务就可能开始。</td></tr>
+<tr><td>HTTP 200，模型失败</td><td>筛选 Model 的 5xx。生成流可能已返回部分数据，最后一帧才包含失败。</td><td>核验 ModelWire 终帧、运行终态和实际计费用量。遥测读取业务错误码，保留旧 RPC 回包语义。</td></tr>
+<tr><td>大量 403 或 429</td><td>确认发生在入口、RPC 验签、模型预留还是 Worker。验签失败时调用方标为 unknown。</td><td>依次查授权、服务身份与时钟、并发和预算。准备阶段返回 false 按 429 统计。核对业务拒绝原因后再决定是否重试。</td></tr>
+<tr><td>缺少子跨度</td><td>核实日志级别、采样位、是否实际走到该分支、是否已正常停机，再查 dropped。</td><td>服务发现失败或网络中断可能导致请求根本没到提供端。结合调用端异常和网关日志，不能仅凭缺失记录认定下游宕机。</td></tr>
+<tr><td>流式接口一直占用</td><td>HTTP 同步返回与异步监听分别收口。异步完成、超时或错误仅记录一次。</td><td>入口计时可能包含向客户端写流、等待下一条事件等时间。对照 Worker 终态、客户端断开记录和网关耗时。</td></tr>
+</tbody></table></div>
+<p><b>练习算一笔账。</b> 假设 Worker 持续 2.6 秒，其中模型生成 2 秒，另有 0.3 秒检索与生成部分重叠。2.6 秒已包含子操作。要定位剩余时间，先画出横条的覆盖区间，再看授权、结算和调度。这组数字是示例。</p>
+</section>
+<section id="limits">
+<h2>04　哪些能配置，哪些必须固定</h2>
+<div class="grid">
+<article><h3>采样</h3><p><code>cw.observability.log-sample-rate</code> 在 0 到 1 之间，默认 0.05。HTTP 只接受合法 W3C v00，公开调用方不能强制突破本地比例。签名 RPC 继承决定，Worker 单独采样。5xx 始终尝试写 INFO。使用 <code>--trace-report</code> 会为本机诊断启用该日志并把比例调到 1，显式上游 00 仍会抑制普通日志。</p></article>
+<article><h3>计时</h3><p><code>cw.domain.duration</code> 记录全部已完成跨度，不受日志采样控制。标签限定为 domain、kind、operation、peer 和 outcome。HTTP 使用 ownership.tsv 的路由模板，未匹配的统一归类为 unmapped。Trace ID、运行 UUID 只用于关联。</p></article>
+<article><h3>脱敏与边界</h3><p>入口和 RPC 只记录标识、状态、操作与时间，启动器再按字段、类型、路由和进程校验。新增 RPC 动作需同步更新 trace_sink.py 的 ACTIONS。请求正文、回答、思考内容、凭证、原始 URL 和异常文本都不在字段内。</p></article>
+</div>
+<p><b>离线告警。</b> <code>deploy/observability/alerts.json</code> 按服务、类型、操作分组，默认每组至少 20 条。5xx 比例达到 5%、4xx 比例达到 20% 分别触发。P95 取升序第 ⌈0.95 × 样本量⌉ 个，优先使用操作阈值，其次使用类型阈值。示例对 RPC 设 1,500 毫秒、模型生成设 20,000 毫秒。长连接 HTTP 没有统一耗时阈值。</p>
+<p>命中阈值时报告脚本返回 3，输入无效或缺少指定链路时返回 2。<code>groupsBelowMinimum</code> 表示证据不足。仅对全量、无丢弃、观察窗口明确的录制做比例判断。抽样成功与保留全部错误会抬高错误率。阈值用于演练，需要按业务目标校准。</p>
+<aside><b>部署边界</b>　该版本覆盖 HTTP、Dubbo 提供端和运行任务。RPC 计时主要覆盖已通过检查后的处理与序列化，不等于客户端往返时间。没有逐条记录 SQL、消息投递与确认、第三方内部耗时。进程内 Micrometer 注册、离线 HTML 和阈值检查可独立使用。实时采集器、告警投递、跨机时钟校准和留存策略仍需部署方配置验证，不要直接对外开放管理端点。</aside>
+</section>
+<section id="check">
+<h2>05　自测和审查记录</h2>
+<pre>mvn -pl services/model -am test
+python -B -m unittest discover -s deploy/domains/local
+python -B -m unittest discover -s scripts/observability</pre>
+<ul>
+<li>JDK 21 离线隔离构建通过。TelemetryTest 8 项覆盖嵌套签名、非法 ID、篡改、采样上限、异步完成、模型终帧、任务关联和幂等结束。BoundaryTest 3 项、ReservationTest 3 项、ModelWireTest 7 项通过。LedgerDatabaseTest 3 项和 TwoProcessTest 1 项需要独立环境，本轮跳过。</li>
+<li>启动器目录 14 项通过，含新增 3 项投影与文件边界测试。离线报告 5 项通过，检查父子匹配、错误率与 P95 临界值、重复记录拦截、OTLP 时间换算和退出码。</li>
+<li>固定合成样本含 4 个跨度、2 个服务、1 次完整关联和 1 个 5xx。默认阈值下 3 组均未达到样本量。Chrome 离线验证 1280 和 390 像素下的查询、错误筛选、空结果和瀑布显示。</li>
+<li>审查中修正了外部采样位可强制写日志、异步重复结束及成功传输掩盖终帧错误的风险。独立测试没有启动七个应用，实际联调须使用上述验收命令和业务终态交叉检查。本阶段没有执行压测。</li>
+</ul>
+</section>
+<section id="interview">
+<h2>06　面试追问，先自己说一遍</h2>
+<details><summary>为什么同一张工单出现两条 Trace？</summary><p>HTTP 受理完成后，请求线程可以立即归还。Worker 之后可能在另一进程恢复任务。当前设计用已有运行 UUID 建立关联，保留任务自己的起点。若后续要追到每次消息投递，可在持久化事件中保存受控的上下文和投递标识，另外处理重试、重复和过期。</p></details>
+<details><summary>能把所有用户和运行号都加到指标上吗？</summary><p>每组不同标签通常都会产生新的时间序列。持续增长的 ID 会放大内存、存储和查询成本。看总体趋势用服务、操作、结果分类，定位单次请求再到有权限的脱敏记录中查 ID。</p></details>
+<details><summary>能从一张瀑布图证明模型慢吗？</summary><p>只能证明这一次观察到的模型操作耗时。先确认起止点包含认证、推理还是流式输出，再核对多个同类请求的分布、失败率和调用端等待。如果子调用并行，要沿实际时间轴检查重叠。</p></details>
+<details><summary>有 5xx 记录，为什么前端还得到回答？</summary><p>一次子调用失败后，编排可能走备用模型或降级路径。按运行号检查同一执行里的后续调用、最终状态和用量。既关注下游错误率，也核对用户任务成功率，不能直接用其中一个替代另一个。</p></details>
+</section>
+<section><h2>网关联调记录</h2><p>第一轮 27 个功能套件，经本机 Nginx 进入 7 个应用。保存 9,729 个 span，启动器报告丢弃 0。按 HTTP 受理、Worker 与直接模型调用的关联条件找到 232 次运行。62 个 span 记录错误，此轮包含故障模拟与越权拒绝，不能换算为线上请求失败率。</p><p>把同一记录送入离线阈值检查，知识检索、嵌入和生成等命中告警。应按轨迹与测试注入记录检查，样本不足的组单列。没有进行实时外部告警投递验收。</p></section></main></body></html>

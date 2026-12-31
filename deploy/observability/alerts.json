@@ -1,0 +1,11 @@
+{
+  "minimumSpans": 20,
+  "errorPercent": 5,
+  "rejectedPercent": 20,
+  "p95Ms": {
+    "rpc": 1500,
+    "worker": 30000,
+    "model.generate": 20000,
+    "model.decide": 10000
+  }
+}
