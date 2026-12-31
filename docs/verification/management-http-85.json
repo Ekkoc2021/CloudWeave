@@ -1,0 +1,408 @@
+{
+  "fixture": "synthetic-loopback",
+  "observed": {
+    "DELETE /admin/knowledge-bases/{kb}/documents/{key}": {
+      "401": 1
+    },
+    "DELETE /admin/workflow-schedules/{key}": {
+      "401": 1
+    },
+    "GET /admin/access/audit": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/access/members": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/agents": {
+      "200": 2,
+      "401": 3,
+      "403": 1
+    },
+    "GET /admin/agents/{key}": {
+      "200": 1,
+      "401": 1,
+      "404": 1
+    },
+    "GET /admin/agents/{key}/regression": {
+      "401": 1
+    },
+    "GET /admin/agents/{key}/releases": {
+      "200": 1,
+      "400": 1,
+      "401": 1
+    },
+    "GET /admin/governance": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/governance/metrics": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/governance/overview": {
+      "200": 1,
+      "400": 1,
+      "401": 1
+    },
+    "GET /admin/governance/statement": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/governance/versions": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/guard": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/inbox/history": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/inbox/policy": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/instance": {
+      "200": 2,
+      "401": 1
+    },
+    "GET /admin/knowledge-bases": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/knowledge-bases/documents": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/knowledge-bases/jobs": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/launch": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/mcp/registrations": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/mcp/reviews": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/mcp/servers": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/mcp/servers/{alias}/tools": {
+      "401": 1
+    },
+    "GET /admin/memory": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/models": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/models/providers": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/policies": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/policies/attempts": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/policies/circuits": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/quality/subjects": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/retrieval": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/rollouts/{key}": {
+      "401": 1
+    },
+    "GET /admin/skills": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/skills/{ref}/export": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/tools": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/tools/parameters": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/workflow-schedules": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /admin/workflows": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /identity/overview": {
+      "200": 2,
+      "401": 3
+    },
+    "GET /identity/scim/v2/Users": {
+      "200": 1,
+      "400": 1,
+      "401": 1
+    },
+    "GET /identity/scim/v2/Users/{id}": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /identity/status": {
+      "200": 1
+    },
+    "GET /learn/status": {
+      "200": 1
+    },
+    "GET /learn/{file}": {
+      "200": 1,
+      "404": 1
+    },
+    "GET /v1/inbox": {
+      "200": 1,
+      "401": 1
+    },
+    "GET /v1/inbox/messages": {
+      "200": 1,
+      "400": 1,
+      "401": 1
+    },
+    "GET /v1/inbox/messages/deliveries": {
+      "200": 1,
+      "401": 1
+    },
+    "PATCH /identity/scim/v2/Users/{id}": {
+      "200": 1,
+      "401": 1
+    },
+    "POST /admin/access/members/{key}/revoke": {
+      "401": 1
+    },
+    "POST /admin/access/members/{key}/rotate": {
+      "401": 1
+    },
+    "POST /admin/agents/{key}/access-preview": {
+      "401": 1
+    },
+    "POST /admin/agents/{key}/publish": {
+      "401": 1
+    },
+    "POST /admin/agents/{key}/regression/run": {
+      "401": 1
+    },
+    "POST /admin/agents/{key}/rollback": {
+      "401": 1
+    },
+    "POST /admin/knowledge-bases/preview": {
+      "200": 1,
+      "401": 1
+    },
+    "POST /admin/knowledge-bases/{kb}/documents/{key}/jobs": {
+      "202": 1,
+      "401": 1
+    },
+    "POST /admin/mcp/registrations": {
+      "401": 1
+    },
+    "POST /admin/mcp/registrations/{alias}/decision": {
+      "401": 1
+    },
+    "POST /admin/models/{ref}/probe": {
+      "401": 1
+    },
+    "POST /admin/skills/import": {
+      "200": 1,
+      "401": 1
+    },
+    "POST /admin/skills/{key}/retire": {
+      "200": 1,
+      "401": 1
+    },
+    "POST /identity/admin/account": {
+      "200": 1,
+      "401": 1
+    },
+    "POST /identity/admin/department": {
+      "200": 1,
+      "401": 1
+    },
+    "POST /identity/admin/grant": {
+      "200": 1,
+      "401": 1
+    },
+    "POST /identity/admin/offboarding/execute": {
+      "200": 1,
+      "401": 1,
+      "409": 1
+    },
+    "POST /identity/admin/offboarding/preview": {
+      "200": 2,
+      "401": 1
+    },
+    "POST /identity/admin/project": {
+      "200": 1,
+      "401": 1
+    },
+    "POST /identity/admin/reset": {
+      "200": 1,
+      "401": 1
+    },
+    "POST /identity/admin/role": {
+      "200": 1,
+      "401": 1
+    },
+    "POST /identity/admin/sync": {
+      "401": 1
+    },
+    "POST /identity/admin/tenant": {
+      "200": 1,
+      "401": 1
+    },
+    "POST /identity/enter": {
+      "200": 1,
+      "401": 1
+    },
+    "POST /identity/link-personal-key": {
+      "401": 1
+    },
+    "POST /identity/link-reviewer": {
+      "401": 1
+    },
+    "POST /identity/login": {
+      "200": 1
+    },
+    "POST /identity/logout": {
+      "200": 1,
+      "401": 1
+    },
+    "POST /identity/mfa/confirm": {
+      "401": 1
+    },
+    "POST /identity/mfa/disable": {
+      "401": 1
+    },
+    "POST /identity/mfa/start": {
+      "401": 1
+    },
+    "POST /identity/password": {
+      "401": 1
+    },
+    "POST /identity/revoke": {
+      "401": 1
+    },
+    "POST /identity/scim/v2/Users": {
+      "201": 1,
+      "400": 1,
+      "401": 1
+    },
+    "POST /identity/setup": {
+      "200": 1
+    },
+    "POST /v1/console/logout": {
+      "200": 1,
+      "401": 1,
+      "403": 1
+    },
+    "POST /v1/inbox/handover": {
+      "401": 1
+    },
+    "POST /v1/inbox/messages/deliveries/{id}/retry": {
+      "401": 1
+    },
+    "POST /v1/inbox/messages/read-all": {
+      "200": 1,
+      "400": 1,
+      "401": 1
+    },
+    "POST /v1/inbox/messages/{id}/read": {
+      "401": 1
+    },
+    "POST /v1/inbox/remind": {
+      "401": 1
+    },
+    "PUT /admin/access/members/{key}": {
+      "401": 1
+    },
+    "PUT /admin/agents/{key}": {
+      "200": 1,
+      "401": 1,
+      "409": 1
+    },
+    "PUT /admin/agents/{key}/regression": {
+      "401": 1
+    },
+    "PUT /admin/governance": {
+      "401": 1
+    },
+    "PUT /admin/guard": {
+      "401": 1
+    },
+    "PUT /admin/inbox/policy": {
+      "200": 1,
+      "401": 1
+    },
+    "PUT /admin/instance": {
+      "200": 2,
+      "401": 1
+    },
+    "PUT /admin/knowledge-bases/{kb}/documents/{key}": {
+      "401": 1
+    },
+    "PUT /admin/launch": {
+      "401": 1
+    },
+    "PUT /admin/memory/{key}": {
+      "401": 1
+    },
+    "PUT /admin/models/{key}": {
+      "401": 1
+    },
+    "PUT /admin/policies/{key}": {
+      "401": 1
+    },
+    "PUT /admin/retrieval/{key}": {
+      "200": 1,
+      "401": 1
+    },
+    "PUT /admin/rollouts/{key}": {
+      "401": 1
+    },
+    "PUT /admin/skills/{key}": {
+      "200": 1,
+      "401": 1
+    },
+    "PUT /admin/workflow-schedules/{key}": {
+      "401": 1
+    },
+    "PUT /admin/workflows/{key}": {
+      "401": 1
+    }
+  },
+  "operationsWithSuccess": 70,
+  "requests": 194
+}

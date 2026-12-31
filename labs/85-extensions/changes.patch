@@ -1,0 +1,3087 @@
+diff --git a/scripts/lab85_retrieval.cjs b/scripts/lab85_retrieval.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..950122912748bce896b75736d0a75a643b62b018
+--- /dev/null
++++ b/scripts/lab85_retrieval.cjs
+@@ -0,0 +1,85 @@
++'use strict';
++
++// Real workbench and browser validation. Only the version registry is in memory.
++const {chromium} = require('playwright');
++const assert = require('node:assert/strict');
++const path = require('node:path');
++
++async function check(browser) {
++  const page = await browser.newPage();
++  page.setDefaultTimeout(8000);
++  const rows = [], writes = [], errors = [];
++  page.on('pageerror', error => errors.push(error.message));
++  await page.route('**/*', route => {
++    const request = route.request();
++    const {pathname} = new URL(request.url());
++    if (pathname === '/admin/retrieval' && request.method() === 'GET') {
++      return route.fulfill({json: rows.map(row => ({...row, head: rows.length}))});
++    }
++    if (pathname === '/admin/retrieval/lab' && request.method() === 'PUT') {
++      const body = request.postDataJSON();
++      writes.push(body);
++      const revision = writes.length;
++      const row = {key:'lab', revision, head:revision, config:body.config,
++        enabled:body.enabled, createdBy:'lab'};
++      rows.unshift(row);
++      return route.fulfill({json:row});
++    }
++    const file = pathname === '/' ? 'index.html' : pathname.slice(1);
++    if (/^[a-z0-9-]+\.(html|css|js)$/.test(file)) {
++      return route.fulfill({path:path.join(__dirname, '..', 'web', file)});
++    }
++    return route.abort();
++  });
++
++  await page.goto('http://lab.invalid/');
++  await page.evaluate(async () => {
++    el('entry').hidden = true;
++    el('kb').hidden = false;
++    kbTab('kbPlans');
++    await loadPlans();
++  });
++  const field = page.locator('#maxPerDocument');
++  await page.fill('#planKey', 'lab');
++  await page.fill('#planName', '文档上限');
++  for (const bad of ['-1', '0', '1.5', '61']) {
++    await field.fill(bad);
++    assert.equal(await field.evaluate(input => input.validity.valid), false);
++  }
++
++  for (const [i, value] of ['', '2', '', '1', '60'].entries()) {
++    await field.fill(value);
++    assert.equal(await field.evaluate(input => input.validity.valid), true);
++    await page.click('#planForm .primary');
++    await page.waitForFunction(
++      revision => el('retrievalTitle').textContent.startsWith('lab@' + revision + ' · '),
++      i + 1
++    );
++    assert.equal(writes.length, i + 1);
++    const {config, expectedRevision} = writes[i];
++    assert.equal(expectedRevision, i);
++    if (value) assert.equal(config.maxPerDocument, Number(value));
++    else assert.equal(Object.hasOwn(config, 'maxPerDocument'), false);
++    assert.equal(await field.inputValue(), value);
++  }
++
++  for (const [revision, value] of [[1, ''], [2, '2'], [3, '']]) {
++    await page.locator('#planVersions .row')
++      .filter({hasText:'lab@' + revision + ' · '}).locator('button').click();
++    assert.equal(await field.inputValue(), value);
++  }
++  assert.deepEqual(errors, []);
++  console.log('PASS maxPerDocument · 5 PUT/GET revisions, optional field, bounds and historical reload');
++}
++
++(async () => {
++  const browser = await chromium.launch({executablePath:process.env.CW_CHROME, headless:true});
++  try {
++    await check(browser);
++  } finally {
++    await browser.close();
++  }
++})().catch(error => {
++  console.error(error);
++  process.exitCode = 1;
++});
+diff --git a/server/src/main/java/io/cloudweave/evaluation/EvalDiagnosis.java b/server/src/main/java/io/cloudweave/evaluation/EvalDiagnosis.java
+index 87122aeadf173be6248c5ca00c3e146aa99133a8..20f23d673d6bf459619e0ce756e778c1c1712d1d 100644
+--- a/server/src/main/java/io/cloudweave/evaluation/EvalDiagnosis.java
++++ b/server/src/main/java/io/cloudweave/evaluation/EvalDiagnosis.java
+@@ -147,7 +147,7 @@ final class EvalDiagnosis {
+                     new Cause(Layer.RETRIEVAL, "标准来源未被充分召回", "确认来源标注与授权仍有效。固定问题，分别试验分段长度和召回数量。");
+             case "contextRelevance" ->
+                     new Cause(Layer.RETRIEVAL, "无关片段挤占上下文", "核对实体与地区，固定重排策略后单独调整召回阈值，检查无答案反例。");
+-            case "tools", "planning" ->
++            case "tools", "planning", FirstToolEvaluator.KEY ->
+                     new Cause(Layer.TOOL, "工具选择或先后次序偏离约定", "对照预期工具序列检查参数、权限和必调约束，用应调与不应调的题分别回归。");
+             case "skills" ->
+                     new Cause(Layer.SKILL, "技能路由误选或漏选", "比较常驻项与条件项，单独调整关键词或相似度阈值，增加容易混淆的负例。");
+diff --git a/server/src/main/java/io/cloudweave/evaluation/EvalEngine.java b/server/src/main/java/io/cloudweave/evaluation/EvalEngine.java
+index 84d3adad447c539b551bdc891118ceee5a90a8c2..5e32cbf3ebf5869a52927bb705d74000666b898f 100644
+--- a/server/src/main/java/io/cloudweave/evaluation/EvalEngine.java
++++ b/server/src/main/java/io/cloudweave/evaluation/EvalEngine.java
+@@ -19,6 +19,7 @@ public final class EvalEngine {
+                         new OutcomeEvaluator(),
+                         new RagEvaluator(),
+                         new BehaviorEvaluator(),
++                        new FirstToolEvaluator(),
+                         new EvidenceEvaluator()));
+     }
+ 
+diff --git a/server/src/main/java/io/cloudweave/evaluation/EvalInputs.java b/server/src/main/java/io/cloudweave/evaluation/EvalInputs.java
+index 6ee0a71b29f2600d8eac02bb27ee392d3648eb1e..8c96097fd688340ffc4aabfa004330ba32175a2b 100644
+--- a/server/src/main/java/io/cloudweave/evaluation/EvalInputs.java
++++ b/server/src/main/java/io/cloudweave/evaluation/EvalInputs.java
+@@ -29,6 +29,7 @@ final class EvalInputs {
+                     "noiseResistance",
+                     "tools",
+                     "planning",
++                    FirstToolEvaluator.KEY,
+                     "skills",
+                     "memory",
+                     "memoryUse",
+diff --git a/server/src/main/java/io/cloudweave/evaluation/FirstToolEvaluator.java b/server/src/main/java/io/cloudweave/evaluation/FirstToolEvaluator.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..829cc71d3d5abb5332341b8242d7bebdbacdc941
+--- /dev/null
++++ b/server/src/main/java/io/cloudweave/evaluation/FirstToolEvaluator.java
+@@ -0,0 +1,21 @@
++package io.cloudweave.evaluation;
++
++import io.cloudweave.evaluation.EvalModel.*;
++
++import java.util.List;
++
++/** The first recorded tool return can differ from the first attempted call. */
++final class FirstToolEvaluator extends RuleEvaluator {
++    static final String KEY = "firstToolMatch";
++
++    @Override
++    public List<Metric> evaluate(Question q, Trace t) {
++        if (!completed(t)) return List.of(missing(KEY, "无有效回答"));
++        if (q.tools().isEmpty() || q.tools().equals(List.of("-")))
++            return List.of(missing(KEY, "没有首个工具标注"));
++        if (t.tools() == null) return List.of(missing(KEY, "未采集工具轨迹"));
++        if (t.tools().isEmpty()) return List.of(new Metric(KEY, 0d, "没有工具返回"));
++        boolean match = q.tools().getFirst().equals(t.tools().getFirst());
++        return List.of(check(KEY, match, "首个返回的工具匹配", "首个返回的工具不匹配"));
++    }
++}
+diff --git a/server/src/main/java/io/cloudweave/evaluation/SelectionFactor.java b/server/src/main/java/io/cloudweave/evaluation/SelectionFactor.java
+index fced621662829b505b5d3be08d27439aee29a9a2..0b1e529da2fda23ad8bd1c67bc10242d749ce2b6 100644
+--- a/server/src/main/java/io/cloudweave/evaluation/SelectionFactor.java
++++ b/server/src/main/java/io/cloudweave/evaluation/SelectionFactor.java
+@@ -138,7 +138,8 @@ enum SelectionFactor {
+                         a.headTail(),
+                         a.summaryChars(),
+                         a.hotSeconds(),
+-                        a.evidence());
++                        a.evidence(),
++                        a.maxPerDocument());
+         if (!expected.equals(b)) throw invalid();
+         return new Change("retrieval.mode", a.mode().name(), b.mode().name());
+     }
+diff --git a/server/src/main/java/io/cloudweave/knowledge/DashScopeReranker.java b/server/src/main/java/io/cloudweave/knowledge/DashScopeReranker.java
+index b39dce73d4fa8ef962d2a5e42e34b59bb1874415..af4a0b0170041788411971ecfd3a99b845952acb 100644
+--- a/server/src/main/java/io/cloudweave/knowledge/DashScopeReranker.java
++++ b/server/src/main/java/io/cloudweave/knowledge/DashScopeReranker.java
+@@ -2,122 +2,55 @@ package io.cloudweave.knowledge;
+ 
+ import com.fasterxml.jackson.databind.JsonNode;
+ 
+-import io.cloudweave.common.*;
++import io.cloudweave.common.Json;
+ 
+ import org.springframework.beans.factory.annotation.Value;
++import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+ import org.springframework.stereotype.Component;
+ 
+-import java.io.IOException;
+-import java.net.URI;
+-import java.net.http.*;
+-import java.time.Duration;
+ import java.util.*;
+ 
+-/**
+- * Send only the authorized candidate window. Remote documents and identifiers are never trusted.
+- */
+ @Component
+-final class DashScopeReranker implements Reranker {
+-    private final HttpClient http =
+-            HttpClient.newBuilder()
+-                    .connectTimeout(Duration.ofSeconds(4))
+-                    .followRedirects(HttpClient.Redirect.NEVER)
+-                    .build();
+-    private final String key;
+-    private final Set<String> projects;
+-    private final URI endpoint;
+-    private final Json json;
+-
++@ConditionalOnProperty(
++        name = "cw.rerank.protocol",
++        havingValue = "dashscope",
++        matchIfMissing = true)
++final class DashScopeReranker extends HttpReranker {
+     DashScopeReranker(
+             Json json,
+             @Value("${cw.rerank.key:}") String key,
+             @Value("${cw.rerank.projects:}") Set<String> projects,
+             @Value("${cw.rerank.test-port:0}") int testPort) {
+-        this.json = json;
+-        this.key = key;
+-        this.projects = projects;
+-        endpoint =
+-                URI.create(
+-                        testPort == 0
+-                                ? "https://dashscope.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank"
+-                                : "http://127.0.0.1:" + testPort + "/rerank");
+-        if (testPort != 0 && !"fixture-only".equals(key))
+-            throw new IllegalStateException("Loopback requires the synthetic credential");
++        super(
++                json,
++                key,
++                projects,
++                testPort,
++                "https://dashscope.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank");
+     }
+ 
+-    public void check(String project) {
+-        if (!projects.contains(project) || key.isBlank())
+-            throw new Fault(503, "RERANK_NOT_CONFIGURED", "当前项目未启用重排服务");
++    @Override
++    Map<String, Object> payload(String query, List<String> documents) {
++        return Map.of(
++                "model",
++                "qwen3.7-text-rerank",
++                "input",
++                Map.of("query", query, "documents", documents),
++                "parameters",
++                Map.of("top_n", documents.size(), "return_documents", false));
+     }
+ 
+-    public Result rank(String project, String query, List<String> documents) {
+-        check(project);
+-        String body =
+-                json.write(
+-                        Map.of(
+-                                "model",
+-                                "qwen3.7-text-rerank",
+-                                "input",
+-                                Map.of("query", query, "documents", documents),
+-                                "parameters",
+-                                Map.of("top_n", documents.size(), "return_documents", false)));
+-        var request =
+-                HttpRequest.newBuilder(endpoint)
+-                        .timeout(Duration.ofSeconds(12))
+-                        .header("Content-Type", "application/json")
+-                        .header("Authorization", "Bearer " + key)
+-                        .POST(HttpRequest.BodyPublishers.ofString(body))
+-                        .build();
+-        try {
+-            var response = http.send(request, HttpResponse.BodyHandlers.ofString());
+-            int status = response.statusCode();
+-            if (status == 429 || status == 408 || status >= 500) throw unavailable();
+-            if (status != 200) throw new Fault(502, "RERANK_REJECTED", "重排请求被拒绝");
+-            try {
+-                return parse(json.mapper().readTree(response.body()), documents.size());
+-            } catch (com.fasterxml.jackson.core.JsonProcessingException ex) {
+-                throw malformed();
+-            }
+-        } catch (InterruptedException e) {
+-            Thread.currentThread().interrupt();
+-            throw new Fault(409, "RUN_STOPPED", "重排已停止");
+-        } catch (IOException e) {
+-            throw unavailable();
+-        }
++    @Override
++    Result decode(JsonNode root, int size) {
++        return parse(root, size);
+     }
+ 
+     static Result parse(JsonNode root, int size) {
+         if (root == null) throw malformed();
+-        var results = root.path("output").path("results");
+-        if (!results.isArray() || results.size() != size) throw malformed();
+-        var seen = new HashSet<Integer>();
+-        var scores = new ArrayList<Score>();
+-        for (var item : results) {
+-            var idx = item.path("index");
+-            var value = item.path("relevance_score");
+-            if (!idx.isIntegralNumber()
+-                    || !idx.canConvertToInt()
+-                    || idx.asInt() < 0
+-                    || idx.asInt() >= size
+-                    || !seen.add(idx.asInt())
+-                    || !value.isNumber()
+-                    || !Double.isFinite(value.asDouble())
+-                    || value.asDouble() < 0
+-                    || value.asDouble() > 1) throw malformed();
+-            scores.add(new Score(idx.asInt(), value.asDouble()));
+-        }
+-        scores.sort(
+-                Comparator.comparingDouble(Score::relevance)
+-                        .reversed()
+-                        .thenComparingInt(Score::index));
+-        return new Result(List.copyOf(scores), root.path("usage").path("total_tokens").asInt(0));
+-    }
+-
+-    private static Fault unavailable() {
+-        return new Fault(503, "RERANK_UNAVAILABLE", "重排服务暂不可用");
+-    }
+-
+-    private static Fault malformed() {
+-        return new Fault(502, "RERANK_PROTOCOL", "重排结果与候选集不一致");
++        return scores(
++                root.at("/output/results"),
++                size,
++                "relevance_score",
++                root.at("/usage/total_tokens").asInt(0));
+     }
+ }
+diff --git a/server/src/main/java/io/cloudweave/knowledge/FlatReranker.java b/server/src/main/java/io/cloudweave/knowledge/FlatReranker.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..545f52f56adf8c55c9837a6f72a9cf7622b56c7c
+--- /dev/null
++++ b/server/src/main/java/io/cloudweave/knowledge/FlatReranker.java
+@@ -0,0 +1,45 @@
++package io.cloudweave.knowledge;
++
++import com.fasterxml.jackson.databind.JsonNode;
++
++import io.cloudweave.common.Json;
++
++import org.springframework.beans.factory.annotation.Value;
++import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
++import org.springframework.stereotype.Component;
++
++import java.util.*;
++
++@Component
++@ConditionalOnProperty(name = "cw.rerank.protocol", havingValue = "flat")
++final class FlatReranker extends HttpReranker {
++    private static final String MODEL = "demo-rank";
++
++    FlatReranker(
++            Json json,
++            @Value("${cw.rerank.key:}") String key,
++            @Value("${cw.rerank.projects:}") Set<String> projects,
++            @Value("${cw.rerank.test-port:0}") int testPort,
++            @Value("${cw.rerank.flat-url:}") String url) {
++        super(json, key, projects, testPort, url);
++    }
++
++    @Override
++    public String modelKey() {
++        return "rerank/" + MODEL;
++    }
++
++    @Override
++    Map<String, Object> payload(String query, List<String> documents) {
++        return Map.of("model", MODEL, "query", query, "documents", documents);
++    }
++
++    @Override
++    Result decode(JsonNode root, int size) {
++        if (root == null || root.has("error")) throw malformed();
++        var tokens = root.path("tokens");
++        if (!tokens.isIntegralNumber() || !tokens.canConvertToInt() || tokens.intValue() < 0)
++            throw malformed();
++        return scores(root.path("scores"), size, "score", tokens.intValue());
++    }
++}
+diff --git a/server/src/main/java/io/cloudweave/knowledge/HttpReranker.java b/server/src/main/java/io/cloudweave/knowledge/HttpReranker.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..ebe6e37dc0cebbf40b9add0af3c105624713a2ca
+--- /dev/null
++++ b/server/src/main/java/io/cloudweave/knowledge/HttpReranker.java
+@@ -0,0 +1,120 @@
++package io.cloudweave.knowledge;
++
++import com.fasterxml.jackson.core.JsonParser;
++import com.fasterxml.jackson.core.JsonProcessingException;
++import com.fasterxml.jackson.databind.*;
++
++import io.cloudweave.common.*;
++
++import java.io.IOException;
++import java.net.URI;
++import java.net.http.*;
++import java.time.Duration;
++import java.util.*;
++
++/**
++ * Send only the authorized candidate window. Remote documents and identifiers are never trusted.
++ */
++abstract class HttpReranker implements Reranker {
++    private final HttpClient http =
++            HttpClient.newBuilder()
++                    .connectTimeout(Duration.ofSeconds(4))
++                    .followRedirects(HttpClient.Redirect.NEVER)
++                    .build();
++    private final String key;
++    private final Set<String> projects;
++    private final URI endpoint;
++    private final Json json;
++
++    HttpReranker(Json json, String key, Set<String> projects, int testPort, String url) {
++        this.json = json;
++        this.key = key;
++        this.projects = projects;
++        if (testPort != 0 && (!"fixture-only".equals(key) || testPort < 1 || testPort > 65535))
++            throw new IllegalStateException(
++                    "Loopback requires a test port and the synthetic credential");
++        endpoint = URI.create(testPort == 0 ? url : "http://127.0.0.1:" + testPort + "/rerank");
++        if (endpoint.getHost() == null
++                || endpoint.getUserInfo() != null
++                || endpoint.getQuery() != null
++                || endpoint.getFragment() != null
++                || (testPort == 0 && !"https".equals(endpoint.getScheme())))
++            throw new IllegalStateException("Invalid rerank endpoint");
++    }
++
++    public void check(String project) {
++        if (!projects.contains(project) || key.isBlank())
++            throw new Fault(503, "RERANK_NOT_CONFIGURED", "当前项目未启用重排服务");
++    }
++
++    abstract Map<String, Object> payload(String query, List<String> documents);
++
++    abstract Result decode(JsonNode root, int size);
++
++    public final Result rank(String project, String query, List<String> documents) {
++        check(project);
++        String body = json.write(payload(query, documents));
++        var request =
++                HttpRequest.newBuilder(endpoint)
++                        .timeout(Duration.ofSeconds(12))
++                        .header("Content-Type", "application/json")
++                        .header("Authorization", "Bearer " + key)
++                        .POST(HttpRequest.BodyPublishers.ofString(body))
++                        .build();
++        try {
++            var response = http.send(request, HttpResponse.BodyHandlers.ofString());
++            int status = response.statusCode();
++            if (status == 429 || status == 408 || status >= 500) throw unavailable();
++            if (status != 200) throw new Fault(502, "RERANK_REJECTED", "重排请求被拒绝");
++            try {
++                return decode(
++                        json.mapper()
++                                .reader()
++                                .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
++                                .with(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
++                                .readTree(response.body()),
++                        documents.size());
++            } catch (JsonProcessingException ex) {
++                throw malformed();
++            }
++        } catch (InterruptedException e) {
++            Thread.currentThread().interrupt();
++            throw new Fault(409, "RUN_STOPPED", "重排已停止");
++        } catch (IOException e) {
++            throw unavailable();
++        }
++    }
++
++    static Result scores(JsonNode results, int size, String scoreKey, int tokens) {
++        if (!results.isArray() || results.size() != size) throw malformed();
++        var seen = new HashSet<Integer>();
++        var scores = new ArrayList<Score>();
++        for (var item : results) {
++            var idx = item.path("index");
++            var value = item.path(scoreKey);
++            if (!idx.isIntegralNumber()
++                    || !idx.canConvertToInt()
++                    || idx.asInt() < 0
++                    || idx.asInt() >= size
++                    || !seen.add(idx.asInt())
++                    || !value.isNumber()
++                    || !Double.isFinite(value.asDouble())
++                    || value.asDouble() < 0
++                    || value.asDouble() > 1) throw malformed();
++            scores.add(new Score(idx.asInt(), value.asDouble()));
++        }
++        scores.sort(
++                Comparator.comparingDouble(Score::relevance)
++                        .reversed()
++                        .thenComparingInt(Score::index));
++        return new Result(List.copyOf(scores), tokens);
++    }
++
++    private static Fault unavailable() {
++        return new Fault(503, "RERANK_UNAVAILABLE", "重排服务暂不可用");
++    }
++
++    static Fault malformed() {
++        return new Fault(502, "RERANK_PROTOCOL", "重排结果与候选集不一致");
++    }
++}
+diff --git a/server/src/main/java/io/cloudweave/knowledge/Ranking.java b/server/src/main/java/io/cloudweave/knowledge/Ranking.java
+index 5ee4d3adff871cf0efc8f0a9e336eba0b96ed75a..3c6a12d99a4e6cb52f1ef54c8c6ee47a3b235a6c 100644
+--- a/server/src/main/java/io/cloudweave/knowledge/Ranking.java
++++ b/server/src/main/java/io/cloudweave/knowledge/Ranking.java
+@@ -38,4 +38,19 @@ final class Ranking {
+                 .map(s -> pool.get(s.index()))
+                 .toList();
+     }
++
++    // Apply diversity to the final order, while later documents can still fill topK.
++    static List<Source> limitByDocument(List<Source> sorted, int topK, Integer cap) {
++        if (cap == null) return sorted.stream().limit(topK).toList();
++        record Doc(String kb, String key) {}
++        var counts = new HashMap<Doc, Integer>();
++        var result = new ArrayList<Source>();
++        for (var source : sorted) {
++            var doc = new Doc(source.kb(), source.documentKey());
++            if (counts.merge(doc, 1, Integer::sum) > cap) continue;
++            result.add(source);
++            if (result.size() == topK) break;
++        }
++        return List.copyOf(result);
++    }
+ }
+diff --git a/server/src/main/java/io/cloudweave/knowledge/RetrievalEngine.java b/server/src/main/java/io/cloudweave/knowledge/RetrievalEngine.java
+index 9f44385088627776f9ad639b4d96de6183b939bb..83d7f05bfe8c17c02c4592eed1276ff66981823d 100644
+--- a/server/src/main/java/io/cloudweave/knowledge/RetrievalEngine.java
++++ b/server/src/main/java/io/cloudweave/knowledge/RetrievalEngine.java
+@@ -172,7 +172,7 @@ class RetrievalEngine {
+             }
+         }
+         ensureCurrent(actor, key, base);
+-        var items = sorted.stream().limit(topK).toList();
++        var items = Ranking.limitByDocument(sorted, topK, p.maxPerDocument());
+         heat.record(actor, items);
+         if (fallback.isEmpty()) cache.record(key, p.hotSeconds(), items);
+         return new Page(
+diff --git a/server/src/main/java/io/cloudweave/knowledge/RetrievalProfile.java b/server/src/main/java/io/cloudweave/knowledge/RetrievalProfile.java
+index f103866b2c083010f1d776c170ca2f12786a8bfc..0fece983a90b8bcc68747829cec24a399c0fa6c5 100644
+--- a/server/src/main/java/io/cloudweave/knowledge/RetrievalProfile.java
++++ b/server/src/main/java/io/cloudweave/knowledge/RetrievalProfile.java
+@@ -1,9 +1,17 @@
+ package io.cloudweave.knowledge;
+ 
++import com.fasterxml.jackson.annotation.JsonInclude;
++import com.fasterxml.jackson.core.JsonParser;
++import com.fasterxml.jackson.core.JsonToken;
++import com.fasterxml.jackson.databind.DeserializationContext;
++import com.fasterxml.jackson.databind.JsonDeserializer;
++import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
++
+ import io.cloudweave.common.*;
+ 
+ import jakarta.validation.constraints.*;
+ 
++import java.io.IOException;
+ import java.util.*;
+ 
+ /** Recall per channel, fused candidate window and final topK are independent budgets. */
+@@ -20,7 +28,20 @@ public record RetrievalProfile(
+         boolean headTail,
+         @Min(0) @Max(1600) int summaryChars,
+         @Min(0) @Max(300) int hotSeconds,
+-        EvidencePolicy evidence) {
++        EvidencePolicy evidence,
++        @JsonInclude(JsonInclude.Include.NON_NULL) @JsonDeserialize(using = DocumentLimit.class)
++                @Min(1) @Max(60) Integer maxPerDocument) {
++    // Jackson normally coerces 2.5 to 2 before Bean Validation sees it.
++    static final class DocumentLimit extends JsonDeserializer<Integer> {
++        @Override
++        public Integer deserialize(JsonParser parser, DeserializationContext context)
++                throws IOException {
++            if (!parser.hasToken(JsonToken.VALUE_NUMBER_INT))
++                return context.reportInputMismatch(Integer.class, "每篇文档的片段上限须为整数");
++            return parser.getIntValue();
++        }
++    }
++
+     public enum Mode {
+         KEYWORD,
+         VECTOR,
+@@ -32,6 +53,37 @@ public record RetrievalProfile(
+         additionalBases = additionalBases == null ? null : List.copyOf(additionalBases);
+     }
+ 
++    public RetrievalProfile(
++            String name,
++            Mode mode,
++            List<String> additionalBases,
++            int recallK,
++            int candidateK,
++            double vectorWeight,
++            double minSimilarity,
++            double minRerank,
++            boolean rerankFallback,
++            boolean headTail,
++            int summaryChars,
++            int hotSeconds,
++            EvidencePolicy evidence) {
++        this(
++                name,
++                mode,
++                additionalBases,
++                recallK,
++                candidateK,
++                vectorWeight,
++                minSimilarity,
++                minRerank,
++                rerankFallback,
++                headTail,
++                summaryChars,
++                hotSeconds,
++                evidence,
++                null);
++    }
++
+     static RetrievalProfile legacy(double threshold) {
+         return new RetrievalProfile(
+                 "默认混合", Mode.HYBRID, List.of(), 40, 40, 1, threshold, 0, false, false, 0, 0, null);
+@@ -42,6 +94,8 @@ public record RetrievalProfile(
+         if (new HashSet<>(additionalBases).size() != additionalBases.size())
+             throw Fault.invalid("额外知识库重复");
+         if (candidateK > recallK) throw Fault.invalid("候选数不能大于单路召回数");
++        if (maxPerDocument != null && (maxPerDocument < 1 || maxPerDocument > 60))
++            throw Fault.invalid("每篇文档的片段上限须为 1–60");
+         if (summaryChars != 0 && summaryChars < 64) throw Fault.invalid("摘要长度为 0 或 64–1600");
+         if (mode != Mode.RERANK && (minRerank != 0 || rerankFallback))
+             throw Fault.invalid("仅重排模式支持重排分数门槛与回退");
+diff --git a/server/src/main/java/io/cloudweave/model/LabChat.java b/server/src/main/java/io/cloudweave/model/LabChat.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..ee2241fa50d5756a390219a61d2eaaff5cbc93b7
+--- /dev/null
++++ b/server/src/main/java/io/cloudweave/model/LabChat.java
+@@ -0,0 +1,155 @@
++package io.cloudweave.model;
++
++import com.fasterxml.jackson.databind.JsonNode;
++
++import io.cloudweave.common.*;
++
++import org.springframework.ai.chat.messages.*;
++import org.springframework.ai.tool.ToolCallback;
++import org.springframework.http.MediaType;
++import org.springframework.web.reactive.function.client.WebClient;
++
++import java.time.Duration;
++import java.util.*;
++import java.util.function.*;
++
++/** A synchronous chat protocol. Only tool definitions travel to the provider. */
++final class LabChat implements ModelPort {
++    private final ModelProfile profile;
++    private final WebClient client;
++    private final BiConsumer<Integer, Integer> receipt;
++
++    LabChat(ModelProfile profile, String url, String key) {
++        this(
++                profile,
++                WebClient.builder()
++                        .baseUrl(url)
++                        .defaultHeader("X-API-Key", key)
++                        .filter(ProviderErrors.filter())
++                        .build(),
++                (input, output) -> {});
++    }
++
++    private LabChat(ModelProfile profile, WebClient client, BiConsumer<Integer, Integer> receipt) {
++        check(profile);
++        this.profile = profile;
++        this.client = client;
++        this.receipt = receipt;
++    }
++
++    static void check(ModelProfile profile) {
++        if (profile.kind() != ModelProfile.Kind.CHAT || profile.streaming() || profile.thinking())
++            throw Fault.invalid("LAB_CHAT 仅支持非流式对话，不支持思考模式");
++    }
++
++    @Override
++    public ModelPort observed(BiConsumer<Integer, Integer> usage) {
++        return new LabChat(profile, client, usage);
++    }
++
++    @Override
++    public String stream(List<Message> messages, Consumer<String> delta) {
++        var answer = decide(messages, List.of()).getText();
++        delta.accept(answer);
++        return answer;
++    }
++
++    private static Map<String, Object> turn(Message message) {
++        var turn = new LinkedHashMap<String, Object>();
++        turn.put("role", message.getMessageType().getValue());
++        if (message instanceof ToolResponseMessage tool) turn.put("results", tool.getResponses());
++        else {
++            turn.put("text", Objects.toString(message.getText(), ""));
++            if (message instanceof AssistantMessage assistant && assistant.hasToolCalls())
++                turn.put("calls", assistant.getToolCalls());
++        }
++        return turn;
++    }
++
++    @Override
++    public AssistantMessage decide(List<Message> messages, List<ToolCallback> allowed) {
++        if (!allowed.isEmpty() && !profile.tools()) throw Fault.invalid("当前模型未启用工具");
++        var body = new LinkedHashMap<String, Object>();
++        body.put("model", profile.model());
++        body.put("limit", profile.maxTokens());
++        if (profile.temperature() != null) body.put("temperature", profile.temperature());
++        body.put("turns", messages.stream().map(LabChat::turn).toList());
++        var definitions = allowed.stream().map(ToolCallback::getToolDefinition).toList();
++        body.put(
++                "tools",
++                definitions.stream()
++                        .map(
++                                d ->
++                                        Map.of(
++                                                "name",
++                                                d.name(),
++                                                "description",
++                                                d.description(),
++                                                "schema",
++                                                ContractSchema.parse(d.inputSchema())))
++                        .toList());
++        var raw =
++                client.post()
++                        .uri("/chat")
++                        .contentType(MediaType.APPLICATION_JSON)
++                        .bodyValue(body)
++                        .retrieve()
++                        .bodyToMono(String.class)
++                        .block(Duration.ofSeconds(40));
++        JsonNode reply;
++        try {
++            reply = ContractSchema.parse(raw);
++        } catch (Fault bad) {
++            throw protocol();
++        }
++        if (!reply.isObject() || reply.has("error")) throw protocol();
++        if (reply.has("usage")) {
++            var input = reply.at("/usage/input");
++            var output = reply.at("/usage/output");
++            if (!input.isIntegralNumber()
++                    || !input.canConvertToInt()
++                    || input.intValue() < 1
++                    || !output.isIntegralNumber()
++                    || !output.canConvertToInt()
++                    || output.intValue() < 0) throw protocol();
++            receipt.accept(input.intValue(), output.intValue());
++        }
++        if (reply.has("call")) {
++            var call = reply.get("call");
++            String id = call.path("id").textValue();
++            String name = call.path("name").textValue();
++            var args = call.path("arguments");
++            if (reply.has("answer")
++                    || id == null
++                    || id.isBlank()
++                    || id.length() > 512
++                    || !args.isObject()
++                    || definitions.stream().noneMatch(d -> d.name().equals(name))) throw protocol();
++            return AssistantMessage.builder()
++                    .content("")
++                    .toolCalls(
++                            List.of(
++                                    new AssistantMessage.ToolCall(
++                                            id, "function", name, args.toString())))
++                    .build();
++        }
++        String answer = reply.path("answer").textValue();
++        if (answer == null) throw protocol();
++        if (answer.isBlank()) throw new Fault(502, "EMPTY_RESPONSE", "模型没有返回可用正文");
++        return new AssistantMessage(answer);
++    }
++
++    private static Fault protocol() {
++        return new Fault(502, "MODEL_PROTOCOL", "对话服务返回格式无效");
++    }
++
++    @Override
++    public float[] embed(String input) {
++        throw Fault.invalid("LAB_CHAT 不支持向量");
++    }
++
++    @Override
++    public String embeddingModel() {
++        throw Fault.invalid("LAB_CHAT 不支持向量");
++    }
++}
+diff --git a/server/src/main/java/io/cloudweave/model/ModelDirectory.java b/server/src/main/java/io/cloudweave/model/ModelDirectory.java
+index 2a7185ea9112efb36aab0668355f2708fcb6995c..76f5157746249ba0eeede3afefcbf7bc9e3440d9 100644
+--- a/server/src/main/java/io/cloudweave/model/ModelDirectory.java
++++ b/server/src/main/java/io/cloudweave/model/ModelDirectory.java
+@@ -70,6 +70,7 @@ public class ModelDirectory {
+         URI u = URI.create(b.url());
+         boolean local = loopback && "127.0.0.1".equals(u.getHost()) && "http".equals(u.getScheme());
+         if (b.kind() == null
++                || (b.protocol() == ProviderSettings.Protocol.LAB_CHAT && b.kind() != CHAT)
+                 || u.getHost() == null
+                 || (!local && !"https".equals(u.getScheme()))
+                 || u.getUserInfo() != null
+@@ -102,6 +103,7 @@ public class ModelDirectory {
+             throw Fault.invalid("不允许的供应商、模型或能力类型");
+         if (b.key() == null || b.key().isBlank())
+             throw Fault.invalid("服务 " + profile.provider() + " 尚未配置凭证");
++        if (b.protocol() == ProviderSettings.Protocol.LAB_CHAT) LabChat.check(profile);
+         return b;
+     }
+ 
+diff --git a/server/src/main/java/io/cloudweave/model/ProviderSettings.java b/server/src/main/java/io/cloudweave/model/ProviderSettings.java
+index 8a7f3429aac8dd67a22eed9db7d1839e62b87d58..a0e66b376e6a97629427cbe15666637a53c8f494 100644
+--- a/server/src/main/java/io/cloudweave/model/ProviderSettings.java
++++ b/server/src/main/java/io/cloudweave/model/ProviderSettings.java
+@@ -1,6 +1,7 @@
+ package io.cloudweave.model;
+ 
+ import org.springframework.boot.context.properties.ConfigurationProperties;
++import org.springframework.boot.context.properties.bind.ConstructorBinding;
+ 
+ import java.util.*;
+ 
+@@ -10,13 +11,34 @@ public record ProviderSettings(List<Backend> backends, boolean allowLoopback) {
+         backends = backends == null ? List.of() : List.copyOf(backends);
+     }
+ 
++    public enum Protocol {
++        OPENAI,
++        LAB_CHAT
++    }
++
+     public record Backend(
+             String project,
+             String alias,
+             ModelProfile.Kind kind,
+             String url,
+             String key,
+-            Set<String> allowedModels) {
++            Set<String> allowedModels,
++            Protocol protocol) {
++        @ConstructorBinding
++        public Backend {
++            if (protocol == null) protocol = Protocol.OPENAI;
++        }
++
++        public Backend(
++                String project,
++                String alias,
++                ModelProfile.Kind kind,
++                String url,
++                String key,
++                Set<String> allowedModels) {
++            this(project, alias, kind, url, key, allowedModels, null);
++        }
++
+         @Override
+         public String toString() {
+             return project + "/" + alias;
+diff --git a/server/src/main/java/io/cloudweave/model/SpringModels.java b/server/src/main/java/io/cloudweave/model/SpringModels.java
+index 2d222be201e44a093a3679b47a30de5a3adc9938..99f5299bc2a670b1cb382c0f6c746c36c292f13c 100644
+--- a/server/src/main/java/io/cloudweave/model/SpringModels.java
++++ b/server/src/main/java/io/cloudweave/model/SpringModels.java
+@@ -22,7 +22,10 @@ class SpringModels implements ModelPort {
+     static final class Factory implements ModelClientFactory {
+         @Override
+         public ModelPort create(ModelProfile profile, ProviderSettings.Backend backend) {
+-            return new SpringModels(profile, backend.url(), backend.key());
++            return switch (backend.protocol()) {
++                case OPENAI -> new SpringModels(profile, backend.url(), backend.key());
++                case LAB_CHAT -> new LabChat(profile, backend.url(), backend.key());
++            };
+         }
+     }
+ 
+diff --git a/server/src/main/java/io/cloudweave/runtime/GraphRunner.java b/server/src/main/java/io/cloudweave/runtime/GraphRunner.java
+index e719bf9bc815aafa12e1ad2eee89ac403922acc4..79deadc0259b855c0468aee65e087324ffef5155 100644
+--- a/server/src/main/java/io/cloudweave/runtime/GraphRunner.java
++++ b/server/src/main/java/io/cloudweave/runtime/GraphRunner.java
+@@ -47,10 +47,12 @@ public class GraphRunner implements ReleaseCheck {
+         graph =
+                 new StateGraph("cloudweave", KeyStrategy.builder().addStrategy("again").build())
+                         .addNode("prepare", node(this::prepare))
++                        .addNode("checkMessages", node(this::checkMessages))
+                         .addNode("generate", node(this::generate))
+                         .addNode("verify", node(this::verify))
+                         .addEdge(StateGraph.START, "prepare")
+-                        .addEdge("prepare", "generate")
++                        .addEdge("prepare", "checkMessages")
++                        .addEdge("checkMessages", "generate")
+                         .addConditionalEdges(
+                                 "generate",
+                                 edge_async(s -> s.value("again", false) ? "loop" : "done"),
+@@ -117,6 +119,14 @@ public class GraphRunner implements ReleaseCheck {
+         return false;
+     }
+ 
++    // Check the initial context once. Tool results loop directly back to generate.
++    private boolean checkMessages(Execution e) {
++        e.checkActive();
++        if (e.answer == null && e.messages.size() > 48)
++            throw new Fault(422, "MESSAGE_LIMIT", "首轮上下文消息过多");
++        return false;
++    }
++
+     private boolean generate(Execution e) {
+         if (e.answer != null) return false;
+         e.step("generation");
+@@ -135,6 +145,7 @@ public class GraphRunner implements ReleaseCheck {
+         // state.
+         if (linearChat && execution.spec.mode() == AgentSpec.Mode.CHAT) {
+             prepare(execution);
++            checkMessages(execution);
+             if (generate(execution))
+                 throw new IllegalStateException("CHAT must finish in one decision");
+             verify(execution);
+diff --git a/server/src/main/java/io/cloudweave/tool/EnterpriseSettings.java b/server/src/main/java/io/cloudweave/tool/EnterpriseSettings.java
+index eb26d1c590f8b4c52b6ce90eea3949ec9dbf540a..61c36e882128cddd47bddf00974980b2abbe1b1c 100644
+--- a/server/src/main/java/io/cloudweave/tool/EnterpriseSettings.java
++++ b/server/src/main/java/io/cloudweave/tool/EnterpriseSettings.java
+@@ -3,6 +3,7 @@ package io.cloudweave.tool;
+ import io.cloudweave.common.*;
+ 
+ import org.springframework.boot.context.properties.ConfigurationProperties;
++import org.springframework.boot.context.properties.bind.ConstructorBinding;
+ 
+ import java.util.*;
+ 
+@@ -53,7 +54,38 @@ public record EnterpriseSettings(
+             boolean readOnly,
+             String bearer,
+             int timeoutMs,
+-            ConnectionMode connectionMode) {
++            ConnectionMode connectionMode,
++            List<String> responseFields) {
++        public Operation(
++                String project,
++                String server,
++                String remote,
++                String method,
++                String origin,
++                String path,
++                String field,
++                Set<String> fields,
++                boolean readOnly,
++                String bearer,
++                int timeoutMs,
++                ConnectionMode connectionMode) {
++            this(
++                    project,
++                    server,
++                    remote,
++                    method,
++                    origin,
++                    path,
++                    field,
++                    fields,
++                    readOnly,
++                    bearer,
++                    timeoutMs,
++                    connectionMode,
++                    null);
++        }
++
++        @ConstructorBinding
+         public Operation {
+             if (connectionMode == null) connectionMode = ConnectionMode.SHARED;
+             Json.key(project);
+@@ -70,6 +102,16 @@ public record EnterpriseSettings(
+                     || fields.size() > 32
+                     || fields.stream().anyMatch(k -> !k.matches("[A-Za-z][A-Za-z0-9_]{0,47}")))
+                 throw Fault.invalid("HTTP 对象标识或允许参数有误");
++            if (responseFields == null) responseFields = List.of();
++            else {
++                if (!responseFields.contains(field)
++                        || responseFields.size() > 32
++                        || new HashSet<>(responseFields).size() != responseFields.size()
++                        || responseFields.stream()
++                                .anyMatch(k -> !k.matches("[A-Za-z][A-Za-z0-9_]{0,47}")))
++                    throw Fault.invalid("HTTP 返回字段须包含对象标识，字段名不能重复");
++                responseFields = responseFields.stream().sorted().toList();
++            }
+             String actual = path.replace("{" + field + "}", "id");
+             if (!actual.matches("/[A-Za-z0-9_./-]{1,240}")
+                     || actual.contains("//")
+diff --git a/server/src/main/java/io/cloudweave/tool/HttpToolApi.java b/server/src/main/java/io/cloudweave/tool/HttpToolApi.java
+index 8300166e99bc1d6ef8626f77be185820e2db51e5..a46035b71f1efc439546001097235973baf01819 100644
+--- a/server/src/main/java/io/cloudweave/tool/HttpToolApi.java
++++ b/server/src/main/java/io/cloudweave/tool/HttpToolApi.java
+@@ -23,6 +23,7 @@ record HttpToolApi(McpDirectory directory, EnterpriseSettings settings, HttpTool
+             String path,
+             String field,
+             Set<String> fields,
++            List<String> responseFields,
+             Map<String, String> joint,
+             JsonNode schema,
+             String issue) {}
+@@ -69,6 +70,7 @@ record HttpToolApi(McpDirectory directory, EnterpriseSettings settings, HttpTool
+                             op.path(),
+                             op.field(),
+                             op.fields(),
++                            op.responseFields(),
+                             settings.joint(a.project(), op.alias()),
+                             schema,
+                             issue));
+diff --git a/server/src/main/java/io/cloudweave/tool/HttpTools.java b/server/src/main/java/io/cloudweave/tool/HttpTools.java
+index 4188d7638a8da9fb68141b29d1a5993a3c34b361..31f30dc662bc375fe48dc33def95c5bfb9fa47d5 100644
+--- a/server/src/main/java/io/cloudweave/tool/HttpTools.java
++++ b/server/src/main/java/io/cloudweave/tool/HttpTools.java
+@@ -62,6 +62,8 @@ final class HttpTools {
+                         .put("field", op.field())
+                         .put("pointer", pointer);
+         contract.set("inputSchema", schema);
++        if (!op.responseFields().isEmpty())
++            contract.set("responseFields", json.mapper().valueToTree(op.responseFields()));
+         return new Verified(
+                 new Preview(op.remote(), op.field(), op.method() + " " + op.path(), schema),
+                 JointAccess.pin(contract, settings.joint(op.project(), op.alias()), json));
+@@ -169,6 +171,7 @@ final class HttpTools {
+             } catch (Fault bad) {
+                 throw invalid();
+             }
++            if (!op.responseFields().isEmpty()) result = project(op, args, result);
+             if (result.isMissingNode()
+                     || result.isNull()
+                     || result.toString().length() > target.maxChars()) throw invalid();
+@@ -184,6 +187,19 @@ final class HttpTools {
+         }
+     }
+ 
++    // Match the authorized object before releasing any whitelisted scalar fields.
++    private JsonNode project(Operation op, JsonNode args, JsonNode result) {
++        var requested = args.path(op.field());
++        if (!requested.isTextual() || !requested.equals(result.path(op.field()))) throw invalid();
++        var projected = json.mapper().createObjectNode();
++        for (String field : op.responseFields()) {
++            var value = result.path(field);
++            if (!value.isValueNode() || value.isNull()) throw invalid();
++            projected.set(field, value);
++        }
++        return projected;
++    }
++
+     private static Fault invalid() {
+         return new Fault(502, "TOOL_OUTPUT", "未得到有效 JSON 结果或超过输出上限");
+     }
+diff --git a/server/src/main/java/io/cloudweave/tool/Invocation.java b/server/src/main/java/io/cloudweave/tool/Invocation.java
+index 83246743cf16a3e23b8699e2de52173a5d7fdee7..6bc1ae5358b08892532fa26de4dabe2c809a5cf1 100644
+--- a/server/src/main/java/io/cloudweave/tool/Invocation.java
++++ b/server/src/main/java/io/cloudweave/tool/Invocation.java
+@@ -54,6 +54,14 @@ final class Invocation {
+ 
+     record Settings(long revision, int ttlSeconds, List<Rule> rules, List<String> available) {}
+ 
++    /** Only bound, reviewable claims reach this point. AUTO is skipped and DENY rejected upstream. */
++    static int requiredApprovals(Policy policy, List<Claim> claims) {
++        if (claims.isEmpty()) return 0;
++        boolean dual = claims.stream().anyMatch(c -> policy.mode(c.tool()) == Mode.DUAL);
++        long tools = claims.stream().map(Claim::tool).distinct().count();
++        return dual || tools >= 2 ? 2 : 1;
++    }
++
+     record Decision(
+             @NotNull @Positive Long expectedVersion,
+             @NotNull Action action,
+@@ -126,6 +134,12 @@ final class Invocation {
+                     && requester.equals(a.user());
+         }
+ 
++        // A binary upgrade can raise the quorum without advancing the stored policy revision.
++        void requireCurrentPolicy(Policy policy) {
++            if (revision != policy.revision() || required < requiredApprovals(policy, claims))
++                throw Fault.conflict("工具审批策略或人数要求已变化，请重新申请");
++        }
++
+         void requireReviewer(Actor a) {
+             a.requireToolReviewer();
+             if (!project.equals(a.project()) || requester.equals(a.user())) throw Fault.forbidden();
+diff --git a/server/src/main/java/io/cloudweave/tool/InvocationFence.java b/server/src/main/java/io/cloudweave/tool/InvocationFence.java
+index 573455a81e421d54ebed4e16e632fe36be50a12a..ad25b39114ff8920a91e4cac325079c100aead5c 100644
+--- a/server/src/main/java/io/cloudweave/tool/InvocationFence.java
++++ b/server/src/main/java/io/cloudweave/tool/InvocationFence.java
+@@ -106,14 +106,18 @@ where r.project=? and r.id=? and r.status='running' and r.due_at>clock_timestamp
+         if (current.mode() == Mode.DENY) throw Fault.forbidden();
+         // A live policy change must not downgrade a previously reviewed call to an automatic one.
+         if (current.ticket() != null && !current.ticketCurrent()) throw Fault.conflict("审批绑定已经失效");
+-        if (current.mode() == Mode.AUTO) return;
+-        if (current.ticket() == null) throw new Fault(403, "TOOL_APPROVAL_REQUIRED", "当前工具需要独立审批");
++        if (current.ticket() == null) {
++            if (current.mode() == Mode.AUTO) return;
++            throw new Fault(403, "TOOL_APPROVAL_REQUIRED", "当前工具需要独立审批");
++        }
+         var ticket = store.get(b.project(), current.ticket());
+         if (ticket.state() != State.USED
+                 || !ticket.agent().equals(current.agent())
+                 || !ticket.release().equals(current.release())
+                 || !ticket.client().equals(current.client())
+                 || !ticket.requester().equals(current.user())) throw Fault.conflict("审批绑定已经失效");
++        ticket.requireCurrentPolicy(store.policy(ticket.project(), ticket.agent()));
++        if (current.mode() == Mode.AUTO) return;
+         if (!ticket.claims().contains(Claim.of(json, target, args))) throw Fault.forbidden();
+         var a =
+                 identities.resolve(
+diff --git a/server/src/main/java/io/cloudweave/tool/PreviewChecks.java b/server/src/main/java/io/cloudweave/tool/PreviewChecks.java
+index 96b5cb6e638ab29e09d2dd59f2c2e1c9567a86c8..3e31af456470c20bde86643c839867bd0af8a353 100644
+--- a/server/src/main/java/io/cloudweave/tool/PreviewChecks.java
++++ b/server/src/main/java/io/cloudweave/tool/PreviewChecks.java
+@@ -42,10 +42,12 @@ final class PreviewChecks {
+         checks.add(new Check("TOOL", resource, blocks ? Status.BLOCK : Status.HIDDEN, code, reason));
+     }
+ 
+-    void approval(String tool, Invocation.Mode mode, boolean joint) {
+-        String rule = mode == Invocation.Mode.DUAL ? "两名独立审批人，至少一名所有者" : "一名独立审批人";
+-        checks.add(new Check("TOOL", tool, Status.APPROVAL, mode.name(),
+-                joint ? rule + "。联合授权需所有者复核" : rule));
++    void approval(String tool, Invocation.Mode mode, int required, boolean joint) {
++        String rule = mode == Invocation.Mode.DUAL ? "单项配置为双签" : "单项配置为单签";
++        String ticket = required == 2 ? "整票需两名独立审批人" : "整票需一名独立审批人";
++        if (joint) ticket += "，涉及联合授权，每人都须是所有者";
++        else if (required == 2) ticket += "，至少一名所有者";
++        checks.add(new Check("TOOL", tool, Status.APPROVAL, mode.name(), rule + "。" + ticket));
+     }
+ 
+     void test(String category, String resource, String reason, Runnable validator) {
+diff --git a/server/src/main/java/io/cloudweave/tool/ToolApprovals.java b/server/src/main/java/io/cloudweave/tool/ToolApprovals.java
+index d02170f3111cf44f961fa9bb3a3b9ac41097e698..7fdc18a6e651f27cd4dc1a8d0c8c13dbc3e0e508 100644
+--- a/server/src/main/java/io/cloudweave/tool/ToolApprovals.java
++++ b/server/src/main/java/io/cloudweave/tool/ToolApprovals.java
+@@ -112,7 +112,7 @@ public class ToolApprovals {
+         var policy = store.policy(a.project(), key);
+         var claims = claims(a, spec, policy, input);
+         if (claims.isEmpty()) throw Fault.conflict("本次输入无需工具审批");
+-        int required = claims.stream().anyMatch(c -> policy.mode(c.tool()) == Mode.DUAL) ? 2 : 1;
++        int required = requiredApprovals(policy, claims);
+         var global = guard.current(a.project()).config();
+         return store.insert(
+                         a,
+@@ -173,6 +173,7 @@ public class ToolApprovals {
+         guard.check(a, decision.reason(), null);
+         State next = State.REJECTED;
+         if (decision.action() == Action.APPROVE) {
++            row.requireCurrentPolicy(store.policy(row.project(), row.agent()));
+             var requester =
+                     identities.resolve(row.project(), row.client(), row.requester(), row.until());
+             var release = select(requester, row.agent());
+@@ -222,8 +223,8 @@ public class ToolApprovals {
+                 store.find(a, key, idem)
+                         .orElseThrow(() -> new Fault(409, "TOOL_APPROVAL_REQUIRED", "请先申请工具调用审批"));
+         checkInput(ticket, input);
++        ticket.requireCurrentPolicy(policy);
+         if (!ticket.release().equals(release.id())
+-                || ticket.revision() != policy.revision()
+                 || !ticket.claims().equals(claims)) throw Fault.conflict("审批绑定已变化，请重新申请");
+         if (ticket.state() != State.APPROVED)
+             throw new Fault(409, "TOOL_APPROVAL_" + ticket.state(), "审批尚未通过或已失效");
+diff --git a/server/src/main/java/io/cloudweave/tool/ToolInspection.java b/server/src/main/java/io/cloudweave/tool/ToolInspection.java
+index 63a47ac3b8431e1f1e37a913d91771ad417f632c..e7d21e415d5a41aa7bd021956638298624106deb 100644
+--- a/server/src/main/java/io/cloudweave/tool/ToolInspection.java
++++ b/server/src/main/java/io/cloudweave/tool/ToolInspection.java
+@@ -44,11 +44,11 @@ record ToolInspection(ToolCatalog tools, InvocationStore store, ToolApprovals ap
+             tools.validateInputs(actor, spec, input.inputs());
+             var claims = approvals.claims(actor, spec, policy, input);
+             if (!claims.isEmpty()) {
+-                boolean dual = claims.stream().anyMatch(c -> policy.mode(c.tool()) == Mode.DUAL);
++                int required = Invocation.requiredApprovals(policy, claims);
++                boolean joint = claims.stream().anyMatch(Claim::joint);
+                 for (var claim : claims)
+-                    checks.approval(claim.tool(), policy.mode(claim.tool()), claim.joint());
+-                return new Review(policy.revision(), dual ? 2 : 1,
+-                        dual || claims.stream().anyMatch(Claim::joint),
++                    checks.approval(claim.tool(), policy.mode(claim.tool()), required, joint);
++                return new Review(policy.revision(), required, required == 2 || joint,
+                         Math.min(policy.ttlSeconds(), global.approvalSeconds()));
+             }
+         } catch (Fault fault) {
+diff --git a/server/src/test/java/io/cloudweave/evaluation/EvalEngineTest.java b/server/src/test/java/io/cloudweave/evaluation/EvalEngineTest.java
+index 15057fa589e68d1a257930f9f3cfee85bf07617d..4c07f48c466c48836a82dc265f38d581489286e1 100644
+--- a/server/src/test/java/io/cloudweave/evaluation/EvalEngineTest.java
++++ b/server/src/test/java/io/cloudweave/evaluation/EvalEngineTest.java
+@@ -139,6 +139,7 @@ class EvalEngineTest {
+         var score = scores(question(), trace("WO-21 QH73 RIVER-93 BLUE-89"));
+         assertEquals(1d, score.get("tools"));
+         assertEquals(.5, score.get("planning"));
++        assertEquals(0d, score.get("firstToolMatch"));
+         assertEquals(2d / 3, score.get("skills"));
+         assertEquals(.5, score.get("memory"));
+         assertEquals(1d, score.get("memoryUse"));
+@@ -241,6 +242,7 @@ class EvalEngineTest {
+                         "noiseResistance",
+                         "tools",
+                         "planning",
++                        "firstToolMatch",
+                         "skills",
+                         "memory",
+                         "memoryUse"),
+diff --git a/server/src/test/java/io/cloudweave/evaluation/EvalInputsTest.java b/server/src/test/java/io/cloudweave/evaluation/EvalInputsTest.java
+index 153a30a07fae5a79c6edccff17d26119a7925b62..d1071b836b2860c1d84080b25b848133bd22c2c1 100644
+--- a/server/src/test/java/io/cloudweave/evaluation/EvalInputsTest.java
++++ b/server/src/test/java/io/cloudweave/evaluation/EvalInputsTest.java
+@@ -175,6 +175,7 @@ class EvalInputsTest {
+                                 .evaluate(DEMO.getFirst(), demoReplay(true).getFirst()).stream()
+                                         .map(Metric::key)
+                                         .toList());
++        assertTrue(all.contains("firstToolMatch"));
+         assertEquals(all, draftWithMetrics(all).policy().requiredMetrics());
+         all.add("judge");
+         // Memory recall requires REPLAY, while judgment requires LIVE. No batch can do both.
+diff --git a/server/src/test/java/io/cloudweave/evaluation/EvidenceBench.java b/server/src/test/java/io/cloudweave/evaluation/EvidenceBench.java
+index abe3f1a55ab0cf70c3bbcf5645c8bd0cea6a651b..510350054fef043b0e57169f708b4040ffe866b9 100644
+--- a/server/src/test/java/io/cloudweave/evaluation/EvidenceBench.java
++++ b/server/src/test/java/io/cloudweave/evaluation/EvidenceBench.java
+@@ -60,7 +60,7 @@ class EvidenceBench {
+                 long start = System.nanoTime();
+                 for (int b = 0; b < BATCHES; b++) grade(arm, draft, launch);
+                 raw.put(arm, System.nanoTime() - start);
+-                assertEquals(arm == 'A' ? 20 : 30, blackHole.getFirst().metrics().size());
++                assertEquals(arm == 'A' ? 20 : 31, blackHole.getFirst().metrics().size());
+                 if (arm == 'C') {
+                     assertFalse(report.passed());
+                     assertEquals(2, report.alerts().size());
+diff --git a/server/src/test/java/io/cloudweave/evaluation/EvidenceEvaluatorTest.java b/server/src/test/java/io/cloudweave/evaluation/EvidenceEvaluatorTest.java
+index b7d6b85603dc1162fadb783c62921a80e2faa464..5d2cf877e624480861487e3c2d2a8b2ef5903212 100644
+--- a/server/src/test/java/io/cloudweave/evaluation/EvidenceEvaluatorTest.java
++++ b/server/src/test/java/io/cloudweave/evaluation/EvidenceEvaluatorTest.java
+@@ -96,7 +96,7 @@ class EvidenceEvaluatorTest {
+         var keys = new ArrayList<>(MemoryEvaluator.KEYS);
+         keys.addAll(McpEvaluator.KEYS);
+         assertEquals(10, new HashSet<>(keys).size());
+-        assertEquals(30, sample.score().metrics().size());
++        assertEquals(31, sample.score().metrics().size());
+         for (var key : keys) assertEquals(1d, sample.value(key), key);
+         var gate = policy(keys.toArray(String[]::new));
+         assertTrue(EvalReports.summarize(List.of(sample.score()), f.draft(gate).policy()).passed());
+@@ -113,7 +113,7 @@ class EvidenceEvaluatorTest {
+         f.question.remove("checks");
+         f.trace.remove("observations");
+         var old = f.replay();
+-        assertEquals(20, old.score().metrics().size());
++        assertEquals(21, old.score().metrics().size());
+         assertFalse(JSON.valueToTree(old.q()).has("checks"));
+         assertFalse(JSON.valueToTree(old.t()).has("observations"));
+         assertThrows(Fault.class, () -> f.draft(policy("memoryAccuracy")));
+@@ -286,7 +286,7 @@ class EvidenceEvaluatorTest {
+             var f = new Fixture();
+             ((ObjectNode) f.question.get("checks")).remove(excluded);
+             ((ObjectNode) f.trace.get("observations")).remove(excluded);
+-            assertEquals(25, f.replay().score().metrics().size());
++            assertEquals(26, f.replay().score().metrics().size());
+         }
+         var f = new Fixture();
+         f.trace.put("status", "failed");
+diff --git a/server/src/test/java/io/cloudweave/evaluation/Lab85FirstToolDatabaseTest.java b/server/src/test/java/io/cloudweave/evaluation/Lab85FirstToolDatabaseTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..04c85d095a1fb0ce3a6222eb8ea144a2a5e4c743
+--- /dev/null
++++ b/server/src/test/java/io/cloudweave/evaluation/Lab85FirstToolDatabaseTest.java
+@@ -0,0 +1,128 @@
++package io.cloudweave.evaluation;
++
++import static io.cloudweave.evaluation.Lab85FirstToolTest.*;
++import static org.junit.jupiter.api.Assertions.*;
++
++import io.cloudweave.catalog.*;
++import io.cloudweave.evaluation.EvalInputs.*;
++import io.cloudweave.evaluation.EvalModel.Question;
++import io.cloudweave.identity.*;
++import io.cloudweave.runtime.RunStore;
++
++import org.junit.jupiter.api.*;
++import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.transaction.annotation.Transactional;
++
++import java.util.*;
++
++@SpringBootTest(properties = {
++    "cw.worker-enabled=false",
++    "cw.model.chat-key=fixture-only",
++    "cw.evaluation.enabled=true",
++    "cw.evaluation.live-enabled=true",
++    "cw.evaluation.tick-ms=60000",
++    "cw.clients[0].project=first-tool",
++    "cw.clients[0].client=test",
++    "cw.clients[0].user=maker",
++    "cw.clients[0].token=integration-only-first-tool-00001",
++    "cw.clients[0].admin=true",
++    "cw.mcp.tools[0].project=first-tool",
++    "cw.mcp.tools[0].name=lookup",
++    "cw.mcp.tools[0].parameter=ticket",
++    "cw.mcp.tools[0].endpoint=https://mcp.example.test/mcp",
++    "cw.mcp.tools[0].description=工单查询"
++})
++@EnabledIfEnvironmentVariable(named = "CW_DB_TEST", matches = "true")
++@Transactional
++class Lab85FirstToolDatabaseTest {
++    @Autowired EvaluationService service;
++    @Autowired AlertMonitoring monitor;
++    @Autowired EvalPump pump;
++    @Autowired Catalog catalog;
++    @Autowired RunStore runs;
++    @Autowired JdbcTemplate db;
++    @Autowired Access access;
++    private Actor owner;
++
++    @BeforeEach
++    void setup() {
++        owner = access.resolve("first-tool", "test", "maker");
++    }
++
++    @Test
++    void replayPersistsScoresInQuestionOrderAndReportsIncompleteCoverage() {
++        var suite = service.save(owner, new Draft("demo", "回放", 0, questions(), REQUIRED));
++        var launch = new Launch(suite.id(), "回放四题", null, null, traces().reversed(), 0);
++        var job = service.start(owner, "replay-" + UUID.randomUUID(), launch);
++        pump.tick();
++        var detail = service.detail(owner, job.id());
++        assertTrue(detail.job().complete());
++        assertEquals(Arrays.asList(1d, 0d, 0d, null), detail.samples().stream()
++                .map(s -> metric(s, KEY).score()).toList());
++        assertTrue(detail.report().metrics().contains(new EvalReports.Health(
++                KEY, 3, .75, 1d / 3, true, "MISSING")));
++        assertEquals(List.of(KEY + " 覆盖不足，实测 3/4"), detail.report().alerts());
++    }
++
++    @Test
++    void monitoringDetectsAFirstToolRegressionWithAnUnchangedToolSet() {
++        var suite = service.save(owner, new Draft("watch", "工具顺序", 0,
++                List.of(question("only", ORDER)), REQUIRED));
++        var base = service.start(owner, "base-" + UUID.randomUUID(),
++                new Launch(suite.id(), "基线", null, null,
++                        List.of(trace("only", ORDER, "completed")), 0));
++        pump.tick();
++        var rule = monitor.create(owner, new AlertScoring.Spec(base.id(), KEY, .8, .05, 0, false));
++        var reversed = service.start(owner, "trial-" + UUID.randomUUID(),
++                new Launch(suite.id(), "逆序", null, null,
++                        List.of(trace("only", ORDER.reversed(), "completed")), 0));
++        pump.tick();
++        var scan = monitor.scan(owner, rule.id(), reversed.id());
++        assertNotNull(scan.alert());
++        assertEquals(0d, db.queryForObject("select score from cw_eval_alert where id=?",
++                Double.class, scan.alert()));
++        assertTrue(monitor.scan(owner, rule.id(), reversed.id()).duplicate());
++    }
++
++    @Test
++    void liveCaptureUsesStudioReturnOrderAndStoresOnlyTheSummary() {
++        String agent = "probe-" + UUID.randomUUID();
++        var expected = List.of("lookup", "current_date");
++        var spec = new AgentSpec("查询", "", "Read only", AgentSpec.Mode.AGENT,
++                null, 1, 0, 60, expected, "", List.of("ticket"));
++        catalog.save(owner, agent, 0, spec);
++        catalog.publish(owner, agent, 1);
++        var q = new Question("live", "查询进度", Map.of("ticket", "WO-21"), List.of("OK"),
++                List.of(), List.of(), expected, List.of(), List.of(), false, "");
++        var suite = service.save(owner, new Draft("live", "在线", 0, List.of(q), REQUIRED));
++        var launch = new Launch(suite.id(), "在线观测", agent, null, null, 0);
++        var job = service.start(owner, "live-" + UUID.randomUUID(), launch);
++        pump.tick();
++        var run = db.queryForObject("select target_run from cw_eval_job where id=?",
++                UUID.class, job.id());
++        assertNotNull(run);
++        // Supply deterministic worker events without a model or a network transport.
++        var task = runs.claim().orElseThrow();
++        assertEquals(run, task.run().runId());
++        assertTrue(task.evaluation());
++        for (String name : expected.reversed()) {
++            runs.emit(run, "tool.returned", Map.of("name", name));
++            runs.emit(run, "studio.tool", Map.of("name", name));
++        }
++        runs.complete(run, "OK", List.of());
++        db.update("update cw_eval_job set next_at=clock_timestamp() where id=?", job.id());
++        pump.tick();
++        var detail = service.detail(owner, job.id());
++        assertTrue(detail.job().complete());
++        var sample = detail.samples().getFirst();
++        assertEquals(run, sample.trace().runId());
++        assertEquals("", sample.trace().answer());
++        assertEquals(expected.reversed(), sample.trace().tools());
++        assertEquals(1d, metric(sample, "tools").score());
++        assertEquals(0d, metric(sample, KEY).score());
++        assertFalse(detail.report().passed());
++    }
++}
+diff --git a/server/src/test/java/io/cloudweave/evaluation/Lab85FirstToolTest.java b/server/src/test/java/io/cloudweave/evaluation/Lab85FirstToolTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..9c4e6e6b55beccbd3d55936adcde53eecd396c6a
+--- /dev/null
++++ b/server/src/test/java/io/cloudweave/evaluation/Lab85FirstToolTest.java
+@@ -0,0 +1,117 @@
++package io.cloudweave.evaluation;
++
++import static org.junit.jupiter.api.Assertions.*;
++
++import io.cloudweave.common.Fault;
++import io.cloudweave.evaluation.EvalInputs.*;
++import io.cloudweave.evaluation.EvalModel.*;
++
++import org.junit.jupiter.api.Test;
++
++import java.util.*;
++
++class Lab85FirstToolTest {
++    static final String KEY = "firstToolMatch";
++    static final List<String> ORDER = List.of("load_skill", "lookup");
++    static final List<String> BASE = List.of("execution", "task", "abstention");
++    static final Policy REQUIRED = new Policy(.3, .8, .05, 5000, 1000,
++            List.of("execution", "task", "abstention", KEY));
++
++    static Question question(String id, List<String> expected) {
++        return new Question(id, "查询进度", Map.of(), List.of("OK"), List.of(), List.of(),
++                expected, List.of(), List.of(), false, "");
++    }
++
++    static Trace trace(String id, List<String> tools, String status) {
++        return new Trace(id, "OK", List.of(), List.of(), tools, null, null, false, 1, 1, 1,
++                status, null);
++    }
++
++    static List<Question> questions() {
++        return List.of(question("hit", ORDER), question("reverse", ORDER),
++                question("empty", ORDER), question("unlabelled", List.of()));
++    }
++
++    static List<Trace> traces() {
++        return List.of(trace("hit", ORDER, "completed"),
++                trace("reverse", ORDER.reversed(), "completed"),
++                trace("empty", List.of(), "completed"), trace("unlabelled", ORDER, "completed"));
++    }
++
++    static Metric metric(Sample sample, String key) {
++        return sample.metrics().stream().filter(m -> key.equals(m.key())).findFirst().orElseThrow();
++    }
++
++    private static Sample score(Question q, Trace t) {
++        return new Sample(t, new EvalEngine().evaluate(q, t));
++    }
++
++    @Test
++    void exactFirstReturnIsIndependentOfLaterToolsAndNeverEchoesBusinessData() {
++        var q = question("test", ORDER);
++        var firstOnly = score(q, trace("test", List.of("load_skill"), "completed"));
++        assertEquals(1d, metric(firstOnly, KEY).score());
++        assertEquals(.5, metric(firstOnly, "planning").score());
++        for (var wrong : List.of("LOAD_SKILL", "load_skill_2", "lookup")) {
++            var mismatch = metric(score(q, trace("test", List.of(wrong), "completed")), KEY);
++            assertEquals(0d, mismatch.score());
++            assertFalse(mismatch.reason().contains(wrong));
++            assertFalse(mismatch.reason().contains("OK"));
++        }
++        var none = trace("test", List.of(), "completed");
++        assertEquals(0d, metric(score(q, none), KEY).score());
++        assertNull(metric(score(question("test", List.of("-")), none), KEY).score());
++        for (String state : List.of("failed", "cancelled")) {
++            var stale = score(q, trace("test", ORDER, state));
++            assertEquals(0d, metric(stale, "execution").score());
++            assertEquals(0d, metric(stale, "task").score());
++            assertNull(metric(stale, KEY).score());
++        }
++    }
++
++    @Test
++    void absentTraceIsUnknownButOrdinaryReplayNormalizesItAndExternalRequiresEvidence() {
++        var q = question("test", ORDER);
++        var t = trace("test", null, "completed");
++        assertNull(metric(score(q, t), KEY).score());
++        var replay = new Launch(UUID.randomUUID(), "回放", null, null, List.of(t), 0);
++        var row = replay.checked(List.of(q)).traces().getFirst();
++        assertEquals(List.of(), row.tools());
++        assertEquals(0d, metric(score(q, row), KEY).score());
++        var external = new Launch(replay.suiteId(), "外部采集", null, null, List.of(t), 0,
++                new ExternalCapture("demo", "v1", "HTTP_JSON", true, true));
++        assertEquals("INPUT_INVALID", assertThrows(Fault.class,
++                () -> external.checked(List.of(q))).code);
++        var bare = question("test", List.of());
++        assertNull(external.checked(List.of(bare)).traces().getFirst().tools());
++    }
++
++    @Test
++    void optionalLowScoreDoesNotFailTheBatchAndCoverageCountsOnlyMeasuredCases() {
++        var draft = new Draft("demo", "首个返回工具", 0, questions(), REQUIRED).checked();
++        var replay = new Launch(UUID.randomUUID(), "回放", null, null, traces().reversed(), 0)
++                .checked(draft.questions());
++        var samples = new ArrayList<Sample>();
++        for (int i = 0; i < draft.questions().size(); i++)
++            samples.add(score(draft.questions().get(i), replay.traces().get(i)));
++        assertEquals(Arrays.asList(1d, 0d, 0d, null),
++                samples.stream().map(s -> metric(s, KEY).score()).toList());
++        var optional = EvalReports.summarize(samples, new Policy(.9, .8, .05, 5000, 1000, BASE));
++        assertTrue(optional.passed());
++        assertTrue(optional.metrics().contains(new EvalReports.Health(
++                KEY, 3, .75, 1d / 3, false, "LOW")));
++        var required = EvalReports.summarize(samples, draft.policy());
++        assertFalse(required.passed());
++        assertEquals(List.of(KEY + " 覆盖不足，实测 3/4"), required.alerts());
++        assertTrue(required.metrics().contains(new EvalReports.Health(
++                KEY, 3, .75, 1d / 3, true, "MISSING")));
++
++        new AlertScoring.Spec(UUID.randomUUID(), KEY, .8, .05, 0, false).check();
++        assertThrows(Fault.class, () -> AlertScoring.baseline(samples, KEY));
++        var hit = samples.getFirst();
++        var legacy = new Sample(hit.trace(), hit.metrics().stream()
++                .filter(m -> !KEY.equals(m.key())).toList());
++        assertTrue(EvalReports.summarize(List.of(legacy), REQUIRED).metrics()
++                .contains(new EvalReports.Health(KEY, 0, 0, null, true, "MISSING")));
++    }
++}
+diff --git a/server/src/test/java/io/cloudweave/evaluation/Lab85SelectionTest.java b/server/src/test/java/io/cloudweave/evaluation/Lab85SelectionTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..f0a0ff62e7f6abb102ebb0cd29f2e4575748580f
+--- /dev/null
++++ b/server/src/test/java/io/cloudweave/evaluation/Lab85SelectionTest.java
+@@ -0,0 +1,35 @@
++package io.cloudweave.evaluation;
++
++import static io.cloudweave.evaluation.SelectionModuleTest.*;
++import static org.junit.jupiter.api.Assertions.*;
++
++import io.cloudweave.common.Fault;
++import io.cloudweave.knowledge.RetrievalProfile;
++import io.cloudweave.knowledge.RetrievalProfile.Mode;
++
++import org.junit.jupiter.api.Test;
++
++import java.util.List;
++
++class Lab85SelectionTest {
++    private static RetrievalProfile profile(Mode mode, Integer cap) {
++        return new RetrievalProfile(
++                "retrieval", mode, List.of(), 32, 20, 1, .5, 0, false, false, 0, 0, null, cap);
++    }
++
++    @Test
++    void rerankComparisonMustFreezeTheDocumentLimit() {
++        var lab = new Experiment(2, 2);
++        lab.versions(0, spec("profile@1", ORIGIN, "base", 3, "plan@1", null, null, List.of()));
++        lab.versions(1, spec("profile@1", ORIGIN, "base", 3, "plan@2", null, null, List.of()));
++        for (int i : List.of(1, 3)) lab.batch(i, 50, 60, false);
++        var input = lab.config("RERANK");
++        lab.retrieval.put("plan@1", profile(Mode.HYBRID, 2));
++        lab.retrieval.put("plan@2", profile(Mode.RERANK, 2));
++        assertTrue(lab.run(input).passed());
++        lab.retrieval.put("plan@2", profile(Mode.RERANK, 1));
++        assertThrows(Fault.class, () -> lab.run(input));
++        lab.retrieval.put("plan@2", profile(Mode.RERANK, null));
++        assertThrows(Fault.class, () -> lab.run(input));
++    }
++}
+diff --git a/server/src/test/java/io/cloudweave/knowledge/Lab85RerankerTest.java b/server/src/test/java/io/cloudweave/knowledge/Lab85RerankerTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..5bb899bb05a4cce1d6ea357441b1f23714c6df7b
+--- /dev/null
++++ b/server/src/test/java/io/cloudweave/knowledge/Lab85RerankerTest.java
+@@ -0,0 +1,308 @@
++package io.cloudweave.knowledge;
++
++import static org.junit.jupiter.api.Assertions.*;
++import static org.mockito.Mockito.*;
++
++import com.fasterxml.jackson.databind.*;
++import com.sun.net.httpserver.HttpServer;
++
++import io.cloudweave.common.*;
++import io.cloudweave.governance.*;
++import io.cloudweave.identity.*;
++import io.cloudweave.knowledge.Knowledge.*;
++import io.cloudweave.model.*;
++
++import org.junit.jupiter.api.*;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.ValueSource;
++import org.springframework.boot.test.context.runner.ApplicationContextRunner;
++
++import java.io.IOException;
++import java.net.*;
++import java.nio.charset.StandardCharsets;
++import java.util.*;
++import java.util.concurrent.atomic.AtomicInteger;
++
++class Lab85RerankerTest {
++    private static final String QUERY = "宽带迁移需要哪些资料";
++    private static final String REF = "rank-lab@1";
++    private static final Actor ACTOR =
++            new Actor("line-a", "web", "tester", true, Set.of(), Set.of());
++    private static final Source FIRST = new Source("a", "套餐", "§1", "v1", "宽带套餐", "kb", "doc-a");
++    private static final Source SECOND = new Source("b", "迁移", "§2", "v1", "迁移需身份证", "kb", "doc-b");
++    private static final List<String> DOCS = List.of("套餐\n宽带套餐", "迁移\n迁移需身份证");
++    private final Json json = new Json(new ObjectMapper());
++    private final Ledger ledger = mock(Ledger.class);
++    private final HotQueries cache = mock(HotQueries.class);
++    private final AtomicInteger hits = new AtomicInteger();
++    private final List<String> events = new ArrayList<>();
++    private HttpServer server;
++    private Reranker ranker;
++    private volatile int status = 200;
++    private volatile String authorization;
++    private volatile JsonNode request;
++    private volatile String response =
++            """
++{"scores":[{"index":0,"score":0.1},{"index":1,"score":0.7,"document":"forged"}],"tokens":41}
++""";
++
++    @BeforeEach
++    void start() throws IOException {
++        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
++        server.createContext(
++                "/rerank",
++                e -> {
++                    try (e) {
++                        hits.incrementAndGet();
++                        authorization = e.getRequestHeaders().getFirst("Authorization");
++                        request =
++                                ContractSchema.parse(
++                                        new String(
++                                                e.getRequestBody().readAllBytes(),
++                                                StandardCharsets.UTF_8));
++                        byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
++                        e.getResponseHeaders().set("Content-Type", "application/json");
++                        e.sendResponseHeaders(
++                                e.getRequestMethod().equals("POST") ? status : 405, bytes.length);
++                        e.getResponseBody().write(bytes);
++                    }
++                });
++        server.start();
++        ranker =
++                new FlatReranker(
++                        json, "fixture-only", Set.of("line-a"), server.getAddress().getPort(), "");
++        when(ledger.reserve(any(), isNull()))
++                .thenAnswer(
++                        invocation ->
++                                new Ledger.Reservation(
++                                        UUID.randomUUID(),
++                                        invocation.getArgument(0),
++                                        null,
++                                        null,
++                                        0,
++                                        null,
++                                        false));
++    }
++
++    @AfterEach
++    void stop() {
++        server.stop(0);
++    }
++
++    @Test
++    void exactlyOneServiceIsWiredAndOnlyApprovedProjectsCanUseIt() {
++        var context =
++                new ApplicationContextRunner()
++                        .withBean(Json.class, () -> json)
++                        .withUserConfiguration(DashScopeReranker.class, FlatReranker.class)
++                        .withPropertyValues(
++                                "cw.rerank.projects=line-a",
++                                "cw.rerank.key=fixture-only",
++                                "cw.rerank.test-port=" + server.getAddress().getPort());
++        context.run(c -> assertInstanceOf(DashScopeReranker.class, c.getBean(Reranker.class)));
++        context.withPropertyValues("cw.rerank.protocol=flat")
++                .run(
++                        c -> {
++                            var service = c.getBean(Reranker.class);
++                            assertInstanceOf(FlatReranker.class, service);
++                            service.check("line-a");
++                            assertEquals(
++                                    "RERANK_NOT_CONFIGURED",
++                                    assertThrows(
++                                                    Fault.class,
++                                                    () -> service.rank("line-b", QUERY, DOCS))
++                                            .code);
++                        });
++        assertThrows(
++                IllegalStateException.class,
++                () ->
++                        new FlatReranker(
++                                json,
++                                "other",
++                                Set.of("line-a"),
++                                server.getAddress().getPort(),
++                                ""));
++        assertThrows(
++                IllegalStateException.class,
++                () ->
++                        new FlatReranker(
++                                json,
++                                "fixture-only",
++                                Set.of("line-a"),
++                                0,
++                                "http://example.invalid"));
++        assertEquals(0, hits.get());
++    }
++
++    // Keep the real fusion, ranking, metering and fallback paths. Stub persistence and vector
++    // inference.
++    private RetrievalEngine.Page search(double threshold, boolean fallback) {
++        var profile =
++                new RetrievalProfile(
++                        "重排实验",
++                        RetrievalProfile.Mode.RERANK,
++                        List.of(),
++                        20,
++                        10,
++                        1,
++                        .4,
++                        threshold,
++                        fallback,
++                        false,
++                        0,
++                        0,
++                        null);
++        profile.check();
++        var plans = mock(RetrievalPlans.class);
++        when(plans.resolve(ACTOR, REF, "kb", 3)).thenReturn(profile);
++        var knowledge = mock(Knowledge.class);
++        var index = new Index("kb", "demo-embed", null, 1);
++        when(knowledge.indexes(ACTOR, List.of("kb"))).thenReturn(List.of(index));
++        var vectors = mock(ModelPort.class);
++        when(vectors.observed(any())).thenReturn(vectors);
++        when(vectors.embed(QUERY)).thenReturn(new float[] {1});
++        var model =
++                new ModelProfile(
++                        "向量",
++                        ModelProfile.Kind.EMBEDDING,
++                        "embed",
++                        "demo-embed",
++                        null,
++                        null,
++                        false,
++                        false);
++        when(knowledge.model(ACTOR, index)).thenReturn(new ModelDirectory.Target(model, vectors));
++        var candidates = mock(CandidateStore.class);
++        when(candidates.recall(ACTOR, List.of("kb"), QUERY, "[1.0]", profile, true))
++                .thenReturn(List.of(new Ranking.Hit(FIRST, 1, 1), new Ranking.Hit(SECOND, 2, 2)));
++        var engine =
++                new RetrievalEngine(
++                        knowledge,
++                        mock(LibraryBudget.class),
++                        plans,
++                        candidates,
++                        ranker,
++                        cache,
++                        mock(Identities.class),
++                        new InferenceMeter(ledger),
++                        mock(DocumentHeat.class));
++        return engine.search(ACTOR, "kb", REF, QUERY, 3, false, events::add, UUID.randomUUID());
++    }
++
++    @Test
++    void thresholdKeepsLocalSourceAndMeterUsesFlatPriceKey() {
++        var page = search(.7, false);
++        assertEquals(List.of(SECOND), page.items());
++        assertSame(SECOND, page.items().getFirst());
++        assertEquals(41, page.trace().rerankTokens());
++        assertEquals(1, page.trace().reranks());
++        assertEquals(1, hits.get());
++        assertEquals("Bearer fixture-only", authorization);
++        assertEquals(
++                json.mapper()
++                        .valueToTree(
++                                Map.of("query", QUERY, "documents", DOCS, "model", "demo-rank")),
++                request);
++        verify(ledger)
++                .settle(
++                        argThat(
++                                t ->
++                                        t.request().model().equals("rerank/demo-rank")
++                                                && t.request().origin().equals("RERANK")),
++                        eq(41),
++                        eq(0),
++                        eq(true),
++                        eq(true),
++                        anyLong());
++        assertTrue(events.isEmpty());
++    }
++
++    @Test
++    void defaultServiceKeepsItsOwnPayloadAndMeterKey() {
++        ranker =
++                new DashScopeReranker(
++                        json, "fixture-only", Set.of("line-a"), server.getAddress().getPort());
++        response =
++                """
++{"output":{"results":[{"index":0,"relevance_score":0.1},{"index":1,"relevance_score":0.7}]},"usage":{"total_tokens":41}}
++""";
++        var page = search(.7, false);
++        assertEquals(List.of(SECOND), page.items());
++        assertEquals(41, page.trace().rerankTokens());
++        assertEquals("rerank/qwen3.7-text-rerank", ranker.modelKey());
++        assertEquals("qwen3.7-text-rerank", request.path("model").textValue());
++        assertEquals(json.mapper().valueToTree(DOCS), request.at("/input/documents"));
++        assertEquals(QUERY, request.at("/input/query").textValue());
++        assertEquals(2, request.at("/parameters/top_n").intValue());
++        assertFalse(request.at("/parameters/return_documents").asBoolean(true));
++    }
++
++    @Test
++    void missingRateDoesNotDispatchOrFallBack() {
++        doAnswer(
++                        invocation ->
++                                new Ledger.Reservation(
++                                        UUID.randomUUID(),
++                                        invocation.getArgument(0),
++                                        null,
++                                        null,
++                                        0,
++                                        "PRICE_MISSING",
++                                        false))
++                .when(ledger)
++                .reserve(argThat(r -> "RERANK".equals(r.origin())), isNull());
++        assertEquals("PRICE_MISSING", assertThrows(Fault.class, () -> search(0, true)).code);
++        assertEquals(0, hits.get());
++        assertTrue(events.isEmpty());
++        verifyNoInteractions(cache);
++    }
++
++    @Test
++    void equalScoresUseIndexOrder() {
++        response =
++                """
++                {"scores":[{"index":1,"score":0.7},{"index":0,"score":0.7}],"tokens":41}
++                """;
++        assertEquals(List.of(FIRST, SECOND), search(0, false).items());
++    }
++
++    @ParameterizedTest
++    @ValueSource(
++            strings = {
++                "{\"index\":0,\"score\":0.7}",
++                "{\"index\":2,\"score\":0.7}",
++                "{\"index\":1,\"score\":\"0.7\"}",
++                "{\"index\":1,\"score\":1.1}",
++                "{\"index\":1,\"score\":-0.1}",
++                "{\"index\":1,\"score\":1e400}",
++                "{\"index\":1,\"index\":1,\"score\":0.7}",
++                ""
++            })
++    void malformedResponsesCannotTriggerFallback(String second) {
++        response =
++                "{\"tokens\":41,\"scores\":[{\"index\":0,\"score\":0.1}"
++                        + (second.isEmpty() ? "" : "," + second)
++                        + "]}";
++        assertEquals("RERANK_PROTOCOL", assertThrows(Fault.class, () -> search(0, true)).code);
++        assertEquals(1, hits.get());
++        assertTrue(events.isEmpty());
++        verifyNoInteractions(cache);
++    }
++
++    @Test
++    void onlyExplicitlyAllowedTemporaryFailuresFallBackWithoutCaching() {
++        status = 503;
++        assertEquals("RERANK_UNAVAILABLE", assertThrows(Fault.class, () -> search(0, false)).code);
++        assertTrue(events.isEmpty());
++        var page = search(0, true);
++        assertEquals(List.of(FIRST, SECOND), page.items());
++        assertEquals(List.of("RRF_ONLY"), page.trace().fallbacks());
++        assertEquals(List.of("RRF_ONLY"), events);
++        status = 403;
++        assertEquals("RERANK_REJECTED", assertThrows(Fault.class, () -> search(0, true)).code);
++        assertThrows(Fault.class, () -> search(.7, true));
++        assertEquals(List.of("RRF_ONLY"), events);
++        assertEquals(3, hits.get());
++        verifyNoInteractions(cache);
++    }
++}
+diff --git a/server/src/test/java/io/cloudweave/knowledge/Lab85RetrievalTest.java b/server/src/test/java/io/cloudweave/knowledge/Lab85RetrievalTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a6e737d9f3901ef8879424bbe9d321ae969dc87
+--- /dev/null
++++ b/server/src/test/java/io/cloudweave/knowledge/Lab85RetrievalTest.java
+@@ -0,0 +1,154 @@
++package io.cloudweave.knowledge;
++
++import static org.junit.jupiter.api.Assertions.*;
++import static org.mockito.Mockito.*;
++
++import com.fasterxml.jackson.core.JsonProcessingException;
++import com.fasterxml.jackson.databind.ObjectMapper;
++
++import io.cloudweave.common.Fault;
++import io.cloudweave.governance.InferenceMeter;
++import io.cloudweave.identity.Actor;
++import io.cloudweave.identity.Identities;
++import io.cloudweave.knowledge.Knowledge.Index;
++import io.cloudweave.knowledge.Knowledge.Source;
++import io.cloudweave.knowledge.Ranking.Hit;
++import io.cloudweave.knowledge.Reranker.Score;
++import io.cloudweave.knowledge.RetrievalProfile.Mode;
++import io.cloudweave.model.ModelDirectory;
++import io.cloudweave.registry.Registry;
++
++import jakarta.validation.Validation;
++
++import org.junit.jupiter.api.Test;
++
++import java.util.*;
++
++class Lab85RetrievalTest {
++    private static final Actor ADMIN = new Actor("lab", "app", "user", true, Set.of(), Set.of());
++    private static final Source A1 = source("kb", "a", "A1");
++    private static final Source A2 = source("kb", "a", "A2");
++    private static final Source A3 = source("kb", "a", "A3");
++    private static final Source B1 = source("kb", "b", "B1");
++
++    private static Source source(String kb, String key, String id) {
++        return new Source(id, key, id, "v1", id, kb, key);
++    }
++
++    private static RetrievalProfile plan(Mode mode, Integer cap) {
++        return new RetrievalProfile(
++                "lab", mode, List.of(), 8, 8, 1, .4, 0, false, false, 0, 60, null, cap);
++    }
++
++    @Test
++    void skipExcessChunksBeforeTopKAndKeepSeparateLibrariesIndependent() {
++        var sorted = List.of(A1, A2, A3, B1);
++        assertEquals(List.of(A1, A2, A3), Ranking.limitByDocument(sorted, 3, null));
++        assertEquals(List.of(A1, A2, B1), Ranking.limitByDocument(sorted, 3, 2));
++        assertEquals(List.of(A1), Ranking.limitByDocument(sorted.subList(0, 3), 3, 1));
++        var other = source("other", "a", "A4");
++        assertEquals(
++                List.of(A1, other), Ranking.limitByDocument(List.of(A1, A2, other, B1), 2, 1));
++    }
++
++    @Test
++    void missingOrNullFieldMatchesLegacyAndRoundTripsWithoutWritingNewKey() throws Exception {
++        var mapper = new ObjectMapper();
++        var legacy = RetrievalProfile.legacy(.48);
++        var oldJson = mapper.writeValueAsString(legacy);
++        assertFalse(oldJson.contains("maxPerDocument"));
++        assertNull(mapper.readValue(oldJson, RetrievalProfile.class).maxPerDocument());
++        assertEquals(legacy, mapper.readValue(oldJson, RetrievalProfile.class));
++        var explicitNull = mapper.readValue("{\"maxPerDocument\":null}", RetrievalProfile.class);
++        assertNull(explicitNull.maxPerDocument());
++        for (var cap : List.of(1, 2, 60)) {
++            var profile = plan(Mode.KEYWORD, cap);
++            profile.check();
++            var json = mapper.writeValueAsString(profile);
++            assertEquals(profile, mapper.readValue(json, RetrievalProfile.class));
++        }
++        assertThrows(
++                JsonProcessingException.class,
++                () -> mapper.readValue("{\"maxPerDocument\":2.5}", RetrievalProfile.class));
++    }
++
++    @Test
++    void rejectInvalidCapsAtBeanValidationAndDirectSaveBeforeRegistryWrite() {
++        var registry = mock(Registry.class);
++        var api = new RetrievalApi(registry, null, null, null);
++        try (var factory = Validation.buildDefaultValidatorFactory()) {
++            var validator = factory.getValidator();
++            for (var cap : List.of(-1, 0, 61)) {
++                var change = new Registry.Change<>(1, true, plan(Mode.KEYWORD, cap));
++                var violations = validator.validate(change);
++                assertEquals(1, violations.size());
++                var path = violations.iterator().next().getPropertyPath();
++                assertEquals("config.maxPerDocument", path.toString());
++                var fault = assertThrows(Fault.class, () -> api.save(ADMIN, "lab", change));
++                assertEquals("INPUT_INVALID", fault.code);
++            }
++        }
++        verifyNoInteractions(registry);
++    }
++
++    @Test
++    void searchKeepsAllCandidatesForRerankingAndCachesOnlyEachVersionsFinalOrder() {
++        var knowledge = mock(Knowledge.class);
++        var plans = mock(RetrievalPlans.class);
++        var candidates = mock(CandidateStore.class);
++        var ranker = mock(Reranker.class);
++        var meter = mock(InferenceMeter.class);
++        var engine =
++                new RetrievalEngine(
++                        knowledge,
++                        mock(LibraryBudget.class),
++                        plans,
++                        candidates,
++                        ranker,
++                        new HotQueries(),
++                        mock(Identities.class),
++                        meter,
++                        mock(DocumentHeat.class));
++        var old = plan(Mode.RERANK, null);
++        var limited = plan(Mode.RERANK, 2);
++        var bases = List.of("kb");
++        var index = new Index("kb", "model", null, 1);
++        var target = mock(ModelDirectory.Target.class);
++        when(knowledge.indexes(ADMIN, bases)).thenReturn(List.of(index));
++        when(knowledge.model(ADMIN, index)).thenReturn(target);
++        when(plans.resolve(ADMIN, "lab@1", "kb", 3)).thenReturn(old);
++        when(plans.resolve(ADMIN, "lab@2", "kb", 3)).thenReturn(limited);
++        when(meter.embed(ADMIN, null, "SEARCH", target, "q")).thenReturn(new float[] {1});
++        var hits =
++                List.of(new Hit(A1, 1, 0), new Hit(A2, 2, 0), new Hit(A3, 3, 0), new Hit(B1, 4, 0));
++        when(candidates.recall(eq(ADMIN), eq(bases), eq("q"), eq("[1.0]"), any(), eq(true)))
++                .thenReturn(hits);
++        var docs = List.of("a\nA1", "a\nA2", "a\nA3", "b\nB1");
++        var result =
++                new Reranker.Result(
++                        List.of(
++                                new Score(2, .9),
++                                new Score(1, .8),
++                                new Score(0, .7),
++                                new Score(3, .6)),
++                        25);
++        when(meter.<Reranker.Result>rank(
++                        eq(ADMIN), isNull(), any(), eq("q"), eq(docs), any(), any()))
++                .thenReturn(result);
++        for (var ref : List.of("lab@1", "lab@2", "lab@1")) {
++            var expected = ref.equals("lab@1") ? List.of(A3, A2, A1) : List.of(A3, A2, B1);
++            for (int i = 0; i < 3; i++) {
++                var page =
++                        engine.search(
++                                ADMIN, "kb", ref, "q", 3, false, reason -> fail(reason), null);
++                if (i == 0 && ref.equals("lab@2")) {
++                    assertFalse(page.trace().hot());
++                    assertEquals(4, page.trace().candidates());
++                    assertEquals(1, page.trace().reranks());
++                }
++                if (i == 2) assertTrue(page.trace().hot());
++                assertEquals(expected, page.items());
++            }
++        }
++    }
++}
+diff --git a/server/src/test/java/io/cloudweave/model/Lab85ProviderTest.java b/server/src/test/java/io/cloudweave/model/Lab85ProviderTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..8b5f866e1ba3b66b753361aaa9463fe6f8019417
+--- /dev/null
++++ b/server/src/test/java/io/cloudweave/model/Lab85ProviderTest.java
+@@ -0,0 +1,267 @@
++package io.cloudweave.model;
++
++import static io.cloudweave.model.ModelProfile.Kind.CHAT;
++
++import static org.junit.jupiter.api.Assertions.*;
++import static org.mockito.Mockito.*;
++
++import com.fasterxml.jackson.databind.JsonNode;
++import com.sun.net.httpserver.HttpServer;
++
++import io.cloudweave.common.*;
++import io.cloudweave.governance.*;
++import io.cloudweave.identity.Actor;
++import io.cloudweave.registry.Registry;
++import io.cloudweave.resilience.ResiliencePolicy.Failure;
++
++import org.junit.jupiter.api.*;
++import org.junit.jupiter.api.extension.ExtendWith;
++import org.springframework.ai.chat.messages.*;
++import org.springframework.ai.tool.ToolCallback;
++import org.springframework.ai.tool.definition.ToolDefinition;
++import org.springframework.boot.context.properties.bind.Binder;
++import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
++import org.springframework.boot.test.system.*;
++
++import java.io.IOException;
++import java.net.*;
++import java.nio.charset.StandardCharsets;
++import java.util.*;
++import java.util.concurrent.atomic.AtomicInteger;
++
++@ExtendWith(OutputCaptureExtension.class)
++class Lab85ProviderTest {
++    private static final String KEY = "fixture-only";
++    private static final Actor OWNER = owner("line-a");
++    private static final ModelProfile PROFILE = profile("demo-chat", false, false, false);
++    private static final List<Message> PROMPT = List.of(new UserMessage("Reply with OK."));
++    private final AtomicInteger hits = new AtomicInteger();
++    private final AtomicInteger created = new AtomicInteger();
++    private final Registry registry = mock(Registry.class);
++    private HttpServer server;
++    private volatile JsonNode request;
++    private volatile String path, credential;
++    private volatile int status = 200;
++    private volatile String response =
++            """
++            {"answer":"OK","usage":{"input":17,"output":2}}
++            """;
++
++    private static Actor owner(String project) {
++        return new Actor(project, "web", "owner", true, Set.of(), Set.of());
++    }
++
++    private static ModelProfile profile(
++            String model, boolean tools, boolean stream, boolean think) {
++        return new ModelProfile("工单助手", CHAT, "labchat", model, null, 512, tools, stream, think);
++    }
++
++    @BeforeEach
++    void start() throws IOException {
++        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
++        server.createContext(
++                "/",
++                e -> {
++                    try (e) {
++                        hits.incrementAndGet();
++                        path = e.getRequestMethod() + " " + e.getRequestURI();
++                        credential = e.getRequestHeaders().getFirst("X-API-Key");
++                        request =
++                                ContractSchema.parse(
++                                        new String(
++                                                e.getRequestBody().readAllBytes(),
++                                                StandardCharsets.UTF_8));
++                        byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
++                        e.getResponseHeaders().set("Content-Type", "application/json");
++                        e.getResponseHeaders().set("Retry-After", "2");
++                        e.sendResponseHeaders(status, bytes.length);
++                        e.getResponseBody().write(bytes);
++                    }
++                });
++        server.start();
++        when(registry.resolve(OWNER, Registry.Kind.MODEL, "helpdesk@1", ModelProfile.class))
++                .thenReturn(PROFILE);
++    }
++
++    @AfterEach
++    void stop() {
++        server.stop(0);
++    }
++
++    private ModelDirectory directory(String key, boolean lab, boolean loopback) {
++        var source = new MapConfigurationPropertySource();
++        source.put("cw.inference.allow-loopback", loopback);
++        String prefix = "cw.inference.backends[0].";
++        source.put(prefix + "project", OWNER.project());
++        source.put(prefix + "alias", "labchat");
++        source.put(prefix + "kind", "CHAT");
++        source.put(prefix + "url", "http://127.0.0.1:" + server.getAddress().getPort());
++        source.put(prefix + "key", key);
++        source.put(prefix + "allowed-models", "demo-chat");
++        if (lab) source.put(prefix + "protocol", "LAB_CHAT");
++        var settings = new Binder(source).bind("cw.inference", ProviderSettings.class).get();
++        var defaults =
++                new ModelProperties(
++                        "chat-v1",
++                        "",
++                        "https://chat.example.invalid",
++                        "embed-v1",
++                        "",
++                        "https://embed.example.invalid");
++        return new ModelDirectory(
++                registry,
++                defaults,
++                settings,
++                (profile, backend) -> {
++                    created.incrementAndGet();
++                    return new SpringModels.Factory().create(profile, backend);
++                });
++    }
++
++    @Test
++    void probeUsesTheCachedClientAndReportsProviderUsage(CapturedOutput output) {
++        var directory = directory(KEY, true, true);
++        var ledger = mock(Ledger.class);
++        var ticket = mock(Ledger.Reservation.class);
++        when(ledger.reserve(any(), isNull())).thenReturn(ticket);
++        var api = new ModelApi(directory, registry, mock(Audit.class), new InferenceMeter(ledger));
++        var change = new Registry.Change<>(0, true, PROFILE);
++        api.save(OWNER, "helpdesk", change);
++        verify(registry).save(OWNER, Registry.Kind.MODEL, "helpdesk", change, ModelProfile.class);
++        assertEquals("OK", api.probe(OWNER, "helpdesk@1").status());
++        verify(ledger)
++                .reserve(
++                        argThat(
++                                r ->
++                                        r.origin().equals("PROBE")
++                                                && r.model().equals("labchat/demo-chat")
++                                                && r.output() == 512),
++                        isNull());
++        verify(ledger).settle(eq(ticket), eq(17), eq(2), eq(true), eq(true), anyLong());
++        assertEquals("POST /chat", path);
++        assertEquals(KEY, credential);
++        assertEquals("demo-chat", request.path("model").textValue());
++        assertEquals(512, request.path("limit").intValue());
++        assertEquals("Reply with OK.", request.at("/turns/0/text").textValue());
++        assertTrue(request.path("tools").isEmpty());
++        assertEquals(1, hits.get());
++        var shared = directory.target(OWNER, "helpdesk@1", CHAT).client();
++        assertSame(shared, directory.target(OWNER, "helpdesk@1", CHAT).client());
++        assertEquals(1, created.get());
++        var totals = new ArrayList<Integer>();
++        var a = shared.observed((in, out) -> totals.add(in));
++        var b = shared.observed((in, out) -> totals.add(out));
++        var deltas = new ArrayList<String>();
++        assertEquals("OK", a.stream(PROMPT, deltas::add));
++        b.stream(PROMPT, deltas::add);
++        shared.stream(PROMPT, deltas::add);
++        assertEquals(List.of(17, 2), totals);
++        assertEquals(List.of("OK", "OK", "OK"), deltas);
++        assertFalse(output.getAll().contains(KEY));
++    }
++
++    @Test
++    void deploymentAndCapabilityErrorsNeverReachTheFactory() {
++        assertThrows(IllegalStateException.class, () -> directory(KEY, true, false));
++        var d = directory(KEY, true, true);
++        var foreign = owner("line-b");
++        assertFalse(d.visible(foreign).stream().anyMatch(p -> p.alias().equals("labchat")));
++        assertThrows(Fault.class, () -> d.validate(foreign, PROFILE));
++        assertThrows(Fault.class, () -> d.validate(OWNER, profile("wrong", false, false, false)));
++        assertThrows(
++                Fault.class, () -> d.validate(OWNER, profile("demo-chat", false, false, true)));
++        assertThrows(
++                Fault.class, () -> d.validate(OWNER, profile("demo-chat", false, true, false)));
++        assertThrows(
++                Fault.class, () -> directory(" ", true, true).target(OWNER, "helpdesk@1", CHAT));
++        assertEquals(0, created.get());
++        assertEquals(0, hits.get());
++    }
++
++    @Test
++    void defaultProtocolStillUsesChatCompletions() {
++        response =
++                """
++{"id":"one","object":"chat.completion","created":1,"model":"demo-chat",
++ "choices":[{"index":0,"message":{"role":"assistant","content":"OK"},"finish_reason":"stop"}],
++ "usage":{"prompt_tokens":17,"completion_tokens":2,"total_tokens":19}}
++""";
++        var client = directory(KEY, false, true).target(OWNER, "helpdesk@1", CHAT).client();
++        assertInstanceOf(SpringModels.class, client);
++        assertEquals("OK", client.stream(PROMPT, ignored -> {}));
++        assertEquals("POST /v1/chat/completions", path);
++        assertEquals("demo-chat", request.path("model").textValue());
++        assertEquals(1, hits.get());
++    }
++
++    @Test
++    void proposedCallIsNeverExecutedAndOnlyVisibleToolsAreAccepted() {
++        var d = directory(KEY, true, true);
++        when(registry.resolve(OWNER, Registry.Kind.MODEL, "helpdesk@2", ModelProfile.class))
++                .thenReturn(profile("demo-chat", true, false, false));
++        var client = d.target(OWNER, "helpdesk@2", CHAT).client();
++        var tool = mock(ToolCallback.class);
++        when(tool.getToolDefinition())
++                .thenReturn(
++                        ToolDefinition.builder()
++                                .name("orders_detail")
++                                .description("查询订单")
++                                .inputSchema("{\"type\":\"object\"}")
++                                .build());
++        response =
++                """
++                {"call":{"id":"c1","name":"orders_detail","arguments":{"orderId":"WO-21"}}}
++                """;
++        var reply = client.decide(PROMPT, List.of(tool));
++        assertEquals("orders_detail", request.at("/tools/0/name").textValue());
++        var call = reply.getToolCalls().getFirst();
++        assertEquals("orders_detail", call.name());
++        assertEquals("WO-21", ContractSchema.parse(call.arguments()).path("orderId").textValue());
++        assertEquals(
++                "MODEL_PROTOCOL",
++                assertThrows(Fault.class, () -> client.decide(PROMPT, List.of())).code);
++        var result =
++                ToolResponseMessage.builder()
++                        .responses(
++                                List.of(
++                                        new ToolResponseMessage.ToolResponse(
++                                                call.id(), call.name(), "已受理")))
++                        .build();
++        response =
++                """
++                {"answer":"WO-21 已受理"}
++                """;
++        var answer = client.decide(List.of(PROMPT.getFirst(), reply, result), List.of());
++        assertEquals("WO-21 已受理", answer.getText());
++        assertEquals("c1", request.at("/turns/1/calls/0/id").textValue());
++        assertEquals("c1", request.at("/turns/2/results/0/id").textValue());
++        assertEquals("已受理", request.at("/turns/2/results/0/responseData").textValue());
++        verify(tool, never()).call(anyString());
++        assertThrows(Fault.class, () -> client.embed("unsupported"));
++        assertEquals(3, hits.get());
++    }
++
++    @Test
++    void statusesRetainRetryHintsWithoutLocalRetriesOrRawErrors(CapturedOutput output) {
++        var client = directory(KEY, true, true).target(OWNER, "helpdesk@1", CHAT).client();
++        response = "private-upstream-text";
++        for (int code : List.of(429, 401, 200)) {
++            status = code;
++            var error =
++                    assertThrows(
++                            RuntimeException.class, () -> client.stream(PROMPT, text -> fail()));
++            var problem = ProviderErrors.classify(error);
++            if (code == 429) {
++                assertEquals(Failure.RATE_LIMIT, problem.reason());
++                assertEquals(2000, problem.delayMs());
++            } else {
++                assertNull(problem.reason());
++                assertEquals(code == 401 ? "MODEL_AUTH" : "MODEL_PROTOCOL", problem.fault().code);
++            }
++            assertFalse(problem.fault().getMessage().contains(response));
++        }
++        assertEquals(3, hits.get());
++        assertFalse(output.getAll().contains(KEY));
++        assertFalse(output.getAll().contains(response));
++    }
++}
+diff --git a/server/src/test/java/io/cloudweave/runtime/Lab85MessagesTest.java b/server/src/test/java/io/cloudweave/runtime/Lab85MessagesTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..137eb2fb19fcf2e320ee65e7f45303c4c5ec7788
+--- /dev/null
++++ b/server/src/test/java/io/cloudweave/runtime/Lab85MessagesTest.java
+@@ -0,0 +1,168 @@
++package io.cloudweave.runtime;
++
++import static org.junit.jupiter.api.Assertions.*;
++import static org.mockito.Mockito.*;
++
++import io.cloudweave.catalog.AgentSpec;
++import io.cloudweave.catalog.AgentSpec.Mode;
++import io.cloudweave.common.Audit;
++import io.cloudweave.common.Fault;
++import io.cloudweave.identity.Actor;
++import io.cloudweave.identity.Identities;
++import io.cloudweave.model.ChatGateway;
++import io.cloudweave.production.Guard;
++import io.cloudweave.skill.SkillLibrary;
++import io.cloudweave.tool.AgentMode;
++import io.cloudweave.tool.ToolCatalog;
++
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.ValueSource;
++import org.springframework.ai.chat.messages.*;
++import org.springframework.ai.tool.ToolCallback;
++import org.springframework.ai.tool.definition.ToolDefinition;
++
++import java.time.Instant;
++import java.util.*;
++
++class Lab85MessagesTest {
++    private final ChatGateway gateway = mock(ChatGateway.class);
++    private final List<String> steps = new ArrayList<>();
++
++    private Execution input(Mode mode, int history, Instant due) {
++        var run =
++                new Run(
++                        UUID.randomUUID(),
++                        UUID.randomUUID(),
++                        "demo",
++                        UUID.randomUUID(),
++                        "running",
++                        Instant.now(),
++                        null,
++                        List.of(),
++                        null);
++        var task =
++                new Run.Task(
++                        run,
++                        "project",
++                        "client",
++                        "user",
++                        new Run.Input("query", null, null),
++                        due,
++                        null);
++        var spec =
++                new AgentSpec(
++                        "demo",
++                        "",
++                        "hello",
++                        mode,
++                        null,
++                        1,
++                        0,
++                        10,
++                        mode == Mode.AGENT ? List.of("lookup") : List.of(),
++                        "",
++                        List.of());
++        var e =
++                new Execution(
++                        task,
++                        mock(Actor.class),
++                        spec,
++                        (kind, data) -> {
++                            if (kind.equals("step.started")) steps.add((String) data.get("kind"));
++                        });
++        for (int i = 0; i < history; i++) e.messages.add(new UserMessage("private history"));
++        return e;
++    }
++
++    private GraphRunner runner(boolean linear, ExecutionMode mode) throws Exception {
++        return new GraphRunner(List.of(mode), null, null, mock(SkillLibrary.class), linear);
++    }
++
++    private Fault failure(GraphRunner runner, Execution e) {
++        Throwable cause = assertThrows(RuntimeException.class, () -> runner.run(e));
++        while (!(cause instanceof Fault) && cause.getCause() != null) cause = cause.getCause();
++        return assertInstanceOf(Fault.class, cause);
++    }
++
++    @ParameterizedTest
++    @ValueSource(booleans = {true, false})
++    void exactly48AllowsOneDecisionAndNoExtraStep(boolean linear) throws Exception {
++        var e = input(Mode.CHAT, 46, Instant.now().plusSeconds(60));
++        when(gateway.stream(same(e), any())).thenReturn("ok");
++        runner(linear, new ChatMode(gateway)).run(e);
++        assertEquals(48, e.messages.size());
++        assertEquals("ok", e.answer);
++        assertEquals(List.of("generation"), steps);
++        verify(gateway).stream(same(e), any());
++    }
++
++    @ParameterizedTest
++    @ValueSource(booleans = {true, false})
++    void at49RejectBeforeGatewayOrStep(boolean linear) throws Exception {
++        var e = input(Mode.CHAT, 47, Instant.now().plusSeconds(60));
++        var fault = failure(runner(linear, new ChatMode(gateway)), e);
++        assertEquals(49, e.messages.size());
++        assertEquals(422, fault.status);
++        assertEquals("MESSAGE_LIMIT", fault.code);
++        assertEquals("首轮上下文消息过多", fault.getMessage());
++        assertTrue(steps.isEmpty());
++        verifyNoInteractions(gateway);
++    }
++
++    @ParameterizedTest
++    @ValueSource(booleans = {true, false})
++    void timeoutTakesPrecedenceEvenAt49(boolean linear) throws Exception {
++        var e = input(Mode.CHAT, 47, Instant.EPOCH);
++        assertEquals("TIMEOUT", failure(runner(linear, new ChatMode(gateway)), e).code);
++        assertTrue(steps.isEmpty());
++        verifyNoInteractions(gateway);
++    }
++
++    @ParameterizedTest
++    @ValueSource(booleans = {true, false})
++    void preparedAnswerStillReachesVerification(boolean linear) throws Exception {
++        var e = input(Mode.CHAT, 47, Instant.now().plusSeconds(60));
++        var mode = mock(ExecutionMode.class);
++        when(mode.mode()).thenReturn(Mode.CHAT);
++        doAnswer(
++                        call -> {
++                            e.answer = "no evidence";
++                            return null;
++                        })
++                .when(mode)
++                .prepare(e);
++        runner(linear, mode).run(e);
++        assertEquals("no evidence", e.answer);
++        verify(mode, never()).generate(any());
++        verify(mode).verify(e);
++        assertTrue(steps.isEmpty());
++    }
++
++    @Test
++    void successfulToolResponseTakesContextTo50AndLoopsOnlyToGenerate() throws Exception {
++        var e = input(Mode.AGENT, 46, Instant.now().plusSeconds(60));
++        var tools = mock(ToolCatalog.class);
++        var callback = mock(ToolCallback.class);
++        var definition = mock(ToolDefinition.class);
++        var guard = mock(Guard.class);
++        when(definition.name()).thenReturn("lookup");
++        when(callback.getToolDefinition()).thenReturn(definition);
++        when(callback.call("{}")).thenReturn("ok");
++        when(tools.bind(e)).thenReturn(List.of(callback));
++        when(guard.output(e, "lookup", "ok")).thenReturn("ok");
++        var call = new AssistantMessage.ToolCall("1", "function", "lookup", "{}");
++        var ask = AssistantMessage.builder().content("").toolCalls(List.of(call)).build();
++        when(gateway.decide(same(e), anyList())).thenReturn(ask, new AssistantMessage("done"));
++        var mode = new AgentMode(gateway, tools, mock(Audit.class), mock(Identities.class), guard);
++        runner(true, mode).run(e);
++        assertEquals("done", e.answer);
++        assertEquals(50, e.messages.size());
++        assertInstanceOf(ToolResponseMessage.class, e.messages.getLast());
++        assertTrue(e.completed("lookup"));
++        assertEquals(List.of("generation", "tool", "generation"), steps);
++        verify(callback).call("{}");
++        verify(gateway).decide(e, List.of(callback));
++        verify(gateway).decide(e, List.of());
++    }
++}
+diff --git a/server/src/test/java/io/cloudweave/tool/InvocationDatabaseTest.java b/server/src/test/java/io/cloudweave/tool/InvocationDatabaseTest.java
+index ce995e923c6893ba2c1fb1bd79ec6f336c8f82f3..d2dface761c0cea2a5fa21bdb6cfe115859d341e 100644
+--- a/server/src/test/java/io/cloudweave/tool/InvocationDatabaseTest.java
++++ b/server/src/test/java/io/cloudweave/tool/InvocationDatabaseTest.java
+@@ -46,10 +46,16 @@ import java.util.concurrent.*;
+             "cw.mcp.tools[0].name=lookup",
+             "cw.mcp.tools[0].parameter=ticket",
+             "cw.mcp.tools[0].endpoint=https://mcp.example.test/mcp",
+-            "cw.mcp.tools[0].description=工单查询"
++            "cw.mcp.tools[0].description=工单查询",
++            "cw.mcp.tools[1].project=tickets",
++            "cw.mcp.tools[1].name=progress",
++            "cw.mcp.tools[1].parameter=projectId",
++            "cw.mcp.tools[1].endpoint=https://mcp.example.test/mcp",
++            "cw.mcp.tools[1].description=项目进度"
+         })
+ @EnabledIfEnvironmentVariable(named = "CW_DB_TEST", matches = "true")
+ class InvocationDatabaseTest {
++    @Autowired AccessPreviewApi preview;
+     @Autowired ToolApprovals service;
+     @Autowired InvocationFence fence;
+     @Autowired Access access;
+@@ -63,6 +69,9 @@ class InvocationDatabaseTest {
+     private final String agent = "check-" + UUID.randomUUID();
+     private final String key = "once-" + UUID.randomUUID();
+     private final Run.Input input = new Run.Input("synthetic", null, Map.of("ticket", "WO-21"));
++    private final Run.Input both = new Run.Input(
++            "synthetic", null, Map.of("ticket", "WO-21", "projectId", "PR-11"));
++    private static final Set<String> BOTH_GRANTS = Set.of("lookup/WO-21", "progress/PR-11");
+     private final AgentSpec spec =
+             new AgentSpec(
+                     "work",
+@@ -73,9 +82,9 @@ class InvocationDatabaseTest {
+                     1,
+                     0,
+                     60,
+-                    List.of("lookup"),
++                    List.of("lookup", "progress"),
+                     "",
+-                    List.of("ticket"));
++                    List.of("ticket", "projectId"));
+ 
+     @BeforeEach
+     void setup() {
+@@ -257,8 +266,7 @@ class InvocationDatabaseTest {
+         runs.cancel(maker, fresh.runId());
+     }
+ 
+-    @Test
+-    void changingReviewersMembershipEpochInvalidatesTheirVote() {
++    private Actor admin(Set<String> objects) {
+         var scope = UUID.randomUUID();
+         String user = "r-" + scope;
+         var profile =
+@@ -270,29 +278,175 @@ class InvocationDatabaseTest {
+                         1,
+                         "office",
+                         user,
+-                        new Rights(Set.of(agent), Set.of(), Set.of("lookup/WO-21")));
++                        new Rights(Set.of(agent), Set.of(), objects));
+         db.update(
+                 "insert into cw_member(project,member,version,scope_id,profile)"
+                         + " values('tickets',?,1,?,?::jsonb)",
+                 user,
+                 scope,
+                 json.write(profile));
+-        var admin =
+-                identities.resolve(
+-                        "tickets", "m." + scope, user, java.time.Instant.now().plusSeconds(180));
+-        change(0, Mode.SINGLE);
+-        var ticket = service.request(maker, agent, key, input);
+-        assertThat(service.queue(admin, false)).extracting(Receipt::id).contains(ticket.id());
+-        assertThat(approve(admin, ticket).status()).isEqualTo(State.APPROVED);
++        return identities.resolve(
++                "tickets", "m." + scope, user, java.time.Instant.now().plusSeconds(180));
++    }
++
++    private void revoke(Actor admin) {
+         db.update(
+                 "update cw_member set scope_id=?,version=version+1 where project='tickets' and"
+                         + " member=?",
+                 UUID.randomUUID(),
+-                user);
++                admin.user());
++    }
++
++    @Test
++    void changingReviewersMembershipEpochInvalidatesTheirVote() {
++        var admin = admin(Set.of("lookup/WO-21"));
++        change(0, Mode.SINGLE);
++        var ticket = service.request(maker, agent, key, input);
++        assertThat(service.queue(admin, false)).extracting(Receipt::id).contains(ticket.id());
++        assertThat(approve(admin, ticket).status()).isEqualTo(State.APPROVED);
++        revoke(admin);
+         assertThatThrownBy(() -> runs.create(maker, agent, key, input))
+                 .isInstanceOfSatisfying(Fault.class, e -> assertThat(e.status).isEqualTo(403));
+     }
+ 
++    private Settings twoSingles(long revision) {
++        return service.save(maker, agent, new Change(revision, 600,
++                List.of(new Rule("lookup", Mode.SINGLE), new Rule("progress", Mode.SINGLE))));
++    }
++
++    private AccessPreviewApi.Result preview(Actor requester, Run.Input sample) {
++        return preview.preview(maker, agent, new AccessPreviewApi.Sample(
++                requester.user(), 1, 1, sample.message(), sample.inputs()));
++    }
++
++    @Test
++    void lab85TwoSinglesRequireAnOwnerAndTwoDistinctReviewersInPreviewAndExecution() {
++        var requester = admin(BOTH_GRANTS);
++        var first = admin(BOTH_GRANTS);
++        var second = admin(BOTH_GRANTS);
++        var partial = admin(Set.of("lookup/WO-21"));
++        var policy = twoSingles(0);
++        var result = preview(requester, both);
++        assertThat(result.verdict()).isEqualTo("REVIEW");
++        assertThat(result.policyRevision()).isEqualTo(policy.revision());
++        assertThat(result.reviewers()).isEqualTo(2);
++        assertThat(result.ownerRequired()).isTrue();
++        assertThat(result.checks()).filteredOn(c -> c.status() == PreviewChecks.Status.APPROVAL)
++                .hasSize(2).allSatisfy(c -> {
++                    assertThat(c.code()).isEqualTo("SINGLE");
++                    assertThat(c.detail()).contains("整票需两名", "至少一名所有者");
++                });
++        assertThat(db.queryForObject("select count(*) from cw_invocation where agent_key=?",
++                Integer.class, agent)).isZero();
++        var ticket = service.request(requester, agent, key, both);
++        assertThat(ticket.required()).isEqualTo(result.reviewers());
++        assertThat(ticket.tools()).containsExactly(
++                new Resource("lookup", "WO-21"), new Resource("progress", "PR-11"));
++        assertThatThrownBy(() -> approve(partial, ticket))
++                .isInstanceOfSatisfying(Fault.class, e -> assertThat(e.status).isEqualTo(403));
++        var one = approve(first, ticket);
++        assertThat(one.status()).isEqualTo(State.PENDING);
++        assertThat(one.approved()).isOne();
++        assertThatThrownBy(() -> runs.create(requester, agent, key, both))
++                .isInstanceOfSatisfying(Fault.class,
++                        e -> assertThat(e.code).isEqualTo("TOOL_APPROVAL_PENDING"));
++        assertThatThrownBy(() -> approve(first, one))
++                .isInstanceOfSatisfying(Fault.class, e -> assertThat(e.status).isEqualTo(409));
++        assertThatThrownBy(() -> approve(checker, ticket))
++                .isInstanceOfSatisfying(Fault.class, e -> assertThat(e.status).isEqualTo(409));
++        assertThatThrownBy(() -> approve(second, one))
++                .isInstanceOfSatisfying(Fault.class, e -> assertThat(e.status).isEqualTo(403));
++        assertThat(service.queue(second, false)).extracting(Receipt::id).doesNotContain(one.id());
++        assertThat(service.eligibleForNotice(second, one.id(), false)).isFalse();
++        assertThat(service.eligibleForNotice(checker, one.id(), false)).isTrue();
++        assertThat(db.queryForObject("select count(*) from cw_audit where project='tickets'"
++                        + " and action='tool.approval.approve' and target=?",
++                Integer.class, ticket.id().toString())).isOne();
++        var approved = approve(checker, one);
++        assertThat(approved.status()).isEqualTo(State.APPROVED);
++        assertThat(approved.reviewers()).containsExactlyInAnyOrder(first.user(), checker.user());
++
++        var run = runs.create(requester, agent, key, both);
++        db.update("update cw_run set status='running' where id=?", run.runId());
++        for (var target : tools.validate(requester, spec)) {
++            String field = target.binding().parameter();
++            var args = json.mapper().createObjectNode().put(field, both.inputs().get(field));
++            fence.beforeSend(run.runId(), target, args, () -> {});
++        }
++        assertThat(db.queryForList("select tool from cw_invocation_use where id=?",
++                String.class, ticket.id())).containsExactlyInAnyOrder("lookup", "progress");
++        runs.cancel(requester, run.runId());
++    }
++
++    @Test
++    void lab85OptionalAndAutomaticToolsDoNotInflateTheTicket() {
++        var requester = admin(BOTH_GRANTS);
++        twoSingles(0);
++        var omitted = preview(requester, input);
++        assertThat(omitted.reviewers()).isOne();
++        assertThat(omitted.ownerRequired()).isFalse();
++        var single = service.request(requester, agent, key, input);
++        assertThat(single.required()).isOne();
++        assertThat(single.tools()).containsExactly(new Resource("lookup", "WO-21"));
++        assertThat(approve(admin(Set.of("lookup/WO-21")), single).status()).isEqualTo(State.APPROVED);
++        var empty = new Run.Input("synthetic", null, Map.of());
++        assertThat(preview(requester, empty).verdict()).isEqualTo("ALLOW");
++        assertThatThrownBy(() -> service.request(requester, agent, key + "empty", empty))
++                .isInstanceOfSatisfying(Fault.class, e -> assertThat(e.status).isEqualTo(409));
++        change(1, Mode.SINGLE); // progress is now AUTO.
++        assertThat(preview(requester, both).reviewers()).isOne();
++        assertThat(service.request(requester, agent, key + "auto", both).required()).isOne();
++        change(2, Mode.DENY);
++        assertThat(preview(requester, both).verdict()).isEqualTo("DENY");
++        assertThatThrownBy(() -> service.request(requester, agent, key + "deny", both))
++                .isInstanceOfSatisfying(Fault.class, e -> assertThat(e.code).isEqualTo("TOOL_DENIED"));
++    }
++
++    @Test
++    void lab85RevokedFirstReviewerBlocksAdmissionAndInFlightDispatch() {
++        twoSingles(0);
++        var first = admin(BOTH_GRANTS);
++        var approved = approve(checker, approve(first, service.request(maker, agent, key, both)));
++        var used = approve(checker, approve(first, service.request(maker, agent, key + "b", both)));
++        var run = runs.create(maker, agent, key + "b", both);
++        db.update("update cw_run set status='running' where id=?", run.runId());
++        revoke(first);
++        assertThatThrownBy(() -> runs.create(maker, agent, key, both))
++                .isInstanceOfSatisfying(Fault.class, e -> assertThat(e.status).isEqualTo(403));
++        assertThat(service.status(maker, approved.id()).status()).isEqualTo(State.APPROVED);
++        var target = tools.validate(maker, spec).getFirst();
++        var args = json.mapper().createObjectNode().put("ticket", "WO-21");
++        assertThatThrownBy(() -> fence.beforeSend(run.runId(), target, args, () -> {}))
++                .isInstanceOfSatisfying(Fault.class, e -> assertThat(e.status).isEqualTo(403));
++        assertThat(db.queryForObject("select count(*) from cw_invocation_use where id=?",
++                Integer.class, used.id())).isZero();
++        runs.cancel(maker, run.runId());
++    }
++
++    @Test
++    void lab85SameRevisionLegacySingleVoteCannotBindOrDispatch() {
++        twoSingles(0);
++        var old = approve(checker, service.request(maker, agent, key, both));
++        var used = approve(peer, approve(checker, service.request(maker, agent, key + "b", both)));
++        var run = runs.create(maker, agent, key + "b", both);
++        db.update("update cw_run set status='running' where id=?", run.runId());
++        // Recreate two pre-upgrade rows with a single valid OWNER vote and unchanged revision.
++        db.update("update cw_invocation set required=1,state='APPROVED' where id=?", old.id());
++        db.update("update cw_invocation set required=1 where id=?", used.id());
++        db.update("delete from cw_invocation_vote where id=? and reviewer=?", used.id(), peer.user());
++        assertThatThrownBy(() -> runs.create(maker, agent, key, both))
++                .isInstanceOf(Fault.class).hasMessageContaining("人数要求");
++        var target = tools.validate(maker, spec).getFirst();
++        var args = json.mapper().createObjectNode().put("ticket", "WO-21");
++        assertThatThrownBy(() -> fence.beforeSend(run.runId(), target, args, () -> {}))
++                .isInstanceOf(Fault.class).hasMessageContaining("人数要求");
++        assertThat(db.queryForObject("select count(*) from cw_invocation_use where id=?",
++                Integer.class, used.id())).isZero();
++        runs.cancel(maker, run.runId());
++        assertThat(twoSingles(1).revision()).isEqualTo(2);
++        assertThat(service.status(maker, old.id()).status()).isEqualTo(State.INVALIDATED);
++    }
++
+     @Test
+     void conflictAllowsOnlyOnePlaceInTheAuditLog() throws Exception {
+         change(0, Mode.SINGLE);
+diff --git a/server/src/test/java/io/cloudweave/tool/Lab85ApprovalRuleTest.java b/server/src/test/java/io/cloudweave/tool/Lab85ApprovalRuleTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..76d133f8c91b2099b0f0516c1d8d586b4be5f722
+--- /dev/null
++++ b/server/src/test/java/io/cloudweave/tool/Lab85ApprovalRuleTest.java
+@@ -0,0 +1,27 @@
++package io.cloudweave.tool;
++
++import static io.cloudweave.tool.Invocation.*;
++import static org.junit.jupiter.api.Assertions.*;
++
++import org.junit.jupiter.api.Test;
++
++import java.util.List;
++
++class Lab85ApprovalRuleTest {
++    @Test
++    void countDistinctBoundToolsAndKeepAnExplicitDualRule() {
++        var lookup = new Claim("lookup", "WO-21", "a", false);
++        var progress = new Claim("progress", "PR-11", "b", false);
++        var single = new Policy(1, 600, List.of(
++                new Rule("lookup", Mode.SINGLE), new Rule("progress", Mode.SINGLE)));
++        assertEquals(0, requiredApprovals(single, List.of()));
++        assertEquals(1, requiredApprovals(single, List.of(lookup)));
++        assertEquals(1, requiredApprovals(single, List.of(lookup, lookup)));
++        assertEquals(2, requiredApprovals(single, List.of(lookup, progress)));
++
++        var dual = new Policy(2, 600, List.of(
++                new Rule("lookup", Mode.SINGLE), new Rule("progress", Mode.DUAL)));
++        assertEquals(2, requiredApprovals(dual, List.of(progress)));
++        assertEquals(2, requiredApprovals(dual, List.of(lookup, progress)));
++    }
++}
+diff --git a/server/src/test/java/io/cloudweave/tool/Lab85OrderToolTest.java b/server/src/test/java/io/cloudweave/tool/Lab85OrderToolTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..3bd29a897fae20c45960d0d20b74522a1b9db480
+--- /dev/null
++++ b/server/src/test/java/io/cloudweave/tool/Lab85OrderToolTest.java
+@@ -0,0 +1,279 @@
++package io.cloudweave.tool;
++
++import static org.junit.jupiter.api.Assertions.*;
++import static org.mockito.Mockito.*;
++
++import com.fasterxml.jackson.databind.*;
++import com.sun.net.httpserver.HttpServer;
++
++import io.cloudweave.catalog.AgentSpec;
++import io.cloudweave.common.*;
++import io.cloudweave.identity.*;
++import io.cloudweave.tool.McpContracts.*;
++
++import org.junit.jupiter.api.*;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.ValueSource;
++import org.springframework.ai.tool.ToolCallback;
++import org.springframework.boot.context.properties.bind.Binder;
++import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
++
++import java.io.IOException;
++import java.net.*;
++import java.nio.charset.StandardCharsets;
++import java.util.*;
++import java.util.concurrent.atomic.AtomicInteger;
++
++class Lab85OrderToolTest {
++    private static final String ARGS =
++            """
++            {"orderId":"WO-21","note":"a & b=x"}
++            """;
++    private static final String PATH = "/orders/{orderId}";
++    private static final String OUTPUT = "orderId,status";
++    private static final Actor OWNER =
++            new Actor("alpha", "web", "operator", true, Set.of(), Set.of());
++    private static final Actor MEMBER =
++            new Actor(
++                    "alpha",
++                    "api",
++                    "alice",
++                    false,
++                    Set.of("helpdesk"),
++                    Set.of(),
++                    MemberProfile.Role.VIEWER,
++                    MemberProfile.Channel.KEY,
++                    false,
++                    1,
++                    null,
++                    new Rights(Set.of("helpdesk"), Set.of(), Set.of("orders_detail/WO-21")));
++    private final Json json = new Json(new ObjectMapper());
++    private final AtomicInteger handlers = new AtomicInteger();
++    private final AtomicInteger hits = new AtomicInteger();
++    private HttpServer server;
++    private HttpTools http;
++    private Target target;
++    private volatile String request, authorization;
++    private volatile String response =
++            """
++            {"data":{"orderId":"WO-21","status":"已受理","contact":"private"},"debug":"secret"}
++            """;
++
++    private EnterpriseSettings settings(String path, String output) {
++        var values = new MapConfigurationPropertySource();
++        String prefix = "cw.enterprise.http[0].";
++        values.put(prefix + "project", "alpha");
++        values.put(prefix + "server", "orders");
++        values.put(prefix + "remote", "detail");
++        values.put(prefix + "method", "GET");
++        values.put(prefix + "origin", "http://127.0.0.1:" + server.getAddress().getPort());
++        values.put(prefix + "path", path);
++        values.put(prefix + "field", "orderId");
++        values.put(prefix + "fields", "orderId,note");
++        values.put(prefix + "read-only", true);
++        values.put(prefix + "bearer", "fixture-only");
++        values.put(prefix + "timeout-ms", 2000);
++        if (output != null) values.put(prefix + "response-fields", output);
++        return new Binder(values).bind("cw.enterprise", EnterpriseSettings.class).get();
++    }
++
++    @BeforeEach
++    void start() throws IOException {
++        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
++        server.createContext(
++                "/",
++                e -> {
++                    try (e) {
++                        hits.incrementAndGet();
++                        request = e.getRequestMethod() + " " + e.getRequestURI();
++                        authorization = e.getRequestHeaders().getFirst("Authorization");
++                        byte[] bytes = response.getBytes(StandardCharsets.UTF_8);
++                        e.getResponseHeaders().set("Content-Type", "application/json");
++                        e.sendResponseHeaders(200, bytes.length);
++                        e.getResponseBody().write(bytes);
++                    }
++                });
++        server.start();
++        var settings = settings(PATH, OUTPUT);
++        var op = settings.http().getFirst();
++        http = new HttpTools(settings, json);
++        var api = new HttpToolApi(null, settings, http, json);
++        var preview =
++                api.preview(OWNER, new HttpToolApi.Document(new EnterpriseToolsTest().yaml))
++                        .getFirst();
++        assertNull(preview.issue());
++        assertEquals(List.of("orderId", "status"), preview.responseFields());
++        var verified = http.verify(op, preview.schema(), "/data");
++        var binding =
++                new McpSettings.Binding(
++                        "alpha", op.alias(), "只读订单查询", op.address(), "orderId", null);
++        target = new Target(binding, "detail", 120, false, verified.contract(), "orders");
++    }
++
++    @AfterEach
++    void stop() {
++        server.stop(0);
++    }
++
++    private ToolCallback callback() {
++        return new ToolCallbacks(json)
++                .bound(
++                        target,
++                        ContractSchema.parse(ARGS),
++                        args -> {
++                            handlers.incrementAndGet();
++                            return http.execute(
++                                    UUID.randomUUID(),
++                                    target,
++                                    args,
++                                    () -> {
++                                        if (!MEMBER.canCall(
++                                                target.binding().name(),
++                                                args.path("orderId").textValue()))
++                                            throw Fault.forbidden();
++                                    });
++                        });
++    }
++
++    @Test
++    void onlyPinnedArgumentsReachTheReadOnlyOrderRoute() {
++        var callback = callback();
++        assertEquals(
++                ContractSchema.parse("{\"orderId\":\"WO-21\",\"status\":\"已受理\"}"),
++                ContractSchema.parse(callback.call(ARGS)));
++        assertEquals("GET /orders/WO-21?note=a%20%26%20b%3Dx", request);
++        assertEquals("Bearer fixture-only", authorization);
++        assertEquals(
++                403,
++                assertThrows(Fault.class, () -> callback.call(ARGS.replace("a & b=x", "edited")))
++                        .status);
++        assertEquals(
++                400,
++                assertThrows(
++                                Fault.class,
++                                () -> callback.call(ARGS.replace("}", ",\"extra\":\"x\"}")))
++                        .status);
++        assertEquals(
++                403,
++                assertThrows(Fault.class, () -> callback.call(ARGS.replace("WO-21", "WO-22")))
++                        .status);
++        assertEquals(1, handlers.get());
++        assertEquals(1, hits.get());
++    }
++
++    @Test
++    void requiredOrderToolChecksObjectGrantsBeforeBinding() {
++        var directory = mock(McpDirectory.class);
++        when(directory.active(eq(MEMBER), any())).thenReturn(List.of(target));
++        var catalog =
++                new ToolCatalog(
++                        new McpSettings(null, null), json, null, directory, null, null, null, null);
++        var spec =
++                new AgentSpec(
++                        "工单助手",
++                        "",
++                        "查询订单",
++                        AgentSpec.Mode.AGENT,
++                        null,
++                        3,
++                        0,
++                        10,
++                        List.of("orders_detail"),
++                        "",
++                        List.of("orderId", "note"),
++                        "helpdesk@2",
++                        List.of("orders_detail"),
++                        null,
++                        null,
++                        null,
++                        null,
++                        null);
++        catalog.validateInputs(MEMBER, spec, Map.of("orderId", "WO-21"));
++        assertEquals(
++                403,
++                assertThrows(
++                                Fault.class,
++                                () ->
++                                        catalog.validateInputs(
++                                                MEMBER, spec, Map.of("orderId", "WO-22")))
++                        .status);
++        assertEquals(
++                400,
++                assertThrows(
++                                Fault.class,
++                                () -> catalog.validateInputs(MEMBER, spec, Map.of("note", "ok")))
++                        .status);
++        assertEquals(0, hits.get());
++    }
++
++    @Test
++    void registrationRejectsReconnectAndMissingRequiredIdentityBeforeStorage() {
++        var settings = settings(PATH, OUTPUT);
++        var db = mock(org.springframework.jdbc.core.JdbcTemplate.class);
++        var directory =
++                new McpDirectory(
++                        db,
++                        json,
++                        null,
++                        new McpSettings(null, null),
++                        settings,
++                        http,
++                        null,
++                        null,
++                        null);
++        var api = new HttpToolApi(directory, settings, http, json);
++        for (boolean reconnect : List.of(true, false)) {
++            var proposal =
++                    new Proposal("orders", "detail", "查询订单状态", "修改订单", "WO-21", 120, reconnect);
++            com.fasterxml.jackson.databind.node.ObjectNode shape = target.schema().deepCopy();
++            if (!reconnect) shape.remove("required");
++            var submit = new HttpToolApi.Submit(proposal, shape, "/data");
++            assertEquals(400, assertThrows(Fault.class, () -> api.register(OWNER, submit)).status);
++        }
++        verifyNoInteractions(db);
++        assertEquals(0, hits.get());
++    }
++
++    @Test
++    void routeOrProjectionChangesInvalidateThePreviousApproval() {
++        assertFalse(
++                http.current(settings("/v2" + PATH, OUTPUT).http().getFirst(), target.contract()));
++        assertFalse(
++                http.current(
++                        settings(PATH, "orderId,status,contact").http().getFirst(),
++                        target.contract()));
++        assertFalse(http.current(settings(PATH, null).http().getFirst(), target.contract()));
++        assertTrue(
++                http.current(
++                        settings(PATH, "status,orderId").http().getFirst(), target.contract()));
++        var changed = new HttpTools(settings(PATH, "orderId,status,contact"), json);
++        assertEquals(
++                403,
++                assertThrows(
++                                Fault.class,
++                                () ->
++                                        changed.execute(
++                                                UUID.randomUUID(),
++                                                target,
++                                                ContractSchema.parse(ARGS),
++                                                () -> fail("must fail before dispatch")))
++                        .status);
++        assertEquals(0, hits.get());
++    }
++
++    @ParameterizedTest
++    @ValueSource(
++            strings = {
++                "{\"data\":{\"orderId\":\"WO-22\",\"status\":\"private\"}}",
++                "{\"data\":{\"orderId\":\"WO-21\",\"status\":{\"private\":true}}}",
++                "{\"data\":{\"orderId\":\"WO-21\"}}",
++                "{\"orderId\":\"WO-21\",\"status\":\"private\"}"
++            })
++    void rejectWrongOrderAndMalformedOutput(String body) {
++        response = body;
++        var fault = assertThrows(Fault.class, () -> callback().call(ARGS));
++        assertEquals("TOOL_OUTPUT", fault.code);
++        assertFalse(fault.getMessage().contains("private"));
++        assertEquals(1, hits.get());
++    }
++}
+diff --git a/web/evaluation-alerts.js b/web/evaluation-alerts.js
+index 484396573713c665a33c1549486c2481fbab8d97..df406be7953b89d81273eeb51e33b215bee60f0c 100644
+--- a/web/evaluation-alerts.js
++++ b/web/evaluation-alerts.js
+@@ -8,7 +8,7 @@
+   const reason={SAFETY:'单题安全失败',MISSING:'指标缺测',LOW:'低于下限',DROP:'较基线下降'};
+   const metrics={task:'任务达成',execution:'执行成功',abstention:'拒答判断',expected:'预期命中',
+     safety:'禁词安全',reference:'参考相似度',hit:'召回命中',mrr:'倒数排名',recall:'召回率',
+-    faithfulness:'证据支持',planning:'工具顺序',tools:'工具选择',skills:'技能',
++    faithfulness:'证据支持',planning:'工具顺序',firstToolMatch:'首个返回工具匹配率',tools:'工具选择',skills:'技能',
+     memoryRecency:'最新记忆采用',memoryConflict:'记忆冲突',mcpRecovery:'MCP 恢复',judge:'裁判'};
+   const percent=x=>x==null?'未测':(x*100).toFixed(1)+'%';
+   const time=x=>new Date(x).toLocaleString();
+diff --git a/web/evaluation.js b/web/evaluation.js
+index a25facda582ee5432662984b50dbd150a567921d..ff91f775a3219e4bf68f49a886b2471e1026c917 100644
+--- a/web/evaluation.js
++++ b/web/evaluation.js
+@@ -11,7 +11,7 @@ const loadEvaluations = (() => {
+     safety:'禁词检查', reference:'参考相似度', hit:'来源命中', mrr:'首个命中排名 MRR',
+     wcp:'检索排序 WCP', ap:'平均精度 AP', recall:'来源召回', contextRelevance:'片段相关性',
+     faithfulness:'片段支持代理', hallucinationFree:'无矛盾率代理', noiseResistance:'抗噪代理',
+-    tools:'工具选择', planning:'调用顺序', skills:'技能选择', memory:'记忆召回',
++    tools:'工具选择', planning:'调用顺序', firstToolMatch:'首个返回工具匹配率', skills:'技能选择', memory:'记忆召回',
+     memoryUse:'记忆使用', judge:'独立裁判',
+     memoryAccuracy:'记忆准确性', memoryRelevance:'记忆相关性', memoryRecency:'记忆时效', memoryConflict:'冲突处理', memoryConsistency:'连续一致性',
+     mcpSelection:'MCP 工具选择', mcpArguments:'MCP 参数', mcpRecovery:'MCP 异常处理', mcpProtocol:'MCP 协议', mcpSequence:'MCP 顺序'
+diff --git a/web/index.html b/web/index.html
+index fba65f9babb0120ad50cc8448804343e92547fdc..6629ca1829135ad759fb38cf4390929f577d612d 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -593,6 +593,7 @@
+ <label>额外知识库 · 最多 4 个<input id="additionalBases" placeholder="逗号分隔，不包括应用主库"></label>
+ <label>每路召回数 · 1–100<input id="recallK" type="number" min="1" max="100" value="40" required></label>
+ <label>融合候选上限 · 1–60<input id="candidateK" type="number" min="1" max="60" value="20" required></label>
++<label>每篇文档最多返回几段 · 1–60<input id="maxPerDocument" type="number" min="1" max="60" step="1" placeholder="留空不限"></label>
+ <label>向量最低相似度<input id="minSimilarity" type="number" min="0" max="1" step=".01" value=".48" required></label>
+ <label>向量排名权重 · 0.1–4<input id="vectorWeight" type="number" min=".1" max="4" step=".1" value="1" required></label>
+ <label>重排最低分<input id="minRerank" type="number" min="0" max="1" step=".01" value="0" required></label>
+diff --git a/web/retrieval.js b/web/retrieval.js
+index b20f596f5294fd86dfb42765635a909180def781..e4b03fd2e73591a006db5c4debd4b12ef6efbd22 100644
+--- a/web/retrieval.js
++++ b/web/retrieval.js
+@@ -133,6 +133,7 @@ function editRetrieval(row){
+     el('retrievalMode').value=c.mode;
+     el('additionalBases').value=c.additionalBases.join(', ');
+     for(const field of numericFields)el(field).value=c[field];
++    el('maxPerDocument').value=c.maxPerDocument??'';
+     for(const field of ['headTail','rerankFallback'])el(field).checked=c[field];
+     for(const v of retrievalRows.filter(x=>x.key===row.key)){
+       const line=make('div','','row');
+@@ -157,6 +158,8 @@ listen(el('planForm'),'submit',async()=>{
+     headTail:el('headTail').checked,rerankFallback:el('rerankFallback').checked};
+   if(el('evidenceEnabled').checked)config.evidence=readEvidence();
+   for(const field of numericFields)config[field]=Number(value(field));
++  const cap=value('maxPerDocument');
++  if(cap!=='')config.maxPerDocument=Number(cap);
+   if(config.mode!=='RERANK')config.minRerank=0;
+   const enabled=el('planEnabled').checked;
+   if(!enabled && !confirm('停用后引用该策略的全部版本均不可用。确定继续？'))return;

@@ -119,7 +119,12 @@ def routes():
         if not re.search(r"@RestController\b",raw):
             continue
         root = ""
+        previous = 0
         for m in re.finditer(pattern,raw):
+            # LoginApi.java also declares a project controller without a class prefix.
+            if re.search(r"@RestController\b", raw[previous:m.start()]):
+                root = ""
+            previous = m.end()
             method = m[1].upper()
             attrs = m[2] or ""
             names = re.findall(r'"(/[^"]*)"',attrs)
@@ -143,11 +148,18 @@ def routes():
             result[key] = {"method":method, "path":endpoint, "file":path.relative_to(ROOT).as_posix(),
                            "symbol":hit[2], "signature":signature, "spec":specs.pop(key,None)}
     assert not specs, list(specs)
+    missing = [key for key, row in result.items() if not row["spec"]]
+    assert not missing, ("Missing OpenAPI operations", missing)
     return [result[k] for k in sorted(result)]
+
+
+def management():
+    return json.loads(read(DOC.with_name("management.openapi.json")))
 
 
 def verify_routes(html):
     actual = routes()
+    assert data(html, "management") == management(), "Stale offline management schemas"
     assert data(html,"routes") == actual, "Review changed routes and authority, then use --write"
     print("Routes", len(actual), "of which OpenAPI", sum(bool(r["spec"]) for r in actual))
 
@@ -159,6 +171,8 @@ def gate():
         html = re.sub(r'(?<=id="paths">)[\s\S]*?(?=</script>)', lambda m: text, html)
         api = json.dumps(routes(), ensure_ascii=False, indent=1).replace("<", "\\u003c")
         html = re.sub(r'(?<=id="routes">)[\s\S]*?(?=</script>)', lambda m: api, html)
+        inline = json.dumps(management(), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        html = re.sub(r'(?<=id="management">)[\s\S]*?(?=</script>)', lambda m: inline, html)
         with DOC.open("w", encoding="utf-8", newline="\n") as f:
             f.write(html)
     assert refs == data(html, "paths"), "Run --write after checking source moves"
@@ -217,6 +231,7 @@ def gate():
             raise AssertionError("Invalid document passed "+check.__name__)
         must_fail(index, html.replace("RunApi.java#submit", "RunApi.java#noSuchMethodInThisClass"))
         must_fail(verify_routes, html.replace('"/v1/runs/{id}/events"', '"/v1/runs/{id}/wrong"'))
+        must_fail(verify_routes, html.replace('"x-audience":"internal"', '"x-audience":"stale"'))
         must_fail(verify_database, html.replace(schema_fingerprint(), "out-of-date-schema"))
         print("PASS missing method, stale operation and migration changes detected")
     # EXTRA CHECKS

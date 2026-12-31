@@ -1,5 +1,7 @@
 # 系统设计中心交付记录
 
+[第 85 轮更新 · 全量接口收录、七项实战运行与自测数据](#stage85)
+
 [离线阅读](design.html) · 代码基线 40544a8。每个阶段按当时的累计内容运行下列命令。只检查文档能否支持学习和核验，业务实验另附原有证据。
 
 1. 在项目根目录以 Python 3 运行 `python scripts/design_check.py`。核对源码与数据表索引、章节约束、嵌套链接和应用字段。
@@ -103,3 +105,52 @@ node scripts/learning_delivery.cjs
 node scripts/outcomes_check.cjs
 node scripts/interview_defense.cjs
 ```
+
+<a id="stage85"></a>
+## 85 · 接口契约和七项二次开发运行验收
+
+基于 `0acbd3c` 的完整检出进行验证。第 80、82、84 节保留当时记录，当前结论以此处及[设计中心接口索引](design.html#api/lab)为准。
+
+### 我们验证了哪一层
+
+| 检查 | 实测 | 可以判断的范围 |
+|---|---|---|
+| Spring MVC 与静态扫描独立对照 | 45 份源文件、46 个 REST 控制器、218 个操作 | HTTP 方法与路径在 5 份 OpenAPI 中各有一处归属。框架探针、页面转发、静态资源不在分母内 |
+| [新增管理契约](management.openapi.json) | 98 个路径、111 个操作、198 个命名模型。OpenAPI 3.1 校验通过 | 原四份保留 107 项。本次补齐 /admin 70、/identity 30、/v1 9、/learn 2。仅新契约执行本轮规范校验 |
+| 约束正反例 | 9 组通过 | 错误类型令牌的契约声明、相同路径参数、表单上传、SCIM 只停用、审批状态、授予角色、定时会话、题集启用、模型能力与应用参数 |
+| [真实 HTTP 结果](verification/management-http-85.json) | 194 次请求，覆盖 108 个不同操作，其中 70 个至少有一次 2xx | 103 个受保护操作全部验证匿名 401。两组有重叠。另有 38 项仅验证了拒绝或错误，3 个公开的 LDAP 和 OIDC 起始及回调接口没有发请求 |
+| 原工程与完整实验副本 | 623/623 和 675/675，均零失败、零错误、零跳过 | JDK 21.0.8、Maven 离线编译打包、合成媒体夹具和临时 PostgreSQL。原工程包含新增的映射清单测试。没有将两套重复用例相加 |
+| [七项实战专项](verification/extensions-85.json) | 10 个类、59/59，其中 52 项新增、7 项继承 | 记录来自 Surefire XML，含补丁 SHA-256 和新增用例名。见[逐项运行方法及断点](../labs/85-extensions/README.md) |
+| 浏览器 | 70 节 × 1440、960、390、320 像素。111 项管理操作点击检查通过 | 设计中心离线搜索、嵌套对象展开、路径纠错。实验版另外在 Chrome 验证检索表单 5 次 PUT/GET，浏览器中的版本存储为内存替身 |
+
+HTTP 请求共 200 × 73、201 × 1、202 × 1、400 × 6、401 × 107、403 × 2、404 × 2、409 × 2。响应按媒体类型和 JSON Schema 校验。只保存路径模板、方法和状态码计数。没有记录令牌、账号密码、工单内容或测试库地址。
+
+### 两个可以复述的排查案例
+
+**为什么退出后仍能访问另一个页面？** 先辨认手上是项目票据还是平台会话。旧扫描器把同一源文件里的两个控制器共用一个类前缀，误记成 `/identity/v1/console/logout`。Spring 实际注册 `POST /v1/console/logout`。用临时管理员登录，创建租户和项目，进入项目取得票据。退出该项目后原票据访问返回 401，平台会话仍能预览成员离职。项目密钥调用项目退出返回 403。再调用 `POST /identity/logout`，平台总览返回 401。覆盖总数一直是 218，所以只查数量发现不了路径错配。
+
+**如何判断一次离职审批过时？** 创建部门、角色、普通账号及授权后先预览，再重置该账号密码。拿旧的 version 和 snapshot 提交离职，预期 409。重新预览并确认后返回 200，读取 overview 核实 offboarded。用同样的方式验证应用草稿首次保存、旧版本重放和跨项目读取，分别得到 200、409、404。冲突后必须重新审阅差异。
+
+### 审查发现与修复
+
+- 原先相同文档的 PUT 和 DELETE 使用 name、kb 两种路径变量名。按 Spring 各自的参数读取，发布时统一为 kb，合并为同一个 OpenAPI 路径。生成器增加等价模板重复检查，浏览器按相同规则定位。
+- Java 签名中的 Object、响应包装、JsonNode、JDBC 别名和泛型不能简单写作任意对象。使用 Jackson 分开提取读写模型，补录管理看板、目录开通与停用、登录结果、值班历史及定时调度结构。上传按 multipart 描述，入队返回 202，删除返回 204，学习内容返回 HTML。202 只证明任务已受理。
+- 单纯复制 Java 枚举会把平台专属角色暴露给调用方。收窄成员身份与 MCP 决策的写入选项，补充回归题集、模型能力、值班主备、定时流程和 OIDC 参数约束。Java 正则按全文匹配，导出时增加首尾锚点。对象权限、状态变化、跨字段关系与运行时额度仍由服务端判断。
+- 在线评测用例最初绕过任务领取，被数据库 worker 约束拒绝。改用 RunStore.claim 后覆盖真实领取、事件读取、结果落库及告警。首次完整重放又发现 15 个测试缺少第 35、40、42 阶段的合成样本，已在准备阶段复制受版本控制的对应夹具。
+- 复核时再次从干净副本应用补丁。限制测试库前缀、回环地址和 Spring 配置覆盖。临时库使用独立 Docker 容器，本轮验证后已停止。原预览账号和应用配置没有变更。
+
+### 后续维护命令
+
+在原项目根目录，用 JDK 21 和 Python 3.10 以上执行。Python 的规范校验和正反例依赖 openapi-spec-validator 0.7.2 及其 jsonschema 依赖。只做文档比对无需启动数据库。
+
+```powershell
+mvn -f server/pom.xml "-Dtest=ContractInventoryTest" clean test
+python scripts/management_contract.py --validate
+python scripts/test_management_contract.py
+python scripts/design_check.py --negative --references docs/references
+node scripts/design_ui.cjs
+```
+
+若接口变化，先核对控制器、权限和返回值，维护 `scripts/management_operations.json` 的中文业务含义与 `scripts/management_contract.py` 的手工约束。重新生成 Spring 清单后先运行 `python scripts/management_contract.py --write --validate`，再执行 `python scripts/design_check.py --write` 和上面的只读检查。不要从旧 target 目录生成发布契约。
+
+HTTP 与扩展实验使用[隔离数据库步骤](../labs/85-extensions/README.md)。传入 `python scripts/management_http.py --report <新文件路径>` 可保存新一次的结果。真实模型、外部订单、企业目录均未参与本轮测试。实验改动以可编译补丁保留，未启用在默认服务中。合成数据能说明协议、事务和状态流转，不能证明企业联调、模型质量或生产承载能力。

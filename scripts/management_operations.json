@@ -1,0 +1,446 @@
+{
+ "DELETE /admin/knowledge-bases/{kb}/documents/{key}": [
+  "删除指定修订的文档",
+  "提交当前文档修订号，防止删除已被别人更新的版本。成功无正文。"
+ ],
+ "DELETE /admin/workflow-schedules/{key}": [
+  "停用定时工作流",
+  "按当前版本停用并返回递增的版本号。已派发任务单独核对。"
+ ],
+ "GET /admin/access/audit": [
+  "查看项目授权审计",
+  "用于复核成员授权和访问变更。只查看当前项目的记录。"
+ ],
+ "GET /admin/access/members": [
+  "列出项目成员",
+  "核对角色、权限、有效期和版本。列表不能找回旧密钥。"
+ ],
+ "GET /admin/agents": [
+  "列出可维护的应用",
+  "返回当前身份可维护的草稿摘要。员工应用入口另用 GET /v1/agents。"
+ ],
+ "GET /admin/agents/{key}": [
+  "读取应用草稿",
+  "返回草稿修订、当前发布和部署代次，供编辑与冲突检查使用。"
+ ],
+ "GET /admin/agents/{key}/regression": [
+  "查询候选回归配置与结果",
+  "核对绑定题集、目前配置版本和候选运行状态。"
+ ],
+ "GET /admin/agents/{key}/releases": [
+  "读取发布历史",
+  "不带分页参数时兼容旧列表。分页使用上一页末条的修订号。"
+ ],
+ "GET /admin/governance": [
+  "读取项目配额",
+  "取得当前配额与修订，供修改前核对。"
+ ],
+ "GET /admin/governance/metrics": [
+  "采集项目运行指标",
+  "Prometheus 文本格式。仅项目聚合，不含提示词或单次工单标识。"
+ ],
+ "GET /admin/governance/overview": [
+  "读取治理概览",
+  "统计时间窗内的请求、运行耗时、用量、告警和熔断器，当前在途另计。"
+ ],
+ "GET /admin/governance/statement": [
+  "按 UTC 日期核对费用",
+  "对照调用明细与日累计，差额为明细合计减去计数器。保留金额单位。"
+ ],
+ "GET /admin/governance/versions": [
+  "查看配额历史",
+  "按版本定位参数变更，与当前生效配额分开核查。"
+ ],
+ "GET /admin/guard": [
+  "读取安全策略",
+  "查看项目防护配置和隔离端点登记状态。策略本身不授予工具权限。"
+ ],
+ "GET /admin/inbox/history": [
+  "查看值班策略变动记录",
+  "按版本倒序，最多返回最近 30 项交接和策略变更。"
+ ],
+ "GET /admin/inbox/policy": [
+  "查看值班策略",
+  "项目所有者核对主备人员、催办冷却与升级时限。"
+ ],
+ "GET /admin/instance": [
+  "读取当前实例摘流状态",
+  "返回实际命中实例的状态。操作前先确认负载均衡转发到预期实例。"
+ ],
+ "GET /admin/knowledge-bases": [
+  "列出知识库索引",
+  "按当前身份可访问范围查看索引摘要。不能据此推断具体文档的读取权。"
+ ],
+ "GET /admin/knowledge-bases/documents": [
+  "列出知识文档",
+  "查当前项目文档版本，删除或重建前先核对修订。"
+ ],
+ "GET /admin/knowledge-bases/jobs": [
+  "查看异步入库任务",
+  "用任务状态区分已接收、成功和失败，不把受理当成索引已生效。"
+ ],
+ "GET /admin/launch": [
+  "读取项目上线策略",
+  "返回库预算、技能与工具限制及网关路由等配置和修订。"
+ ],
+ "GET /admin/mcp/registrations": [
+  "列出 MCP 工具登记",
+  "核对当前项目可见工具和登记状态。被发现不等于被批准。"
+ ],
+ "GET /admin/mcp/reviews": [
+  "列出 MCP 审核记录",
+  "按服务与工具别名追溯审核决定。"
+ ],
+ "GET /admin/mcp/servers": [
+  "列出允许的 MCP 服务器",
+  "只返回部署方分配给当前项目的别名，不返回凭据。"
+ ],
+ "GET /admin/mcp/servers/{alias}/tools": [
+  "发现指定服务器的工具",
+  "在批准的远端发现工具，按关键字和偏移量读取。远端不可用时不能用旧发现结果冒充新契约。"
+ ],
+ "GET /admin/memory": [
+  "列出会话记忆策略",
+  "查看记忆模板和修订，应用绑定精确版本。"
+ ],
+ "GET /admin/models": [
+  "列出模型档案",
+  "区分对话模型和向量模型，查看版本与启用状态。"
+ ],
+ "GET /admin/models/providers": [
+  "列出项目模型供应方",
+  "查询可选别名、模型白名单与能力，凭据仍由部署方保管。"
+ ],
+ "GET /admin/policies": [
+  "列出容错策略",
+  "查看模型重试、后备线路和熔断版本。"
+ ],
+ "GET /admin/policies/attempts": [
+  "查询模型调用尝试",
+  "可按运行 UUID 筛选。同一次运行可能发生多次尝试。"
+ ],
+ "GET /admin/policies/circuits": [
+  "查看熔断线路",
+  "按项目查看线路的冷却时间和失败信号。"
+ ],
+ "GET /admin/quality/subjects": [
+  "列出权限预检对象",
+  "为获准的管理人员提供可用于接入预检的主体。"
+ ],
+ "GET /admin/retrieval": [
+  "列出检索配置",
+  "查看召回、融合、重排和证据门槛的配置版本。"
+ ],
+ "GET /admin/rollouts/{key}": [
+  "读取灰度状态",
+  "查看指定应用的候选、稳定版本及样本统计。"
+ ],
+ "GET /admin/skills": [
+  "列出技能档案",
+  "查看技能版本、启用状态与关联工具要求。"
+ ],
+ "GET /admin/skills/{ref}/export": [
+  "导出技能配置包",
+  "按准确的技能版本引用导出，导入其他项目时重新核对工具权限。"
+ ],
+ "GET /admin/tools": [
+  "列出可选工具名",
+  "返回当前项目允许展示的工具名。执行前仍检查调用者和对象。"
+ ],
+ "GET /admin/tools/parameters": [
+  "查看工具参数绑定",
+  "按工具名查询参数键，供应用编辑器组装业务输入。"
+ ],
+ "GET /admin/workflow-schedules": [
+  "列出定时工作流",
+  "查看绑定版本、下次计划、最近触发和结果，时间按服务端返回值读取。"
+ ],
+ "GET /admin/workflows": [
+  "列出工作流版本",
+  "获取已登记的编排定义与版本，运行入口另见 /v1/workflows。"
+ ],
+ "GET /identity/overview": [
+  "读取控制台身份总览",
+  "包括本人、授权工作空间、会话和日志。超级管理员与普通成员的可见范围不同。"
+ ],
+ "GET /identity/scim/v2/Users": [
+  "列出托管目录用户",
+  "支持 userName 或 externalId 的 eq 查询。起始行从 1 计，count 收敛到 0 至 100。"
+ ],
+ "GET /identity/scim/v2/Users/{id}": [
+  "读取目录用户",
+  "按 SCIM 资源 UUID 读取当前目录管理的用户。"
+ ],
+ "GET /identity/status": [
+  "查询安装与认证能力",
+  "公开返回初始化状态和已启用的认证方式，不返回密钥。"
+ ],
+ "GET /learn/status": [
+  "查询学习资源开关",
+  "关闭时仍可查询此状态，具体课程会返回 404。"
+ ],
+ "GET /learn/{file}": [
+  "读取白名单课程",
+  "只提供制品中允许的 HTML 文件。文件名须通过路径规则，禁用或未收录返回 404。"
+ ],
+ "GET /v1/inbox": [
+  "列出当前用户待办",
+  "返回本人相关待办和值班面板。仅展示当前有权限的对象，数量受上限约束。"
+ ],
+ "GET /v1/inbox/messages": [
+  "读取个人站内消息",
+  "按游标查站内消息。已读与业务审批结果互相独立。"
+ ],
+ "GET /v1/inbox/messages/deliveries": [
+  "查看外发投递失败",
+  "统计项目外发积压和死信，供有权人员核对重投。"
+ ],
+ "PATCH /identity/scim/v2/Users/{id}": [
+  "停用托管目录用户",
+  "仅允许一条 replace active=false，触发离职回收，不能借此激活或修改其他属性。"
+ ],
+ "POST /admin/access/members/{key}/revoke": [
+  "停用项目成员并撤销密钥",
+  "提交当前版本。停用该项目成员，同时清除密钥与有效期。"
+ ],
+ "POST /admin/access/members/{key}/rotate": [
+  "轮换项目成员密钥",
+  "返回新签发凭据，请安全交付。版本冲突时先刷新，禁止把明文写入日志。"
+ ],
+ "POST /admin/agents/{key}/access-preview": [
+  "预检成员对草稿的访问能力",
+  "核对草稿和成员版本、对象权限与策略，不代替真正调用前的复核。"
+ ],
+ "POST /admin/agents/{key}/publish": [
+  "发布应用修订",
+  "按修订与部署版本核验。REGRESSION_PENDING 表示已排队或正在回归，查原记录后再发布。"
+ ],
+ "POST /admin/agents/{key}/regression/run": [
+  "触发候选版本回归",
+  "固定候选修订与部署代次，运行可能消耗模型和项目额度。"
+ ],
+ "POST /admin/agents/{key}/rollback": [
+  "回滚应用发布",
+  "只切换获准发布版本。部署代次更新后，旧审批票不能恢复使用。"
+ ],
+ "POST /admin/knowledge-bases/preview": [
+  "预览上传文件切片",
+  "只预览文档分段。使用 multipart 表单，二进制文件和切分参数放在同一请求中。"
+ ],
+ "POST /admin/knowledge-bases/{kb}/documents/{key}/jobs": [
+  "提交文档异步入库",
+  "提交文件、标题和切分参数。202 仅表示受理，随后查询入库任务。"
+ ],
+ "POST /admin/mcp/registrations": [
+  "提交 MCP 工具登记",
+  "核对远端契约及参数约束后交由独立人员审核。"
+ ],
+ "POST /admin/mcp/registrations/{alias}/decision": [
+  "审核 MCP 工具登记",
+  "项目 OWNER 提交状态和理由。待审可批准或驳回，批准后可撤销。申请人不可批准自己的登记。"
+ ],
+ "POST /admin/models/{ref}/probe": [
+  "探测模型档案",
+  "以实际模型版本发起探测，可能产生供应方费用。成功只证明本次探测通过。"
+ ],
+ "POST /admin/skills/import": [
+  "检查技能导入包",
+  "检查格式、内容与工具要求，返回可编辑配置，另行保存后才会产生版本。"
+ ],
+ "POST /admin/skills/{key}/retire": [
+  "停用技能",
+  "按预期修订停用。依赖这个技能的线上应用也需核实可用性。"
+ ],
+ "POST /identity/admin/account": [
+  "维护平台账号",
+  "首次创建或按版本修改账号。外部身份绑定与本地密码、超级管理员有互斥限制。"
+ ],
+ "POST /identity/admin/department": [
+  "维护组织部门",
+  "按版本保存部门与可选父部门，路径和层级由服务端校验。"
+ ],
+ "POST /identity/admin/grant": [
+  "分配项目角色",
+  "绑定已存在账号、项目和角色，独立复核人绑定另有凭证校验。"
+ ],
+ "POST /identity/admin/offboarding/execute": [
+  "确认离职并回收授权",
+  "需提交预览快照、账号版本、二次确认和处置依据。发生变化须重新预览。"
+ ],
+ "POST /identity/admin/offboarding/preview": [
+  "预览离职影响",
+  "先核对账号、授权与待办影响，取得用于确认的快照，不在此步骤执行回收。"
+ ],
+ "POST /identity/admin/project": [
+  "维护项目",
+  "绑定所属租户，按版本修改项目名称与启用状态。"
+ ],
+ "POST /identity/admin/reset": [
+  "重置账号凭据",
+  "管理其他账号的密码与验证器重置。要求当前版本，不能代替本人修改入口。"
+ ],
+ "POST /identity/admin/role": [
+  "维护项目角色",
+  "按项目保存角色基础类型、资源范围和在途上限。"
+ ],
+ "POST /identity/admin/sync": [
+  "同步企业目录",
+  "使用配置好的目录源同步成员。同步结果与离职回收需分别核对。"
+ ],
+ "POST /identity/admin/tenant": [
+  "维护租户",
+  "按版本保存租户名称和启用状态。"
+ ],
+ "POST /identity/enter": [
+  "进入已授权项目",
+  "用控制台会话换取项目会话凭据。管理平台身份不自动赋予所有项目资源权限。"
+ ],
+ "POST /identity/ldap": [
+  "企业目录登录",
+  "验证企业目录身份。未绑定时返回外部标识，不能视为会话已建立。"
+ ],
+ "POST /identity/link-personal-key": [
+  "关联个人密钥",
+  "核对本人控制台身份、项目和原有密钥证明，不把凭据放入路径。"
+ ],
+ "POST /identity/link-reviewer": [
+  "关联独立审批成员",
+  "核对原审批身份所有权和当前项目授权，避免同一人用两种身份签字。"
+ ],
+ "POST /identity/login": [
+  "账号密码登录",
+  "验证本地密码，必要时附动态验证码。检查返回的修改密码和绑定验证器标记。"
+ ],
+ "POST /identity/logout": [
+  "注销当前控制台会话",
+  "撤销本次控制台登录及其下属项目票据。仅退出当前项目请使用 POST /v1/console/logout。"
+ ],
+ "POST /identity/mfa/confirm": [
+  "确认验证器绑定",
+  "验证本次绑定所需动态码后才生效。"
+ ],
+ "POST /identity/mfa/disable": [
+  "解除验证器绑定",
+  "按部署策略核对当前密码与动态码，强制多因素策略可能禁止解除。"
+ ],
+ "POST /identity/mfa/start": [
+  "发起验证器绑定",
+  "校验本人密码后获取待确认的密钥与 URI。不得写入日志或业务工单。"
+ ],
+ "POST /identity/oidc/callback": [
+  "处理企业单点回调",
+  "校验登录绑定和一次性状态。若返回外部主体标识，需由管理员完成关联。"
+ ],
+ "POST /identity/oidc/start": [
+  "发起企业单点登录",
+  "提交浏览器侧绑定值，获得受控认证源的跳转地址。"
+ ],
+ "POST /identity/password": [
+  "本人修改密码",
+  "先核对原密码，按本地口令规则设置不同的新密码。"
+ ],
+ "POST /identity/revoke": [
+  "撤销指定登录会话",
+  "提交允许管理的会话 UUID。注销当前会话时也会失去相应访问能力。"
+ ],
+ "POST /identity/scim/v2/Users": [
+  "创建托管目录用户",
+  "只允许启用普通用户。externalId 绑定稳定的 OIDC 主体，不能自动提升权限。"
+ ],
+ "POST /identity/setup": [
+  "首次部署初始化",
+  "仅未安装且配置初始化令牌时有效。创建首个超级管理员，随后通过登录接口获取会话。"
+ ],
+ "POST /v1/console/logout": [
+  "退出当前项目会话",
+  "撤销当前项目访问票据，不等于退出整个控制台。"
+ ],
+ "POST /v1/inbox/handover": [
+  "发起或处理值班交接",
+  "按版本与理由提出、接受、拒绝或取消交接。接班不会自动获得新的业务权限。"
+ ],
+ "POST /v1/inbox/messages/deliveries/{id}/retry": [
+  "重投失败通知",
+  "带上当前尝试次数做并发检查，沿用原事件身份避免重复通知。"
+ ],
+ "POST /v1/inbox/messages/read-all": [
+  "批量标记站内消息已读",
+  "可按消息编号设定范围，不触发任何业务决定。"
+ ],
+ "POST /v1/inbox/messages/{id}/read": [
+  "标记个人消息已读",
+  "仅更新本人可见消息，返回更新数量。"
+ ],
+ "POST /v1/inbox/remind": [
+  "催办本人申请",
+  "按引用定位对象，受冷却时间、次数和处理状态限制。"
+ ],
+ "PUT /admin/access/members/{key}": [
+  "维护项目成员授权",
+  "按版本设置角色、资源与限额，另用密钥轮换接口签发凭据。"
+ ],
+ "PUT /admin/agents/{key}": [
+  "保存应用草稿",
+  "首次保存用 expectedRevision=0。保存与发布分开，旧修订写入应返回冲突。"
+ ],
+ "PUT /admin/agents/{key}/regression": [
+  "绑定发布回归策略",
+  "配置题集和门槛，保存后重新核对已绑定的候选证据。"
+ ],
+ "PUT /admin/governance": [
+  "更新项目配额",
+  "按预期修订提交配额规则。队列、流量、费用和模型用量各有约束。"
+ ],
+ "PUT /admin/guard": [
+  "更新项目防护策略",
+  "启用隔离工具前需部署方登记项目端点。"
+ ],
+ "PUT /admin/inbox/policy": [
+  "更新主备值班策略",
+  "配置人员、催办与升级时限。拒绝基于旧版本覆盖。"
+ ],
+ "PUT /admin/instance": [
+  "切换实例摘流状态",
+  "携带目标实例标识和期望状态。先停止接收新任务，再核对在途工作。"
+ ],
+ "PUT /admin/knowledge-bases/{name}/documents/{key}": [
+  "写入文本资料",
+  "使用业务标识、标题和正文创建知识文档。文件型异步入库另有接口。"
+ ],
+ "PUT /admin/launch": [
+  "更新项目上线规则",
+  "更新路由、证据策略、知识库预算及 MCP 熔断设置。"
+ ],
+ "PUT /admin/memory/{key}": [
+  "保存记忆策略",
+  "配置上下文与历史预算，变更后按新修订绑定。"
+ ],
+ "PUT /admin/models/{key}": [
+  "保存模型档案",
+  "按批准供应方和允许的模型名创建版本，不在请求正文传供应商密钥。"
+ ],
+ "PUT /admin/policies/{key}": [
+  "保存容错策略",
+  "保存重试、备选线路与熔断规则，受应用能力和模型兼容性约束。"
+ ],
+ "PUT /admin/retrieval/{key}": [
+  "保存检索策略",
+  "校验检索、重排、证据约束后保存新版本。"
+ ],
+ "PUT /admin/rollouts/{key}": [
+  "调整灰度发布",
+  "按动作和部署状态开灰度、调权、晋级或停止。先核对样本量和错误率。"
+ ],
+ "PUT /admin/skills/{key}": [
+  "保存技能版本",
+  "校验配置和工具引用后写入新的技能修订。"
+ ],
+ "PUT /admin/workflow-schedules/{key}": [
+  "保存工作流调度",
+  "按 UTC 六字段 Cron 设置，秒字段固定为 0。绑定已授权的流程版本。"
+ ],
+ "PUT /admin/workflows/{key}": [
+  "发布工作流定义",
+  "核对节点、边、绑定版本和发布权限，保存后再通过运行接口触发。"
+ ]
+}

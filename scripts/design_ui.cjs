@@ -77,13 +77,32 @@ const {resolve}=require('node:path');
     await page.evaluate(()=>{location.hash='api'});
     await page.waitForFunction(()=>document.querySelector('#detail h3')?.innerText.includes('/invoke'));
     assert.equal(await page.locator('#results button').count(),218);
-    await page.locator('#extra input').fill('源码契约');
+    await page.locator('#extra input').fill('management.openapi.json');
     assert.equal(await page.locator('#results button').count(),111);
     await page.locator('#extra input').fill('SCIM');
     await page.locator('#results button').first().click();
     assert.match(await page.locator('#detail').innerText(),/SCIM/);
     await page.locator('#extra input').fill('GET /v1/inbox/messages');
-    assert.match(await page.locator('#detail').innerText(),/源码契约/);
+    assert.match(await page.locator('#detail').innerText(),/management\.openapi\.json/);
+    await page.locator('#extra input').fill('POST /v1/console/logout');
+    assert.equal(await page.locator('#results button').count(),1);
+    assert.match(await page.locator('#detail').innerText(), /ConsoleExit\.leave/);
+    await page.locator('#extra input').fill('POST /identity/v1/console/logout');
+    assert.equal(await page.locator('#results button').count(),0);
+    await page.locator('#extra input').fill('PUT /admin/agents/{key}');
+    await page.locator('#detail summary').filter({hasText:'请求正文'}).first().click();
+    await page.locator('#detail summary').filter({hasText:'查看 In_AgentSpec'}).click();
+    await page.locator('#detail .wire pre').filter({hasText:'timeoutSeconds'}).first().waitFor();
+    await page.locator('#extra input').fill('/admin/knowledge-bases/preview');
+    assert.match(await page.locator('#detail').innerText(), /multipart/);
+    await page.locator('#extra input').fill('management.openapi.json');
+    assert.equal(await page.locator('#results button').count(),111);
+    await page.evaluate(()=>{
+      for(const button of document.querySelectorAll('#results button')){
+        button.click();
+        if(!document.querySelector('#detail details'))throw Error('No schema: '+button.textContent);
+      }
+    });
     await page.evaluate(()=>{location.hash='flow-resume'});
     await step('回执错放');
     assert.match(await page.locator('#extra .proof').innerText(),/不能验收/);

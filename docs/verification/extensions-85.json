@@ -1,0 +1,100 @@
+{
+  "commitBeforeLabs": "0acbd3c",
+  "java": "21.0.8",
+  "fixture": "synthesized, test DB + loopback HTTP",
+  "patchSha256": "dd84ed473c476073deeda9e6f4fd0efd375ff4654ea5be59d8c0cd412e2cb733",
+  "suites": {
+    "baseline": {
+      "tests": 623,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0
+    },
+    "extended": {
+      "tests": 675,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0
+    },
+    "focused": {
+      "tests": 59,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "addedTestCases": {
+    "io.cloudweave.evaluation.Lab85FirstToolDatabaseTest": [
+      "replayPersistsScoresInQuestionOrderAndReportsIncompleteCoverage",
+      "monitoringDetectsAFirstToolRegressionWithAnUnchangedToolSet",
+      "liveCaptureUsesStudioReturnOrderAndStoresOnlyTheSummary"
+    ],
+    "io.cloudweave.evaluation.Lab85FirstToolTest": [
+      "absentTraceIsUnknownButOrdinaryReplayNormalizesItAndExternalRequiresEvidence",
+      "optionalLowScoreDoesNotFailTheBatchAndCoverageCountsOnlyMeasuredCases",
+      "exactFirstReturnIsIndependentOfLaterToolsAndNeverEchoesBusinessData"
+    ],
+    "io.cloudweave.evaluation.Lab85SelectionTest": [
+      "rerankComparisonMustFreezeTheDocumentLimit"
+    ],
+    "io.cloudweave.knowledge.Lab85RerankerTest": [
+      "thresholdKeepsLocalSourceAndMeterUsesFlatPriceKey",
+      "onlyExplicitlyAllowedTemporaryFailuresFallBackWithoutCaching",
+      "missingRateDoesNotDispatchOrFallBack",
+      "equalScoresUseIndexOrder",
+      "malformedResponsesCannotTriggerFallback(String)[1]",
+      "malformedResponsesCannotTriggerFallback(String)[2]",
+      "malformedResponsesCannotTriggerFallback(String)[3]",
+      "malformedResponsesCannotTriggerFallback(String)[4]",
+      "malformedResponsesCannotTriggerFallback(String)[5]",
+      "malformedResponsesCannotTriggerFallback(String)[6]",
+      "malformedResponsesCannotTriggerFallback(String)[7]",
+      "malformedResponsesCannotTriggerFallback(String)[8]",
+      "defaultServiceKeepsItsOwnPayloadAndMeterKey",
+      "exactlyOneServiceIsWiredAndOnlyApprovedProjectsCanUseIt"
+    ],
+    "io.cloudweave.knowledge.Lab85RetrievalTest": [
+      "missingOrNullFieldMatchesLegacyAndRoundTripsWithoutWritingNewKey",
+      "rejectInvalidCapsAtBeanValidationAndDirectSaveBeforeRegistryWrite",
+      "skipExcessChunksBeforeTopKAndKeepSeparateLibrariesIndependent",
+      "searchKeepsAllCandidatesForRerankingAndCachesOnlyEachVersionsFinalOrder"
+    ],
+    "io.cloudweave.model.Lab85ProviderTest": [
+      "deploymentAndCapabilityErrorsNeverReachTheFactory",
+      "defaultProtocolStillUsesChatCompletions",
+      "proposedCallIsNeverExecutedAndOnlyVisibleToolsAreAccepted",
+      "probeUsesTheCachedClientAndReportsProviderUsage(CapturedOutput)",
+      "statusesRetainRetryHintsWithoutLocalRetriesOrRawErrors(CapturedOutput)"
+    ],
+    "io.cloudweave.runtime.Lab85MessagesTest": [
+      "timeoutTakesPrecedenceEvenAt49(boolean)[1]",
+      "timeoutTakesPrecedenceEvenAt49(boolean)[2]",
+      "exactly48AllowsOneDecisionAndNoExtraStep(boolean)[1]",
+      "exactly48AllowsOneDecisionAndNoExtraStep(boolean)[2]",
+      "at49RejectBeforeGatewayOrStep(boolean)[1]",
+      "at49RejectBeforeGatewayOrStep(boolean)[2]",
+      "preparedAnswerStillReachesVerification(boolean)[1]",
+      "preparedAnswerStillReachesVerification(boolean)[2]",
+      "successfulToolResponseTakesContextTo50AndLoopsOnlyToGenerate"
+    ],
+    "io.cloudweave.tool.InvocationDatabaseTest": [
+      "lab85SameRevisionLegacySingleVoteCannotBindOrDispatch",
+      "lab85OptionalAndAutomaticToolsDoNotInflateTheTicket",
+      "lab85RevokedFirstReviewerBlocksAdmissionAndInFlightDispatch",
+      "lab85TwoSinglesRequireAnOwnerAndTwoDistinctReviewersInPreviewAndExecution"
+    ],
+    "io.cloudweave.tool.Lab85ApprovalRuleTest": [
+      "countDistinctBoundToolsAndKeepAnExplicitDualRule"
+    ],
+    "io.cloudweave.tool.Lab85OrderToolTest": [
+      "registrationRejectsReconnectAndMissingRequiredIdentityBeforeStorage",
+      "routeOrProjectionChangesInvalidateThePreviousApproval",
+      "onlyPinnedArgumentsReachTheReadOnlyOrderRoute",
+      "requiredOrderToolChecksObjectGrantsBeforeBinding",
+      "rejectWrongOrderAndMalformedOutput(String)[1]",
+      "rejectWrongOrderAndMalformedOutput(String)[2]",
+      "rejectWrongOrderAndMalformedOutput(String)[3]",
+      "rejectWrongOrderAndMalformedOutput(String)[4]"
+    ]
+  }
+}
