@@ -96,12 +96,69 @@ def verify_database(html):
             assert all(tables[name][k] == row[k] for k in ("cols","indexes","triggers","rules")), name
     print("Schema", len(tables), "tables", sum(len(t["cols"]) for t in tables.values()), "columns")
 
+def routes():
+    """Index the project's current literal MVC mappings. Reject unsupported aliases."""
+    normalize = lambda path: re.sub(r"\{[^}]+\}", "{}", path)
+    specs = {}
+    for path in sorted((ROOT/"docs").glob("*.openapi.json")):
+        doc = json.loads(read(path))
+        root = doc.get("servers", [{"url":""}])[0]["url"]
+        for endpoint, ops in doc["paths"].items():
+            for method, op in ops.items():
+                if method not in {"get", "put", "patch", "post", "delete"}:
+                    continue
+                key = method.upper()+" "+normalize(root + endpoint)
+                assert key not in specs
+                specs[key] = [path.name, op.get("summary", op.get("operationId","")),
+                              list(op.get("responses",{}))]
+    result = {}
+    scim = re.search(r'String ROOT = "(.*?)"', read(next(SRC.rglob("ScimSecurity.java"))))[1]
+    pattern = r"@(Request|Get|Post|Put|Patch|Delete)Mapping\b(?:\(([^)]*)\))?"
+    for path in sorted((SRC/"main/java").rglob("*.java")):
+        raw = read(path)
+        if not re.search(r"@RestController\b",raw):
+            continue
+        root = ""
+        for m in re.finditer(pattern,raw):
+            method = m[1].upper()
+            attrs = m[2] or ""
+            names = re.findall(r'"(/[^"]*)"',attrs)
+            assert not attrs or len(names) == 1, (path, attrs)
+            name = names[0].replace("\\\\","\\") if names else ""
+            if "ScimSecurity.ROOT" in attrs:
+                name = scim + name
+            else:
+                assert " + " not in attrs, attrs
+            if method == "REQUEST":
+                root = name
+                continue
+            signature = raw[m.end():].split("{",1)[0]
+            signature = re.sub(r"//[^\n]*","",signature)
+            signature = " ".join(signature.split())
+            hit = re.search(r"([\w.<>, ?\[\]]+?)\s+(\w+)\s*\((.*)\)(?: throws [\w., ]+)?$",signature)
+            assert hit, (path, signature)
+            endpoint = root + name
+            key = method+" "+normalize(endpoint)
+            assert key not in result
+            result[key] = {"method":method, "path":endpoint, "file":path.relative_to(ROOT).as_posix(),
+                           "symbol":hit[2], "signature":signature, "spec":specs.pop(key,None)}
+    assert not specs, list(specs)
+    return [result[k] for k in sorted(result)]
+
+
+def verify_routes(html):
+    actual = routes()
+    assert data(html,"routes") == actual, "Review changed routes and authority, then use --write"
+    print("Routes", len(actual), "of which OpenAPI", sum(bool(r["spec"]) for r in actual))
+
 def gate():
     html = read(DOC)
     refs = index(html)
     if "--write" in sys.argv:
         text = json.dumps(refs, ensure_ascii=False, indent=1)
         html = re.sub(r'(?<=id="paths">)[\s\S]*?(?=</script>)', lambda m: text, html)
+        api = json.dumps(routes(), ensure_ascii=False, indent=1).replace("<", "\\u003c")
+        html = re.sub(r'(?<=id="routes">)[\s\S]*?(?=</script>)', lambda m: api, html)
         with DOC.open("w", encoding="utf-8", newline="\n") as f:
             f.write(html)
     assert refs == data(html, "paths"), "Run --write after checking source moves"
@@ -112,6 +169,7 @@ def gate():
     fields = re.findall(r"(\w+)\s*(?:,|$)", re.sub(r"@\w+\([^)]*\)", "", members))
     assert len(fields) == 20 and all(x in guide for x in fields), fields
     verify_database(html)
+    verify_routes(html)
     # EXTRA CHECKS
     print("PASS", len(sections(html)), "stages", sum(len(x["items"]) for x in sections(html)),
           "chapters", len(refs), "source targets")

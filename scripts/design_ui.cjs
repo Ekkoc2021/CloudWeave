@@ -74,6 +74,16 @@ const {resolve}=require('node:path');
     assert.ok(await page.locator('[data-row=cw_run]').count());
     await page.locator('#extra input').fill('missing-xxx');
     assert.equal(await page.locator('#detail h3').count(),0);
+    await page.evaluate(()=>{location.hash='api'});
+    await page.waitForFunction(()=>document.querySelector('#detail h3')?.innerText.includes('/invoke'));
+    assert.equal(await page.locator('#results button').count(),218);
+    await page.locator('#extra input').fill('源码契约');
+    assert.equal(await page.locator('#results button').count(),111);
+    await page.locator('#extra input').fill('SCIM');
+    await page.locator('#results button').first().click();
+    assert.match(await page.locator('#detail').innerText(),/SCIM/);
+    await page.locator('#extra input').fill('GET /v1/inbox/messages');
+    assert.match(await page.locator('#detail').innerText(),/源码契约/);
     // EXTRA UI
     assert.deepEqual(faults,[]);
     console.log('PASS',keys.length,'chapters × four widths, route, navigation, search, offline');

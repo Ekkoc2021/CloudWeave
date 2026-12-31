@@ -66,6 +66,8 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "Admission.java": "server/src/main/java/io/cloudweave/governance/Admission.java",
  "AgentMode.java": "server/src/main/java/io/cloudweave/tool/AgentMode.java",
  "AgentSpec.java": "server/src/main/java/io/cloudweave/catalog/AgentSpec.java",
+ "ApiOutput.java": "server/src/main/java/io/cloudweave/catalog/ApiOutput.java",
+ "ApiOutputTest.java": "server/src/test/java/io/cloudweave/runtime/ApiOutputTest.java",
  "ArchiveRecall.java": "server/src/main/java/io/cloudweave/context/ArchiveRecall.java",
  "ArchiveRecallTest.java": "server/src/test/java/io/cloudweave/context/ArchiveRecallTest.java",
  "AtomicBilling.java": "server/src/main/java/io/cloudweave/governance/AtomicBilling.java",
@@ -104,6 +106,7 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "Execution.java": "server/src/main/java/io/cloudweave/runtime/Execution.java",
  "ExecutionMode.java": "server/src/main/java/io/cloudweave/runtime/ExecutionMode.java",
  "Experience.java": "server/src/main/java/io/cloudweave/skill/Experience.java",
+ "Fault.java": "server/src/main/java/io/cloudweave/common/Fault.java",
  "FederationBindingsTest.java": "server/src/test/java/io/cloudweave/identity/FederationBindingsTest.java",
  "FederationFlows.java": "server/src/main/java/io/cloudweave/identity/FederationFlows.java",
  "FederationFlowsTest.java": "server/src/test/java/io/cloudweave/identity/FederationFlowsTest.java",
@@ -135,7 +138,9 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "LedgerTest.java": "server/src/test/java/io/cloudweave/governance/LedgerTest.java",
  "LoginAccounts.java": "server/src/main/java/io/cloudweave/identity/LoginAccounts.java",
  "LoginActions.java": "server/src/main/java/io/cloudweave/identity/LoginActions.java",
+ "LoginApi.java": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
  "LoginManager.java": "server/src/main/java/io/cloudweave/identity/LoginManager.java",
+ "LoginSecurity.java": "server/src/main/java/io/cloudweave/identity/LoginSecurity.java",
  "LoginSessions.java": "server/src/main/java/io/cloudweave/identity/LoginSessions.java",
  "McpApi.java": "server/src/main/java/io/cloudweave/tool/McpApi.java",
  "McpContracts.java": "server/src/main/java/io/cloudweave/tool/McpContracts.java",
@@ -190,9 +195,11 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "Rights.java": "server/src/main/java/io/cloudweave/identity/Rights.java",
  "Run.java": "server/src/main/java/io/cloudweave/runtime/Run.java",
  "RunApi.java": "server/src/main/java/io/cloudweave/runtime/RunApi.java",
+ "RunOutput.java": "server/src/main/java/io/cloudweave/runtime/RunOutput.java",
  "RunStore.java": "server/src/main/java/io/cloudweave/runtime/RunStore.java",
  "ScimApi.java": "server/src/main/java/io/cloudweave/identity/ScimApi.java",
  "ScimSecurity.java": "server/src/main/java/io/cloudweave/identity/ScimSecurity.java",
+ "Security.java": "server/src/main/java/io/cloudweave/identity/Security.java",
  "SemanticRouter.java": "server/src/main/java/io/cloudweave/skill/SemanticRouter.java",
  "SemanticRouterTest.java": "server/src/test/java/io/cloudweave/skill/SemanticRouterTest.java",
  "SessionMemory.java": "server/src/main/java/io/cloudweave/context/SessionMemory.java",
@@ -12132,6 +12139,3235 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  ]
 }
 </script>
+<script type="application/json" id="routes">[
+ {
+  "method": "DELETE",
+  "path": "/admin/knowledge-bases/{kb}/documents/{key}",
+  "file": "server/src/main/java/io/cloudweave/knowledge/DocumentApi.java",
+  "symbol": "delete",
+  "signature": "@ResponseStatus(HttpStatus.NO_CONTENT) void delete( @Caller Actor actor, @PathVariable String kb, @PathVariable String key, @RequestParam long revision)",
+  "spec": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/admin/workflow-schedules/{key}",
+  "file": "server/src/main/java/io/cloudweave/workflow/FlowSchedules.java",
+  "symbol": "disable",
+  "signature": "@Transactional public Map\u003cString, Object> disable( @Caller Actor a, @PathVariable String key, @RequestParam long version)",
+  "spec": null
+ },
+ {
+  "method": "DELETE",
+  "path": "/v1/conversations/{id}/memory",
+  "file": "server/src/main/java/io/cloudweave/context/MemoryApi.java",
+  "symbol": "erase",
+  "signature": "SessionMemory.Erasure erase( @Caller Actor a, @PathVariable UUID id, @RequestParam UUID releaseId)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "清除当前身份指定发布版本的会话内容",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "DELETE",
+  "path": "/v1/memories/{id}",
+  "file": "server/src/main/java/io/cloudweave/context/PersonalMemory.java",
+  "symbol": "remove",
+  "signature": "@ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void remove(@Caller Actor a, @PathVariable UUID id, @RequestParam long revision)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "移除指定版本的个人记忆",
+   [
+    "204",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503"
+   ]
+  ]
+ },
+ {
+  "method": "DELETE",
+  "path": "/v1/workflow-runs/{id}",
+  "file": "server/src/main/java/io/cloudweave/workflow/FlowApi.java",
+  "symbol": "erase",
+  "signature": "@ResponseStatus(HttpStatus.NO_CONTENT) void erase(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "清除终态内容",
+   [
+    "204",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/access/audit",
+  "file": "server/src/main/java/io/cloudweave/identity/AccessApi.java",
+  "symbol": "audit",
+  "signature": "List\u003cMemberships.Entry> audit(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/access/members",
+  "file": "server/src/main/java/io/cloudweave/identity/AccessApi.java",
+  "symbol": "members",
+  "signature": "List\u003cMemberDirectory.Member> members(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/agents",
+  "file": "server/src/main/java/io/cloudweave/catalog/CatalogApi.java",
+  "symbol": "drafts",
+  "signature": "List\u003cCatalog.Summary> drafts(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/agents/{key}",
+  "file": "server/src/main/java/io/cloudweave/catalog/CatalogApi.java",
+  "symbol": "draft",
+  "signature": "Catalog.Draft draft(@Caller Actor actor, @PathVariable String key)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/agents/{key}/experience",
+  "file": "server/src/main/java/io/cloudweave/skill/ExperienceApi.java",
+  "symbol": "candidates",
+  "signature": "List\u003cExperience.Candidate> candidates(@Caller Actor a, @PathVariable String key)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "管理身份查看当前发布版的达标经验",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503",
+    "200"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/agents/{key}/experience/tests/{exam}",
+  "file": "server/src/main/java/io/cloudweave/skill/ExperienceApi.java",
+  "symbol": "details",
+  "signature": "List\u003cCandidateQuery.Detail> details( @Caller Actor a, @PathVariable String key, @PathVariable UUID exam)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "管理成员查看当前批次的共享题目和预测",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503",
+    "200"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/agents/{key}/feedback",
+  "file": "server/src/main/java/io/cloudweave/skill/ExperienceApi.java",
+  "symbol": "queue",
+  "signature": "List\u003cSkillFeedback.Issue> queue(@Caller Actor a, @PathVariable String key)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "按时间列出最多 100 条待处置负反馈",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503",
+    "200"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/agents/{key}/regression",
+  "file": "server/src/main/java/io/cloudweave/evaluation/RegressionApi.java",
+  "symbol": "inspect",
+  "signature": "View inspect(@Caller Actor actor, @PathVariable String key)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/agents/{key}/releases",
+  "file": "server/src/main/java/io/cloudweave/catalog/CatalogApi.java",
+  "symbol": "history",
+  "signature": "List\u003cCatalog.Release> history( @Caller Actor actor, @PathVariable String key, @RequestParam(required = false) Long beforeRevision, @RequestParam(required = false) Integer limit)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/agents/{key}/tool-policy",
+  "file": "server/src/main/java/io/cloudweave/tool/ToolApprovalApi.java",
+  "symbol": "settings",
+  "signature": "Settings settings(@Caller Actor actor, @PathVariable String key)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "查看调用策略",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/dispatches",
+  "file": "server/src/main/java/io/cloudweave/workflow/TicketOutbox.java",
+  "symbol": "list",
+  "signature": "List\u003cMap\u003cString, Object>> list(@Caller Actor a, @RequestParam Map\u003cString, String> filters)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "负责人查看最近一百条派单，流程完成仅表示审批入账",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/dispatches/page",
+  "file": "server/src/main/java/io/cloudweave/workflow/TicketOutbox.java",
+  "symbol": "page",
+  "signature": "DispatchLedger.Page page(@Caller Actor a, @RequestParam Map\u003cString, String> filters)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "按状态翻页并始终显示项目待人工数量。切换状态须重置游标",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/dispatches/{id}/decisions",
+  "file": "server/src/main/java/io/cloudweave/workflow/TicketOutbox.java",
+  "symbol": "history",
+  "signature": "List\u003cMap\u003cString, Object>> history(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "查询本项目工单操作理由",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/alerts",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationAlertsApi.java",
+  "symbol": "list",
+  "signature": "AlertCases.Page list(@Caller Actor a, @RequestParam(defaultValue = \"0\") int offset)",
+  "spec": [
+   "evaluation-alerts.openapi.json",
+   "查看本人规则、告警、站内未读及授权的脱敏复核记录",
+   [
+    "200",
+    "400",
+    "403",
+    "404",
+    "409",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/alerts/{id}",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationAlertsApi.java",
+  "symbol": "detail",
+  "signature": "AlertCases.Detail detail(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "evaluation-alerts.openapi.json",
+   "查看一条告警与动作历史",
+   [
+    "200",
+    "400",
+    "403",
+    "404",
+    "409",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/blind",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "blinds",
+  "signature": "public List\u003cBlindReview.Entry> blinds( @Caller Actor a, @RequestParam(defaultValue = \"0\") int offset)",
+  "spec": [
+   "evaluation-deep.openapi.json",
+   "列出可见盲标",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/blind/{id}",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "blind",
+  "signature": "public BlindReview.View blind(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "evaluation-deep.openapi.json",
+   "读取席位视图",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/jobs",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "jobs",
+  "signature": "public List\u003cJob> jobs(@Caller Actor a, @RequestParam(defaultValue = \"0\") int offset)",
+  "spec": [
+   "evaluation.openapi.json",
+   "列出自己的批次，每页 100 条",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/jobs/{id}",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "detail",
+  "signature": "public Detail detail(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "evaluation.openapi.json",
+   "读取运行进度与报告",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/jobs/{id}/compare",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "compare",
+  "signature": "public EvalReports.Comparison compare( @Caller Actor a, @PathVariable UUID id, @RequestParam UUID baseline)",
+  "spec": [
+   "evaluation.openapi.json",
+   "对比同版本题集和同一裁判的结果",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/plans",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "plans",
+  "signature": "public ContinuousEvaluation.Page plans( @Caller Actor a, @RequestParam(defaultValue = \"0\") int offset)",
+  "spec": [
+   "evaluation.openapi.json",
+   "查看计划、预算与告警",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/probes",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "recent",
+  "signature": "public List\u003cProbeService.Recent> recent(@Caller Actor a)",
+  "spec": [
+   "evaluation-deep.openapi.json",
+   "列出本人近期研判",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/probes/modules",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "probes",
+  "signature": "public List\u003cProbeRegistry.Module> probes(@Caller Actor a)",
+  "spec": [
+   "evaluation-deep.openapi.json",
+   "读取研判类型与输入样例",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/probes/{id}",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "probe",
+  "signature": "public ProbeService.Result probe(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "evaluation-deep.openapi.json",
+   "查询研判状态与报告",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/studies",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "history",
+  "signature": "public List\u003cStudyService.Summary> history(@Caller Actor a)",
+  "spec": [
+   "evaluation.openapi.json",
+   "最近 40 条专项摘要",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/studies/archive",
+  "file": "server/src/main/java/io/cloudweave/evaluation/StudyArchive.java",
+  "symbol": "history",
+  "signature": "public History history(@Caller Actor actor)",
+  "spec": [
+   "evaluation-alerts.openapi.json",
+   "按项目、客户端、本人取 UTC 月汇总及保留设置，最多 240 行",
+   [
+    "200",
+    "400",
+    "403",
+    "404",
+    "409",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/studies/modules",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "modules",
+  "signature": "public List\u003cStudyService.ModuleInfo> modules(@Caller Actor a)",
+  "spec": [
+   "evaluation.openapi.json",
+   "列出专项及可编辑样例",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/evaluations/suites",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "list",
+  "signature": "public List\u003cSuite> list(@Caller Actor a, @RequestParam(defaultValue = \"0\") int offset)",
+  "spec": [
+   "evaluation.openapi.json",
+   "列出自己的题集版本，每页 50 条",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/governance",
+  "file": "server/src/main/java/io/cloudweave/governance/GovernanceApi.java",
+  "symbol": "current",
+  "signature": "ProjectRules.Version current(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/governance/metrics",
+  "file": "server/src/main/java/io/cloudweave/governance/ProjectMetrics.java",
+  "symbol": "metrics",
+  "signature": "String metrics(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/governance/overview",
+  "file": "server/src/main/java/io/cloudweave/governance/GovernanceApi.java",
+  "symbol": "overview",
+  "signature": "Map\u003cString, Object> overview(@Caller Actor a, @RequestParam(defaultValue = \"5\") int minutes)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/governance/statement",
+  "file": "server/src/main/java/io/cloudweave/governance/GovernanceApi.java",
+  "symbol": "bill",
+  "signature": "Map\u003cString, Object> bill(@Caller Actor a, @RequestParam LocalDate day)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/governance/tails",
+  "file": "server/src/main/java/io/cloudweave/governance/TailApi.java",
+  "symbol": "slowest",
+  "signature": "List\u003cMap\u003cString, Object>> slowest(@Caller Actor a)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "管理身份查看本项目最近 500 次完成中排队加执行最久的 20 条",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503",
+    "200"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/governance/versions",
+  "file": "server/src/main/java/io/cloudweave/governance/GovernanceApi.java",
+  "symbol": "versions",
+  "signature": "List\u003cRegistry.Item\u003cQuota>> versions(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/governance/windows",
+  "file": "server/src/main/java/io/cloudweave/governance/GovernanceApi.java",
+  "symbol": "windows",
+  "signature": "Snapshot windows(@Caller Actor a)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "核对本项目当前滚动窗口分桶",
+   [
+    "200",
+    "401",
+    "403"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/guard",
+  "file": "server/src/main/java/io/cloudweave/production/GuardApi.java",
+  "symbol": "policy",
+  "signature": "Guard.Version policy(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/heat",
+  "file": "server/src/main/java/io/cloudweave/knowledge/DocumentHeat.java",
+  "symbol": "list",
+  "signature": "List\u003cDocumentHeat.View> list(@Caller Actor a)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "本项目文档热区策略",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/heat/{kb}",
+  "file": "server/src/main/java/io/cloudweave/knowledge/DocumentHeat.java",
+  "symbol": "hot",
+  "signature": "List\u003cMap\u003cString, Object>> hot(@Caller Actor a, @PathVariable String kb)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "管理员读取有效热门片段",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/http-tools",
+  "file": "server/src/main/java/io/cloudweave/tool/HttpToolApi.java",
+  "symbol": "routes",
+  "signature": "List\u003cRoute> routes(@Caller Actor a)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "查看当前项目授权操作",
+   [
+    "200",
+    "403"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/inbox/history",
+  "file": "server/src/main/java/io/cloudweave/operations/InboxApi.java",
+  "symbol": "history",
+  "signature": "Object history(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/inbox/policy",
+  "file": "server/src/main/java/io/cloudweave/operations/InboxApi.java",
+  "symbol": "policy",
+  "signature": "Policy policy(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/instance",
+  "file": "server/src/main/java/io/cloudweave/production/Drain.java",
+  "symbol": "view",
+  "signature": "public View view(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/instance/runtime",
+  "file": "server/src/main/java/io/cloudweave/production/Drain.java",
+  "symbol": "runtime",
+  "signature": "public java.util.Map\u003cString, Object> runtime(@Caller Actor actor)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "当前副本累计指标",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/knowledge-bases",
+  "file": "server/src/main/java/io/cloudweave/knowledge/KnowledgeApi.java",
+  "symbol": "indexes",
+  "signature": "java.util.List\u003cKnowledge.Index> indexes(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/knowledge-bases/documents",
+  "file": "server/src/main/java/io/cloudweave/knowledge/DocumentApi.java",
+  "symbol": "docs",
+  "signature": "List\u003cKnowledge.Document> docs(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/knowledge-bases/jobs",
+  "file": "server/src/main/java/io/cloudweave/knowledge/DocumentApi.java",
+  "symbol": "jobs",
+  "signature": "List\u003cIngestQueue.Job> jobs(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/launch",
+  "file": "server/src/main/java/io/cloudweave/production/LaunchApi.java",
+  "symbol": "get",
+  "signature": "LaunchRules.Version get(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/mcp/registrations",
+  "file": "server/src/main/java/io/cloudweave/tool/McpApi.java",
+  "symbol": "registrations",
+  "signature": "List\u003cMcpDirectory.Registration> registrations(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/mcp/reviews",
+  "file": "server/src/main/java/io/cloudweave/tool/McpApi.java",
+  "symbol": "reviews",
+  "signature": "List\u003cMcpDirectory.Review> reviews(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/mcp/servers",
+  "file": "server/src/main/java/io/cloudweave/tool/McpApi.java",
+  "symbol": "servers",
+  "signature": "List\u003cString> servers(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/mcp/servers/{alias}/tools",
+  "file": "server/src/main/java/io/cloudweave/tool/McpApi.java",
+  "symbol": "discover",
+  "signature": "McpDirectory.Page discover( @Caller Actor actor, @PathVariable String alias, @RequestParam(defaultValue = \"\") String q, @RequestParam(defaultValue = \"0\") int offset, @RequestParam(defaultValue = \"20\") int limit)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/memory",
+  "file": "server/src/main/java/io/cloudweave/context/MemoryApi.java",
+  "symbol": "list",
+  "signature": "List\u003cRegistry.Item\u003cMemoryProfile>> list(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/models",
+  "file": "server/src/main/java/io/cloudweave/model/ModelApi.java",
+  "symbol": "list",
+  "signature": "List\u003cRegistry.Item\u003cModelProfile>> list(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/models/providers",
+  "file": "server/src/main/java/io/cloudweave/model/ModelApi.java",
+  "symbol": "providers",
+  "signature": "List\u003cModelDirectory.Provider> providers(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/policies",
+  "file": "server/src/main/java/io/cloudweave/resilience/PolicyApi.java",
+  "symbol": "list",
+  "signature": "List\u003cRegistry.Item\u003cResiliencePolicy>> list(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/policies/attempts",
+  "file": "server/src/main/java/io/cloudweave/resilience/PolicyApi.java",
+  "symbol": "recent",
+  "signature": "List\u003cAttempts.Entry> recent(@Caller Actor a, @RequestParam(required = false) UUID runId)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/policies/circuits",
+  "file": "server/src/main/java/io/cloudweave/resilience/PolicyApi.java",
+  "symbol": "circuits",
+  "signature": "List\u003cCircuitBreaker.State> circuits(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/quality/subjects",
+  "file": "server/src/main/java/io/cloudweave/tool/AccessPreviewApi.java",
+  "symbol": "subjects",
+  "signature": "public List\u003cPreviewMembers.Subject> subjects(@Caller Actor owner)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/retrieval",
+  "file": "server/src/main/java/io/cloudweave/knowledge/RetrievalApi.java",
+  "symbol": "list",
+  "signature": "List\u003cRegistry.Item\u003cRetrievalProfile>> list(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/rollouts/{key}",
+  "file": "server/src/main/java/io/cloudweave/production/Rollouts.java",
+  "symbol": "read",
+  "signature": "Rollouts.View read(@Caller Actor a, @PathVariable String key)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/skills",
+  "file": "server/src/main/java/io/cloudweave/skill/SkillApi.java",
+  "symbol": "list",
+  "signature": "List\u003cRegistry.Item\u003cSkillProfile>> list(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/skills/{ref}/export",
+  "file": "server/src/main/java/io/cloudweave/skill/SkillApi.java",
+  "symbol": "export",
+  "signature": "Package export(@Caller Actor a, @PathVariable String ref)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/templates",
+  "file": "server/src/main/java/io/cloudweave/catalog/BusinessTemplates.java",
+  "symbol": "list",
+  "signature": "List\u003cRegistry.Item\u003cBusinessTemplates.Recipe>> list(@Caller Actor a)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "项目业务模板历史",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/ticket-inquiries",
+  "file": "server/src/main/java/io/cloudweave/workflow/TicketInquiries.java",
+  "symbol": "capability",
+  "signature": "Availability capability(@Caller Actor actor)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "负责人查看本项目是否开通只读查证",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/ticket-inquiries/{ticket}",
+  "file": "server/src/main/java/io/cloudweave/workflow/TicketInquiries.java",
+  "symbol": "find",
+  "signature": "ResponseEntity\u003cTicketInquiryPort.Snapshot> find( @Caller Actor actor, @PathVariable String ticket)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "按试点清单只读查证，不更新派单记录",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "502",
+    "503"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/tool-approvals",
+  "file": "server/src/main/java/io/cloudweave/tool/ToolApprovalApi.java",
+  "symbol": "queue",
+  "signature": "List\u003cReceipt> queue( @Caller Actor actor, @RequestParam(defaultValue = \"false\") boolean history)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "我可处理的待办，history=true 查看权限范围内最近 100 条申请",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/tools",
+  "file": "server/src/main/java/io/cloudweave/tool/ToolApi.java",
+  "symbol": "tools",
+  "signature": "List\u003cString> tools(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/tools/parameters",
+  "file": "server/src/main/java/io/cloudweave/tool/ToolApi.java",
+  "symbol": "parameters",
+  "signature": "Map\u003cString, String> parameters(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/workflow-reviews",
+  "file": "server/src/main/java/io/cloudweave/workflow/FlowApi.java",
+  "symbol": "reviews",
+  "signature": "List\u003cWorkflows.ReviewItem> reviews(@Caller Actor a)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "可处理的审批",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/admin/workflow-schedules",
+  "file": "server/src/main/java/io/cloudweave/workflow/FlowSchedules.java",
+  "symbol": "list",
+  "signature": "List\u003cMap\u003cString, Object>> list(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/admin/workflows",
+  "file": "server/src/main/java/io/cloudweave/workflow/FlowApi.java",
+  "symbol": "history",
+  "signature": "List\u003cRegistry.Item\u003cFlowCatalog.Plan>> history(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/identity/overview",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "overview",
+  "signature": "Object overview(@SignedIn User u)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/identity/scim/v2/Users",
+  "file": "server/src/main/java/io/cloudweave/identity/ScimApi.java",
+  "symbol": "list",
+  "signature": "Page list( @RequestParam(defaultValue = \"1\") int startIndex, @RequestParam(defaultValue = \"50\") int count, @RequestParam(required = false) String filter)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/identity/scim/v2/Users/{id}",
+  "file": "server/src/main/java/io/cloudweave/identity/ScimApi.java",
+  "symbol": "get",
+  "signature": "Resource get(@PathVariable UUID id)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/identity/status",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "status",
+  "signature": "Object status()",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/learn/status",
+  "file": "server/src/main/java/io/cloudweave/common/LearningPages.java",
+  "symbol": "status",
+  "signature": "ResponseEntity\u003cMap\u003cString, Boolean>> status()",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/learn/{file:[a-z0-9-]+\\.html}",
+  "file": "server/src/main/java/io/cloudweave/common/LearningPages.java",
+  "symbol": "read",
+  "signature": "ResponseEntity\u003cString> read(@PathVariable String file)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/v1/access",
+  "file": "server/src/main/java/io/cloudweave/identity/AccessApi.java",
+  "symbol": "resources",
+  "signature": "Rights resources(@Caller Actor a)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "查看当前身份显式授权清单。管理员与部署身份的隐含权限由角色和配置决定",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/agents",
+  "file": "server/src/main/java/io/cloudweave/catalog/CatalogApi.java",
+  "symbol": "list",
+  "signature": "Map\u003cString, Object> list( @Caller Actor actor, @RequestParam(defaultValue = \"20\") int limit, @RequestParam(defaultValue = \"\") String cursor)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "列出本调用方有权使用的已发布 Agent",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/agents/{key}/contract",
+  "file": "server/src/main/java/io/cloudweave/catalog/StudioApi.java",
+  "symbol": "contract",
+  "signature": "Contract contract(@Caller Actor actor, @PathVariable String key)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "读取当前线上应用的输入输出契约",
+   [
+    "200",
+    "404"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/agents/{agent}/memories",
+  "file": "server/src/main/java/io/cloudweave/context/PersonalMemory.java",
+  "symbol": "list",
+  "signature": "PersonalMemory.Page list(@Caller Actor a, @PathVariable String agent)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "查看本人确认的记忆",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/delegations",
+  "file": "server/src/main/java/io/cloudweave/identity/AccessApi.java",
+  "symbol": "grants",
+  "signature": "List\u003cDelegations.Grant> grants(@Caller Actor a)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "所有者查看本项目、可委托成员查看当前授权下最近 100 条委托",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/inbox",
+  "file": "server/src/main/java/io/cloudweave/operations/InboxApi.java",
+  "symbol": "list",
+  "signature": "@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ) public Inbox list(@Caller Actor a)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/v1/inbox/messages",
+  "file": "server/src/main/java/io/cloudweave/notification/MessageApi.java",
+  "symbol": "list",
+  "signature": "Page list( @Caller Actor actor, @RequestParam(defaultValue = \"false\") boolean unreadOnly, @RequestParam(defaultValue = \"20\") int limit, @RequestParam(required = false) Long before)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/v1/inbox/messages/deliveries",
+  "file": "server/src/main/java/io/cloudweave/notification/MessageApi.java",
+  "symbol": "deliveries",
+  "signature": "@Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ) Deliveries deliveries(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "GET",
+  "path": "/v1/me",
+  "file": "server/src/main/java/io/cloudweave/catalog/CatalogApi.java",
+  "symbol": "me",
+  "signature": "Actor me(@Caller Actor actor)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "查看当前身份及授权范围标识",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/runs/{id}",
+  "file": "server/src/main/java/io/cloudweave/runtime/RunApi.java",
+  "symbol": "get",
+  "signature": "Run get(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "查询运行状态、最终答案和来源",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/runs/{id}/context",
+  "file": "server/src/main/java/io/cloudweave/context/MemoryApi.java",
+  "symbol": "trace",
+  "signature": "Map\u003cString, Object> trace(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "查看本轮上下文预算与影子对照",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/runs/{id}/events",
+  "file": "server/src/main/java/io/cloudweave/runtime/RunApi.java",
+  "symbol": "stream",
+  "signature": "ResponseEntity\u003cStreamingResponseBody> stream( @Caller Actor a, @PathVariable UUID id, @RequestHeader(name = \"Last-Event-ID\", defaultValue = \"0\") int after, HttpServletResponse response) throws IOException",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "订阅 SSE 增量事件，支持断线续读",
+   [
+    "200",
+    "204",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/runs/{id}/outputs",
+  "file": "server/src/main/java/io/cloudweave/production/GuardApi.java",
+  "symbol": "outputs",
+  "signature": "List\u003cMap\u003cString, Object>> outputs(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "查看本人运行的外置结果",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default",
+    "200"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/runs/{id}/outputs/{output}",
+  "file": "server/src/main/java/io/cloudweave/production/GuardApi.java",
+  "symbol": "read",
+  "signature": "Map\u003cString, String> read(@Caller Actor a, @PathVariable UUID id, @PathVariable UUID output)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "读取工具全文",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default",
+    "200"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/runs/{id}/result",
+  "file": "server/src/main/java/io/cloudweave/runtime/RunApi.java",
+  "symbol": "result",
+  "signature": "ResponseEntity\u003cRunOutput.Result> result(@Caller Actor actor, @PathVariable UUID id)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "取得本次运行对当前调用人开放的汇总结果",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "503",
+    "default",
+    "202"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/runs/{id}/trace",
+  "file": "server/src/main/java/io/cloudweave/governance/GovernanceApi.java",
+  "symbol": "trace",
+  "signature": "Map\u003cString, Object> trace(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "查看本人的运行链路",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/sources/{id}",
+  "file": "server/src/main/java/io/cloudweave/knowledge/KnowledgeApi.java",
+  "symbol": "source",
+  "signature": "Knowledge.Source source(@Caller Actor actor, @PathVariable UUID id)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "打开回答的引用片段",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/tool-approvals/{id}",
+  "file": "server/src/main/java/io/cloudweave/tool/ToolApprovalApi.java",
+  "symbol": "status",
+  "signature": "Receipt status(@Caller Actor actor, @PathVariable UUID id)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "申请人查询审批进度",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/workflow-runs",
+  "file": "server/src/main/java/io/cloudweave/workflow/FlowApi.java",
+  "symbol": "mine",
+  "signature": "List\u003cWorkflows.Brief> mine(@Caller Actor a)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "本人最近执行",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/workflow-runs/{id}",
+  "file": "server/src/main/java/io/cloudweave/workflow/FlowApi.java",
+  "symbol": "read",
+  "signature": "Workflows.View read(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "检查点与任务用量",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/workflow-runs/{id}/reports/{node}",
+  "file": "server/src/main/java/io/cloudweave/workflow/FlowEffects.java",
+  "symbol": "read",
+  "signature": "@Transactional(readOnly = false, isolation = Isolation.REPEATABLE_READ) public Map\u003cString, Object> read( @Caller Actor a, @PathVariable UUID id, @PathVariable String node)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "下载获准的限时报告",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default",
+    "200"
+   ]
+  ]
+ },
+ {
+  "method": "GET",
+  "path": "/v1/workflows",
+  "file": "server/src/main/java/io/cloudweave/workflow/FlowApi.java",
+  "symbol": "available",
+  "signature": "List\u003cFlowCatalog.Entry> available(@Caller Actor a)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "可用工作流",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "PATCH",
+  "path": "/identity/scim/v2/Users/{id}",
+  "file": "server/src/main/java/io/cloudweave/identity/ScimApi.java",
+  "symbol": "retire",
+  "signature": "Resource retire(@PathVariable UUID id, @RequestBody JsonNode body)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/access/members/{key}/revoke",
+  "file": "server/src/main/java/io/cloudweave/identity/AccessApi.java",
+  "symbol": "revoke",
+  "signature": "MemberDirectory.Member revoke( @Caller Actor a, @PathVariable String key, @Valid @RequestBody Version request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/access/members/{key}/rotate",
+  "file": "server/src/main/java/io/cloudweave/identity/AccessApi.java",
+  "symbol": "rotate",
+  "signature": "Memberships.Issued rotate( @Caller Actor a, @PathVariable String key, @Valid @RequestBody Rotate request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/agents/{key}/access-preview",
+  "file": "server/src/main/java/io/cloudweave/tool/AccessPreviewApi.java",
+  "symbol": "preview",
+  "signature": "public Result preview( @Caller Actor owner, @PathVariable String key, @Valid @RequestBody Sample request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/agents/{key}/experience",
+  "file": "server/src/main/java/io/cloudweave/skill/ExperienceApi.java",
+  "symbol": "decide",
+  "signature": "Experience.Candidate decide( @Caller Actor a, @PathVariable String key, @Valid @RequestBody Decision decision)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "其他管理成员复核本批次，所有者按有效票数发布，发布必填 skillKey",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503",
+    "200"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/agents/{key}/experience/tests",
+  "file": "server/src/main/java/io/cloudweave/skill/ExperienceApi.java",
+  "symbol": "assess",
+  "signature": "Experience.Candidate assess( @Caller Actor a, @PathVariable String key, @Valid @RequestBody Exam exam)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "独立管理员提交项目内共享题集，正反各至少两题。首次省略 previous，重测填前一批次。异步完成后刷新候选。",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503",
+    "200"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/agents/{key}/feedback/{id}/resolve",
+  "file": "server/src/main/java/io/cloudweave/skill/ExperienceApi.java",
+  "symbol": "resolve",
+  "signature": "@ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void resolve( @Caller Actor a, @PathVariable String key, @PathVariable UUID id, @Valid @RequestBody Resolve request)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "其他管理成员处置。确认时剔除样本，并停用版本未变的已发布技能。",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503",
+    "204"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/agents/{key}/preflight",
+  "file": "server/src/main/java/io/cloudweave/catalog/StudioApi.java",
+  "symbol": "preview",
+  "signature": "Map\u003cString, ?> preview( @Caller Actor a, @PathVariable String key, @Valid @RequestBody Preview preview)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "管理身份检查草稿与样例，不运行工具或模型",
+   [
+    "200",
+    "403"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/agents/{key}/publish",
+  "file": "server/src/main/java/io/cloudweave/catalog/CatalogApi.java",
+  "symbol": "publish",
+  "signature": "Catalog.Release publish( @Caller Actor actor, @PathVariable String key, @Valid @RequestBody Publish request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/agents/{key}/regression/run",
+  "file": "server/src/main/java/io/cloudweave/evaluation/RegressionApi.java",
+  "symbol": "start",
+  "signature": "View start(@Caller Actor actor, @PathVariable String key, @Valid @RequestBody Start input)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/agents/{key}/rollback",
+  "file": "server/src/main/java/io/cloudweave/catalog/CatalogApi.java",
+  "symbol": "rollback",
+  "signature": "Catalog.Draft rollback( @Caller Actor actor, @PathVariable String key, @Valid @RequestBody Rollback request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/agents/{key}/warm",
+  "file": "server/src/main/java/io/cloudweave/skill/ExperienceApi.java",
+  "symbol": "warm",
+  "signature": "Map\u003cString, Object> warm( @Caller Actor a, @PathVariable String key, @Valid @RequestBody Warm request)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "管理身份计费预热当前副本的条件技能",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503",
+    "200"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/dispatches/{id}/compensate",
+  "file": "server/src/main/java/io/cloudweave/workflow/TicketOutbox.java",
+  "symbol": "compensate",
+  "signature": "@ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void compensate( @Caller Actor a, @PathVariable UUID id, @RequestBody @Valid TicketOutbox.Decision d)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "非发起人负责人发起补偿。须为 APPLIED 并匹配当前版本",
+   [
+    "204",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/dispatches/{id}/verify",
+  "file": "server/src/main/java/io/cloudweave/workflow/TicketOutbox.java",
+  "symbol": "verify",
+  "signature": "@ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void verify( @Caller Actor a, @PathVariable UUID id, @RequestBody @Valid TicketOutbox.Decision d)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "负责人对 MANUAL 动作再次查证，仅查询原动作",
+   [
+    "204",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/admission",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "checkAdmission",
+  "signature": "public ReleaseAdmission.Verdict checkAdmission(@Caller Actor a, HttpServletRequest request)",
+  "spec": [
+   "evaluation.openapi.json",
+   "只读核对指定发布的评审与重复运行证据",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/alerts/rules",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationAlertsApi.java",
+  "symbol": "create",
+  "signature": "AlertMonitoring.Rule create(@Caller Actor a, HttpServletRequest r)",
+  "spec": [
+   "evaluation-alerts.openapi.json",
+   "固定有全量指标的基线并创建规则",
+   [
+    "200",
+    "400",
+    "403",
+    "404",
+    "409",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/alerts/rules/{id}/scan",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationAlertsApi.java",
+  "symbol": "scan",
+  "signature": "AlertMonitoring.Scan scan(@Caller Actor a, @PathVariable UUID id, HttpServletRequest r)",
+  "spec": [
+   "evaluation-alerts.openapi.json",
+   "手动比较同题集、同助手或同别名、同模式及同裁判版本的已完成批次",
+   [
+    "200",
+    "400",
+    "403",
+    "404",
+    "409",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/alerts/rules/{id}/stop",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationAlertsApi.java",
+  "symbol": "stop",
+  "signature": "@ResponseStatus(HttpStatus.NO_CONTENT) void stop(@Caller Actor a, @PathVariable UUID id, HttpServletRequest r)",
+  "spec": [
+   "evaluation-alerts.openapi.json",
+   "停用规则，保留历史并提交空对象",
+   [
+    "204",
+    "400",
+    "403",
+    "404",
+    "409",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/alerts/{id}/read",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationAlertsApi.java",
+  "symbol": "read",
+  "signature": "AlertCases.Summary read(@Caller Actor a, @PathVariable UUID id, HttpServletRequest r)",
+  "spec": [
+   "evaluation-alerts.openapi.json",
+   "发起人确认已读",
+   [
+    "200",
+    "400",
+    "403",
+    "404",
+    "409",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/alerts/{id}/regression",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationAlertsApi.java",
+  "symbol": "regression",
+  "signature": "AlertCases.Summary regression(@Caller Actor a, @PathVariable UUID id, HttpServletRequest r)",
+  "spec": [
+   "evaluation-alerts.openapi.json",
+   "按失败题生成回归题集，必要时带原题陪测",
+   [
+    "200",
+    "400",
+    "403",
+    "404",
+    "409",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/alerts/{id}/review",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationAlertsApi.java",
+  "symbol": "review",
+  "signature": "AlertCases.Summary review(@Caller Actor a, @PathVariable UUID id, HttpServletRequest r)",
+  "spec": [
+   "evaluation-alerts.openapi.json",
+   "另一位获授权负责人复核通过的结果，接受或退回",
+   [
+    "200",
+    "400",
+    "403",
+    "404",
+    "409",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/alerts/{id}/verify",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationAlertsApi.java",
+  "symbol": "verify",
+  "signature": "AlertCases.Summary verify(@Caller Actor a, @PathVariable UUID id, HttpServletRequest r)",
+  "spec": [
+   "evaluation-alerts.openapi.json",
+   "核对新回归批次的覆盖、原始策略和逐题表现",
+   [
+    "200",
+    "400",
+    "403",
+    "404",
+    "409",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/blind",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "createBlind",
+  "signature": "public Map\u003cString, UUID> createBlind(@Caller Actor a, HttpServletRequest request)",
+  "spec": [
+   "evaluation-deep.openapi.json",
+   "发起双人盲标",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/blind/{id}/cancel",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "cancelBlind",
+  "signature": "@ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) public void cancelBlind(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "evaluation-deep.openapi.json",
+   "撤销未结束的盲标",
+   [
+    "204",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/blind/{id}/vote",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "vote",
+  "signature": "@ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) public void vote(@Caller Actor a, @PathVariable UUID id, HttpServletRequest request)",
+  "spec": [
+   "evaluation-deep.openapi.json",
+   "一次提交全部评分",
+   [
+    "204",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/insights",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "insights",
+  "signature": "public EvalTrends.Result insights(@Caller Actor a, HttpServletRequest request)",
+  "spec": [
+   "evaluation.openapi.json",
+   "按完成时间分析同一版本的可比批次，辅助判断，不修改评审",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/jobs",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "start",
+  "signature": "public Job start( @Caller Actor a, @RequestHeader(\"Idempotency-Key\") String key, HttpServletRequest request)",
+  "spec": [
+   "evaluation.openapi.json",
+   "提交评测",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/jobs/{id}/cancel",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "cancel",
+  "signature": "public Detail cancel(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "evaluation.openapi.json",
+   "取消未完成批次",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/jobs/{id}/review",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "review",
+  "signature": "public Review review(@Caller Actor a, @PathVariable UUID id, HttpServletRequest request)",
+  "spec": [
+   "evaluation.openapi.json",
+   "记录接受或返工，不自动发布",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/plans",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "propose",
+  "signature": "public ContinuousEvaluation.Entry propose(@Caller Actor a, HttpServletRequest request)",
+  "spec": [
+   "evaluation.openapi.json",
+   "以通过的 LIVE 批次发起计划",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/plans/{id}/approve",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "approve",
+  "signature": "public ContinuousEvaluation.Entry approve(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "evaluation.openapi.json",
+   "由另一名项目 OWNER 批准",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/plans/{id}/stop",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "stop",
+  "signature": "public ContinuousEvaluation.Entry stop(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "evaluation.openapi.json",
+   "拒绝或停止后续派发",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/probes",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "submit",
+  "signature": "public ProbeService.Receipt submit( @Caller Actor a, @RequestHeader(\"Idempotency-Key\") String key, HttpServletRequest request)",
+  "spec": [
+   "evaluation-deep.openapi.json",
+   "提交独立研判",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/studies",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "study",
+  "signature": "public StudyService.Result study(@Caller Actor a, HttpServletRequest request)",
+  "spec": [
+   "evaluation.openapi.json",
+   "对照证据并保留本人摘要",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/evaluations/suites",
+  "file": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+  "symbol": "save",
+  "signature": "public Suite save(@Caller Actor a, HttpServletRequest request)",
+  "spec": [
+   "evaluation.openapi.json",
+   "保存题集新版本",
+   [
+    "200",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/heat/{kb}/refresh",
+  "file": "server/src/main/java/io/cloudweave/knowledge/DocumentHeat.java",
+  "symbol": "refresh",
+  "signature": "@ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void refresh(@Caller Actor a, @PathVariable String kb)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "手动聚合当前窗口",
+   [
+    "204",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/http-tools/preview",
+  "file": "server/src/main/java/io/cloudweave/tool/HttpToolApi.java",
+  "symbol": "preview",
+  "signature": "List\u003cRoute> preview(@Caller Actor a, @Valid @RequestBody Document doc)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "本地解析 JSON 或 YAML 的 source 字段",
+   [
+    "200",
+    "403"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/http-tools/registrations",
+  "file": "server/src/main/java/io/cloudweave/tool/HttpToolApi.java",
+  "symbol": "register",
+  "signature": "McpDirectory.Registration register(@Caller Actor a, @RequestBody @Valid Submit request)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "提交 HTTP 只读操作审批，复用 MCP 独立复核流程",
+   [
+    "200",
+    "403"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/knowledge-bases/preview",
+  "file": "server/src/main/java/io/cloudweave/knowledge/DocumentApi.java",
+  "symbol": "preview",
+  "signature": "List\u003cString> preview( @Caller Actor actor, @RequestParam MultipartFile file, @RequestParam int chunkSize, @RequestParam int overlap) throws IOException",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/knowledge-bases/{kb}/documents/{key}/jobs",
+  "file": "server/src/main/java/io/cloudweave/knowledge/DocumentApi.java",
+  "symbol": "enqueue",
+  "signature": "@ResponseStatus(HttpStatus.ACCEPTED) IngestQueue.Receipt enqueue( @Caller Actor actor, @PathVariable String kb, @PathVariable String key, @RequestParam MultipartFile file, @RequestParam String title, @RequestParam(required = false) String embeddingRef, @RequestParam int chunkSize, @RequestParam int overlap) throws IOException",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/mcp/registrations",
+  "file": "server/src/main/java/io/cloudweave/tool/McpApi.java",
+  "symbol": "submit",
+  "signature": "McpDirectory.Registration submit(@Caller Actor actor, @Valid @RequestBody Proposal proposal)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/mcp/registrations/{alias}/decision",
+  "file": "server/src/main/java/io/cloudweave/tool/McpApi.java",
+  "symbol": "decide",
+  "signature": "McpDirectory.Registration decide( @Caller Actor actor, @PathVariable String alias, @Valid @RequestBody Decision decision)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/models/{ref}/probe",
+  "file": "server/src/main/java/io/cloudweave/model/ModelApi.java",
+  "symbol": "probe",
+  "signature": "Probe probe(@Caller Actor actor, @PathVariable String ref)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/skills/compact",
+  "file": "server/src/main/java/io/cloudweave/skill/ExperienceApi.java",
+  "symbol": "preview",
+  "signature": "SkillCompactor.Result preview(@Caller Actor a, @Valid @RequestBody Preview preview)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "管理身份预览保守精简效果",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503",
+    "200"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/skills/import",
+  "file": "server/src/main/java/io/cloudweave/skill/SkillApi.java",
+  "symbol": "preview",
+  "signature": "SkillProfile preview(@Caller Actor a, @Valid @RequestBody Package data)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/skills/{key}/retire",
+  "file": "server/src/main/java/io/cloudweave/skill/SkillApi.java",
+  "symbol": "retire",
+  "signature": "Registry.Item\u003cSkillProfile> retire( @Caller Actor a, @PathVariable String key, @Valid @RequestBody Retire body)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/admin/templates/apply",
+  "file": "server/src/main/java/io/cloudweave/catalog/BusinessTemplates.java",
+  "symbol": "create",
+  "signature": "Catalog.Draft create(@Caller Actor a, @RequestBody @Valid BusinessTemplates.Use form)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "仅创建新草稿。专线和资费预设必须指定知识库",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/admin/tool-approvals/{id}/decisions",
+  "file": "server/src/main/java/io/cloudweave/tool/ToolApprovalApi.java",
+  "symbol": "decide",
+  "signature": "Receipt decide( @Caller Actor actor, @PathVariable UUID id, @RequestBody @Valid Decision decision)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "独立复核，版本冲突时必须重读",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/identity/admin/account",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginAdminApi.java",
+  "symbol": "save",
+  "signature": "Object save(@SignedIn User u, @RequestBody LoginAccounts.Update account)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/admin/department",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginAdminApi.java",
+  "symbol": "save",
+  "signature": "Object save(@SignedIn User u, @RequestBody @Valid WorkspaceDirectory.Department dept)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/admin/grant",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginAdminApi.java",
+  "symbol": "save",
+  "signature": "Object save(@SignedIn User u, @RequestBody @Valid WorkspaceDirectory.Grant grant)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/admin/offboarding/execute",
+  "file": "server/src/main/java/io/cloudweave/identity/OffboardingApi.java",
+  "symbol": "execute",
+  "signature": "Object execute(@SignedIn User user, @RequestBody Offboarding.Confirm request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/admin/offboarding/preview",
+  "file": "server/src/main/java/io/cloudweave/identity/OffboardingApi.java",
+  "symbol": "preview",
+  "signature": "Offboarding.Impact preview(@SignedIn User user, @RequestBody Selection selection)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/admin/project",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginAdminApi.java",
+  "symbol": "save",
+  "signature": "Object save(@SignedIn User u, @RequestBody @Valid WorkspaceDirectory.Project project)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/admin/reset",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginAdminApi.java",
+  "symbol": "reset",
+  "signature": "Object reset(@SignedIn User u, @RequestBody LoginAccounts.Reset reset)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/admin/role",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginAdminApi.java",
+  "symbol": "save",
+  "signature": "Object save(@SignedIn User u, @RequestBody @Valid WorkspaceDirectory.Role role)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/admin/sync",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginAdminApi.java",
+  "symbol": "sync",
+  "signature": "Object sync(@SignedIn User u)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/admin/tenant",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginAdminApi.java",
+  "symbol": "save",
+  "signature": "Object save(@SignedIn User u, @RequestBody @Valid WorkspaceDirectory.Tenant tenant)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/enter",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "enter",
+  "signature": "Object enter(@SignedIn User u, @RequestBody Enter enter)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/ldap",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "ldap",
+  "signature": "Object ldap(@RequestBody Login body, HttpServletRequest request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/link-personal-key",
+  "file": "server/src/main/java/io/cloudweave/identity/ReviewerLinkApi.java",
+  "symbol": "personal",
+  "signature": "Object personal( @SignedIn LoginSessions.User user, @RequestBody Proof proof, HttpServletRequest request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/link-reviewer",
+  "file": "server/src/main/java/io/cloudweave/identity/ReviewerLinkApi.java",
+  "symbol": "link",
+  "signature": "Object link( @SignedIn LoginSessions.User user, @RequestBody Proof proof, HttpServletRequest request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/login",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "login",
+  "signature": "Object login(@RequestBody Login body, HttpServletRequest request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/logout",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "logout",
+  "signature": "Object logout(@SignedIn User u)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/mfa/confirm",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "confirm",
+  "signature": "Object confirm(@SignedIn User u, @RequestBody Mfa m, HttpServletRequest request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/mfa/disable",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "disable",
+  "signature": "Object disable(@SignedIn User u, @RequestBody Mfa m, HttpServletRequest request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/mfa/start",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "enroll",
+  "signature": "Object enroll(@SignedIn User u, @RequestBody Mfa m, HttpServletRequest request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/oidc/callback",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "callback",
+  "signature": "Object callback(@RequestBody Oidc o, HttpServletRequest request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/oidc/start",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "start",
+  "signature": "Object start(@RequestBody Oidc o, HttpServletRequest request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/password",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "password",
+  "signature": "Object password(@SignedIn User u, @RequestBody Password p, HttpServletRequest request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/revoke",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "revoke",
+  "signature": "Object revoke(@SignedIn User u, @RequestBody Revoke body)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/scim/v2/Users",
+  "file": "server/src/main/java/io/cloudweave/identity/ScimApi.java",
+  "symbol": "create",
+  "signature": "ResponseEntity\u003cResource> create(@RequestBody JsonNode body)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/setup",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "setup",
+  "signature": "Object setup(@RequestBody Setup s, HttpServletRequest request)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/identity/v1/console/logout",
+  "file": "server/src/main/java/io/cloudweave/identity/LoginApi.java",
+  "symbol": "leave",
+  "signature": "Object leave(@Caller Actor actor)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/v1/agents/{key}/invoke",
+  "file": "server/src/main/java/io/cloudweave/runtime/RunApi.java",
+  "symbol": "invoke",
+  "signature": "ResponseEntity\u003cStreamingResponseBody> invoke( @Caller Actor actor, @PathVariable String key, @RequestHeader(\"Idempotency-Key\") String idem, @RequestParam(required = false) Boolean stream, @Valid @RequestBody Run.Input input, HttpServletResponse response) throws IOException",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "一次请求获取 Agent SSE 事件或 JSON 结果",
+   [
+    "202",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default",
+    "200",
+    "406"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/v1/agents/{agent}/memories/{slot}/quarantine",
+  "file": "server/src/main/java/io/cloudweave/context/PersonalMemory.java",
+  "symbol": "quarantine",
+  "signature": "@ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void quarantine( @Caller Actor a, @PathVariable String agent, @PathVariable String slot, @Valid @RequestBody Quarantine request)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "本人隔离记忆来源，同源槽位和依赖回答一并失效",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503",
+    "204"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/v1/agents/{agent}/memories/{slot}/review",
+  "file": "server/src/main/java/io/cloudweave/context/PersonalMemory.java",
+  "symbol": "review",
+  "signature": "PersonalMemory.Entry review( @Caller Actor a, @PathVariable String agent, @PathVariable String slot, @Valid @RequestBody PersonalMemory.Review request)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "本人暂停或复核跨会话记忆",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/v1/agents/{key}/runs",
+  "file": "server/src/main/java/io/cloudweave/runtime/RunApi.java",
+  "symbol": "create",
+  "signature": "ResponseEntity\u003cRun> create( @Caller Actor a, @PathVariable String key, @RequestHeader(\"Idempotency-Key\") String idem, @Valid @RequestBody Run.Input input)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "发起一轮对话或任务",
+   [
+    "202",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/v1/agents/{key}/tool-approvals",
+  "file": "server/src/main/java/io/cloudweave/tool/ToolApprovalApi.java",
+  "symbol": "request",
+  "signature": "Receipt request( @Caller Actor actor, @PathVariable String key, @RequestHeader(\"Idempotency-Key\") String idem, @RequestBody @Valid Run.Input input)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "按原运行输入与幂等键申请远程工具调用",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/v1/delegations",
+  "file": "server/src/main/java/io/cloudweave/identity/AccessApi.java",
+  "symbol": "delegate",
+  "signature": "Delegations.Ticket delegate(@Caller Actor a, @Valid @RequestBody Delegate request)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "签发单应用委托，文档和对象须是父授权子集，截止时间不得晚于父凭证",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/v1/delegations/{id}/revoke",
+  "file": "server/src/main/java/io/cloudweave/identity/AccessApi.java",
+  "symbol": "revoke",
+  "signature": "@ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void revoke(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "当前签发人或项目所有者撤销委托",
+   [
+    "204",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/v1/gateway/runs",
+  "file": "server/src/main/java/io/cloudweave/runtime/RunApi.java",
+  "symbol": "route",
+  "signature": "ResponseEntity\u003cRun> route( @Caller Actor a, @RequestHeader(\"Idempotency-Key\") String idem, @Valid @RequestBody Run.Input input)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "按可信身份路由到已发布应用",
+   [
+    "202",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default",
+    "422"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/v1/inbox/handover",
+  "file": "server/src/main/java/io/cloudweave/operations/InboxApi.java",
+  "symbol": "handover",
+  "signature": "Object handover(@Caller Actor a, @Valid @RequestBody DutyService.Change change)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/v1/inbox/messages/deliveries/{id}/retry",
+  "file": "server/src/main/java/io/cloudweave/notification/MessageApi.java",
+  "symbol": "retry",
+  "signature": "@Transactional Updated retry(@Caller Actor actor, @PathVariable long id, @RequestBody Retry retry)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/v1/inbox/messages/read-all",
+  "file": "server/src/main/java/io/cloudweave/notification/MessageApi.java",
+  "symbol": "markAll",
+  "signature": "Updated markAll(@Caller Actor actor, @RequestBody(required = false) ReadRange range)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/v1/inbox/messages/{id}/read",
+  "file": "server/src/main/java/io/cloudweave/notification/MessageApi.java",
+  "symbol": "mark",
+  "signature": "@Transactional Updated mark(@Caller Actor actor, @PathVariable long id)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/v1/inbox/remind",
+  "file": "server/src/main/java/io/cloudweave/operations/InboxApi.java",
+  "symbol": "remind",
+  "signature": "@Transactional public Object remind(@Caller Actor a, @RequestBody @Valid Reminder input)",
+  "spec": null
+ },
+ {
+  "method": "POST",
+  "path": "/v1/knowledge-bases/{name}/search",
+  "file": "server/src/main/java/io/cloudweave/knowledge/KnowledgeApi.java",
+  "symbol": "search",
+  "signature": "RetrievalEngine.Page search( @Caller Actor actor, @PathVariable String name, @Valid @RequestBody Query body)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "只检索已获授权的知识片段",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "502",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/v1/runs/{id}/cancel",
+  "file": "server/src/main/java/io/cloudweave/runtime/RunApi.java",
+  "symbol": "cancel",
+  "signature": "Run cancel(@Caller Actor a, @PathVariable UUID id)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "请求停止本次执行",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/v1/runs/{id}/feedback",
+  "file": "server/src/main/java/io/cloudweave/skill/ExperienceApi.java",
+  "symbol": "report",
+  "signature": "@ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void report(@Caller Actor a, @PathVariable UUID id, @Valid @RequestBody Report report)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "对本人的已完成学习样本提交一次负反馈",
+   [
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503",
+    "204"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/v1/workflow-runs/{id}/decisions",
+  "file": "server/src/main/java/io/cloudweave/workflow/FlowApi.java",
+  "symbol": "decide",
+  "signature": "Workflows.Brief decide( @Caller Actor a, @PathVariable UUID id, @RequestBody @Valid Workflows.Decision body)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "确认、驳回、恢复或取消",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "POST",
+  "path": "/v1/workflows/{key}/runs",
+  "file": "server/src/main/java/io/cloudweave/workflow/FlowApi.java",
+  "symbol": "create",
+  "signature": "@ResponseStatus(HttpStatus.ACCEPTED) Workflows.Brief create( @Caller Actor a, @PathVariable String key, @RequestParam long revision, @RequestHeader(\"Idempotency-Key\") String idem, @Valid @RequestBody Run.Input body)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "提交工作流",
+   [
+    "202",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429",
+    "503",
+    "default"
+   ]
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/access/members/{key}",
+  "file": "server/src/main/java/io/cloudweave/identity/AccessApi.java",
+  "symbol": "save",
+  "signature": "MemberDirectory.Member save( @Caller Actor a, @PathVariable String key, @Valid @RequestBody Change request)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/agents/{key}",
+  "file": "server/src/main/java/io/cloudweave/catalog/CatalogApi.java",
+  "symbol": "save",
+  "signature": "Catalog.Draft save( @Caller Actor actor, @PathVariable String key, @Valid @RequestBody Change change)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/agents/{key}/configured-draft",
+  "file": "server/src/main/java/io/cloudweave/tool/ConfiguredDraftApi.java",
+  "symbol": "save",
+  "signature": "public Saved save(@Caller Actor actor, @PathVariable String key, @Valid @RequestBody Change change)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "所有者原子保存草稿与调用策略",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429"
+   ]
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/agents/{key}/regression",
+  "file": "server/src/main/java/io/cloudweave/evaluation/RegressionApi.java",
+  "symbol": "bind",
+  "signature": "View bind(@Caller Actor actor, @PathVariable String key, @Valid @RequestBody Bind input)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/agents/{key}/tool-policy",
+  "file": "server/src/main/java/io/cloudweave/tool/ToolApprovalApi.java",
+  "symbol": "save",
+  "signature": "Settings save( @Caller Actor actor, @PathVariable String key, @RequestBody @Valid Change change)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "所有者替换策略并立即失效旧授权",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "429"
+   ]
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/governance",
+  "file": "server/src/main/java/io/cloudweave/governance/GovernanceApi.java",
+  "symbol": "save",
+  "signature": "ProjectRules.Version save(@Caller Actor a, @RequestBody @Valid Registry.Change\u003cQuota> change)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/guard",
+  "file": "server/src/main/java/io/cloudweave/production/GuardApi.java",
+  "symbol": "save",
+  "signature": "Guard.Version save(@Caller Actor a, @Valid @RequestBody Registry.Change\u003cGuardPolicy> c)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/heat/{kb}",
+  "file": "server/src/main/java/io/cloudweave/knowledge/DocumentHeat.java",
+  "symbol": "configure",
+  "signature": "@ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) void configure( @Caller Actor a, @PathVariable String kb, @Valid @RequestBody DocumentHeat.Change change)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "修改热区策略，停用即清除统计和节选",
+   [
+    "204",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409"
+   ]
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/inbox/policy",
+  "file": "server/src/main/java/io/cloudweave/operations/InboxApi.java",
+  "symbol": "save",
+  "signature": "Policy save(@Caller Actor a, @RequestBody Policy policy)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/instance",
+  "file": "server/src/main/java/io/cloudweave/production/Drain.java",
+  "symbol": "change",
+  "signature": "public synchronized View change(@Caller Actor a, @RequestBody Change c)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/knowledge-bases/{name}/documents/{key}",
+  "file": "server/src/main/java/io/cloudweave/knowledge/KnowledgeApi.java",
+  "symbol": "ingest",
+  "signature": "Knowledge.Indexed ingest( @Caller Actor actor, @PathVariable String name, @PathVariable String key, @Valid @RequestBody Import body)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/launch",
+  "file": "server/src/main/java/io/cloudweave/production/LaunchApi.java",
+  "symbol": "update",
+  "signature": "LaunchRules.Version update( @Caller Actor actor, @Valid @RequestBody Registry.Change\u003cLaunchPolicy> change)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/memory/{key}",
+  "file": "server/src/main/java/io/cloudweave/context/MemoryApi.java",
+  "symbol": "save",
+  "signature": "Registry.Item\u003cMemoryProfile> save( @Caller Actor a, @PathVariable String key, @Valid @RequestBody Registry.Change\u003cMemoryProfile> change)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/models/{key}",
+  "file": "server/src/main/java/io/cloudweave/model/ModelApi.java",
+  "symbol": "save",
+  "signature": "Registry.Item\u003cModelProfile> save( @Caller Actor actor, @PathVariable String key, @RequestBody @Valid Registry.Change\u003cModelProfile> change)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/policies/{key}",
+  "file": "server/src/main/java/io/cloudweave/resilience/PolicyApi.java",
+  "symbol": "save",
+  "signature": "Registry.Item\u003cResiliencePolicy> save( @Caller Actor a, @PathVariable String key, @Valid @RequestBody Registry.Change\u003cResiliencePolicy> change)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/retrieval/{key}",
+  "file": "server/src/main/java/io/cloudweave/knowledge/RetrievalApi.java",
+  "symbol": "save",
+  "signature": "Registry.Item\u003cRetrievalProfile> save( @Caller Actor a, @PathVariable String key, @Valid @RequestBody Registry.Change\u003cRetrievalProfile> change)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/rollouts/{key}",
+  "file": "server/src/main/java/io/cloudweave/production/Rollouts.java",
+  "symbol": "update",
+  "signature": "Rollouts.View update( @Caller Actor a, @PathVariable String key, @Valid @RequestBody Rollouts.Change c)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/skills/{key}",
+  "file": "server/src/main/java/io/cloudweave/skill/SkillApi.java",
+  "symbol": "publish",
+  "signature": "Registry.Item\u003cSkillProfile> publish( @Caller Actor a, @PathVariable String key, @Valid @RequestBody Registry.Change\u003cSkillProfile> change)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/templates/{key}",
+  "file": "server/src/main/java/io/cloudweave/catalog/BusinessTemplates.java",
+  "symbol": "capture",
+  "signature": "Registry.Item\u003cBusinessTemplates.Recipe> capture( @Caller Actor a, @PathVariable String key, @RequestBody @Valid BusinessTemplates.Capture form)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "保存指定发布版本或停用模板",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409"
+   ]
+  ]
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/workflow-schedules/{key}",
+  "file": "server/src/main/java/io/cloudweave/workflow/FlowSchedules.java",
+  "symbol": "save",
+  "signature": "@Transactional public Map\u003cString, Object> save( @Caller Actor a, @PathVariable String key, @RequestBody @Valid Change c)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/admin/workflows/{key}",
+  "file": "server/src/main/java/io/cloudweave/workflow/FlowApi.java",
+  "symbol": "publish",
+  "signature": "Registry.Item\u003cFlowCatalog.Plan> publish( @Caller Actor a, @PathVariable String key, @RequestBody @Valid FlowCatalog.Change body)",
+  "spec": null
+ },
+ {
+  "method": "PUT",
+  "path": "/v1/agents/{agent}/memories/{slot}",
+  "file": "server/src/main/java/io/cloudweave/context/PersonalMemory.java",
+  "symbol": "pin",
+  "signature": "PersonalMemory.Entry pin( @Caller Actor a, @PathVariable String agent, @PathVariable String slot, @Valid @RequestBody PersonalMemory.Pin change)",
+  "spec": [
+   "agent-runtime.openapi.json",
+   "确认或更正本人原话",
+   [
+    "200",
+    "400",
+    "401",
+    "403",
+    "404",
+    "409",
+    "503"
+   ]
+  ]
+ }
+]</script>
+<script type="application/json" data-stage>
+{
+ "no": 80,
+ "title": "接口与异常契约",
+ "items": [
+  {
+   "id": "api",
+   "title": "选对接口，再读懂请求和响应",
+   "lead": "从一个 Java 控制器方法反查调用约定。下面按 HTTP 方法和路径登记 218 个操作。可搜路径、控制器、签名和“源码契约”，再点开核对访问边界。",
+   "flow": [
+    [
+     "选择操作",
+     "分清管理、项目、目录和学习服务"
+    ],
+    [
+     "验证身份",
+     "令牌与授权对象分开看"
+    ],
+    [
+     "核对参数",
+     "路径、请求头、查询和 JSON"
+    ],
+    [
+     "看响应",
+     "把 HTTP 结果与业务状态分开"
+    ],
+    [
+     "回到源码",
+     "查 DTO 校验与下游服务"
+    ]
+   ],
+   "blocks": [
+    [
+     "这个数字从哪来",
+     "静态提取当前 45 个 REST 控制器的映射。拼接类级路径、SCIM 前缀和 OpenAPI 的 servers，统一路径变量名后对比 HTTP 方法与路由。未将 /apps 页面的 MVC 转发、静态文件、框架探针计入。"
+    ],
+    [
+     "哪些是接口文档",
+     "四份 OpenAPI 共命中 107 个操作，剩下 111 个只展示源码契约。命中代表方法和路径存在，不保证返回结构和错误分支完全一致。内管接口有版本变动风险，业务生产线优先使用已约定的运行接口。"
+    ],
+    [
+     "身份验证有不同入口",
+     "SCIM 是目录同步协议，先进入专用过滤链。其余 /identity 进入控制台身份链。项目接口再经工作空间检查，部分已认证入口支持受限的复核人。方法内仍要看 Actor 校验及对象授权。这里的索引不会替你执行请求。"
+    ],
+    [
+     "怎么读一个签名",
+     "@Valid 触发约束，record 是保存一组字段的 Java 类型。@Caller Actor 来自凭据，不能让前端把它放入请求体。ResponseEntity 能携带响应码与头。读到 StreamingResponseBody 要继续看异步写出分支。"
+    ]
+   ],
+   "table": [
+    [
+     "接口组",
+     "代码操作",
+     "已登记 OpenAPI",
+     "范围说明"
+    ],
+    [
+     "/v1",
+     "44",
+     "36",
+     "其余 8 个为待办与通知"
+    ],
+    [
+     "/admin",
+     "141",
+     "71",
+     "其中评测中心 36 个已匹配"
+    ],
+    [
+     "/identity",
+     "31",
+     "0",
+     "含 4 个 SCIM 目录操作"
+    ],
+    [
+     "/learn",
+     "2",
+     "0",
+     "页面与启用状态"
+    ]
+   ],
+   "source": [
+    "LoginSecurity.java",
+    "ScimSecurity.java",
+    "Security.java#standardWorkspace",
+    "CatalogApi.java",
+    "LoginApi.java",
+    "InboxApi.java",
+    "MessageApi.java"
+   ],
+   "tables": [
+    "cw_login_session",
+    "cw_inbox_task"
+   ],
+   "refs": [],
+   "lab": [
+    "找出“催办”和“审批通过”的路径、Java 方法和调用者。把两者的业务副作用讲给同伴听。",
+    "POST /v1/inbox/remind 负责提醒。POST /admin/tool-approvals/{id}/decisions 在审核资格与版本后记录决定。催办不会产生批准票。"
+   ],
+   "ask": [
+    "为什么内部接口不自动成为外部承诺？",
+    "外部接口还需约定兼容周期、凭据范围、返回字段、错误恢复和调用限额。源码签名本身没有提供这些承诺。"
+   ],
+   "extra": "api",
+   "links": [
+    [
+     "运行契约",
+     "agent-runtime.openapi.json"
+    ],
+    [
+     "评测基础",
+     "evaluation.openapi.json"
+    ],
+    [
+     "专项研究",
+     "evaluation-deep.openapi.json"
+    ],
+    [
+     "告警",
+     "evaluation-alerts.openapi.json"
+    ]
+   ]
+  },
+  {
+   "id": "protocol",
+   "title": "断线后前端该怎么续读？",
+   "lead": "推荐先用异步创建拿到 runId，再选择轮询或事件。生产线已有流式页面时，也可使用 /invoke。下方只读示例假定 desk 已发布且无需额外输入和审批。",
+   "flow": [
+    [
+     "POST 创建",
+     "身份凭据和唯一键由业务后端管理"
+    ],
+    [
+     "保存 runId",
+     "关联本地请求和运行版本"
+    ],
+    [
+     "GET 事件",
+     "续读用 Last-Event-ID"
+    ],
+    [
+     "读 result",
+     "用聚合结果校准最终界面"
+    ]
+   ],
+   "blocks": [
+    [
+     "创建与去重",
+     "对外提交键长度 8–128，可用英文字母、数字、点、下划线和短横线。message 非空且最多 16,000 个字符单元。inputs 最多 32 项，应用还会核验声明与结构。继续对话传 conversationId。原内容重传与用户主动再问要分开。"
+    ],
+    [
+     "选择 JSON 或 SSE",
+     "POST /v1/agents/{key}/invoke 的 stream 参数受 ApiOutput.View.negotiate 约束。AUTO 未指定时优先流式，固定 JSON 或 SSE 时请求冲突会收到 406。JSON 分支最长等待窗口为 105 秒，返回时尚未终止可收到 202，客户端继续使用同一运行。"
+    ],
+    [
+     "分开三个区域",
+     "供应商提供且调用方获准的思考片段可折叠；执行步骤记录工具或节点进度；最终回答及出处单独渲染。检查 apiOutput 的 OFF、FINAL、STREAM。answer 不能 OFF。管理员或指定直接成员仍受输出策略限制。不要用思考片段认定已执行业务。"
+    ],
+    [
+     "续读的最后一步",
+     "事件按本次 runId 和序号去重。只保存已处理的游标，不能假定每个原始事件都向当前调用者可见。Last-Event-ID 小于 0 被拒绝。终态且游标已追平可返回 204，停止重连。需要最终聚合时再读 /result，检查 reasoningIncomplete，禁止补造内容。"
+    ]
+   ],
+   "table": [
+    [
+     "调用",
+     "返回",
+     "收到以后"
+    ],
+    [
+     "POST /v1/agents/{key}/runs",
+     "202 与运行记录",
+     "记住 Location 和 runId"
+    ],
+    [
+     "GET /v1/runs/{id}/events",
+     "SSE 或追平时 204",
+     "按事件类型更新界面"
+    ],
+    [
+     "GET /v1/runs/{id}/result",
+     "未结束 202，终态 200",
+     "读 run.status 再决定能否展示答案"
+    ],
+    [
+     "POST /v1/runs/{id}/cancel",
+     "返回执行记录",
+     "核对真实终态和已发出的外部请求"
+    ]
+   ],
+   "source": [
+    "RunApi.java#invoke",
+    "RunApi.java#stream",
+    "ApiOutput.java#forCaller",
+    "RunOutput.java#result",
+    "Run.java",
+    "ApiOutputTest.java"
+   ],
+   "tables": [
+    "cw_run",
+    "cw_event"
+   ],
+   "refs": [],
+   "lab": [
+    "在离线示例中设固定 JSON，再让客户端要求 SSE。切回 AUTO 后推演读到序号 17 时断线。",
+    "前者应识别 406。后者重连同一运行，Last-Event-ID 为 17，若已到末尾则停止。不能创建另一次运行来续接文字。"
+   ],
+   "ask": [
+    "为什么不能将三类输出全拼成一段？",
+    "权限和送达时机不同。步骤可能晚于部分文字，模型供应商未必提供思考字段，业务动作以可查证的回执为准。"
+   ],
+   "links": [
+    [
+     "输出策略实训",
+     "agent-api-delivery.html"
+    ]
+   ],
+   "code": "POST /v1/agents/desk/runs HTTP/1.1\nAuthorization: Bearer \u003c由业务后端注入>\nIdempotency-Key: lab-desktop-0002\nContent-Type: application/json\n\n{\"message\":\"请列出报障需要补充的信息\"}\n\nGET /v1/runs/{runId}/events HTTP/1.1\nAuthorization: Bearer \u003c同一调用身份>\nAccept: text/event-stream\nLast-Event-ID: 17"
+  },
+  {
+   "id": "race",
+   "title": "同一秒收到取消、重试和结果，谁说了算？",
+   "lead": "一张“页面提示超时”的截图不能还原整个事件。把客户端、数据库和业务方三个时间线画在一起。",
+   "flow": [
+    [
+     "客户端",
+     "记录身份、键与最后事件号"
+    ],
+    [
+     "受理事务",
+     "判重并核对会话槽位"
+    ],
+    [
+     "工作线程",
+     "按数据库状态推进"
+    ],
+    [
+     "外部服务",
+     "独立核验业务动作"
+    ],
+    [
+     "恢复",
+     "以可见终态校准客户端"
+    ]
+   ],
+   "blocks": [
+    [
+     "故障分层",
+     "Fault.Problem 提供 code、message、traceId、retryable。应用故障里的 429 和 503 会标可重试，认证过滤器、SCIM 和网关可能采用另一种错误体。先辨认响应来源。可重试也需要判定动作是否安全。"
+    ],
+    [
+     "防重复与串线",
+     "同键同参数先返回获准的旧运行。同键改参直接冲突。两个新键同时向一个正在工作的会话提交，仍受活动任务唯一约束。切换会话不能借用他人上下文。"
+    ],
+    [
+     "终态竞争",
+     "取消更新有状态条件。已经完成的任务不会因晚来的取消倒退到排队。只有返回 cancelled 才请求 Worker 中断本地线程。跨实例时不能假设当前进程持有目标线程，数据库状态和截止时间仍须复核。"
+    ],
+    [
+     "排障最短路径",
+     "先看 HTTP 状态、业务错误码与 traceId，再查运行号、事件、尝试次数和计量。审批异常另记票据版本。连接中断时先查状态，不凭看到的最后一段文字判断是否成功。日志里避免复制密钥与工单正文。"
+    ]
+   ],
+   "table": [
+    [
+     "响应或错误",
+     "判断",
+     "动作"
+    ],
+    [
+     "400 INPUT_INVALID",
+     "输入约束不符",
+     "核对参数声明与长度"
+    ],
+    [
+     "403 或 404",
+     "权限不足或资源不可见",
+     "检查项目与授权，不自动扩大权限"
+    ],
+    [
+     "409 CONFLICT",
+     "请求内容或会话版本竞争",
+     "重读状态，确认是否同一意图"
+    ],
+    [
+     "409 REGRESSION_PENDING",
+     "发布前评测等待",
+     "查原回归任务，不重复发布"
+    ],
+    [
+     "429 或 503",
+     "受限或暂时不可用",
+     "保留原键并限制重试次数，先排除未知写入"
+    ]
+   ],
+   "source": [
+    "Fault.java#problem",
+    "RunStore.java#cancel",
+    "RunApi.java#cancel",
+    "RunStore.java#complete",
+    "CatalogApi.java#publish"
+   ],
+   "tables": [
+    "cw_run",
+    "cw_event",
+    "cw_attempt"
+   ],
+   "refs": [],
+   "lab": [
+    "列出“取消后仍有下游回执”的两种解释和所需证据。",
+    "下游可能早于取消已完成，也可能在网络中途无法撤回。要用本次运行与下游业务键、发送时刻、回执和终态时间分别核对。"
+   ],
+   "ask": [
+    "重连时权限被收回怎么办？",
+    "按当前身份重新鉴权；停止展示受限增量并清理本页缓存。不能借旧游标绕过撤权。"
+   ],
+   "links": [
+    [
+     "断线复盘",
+     "telecom-cases.html#transport"
+    ],
+    [
+     "一次工具查询",
+     "#tool-send"
+    ]
+   ]
+  }
+ ]
+}
+</script>
 <!-- CHAPTERS -->
 <script>
 'use strict';
@@ -12349,6 +15585,50 @@ widgets.db=(box,key)=>{
   const tags=elem('div',null,'tags');tags.append(link('首次建表 ↗','../'+t.ddl));
   for(const ref of t.readers)tags.append(link(ref.split('/').pop(),'../'+ref));
   detail.append(elem('small','Java 文件按表名字面引用列出，动态 SQL 可能未命中。'),tags);
+ });
+};
+function authRule(r){
+ const p=r.path;
+ if(p.startsWith('/identity/scim/'))return 'SCIM 目录同步专用权限，走独立过滤器。';
+ if(p.startsWith('/identity/admin/'))return 'SUPER_ADMIN 控制台管理权限，另查服务方法的保护条件。';
+ if(p.startsWith('/identity/')){
+  if(['/identity/status','/identity/setup','/identity/login','/identity/ldap','/identity/oidc/start','/identity/oidc/callback'].includes(p))return '允许到达登录与初始化入口。仍需符合各自的环境、凭据和状态约束。';
+  if(['/identity/logout','/identity/password'].includes(p)||p.startsWith('/identity/mfa/'))return '需要已认证的身份，再查处理方法的校验。';
+  return '控制台 CONSOLE 权限，不等于已经进入项目。';
+ }
+ if(p.startsWith('/learn/'))return '学习内容公开读取，需已启用并命中制品内白名单。';
+ if((r.method==='GET'&&['/v1/me','/v1/inbox','/v1/inbox/messages','/admin/tool-approvals'].includes(p))||
+   (r.method==='POST'&&['/v1/console/logout','/v1/inbox/handover','/v1/inbox/messages/{}/read','/v1/inbox/messages/read-all','/admin/tool-approvals/{}/decisions'].includes(p.replace(/\{[^}]+\}/g,'{}'))))
+  return '过滤器要求已认证。具体资源、身份及能执行的动作仍由服务端判断。';
+ return '经 Security.standardWorkspace，再看控制器和服务检查的角色、项目与资源范围。';
+}
+widgets.api=(box,key)=>{
+ const names={
+  BusinessTemplates:'业务模板',CatalogApi:'应用版本',StudioApi:'应用契约与预检',LearningPages:'学习内容',MemoryApi:'记忆与轨迹',PersonalMemory:'跨会话记忆',
+  EvaluationAlertsApi:'评测告警',EvaluationApi:'评测中心',RegressionApi:'发布回归',StudyArchive:'实验归档',
+  GovernanceApi:'配额与用量',ProjectMetrics:'项目指标',TailApi:'尾延迟',AccessApi:'成员与委托',LoginAdminApi:'组织与账号',LoginApi:'控制台登录',
+  OffboardingApi:'离职回收',ReviewerLinkApi:'复核人绑定',ScimApi:'目录同步',DocumentApi:'文档入库',DocumentHeat:'资料热区',KnowledgeApi:'知识检索',
+  RetrievalApi:'检索策略',ModelApi:'模型档案',MessageApi:'消息投递',InboxApi:'待办交接',Drain:'实例摘流',GuardApi:'安全规则',LaunchApi:'发布准入',
+  Rollouts:'灰度切换',PolicyApi:'容错策略',RunApi:'运行与事件',ExperienceApi:'经验审核',SkillApi:'技能目录',AccessPreviewApi:'访问预检',
+  ConfiguredDraftApi:'带策略保存',HttpToolApi:'HTTP 工具',McpApi:'MCP 登记',ToolApi:'可用工具',ToolApprovalApi:'工具审批',FlowApi:'工作流',
+  FlowEffects:'节点结果',FlowSchedules:'流程调度',TicketInquiries:'工单查证',TicketOutbox:'派修与补偿'
+ };
+ const routes=JSON.parse($('routes').textContent);
+ const rows=routes.map((r,i)=>{
+  const type=r.file.split('/').pop().split('.')[0];
+  const label=r.method+' '+r.path, domain=names[type];
+  if(!domain)throw Error(type);
+  return {key:'op'+i,label,domain,r,find:[label,domain,r.signature,type,r.spec?'OpenAPI':'源码契约'].join(' ')};
+ });
+ explorer(box,rows,key,rows.find(x=>x.r.path.endsWith('/invoke')).key,'查看接口 · '+rows.length+' 个操作','路径、方法或源码契约',(el,{r,label,domain})=>{
+  el.append(elem('h3',domain+' · '+label),elem('p',authRule(r)),elem('pre',r.signature));
+  const tags=elem('div',null,'tags');
+  tags.append(link(r.file.split('/').pop()+'#'+r.symbol,'../'+r.file));
+  if(r.spec){
+   tags.append(link('查 '+r.spec[0],r.spec[0]));
+   el.append(elem('p',(r.spec[1]||'已登记')+' · 文档中声明的响应 '+r.spec[2].join(' / ')));
+  }else el.append(elem('p','源码契约 · 四份现有 OpenAPI 未收录。内部管理操作不自动承诺对外兼容，集成前先确认用途和版本。'));
+  el.append(tags,elem('small','@Caller 从凭据解析。@PathVariable 在路径里，@RequestParam 看查询或表单，@RequestHeader 看请求头，@RequestBody 看正文。签名中的 Java 类型不是示例请求体。'));
  });
 };
 // WIDGETS
