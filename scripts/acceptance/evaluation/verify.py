@@ -144,6 +144,8 @@ def run(output):
             try:
                 proc = subprocess.run(command, cwd=work, capture_output=True, timeout=240)
                 passed = proc.returncode == 0
+                if ui:
+                    passed = passed and any(line.startswith(b"PASS ") for line in proc.stdout.splitlines())
             except subprocess.TimeoutExpired:
                 passed = False
             if not ui:

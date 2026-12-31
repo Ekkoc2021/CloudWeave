@@ -42,7 +42,7 @@
   "V8__retrieval.sql": "d0babf4ee64358ea5697aecb6ec39bfda08adbeceb88a28430dd134e427167bf",
   "V9__memory.sql": "1f5e4a4349a9e6e8ead1745b7f77bcdd96371e095e1b0b81b024d3a2da8ba148",
   "agent-runtime.openapi.json": "cec4886a4eb61b9e9a1666c9bde839c762b00a1ce3822e0b5931e6dcd06583e2",
-  "evaluation-alerts.openapi.json": "5080d6629f70e796e6916647d16f88da160a8dd143a883e14031cc907e1c9070",
+  "evaluation-alerts.openapi.json": "3029aee83fd2f930373f36406b513f0d5ea34218ec6a91192900e0375025649a",
   "evaluation-deep.openapi.json": "ad79dd913facf5a7924a67213bb505718c1410e00db6bda7b479fb6060a07e55",
   "evaluation.openapi.json": "9dbeb119fd70e86845e1ee9acc771cae6aee98f81ebd59f3cfbc57bebce9e798",
   "management.openapi.json": "9c6f7079a932902a1e4818cc5f2c8a9e0f5998103ad54ab99bcd483ea1b52d49",

@@ -68,6 +68,18 @@ class LocalTests(unittest.TestCase):
             load_der_public_key(base64.b64decode(peers[d])).verify(private.sign(b"local"), b"local")
         self.assertNotIn("rpc", inputs[0]["cw"])
 
+    def test_read_only_pilot_conflict_detected_before_jvm_start(self):
+        def targets(project, url):
+            return {"destinations": [{"project": project, "url": url}]}
+
+        inquiry = targets("pilot", "http://127.0.0.1/status")
+        for destination in (targets("pilot", "http://127.0.0.1:18191/tickets"),
+                            targets("isolated", "http://127.0.0.1:80/tickets")):
+            with self.assertRaises(run.Refused):
+                run.check_ticket_destinations({"inquiries": inquiry, "tickets": destination})
+        run.check_ticket_destinations({"inquiries": inquiry,
+                                       "tickets": targets("isolated", "http://127.0.0.1:18191/tickets")})
+
     def test_invalid_or_remote_settings(self):
         for bad in ({"redis": {"host": "0.0.0.0", "password": "stub"}},
                     {"rocket": {"nameserver": "192.0.2.1:9876"}}, {"rpc": {"iam": "direct"}},

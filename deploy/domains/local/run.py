@@ -77,6 +77,20 @@ def local_urls(obj):
             local_urls(value)
 
 
+def check_ticket_destinations(cw):
+    """Mirror the Java pilot guard early. Never display the project, URI or token."""
+    def keys(group):
+        rows = cw.get(group, {}).get("destinations") or []
+        for row in rows:
+            uri = urlsplit(row["url"])
+            yield row["project"], (uri.hostname, uri.port or (443 if uri.scheme == "https" else 80))
+
+    probes = list(keys("inquiries"))
+    for project, endpoint in keys("tickets"):
+        require(all(key != project and host != endpoint for key, host in probes),
+                "Read-only inquiry and ticket writes must use separate projects and endpoints")
+
+
 def application(source):
     app = load(source)
     allowed = {"cw", "CW_CLUSTER_NAMESPACE", "CW_SETUP_TOKEN", "CW_ADMIN_TOKEN", "CW_USER_TOKEN",
@@ -95,6 +109,7 @@ def application(source):
     for key in ("CW_CHAT_URL", "CW_EMBED_URL"):
         app.setdefault(key, "https://" + HOST)
     local_urls(app)
+    check_ticket_destinations(cw)
     redis, rocket = cw["redis"], cw["rocket"]
     require(redis.setdefault("host", HOST) == HOST and redis["password"], "Expected authenticated local Redis")
     nameserver = re.fullmatch(r"127\.0\.0\.1:([0-9]{1,5})", rocket["nameserver"])

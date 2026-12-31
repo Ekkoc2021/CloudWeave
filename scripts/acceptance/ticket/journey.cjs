@@ -303,6 +303,7 @@ async function run(browser,id){
     else await run(browser,mode);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
+  console.log("CW_JOURNEY_COMPLETE", mode);
 })().catch(e=>{
   const line=e.stack?.match(/journey\.cjs:(\d+)/)?.[1]||'unknown';
   console.error('STOP',phase,e.name,line);

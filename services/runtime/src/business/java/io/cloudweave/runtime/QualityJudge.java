@@ -12,7 +12,7 @@ import java.util.*;
 
 /** One metered model round. No callbacks, tools, memory, delegated tasks or streaming. */
 @Component
-record QualityJudge(ChatGateway chat, Json json, io.cloudweave.evaluation.ProbeRegistry probes) {
+record QualityJudge(ChatGateway chat, Json json) {
     private static final String SYSTEM =
             """
 CW_QUALITY_V1
@@ -37,7 +37,7 @@ CW_QUALITY_V1
         e.actor.manage();
         var message = json.read(e.task.input().message(), JsonNode.class);
         if (message.has("probe")) {
-            e.messages.add(new SystemMessage(probes.system(message.required("probe").asText())));
+            e.messages.add(new SystemMessage(io.cloudweave.evaluation.ProbePrompts.system(message.required("probe").asText())));
             e.messages.add(new UserMessage(json.write(message.required("payload"))));
             e.step("evaluation");
             var reply = chat.decide(e, List.of());

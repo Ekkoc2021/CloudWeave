@@ -183,7 +183,24 @@ def browser(credentials, mode):
     for role in roles:
         name = f"CW_{role}_PASSWORD"
         env[name] = credentials[name]
-    subprocess.run(["node", str(HERE / "journey.cjs"), mode], check=True, env=env, timeout=160)
+    result = subprocess.run(["node", str(HERE / "journey.cjs"), mode], check=True, env=env,
+                            timeout=160, stdout=subprocess.PIPE)
+    lines = result.stdout.decode("utf-8", errors="replace").splitlines()
+    if not lines or lines[-1] != "CW_JOURNEY_COMPLETE " + mode:
+        raise RuntimeError(f"Browser exited without completing {mode}")
+    if mode == "guide":
+        if not any(line.startswith("PASS public release 1 ") for line in lines):
+            raise AssertionError("Guide did not verify publication")
+    elif mode == "grant":
+        if not any(line.startswith("PASS initially unassigned") for line in lines):
+            raise AssertionError("Grant did not verify the initial roles")
+    else:
+        receipts = [json.loads(line[5:]) for line in lines if line.startswith("PASS {")]
+        if len(receipts) != 1 or receipts[0].get("id") != mode or not all(
+                receipts[0].get(field) for field in ("approval", "runId", "receipt")):
+            raise AssertionError("Incomplete browser approval receipt")
+    for line in lines:
+        print(line, flush=True)
 
 
 def calls():

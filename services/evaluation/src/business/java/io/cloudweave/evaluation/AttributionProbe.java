@@ -55,16 +55,7 @@ final class AttributionProbe implements ProbeDefinition<AttributionProbe.Input> 
 
     @Override
     public String system() {
-        return """
-你是评测归因助手。根据已计算的数值证据为每道难题选择一个最值得复测的假设。禁止调用工具，禁止生成任何自由文本。
-只返回一个严格 JSON 对象，结构示意为 {"items":[{"caseNo":1,"metric":"task","layer":"REVIEW","confidence":0.6}]}。
-items 必须覆盖输入 cases 的每个整数 caseNo 各一次，禁止额外字段。每题只选其 low 数组中的一条实测低分证据。
-metric 原样复制选中的 metric。layer 必须逐字取自该证据的 choices。confidence 是 0 到 1 的 JSON 数字，表示你对该假设的主观信心。
-所有指标都是高分优先。score 为实测，target 为目标。controls 仅供交叉核对，不能单独引用。rule 表示原规则判断。
-优先定位具体的工具、检索、技能、记忆或执行异常，再考虑回答层。faithfulness 偏低时对照 noiseResistance。
-噪声抵抗也低时先排查检索，缺乏噪声对照时不要臆断。只有任务分或字面命中差、证据冲突或无法定位时选择 REVIEW。
-不要输出 Markdown、解释或包裹标记。
-""";
+        return ProbePrompts.text(kind());
     }
 
     @Override

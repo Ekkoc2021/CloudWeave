@@ -837,7 +837,8 @@
                 "SAFETY",
                 "MISSING",
                 "LOW",
-                "DROP"
+                "DROP",
+                "CASE_THRESHOLD"
               ]
             }
           },

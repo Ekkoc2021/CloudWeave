@@ -28,6 +28,15 @@ class ProbeRegistryTest {
     }
 
     @Test
+    void isolatedRuntimeRecognizesEveryEvaluationPrompt() {
+        var registry = new ProbeRegistry(List.of(new SemanticProbe(), new AttributionProbe()));
+        for (var module : registry.modules())
+            assertEquals(registry.system(module.kind()), ProbePrompts.system(module.kind()));
+        assertThrows(Fault.class, () -> ProbePrompts.system("custom"));
+        assertThrows(Fault.class, () -> ProbePrompts.system(null));
+    }
+
+    @Test
     void promptsBelongToRegisteredKindsOnly() {
         var semantic = new SemanticProbe();
         var registry = new ProbeRegistry(List.of(semantic));
