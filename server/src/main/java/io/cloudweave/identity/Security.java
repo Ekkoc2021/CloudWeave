@@ -37,6 +37,9 @@ class Security {
                                                 "/index.html",
                                                 "/identity.js",
                                                 "/identity.css",
+                                                "/operations.css",
+                                                "/operations.js",
+                                                "/offboarding.js",
                                                 "/app.css",
                                                 "/app.js",
                                                 "/workspace.css",
@@ -87,11 +90,16 @@ class Security {
                                         .requestMatchers(
                                                 org.springframework.http.HttpMethod.GET,
                                                 "/v1/me",
+                                                "/v1/inbox",
+                                                "/v1/inbox/messages",
                                                 "/admin/tool-approvals")
                                         .authenticated()
                                         .requestMatchers(
                                                 org.springframework.http.HttpMethod.POST,
                                                 "/v1/console/logout",
+                                                "/v1/inbox/handover",
+                                                "/v1/inbox/messages/*/read",
+                                                "/v1/inbox/messages/read-all",
                                                 "/admin/tool-approvals/*/decisions")
                                         .authenticated()
                                         .anyRequest()

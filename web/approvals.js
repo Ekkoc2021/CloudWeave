@@ -133,6 +133,8 @@ const approvalFlow=(()=>{
         if(pending.get(id)!==entry)return;
         entry.ticket=fresh;render(id,entry);
       }));
+      if(me.channel!=='DELEGATED')
+        node.append(action('查看进度与催办',()=>operationsDesk.open('mine','TOOL:'+ticket.id)));
     }else if(ticket.status==='APPROVED'){
       node.append(make('small','只授权本次输入，确认执行后才会开始运行。'));
       node.append(action('执行已批准的请求',()=>{
@@ -182,7 +184,22 @@ const approvalFlow=(()=>{
       return null;
     }
   }
-  return {start,clear,card};
+  function original(ticketId){
+    return Array.from(pending).find(([,entry])=>entry.ticket?.id===ticketId);
+  }
+  async function revisit(ticketId){
+    const found=original(ticketId);
+    if(!found||running)throw Error('当前页面未保留原请求或仍在运行，请回原窗口操作。');
+    const [id,entry]=found;
+    const fresh=await api('/v1/tool-approvals/'+ticketId);
+    if(pending.get(id)!==entry||running)throw Error('原始请求已变化。');
+    ++navigation;
+    show(id==='chatApproval'?'chat':'edit');
+    entry.ticket=fresh;
+    render(id,entry);
+    el(id).scrollIntoView({block:'center'});
+  }
+  return {start,clear,card,hasOriginal:id=>!!original(id),revisit};
 })();
 
 const releaseChecks=(()=>{

@@ -193,6 +193,29 @@ where a.enabled and not a.must_change and t.enabled and p.enabled
                  and m.member='u.' || a.username)
 """;
 
+    // Project only active approval subjects. These are never issued a login session or a ticket.
+    List<DutyDirectory.Candidate> duty(String project, String username, boolean requireMfa) {
+        String query =
+                "select a.username,a.display_name,"
+                        + FIELDS
+                        + " from cw_account a join cw_space_project p on p.project=? "
+                        + GRANT
+                        + """
+  and (a.super_admin or coalesce(r.base_role,g.role_key) in ('OWNER','ADMIN','REVIEWER'))
+"""
+                        + (requireMfa ? " and a.mfa_secret is not null " : "")
+                        + (username == null ? " order by a.username" : " and a.username=?");
+        return db.query(
+                query,
+                (r, n) -> {
+                    var name = r.getString("username");
+                    var projected = mapGrant(r, project, "duty-projection", name, Instant.EPOCH);
+                    return new DutyDirectory.Candidate(
+                            name, r.getString("display_name"), projected.role().name(), projected);
+                },
+                username == null ? new Object[] {project} : new Object[] {project, username});
+    }
+
     // Single statement, single MVCC snapshot. No cached grant survives a revocation.
     Actor resolveTicket(UUID id, String digest, boolean requireMfa) {
         String sql =

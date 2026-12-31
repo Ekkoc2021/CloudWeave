@@ -42,6 +42,19 @@ final class ReviewerLinkApi {
             @SignedIn LoginSessions.User user,
             @RequestBody Proof proof,
             HttpServletRequest request) {
+        return verify(user, proof, request, true);
+    }
+
+    @PostMapping("/identity/link-personal-key")
+    Object personal(
+            @SignedIn LoginSessions.User user,
+            @RequestBody Proof proof,
+            HttpServletRequest request) {
+        return verify(user, proof, request, false);
+    }
+
+    private Object verify(
+            LoginSessions.User user, Proof proof, HttpServletRequest request, boolean reviewer) {
         if (user.superAdmin() || !user.ready()) throw Fault.forbidden();
         var project = Json.key(proof.project());
         var bucket = "link:" + user.username();
@@ -49,7 +62,7 @@ final class ReviewerLinkApi {
         var result =
                 actions.change(
                         user,
-                        "LINK_REVIEWER",
+                        reviewer ? "LINK_REVIEWER" : "LINK_PERSONAL",
                         project,
                         () -> {
                             spaces.lockProject(project);
@@ -65,9 +78,22 @@ final class ReviewerLinkApi {
                                     user.username());
                             var key = members.token(proof.token()).orElseThrow(Fault::forbidden);
                             if (key.channel() != MemberProfile.Channel.KEY
-                                    || key.role() != MemberProfile.Role.ADMIN
+                                    || (reviewer && key.role() != MemberProfile.Role.ADMIN)
                                     || !project.equals(key.project())
                                     || !user.username().equals(key.user())) throw Fault.forbidden();
+                            if (!reviewer) {
+                                WorkspaceDirectory.changed(
+                                        db.update(
+                                                """
+insert into cw_personal_key(project,member,username)
+select project,username,username from cw_space_grant
+where username=? and project=? and enabled and review_member is null
+on conflict do nothing
+""",
+                                                user.username(),
+                                                project));
+                                return LoginActions.OK;
+                            }
                             WorkspaceDirectory.changed(
                                     db.update(
                                             """

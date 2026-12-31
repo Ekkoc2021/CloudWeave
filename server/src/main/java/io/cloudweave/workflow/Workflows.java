@@ -204,6 +204,14 @@ select exists(select from cw_resource where project=? and kind='WORKFLOW' and en
         return new View(brief(row), stages, tasks, output, prompt);
     }
 
+    /** Filter notifications with the same reviewer rules as the live workflow node. */
+    public boolean eligibleForNotice(Actor recipient, UUID id) {
+        var row = store.get(recipient.project(), id, false);
+        if (row.expired() || !"APPROVAL".equals(row.status())) return false;
+        reviewer(recipient, row, store.points(row.id()));
+        return true;
+    }
+
     private Node reviewer(Actor a, Row row, List<Point> points) {
         a.manage();
         if (row.user().equals(a.user())) throw Fault.forbidden();

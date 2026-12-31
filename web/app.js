@@ -135,6 +135,7 @@ async function enterWorkspace(credential) {
   el('accessNav').hidden = me.role !== 'OWNER' && !me.delegable;
   text('who', me.project+' / '+me.user);
   workbench.enter();
+  operationsDesk.enter();
   document.querySelectorAll('.admin').forEach(b => { b.hidden = !me.admin; });
   if(me.role==='REVIEWER'){
     el('nav').querySelectorAll('[data-go]').forEach(b=>{ b.hidden=b.dataset.go!=='reviews'; });
@@ -148,6 +149,7 @@ async function enterWorkspace(credential) {
 }
 listen(el('logout'),'click',async () => {
   guided.close();
+  operationsDesk.stop();
   try {
     if (me?.channel==='CONSOLE') await api('/v1/console/logout','POST',{});
   } finally {
@@ -155,7 +157,7 @@ listen(el('logout'),'click',async () => {
     location.replace('/');
   }
 });
-window.addEventListener('pagehide',()=>guided.close());
+window.addEventListener('pagehide',()=>{guided.close();operationsDesk.stop();});
 
 function switchMode() {
   const mode=value('mode');

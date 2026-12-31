@@ -141,6 +141,24 @@ public class ToolApprovals {
         return store.list(a, history);
     }
 
+    /** The inbox must use the same queue and object checks as the decision endpoint. */
+    public List<UUID> pendingIds(Actor a) {
+        return queue(a, false).stream().map(Receipt::id).toList();
+    }
+
+    public boolean eligibleForNotice(Actor recipient, UUID id, boolean expired) {
+        var ticket = store.get(recipient.project(), id);
+        ticket.requireReviewer(recipient);
+        if (expired) return ticket.state() == State.EXPIRED;
+        if (ticket.state() != State.PENDING
+                || ticket.votes().stream()
+                        .anyMatch(v -> v.note().reviewer().equals(recipient.user()))) return false;
+        return ticket.required() != 2
+                || ticket.votes().isEmpty()
+                || recipient.role() == MemberProfile.Role.OWNER
+                || fence.revalidateVotes(ticket);
+    }
+
     @Transactional
     public Receipt decide(Actor a, UUID id, Decision decision) {
         a.requireToolReviewer();

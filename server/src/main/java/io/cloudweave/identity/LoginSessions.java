@@ -123,9 +123,15 @@ values(?,?,?,clock_timestamp()+make_interval(hours=>?)) returning expires_at
     }
 
     // Lock account before session. A concurrent disable/reset takes the same order.
+    // Serialize cross-admin changes before locking either administrator's session.
+    void guardLeadership() {
+        if (db.queryForList("select singleton from cw_install for update", Boolean.class).isEmpty())
+            throw Fault.forbidden();
+    }
+
     void guard(User user) {
         db.queryForList(
-                "select username from cw_account where username=? for update",
+                "select username from cw_account where username=? for no key update",
                 String.class,
                 user.username());
         User current =

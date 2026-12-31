@@ -45,6 +45,15 @@ class Delegations {
         if (!a.delegable()) throw Fault.forbidden();
         rights.check();
         if (rights.agents().size() != 1 || !a.rights().covers(rights)) throw Fault.forbidden();
+        // Lock the parent scope through insertion so a concurrent offboarding cannot miss this row.
+        if (db.queryForList(
+                        "select member from cw_member where project=? and member=? and scope_id=?"
+                            + " for share",
+                        String.class,
+                        a.project(),
+                        a.user(),
+                        scope(a))
+                .isEmpty()) throw Fault.forbidden();
         identities.fresh(a);
         UUID release = null;
         if (singleRun) {

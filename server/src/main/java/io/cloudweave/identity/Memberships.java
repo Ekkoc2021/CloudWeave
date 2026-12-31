@@ -96,14 +96,17 @@ insert into cw_member(project,member,version,scope_id,profile) values(?,?,1,?,?:
                                     json.write(profile))
                             : db.update(
                                     """
-update cw_member set version=version+1,scope_id=?,profile=?::jsonb,secret_hash=null,valid_until=null,modified_at=clock_timestamp()
-where project=? and member=? and version=?
+update cw_member m set version=version+1,scope_id=?,profile=?::jsonb,secret_hash=null,valid_until=null,modified_at=clock_timestamp()
+where project=? and member=? and version=? and not retired
+and (? or (not exists(select 1 from cw_personal_key p where p.project=m.project and p.member=m.member)
+and not exists(select 1 from cw_space_grant g where g.project=m.project and g.review_member=m.member)))
 """,
                                     UUID.randomUUID(),
                                     json.write(profile),
                                     actor.project(),
                                     member,
-                                    version);
+                                    version,
+                                    profile.channel() == Channel.KEY);
             verify(changed);
         } catch (DuplicateKeyException e) {
             throw Fault.conflict("成员或企业身份映射已存在");
@@ -130,7 +133,7 @@ where project=? and member=? and version=?
                 db.update(
                         """
 update cw_member set version=version+1,scope_id=?,secret_hash=?,valid_until=?,modified_at=clock_timestamp()
-where project=? and member=? and version=?
+where project=? and member=? and version=? and not retired
 """,
                         UUID.randomUUID(),
                         Credential.digest(token),
@@ -150,7 +153,7 @@ where project=? and member=? and version=?
                         """
 update cw_member set version=version+1,scope_id=?,profile=jsonb_set(profile,'{enabled}','false'),
 secret_hash=null,valid_until=null,modified_at=clock_timestamp()
-where project=? and member=? and version=?
+where project=? and member=? and version=? and not retired
 """,
                         UUID.randomUUID(),
                         actor.project(),

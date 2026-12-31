@@ -525,9 +525,10 @@
     return box('id-flow',tenantSection,projectSection);
   }
 
-  const provider=u=>u.oidcSubject?'OIDC':u.ldapSubject?'LDAP':'本地密码';
+  const departure=offboardingUi({box,named,field,check,modal,button,request,refresh});
+  const provider=u=>u.scim?'SCIM · OIDC':u.oidcSubject?'OIDC':u.ldapSubject?'LDAP':'本地密码';
   const memberName=u=>named(u.displayName,u.username);
-  const accountOptions=()=>snapshot.accounts.filter(u=>!u.superAdmin).map(u=>[u.username,u.displayName+' · '+u.username]);
+  const accountOptions=()=>snapshot.accounts.filter(u=>!u.superAdmin&&!u.offboarded).map(u=>[u.username,u.displayName+' · '+u.username]);
   function editAccount(user){
     const idp=user?provider(user):'本地密码';
     const fields=[accountName('username',user?.username,!!user),displayName(user?.displayName),
@@ -578,22 +579,24 @@
   }
   function memberActions(user){
     if(user.username===snapshot.me.username)return badge('当前账号');
-    return actions(button('编辑',()=>editAccount(user)),
+    if(user.offboarded)return badge('权限已回收','id-off');
+    return actions(user.scim?null:button('编辑',()=>editAccount(user)),
       !user.superAdmin?button('授权',()=>grant(null,{username:user.username})):null,
       provider(user)==='本地密码'?button('重置密码',()=>resetAccount(user)):
         user.mfaEnabled?button('重置验证器',()=>confirmAction('重置验证器','请先通过独立渠道核对本人身份。重置将撤销此账号的会话。',
           '确认重置',()=>saveAdmin('reset',{username:user.username,version:user.version,clearMfa:true,password:null},'已重置验证器。'))):null,
-      button(user.enabled?'停用':'启用',()=>toggleAccount(user),user.enabled?'id-danger':''));
+      button(user.enabled?'停用':'启用',()=>toggleAccount(user),user.enabled?'id-danger':''),
+      button('离职回收',()=>departure.preview(user.username),'id-danger'));
   }
   function accounts(){
     const department=key=>snapshot.workspace.departments.find(d=>d.key===key)?.name||'未分配';
-    return section('平台成员','本页管理登录账号。项目令牌和业务系统的访问密钥仍在各项目的「访问权限」管理。',
+    return section('平台成员','临时停用只限制账号登录和工作台访问。离职回收会先展示受影响的权限和已核验的个人密钥，确认后执行。',
       filterList('个账号','搜索成员、部门或登录方式',snapshot.accounts,
         u=>[u.displayName,u.username,department(u.department),provider(u)],rows=>
           table(['成员','账号类型','登录方式','状态','操作'],rows.map(u=>[
             memberName(u),named(u.superAdmin?'超级管理员':'普通成员',department(u.department)),
             named(provider(u),u.mfaEnabled?'已绑定动态码':u.mustChangePassword?'待修改密码':'未绑定动态码'),
-            statusPill(u.enabled),memberActions(u)]))),primary('新增成员',()=>editAccount(),'plus'));
+            u.offboarded?badge('已离职','id-off'):statusPill(u.enabled),memberActions(u)]))),primary('新增成员',()=>editAccount(),'plus'));
   }
   function departments(){
     const {departments}=snapshot.workspace;
@@ -676,13 +679,15 @@
   }
   function assignments(){
     const w=snapshot.workspace;
+    const departed=new Set(snapshot.accounts.filter(a=>a.offboarded).map(a=>a.username));
     const project=key=>w.projects.find(p=>p.key===key)?.name||key;
     return box('id-flow',
       section('项目成员','以项目为单位分配角色。停用授权后成员将无法再以该角色进入项目。',
         filterList('条授权','搜索成员、项目或角色',w.grants,
           g=>[g.username,g.project,project(g.project),roleName(g)],rows=>
             table(['账号','项目','角色','状态','操作'],rows.map(g=>[g.username,named(project(g.project),g.project),
-              g.reviewMember?named(roleName(g),'已绑定 · '+g.reviewMember):roleName(g),statusPill(g.enabled),button('调整',()=>grant(g))]),'还没有项目授权','为普通成员指定项目与角色。')),
+              g.reviewMember?named(roleName(g),'已绑定 · '+g.reviewMember):roleName(g),statusPill(g.enabled),
+              departed.has(g.username)?badge('已离职','id-off'):button('调整',()=>grant(g))]),'还没有项目授权','为普通成员指定项目与角色。')),
         primary('分配项目角色',()=>grant(),'plus')),
       section('自定义角色','先确定应用、文档及工具范围，再将角色分配给成员。',
         table(['角色','项目','基础角色','并发上限','操作'],w.roles.map(r=>[named(r.name,r.key),
@@ -732,11 +737,12 @@
   }
   function personal(){
     const me=snapshot.me;
-    const ext=!!(me.ldapSubject||me.oidcSubject);
+    const ext=!!(me.ldapSubject||me.oidcSubject||me.scim);
     return box('id-flow',
       section('登录方式','请勿将登录密码、验证码或验证器密钥用于项目 API。',
         box('id-settings',
           box('id-between',named(me.displayName,me.username),badge(provider(me))),
+          me.superAdmin?null:departure.binding(snapshot.workspace.projects),
           box('id-between',named('登录密码',ext?'由企业身份服务管理。':'修改密码会撤销其他设备上的会话。'),
             !ext?button('修改密码',changePassword):null),
           box('id-between',named('验证器动态码',!status.mfaAvailable?

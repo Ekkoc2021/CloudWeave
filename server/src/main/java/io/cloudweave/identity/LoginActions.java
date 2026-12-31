@@ -46,6 +46,8 @@ class LoginActions {
     <T> T transaction(Supplier<T> work) {
         try {
             return tx.execute(s -> work.get());
+        } catch (org.springframework.dao.PessimisticLockingFailureException concurrent) {
+            throw Fault.conflict("身份变更冲突，请刷新后重新确认");
         } catch (DataIntegrityViolationException conflict) {
             throw Fault.conflict("标识、绑定或修订冲突，请刷新后核对");
         }
@@ -55,6 +57,9 @@ class LoginActions {
         try {
             return transaction(
                     () -> {
+                        if (user.superAdmin()
+                                && java.util.Set.of("ACCOUNT", "RESET", "OFFBOARD")
+                                        .contains(action)) sessions.guardLeadership();
                         sessions.guard(user);
                         T result = work.get();
                         events.add(user.username(), action, target, true);

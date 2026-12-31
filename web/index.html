@@ -41,6 +41,9 @@
 <script defer src="/guided.js"></script>
 <script defer src="/onboarding.js"></script>
 <link rel="stylesheet" href="/identity.css">
+<link rel="stylesheet" href="/operations.css">
+<script defer src="/operations.js"></script>
+<script defer src="/offboarding.js"></script>
 <script defer src="/identity.js"></script>
 </head>
 <body>
@@ -80,6 +83,10 @@
 <button id="toggleNav" aria-label="切换导航" aria-expanded="false" data-icon="menu"></button>
 <span class="workspaceName" data-icon="box" id="project"></span>
 <span class="crumbSlash">/</span><b id="crumb"></b>
+<button id="opsOpen" hidden type="button" aria-label="待办与消息" aria-haspopup="dialog" title="待办与消息">
+  <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10a6 6 0 1 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7m4 10q2 2 4 0M12 2v2"/></svg>
+  <span>待办与消息</span><b id="opsUnread" hidden></b>
+</button>
 <button class="topReview admin" data-go="reviews" data-icon="check">审批中心</button>
 </div>
 <main>
@@ -126,7 +133,9 @@
 <button type="button" id="blindOpen" hidden>本机盲评工作台</button>
 </section>
 <section id="reviews" hidden>
-<div class="row spaceHead"><h1>审批中心</h1><button data-go="reviews" data-icon="reload">刷新</button></div>
+<div class="row spaceHead"><h1>审批中心</h1><div class="actions">
+<button id="opsQueue" type="button" data-icon="reviews" aria-haspopup="dialog">统一待办</button>
+<button data-go="reviews" data-icon="reload">刷新</button></div></div>
 <div class="row reviewChoices">
 <div id="reviewTabs" class="segmented"><button type="button" data-tab="enroll">工具准入</button><button type="button" data-tab="call">调用待审</button><button type="button" data-tab="history">调用记录</button><button type="button" data-tab="work">工作流审批</button><button type="button" data-tab="log">工具审批记录</button></div>
 <button id="resumeEdit" type="button" hidden data-icon="arrow">返回当前配置</button></div>

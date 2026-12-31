@@ -22,7 +22,9 @@ class LoginAccounts {
             boolean mfaEnabled,
             boolean mustChangePassword,
             String oidcSubject,
-            String ldapSubject) {}
+            String ldapSubject,
+            boolean offboarded,
+            boolean scim) {}
 
     record Update(
             String username,
@@ -51,7 +53,9 @@ class LoginAccounts {
                             r.getString("mfa_secret") != null,
                             r.getBoolean("must_change"),
                             r.getString("oidc_subject"),
-                            r.getString("ldap_subject"));
+                            r.getString("ldap_subject"),
+                            r.getBoolean("offboarded"),
+                            r.getObject("scim_id") != null);
 
     private final JdbcTemplate db;
     private final LoginPolicy policy;
@@ -134,6 +138,13 @@ values(?,?,?,?,?,?,?,?,?)
                     ldap);
         } else {
             Account old = get(name);
+            if (old.offboarded()) throw Fault.conflict("已离职账号不能恢复，请为新员工创建新账号");
+            if (old.scim()
+                    && (!Objects.equals(old.displayName(), display)
+                            || !Objects.equals(old.department(), dept)))
+                throw Fault.conflict("目录托管账号仅允许变更启用状态");
+            if (old.enabled() && old.superAdmin() && (!a.enabled() || !a.superAdmin()))
+                requireAnotherAdmin(name);
             if (hasPassword(a.password())
                     || !Objects.equals(old.oidcSubject(), oidc)
                     || !Objects.equals(old.ldapSubject(), ldap))
@@ -143,7 +154,7 @@ values(?,?,?,?,?,?,?,?,?)
                             """
 update cw_account set display_name=?,department=?,super_admin=?,enabled=?,
    oidc_subject=?,ldap_subject=?,version=version+1
-where username=? and version=?
+where username=? and version=? and not offboarded
 """,
                             display,
                             dept,
@@ -155,6 +166,15 @@ where username=? and version=?
                             a.version()));
             revoke(name);
         }
+    }
+
+    void requireAnotherAdmin(String name) {
+        if (!Boolean.TRUE.equals(
+                db.queryForObject(
+                        "select exists(select 1 from cw_account where username<>? and enabled and"
+                            + " super_admin)",
+                        Boolean.class,
+                        name))) throw Fault.conflict("至少保留一个启用的超级管理员");
     }
 
     private boolean hasPassword(String password) {
@@ -181,7 +201,7 @@ where username=? and version=?
                         update cw_account set password_hash=?,must_change=?,
                           mfa_secret=case when ? then null else mfa_secret end,
                           mfa_step=case when ? then null else mfa_step end,version=version+1
-                        where username=? and version=?
+                        where username=? and version=? and not offboarded
                         """,
                         external ? null : policy.encode(r.password(), name),
                         !external,
@@ -227,7 +247,7 @@ values(?,?,?,?) on conflict do nothing
                         db.update(
                                 """
 update cw_account set department=?,display_name=?,version=version+1
-where ldap_subject=? and (department is distinct from ? or display_name<>?)
+where ldap_subject=? and not offboarded and (department is distinct from ? or display_name<>?)
 """,
                                 dept,
                                 display,

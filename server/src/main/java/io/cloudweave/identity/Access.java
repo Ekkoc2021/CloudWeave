@@ -65,7 +65,7 @@ public class Access {
                 .collect(java.util.stream.Collectors.toSet());
     }
 
-    boolean reserved(String project, String user) {
+    public boolean reserved(String project, String user) {
         return configured.values().stream()
                 .anyMatch(a -> a.project().equals(project) && a.user().equals(user));
     }

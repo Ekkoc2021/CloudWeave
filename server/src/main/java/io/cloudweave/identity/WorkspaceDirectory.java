@@ -255,6 +255,13 @@ on conflict (project) do nothing
             throw Fault.invalid("请选择平台账号");
         if (g.role() == null || !Set.of("OWNER", "ADMIN", "DEVELOPER", "VIEWER").contains(g.role()))
             Json.key(g.role());
+        if (g.enabled()
+                && db.queryForList(
+                                "select username from cw_account where username=? and not"
+                                    + " offboarded for share",
+                                String.class,
+                                g.username())
+                        .isEmpty()) throw Fault.conflict("账号不存在或已离职");
         lockProject(project);
         // Only proof of both credentials can create a link, never a submitted grant field.
         if (g.reviewMember() != null

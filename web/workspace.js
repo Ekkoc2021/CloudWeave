@@ -370,6 +370,22 @@ const reviewDesk=(()=>{
     tab=next;el('reviewFilter').value='';
     return go('reviews');
   }
+  // Match the exact server identifier, even when several approvals concern the same Agent.
+  async function locate(type,key){
+    if(running)throw Error('请等待本轮结束或停止运行后再进入审批中心。');
+    if(type!=='TOOL'&&!me.admin)throw Error('当前账号无此审批权限。');
+    const target={TOOL:'call',FLOW:'work',MCP:'enroll'}[type];
+    if(!target)throw Error('无法定位该类型的审批。');
+    const visit=navigation+1;
+    await choose(target);
+    if(visit!==navigation||tab!==target)return;
+    const index=rows.findIndex(row=>(type==='MCP'?row.alias:type==='FLOW'?row.execution.id:row.id)===key);
+    const card=index<0?null:el('reviewRows').children[index];
+    if(!card){notify('该事项已变化或不再待你审批，请核对最新状态。');return;}
+    card.tabIndex=-1;
+    card.focus({preventScroll:true});
+    card.scrollIntoView({block:'center'});
+  }
   for(const b of el('reviewTabs').children)listen(b,'click',()=>choose(b.dataset.tab));
   el('reviewFilter').onchange=draw;
   listen(el('editorReview'),'click',()=>choose('enroll'));
@@ -385,7 +401,7 @@ const reviewDesk=(()=>{
       if(!el('capabilities').hidden)capabilityTab(false);
     }
   });
-  return {load};
+  return {load,locate};
 })();
 
 // A transport preference is independent of the model provider's streaming capability.

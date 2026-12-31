@@ -92,6 +92,10 @@ final class LoginPolicy {
                 && StandardCharsets.UTF_8.newEncoder().canEncode(s);
     }
 
+    String retirementHash() {
+        return dummy;
+    }
+
     boolean matches(String password, String hash) {
         boolean ok = acceptable(password);
         return encoder.matches(ok ? password : "unavailable", hash == null ? dummy : hash)
