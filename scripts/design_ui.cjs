@@ -96,6 +96,12 @@ const {resolve}=require('node:path');
     await votes.nth(0).selectOption('5');
     assert.ok(await votes.nth(4).isDisabled());
     assert.match(await page.locator('#extra .proof').innerText(),/4.5 分/);
+    await page.evaluate(()=>{location.hash='carrier'});
+    for(const label of ['仍需要业务状态回执','按拒绝负例核对零调用','隔离批次分别验收'])await step(label);
+    assert.match(await page.locator('#extra .proof').innerText(),/成立 3 项/);
+    await step('重新练习');
+    await step('允许合并放行');
+    assert.match(await page.locator('#extra .proof').innerText(),/成立 0 项/);
     // EXTRA UI
     assert.deepEqual(faults,[]);
     console.log('PASS',keys.length,'chapters × four widths, route, navigation, search, offline');

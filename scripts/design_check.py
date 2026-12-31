@@ -170,6 +170,14 @@ def gate():
     assert len(fields) == 20 and all(x in guide for x in fields), fields
     verify_database(html)
     verify_routes(html)
+    sessions = json.loads(read(DOC.parent/"verification/learning-practice.json"))["sessions"]
+    tickets = sessions["final"]["approvals"]
+    assert [(a["approval"],a["run"],a["returned"],a["state"]) for a in tickets] == [
+        ("fd2afc14","375475c9",1,"USED"),("df2c0859",None,0,"REJECTED")]
+    assert all(a["revision"] == 3 and a["separate_actor"] for a in tickets)
+    jobs = {x["job"]: (x["mode"], x["task"], x["live_runs"]) for k in ("final","career")
+            for x in sessions[k]["jobs"]}
+    assert jobs["8596719c"] == ("LIVE",0,3) and jobs["1818bccd"] == ("REPLAY",1,0)
     # EXTRA CHECKS
     print("PASS", len(sections(html)), "stages", sum(len(x["items"]) for x in sections(html)),
           "chapters", len(refs), "source targets")
