@@ -3,6 +3,7 @@
   'use strict';
   const hosted = new Set([
     "/learn/learn.html",
+    "/learn/outcomes.html",
     "/learn/interview.html",
     "/learn/trace-lab.html",
     "/learn/identity-lab.html",

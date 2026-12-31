@@ -123,6 +123,12 @@ details{border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer
 </section>
 <section id="board" hidden>
 <div class="kicker">02　/　WHITEBOARD</div><h2>把权限与执行画到同一条链上</h2>
+<div class="box"><b>先画发布，再画运行</b>
+<p>先在纸上画两条线，标出交汇点。下面九块只校验首次执行的依赖，编辑和发布用这张对照图复核。</p>
+<details><summary>画完后核对发布和执行的连接处</summary>
+<p>管理员 → 保存草稿（revision）→ Catalog.stage 固化快照 → 门禁 → 激活发布。保存草稿时不替换当前发布。</p>
+<p>业务后端 → 看本轮命中的发布版本（releaseId）→ 权限与幂等核验 → 运行入队（runId）→ Worker → 模型 ⇄ 授权工具 → 事件和终态。断线按 runId 与 seq 恢复。</p>
+<p>画一条从发布快照指向运行记录的线。运行锁定命中版本。追加一笔新发布，检查你能否解释在途请求为什么不会随草稿变化。</p></details></div>
 <p>西区坐席要查合成工单 WO-21。假设该工具必须先经独立审批，本题只走首次申请成功的路径。把九个模块放进白板，推演谁依赖谁。</p>
 <div class="split spaced">
 <div class="stack"><div><h3>候选模块</h3><p class="hint">点选加入白板。可上下调整，也能移回候选区。</p></div>
@@ -160,7 +166,13 @@ details{border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer
 <div class="row foot"><a href="guide.html#decisions">复习技术选型 ↗</a><a href="#capacity">去容量推算 →</a></div>
 </section>
 <section id="capacity" hidden>
-<div class="kicker">05　/　CAPACITY PLANNING</div><h2>这套配置能支撑多少坐席？</h2>
+<div class="kicker">05　/　CAPACITY PLANNING</div>
+<h2>平均有多少笔请求还没结束？</h2>
+<div class="box"><p>在稳定、统计边界一致的系统里，Little 定律给出平均在途数 L = 到达率 λ × 平均停留时间 W。时间从提交算到结束时，排队也要计入。单位统一为秒。不要代入 P99。</p>
+<div class="row"><label>平均到达量（次/秒）<input id="arrival" type="number" min="0" max="1000000" step="any" value="8"></label>
+<label>平均耗时（秒）<input id="elapsedMean" type="number" min="0.001" max="86400" step="any" value="1.5"></label>
+<button type="button" id="inflight">核算在途数</button></div><output id="inflightResult" aria-live="polite"></output>
+<p class="hint">这里估计的是请求数。下方算活跃坐席数，另受每席调用频次、模型配额和预留比例限制。两者都不能单独确定安全并发上限。</p></div><h2>这套配置能支撑多少坐席？</h2>
 <p>下面是同一应用包的两次一小时压测。两个本机副本、12 路闭环并发、合成模型和只读工具。每轮统计完整运行，P99 只取成功样本。</p>
 <div class="table spaced" tabindex="0" role="region" aria-label="压测基线，窄屏可左右滚动">
 <table><thead><tr><th>模型夹具</th><th>成功</th><th>失败</th><th>耗时 / 秒</th><th>完成 / 秒</th><th>P99 / ms</th></tr></thead><tbody id="baselines"></tbody></table></div>
@@ -185,7 +197,7 @@ details{border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer
 <div class="row foot"><a href="quality-center.html#load">看 120 个原始窗口 ↗</a><a href="#story">去项目表达 →</a></div>
 </section>
 <section id="story" hidden>
-<div class="kicker">06　/　PRACTICE PITCH</div><h2>用 90 秒讲一段可核验的项目经历</h2>
+<div class="kicker">06　/　PRACTICE PITCH</div><h2>用 120 秒讲一段可核验的项目经历</h2>
 <p>从自己实际做过的部分开始。只读过报告就说“我复盘了”，亲自跑过实验再说“我复现了”。这组记录来自隔离演练，没有投产或客户收益证据。</p>
 <form class="stack spaced story" id="speechForm" autocomplete="off">
 <label>我做了什么<select id="role"><option>我阅读并复盘了</option><option>我在本地复现了</option><option>我参与设计并实现了</option></select></label>
@@ -199,6 +211,10 @@ details{border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer
 <div class="feedback" id="storyFeedback" role="status"></div>
 <div id="pitch" class="stack" hidden><div class="box" id="speech"></div>
 <div class="row"><span class="num clock" id="pitchTime">00:00</span><div class="controls"><button type="button" id="pitchToggle">开始口述</button><button type="button" id="pitchEnd">结束并复盘</button></div></div>
+<details><summary>脱稿后，独立回答两轮数字追问</summary>
+<p><b>追问一</b>　四题通过能否证明客户问题都能答对？给出样本来源、分母、负对照与未验证范围。</p>
+<p><b>追问二</b>　为什么 P99 相差 504 毫秒？哪一类请求没有进入时延统计？你怎么复算？</p>
+<details><summary>说完再对照证据</summary><p><a href="quality-center.html#live">四道合成题</a>使用真实模型，故意失败的负对照另计。<a href="quality-center.html#load">两轮 12 路合成长压</a>分别合并 60 个窗口内全部成功耗时，取第 99 百分位，2963 − 2459 = 504 ms。失败单列，不能平均各分钟 P99。</p></details></details>
 <div id="pitchReview" class="feedback" role="status"></div>
 </div>
 </form>
@@ -274,7 +290,16 @@ function stopwatch(output,toggle,startLabel,target){
   return {pause,reset,seconds};
 }
 const timer=stopwatch('time','timer','开始计时',60);
-const pitchTimer=stopwatch('pitchTime','pitchToggle','开始口述',90);
+const loadFields=[$('arrival'),$('elapsedMean')];
+for(const field of loadFields)field.oninput=()=>{$('inflightResult').textContent='';};
+$('inflight').onclick=()=>{
+  if(loadFields.some(f=>!f.value||!f.validity.valid)){
+    $('inflightResult').textContent='到达量需在 0–1000000 之间，耗时需在 0.001–86400 秒之间。';return;
+  }
+  const [rate,mean]=loadFields.map(f=>f.valueAsNumber);
+  $('inflightResult').textContent=rate+' × '+mean+' = '+Number((rate*mean).toPrecision(10))+' 个平均在途请求。';
+};
+const pitchTimer=stopwatch('pitchTime','pitchToggle','开始口述',120);
 function pause(){timer.pause();pitchTimer.pause();}
 function showPage(){
   pause();
@@ -734,7 +759,7 @@ $('speechForm').onsubmit=e=>{
   const risk=/(已在生产上线|已在全公司上线|万名真实用户|百分百准确|保证零故障|准确率\s*100%)/.test([business,choice,boundary].join(' '));
   $('speech').textContent=parts.join('\n\n');
   $('pitch').hidden=false;
-  feedback('storyFeedback',risk?'请核对此处可能越界的表述':'提纲已准备好 · 试讲 90 秒',
+  feedback('storyFeedback',risk?'请核对此处可能越界的表述':'提纲已准备好 · 试讲 120 秒',
     (risk?'检测到可能暗示真实上线或绝对效果的措辞。若引用反例，口述时说清楚前提。':'')+'这里只检查结构与少量风险词，不自动验证事实。当前提纲约 '+parts.join('').length+' 字。',risk);
   $('pitch').scrollIntoView({block:'nearest'});
 };
@@ -742,7 +767,7 @@ $('pitchEnd').onclick=()=>{
   pitchTimer.pause();
   const sec=pitchTimer.seconds();
   if(!sec)return feedback('pitchReview','先点击开始口述','至少计时 1 秒后再结束，独立讲完更有价值。',true);
-  const advice=sec>90?'删去工具清单，保留关键取舍与数据。':sec<45?'补上一个反例、一个替代方案和证据来源。':'再试一遍，明确哪些贡献由你亲自完成。';
+  const advice=sec>120?'删去工具清单，保留关键取舍与数据。':sec<45?'补上一个反例、一个替代方案和证据来源。':'再试一遍，明确哪些贡献由你亲自完成。';
   feedback('pitchReview','本次口述 '+sec+' 秒',advice+' 追问：如果明天真要上线，还缺谁的授权和哪些验收？');
   complete('story');
   pitchTimer.reset();

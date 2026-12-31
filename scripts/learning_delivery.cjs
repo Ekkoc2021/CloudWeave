@@ -5,15 +5,25 @@ const assert=require('node:assert/strict');
 const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {CW_TEST_URL:base,CW_CHROME:chrome,CW_SOAK}=process.env;
-const docs=['learn','trace-lab','interview','guide','quality-center','agent-api-delivery',
+const docs=['learn','outcomes','trace-lab','interview','guide','quality-center','agent-api-delivery',
   'billing-tail','telecom-preview','telecom-cases','evaluation-start','evaluation-scenarios',
   'identity-lab','identity-workspaces','identity-federation','telecom-identity','operations-lab'];
 
 async function trace(page){
-  const expected={ok:11,deny:2,cut:12};
+  const expected={ok:12,deny:2,cut:13};
   for(const [name,total] of Object.entries(expected)){
     await page.click('[data-case="'+name+'"]');
     assert.equal(await page.locator('#route button').count(),total);
+    const record=await page.innerText('#record');
+    const key=record.match(/幂等键 ([^ ]+)/)[1];
+    assert.match(key,/^[a-zA-Z0-9._-]{8,128}$/);
+    assert.ok((await page.innerText('#evidence')).includes(key));
+    if(name!=='deny'){
+      const seq=await page.locator('#route button').evaluateAll(nodes=>nodes.map(x=>x.dataset.step));
+      assert.deepEqual(seq.slice(6,11),['generation','tool.search','choose','tool','quality']);
+      assert.match(record,/runId 为 [a-f0-9-]{36}/);
+      assert.match(record,/seq 1/);
+    }
     for(let i=0;i<total;i++){
       await page.locator('#route button').nth(i).click();
       assert.match(await page.innerText('#method'),/\.java → /);
@@ -46,7 +56,7 @@ async function verify(browser){
   await page.goto(location);
   await trace(page);
   assert.deepEqual(issues,[]);
-  console.log('PASS file edition, normal/denied/interrupted paths, 25 decisions, four viewport sizes');
+  console.log('PASS file edition, normal/denied/interrupted paths, 27 decisions, four viewport sizes');
   if(!base)return;
   assert.ok(CW_SOAK==='isolated'&&/^http:\/\/127\.0\.0\.1:\d+$/.test(base));
   const get=suffix=>fetch(base+suffix,{redirect:'error'});
@@ -124,7 +134,7 @@ async function verify(browser){
     if(name==='trace-lab')await trace(page);
   }
   assert.deepEqual(issues,[]);
-  console.log('PASS 16 hosted lessons, isolated page policies, no credentials or external requests, repository references');
+  console.log('PASS 17 hosted lessons, isolated page policies, no credentials or external requests, repository references');
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:chrome,headless:true});

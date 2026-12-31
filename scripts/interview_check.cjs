@@ -100,6 +100,15 @@ async function check(browser) {
   }
 
   await go('capacity');
+  await by('inflight').click();
+  assert.match(await text('inflightResult'),/12 个平均在途/);
+  await by('arrival').fill('6');
+  assert.equal(await text('inflightResult'),'');
+  await by('inflight').click();
+  assert.match(await text('inflightResult'),/9 个平均在途/);
+  await by('elapsedMean').fill('0');
+  await by('inflight').click();
+  assert.match(await text('inflightResult'),/耗时需/);
   for(const [i,data] of [before,after].entries()){
     const cells=await by('baselines').locator('tr').nth(i).locator('td').allTextContents();
     const {success,p99}=data.summary;

@@ -35,18 +35,21 @@ li+li{margin-top:9px}ol{padding-left:22px}footer{padding:0 0 46px}#detail{scroll
 </head>
 <body><header><div class="wrap">
 <nav><b>CloudWeave　/　运行实训</b><a href="learn.html">学习门户 ↗</a></nav>
-<h1>一张专线工单，为什么要问两次模型？</h1>
+<h1>一次业务查单，为什么要问三次模型？</h1>
 <p>从 Java 后端熟悉的 Controller 出发，沿一笔请求走到队列、模型和工具。每一步都要做判断，选错可立即重试。</p>
 </div></header>
 <main class="wrap">
-<section class="panel">
+<section class="panel" style="overflow-wrap:anywhere">
 <div class="row"><h2>选择演练现场</h2><small>合成案例 · 离线推演 · 不会调用模型或写工单</small></div>
 <div class="actions" id="scenes">
 <button data-case="ok" aria-pressed="true">正常查询</button><button data-case="deny" aria-pressed="false">区域越权</button><button data-case="cut" aria-pressed="false">网络断开</button>
 </div><p id="scenario"></p>
+<details open><summary>练习单 · 对照请求和回执</summary>
+<p id="record"></p>
+<p>这里只给合成标识与部分事件。步骤号表示讲解顺序，seq 是这次运行的事件序号。选择「网络断开」练习续读。真实请求从返回的运行对象取 runId，不能照抄示例编号。</p></details>
 </section>
 <div id="lane">
-<aside><strong>执行路径</strong><div id="route"></div><progress max="10" value="0" id="progress" aria-label="本场景答对题数"></progress>
+<aside><strong>执行路径</strong><div id="route"></div><progress max="12" value="0" id="progress" aria-label="本场景答对题数"></progress>
 <div id="score" role="status"></div></aside>
 <article id="detail"><div id="stage"></div>
 <h2 id="heading"></h2><p id="reason"></p><pre id="evidence"></pre>
@@ -72,25 +75,31 @@ li+li{margin-top:9px}ol{padding-left:22px}footer{padding:0 0 46px}#detail{scroll
 const byId=id=>document.getElementById(id);
 // Each decision keeps the symptom, implementation entry point and corrective explanation together.
 const nodes={
- admit:['提交请求','运行接口','业务后端代表受限坐席发起一笔操作。平台先核对身份和发布版本，运行号由服务端生成。','POST /v1/agents/line-helper/runs\nIdempotency-Key: demo-21','runtime/RunApi.java → create','从 create 追到 RunStore，找到请求和幂等标识在哪里一起参与判断。','双击提交后业务后端应该怎么做？',['原身份、原请求、原幂等键核对','第二次换一个新键'],0,'同一个业务操作复用原键。另起新键会被理解为另一笔业务。'],
+ admit:['提交请求','运行接口','业务后端代表受限坐席发起一笔操作。平台先核对身份和发布版本，运行号由服务端生成。','POST /v1/agents/line-helper/runs\nIdempotency-Key: {key}','runtime/RunApi.java → create','从 create 追到 RunStore，找到请求和幂等标识在哪里一起参与判断。','双击提交后业务后端应该怎么做？',['原身份、原请求、原幂等键核对','第二次换一个新键'],0,'同一个业务操作复用原键。另起新键会被理解为另一笔业务。'],
  auth:['对象授权','安全检查','工具要同时核对工单和区域。所有者登记规则，服务端逐个检查区域成员。','工单 WO-21 ✓\n区域 west ✓','tool/JointAccess.java → check','顺着联合授权的维度读取，检查对象范围与工具参数来源。','缺少工单授权时能否让模型自行决定？',['可以，指令里写清楚就行','不可以，必须由代码校验'],1,'提示词不能授予访问权限。'],
  deny:['阻断越权','安全检查','west 和 east 被放在同一个查询里。坐席有工单权限，缺少东区授权，必选工具不能执行。','/filter/regions/*\nwest ✓　east ×\n拒绝提交','tool/JointAccess.java → check','对照权限预演中的 JOINT_DENIED 和正式提交的拒绝结果。','能否把这次失败归因为向量模型不可用？',['不能，执行器尚未接到任务','可以，模型可能超时了'],0,'先确认是否真正创建了运行。这次失败发生在模型调用之前。'],
  approval:['审批与确认','身份分离','假设这次授权需要审批。业务操作员先申请，另一位授权人员复核，原操作员再用相同输入确认执行。','TOOL_APPROVAL_REQUIRED\n申请 → 独立复核 → 原人确认','tool/ToolApprovals.java → authorize','向上查 RunStore.admit，核对提交时如何重新验证调用条件。','审批通过后能直接改查另一张工单吗？',['可以沿用批准记录','不能，原票据限定了请求范围'],1,'审批结果和请求绑定。改变业务对象需要重新验证。'],
  queue:['等待调度','运行队列','运行先有身份和状态，执行器领取任务后才开始生成。排队久可能是工作线程忙，也可能是下游处理慢。','202 Accepted\nqueued → running','runtime/Worker.java → execute','先找 store.claim()，再看普通请求如何进入 runner.run。','排队明显变慢时，第一步做什么？',['增大模型最大输出','比较队列、在途数和执行时间'],1,'把排队与执行拆开，才能知道应该排查哪一段。'],
  'skill.match':['匹配技能','准备上下文','本例启用了技能路由。候选技能告诉模型如何处理抢修业务，模型仍要遵守授权边界。','prepare → 技能候选 → 专线抢修规范','skill/SemanticRouter.java → select','区分技能候选与工具候选。注意低分和降级规则。','Skill 能自行扩大可查工单的范围吗？',['可以，模型会参考规范','不能，实际权限由平台校验'],1,'技能提供业务规范。身份、权限和工具审批交给执行链路。'],
  retrieval:['检索资料','企业知识','先查合成抢修手册，找到“未确认恢复时刻不得承诺”的规则。手册描述流程，不能说明工单现在的状态。','知识库 → 抢修规范 §3\n引用 [1]　没有预计恢复时刻','knowledge/RetrievalEngine.java → search','从查询准备、召回和证据检查，到 RagMode 对不足证据的处理。','还需要查询工单吗？',['需要，工单状态来自业务系统','不用，手册足够推出当前状态'],0,'知识库给规则，工具提供当前事实。分清数据的新鲜度。'],
- generation:['第一次模型决策','Graph 条件边','模型建议查询工单。它提出调用并给出参数，工具执行前仍会核验。','prepare → generate\n建议调用 lookup_ticket','runtime/GraphRunner.java → generate','查看 generate 后的条件边和模式实现。只有需要继续的调用才进入下一轮。','模型输出工具名是否说明业务系统已经查询成功？',['是，屏幕上可以直接显示已派单','否，还要核查调用和返回'],1,'意图、尝试、回执是三件事。'],
+ generation:['第一次模型决策','Graph 条件边','本例开启动态发现，技能只匹配规范，不额外调用 load_skill。第一次生成时模型只看到 search_tools，先提出查找工具。','prepare → generate\n建议调用 search_tools','runtime/GraphRunner.java → generate','查看 generate 后的条件边和模式实现。只有需要继续的调用才进入下一轮。','模型输出工具名是否说明业务系统已经查询成功？',['是，屏幕上可以直接显示已派单','否，还要核查调用和返回'],1,'意图、尝试、回执是三件事。'],
  'tool.search':['发现工具','工具范围','应用启用了动态工具发现，候选集由授权与当前任务共同限定。检索命中不会自动执行。','搜索候选 → lookup_ticket\n范围限于这个应用可用的工具','tool/ToolCatalog.java → search','对照 allowed 与 search，区分可用工具、搜索命中和实际回调。','检索到工具后应该检查什么？',['调用对象与参数是否获准','相似度够高就能执行'],0,'相关性不足以证明有权执行。'],
- tool:['读取工单','受控工具','授权已核实，合成业务服务返回处理中，预计恢复时刻为空。执行器将这份结果交给下一轮生成。','工具查询 1 次\nstatus = PROCESSING\nrepairTime = null','tool/AgentMode.java → generate','沿 callback.call 看工具返回如何参与后续对话，留意工具调用上限。','为什么还要再问一次模型？',['为了再次调用同一工具','让模型依据回执组织用户能理解的回复'],1,'本例第二次生成负责表达结果，不等于执行了第二次业务操作。'],
- quality:['第二次生成与核验','输出检查','模型根据工单状态和手册写出回答。执行模式可以检查证据、必调工具及输出契约，有的应用还会配置质量评判。','generate → verify\n“工单正在处理中，暂未确认恢复时间。”','runtime/GraphRunner.java → verify','先看模式级 verify，再看 Execution.verifyOutput。简单 CHAT 可以复用节点直接执行。','如果生成了一个未经证实的完工时间呢？',['照常展示，事后再调整','拦住不合格的输出并排查证据规则'],1,'要在交付前核查证据。实际覆盖哪些规则取决于应用配置。'],
- cut:['流式连接断开','故障现场','工具读取已经成功，消费端收到第 7 帧后断开。它已经持有本轮运行号。','已知 runId\n最后确认序号 7\n连接中断','runtime/RunApi.java → stream','查看事件游标与聚合结果接口。接口断开并不等于后台运行取消。','下一次请求如何避免重复提交？',['携 Last-Event-ID: 7 读取原运行事件','换一个幂等键重新提交任务'],0,'以原身份从原运行续读，必要时查询结果。下游写操作还需独立幂等与回执。'],
- response:['核对终态','最终交付','检查唯一终态，展示允许的结果与引用。执行事件、最终回答和模型提供的思考内容分别受发布策略约束。','GET /v1/runs/{runId}/result\n终态 completed · 查询 1 次','runtime/RunOutput.java → result','查看不同通道的可见性与聚合过程。只有执行步骤可见时才可以读取对应诊断。','本例有两次生成和一次工具查询，应如何统计？',['两次独立工单办理','一次 Agent 运行，分别核对模型与工具次数'],1,'运行号关联整笔请求。模型尝试、工具回执、计费和终帧各自核对。']
+ choose:['第二次模型决策','Graph 回边','发现回调已返回。第二次绑定只暴露命中的工具，模型现在才能提出查询 WO-21。','search_tools 已完成 → 重新绑定\n建议调用 lookup_ticket','tool/ToolCatalog.java → bind','确认 search_tools 完成前后返回的回调列表。再看 AgentMode.generate 的调用次数上限。','如果本轮工具额度只有一次呢？',['搜索不占额度，可以查单','搜索已占一次，查单被拦截'],1,'这里按工具回调计数。要先发现再查询，至少需要两个名额。'],
+ tool:['读取工单','受控工具','授权已核实，合成业务服务返回处理中，预计恢复时刻为空。执行器将这份结果交给下一轮生成。','工具查询 1 次\nstatus = PROCESSING\nrepairTime = null','tool/AgentMode.java → generate','沿 callback.call 看工具返回如何参与后续对话，留意工具调用上限。','为什么还要再问一次模型？',['为了再次调用同一工具','让模型依据回执组织用户能理解的回复'],1,'第三次生成负责表达结果。两次工具回调中，只有一次读取了业务工单。'],
+ quality:['第三次生成与核验','输出检查','模型根据工单状态和手册写出回答。执行模式可以检查证据、必调工具及输出契约，有的应用还会配置质量评判。','generate → verify\n“工单正在处理中，暂未确认恢复时间。”','runtime/GraphRunner.java → verify','先看模式级 verify，再看 Execution.verifyOutput。简单 CHAT 可以复用节点直接执行。','如果生成了一个未经证实的完工时间呢？',['照常展示，事后再调整','拦住不合格的输出并排查证据规则'],1,'要在交付前核查证据。实际覆盖哪些规则取决于应用配置。'],
+ cut:['流式连接断开','故障现场','工具读取已经成功，消费端收到序号为 7 的事件后断开。它已经持有本轮运行号。','已知 runId\n最后确认序号 7\n连接中断','runtime/RunApi.java → stream','查看事件游标与聚合结果接口。接口断开并不等于后台运行取消。','下一次请求如何避免重复提交？',['携 Last-Event-ID: 7 读取原运行事件','换一个幂等键重新提交任务'],0,'以原身份从原运行续读，必要时查询结果。下游写操作还需独立幂等与回执。'],
+ response:['核对终态','最终交付','检查唯一终态，展示允许的结果与引用。执行事件、最终回答和模型提供的思考内容分别受发布策略约束。','GET /v1/runs/{runId}/result\n终态 completed · 查询 1 次','runtime/RunOutput.java → result','查看不同通道的可见性与聚合过程。只有执行步骤可见时才可以读取对应诊断。','本例先搜索工具再查单，应怎样统计？',['两次独立工单办理','一次 Agent 运行，分别核对模型与工具次数'],1,'本例正常路径为 1 次运行、3 次对话模型决策、2 次工具回调和 1 次业务查询。若直接暴露查单工具，成功路径可少一次决策和一次搜索回调。其他向量请求和重试另计。']
 };
-const normal=['admit','auth','approval','queue','skill.match','retrieval','generation','tool.search','tool','quality','response'];
+const normal=['admit','auth','approval','queue','skill.match','retrieval','generation','tool.search','choose','tool','quality','response'];
 const cases={
- ok:[normal,'西区坐席问“WO-21 什么时候能修好？” 以组合助手为例，观察一次有证据的查询。'],
+ ok:[normal,'西区坐席问“WO-21 什么时候能修好？” 本例用动态发现的组合助手，假设无模型重试、无额外评判。先估算需要几次模型决策。'],
  deny:[['admit','deny'],'把 east 混入请求，先判断是否应该生成运行记录。'],
  cut:[[...normal.slice(0,-1),'cut','response'],'工单服务已经返回，页面却断开了。如何在不重复查单的情况下拿回结果？']
+};
+const samples={
+ ok:{key:'demo-ok-021',run:'60000000-0000-4000-8000-000000000021'},
+ cut:{key:'demo-cut-021',run:'60000000-0000-4000-8000-000000000022'},
+ deny:{key:'demo-deny-021'}
 };
 let scene='ok',index=0;
 const solved={ok:new Set(),deny:new Set(),cut:new Set()};
@@ -108,6 +117,10 @@ function display(){
  const [order,description]=cases[scene],id=order[index];
  const [title,phase,reason,evidence,method,read,question,options,right,tip]=nodes[id];
  byId('scenario').textContent=description;
+ const {key:idem,run}=samples[scene];
+ byId('record').textContent='幂等键 '+idem+' · 已发布版本 v4（releaseId 为 60000000-0000-4000-9000-000000000004）。'+(run?
+   '确认执行获准后，runId 为 '+run+'。事件节选含 seq 1 入队，2 领取，7 为已消费位置，结束看 run.completed。':
+   '本题只练首次提交。请判断能否取得正式运行号。');
  document.querySelectorAll('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.case===scene)));
  byId('route').replaceChildren();
  order.forEach((key,i)=>{
@@ -118,7 +131,7 @@ function display(){
    if(index===i)b.setAttribute('aria-current','step');
    b.onclick=()=>{index=i;display();focusTask();};byId('route').append(b);
  });
- for(const [field,text] of Object.entries({heading:title,stage:phase,reason,evidence,method,read,question}))byId(field).textContent=text;
+ for(const [field,text] of Object.entries({heading:title,stage:phase,reason,evidence:evidence.replace("{key}",idem).replace("{runId}",run||""),method,read,question}))byId(field).textContent=text;
  byId('prev').disabled=index===0;
  byId('next').textContent=index===order.length-1?'换一个场景 →':'下一步 →';
  const feedback=byId('feedback');

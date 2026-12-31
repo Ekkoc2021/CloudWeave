@@ -35,7 +35,13 @@ function sources(){
     assert.match(l.source,/^[a-z]+\/[A-Za-z0-9]+\.java$/);
     assert.match(l.symbol,/^\w+$/);
     const source=readFileSync(resolve(root,'server/src/main/java/io/cloudweave',l.source),'utf8');
-    assert.match(source,new RegExp('^    (?:[\\w$<>?,.\\[\\]]+ )+'+l.symbol+'\\(','m'),l.source+' '+l.symbol);
+    // Restrict to the declared owner so another class in this file cannot mask a stale link.
+    const owner=l.owner||l.source.split('/')[1].slice(0,-5);
+    const type=owner.split('.').at(-1), indent=owner.includes('.')?'    ':'';
+    const start=source.search(new RegExp('^'+indent+'(?:(?:public|private|static|final|abstract|protected) )*(?:class|interface|enum|record) '+type+'\\b','m'));
+    assert.ok(start>=0,owner);
+    const region=source.slice(start).split(new RegExp('^'+indent+'}','m'))[0];
+    assert.match(region,new RegExp('^'+indent+'    (?:[\\w$<>?,.\\[\\]]+ )+'+l.symbol+'\\(','m'),l.source+' '+l.symbol);
     assert.equal(l.options.length,3);
     assert.equal(new Set(l.options).size,3);
     assert.ok(l.options[l.answer] && l.why && l.task && l.expected && l.hint);
@@ -88,12 +94,19 @@ async function checkDestinations(browser){
     const first=await portal.locator('.start-here a').evaluateAll(links=>links.map(a=>a.getAttribute('href')));
     assert.deepEqual(first,['trace-lab.html','telecom-identity.html#steps','identity-lab.html']);
     for(const href of first)await open(href);
+    for(const name of ['week','month','career']){
+      await portal.goto(url+'#'+name+'/1');
+      for(const id of ['exam','finalExam'])
+        assert.equal(await portal.locator('#'+id).getAttribute('href'),'outcomes.html#'+name);
+    }
     const scenarios=[22,5,26,13,33,14,19,7,31];
     const extensions=[];
     for(const [index,l] of lessons.entries()){
       const day=index+1;
       await portal.goto(url+'#career/'+day);
       await portal.waitForFunction(t=>document.getElementById('topic').textContent===t,l.title);
+      if(day===6)assert.match(await portal.innerText('#symbol'),/ApiOutput\.View\.negotiate/);
+      if(day===21)assert.match(await portal.innerText('#symbol'),/TicketOutbox\.resolve/);
       const href=await portal.locator('#link').getAttribute('href');
       assert.equal(href,l.href);
       await open(href);

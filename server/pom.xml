@@ -111,6 +111,7 @@
                 <targetPath>lessons</targetPath>
                 <includes>
                     <include>learn.html</include>
+                    <include>outcomes.html</include>
                     <include>interview.html</include>
                     <include>trace-lab.html</include>
                     <include>identity-lab.html</include>
