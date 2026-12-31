@@ -16,6 +16,7 @@ import java.util.*;
 
 /** All mutating methods join the caller's transaction. Tenant and identity come from the caller. */
 @Component
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.OPERATIONS)
 class InvocationStore {
     private final JdbcTemplate db;
     private final Json json;

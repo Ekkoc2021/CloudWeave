@@ -16,6 +16,7 @@ import java.util.List;
  * Age only advisory study summaries. Admission evidence and audit records have distinct lifetimes.
  */
 @RestController
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.EVAL)
 class StudyArchive {
     record Bucket(LocalDate month, int phase, String kind, long total, long passed) {}
 

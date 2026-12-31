@@ -29,12 +29,18 @@ public final class SemanticRouter {
     private final CircuitBreaker breaker;
     private final LaunchRules rules;
 
+    private final org.springframework.jdbc.core.JdbcTemplate db;
+
     public SemanticRouter(
             ModelDirectory models,
             InferenceMeter meter,
             Identities identities,
             CircuitBreaker breaker,
-            LaunchRules rules) {
+            LaunchRules rules,
+            org.springframework.jdbc.core.JdbcTemplate db,
+            io.cloudweave.cluster.ClusterRedis redis) {
+        this.db = db;
+        if (redis.vectors()) cache.enable(new SharedVectors(redis));
         this.models = models;
         this.meter = meter;
         this.identities = identities;
@@ -106,8 +112,11 @@ public final class SemanticRouter {
             DiscoveryPlan plan,
             List<String> texts,
             Runnable check) {
-        var space =
-                new CandidateVectors.Namespace(a.project(), plan.embeddingRef(), target.profile());
+        // Read through the primary before touching either tier. A stale computation can only
+        // finish under its old epoch, including the in-process single-flight key.
+        var epoch = db.query("select epoch from cw_cache_revision where project=?",
+                (rs, n) -> rs.getObject(1, java.util.UUID.class), a.project()).stream().findFirst().orElse(null);
+        var space = new CandidateVectors.Namespace(a.project(), plan.embeddingRef(), target.profile(), epoch);
         return cache.get(
                 space,
                 texts,

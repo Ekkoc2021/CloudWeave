@@ -22,6 +22,7 @@ import java.util.*;
 
 /** Claim and finish in separate short transactions. A lost lease can only lead to a status read. */
 @Service
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.WORKFLOW)
 public class TicketOutbox {
     enum State {
         READY,

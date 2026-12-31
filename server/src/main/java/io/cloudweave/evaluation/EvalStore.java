@@ -25,8 +25,12 @@ class EvalStore {
     private final JdbcTemplate db;
     private final Json json;
 
-    EvalStore(JdbcTemplate db, Json json) {
+    private final io.cloudweave.cluster.JobOutbox outbox;
+
+    EvalStore(io.cloudweave.cluster.JobOutbox outbox,
+            JdbcTemplate db, Json json) {
         this.db = db;
+        this.outbox = outbox;
         this.json = json;
     }
 
@@ -208,6 +212,7 @@ values(?,?,?,?,?,?,?::jsonb,?,?,?,?,?,?,?,?,?)
                 judge,
                 total,
                 request.priority());
+        outbox.append(id, io.cloudweave.cluster.JobSignal.Kind.EVAL);
         return job(a, id, false);
     }
 

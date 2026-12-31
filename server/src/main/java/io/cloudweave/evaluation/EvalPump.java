@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * child ID. Workers on other instances skip locked batches.
  */
 @Component
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.EVAL)
 class EvalPump {
     private static final Logger LOG = LoggerFactory.getLogger(EvalPump.class);
     private final EvalEngine engine = new EvalEngine();
@@ -56,6 +57,11 @@ class EvalPump {
         this.audit = audit;
         this.enabled = enabled;
         this.live = live;
+    }
+
+    @org.springframework.context.event.EventListener
+    public void wake(io.cloudweave.cluster.JobSignal hint) {
+        if (hint.kind() == io.cloudweave.cluster.JobSignal.Kind.EVAL) tick();
     }
 
     @Scheduled(fixedDelayString = "${cw.evaluation.tick-ms:250}")

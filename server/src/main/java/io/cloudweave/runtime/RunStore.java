@@ -493,15 +493,25 @@ join cw_release v on v.id=r.release_id and v.project=r.project and v.agent_key=r
 
     @Transactional
     public Optional<Run.Task> claim() {
+        return claim(io.cloudweave.cluster.NodeRoles.Lane.ALL);
+    }
+
+    @Transactional
+    public Optional<Run.Task> claim(io.cloudweave.cluster.NodeRoles.Lane lane) {
+        String predicate = switch (lane) {
+            case ALL -> "";
+            case ONLINE -> "and not assessment";
+            case ASSESSMENT -> "and assessment";
+        };
         var next =
                 db
                         .query(
                                 """
 update cw_run set status='running',assessment_claimed=assessment,progress_at=clock_timestamp(),started_at=clock_timestamp() where id=(
    select id from cw_run where status='queued' and due_at>clock_timestamp() and (flow_id is null or cw_flow_active(flow_id))
-   order by created_at for update skip locked limit 1
+   %s order by created_at for update skip locked limit 1
 ) returning *
-""",
+""".formatted(predicate),
                                 (rs, n) ->
                                         new Run.Task(
                                                 map(rs, n),

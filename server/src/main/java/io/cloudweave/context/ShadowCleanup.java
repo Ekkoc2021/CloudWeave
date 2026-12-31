@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Persist intent before creating a remote session. Reconcile by ID, never replay a message. */
 @Component
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.OPERATIONS)
 class ShadowCleanup {
     private final JdbcTemplate db;
     private final VikingClient client;

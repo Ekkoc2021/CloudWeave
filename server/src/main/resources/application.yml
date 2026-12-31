@@ -17,7 +17,8 @@ spring:
     username: ${CW_DB_USER:cloudweave}
     password: ${CW_DB_PASSWORD}
     hikari:
-      maximum-pool-size: 14
+      maximum-pool-size: ${CW_DB_POOL:8}
+      minimum-idle: ${CW_DB_IDLE:1}
       connection-timeout: 4000
   jackson:
     deserialization:
@@ -36,6 +37,17 @@ management:
   endpoint.health.group.readiness.include: readinessState,db
   endpoint.health.group.liveness.include: livenessState
 cw:
+  node:
+    # Each member is assigned explicit responsibilities by the cluster deployment.
+    roles: ""
+    report: true
+  redis:
+    namespace: ${CW_CLUSTER_NAMESPACE:}
+    vectors: true
+    ingress-qps: 60
+  rocket:
+    enabled: true
+    prefix: ${CW_CLUSTER_NAMESPACE:}
   clients:
     - project: line-a
       client: console

@@ -21,6 +21,7 @@ import java.util.*;
 
 /** Aggregate authorized returns by source/hour, never by raw question or person. */
 @Service
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.INGEST)
 public class DocumentHeat {
     record Plan(
             @NotBlank @Size(max = 80) String cron,

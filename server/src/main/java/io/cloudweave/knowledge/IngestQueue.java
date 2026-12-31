@@ -14,6 +14,7 @@ import java.util.*;
 import java.util.concurrent.Semaphore;
 
 @Service
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.INGEST)
 class IngestQueue {
     record Receipt(UUID id, String state) {}
 
@@ -51,7 +52,9 @@ class IngestQueue {
     private final boolean enabled;
     private final io.cloudweave.production.Drain drain;
 
-    IngestQueue(
+    private final io.cloudweave.cluster.JobOutbox outbox;
+
+    IngestQueue(io.cloudweave.cluster.JobOutbox outbox,
             JdbcTemplate db,
             Knowledge knowledge,
             Identities identities,
@@ -62,6 +65,7 @@ class IngestQueue {
         this.enabled = enabled;
         this.drain = drain;
         this.db = db;
+        this.outbox = outbox;
         this.knowledge = knowledge;
         this.identities = identities;
         this.audit = audit;
@@ -115,6 +119,7 @@ values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,'QUEUED') on conflict do nothing
                         pdf,
                         data)
                 != 1) throw Fault.conflict("该文档已有任务");
+        outbox.append(id, io.cloudweave.cluster.JobSignal.Kind.INGEST);
         audit.record(a, "document.queued", id.toString());
         return new Receipt(id, "QUEUED");
     }
@@ -137,7 +142,12 @@ values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,'QUEUED') on conflict do nothing
                 a.project());
     }
 
-    @Scheduled(fixedDelay = 1000)
+    @org.springframework.context.event.EventListener
+    public void wake(io.cloudweave.cluster.JobSignal hint) {
+        if (hint.kind() == io.cloudweave.cluster.JobSignal.Kind.INGEST) poll();
+    }
+
+    @Scheduled(fixedDelayString = "${cw.ingest-poll-ms:1000}")
     public void poll() {
         if (!enabled || !drain.accepting()) return;
         db.update(

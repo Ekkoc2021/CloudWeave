@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 @RestController
 @RequestMapping("/admin/workflow-schedules")
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.WORKFLOW)
 public class FlowSchedules {
     public record Change(
             @PositiveOrZero long expectedVersion,

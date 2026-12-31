@@ -12,16 +12,23 @@ import java.util.function.Function;
  * monitor.
  */
 final class CandidateVectors {
-    record Namespace(String project, String ref, ModelProfile profile) {}
+    record Namespace(String project, String ref, ModelProfile profile, UUID epoch) {
+        Namespace(String project, String ref, ModelProfile profile) {
+            this(project, ref, profile, null);
+        }
+    }
 
     private record Key(Namespace space, String text) {}
 
-    private final Map<Key, float[]> ready =
-            new LinkedHashMap<>(256, .75f, true) {
-                protected boolean removeEldestEntry(Map.Entry<Key, float[]> e) {
-                    return size() > 512;
-                }
-            };
+    private final com.github.benmanes.caffeine.cache.Cache<Key, float[]> ready =
+            com.github.benmanes.caffeine.cache.Caffeine.newBuilder()
+                    .maximumSize(512).expireAfterWrite(java.time.Duration.ofMinutes(10)).build();
+    private SharedVectors shared;
+
+    void enable(SharedVectors shared) {
+        this.shared = shared;
+    }
+
     private final Map<Key, CompletableFuture<float[]>> pending = new HashMap<>();
 
     Map<String, float[]> get(
@@ -35,7 +42,7 @@ final class CandidateVectors {
         synchronized (this) {
             for (String text : new LinkedHashSet<>(texts)) {
                 var key = new Key(space, text);
-                float[] hit = ready.get(key);
+                float[] hit = ready.getIfPresent(key);
                 if (hit != null) {
                     result.put(text, hit);
                     continue;
@@ -54,14 +61,17 @@ final class CandidateVectors {
         try {
             for (int i = 0; i < keys.size(); i += batch) {
                 var part = keys.subList(i, Math.min(keys.size(), i + batch));
-                var vectors = load.apply(part.stream().map(Key::text).toList());
+                var batchTexts = part.stream().map(Key::text).toList();
+                var batchResult = shared == null ? new SharedVectors.Batch(load.apply(batchTexts), true)
+                        : shared.resolve(space, batchTexts, load);
+                var vectors = batchResult.values();
                 if (vectors.size() != part.size())
                     throw new Fault(502, "EMBEDDING_REJECTED", "候选向量数量不符");
                 for (var v : vectors) SemanticRouter.cosine(v, v);
                 synchronized (this) {
                     for (int j = 0; j < part.size(); j++) {
                         var key = part.get(j);
-                        ready.put(key, vectors.get(j));
+                        if (batchResult.cacheable()) ready.put(key, vectors.get(j));
                         pending.remove(key).complete(vectors.get(j));
                     }
                 }

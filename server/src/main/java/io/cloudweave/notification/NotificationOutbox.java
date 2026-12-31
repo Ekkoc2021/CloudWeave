@@ -21,6 +21,7 @@ import java.util.concurrent.TimeUnit;
  * One atomic SQL statement claims a lease, another conditionally completes it. No lock spans HTTP.
  */
 @Component
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.OPERATIONS)
 final class NotificationOutbox {
     record Attempt(
             long id,

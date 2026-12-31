@@ -12,6 +12,7 @@ import java.util.*;
 
 /** Exact rolling reads within the existing project or billing transaction. */
 @Component
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.OPERATIONS)
 public final class QuotaWindows {
     public enum Mode {
         DIRECT,

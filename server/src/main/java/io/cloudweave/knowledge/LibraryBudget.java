@@ -16,6 +16,7 @@ import java.util.*;
  * actual split parts. The project ledger still accounts for provider work.
  */
 @Service
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.INGEST)
 public class LibraryBudget {
     private final ProjectRules locks;
     private final LaunchRules rules;

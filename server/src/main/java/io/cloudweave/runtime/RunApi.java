@@ -26,6 +26,7 @@ public class RunApi {
     private final int progressPollMs;
     private final int inlineLimit;
     private final RunSignals signals;
+    private final io.cloudweave.cluster.ClusterRedis edge;
 
     private final io.cloudweave.governance.Admission admission;
 
@@ -37,6 +38,7 @@ public class RunApi {
             io.cloudweave.governance.Admission admission,
             Gateway gateway,
             RunSignals signals,
+            io.cloudweave.cluster.ClusterRedis edge,
             @org.springframework.beans.factory.annotation.Value("${cw.events.progress-ms:240}")
                     int progressPollMs,
             @org.springframework.beans.factory.annotation.Value("${cw.events.inline-limit:16}")
@@ -44,6 +46,7 @@ public class RunApi {
         if (inlineLimit < 0 || inlineLimit > 32)
             throw new IllegalArgumentException("cw.events.inline-limit 应在 0–32 之间");
         this.inlineLimit = inlineLimit;
+        this.edge = edge;
         if (progressPollMs < 80 || progressPollMs > 240)
             throw new IllegalArgumentException("cw.events.progress-ms 必须为 80–240 毫秒");
         this.progressPollMs = progressPollMs;
@@ -74,6 +77,7 @@ public class RunApi {
     }
 
     private ResponseEntity<Run> submit(Actor a, String key, String idem, Run.Input input) {
+        edge.enter(a.project());
         Run run;
         try {
             run = key == null ? gateway.create(a, idem, input) : store.create(a, key, idem, input);
@@ -94,6 +98,7 @@ public class RunApi {
             @Valid @RequestBody Run.Input input,
             HttpServletResponse response)
             throws IOException {
+        edge.enter(actor.project());
         RunStore.Invocation submission;
         try {
             submission = store.invoke(actor, key, idem, input, stream);

@@ -13,6 +13,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** Lock the routing policy before its tasks. A tick only writes local notification records. */
 @Component
 @ConditionalOnProperty(name = "cw.worker-enabled", matchIfMissing = true)
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.OPERATIONS)
 class InboxWorker {
     private final JdbcTemplate db;
     private final TransactionTemplate tx;

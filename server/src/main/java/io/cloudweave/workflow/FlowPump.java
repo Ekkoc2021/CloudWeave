@@ -18,6 +18,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @Component
 @ConditionalOnProperty(name = "cw.worker-enabled", havingValue = "true", matchIfMissing = true)
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.WORKFLOW)
 public final class FlowPump {
     private static final Logger LOG = LoggerFactory.getLogger(FlowPump.class);
     private final FlowStore store;

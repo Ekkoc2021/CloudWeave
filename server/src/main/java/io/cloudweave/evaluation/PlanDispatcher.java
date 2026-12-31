@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * One slot or completion per transaction. Actual model calls stay in the existing evaluation queue.
  */
 @Component
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.EVAL)
 class PlanDispatcher {
     private final ContinuousEvaluation plans;
     private final EvaluationService service;

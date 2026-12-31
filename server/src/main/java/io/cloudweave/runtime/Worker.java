@@ -1,6 +1,7 @@
 package io.cloudweave.runtime;
 
 import io.cloudweave.catalog.Catalog;
+import io.cloudweave.cluster.NodeRoles;
 import io.cloudweave.common.Fault;
 import io.cloudweave.identity.Identities;
 
@@ -16,6 +17,7 @@ import java.util.*;
 import java.util.concurrent.*;
 
 @Component
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.RUN)
 public class Worker {
     private static final Logger log = LoggerFactory.getLogger(Worker.class);
     private final Map<UUID, Thread> threads = new ConcurrentHashMap<>();
@@ -27,12 +29,14 @@ public class Worker {
     private final RunStore store;
     private final Catalog catalog;
     private final boolean enabled;
+    private final NodeRoles.Lane lane;
     private final boolean metrics;
     private final boolean immediate;
     private final io.cloudweave.production.Drain drain;
     private final io.cloudweave.governance.ProjectRules rules;
 
     Worker(
+            NodeRoles nodes,
             GraphRunner runner,
             QualityJudge judge,
             Identities access,
@@ -53,7 +57,8 @@ public class Worker {
         this.catalog = catalog;
         this.rules = rules;
         this.immediate = immediate;
-        this.enabled = enabled;
+        this.enabled = enabled && nodes.has(NodeRoles.Role.RUN);
+        this.lane = nodes.lane();
         this.capacity = new Semaphore(workers);
     }
 
@@ -84,7 +89,7 @@ public class Worker {
         }
         boolean accepted = false;
         try {
-            var task = store.claim();
+            var task = lane == NodeRoles.Lane.ALL ? store.claim() : store.claim(lane);
             if (task.isEmpty()) return false;
             pool.execute(() -> execute(task.get()));
             accepted = true;

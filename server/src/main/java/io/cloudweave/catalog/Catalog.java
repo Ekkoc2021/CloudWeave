@@ -15,6 +15,7 @@ public class Catalog {
     private final JdbcTemplate db;
     private final Json json;
     private final PublishedSpecs publishedSpecs;
+    private final io.cloudweave.cluster.ClusterRedis redis;
     private final Audit audit;
     private final List<ReleaseCheck> checks;
     private final ToolInputContract toolInputs;
@@ -66,7 +67,9 @@ public class Catalog {
             io.cloudweave.knowledge.RetrievalPlans retrieval,
             io.cloudweave.context.MemoryPlans memory,
             DeploymentGuard deployments,
-            ReleasePolicy releasePolicy) {
+            ReleasePolicy releasePolicy,
+            io.cloudweave.cluster.ClusterRedis redis) {
+        this.redis = redis;
         this.deployments = deployments;
         this.releasePolicy = releasePolicy;
         this.memory = memory;
@@ -312,7 +315,9 @@ not exists (
                 : "a.active_id is not null";
         String sql =
                 """
-select r.id,r.spec, %s from cw_agent a join cw_release r using(project,agent_key)
+select r.id, encode(sha256(convert_to(r.spec::text, 'UTF8')), 'hex'), %s, c.epoch
+from cw_agent a join cw_release r using(project,agent_key)
+left join cw_cache_revision c using(project)
 where project=? and agent_key=? and r.id=coalesce(?,a.active_id) and %s
 """
                         .formatted(admission ? ROUTE_ENABLED : "true", visible);
@@ -327,16 +332,18 @@ where project=? and agent_key=? and r.id=coalesce(?,a.active_id) and %s
                                     if (!r.getBoolean(3))
                                         throw new Fault(
                                                 409, "RESOURCE_DISABLED", "应用依赖的模型或容错策略已停用");
-                                    var release = r.getObject(1, UUID.class);
-                                    return new Published(
-                                            release,
-                                            publishedSpecs.decode(release, r.getString(2)));
+                                    return new PublishedSpecs.Stamp(actor.project(), r.getObject(1, UUID.class),
+                                            r.getObject(4, UUID.class), r.getString(2));
                                 },
                                 arguments)
                         .stream()
                         .findFirst()
                         .orElseThrow(Fault::missing);
-        return verify(actor, key, result);
+        var spec = publishedSpecs.resolve(result, redis, () -> db.query(
+                "select spec::text from cw_release where project=? and agent_key=? and id=?",
+                (rs, n) -> rs.getString(1), actor.project(), key, result.release())
+                .stream().findFirst().orElseThrow(Fault::missing));
+        return verify(actor, key, new Published(result.release(), spec));
     }
 
     /** Only use with a database row joined to the active agent and the run's pinned release. */

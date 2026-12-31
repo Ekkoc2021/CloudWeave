@@ -15,6 +15,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @Component
 @ConditionalOnProperty(name = "cw.evaluation.alerts-enabled", matchIfMissing = true)
+@io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.EVAL)
 class AlertScanner {
     private final AlertMonitoring monitor;
     private final Identities identities;
