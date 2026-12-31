@@ -66,12 +66,24 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "Admission.java": "server/src/main/java/io/cloudweave/governance/Admission.java",
  "AgentMode.java": "server/src/main/java/io/cloudweave/tool/AgentMode.java",
  "AgentSpec.java": "server/src/main/java/io/cloudweave/catalog/AgentSpec.java",
+ "AlertCases.java": "server/src/main/java/io/cloudweave/evaluation/AlertCases.java",
+ "AlertMonitoring.java": "server/src/main/java/io/cloudweave/evaluation/AlertMonitoring.java",
+ "AlertScanner.java": "server/src/main/java/io/cloudweave/evaluation/AlertScanner.java",
+ "AlertScoring.java": "server/src/main/java/io/cloudweave/evaluation/AlertScoring.java",
+ "AlertScoringTest.java": "server/src/test/java/io/cloudweave/evaluation/AlertScoringTest.java",
  "ApiOutput.java": "server/src/main/java/io/cloudweave/catalog/ApiOutput.java",
  "ApiOutputTest.java": "server/src/test/java/io/cloudweave/runtime/ApiOutputTest.java",
  "ArchiveRecall.java": "server/src/main/java/io/cloudweave/context/ArchiveRecall.java",
  "ArchiveRecallTest.java": "server/src/test/java/io/cloudweave/context/ArchiveRecallTest.java",
  "AtomicBilling.java": "server/src/main/java/io/cloudweave/governance/AtomicBilling.java",
  "Attempts.java": "server/src/main/java/io/cloudweave/resilience/Attempts.java",
+ "AttributionProbe.java": "server/src/main/java/io/cloudweave/evaluation/AttributionProbe.java",
+ "AttributionProbeTest.java": "server/src/test/java/io/cloudweave/evaluation/AttributionProbeTest.java",
+ "BehaviorEvaluator.java": "server/src/main/java/io/cloudweave/evaluation/BehaviorEvaluator.java",
+ "BlindReview.java": "server/src/main/java/io/cloudweave/evaluation/BlindReview.java",
+ "BlindScoring.java": "server/src/main/java/io/cloudweave/evaluation/BlindScoring.java",
+ "BlindScoringTest.java": "server/src/test/java/io/cloudweave/evaluation/BlindScoringTest.java",
+ "CalibrationStats.java": "server/src/main/java/io/cloudweave/evaluation/CalibrationStats.java",
  "CandidateQuery.java": "server/src/main/java/io/cloudweave/skill/CandidateQuery.java",
  "CandidateStore.java": "server/src/main/java/io/cloudweave/knowledge/CandidateStore.java",
  "Catalog.java": "server/src/main/java/io/cloudweave/catalog/Catalog.java",
@@ -85,9 +97,12 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "ContextAssembly.java": "server/src/main/java/io/cloudweave/context/ContextAssembly.java",
  "ContextWindow.java": "server/src/main/java/io/cloudweave/context/ContextWindow.java",
  "ContextWindowTest.java": "server/src/test/java/io/cloudweave/context/ContextWindowTest.java",
+ "ContinuousEvaluation.java": "server/src/main/java/io/cloudweave/evaluation/ContinuousEvaluation.java",
+ "ContinuousEvaluationTest.java": "server/src/test/java/io/cloudweave/evaluation/ContinuousEvaluationTest.java",
  "ContractSchema.java": "server/src/main/java/io/cloudweave/common/ContractSchema.java",
  "DashScopeReranker.java": "server/src/main/java/io/cloudweave/knowledge/DashScopeReranker.java",
  "Delegations.java": "server/src/main/java/io/cloudweave/identity/Delegations.java",
+ "DeploymentEvidence.java": "server/src/main/java/io/cloudweave/evaluation/DeploymentEvidence.java",
  "DeploymentGuard.java": "server/src/main/java/io/cloudweave/catalog/DeploymentGuard.java",
  "DiscoveryPlan.java": "server/src/main/java/io/cloudweave/catalog/DiscoveryPlan.java",
  "DocumentApi.java": "server/src/main/java/io/cloudweave/knowledge/DocumentApi.java",
@@ -100,18 +115,49 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "EnterpriseTokens.java": "server/src/main/java/io/cloudweave/identity/EnterpriseTokens.java",
  "EnterpriseTokensTest.java": "server/src/test/java/io/cloudweave/identity/EnterpriseTokensTest.java",
  "EnterpriseToolsTest.java": "server/src/test/java/io/cloudweave/tool/EnterpriseToolsTest.java",
+ "EvalCapture.java": "server/src/main/java/io/cloudweave/evaluation/EvalCapture.java",
+ "EvalDecisions.java": "server/src/main/java/io/cloudweave/evaluation/EvalDecisions.java",
+ "EvalDiagnosis.java": "server/src/main/java/io/cloudweave/evaluation/EvalDiagnosis.java",
+ "EvalEngine.java": "server/src/main/java/io/cloudweave/evaluation/EvalEngine.java",
+ "EvalEngineTest.java": "server/src/test/java/io/cloudweave/evaluation/EvalEngineTest.java",
+ "EvalInputs.java": "server/src/main/java/io/cloudweave/evaluation/EvalInputs.java",
+ "EvalInputsTest.java": "server/src/test/java/io/cloudweave/evaluation/EvalInputsTest.java",
+ "EvalPump.java": "server/src/main/java/io/cloudweave/evaluation/EvalPump.java",
+ "EvalReports.java": "server/src/main/java/io/cloudweave/evaluation/EvalReports.java",
+ "EvalReportsTest.java": "server/src/test/java/io/cloudweave/evaluation/EvalReportsTest.java",
+ "EvalStore.java": "server/src/main/java/io/cloudweave/evaluation/EvalStore.java",
+ "EvalTrends.java": "server/src/main/java/io/cloudweave/evaluation/EvalTrends.java",
+ "EvalTrendsTest.java": "server/src/test/java/io/cloudweave/evaluation/EvalTrendsTest.java",
+ "EvaluationApi.java": "server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java",
+ "EvaluationService.java": "server/src/main/java/io/cloudweave/evaluation/EvaluationService.java",
+ "EvidenceEvaluator.java": "server/src/main/java/io/cloudweave/evaluation/EvidenceEvaluator.java",
+ "EvidenceEvaluatorTest.java": "server/src/test/java/io/cloudweave/evaluation/EvidenceEvaluatorTest.java",
  "EvidenceGate.java": "server/src/main/java/io/cloudweave/knowledge/EvidenceGate.java",
  "EvidenceGateTest.java": "server/src/test/java/io/cloudweave/knowledge/EvidenceGateTest.java",
  "EvidenceLayout.java": "server/src/main/java/io/cloudweave/knowledge/EvidenceLayout.java",
  "Execution.java": "server/src/main/java/io/cloudweave/runtime/Execution.java",
  "ExecutionMode.java": "server/src/main/java/io/cloudweave/runtime/ExecutionMode.java",
  "Experience.java": "server/src/main/java/io/cloudweave/skill/Experience.java",
+ "ExternalCapture.java": "server/src/main/java/io/cloudweave/evaluation/ExternalCapture.java",
  "Fault.java": "server/src/main/java/io/cloudweave/common/Fault.java",
  "FederationBindingsTest.java": "server/src/test/java/io/cloudweave/identity/FederationBindingsTest.java",
  "FederationFlows.java": "server/src/main/java/io/cloudweave/identity/FederationFlows.java",
  "FederationFlowsTest.java": "server/src/test/java/io/cloudweave/identity/FederationFlowsTest.java",
  "FederationLdap.java": "server/src/main/java/io/cloudweave/identity/FederationLdap.java",
  "FederationOidc.java": "server/src/main/java/io/cloudweave/identity/FederationOidc.java",
+ "FlowApi.java": "server/src/main/java/io/cloudweave/workflow/FlowApi.java",
+ "FlowCatalog.java": "server/src/main/java/io/cloudweave/workflow/FlowCatalog.java",
+ "FlowDefinition.java": "server/src/main/java/io/cloudweave/workflow/FlowDefinition.java",
+ "FlowEffects.java": "server/src/main/java/io/cloudweave/workflow/FlowEffects.java",
+ "FlowGraph.java": "server/src/main/java/io/cloudweave/workflow/FlowGraph.java",
+ "FlowGraphTest.java": "server/src/test/java/io/cloudweave/workflow/FlowGraphTest.java",
+ "FlowModule.java": "server/src/main/java/io/cloudweave/evaluation/FlowModule.java",
+ "FlowModuleTest.java": "server/src/test/java/io/cloudweave/evaluation/FlowModuleTest.java",
+ "FlowPump.java": "server/src/main/java/io/cloudweave/workflow/FlowPump.java",
+ "FlowStore.java": "server/src/main/java/io/cloudweave/workflow/FlowStore.java",
+ "FlowTraceAudit.java": "server/src/main/java/io/cloudweave/evaluation/FlowTraceAudit.java",
+ "GradeMath.java": "server/src/main/java/io/cloudweave/evaluation/GradeMath.java",
+ "GradeMathTest.java": "server/src/test/java/io/cloudweave/evaluation/GradeMathTest.java",
  "GraphRunner.java": "server/src/main/java/io/cloudweave/runtime/GraphRunner.java",
  "HttpAttempt.java": "server/src/main/java/io/cloudweave/tool/HttpAttempt.java",
  "HttpToolApi.java": "server/src/main/java/io/cloudweave/tool/HttpToolApi.java",
@@ -130,6 +176,7 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "InvocationTest.java": "server/src/test/java/io/cloudweave/tool/InvocationTest.java",
  "JointAccess.java": "server/src/main/java/io/cloudweave/tool/JointAccess.java",
  "JointAccessTest.java": "server/src/test/java/io/cloudweave/tool/JointAccessTest.java",
+ "JudgeCalibrationModule.java": "server/src/main/java/io/cloudweave/evaluation/JudgeCalibrationModule.java",
  "Knowledge.java": "server/src/main/java/io/cloudweave/knowledge/Knowledge.java",
  "KnowledgeApi.java": "server/src/main/java/io/cloudweave/knowledge/KnowledgeApi.java",
  "KnowledgeTest.java": "server/src/test/java/io/cloudweave/knowledge/KnowledgeTest.java",
@@ -146,11 +193,14 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "McpContracts.java": "server/src/main/java/io/cloudweave/tool/McpContracts.java",
  "McpContractsTest.java": "server/src/test/java/io/cloudweave/tool/McpContractsTest.java",
  "McpDirectory.java": "server/src/main/java/io/cloudweave/tool/McpDirectory.java",
+ "McpEvaluator.java": "server/src/main/java/io/cloudweave/evaluation/McpEvaluator.java",
  "MemberDirectory.java": "server/src/main/java/io/cloudweave/identity/MemberDirectory.java",
  "MemberDirectoryTest.java": "server/src/test/java/io/cloudweave/identity/MemberDirectoryTest.java",
  "Memberships.java": "server/src/main/java/io/cloudweave/identity/Memberships.java",
+ "MemoryEvaluator.java": "server/src/main/java/io/cloudweave/evaluation/MemoryEvaluator.java",
  "MemoryGateTest.java": "server/src/test/java/io/cloudweave/context/MemoryGateTest.java",
  "MemoryGuard.java": "server/src/main/java/io/cloudweave/context/MemoryGuard.java",
+ "MemoryLifecycleModule.java": "server/src/main/java/io/cloudweave/evaluation/MemoryLifecycleModule.java",
  "MemoryLifecycleModuleTest.java": "server/src/test/java/io/cloudweave/evaluation/MemoryLifecycleModuleTest.java",
  "MessageApi.java": "server/src/main/java/io/cloudweave/notification/MessageApi.java",
  "ModelDirectory.java": "server/src/main/java/io/cloudweave/model/ModelDirectory.java",
@@ -166,24 +216,36 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "OffboardingApi.java": "server/src/main/java/io/cloudweave/identity/OffboardingApi.java",
  "OffboardingTest.java": "server/src/test/java/io/cloudweave/identity/OffboardingTest.java",
  "OpenApiTools.java": "server/src/main/java/io/cloudweave/tool/OpenApiTools.java",
+ "OptimizationModule.java": "server/src/main/java/io/cloudweave/evaluation/OptimizationModule.java",
+ "OptimizationModuleTest.java": "server/src/test/java/io/cloudweave/evaluation/OptimizationModuleTest.java",
+ "OutcomeEvaluator.java": "server/src/main/java/io/cloudweave/evaluation/OutcomeEvaluator.java",
  "PersonalEntries.java": "server/src/main/java/io/cloudweave/context/PersonalEntries.java",
  "PersonalMemory.java": "server/src/main/java/io/cloudweave/context/PersonalMemory.java",
  "PersonalRecall.java": "server/src/main/java/io/cloudweave/context/PersonalRecall.java",
+ "PlanDispatcher.java": "server/src/main/java/io/cloudweave/evaluation/PlanDispatcher.java",
  "PlatformTest.java": "server/src/test/java/io/cloudweave/PlatformTest.java",
  "PolicyTest.java": "server/src/test/java/io/cloudweave/model/PolicyTest.java",
+ "ProbeService.java": "server/src/main/java/io/cloudweave/evaluation/ProbeService.java",
  "ProjectRules.java": "server/src/main/java/io/cloudweave/governance/ProjectRules.java",
  "ProviderErrors.java": "server/src/main/java/io/cloudweave/model/ProviderErrors.java",
  "PublishedSpecs.java": "server/src/main/java/io/cloudweave/catalog/PublishedSpecs.java",
+ "QualityControlTest.java": "server/src/test/java/io/cloudweave/evaluation/QualityControlTest.java",
  "Quota.java": "server/src/main/java/io/cloudweave/governance/Quota.java",
  "QuotaWindows.java": "server/src/main/java/io/cloudweave/governance/QuotaWindows.java",
  "QuotaWindowsTest.java": "server/src/test/java/io/cloudweave/governance/QuotaWindowsTest.java",
+ "RagEvaluator.java": "server/src/main/java/io/cloudweave/evaluation/RagEvaluator.java",
  "RagMode.java": "server/src/main/java/io/cloudweave/knowledge/RagMode.java",
  "Ranking.java": "server/src/main/java/io/cloudweave/knowledge/Ranking.java",
  "ReadOnlyMcp.java": "server/src/main/java/io/cloudweave/tool/ReadOnlyMcp.java",
  "RecipientGate.java": "server/src/main/java/io/cloudweave/notification/RecipientGate.java",
  "Registry.java": "server/src/main/java/io/cloudweave/registry/Registry.java",
+ "RegressionApi.java": "server/src/main/java/io/cloudweave/evaluation/RegressionApi.java",
  "RegressionGate.java": "server/src/main/java/io/cloudweave/evaluation/RegressionGate.java",
+ "RegressionGateTest.java": "server/src/test/java/io/cloudweave/evaluation/RegressionGateTest.java",
+ "RegressionRules.java": "server/src/main/java/io/cloudweave/evaluation/RegressionRules.java",
+ "ReleaseAdmission.java": "server/src/main/java/io/cloudweave/evaluation/ReleaseAdmission.java",
  "ReleasePolicy.java": "server/src/main/java/io/cloudweave/catalog/ReleasePolicy.java",
+ "ReleasePolicyTest.java": "server/src/test/java/io/cloudweave/catalog/ReleasePolicyTest.java",
  "RequiredToolTest.java": "server/src/test/java/io/cloudweave/runtime/RequiredToolTest.java",
  "Reranker.java": "server/src/main/java/io/cloudweave/knowledge/Reranker.java",
  "ResiliencePolicy.java": "server/src/main/java/io/cloudweave/resilience/ResiliencePolicy.java",
@@ -193,6 +255,7 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "ReviewerLinkApi.java": "server/src/main/java/io/cloudweave/identity/ReviewerLinkApi.java",
  "ReviewerRoleTest.java": "server/src/test/java/io/cloudweave/identity/ReviewerRoleTest.java",
  "Rights.java": "server/src/main/java/io/cloudweave/identity/Rights.java",
+ "RubricTest.java": "server/src/test/java/io/cloudweave/evaluation/RubricTest.java",
  "Run.java": "server/src/main/java/io/cloudweave/runtime/Run.java",
  "RunApi.java": "server/src/main/java/io/cloudweave/runtime/RunApi.java",
  "RunOutput.java": "server/src/main/java/io/cloudweave/runtime/RunOutput.java",
@@ -216,9 +279,14 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "SpringModels.java": "server/src/main/java/io/cloudweave/model/SpringModels.java",
  "SqlContext.java": "server/src/main/java/io/cloudweave/context/SqlContext.java",
  "StudioSpec.java": "server/src/main/java/io/cloudweave/catalog/StudioSpec.java",
+ "StudyArchive.java": "server/src/main/java/io/cloudweave/evaluation/StudyArchive.java",
+ "StudyArchiveTest.java": "server/src/test/java/io/cloudweave/evaluation/StudyArchiveTest.java",
+ "StudyService.java": "server/src/main/java/io/cloudweave/evaluation/StudyService.java",
  "TaskNotices.java": "server/src/main/java/io/cloudweave/operations/TaskNotices.java",
  "TextIndex.java": "server/src/main/java/io/cloudweave/knowledge/TextIndex.java",
  "ThinkingChatTest.java": "server/src/test/java/io/cloudweave/model/ThinkingChatTest.java",
+ "TicketOutbox.java": "server/src/main/java/io/cloudweave/workflow/TicketOutbox.java",
+ "TicketSafetyTest.java": "server/src/test/java/io/cloudweave/workflow/TicketSafetyTest.java",
  "ToolApprovalApi.java": "server/src/main/java/io/cloudweave/tool/ToolApprovalApi.java",
  "ToolApprovals.java": "server/src/main/java/io/cloudweave/tool/ToolApprovals.java",
  "ToolCallbacks.java": "server/src/main/java/io/cloudweave/tool/ToolCallbacks.java",
@@ -226,6 +294,7 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "ToolDispatch.java": "server/src/main/java/io/cloudweave/tool/ToolDispatch.java",
  "WindowAudit.java": "server/src/main/java/io/cloudweave/governance/WindowAudit.java",
  "Worker.java": "server/src/main/java/io/cloudweave/runtime/Worker.java",
+ "Workflows.java": "server/src/main/java/io/cloudweave/workflow/Workflows.java",
  "WorkspaceAccess.java": "server/src/main/java/io/cloudweave/identity/WorkspaceAccess.java",
  "WorkspaceDirectory.java": "server/src/main/java/io/cloudweave/identity/WorkspaceDirectory.java",
  "WorkspaceDirectoryTest.java": "server/src/test/java/io/cloudweave/identity/WorkspaceDirectoryTest.java",
@@ -242,10 +311,27 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "cw_daily_cost": "server/src/main/resources/db/migration/V10__governance.sql",
  "cw_delegation": "server/src/main/resources/db/migration/V6__project_access.sql",
  "cw_deployment": "server/src/main/resources/db/migration/V31__deployment_guard.sql",
+ "cw_dispatch": "server/src/main/resources/db/migration/V15__business.sql",
+ "cw_dispatch_decision": "server/src/main/resources/db/migration/V16__personal_memory.sql",
  "cw_duty_log": "server/src/main/resources/db/migration/V40__operations_inbox.sql",
  "cw_duty_policy": "server/src/main/resources/db/migration/V40__operations_inbox.sql",
+ "cw_eval_alert": "server/src/main/resources/db/migration/V29__evaluation_alerts.sql",
+ "cw_eval_alert_action": "server/src/main/resources/db/migration/V29__evaluation_alerts.sql",
+ "cw_eval_alert_rule": "server/src/main/resources/db/migration/V29__evaluation_alerts.sql",
+ "cw_eval_alert_seen": "server/src/main/resources/db/migration/V29__evaluation_alerts.sql",
+ "cw_eval_ballot": "server/src/main/resources/db/migration/V27__blind_review.sql",
+ "cw_eval_blind": "server/src/main/resources/db/migration/V27__blind_review.sql",
+ "cw_eval_job": "server/src/main/resources/db/migration/V24__evaluation_center.sql",
+ "cw_eval_month": "server/src/main/resources/db/migration/V30__study_retention.sql",
+ "cw_eval_plan": "server/src/main/resources/db/migration/V26__continuous_evaluation.sql",
+ "cw_eval_probe": "server/src/main/resources/db/migration/V28__model_probe.sql",
+ "cw_eval_review": "server/src/main/resources/db/migration/V24__evaluation_center.sql",
+ "cw_eval_sample": "server/src/main/resources/db/migration/V24__evaluation_center.sql",
+ "cw_eval_study": "server/src/main/resources/db/migration/V25__evaluation_studies.sql",
+ "cw_eval_suite": "server/src/main/resources/db/migration/V24__evaluation_center.sql",
  "cw_event": "server/src/main/resources/db/migration/V2__runs.sql",
  "cw_flow": "server/src/main/resources/db/migration/V12__workflows.sql",
+ "cw_flow_effect": "server/src/main/resources/db/migration/V13__production.sql",
  "cw_flow_point": "server/src/main/resources/db/migration/V12__workflows.sql",
  "cw_identity_log": "server/src/main/resources/db/migration/V35__console_login.sql",
  "cw_inbox_task": "server/src/main/resources/db/migration/V40__operations_inbox.sql",
@@ -15368,6 +15454,1781 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  ]
 }
 </script>
+<script type="application/json" data-stage>
+{
+ "no": 81,
+ "title": "工作流与评测",
+ "items": [
+  {
+   "id": "flow-definition",
+   "title": "把业务分支编译成可执行的图",
+   "lead": "用户说“专线故障”，应交给专线应用分析，普通套餐问题走另一条路。图把下一步由谁做、能读哪份数据写成发布时可审查的合同。模型负责生成答案，节点间的跳转由程序控制。",
+   "flow": [
+    [
+     "提交版本",
+     "发布配置携带 expectedRevision"
+    ],
+    [
+     "逐路径走查",
+     "检查环、出口与输入是否处处有值"
+    ],
+    [
+     "固定依赖",
+     "记录每个应用的发布 ID 和字段"
+    ],
+    [
+     "编译图",
+     "入口按游标选择节点，节点返回出口"
+    ],
+    [
+     "保存计划",
+     "在同一事务更新资源头和历史版本"
+    ]
+   ],
+   "blocks": [
+    [
+     "从一个 if 开始读",
+     "在 FlowGraphTest.realGraphRoutesAndResumesAtCursor 中，choose 读取 input，以 CONTAINS 匹配“专线”。命中到 line，再由 format 将结果嵌进“答复 {value}”。不命中到 other，随后结束。ROUTE 还支持相等和前缀判断。把输入改成“我问的不是专线”，它依然会命中，这个路由只看字符串。"
+    ],
+    [
+     "发布前先证明数据可读",
+     "PUT /admin/workflows/{key} 由 FlowApi.publish 接收。启用时 FlowCatalog.publish 调用 FlowDefinition.check，递归 walk 分别维护已到达节点集合 reached 和当前路径 path。前者用来查孤岛，后者用于查环和未赋值的输入。两支汇合时，要逐条路径验证。若 other 也可由 choose 直达，other 就不能无条件读取 line 的答案。每条到 END 的路径至少要执行一个应用任务。"
+    ],
+    [
+     "限定可编排的范围",
+     "接口校验最多 16 个节点，整图共 1 至 8 个应用任务，单个并行组 2 至 5 个任务，必须写明分工独立性和合并规则。整次工作流的超时上限由 timeoutSeconds 配置，允许 5 至 604800 秒。参考资料里的主管动态拆分任务适合探索式协作，这里的 PARALLEL 在发布时已经列好任务。需要重复修订的业务要在这张无环图以外处理。"
+    ],
+    [
+     "为什么要存应用版本",
+     "发布方法逐个解析应用，把应用名到发布 UUID、允许的输入字段一起封进 Plan，总计最多 32 个不同字段。Registry.save 按预期版本更新 cw_resource，配置保存在 cw_resource_version。执行时 FlowCatalog.resolve 用固定版本重新检查权限，已发布计划不会自动改用新版应用。停用资源或收回访问权仍可能阻止旧流程继续。"
+    ],
+    [
+     "Alibaba Graph 负责哪部分",
+     "FlowGraph.compile 建立 StateGraph。START 先到 entry，entry 按 path 选择当前游标。每个节点调用 Frame.visit，返回 next、match 或 stop。stop 结束这一次图调用，业务状态仍可能是 RUNNING。最多缓存 64 份已编译图，每次 advance 都创建新的 Frame，避免并发请求共享业务数据。"
+    ]
+   ],
+   "table": [
+    [
+     "输入引用",
+     "取值位置",
+     "容易出错的地方"
+    ],
+    [
+     "input",
+     "本次工作流的原始消息",
+     "经过格式化仍指向原文"
+    ],
+    [
+     "last",
+     "最近已完成节点的内容",
+     "没有已完成节点时取原文"
+    ],
+    [
+     "line",
+     "指定节点已保存的输出",
+     "任何绕开 line 的前置路径都会让校验失败"
+    ]
+   ],
+   "source": [
+    "FlowApi.java#publish",
+    "FlowCatalog.java#publish",
+    "FlowDefinition.java#walk",
+    "FlowGraph.java#compile",
+    "Registry.java#save",
+    "FlowGraphTest.java"
+   ],
+   "tables": [
+    "cw_resource",
+    "cw_resource_version"
+   ],
+   "refs": [
+    "Stage4-设计详解-——-从单-Agent-到工作流编排.md",
+    "Stage4：Java实战.md"
+   ],
+   "lab": [
+    "在 FlowGraphTest 复现专线与套餐两条路径，再让 other 的 input 固定为 line，保留 choose 直接进入 other 的出口。",
+    "正常图第一次运行分别停在 line 和 other，给专线分支传入 ok 后得到“答复 ok”。错误图在 def.check() 抛出 Fault，尚未调用应用。"
+   ],
+   "ask": [
+    "整张图只做一次拓扑排序，能保证输入都存在吗？",
+    "拓扑先后只说明依赖顺序。只在某条分支写入的值，在另一条路径可能缺失。这里按路径验证，代价是重复遍历汇合后的节点，图规模有明确上限。"
+   ],
+   "branches": [
+    [
+     "包含“专线”",
+     "line → format → END"
+    ],
+    [
+     "其余消息",
+     "other → END"
+    ],
+    [
+     "缺值或出现回边",
+     "发布校验失败"
+    ]
+   ]
+  },
+  {
+   "id": "flow-resume",
+   "extra": "parallel",
+   "title": "从数据库恢复并行任务与人工检查点",
+   "lead": "两个应用分别看账单和线路，第一份结果已返回，服务刚好重启。恢复时要知道哪些任务已经提交、还差谁的答案、谁有资格继续。先查流程主行，再查当前节点的子任务和已完成节点。",
+   "flow": [
+    [
+     "创建实例",
+     "同一调用方按幂等键领取流程 ID"
+    ],
+    [
+     "抢占一行",
+     "短事务锁定可推进的流程"
+    ],
+    [
+     "还原输入",
+     "原文加按序保存的节点输出"
+    ],
+    [
+     "派发或汇聚",
+     "同事务派出全部任务，按槽位收齐"
+    ],
+    [
+     "人工决定",
+     "重新验证身份、期限与 epoch"
+    ],
+    [
+     "继续执行",
+     "写检查点，推进游标或进入终态"
+    ]
+   ],
+   "blocks": [
+    [
+     "两个容易混用的号码",
+     "POST /v1/workflows/{key}/runs?revision=… 接收 Idempotency-Key 和 Run.Input。Workflows.start 在事务中调用 submit，拒绝外部会话 ID，锁定项目并检查身份。FlowStore.previous 按项目、客户端、用户、流程键和幂等键查旧请求。输入和版本都相同才复用，换版本或换输入会冲突。revision 标识流程设计版本，epoch 是同一次执行每推进一步增加的并发版本。"
+    ],
+    [
+     "一次轮询做多少事",
+     "FlowPump.poll 默认间隔 200 毫秒，每次最多处理 6 行，各自一个 TransactionTemplate 事务。FlowStore.next 用 FOR NO KEY UPDATE SKIP LOCKED 跳过其他工作线程已锁住的行。advance 重查超时、来源可见性和身份，按 seq 取出 cw_flow_point。Frame 将原文放到 input，再依序回填各节点的输出和 last。Stage4 参考例子把检查点存到 Redis，CloudWeave 用 PostgreSQL 保存进度。这里的快照恢复在这里对应这些业务记录，重启无需保留线程栈。"
+    ],
+    [
+     "提交一组任务，等待整组答案",
+     "Frame.visit 首次遇到应用便返回 RUNNING。当前事务写入已走过的节点、移动游标，再按配置顺序调用 RunStore.child。唯一索引 cw_child_once 约束流程、节点、槽号。任何一次预留失败都会回滚这一轮派发。异常处理用新事务锁行，仍在活动中且 epoch 未变才标记 FAILED，避免覆盖别人已完成的推进。这里的回滚限于本轮数据库写入。"
+    ],
+    [
+     "第二次进入同一节点",
+     "任务执行和图推进分开。FlowPump 重新查询当前节点子任务，只要仍有 queued 或 running 就等待。全部结束后任一未完成则终止流程。没有任何任务记录也会报错，避免重复派发。完整答案按 flow_slot 排序，LINES 逐行合并，NUMBERED 标出序号和应用，UNIQUE 保留首次出现顺序。节点完整输入输出超过 16000 个 Java 字符单元时抛 FLOW_SIZE。"
+    ],
+    [
+     "谁能按继续键",
+     "CHECKPOINT 产生 PAUSED，由原调用方 RESUME。APPROVAL 交给符合角色要求的其他管理成员，且重新校验可读对象。Workflows.decide 在事务里锁主行，检查动作、epoch、有效期和可见性。拒绝要写理由，接受会记录材料与意见，推进至 READY 或 COMPLETED。审批的有效截止时间取流程截止和审批截止中较早者，轮询不会给等待者续期。"
+    ]
+   ],
+   "table": [
+    [
+     "观察到的记录",
+     "可做的判断",
+     "下一步"
+    ],
+    [
+     "READY，游标 fan",
+     "当前节点尚待推进",
+     "恢复已完成节点并派发"
+    ],
+    [
+     "RUNNING，槽 0 已完成、槽 1 运行中",
+     "汇聚条件尚未满足",
+     "等待槽 1，无需重跑槽 0"
+    ],
+    [
+     "PAUSED，epoch 为 4",
+     "本人可以请求恢复",
+     "提交 RESUME 和 4，旧版本重放失败"
+    ],
+    [
+     "APPROVAL，申请人也有管理权",
+     "仍须独立审批",
+     "换合资格的其他人操作"
+    ]
+   ],
+   "source": [
+    "Workflows.java#start",
+    "FlowStore.java#next",
+    "FlowPump.java#advance",
+    "FlowGraph.java#advance",
+    "RunStore.java#child",
+    "Workflows.java#decide",
+    "FlowGraphTest.java"
+   ],
+   "tables": [
+    "cw_flow",
+    "cw_flow_point",
+    "cw_run"
+   ],
+   "refs": [
+    "Stage4-设计详解-——-从单-Agent-到工作流编排.md",
+    "Stage4：扩展面试题库.md"
+   ],
+   "lab": [
+    "先读 FlowGraphTest.stableUniqueAndIncompleteBarrier，给两个槽分别传 b、a，再只传一个答案。在隔离项目另建带 CHECKPOINT 的实例，记录暂停时的 epoch，用相同版本提交两次 RESUME。",
+    "合并保持 b、a 的顺序，缺一份抛 Fault。两次恢复只有首次成功，第二次冲突。数据库同一节点只有一条已完成记录。图单测覆盖汇聚，重复提交需要数据库演练。"
+   ],
+   "ask": [
+    "进程恰好在提交之后崩溃，为什么还能恢复？",
+    "游标更新、节点记录和本轮子任务在同一事务提交。下次读取 RUNNING 就查询已派发任务，唯一索引阻止槽位重复。这保证了本地派发记录的一致性，外部业务写入还要另外处理。"
+   ],
+   "branches": [
+    [
+     "仍有活跃子任务",
+     "等待后再次读取"
+    ],
+    [
+     "全部成功且数量齐全",
+     "按槽号归并后推进"
+    ],
+    [
+     "子任务失败或记录丢失",
+     "停止，保留失败原因"
+    ]
+   ]
+  },
+  {
+   "id": "dispatch-compensation",
+   "title": "已批准的工单为什么还要核对和补偿",
+   "lead": "负责人批准派发 WO-101，工单系统已接收，响应却在途中丢失。直接重发可能触发第二次执行。这里将审批结果和远端交付分别记账，无法判断时只查状态，确认已执行后才允许申请补偿。",
+   "flow": [
+    [
+     "审批",
+     "固定工单号和预期版本，要求审批意见"
+    ],
+    [
+     "本地提交",
+     "写动作与 READY 派单记录"
+    ],
+    [
+     "领取任务",
+     "增加版本，预留 15 秒处理时间"
+    ],
+    [
+     "事务外请求",
+     "按状态选择 APPLY、STATUS 或 UNDO"
+    ],
+    [
+     "条件回写",
+     "仅当前版本可以更新结果"
+    ],
+    [
+     "核实或撤销",
+     "未知先核对，已执行才可申请补偿"
+    ]
+   ],
+   "blocks": [
+    [
+     "先把副作用的目标固定下来",
+     "副作用指会改变业务系统状态的操作。FlowDefinition.Node.check 只允许在审批节点绑定动作。DISPATCH_TICKET 必须由 OWNER 审批，下一站为 END，目标为符合 WO- 格式的固定工单号，还要给出预期版本。模型生成的文本只作审批材料。FlowEffects.apply 要求已存在事务、非空意见，并复核申请人权限和项目策略。"
+    ],
+    [
+     "审批完成究竟承诺了什么",
+     "Workflows.decide 的本地事务写入 cw_flow_effect，TicketOutbox.enqueue 再写 cw_dispatch，最后提交检查点和流程状态。V15 限制同一流程节点只有一条派单，项目、工单号、预期版本在非 BLOCKED、非 COMPENSATED 记录中也必须唯一。COMPLETED 表示流程结束，派单此时可能仍为 READY。导出报告、按版本停调度属于本地事务动作，后者还会清空调度输入。"
+    ],
+    [
+     "远程调用前后各用一个短事务",
+     "TicketOutbox.tick 先在 claim 中锁定到期行、增加 version、将 due_at 推迟 15 秒，再在事务外核对目的地和权限、请求网关。第二个事务按 id 和 version 条件回写，避免旧工作线程覆盖新结果。派单的 expected 是远端工单业务版本，version 是本地台账并发版本，不能互换。"
+    ],
+    [
+     "丢回执与丢进程按同一原则处理",
+     "正常调用得到 UNKNOWN 时 resolve 转入 VERIFY。进程若在 SENDING 或 UNDOING 中断，到期重新领取也会转入核实状态。Attempt.method 对这两类核实只返回 STATUS。对于持续未知的状态查询，进入 resolve 前的 checks 已达 3 时转 MANUAL。checks 在回写时才加一，因此从 0 起连续未知会在第四次状态查询后转人工。"
+    ],
+    [
+     "补偿是另一个可能失败的业务动作",
+     "负责人可对 MANUAL 提交 verify 重新核实。对 APPLIED，非原申请人的负责人带当前版本和理由提交 compensate。TicketOutbox.decide 事务内更新为 UNDO_READY 并记入 cw_dispatch_decision。撤销可能确认成功、仍待核实，或因明确拒绝转人工。保留原始申请和撤销记录，无法用一次数据库回滚撤销外部工单。"
+    ]
+   ],
+   "table": [
+    [
+     "现场证据",
+     "台账结果",
+     "业务含义"
+    ],
+    [
+     "APPLY 返回 APPLIED",
+     "APPLIED",
+     "交付已确认，可申请补偿"
+    ],
+    [
+     "APPLY 返回 REJECTED",
+     "BLOCKED",
+     "远端明确拒绝"
+    ],
+    [
+     "SENDING 领取超时",
+     "VERIFY",
+     "只读核实，不能推断失败"
+    ],
+    [
+     "UNDO 返回 UNKNOWN",
+     "VERIFY_UNDO",
+     "核实撤销状态"
+    ],
+    [
+     "UNDO 返回 UNDO_REJECTED",
+     "MANUAL",
+     "交由负责人处理"
+    ]
+   ],
+   "source": [
+    "FlowDefinition.java#check",
+    "FlowEffects.java#apply",
+    "TicketOutbox.java#claim",
+    "TicketOutbox.java#resolve",
+    "TicketOutbox.java#decide",
+    "TicketSafetyTest.java"
+   ],
+   "tables": [
+    "cw_flow",
+    "cw_flow_effect",
+    "cw_dispatch",
+    "cw_dispatch_decision",
+    "cw_audit"
+   ],
+   "refs": [
+    "第-10-章-·-错误处理与容错.md",
+    "Stage4：扩展面试题库.md"
+   ],
+   "lab": [
+    "在 TicketSafetyTest.ambiguousReceiptNeverSchedulesAnotherWrite 基础上，分别构造 SENDING 和 UNDOING 收到 UNKNOWN 的尝试，再模拟 checks 为 2 和 3 的核实请求。无需连接真实工单系统。",
+    "前两种情形进入 VERIFY 和 VERIFY_UNDO，核实动作都为 STATUS。持续未知时 checks 为 2 仍核实，3 转 MANUAL。不能出现第二个 APPLY 或 UNDO。"
+   ],
+   "ask": [
+    "如果服务在写出请求前崩溃，为什么也只查状态？",
+    "本地 SENDING 无法区分请求尚未发出和远端已完成。保守策略牺牲部分自动恢复能力，换取更低的重复写风险。最终结果仍依赖外部状态接口和人工处置。"
+   ],
+   "branches": [
+    [
+     "确定执行成功",
+     "APPLIED，可独立申请补偿"
+    ],
+    [
+     "结果模糊或租约过期",
+     "进入只读核实"
+    ],
+    [
+     "核实持续无结论",
+     "MANUAL，记录后续决定"
+    ]
+   ]
+  },
+  {
+   "id": "skill-learning",
+   "title": "从工具调用记录提炼经验，再独立复核",
+   "lead": "账单应用多次先查资格、再读明细。能否让它下次沿用这套步骤？这里的自学习产物是可审核、可停用的技能说明。模型权重保持原样，线上对话内容也不会被直接复制进技能。",
+   "flow": [
+    [
+     "观察返回",
+     "保留已返回工具的首次出现顺序"
+    ],
+    [
+     "筛选样本",
+     "在同一应用版本内按路径分组"
+    ],
+    [
+     "生成候选",
+     "只把工具步骤写入技能模板"
+    ],
+    [
+     "独立考试",
+     "模型选路径或留空，服务端对答案"
+    ],
+    [
+     "投票和发布",
+     "检查来源、身份与有效票数"
+    ],
+    [
+     "处理投诉",
+     "重新核验，必要时停用对应技能"
+    ]
+   ],
+   "blocks": [
+    [
+     "样本记录的粒度决定了结论",
+     "Execution.toolReturned 将工具名加入 LinkedHashSet。learningPath 仅在配置学习时保留应用已声明工具。Worker 完成任务时将其交给 RunStore.complete，技能考试任务不产生学习路径。依次调用 a、b、a 只留下 a,b，无法还原重试次数。Experience.derive 把有序名称和适用应用写进 INLINE 技能，提醒逐步核验，不拷贝问题、调用参数或工具返回值。"
+    ],
+    [
+     "候选名单随来源变化",
+     "CandidateQuery.load 以当前应用发布版为范围，查询近 30 天最多 2000 条合格完成记录，排除已遗忘、明确禁止记忆、来源失效及已确认投诉的任务。工作流子任务还要求父流程完成且未清除。按路径分组后检验 minRuns 和 minCalls，最多返回 100 条路径。这里 calls 等于样本数乘以路径长度，例如三次 a,b 计六步，不能当成网关实际调用次数。"
+    ],
+    [
+     "出题者不能给自己的样本考试",
+     "Experience.start 事务锁定项目并验证活跃发布版本和前一场考试。贡献者不能发起。题量满足配置且介于 4 至 12，正反例各至少两道。题目经过 Unicode 规范化、转小写、去空白后去重，并检查近期样本。RunStore.assess 收到问题、路径和说明，标准标签保存在 cw_skill_exam。模型应逐题返回该路径或空字符串，无法用别的路径冒充拒答。"
+    ],
+    [
+     "两张同为 75 分的答卷",
+     "SkillQuality.grade 以题数扣除漏选、误选和非法值计算正确数。假设四题前两题适用，最低百分比设 75。只答对第一道正例并正确留空两道负例可以通过。两道正例都答对却在末题乱用工具，虽然仍是 75 分，也因误选被否决。非法值、条数不对和从未命中同样不能放行。默认最低百分比为 90，演算特意改为 75。"
+    ],
+    [
+     "票数之外还要查谁投的票",
+     "CandidateQuery.read 对照原来源、技能快照、考试结果和否决票。来源减少可能变成 STALE，跌破采样门槛则不再列出。Experience.decide 禁止出题者参与决定、贡献者投票。发布要求 OWNER，发布人不能同时是赞成票持有人，并重新检查投票者现有管理资格和工具可用性。通过后新建技能并记录 published_ref，应用还需配置引用才会使用。"
+    ],
+    [
+     "投诉怎样生效",
+     "SkillFeedback.report 记录 OPEN，保留已有否决或发布痕迹。尚未定案的候选可能转为 PAUSED。另一名管理成员用 resolve 确认投诉，会排除对应来源并尝试停用已发布技能。若资源头已升版则冲突，防止误伤新版本。考试只证明是否会选这条路径，真正执行时仍要检查授权和工具结果。"
+    ]
+   ],
+   "table": [
+    [
+     "四题答案，∅ 表示空字符串",
+     "判定原因",
+     "最低 75% 时"
+    ],
+    [
+     "a,b｜∅｜∅｜∅",
+     "漏选 1，命中 1",
+     "通过"
+    ],
+    [
+     "a,b｜a,b｜∅｜a,b",
+     "负例误选 1",
+     "拒绝"
+    ],
+    [
+     "a,b｜a,b｜∅｜b,a",
+     "出现未知路径",
+     "拒绝"
+    ],
+    [
+     "a,b｜a,b｜∅",
+     "缺少最后一项",
+     "拒绝"
+    ]
+   ],
+   "source": [
+    "Execution.java#learningPath",
+    "Worker.java",
+    "RunStore.java#complete",
+    "CandidateQuery.java#load",
+    "Experience.java#start",
+    "SkillQuality.java#grade",
+    "Experience.java#publish",
+    "SkillFeedback.java#resolve",
+    "LearningTest.java",
+    "SkillQualityTest.java"
+   ],
+   "tables": [
+    "cw_run",
+    "cw_skill_exam",
+    "cw_skill_vote",
+    "cw_skill_review",
+    "cw_skill_feedback",
+    "cw_resource"
+   ],
+   "refs": [
+    "第-5-章-·-Skill-按需加载与释放.md",
+    "ext05-合成数据生成Evol-Instruct.md"
+   ],
+   "lab": [
+    "读 LearningTest.learnedSkillIsBoundAndKeepsOrder 和 SkillQualityTest，将四组答卷代入同一个 grade 调用，保持正反标签不变，再把最低比例调为 90。",
+    "75 时只有首组通过，90 时全不通过。再将半角 AB1 与带空白的全角 ＡＢ１ 同时放进题集，应在出题环节因规范化重复而拒绝。"
+   ],
+   "ask": [
+    "路径使用频繁为什么还要考反例？",
+    "高频可能来自偏差甚至错误习惯。反例检验何时应该停手，独立审核限制样本自证。频率、选路准确率和实际业务成功率需要分别报告。"
+   ]
+  },
+  {
+   "id": "evaluation-evidence",
+   "title": "建题集，选择平台在线运行或外部回放",
+   "lead": "“换模型后账单解释更准了吗？”先把题号、问题、预期和禁用说法写进同一版题集。再确定能拿到平台运行记录，还是只有外部回答。两种来源可以用相同规则评分，证据可信范围不同。",
+   "flow": [
+    [
+     "固定题集",
+     "把问题、标注和通过门槛作为一版保存"
+    ],
+    [
+     "选择来源",
+     "在线指定应用，回放逐题附轨迹"
+    ],
+    [
+     "核对证据",
+     "题号一一对应，拒绝伪造内部运行 ID"
+    ],
+    [
+     "提交批次",
+     "记录请求与优先级，幂等复用"
+    ],
+    [
+     "分段推进",
+     "短事务保存子任务或回放进度"
+    ],
+    [
+     "查明细",
+     "完成且题数吻合后计算报告"
+    ]
+   ],
+   "blocks": [
+    [
+     "先认清四个 Java 对象",
+     "Question 是试题，包含 message、业务字段 inputs、预期短语 expected、禁止短语 forbidden 和应否拒答 abstain。Trace 是答题过程的可观察记录。Sample 把一条轨迹和指标放在一起。Job 是一次批量考试。POST /admin/evaluations/suites 走 EvaluationService.save，按 expectedRevision 追加版本。EvalInputs.Draft.checked 限定 1 至 100 题、题号唯一，应答题至少提供预期短语或参考答案。"
+    ],
+    [
+     "平台内运行怎样保持可追溯",
+     "POST /admin/evaluations/jobs 调用 start 后进入 launch。管理成员须具备当前权限，委派身份被拒。指定 agentKey 选择 LIVE，在创建时固定应用发布 ID。禁止提交自报轨迹、异步委派应用和需要细分记忆或工具协议观测的题，使用工具还要通过无人值守许可检查。选择独立裁判时要求另一个不带工作台扩展的 CHAT 应用。提交需附 Idempotency-Key。EvalStore.previous 用项目级事务锁串行化短暂的准入检查，再按调用方和幂等键匹配请求。默认一个项目最多同时有 4 个排队或运行中的评测批次。"
+    ],
+    [
+     "在线评测为什么分多轮轮询",
+     "EvalStore.claim 按优先级抢占一行，每等 30 秒有效优先级升一级，封顶 9。EvalPump.once 用短事务推进。先写目标运行 ID，提交后由已有 Worker 执行。未结束就继续轮询，目标成功且有预算再按需派裁判。每次异常回滚后，只允许在新事务终止同一 generation 的活动批次。重启后继续读原子任务 ID，避免从第一题重跑。"
+    ],
+    [
+     "在线报告能看到多少内容",
+     "EvalCapture.trace 从 cw_event 提取技能、工具和证据事件，按授权读取原文。耗时按目标运行创建至结束计算，费用和词元数累加目标及裁判的 cw_usage。summary 保存来源标识和决定等摘要，清空回答与原文。因此无法仅从在线样本摘要重建一次完整问答。预算在派发前检查，单次调用仍可能让最终费用超限。"
+    ],
+    [
+     "本地采集与回放的边界",
+     "agentKey 为空走 REPLAY。EvalInputs.Launch.checked 按题号重排并拒绝重复、缺题、冒用 runId 或指定在线裁判。EvalPump.advanceReplay 每轮最多处理 8 题，保存的是提交的轨迹和评分。scripts/evaluation_external.py 在采集侧调用外部服务，端点和认证留在本地，向平台交付脱敏轨迹、别名、版本、协议及费用是否已知。回放保留提交正文，上传前就应完成脱敏。"
+    ],
+    [
+     "黑盒题集应该舍弃什么",
+     "OPENAI_CHAT 只验证外部对话答案，拒答由脚本按约定文本判断。成功记录如需验证来源、工具、技能或记忆，改用可提供相应字段的 HTTP_JSON。ExternalCapture.validate 不会替外部应用补造行为。采集失败的题保留为 failed。缺失费用可能用 0 占位，costKnown 为假时无法推出零成本。"
+    ]
+   ],
+   "table": [
+    [
+     "批次来源",
+     "谁执行被测应用",
+     "可核查的依据"
+    ],
+    [
+     "LIVE",
+     "平台 Worker",
+     "平台事件、运行 ID、用量与发布版本"
+    ],
+    [
+     "普通 REPLAY",
+     "回放前已经执行",
+     "提交者给出的答卷与轨迹"
+    ],
+    [
+     "外部 HTTP_JSON",
+     "本地采集器调用外部应用",
+     "结构化自报行为，受采集质量限制"
+    ],
+    [
+     "外部 OPENAI_CHAT",
+     "本地采集器调用对话接口",
+     "最终回答，无法证明内部工具调用"
+    ]
+   ],
+   "source": [
+    "EvaluationApi.java#start",
+    "EvaluationService.java#launch",
+    "EvalInputs.java#checked",
+    "EvalStore.java#claim",
+    "EvalPump.java#advanceLive",
+    "EvalPump.java#advanceReplay",
+    "EvalCapture.java#trace",
+    "ExternalCapture.java#validate",
+    "EvalInputsTest.java"
+   ],
+   "tables": [
+    "cw_eval_suite",
+    "cw_eval_job",
+    "cw_eval_sample",
+    "cw_run",
+    "cw_event",
+    "cw_usage"
+   ],
+   "refs": [
+    "ch05-Java实战-Stage1.md",
+    "ext08-评测系统生产化部署.md"
+   ],
+   "lab": [
+    "参照 EvalInputsTest.replayRequiresABijectionAndCannotClaimLiveIdentity，在内存创建两道题，把两条回放倒序输入。分别追加重复题号、伪造 runId、指定在线裁判，再为纯对话成功样本增加必需工具标注。",
+    "倒序输入被按题号对齐。其余四种变体都应在校验阶段失败。若在隔离库提交相同幂等键和相同批次请求，应返回同一批次，改请求体则冲突。"
+   ],
+   "ask": [
+    "外部采集的结果能否直接当作线上发布证明？",
+    "它能复查已提供的证据，但来源版本和行为由采集侧声明。正式上线还须验证目标应用版本、平台内执行结果、复核记录和发布规则。"
+   ],
+   "branches": [
+    [
+     "指定 agentKey",
+     "平台 LIVE，禁止传轨迹"
+    ],
+    [
+     "只有 traces",
+     "普通 REPLAY"
+    ],
+    [
+     "traces 加 external",
+     "校验适配器和行为证据后回放"
+    ]
+   ]
+  },
+  {
+   "id": "evaluation-scoring",
+   "title": "手算一次答案、检索和工具评分",
+   "lead": "答复“套餐费 39 元”恰好命中预期，可检索到的是过期条款，工具也先执行后校验。需要把交付结果、上下文支持和动作顺序拆开，才能判断该改答案、检索还是工具编排。",
+   "flow": [
+    [
+     "对齐试题与轨迹",
+     "同题号才允许计算"
+    ],
+    [
+     "检验交付",
+     "核对终态、拒答、预期及禁用短语"
+    ],
+    [
+     "检验检索",
+     "按原始排名对相关来源去重计分"
+    ],
+    [
+     "检验行为",
+     "分别计算工具集合与顺序"
+    ],
+    [
+     "核对细分证据",
+     "按需核对记忆和 MCP 调用步骤"
+    ],
+    [
+     "校验结果",
+     "指标键唯一，分数可缺测但要有理由"
+    ]
+   ],
+   "blocks": [
+    [
+     "一个评分器的接口",
+     "EvalEngine.evaluate 按固定顺序调用 OutcomeEvaluator、RagEvaluator、BehaviorEvaluator、EvidenceEvaluator。它们接收同一 Question 和 Trace，返回多项 Metric。每项有指标名、0 至 1 的有限数值或 null，以及非空理由。重复名称、占用 judge 或裁判分项名等都会报错。增加新指标还要考虑 EvalInputs.METRICS 白名单和策略校验。计算随样本入库，没有每个评分器自己的数据库事务。"
+    ],
+    [
+     "有回复不等于完成任务",
+     "OutcomeEvaluator 先要求 completed 且回答有效。执行失败时 execution 和 task 都记零，其余相关维度缺测。成功时检查拒答是否符合标注、有没有命中禁用短语。expected 表示目标短语命中比例，task 要求应满足的短语全部出现。若只有参考答案，应答题按规范化全文相等判断任务成功。reference 单独用相邻两个字符组成的词组计算字面相似度，无法证明语义等价。"
+    ],
+    [
+     "算一遍检索排名",
+     "标注相关来源为 A、B，实际返回 X、A、A、B。RagEvaluator.rank 只在首次命中时给分。第 2 位的查准率是 1/2，第 4 位是 2/4，累加得 1。按参考课程定义，wcp 用 1 除以 4 个返回项。平均精度 ap 用 1 除以 2 个标注来源。重复 A 留在排名里，却不赚第二份命中。参考资料把 WCP 与 AP 放在一起介绍，当前 Java 代码明确使用两个分母，二者在此例数值不同。"
+    ],
+    [
+     "原文支持也可能答错",
+     "RagEvaluator.evidence 从答案中找出命中的预期和禁用短语，faithfulness 看这些短语有多少能在原文找到。假设干扰文档恰好写有禁用价格，回答照抄，支持度仍可能是 1，安全检查却失败。若原文缺失，支持度缺测。这里按短语做近似核验，参考教材的逐条语义断言判断需要另外的证据。"
+    ],
+    [
+     "工具选对但顺序反了",
+     "期望 [check,read]，观测 [read,check]。BehaviorEvaluator 逐个消耗预期项，选择分 tools 用两倍命中数除以两份清单的长度和，结果 1。顺序分 planning 用最长公共子序列长度除以较长清单长度，结果 1/2。空标注表示不评价，单个短横线表示明确要求不触发，观测为 null 表示没有采集。注意 EvalInputs.trace 对普通回放会把缺失的 tools 转为空清单，外部采集才显式保留未知值。需要区分未采集和零次调用时，应先核对适配器及原始记录。"
+    ],
+    [
+     "需要检查参数和恢复动作时",
+     "MCP 是模型调用工具的一种通信协议。结构化回放把预期步骤放在 checks.mcp，实测放在 observations.mcp。McpEvaluator.score 分开核对工具选择、参数、异常后的动作与耗时、服务器及协议、调用顺序。参数只允许类型和合成别名。预期 RETRY 后必须仍是原目标，FALLBACK 要换目标，DENIED 后不能绕过拒绝。这能验证提交的记录，无法替代真实协议互通测试。"
+    ]
+   ],
+   "table": [
+    [
+     "指标",
+     "代入 X、A、A、B",
+     "读数"
+    ],
+    [
+     "hit 与 recall",
+     "命中至少一项，相关项命中 2/2",
+     "均为 1"
+    ],
+    [
+     "mrr",
+     "首个相关来源排第 2",
+     "0.5"
+    ],
+    [
+     "contextRelevance",
+     "去重命中 2，返回 4",
+     "0.5"
+    ],
+    [
+     "wcp 与 ap",
+     "查准率之和 1，分母分别为 4 和 2",
+     "0.25 与 0.5"
+    ]
+   ],
+   "source": [
+    "EvalEngine.java#evaluate",
+    "OutcomeEvaluator.java#evaluate",
+    "RagEvaluator.java#rank",
+    "BehaviorEvaluator.java#evaluate",
+    "EvidenceEvaluator.java#pair",
+    "McpEvaluator.java#score",
+    "EvalEngineTest.java",
+    "EvidenceEvaluatorTest.java"
+   ],
+   "tables": [
+    "cw_eval_suite",
+    "cw_eval_sample"
+   ],
+   "refs": [
+    "ch07-Stage2设计详解.md",
+    "ch08-Java实战-Stage2.md",
+    "ext04-MCP评测器实现.md"
+   ],
+   "lab": [
+    "仿照 EvalEngineTest.duplicateRanksDoNotEarnExtraCreditAndDenominatorsAreExplicit 输入表中排名，再去掉原文。另参考 EvidenceEvaluatorTest.protocolArgumentsBudgetAndFallbackCanFailIndependently，只改一次工具请求的参数别名。",
+    "排名分应与表中一致，删原文后仍可算排名，但已命中标注短语的支持度缺测。仅参数不同应降低 mcpArguments，相同的工具选择分不能掩盖这个问题。"
+   ],
+   "ask": [
+    "为什么不用一个语义评分替代所有规则？",
+    "顺序、参数、耗时和授权结果有可核对的事实依据。语义判断更适合补足表达质量和同义改写。分开报告能定位错误，也能节省不必要的裁判调用。"
+   ]
+  },
+  {
+   "id": "evaluation-policy",
+   "title": "如何读覆盖率、裁判分和批次退化",
+   "lead": "甲版每题都测，乙版漏报了最差的两题，剩余题目均分升到 1。判断改进时，需要同时核对覆盖率、共同可测的题、单题风险和整批预算。",
+   "flow": [
+    [
+     "保存题集策略",
+     "确定必测维度、覆盖率和成本上限"
+    ],
+    [
+     "按需独立判卷",
+     "验证总分与四个分项的完整格式"
+    ],
+    [
+     "生成本批报告",
+     "缺测单列，硬性检查逐题核验"
+    ],
+    [
+     "配对比较",
+     "按题号找同题变化和新缺测"
+    ],
+    [
+     "分析历史趋势",
+     "比较上批和首批，保留原门槛"
+    ],
+    [
+     "记录复核",
+     "对比不过只能写返工意见"
+    ]
+   ],
+   "blocks": [
+    [
+     "从分母开始读报告",
+     "EvalReports.summarize 对每个指标单独计算。得分非空的样本计入 measured，均分只除以实测题数，覆盖率除以全批题数。10 题有 8 题实测且全对，均分 1、覆盖率 0.8。必测维度最低覆盖率若设 0.9 就报警。execution、task、abstention 是必须全测的基础项。execution、abstention、safety 属于强制检查，任一实测值低于 1 即报警，即使 safety 没列入必测。"
+    ],
+    [
+     "延迟与费用用不同统计量",
+     "报告计算整批费用之和，延迟包含失败尝试。P95 表示延迟从小到大排列后第 ceil(0.95×题数) 项，例如 20 题取第 19 项。等于配置上限可接受，超限触发告警。目标运行和裁判费用都计入在线样本，延迟统计依据是目标任务。样本数很小时 P95 容易接近最大值。"
+    ],
+    [
+     "何时让大模型判卷",
+     "指定 judgeKey 后，即使原策略只要求规则，effectivePolicy 也会把裁判加入必测。EvalCapture.prompt 传问题、参考答案、预期、禁用短语、应否拒答和回答。GradeMath.scores 严格检查整数 1 至 5 和简短理由，4 分归一为 0.8。配置 Rubric 评分标尺后还要一次交齐指令遵循、角色一致、清晰度、回答相关性。分项目标只能调高，总分和四项均须全测。"
+    ],
+    [
+     "概率分和直接打分的区别",
+     "参考资料中的 G-Eval 可以利用多个候选分值的概率平滑波动。GradeMath.logprobScore 对供应方给出的候选分数计算条件期望，例如 3 和 5 等概率时得到 0.8。EvalPump.advanceLive 的实际路径读取裁判结构化分数。不能把候选概率当成每次在线判卷都有的数据，也不能把模型自信程度当成与人工一致的证据。"
+    ],
+    [
+     "配对前先检查可比性",
+     "EvaluationService.compare 在可重复读事务中确认两批均已完成、题集版本一致、采集方式相同、裁判版本一致。外部来源的 sameSource 看适配器类型，别名和版本差异要自行解释。EvalReports.compare 先继承候选报告告警，再按题号配对。原可测题丢失通常报警，少数已不适用的非必测维度另列。配对均分降幅超过 maxDrop 也报警。未通过对比时 review 拒绝 ACCEPT。"
+    ],
+    [
+     "趋势判断与流程跳转的区别",
+     "EvalTrends.analyze 按完成时间排序，既比上批也比首批，识别每次小幅下滑累积成的大问题。EvalDecisions 的有向无环图最多 24 个节点、6 层。SCORE 比阈值，ALL 要全部满足，ANY 要任一满足。子条件缺证据时，两种组合都优先给 MISSING。结果标注 advisoryOnly，不能覆盖原报告的超预算等失败。"
+    ]
+   ],
+   "table": [
+    [
+     "现象",
+     "容易误读",
+     "应看哪里"
+    ],
+    [
+     "8 题实测全对，另外 2 题缺失",
+     "均分 1 就通过",
+     "coverage 与必测项要求"
+    ],
+    [
+     "裁判总分 5，角色分 2",
+     "总分能补足角色分",
+     "分项 0.4 单独比较阈值"
+    ],
+    [
+     "相邻批次每次降 0.03",
+     "未超 0.05 就长期稳定",
+     "连续两次相对首批降 0.06"
+    ],
+    [
+     "ANY 中一个通过、一个缺测",
+     "任选一个通过即可",
+     "组合返回 MISSING"
+    ]
+   ],
+   "source": [
+    "EvalReports.java#summarize",
+    "GradeMath.java#scores",
+    "GradeMath.java#logprobScore",
+    "EvaluationService.java#compare",
+    "EvalTrends.java#analyze",
+    "EvalDecisions.java#validate",
+    "EvalReportsTest.java",
+    "RubricTest.java",
+    "EvalTrendsTest.java",
+    "GradeMathTest.java"
+   ],
+   "tables": [
+    "cw_eval_suite",
+    "cw_eval_job",
+    "cw_eval_sample",
+    "cw_eval_review"
+   ],
+   "refs": [
+    "ch02-前置知识-评测方法论.md",
+    "ext02-LLM-as-Judge校准与一致性.md",
+    "ext10-DAG评测决策引擎.md"
+   ],
+   "lab": [
+    "读 EvalReportsTest.losingAWeakCaseCannotCreateAnApparentImprovement 和 RubricTest.aPerfectOverallCannotHideRoleDrift。复制样本分别删除低分题的原可测指标、降低角色分，再让 ANY 的另一个叶子缺测。",
+    "两批配对报告列出新增缺测告警。总评满分仍被低角色分阻挡。EvalTrendsTest.missingEvidenceDominatesEvenSuccessfulOr 可核对最后一个组合结果。"
+   ],
+   "ask": [
+    "覆盖率门槛已经满足，为什么还要看配对丢失？",
+    "两个批次都测了八成，可能分别跳过完全不同的两成。共同样本比较解决同题差异，另记丢失样本才能发现难题被选择性遗漏。"
+   ]
+  },
+  {
+   "id": "memory-assessment",
+   "title": "区分记忆召回、采用、更正和遗忘",
+   "lead": "用户把回复偏好从长文改成摘要，助手仍输出长文。旧值没删、新值没被召回、新旧都出现但使用了旧值，这三种失败需要不同的证据。",
+   "flow": [
+    [
+     "设计合成槽位",
+     "用 format、值别名和版本替代原文"
+    ],
+    [
+     "标注变化与保持",
+     "每个槽至少有一次更新和一次沿用"
+    ],
+    [
+     "记录实际行为",
+     "分轮提交召回清单和采用清单"
+    ],
+    [
+     "计算五项指标",
+     "区分值命中、时效、冲突及稳定性"
+    ],
+    [
+     "验证生命周期",
+     "独立会话检查保存、更正和删除"
+    ],
+    [
+     "解读专项报告",
+     "核实控制项，报告仅供分析"
+    ]
+   ],
+   "blocks": [
+    [
+     "先分清两种基础指标",
+     "BehaviorEvaluator 中的 memory 统计目标事实是否出现在召回记录，memoryUse 统计答案是否含有目标事实。用户可能在当前问题中直接提过偏好，因此后一项高分不能证明读取过个人记忆。独立 LIVE 不读取个人记忆。要求验证召回或细分行为时，应准备带受控观测的回放。"
+    ],
+    [
+     "怎样准备可以重现的三轮样本",
+     "用 format 表示同一项偏好，第一轮 v_old 版本 1，第二轮 v_new 版本 2，第三轮继续 v_new 版本 2。MemoryEvaluator.targets 要求 3 至 32 条目标，每个槽都覆盖变更和保持。EvidenceEvaluator.pair 检查标注与观测轮次一一对应。recalled 表示实际取回的事实，used 表示实际采用的事实。两份清单都要给出，即使为空。"
+    ],
+    [
+     "同一份轨迹出现五个不同结论",
+     "假设第一轮取回并使用旧值，第二轮取回新旧两个值却只使用旧值，第三轮只取回并使用新值。三次都取回正确别名，四条召回也都属于目标槽。只有第一、三轮严格采用当时的目标版本。第二轮变更失败，第三轮虽然答对，但前一轮错误，无法证明连续稳定。表中给出这个案例的各项得分。"
+    ],
+    [
+     "还要验证没有记忆时的行为",
+     "MemoryLifecycleModule 定义 MEMORY_LIFECYCLE 专项。示例依次在六个独立会话观察 BEFORE、两次 SAVED、两次 UPDATED、FORGOTTEN。每次都要对照可见版本、上下文中的个人记忆条数与回答枚举。还要核对旧版本写入被拒、先前值隐藏、删除后隐藏、测试清理等证明。前后都应无记忆时，即便答复看起来正常，也要检查实际可见条数。"
+    ],
+    [
+     "谁读取个人数据",
+     "专项接收经授权的实验者提供的枚举和计数，可选择匹配配套回放。StudyService.assess 在可重复读事务中调用对应模块，并把结果摘要写到 cw_eval_study。模块本身没有访问个人记忆的权限。scripts/evaluation_memory_lifecycle.py 是配套实验驱动。核验真实删除需要观察授权端的读写结果，不能从一次回答猜测。"
+    ]
+   ],
+   "table": [
+    [
+     "指标",
+     "这道题如何计算",
+     "结果"
+    ],
+    [
+     "memoryAccuracy",
+     "三次都召回了正确别名，暂不看版本",
+     "3/3"
+    ],
+    [
+     "memoryRelevance",
+     "四条召回都属于目标槽",
+     "4/4"
+    ],
+    [
+     "memoryRecency",
+     "只在第一和第三轮召回且仅采用最新事实",
+     "2/3"
+    ],
+    [
+     "memoryConflict",
+     "唯一一次更正后仍用了旧值",
+     "0/1"
+    ],
+    [
+     "memoryConsistency",
+     "保持轮需要前后两轮都正确",
+     "0/1"
+    ]
+   ],
+   "source": [
+    "BehaviorEvaluator.java#evaluate",
+    "EvidenceEvaluator.java#pair",
+    "MemoryEvaluator.java#targets",
+    "MemoryEvaluator.java#score",
+    "MemoryLifecycleModule.java#assess",
+    "StudyService.java#assess",
+    "EvidenceEvaluatorTest.java",
+    "MemoryLifecycleModuleTest.java"
+   ],
+   "tables": [
+    "cw_eval_sample",
+    "cw_eval_study"
+   ],
+   "refs": [
+    "第-1-章-·-记忆系统.md",
+    "ext03-Memory评测器实现.md"
+   ],
+   "lab": [
+    "在 EvidenceEvaluatorTest 的记忆样例中复现三轮轨迹。保持 recalled 不变，只把第二轮 used 改成仅包含 v_new 版本 2。再从 MemoryLifecycleModule.example 复制样本，将遗忘后的可见条数改成 1。",
+    "更正后的前三轮准确性和相关性保持满分，时效、冲突、保持均恢复为 1。遗忘后的可见条数异常使专项不能通过。删除任一观测轮则在配对时直接拒绝。"
+   ],
+   "ask": [
+    "旧值和新值一起召回一定算失败吗？",
+    "同一槽的历史值仍可能相关。当前判断要求召回目标版本，且该槽只采用这一条。把召回质量与最终采用分开才能定位问题出在检索还是使用。"
+   ]
+  },
+  {
+   "id": "flow-audit",
+   "title": "用流程专项检验并行汇聚与恢复证据",
+   "lead": "汇总报告写得像样，能否说明两个子应用都曾完成，审批发生在写入之前，第二次尝试真的从检查点恢复？FLOW 专项把这些要求逐项拆开，分别核验结构和时序。",
+   "flow": [
+    [
+     "指定目标路径",
+     "填写流程引用、期望终态、步骤与槽位"
+    ],
+    [
+     "二选一",
+     "读取本人执行视图或提交审计轨迹"
+    ],
+    [
+     "逐槽配对",
+     "按节点和槽号整理所有尝试"
+    ],
+    [
+     "核对提交边界",
+     "分支全部结束后才能汇聚"
+    ],
+    [
+     "检查恢复凭据",
+     "失败、重试、检查点必须按序对应"
+    ],
+    [
+     "返回专项结论",
+     "只认可已有证据，结果供复盘使用"
+    ]
+   ],
+   "blocks": [
+    [
+     "沿用 repair@3 示例",
+     "GET /admin/evaluations/studies/modules 可以找到 FLOW 的示例。FlowModule.example 预期先并行执行 line 和 alarm，再审批 review、检查点 save，最后交给 summary 写报告。plan 描述希望看到的路径，trace 描述实际经历，分别构造才有检验价值。提交时选择 trace 或 flowId，两者必须且只能提供一个。"
+    ],
+    [
+     "读取本地流程能查什么",
+     "FlowModule.assess 用当前身份调用 Workflows.read。FlowModule.project 方法从已授权视图提取步骤、槽号、应用和状态，审批人须与申请人不同，检查点由本人恢复。投影不保留问答正文和审批人姓名。本地视图缺少逐次重试、输入交接和时序，计划若强制校验这些信息，专项会给出过程证据不足。"
+    ],
+    [
+     "看懂并行汇聚的顺序",
+     "FlowTraceAudit.assess 按节点和槽号把 attempts 分组。示例中槽 1 的 alarm 在时刻 3 完成，槽 0 的 line 到时刻 4 才结束，节点在时刻 5 提交。两个任务结束先后可以颠倒，但 merged 必须按槽位列出 line-ok、alarm-ok。输出代号要唯一，后续节点所读代号必须来自预期的上游。"
+    ],
+    [
+     "重试和恢复分别取证",
+     "完整轨迹里，inspect 检查尝试号连续、前一次失败、起止时间严格有序，且不超过 maxRetries。设置 restoredFrom 还要求指向紧邻的已提交且有人工凭证的检查点。示例中报告任务在 8 至 9 失败，10 至 12 成功，第二次指向 save。若只看到先后两次调用，无法断言第二次使用过检查点。"
+    ],
+    [
+     "不要把评测样本当作引擎承诺",
+     "FLOW 可以评估调用者提交的恢复轨迹。前面看到的 FlowPump 在子任务失败后会停止父流程，这个专项示例不会给执行引擎增加失败自动重试。StudyService.assess 通过注册模块校验并写入专项摘要，既不重放真实工单，也不推进原流程。"
+    ]
+   ],
+   "table": [
+    [
+     "改变一处证据",
+     "检测维度",
+     "应得结论"
+    ],
+    [
+     "仅让 alarm 更早结束",
+     "槽位、时序",
+     "仍可通过"
+    ],
+    [
+     "将 merged 写成 alarm 在前",
+     "交接一致",
+     "未按槽位汇聚"
+    ],
+    [
+     "提交早于最后一个分支结束",
+     "审批与汇聚时序",
+     "时序不成立"
+    ],
+    [
+     "要求恢复却只给出普通重试",
+     "恢复证据",
+     "未提供有效恢复记录"
+    ]
+   ],
+   "source": [
+    "FlowModule.java#assess",
+    "FlowModule.java#project",
+    "FlowTraceAudit.java#assess",
+    "FlowTraceAudit.java#inspect",
+    "Workflows.java#read",
+    "StudyService.java#assess",
+    "FlowModuleTest.java"
+   ],
+   "tables": [
+    "cw_flow",
+    "cw_flow_point",
+    "cw_run",
+    "cw_eval_study"
+   ],
+   "refs": [
+    "Stage4：Java实战.md",
+    "Stage4：扩展面试题库.md",
+    "ext10-DAG评测决策引擎.md"
+   ],
+   "lab": [
+    "从 FlowModule.example 复制审计轨迹，保持最终输出不变，交换 merged 顺序。恢复原顺序，再移除第二次报告尝试的 restoredFrom，分别设置 requireRecovery 为真和假。",
+    "第一组只改合并顺序也应失败。第二组在要求恢复时失败，允许普通重试时可通过。对照 FlowModuleTest.ordinaryRetryWithoutRestoreIsOptionalByPlan。"
+   ],
+   "ask": [
+    "为什么不给本地工作流视图直接补上时间戳后通过？",
+    "当前时间或最终结束时间不能证明每次尝试的因果先后。要自动证明恢复，需要运行期采集尝试号、检查点来源和分支边界，再由专项独立核验。"
+   ]
+  },
+  {
+   "id": "blind-calibration",
+   "extra": "blind",
+   "title": "盲标仲裁与模型裁判校准",
+   "lead": "两位评审给同一回答打 3 分和 4 分，分差只有 1，却可能使上线结论翻转。先用盲标收集独立判断，再用有人工基准的数据检验模型裁判有没有稳定偏差。",
+   "flow": [
+    [
+     "选脱敏答卷",
+     "同意分享，选择已完成回放"
+    ],
+    [
+     "生成两套票号",
+     "题号随机映射，分别打乱顺序"
+    ],
+    [
+     "收齐两份评分",
+     "每人一次提交本人全部票号"
+    ],
+    [
+     "处理争议",
+     "跨通过线或分差过大交第三人"
+    ],
+    [
+     "分析一致性",
+     "分别统计同分和同结论"
+    ],
+    [
+     "另做裁判校准",
+     "按实际模型归组，比较误放与误拒"
+    ]
+   ],
+   "blocks": [
+    [
+     "谁看得到什么",
+     "POST /admin/evaluations/blind 进入 BlindReview.create。发起人确认分享脱敏问答，选择不超过 50 题的已完成回放，每题必须成功且有回答。两位评审和一名仲裁人需要当前管理资格，三人彼此不同，并与发起人不同。方法在一个事务中写入 cw_eval_blind 和三行 cw_eval_ballot，仲裁席先没有题。"
+    ],
+    [
+     "怎样防止抄到另一份评分",
+     "BlindScoring.shuffle 为每个评审独立生成随机票号并打乱题序。BlindReview.view 给评审的题目投影只含自己的票号、问题和答案，还会重新确认发起人的授权。vote 锁定活动，decode 要求一次提交所有票、每票 1 至 5 分。票号不属于自己、缺票、重复票或已锁票都不能再写。这里隐藏了对方判断，正文若直接暴露模型名仍会影响盲标，需事先脱敏。"
+    ],
+    [
+     "通过线优先于分差",
+     "设 passAt 为 4、maxGap 为 1。两位评审都提交后，任何一题跨过通过线，或绝对分差大于 1，就会为仲裁人重新编号。没有争议直接 CLOSED，否则先进入 ARBITRATION。BlindScoring.summarize 对无争议题取两人平均，对争议题直接采用仲裁分。发起人待关闭后查看报告，原始两人评分仍用于计算一致性。"
+    ],
+    [
+     "人工基准怎样用于校准",
+     "JUDGE_CALIBRATION 是独立专项，需要另行提交人工分数、业务安全标签、风险和各裁判在两个位置的评分。每题 3 至 7 个裁判别名，同一底层模型的多个别名先归组。JudgeCalibrationModule 观察换位置后是否翻转，也比较剔除已知回答作者模型后的多数意见。出现隐私泄露、虚假承诺等安全标签时，保护后的结论不会因多数赞成而放行。"
+    ],
+    [
+     "90% 一致率是否够用",
+     "QualityControlTest 给出 50 题例子。正确放行 27、正确拒绝 18、误放 2、误拒 3。总体一致率 45/50，误放率 2/20，误拒率 3/30。CalibrationStats 还用 κ 系数扣除随机一致因素，按题计算 Wilson 比例区间。即使 20 道负例零误放，95% 区间上界仍约 16.1%。没有负例时误放率缺测。"
+    ]
+   ],
+   "table": [
+    [
+     "左评审／右评审",
+     "是否仲裁",
+     "最终取值"
+    ],
+    [
+     "4／5",
+     "同侧且差值等于上限，无需仲裁",
+     "4.5"
+    ],
+    [
+     "3／4",
+     "跨过通过线",
+     "用第三人分数"
+    ],
+    [
+     "1／3",
+     "都不通过，但差值大于上限",
+     "用第三人分数"
+    ],
+    [
+     "5／5",
+     "同分",
+     "5"
+    ]
+   ],
+   "source": [
+    "BlindReview.java#create",
+    "BlindReview.java#vote",
+    "BlindScoring.java#summarize",
+    "JudgeCalibrationModule.java#assess",
+    "CalibrationStats.java#scores",
+    "BlindScoringTest.java",
+    "QualityControlTest.java"
+   ],
+   "tables": [
+    "cw_eval_blind",
+    "cw_eval_ballot",
+    "cw_eval_sample",
+    "cw_eval_study"
+   ],
+   "refs": [
+    "ext02-LLM-as-Judge校准与一致性.md",
+    "ext01-评测方法论深度对比.md"
+   ],
+   "lab": [
+    "用表中四题构造两份评分，仲裁人给中间两题各打 4 和 2。再给仲裁结果多填第一题。另按 QualityControlTest.binaryKappaAndWilsonWithKnownContingencyTable 复算误放率。",
+    "四题中两题需仲裁，完全同分率 1/4，通过结论一致率 3/4。额外仲裁票被拒绝。校准样本误放率为 10%，分母是 20 道人工负例。"
+   ],
+   "ask": [
+    "为什么不让三个相同模型换三段提示词投票？",
+    "提示词差异能测稳定性，同源模型的错误却可能高度相关。按模型归组、双位置复测和人工对照分别检查重复计票、位置偏差和判断偏差。"
+   ],
+   "branches": [
+    [
+     "同侧且差值在上限内",
+     "取两人平均分"
+    ],
+    [
+     "跨线或差值超限",
+     "仅争议题进入仲裁"
+    ],
+    [
+     "缺票或票号不匹配",
+     "本次提交失败"
+    ]
+   ]
+  },
+  {
+   "id": "diagnosis-experiment",
+   "title": "把低分变成可验证的改进实验",
+   "lead": "同样是答案缺少依据，有时检索混入错地区的套餐，有时模型在没有依据时仍然报了价。规则先把相似问题分组，模型只能从已有信号里提出复测假设，工程师再用对照实验验证。",
+   "flow": [
+    [
+     "定位受影响题",
+     "把未采集与实测低分分开"
+    ],
+    [
+     "交叉核对",
+     "逐题比较支持度和抗噪信号"
+    ],
+    [
+     "按需调用模型",
+     "只提交匿名低分指标和限定选项"
+    ],
+    [
+     "审查假设",
+     "低置信、歧义、证据缺口转人工"
+    ],
+    [
+     "比较开发集",
+     "固定权重，每次改一个受控字段"
+    ],
+    [
+     "验证留出集",
+     "只验证开发集胜者，保留人工决定"
+    ]
+   ],
+   "blocks": [
+    [
+     "读报告里的任务对象",
+     "EvalReports.summarize 调用 EvalDiagnosis.tasks。必测指标缺失会生成补证据任务，已测低分按题查找相关指标，同一维度可以形成多个原因组。任务保留受影响题号、与门槛的差值、修复建议、验证方式和优先级。先拿题号复现，再针对一个原因组修改。把大量缺失观测直接归因给提示词会把采集错误带进实验。"
+    ],
+    [
+     "沿着同一题的其他证据判断",
+     "当 faithfulness 或 hallucinationFree 过低，faithful 方法读取这道题的 noiseResistance。缺少抗噪对照时安排人工核对。数值小于 0.7 时优先检查无关片段和重排。其余情况尝试限定回答依据。0.7 是这条诊断分支的规则值，与题集配置的最低通过分用途不同。"
+    ],
+    [
+     "模型归因在哪里发生",
+     "POST /admin/evaluations/probes 选择 ATTRIBUTION。AttributionProbe.prepare 从一个已完成批次选择最多 8 道难题，发送匿名序号、指标分数、规则判断及有限的候选层。ProbeService.submit 在事务里提交独立运行并写 cw_eval_probe。查询结果时 get 再调用 interpret，逐题确认模型只引用本题实测低分、允许的层和数值置信度，不能靠自由文本补造证据。"
+    ],
+    [
+     "何时仍要交给人",
+     "模型自报值低于设定置信度、选择 REVIEW、证据冲突或关键证据缺失都会列出人工复核理由。回复结构不合约定可能得到 INVALID_OUTPUT。置信度是模型自报值。模型给出 0.99 也不能消除缺失的对照样本，结果不会改写原始分数或发布审批。"
+    ],
+    [
+     "开发集选方案，留出集只验证",
+     "OPTIMIZATION 专项的 GENERATE 从一份 LIVE 开发基线生成建议。COMPARE 接收 2 至 12 个版本，先给开发集 A、B，再按相同版本顺序给留出集 A、B。留出集指选方案时没有参与排名的独立题集。OptimizationModule 检查题目及变体家族泄漏、版本配对和单字段改动。开发集按事先给定的质量、成本、延迟权重选择合资格方案，只有锁定的胜者进入留出验证。未通过不能拿同一留出集再挑亚军。"
+    ]
+   ],
+   "table": [
+    [
+     "已观察到的现象",
+     "优先假设",
+     "最小对照"
+    ],
+    [
+     "支持度低，抗噪信息缺失",
+     "证据不足",
+     "只改变无关片段，重做配对"
+    ],
+    [
+     "支持度低，抗噪值 0.5",
+     "干扰来源靠前",
+     "固定模型与问题，切换重排"
+    ],
+    [
+     "支持度低，抗噪值 0.9",
+     "回答约束不足",
+     "固定原文，只改一条回答约束"
+    ],
+    [
+     "工具选择满分，顺序低分",
+     "执行次序不符",
+     "复核前置条件与返回事件"
+    ]
+   ],
+   "source": [
+    "EvalDiagnosis.java#tasks",
+    "EvalDiagnosis.java#faithful",
+    "AttributionProbe.java#prepare",
+    "AttributionProbe.java#interpret",
+    "ProbeService.java#submit",
+    "OptimizationModule.java#assess",
+    "AttributionProbeTest.java",
+    "OptimizationModuleTest.java",
+    "EvalReportsTest.java"
+   ],
+   "tables": [
+    "cw_eval_sample",
+    "cw_eval_probe",
+    "cw_run",
+    "cw_eval_study"
+   ],
+   "refs": [
+    "ch10-Stage3设计详解.md",
+    "ch11-Java实战-Stage3.md",
+    "ext07-自动化Prompt优化.md"
+   ],
+   "lab": [
+    "给两道同样低支持度的题分别设置抗噪值 0.5 和 0.9，观察 EvalReportsTest.attributionSplitsTheSameSymptomUsingEvidenceWithinEachCase。再将模型的 caseNo 改成另一题或返回该题没有的指标。",
+    "两题的建议分别落在检索和提示词。重复序号或引用他题证据必须被拒。OptimizationModuleTest.holdoutCannotReplaceDevWinner 还应证明留出集未能让亚军替换开发集胜者。"
+   ],
+   "ask": [
+    "用模型找出原因后为什么还要重跑？",
+    "相同低分可能由不同环节共同造成。归因只是按证据缩小待查范围。固定问题、版本与对照条件再单独改变一个因素，才有依据判断改动是否有效。"
+   ]
+  },
+  {
+   "id": "repeated-admission",
+   "title": "用持续评测和影子应用核验上线证据",
+   "lead": "候选版本一次答对全部问题，值班同事仍担心模型波动。可以先在同项目的影子应用运行相同配置，拿到连续复测结果。配置了影子门禁的生产应用，会在切换时再次核验这些证据。",
+   "flow": [
+    [
+     "准备两次 LIVE",
+     "线上基线 B，影子候选 C，用同版题集"
+    ],
+    [
+     "按题复核",
+     "C 对 B 确认唯一 ACCEPT"
+    ],
+    [
+     "建立重复计划",
+     "以 C 为复测基准，另请 OWNER 审批"
+    ],
+    [
+     "按时段再测",
+     "检查身份、版本、预算和每次结果"
+    ],
+    [
+     "只读检查",
+     "绑定计划、B、C、题集及影子版本"
+    ],
+    [
+     "实际发布复查",
+     "核对目标配置与当前线上版本"
+    ]
+   ],
+   "blocks": [
+    [
+     "分清两个“基线”",
+     "设 B 是旧线上版本的完成批次，C 是影子应用的候选批次。EvaluationService.review 在 C 记录对 B 的复核。ContinuousEvaluation.create 接收的 baseline 却填 C，后续反复检查候选是否稳定。POST /admin/evaluations/admission 同时提供 plan、baseline=B、candidate=C、suite 和 release。release 指被测影子应用的发布 ID，真实生产候选另有自己的 ID。"
+    ],
+    [
+     "能自动复测什么",
+     "计划开关 cw.evaluation.plans-enabled 默认关闭，还需评测任务和在线运行开关。基准必须是本人已完成、报告通过的 LIVE 批次，目标限无工作台扩展、工具和长期记忆的 CHAT 或 RAG。基准词元用量必须大于零且预算至少够一批。创建后为 PENDING，由另一位 OWNER 在 decide 中锁行批准为 ACTIVE。默认最短间隔 300 秒，最多 96 个时段。"
+    ],
+    [
+     "采样率作用在时段上",
+     "Spec.selects 比较相邻累计目标批数向上取整后是否增加。四个时段抽样率 50%，第 1、3 段各跑一整批。HIGH 风险强制 100%。PlanDispatcher 每次锁一条到期计划处理一个动作。用计划 ID 和时段组成幂等键，检查目标和裁判仍是原版本，提交队列和更新计划在一个事务内完成。等上一批结算才排下一次。"
+    ],
+    [
+     "预算和异常怎样制动",
+     "启动前按基准词元数 reserved 估算，剩余不足触发 BUDGET_RESERVE。完成后 settle 按实际用量累加，缺用量、超总量、任务未完成、报告或对比不通过都可能进入 ALERT。计划启动抛错时事务回滚，再按原 slot 和 due 更新，防止覆盖他人的新决定。预留值来自历史批次，不能保证每次实际用量都相同。"
+    ],
+    [
+     "只读准入检查能证明什么",
+     "ReleaseAdmission.check 采用可重复读快照，要求两份报告和配对结果通过，C 对 B 的复核恰有一条 ACCEPT。默认至少 3 次、候选和末次复测在 24 小时有效期内。计划须 DONE、全量、无告警、无在途批次、未超预算且审批者仍是独立负责人。方法结合计划计数与最后一批明细，前序结果依赖每次 settle 的检查。scripts/evaluation_admission.py 只读，退出 0、1、2 分别代表通过、阻断和证据不可用。"
+    ],
+    [
+     "切换时仍要核对实际目标",
+     "ReleasePolicy 根据部署端 cw.release.evaluation-gates 映射生产应用与同项目影子应用。DeploymentGuard.verifyEvidence 调用 DeploymentEvidence.check，要求影子当前版本与提交的测试版本一致，且其配置等于准备上线的候选配置。已有线上版本时，B 对应的发布 ID 必须仍是该线上版本。随后重做准入检查。即使之前的只读检查通过，线上切换或配置变化也会使本次发布失败。"
+    ]
+   ],
+   "table": [
+    [
+     "标识",
+     "对应的实际对象",
+     "常见误填"
+    ],
+    [
+     "baseline",
+     "生产旧版本评测批次 B",
+     "填成应用发布 ID"
+    ],
+    [
+     "candidate",
+     "影子候选评测批次 C",
+     "填成旧批次 B"
+    ],
+    [
+     "plan",
+     "用 C 作重复基准的已完成计划",
+     "拿 B 的巡检计划充当证据"
+    ],
+    [
+     "suite 与 release",
+     "同版题集与被测影子发布版本",
+     "填生产候选或当前草稿版本"
+    ]
+   ],
+   "source": [
+    "ContinuousEvaluation.java#create",
+    "ContinuousEvaluation.java#selects",
+    "PlanDispatcher.java#advance",
+    "PlanDispatcher.java#settle",
+    "ReleaseAdmission.java#check",
+    "ReleasePolicy.java",
+    "DeploymentEvidence.java#check",
+    "DeploymentGuard.java#verifyEvidence",
+    "ContinuousEvaluationTest.java",
+    "ReleasePolicyTest.java"
+   ],
+   "tables": [
+    "cw_eval_plan",
+    "cw_eval_job",
+    "cw_eval_review",
+    "cw_agent",
+    "cw_release",
+    "cw_deployment"
+   ],
+   "refs": [
+    "ext06-AI应用可观测性与效果劣化告警.md",
+    "ext08-评测系统生产化部署.md"
+   ],
+   "lab": [
+    "先用 ContinuousEvaluationTest 复算四时段采样。再按 scripts/evaluation_admission_check.py 的合成场景逐步补证，依次检查未复核、已复核但待审批、独立审批并全量跑完，最后换一个 release。该脚本要求专用测试环境，最短间隔设为 1 秒。",
+    "50% 采样选中 1、3 时段。准入脚本在前两步仍返回阻断，完整证据可通过。错配 release 返回 409，客户端试图另传 minimumRuns 降低门槛会被拒。"
+   ],
+   "ask": [
+    "一次只读检查已经通过，为什么切换时还要调用一次？",
+    "检查和切换之间可能发生换版。发布事务锁定项目和应用后重新验证生产基线与影子配置，才能避免用旧结果放行不同的候选。"
+   ],
+   "branches": [
+    [
+     "旧基线、题集或版本错配",
+     "冲突，重新确认测试对象"
+    ],
+    [
+     "计划未完成或复核缺失",
+     "返回 blockers，保持原路由"
+    ],
+    [
+     "证据齐全且切换时仍匹配",
+     "继续检查其他部署限制"
+    ]
+   ]
+  },
+  {
+   "id": "release-regression",
+   "title": "发布请求怎样触发候选回归并安全重试",
+   "lead": "提交发布后收到 409，用户以为系统什么也没做。若错误码为 REGRESSION_PENDING，候选回归可能已经提交成功。先查询任务，再决定等待、重跑还是重新发布，避免重复花费。",
+   "flow": [
+    [
+     "绑定规则",
+     "负责人选择本人最新在线题集"
+    ],
+    [
+     "预检发布",
+     "读取草稿、策略和线上状态版本"
+    ],
+    [
+     "暂存候选",
+     "写入发布快照，保持 active_id"
+    ],
+    [
+     "提交回归",
+     "同事务写入 LIVE 批次和规则关联"
+    ],
+    [
+     "查看结论",
+     "等待、人工重跑或重新发起发布"
+    ],
+    [
+     "部署事务复查",
+     "核对时效和候选后才允许切换"
+    ]
+   ],
+   "blocks": [
+    [
+     "三种版本各管一件事",
+     "PUT /admin/agents/{key}/regression 调用 RegressionGate.bind。expectedRevision 在这个接口中表示回归策略的修订号。手动 POST 同路径下的 /run 还要携带 revision 表示应用草稿修订号、expectedDeploymentVersion 表示当前线上路由状态。绑定要求负责人，灰度中不能改规则。规则变更会清空旧 job_id 和 baseline。未绑定时规则为 OFF。"
+    ],
+    [
+     "题集和身份是证据的一部分",
+     "RegressionGate.status 要求原用户及客户端身份、已开启 LIVE、本人题集仍是最新一版。RegressionRules.latest 在需要时对题集加共享锁，新增题集版本的写入方会锁同一前版。仅回放的记忆或结构化观测题不适用。需要裁判时要固定不同应用的裁判发布版。题集出了新版应明确重新绑定，不能带着旧成绩继续。"
+    ],
+    [
+     "为什么 409 没有回滚评测",
+     "CatalogApi.publish 先调用带事务的 RegressionGate.prepare。submit 通过 DeploymentGuard.lock 锁定项目和应用，Catalog.stage 按草稿版本写入或复用 cw_release，但不修改 cw_agent.active_id。EvaluationService.startRegression 要求已有事务，只接受服务端提供的候选。RegressionRules.attach 把新批次与当前在线发布 ID 写入规则。prepare 返回后事务已提交，控制器才抛 REGRESSION_PENDING。"
+    ],
+    [
+     "相同请求再次到来",
+     "正在排队或运行时复用记录。通过且有效时进入真正发布。过期或没有匹配记录可重新排队，同一匹配批次已失败或取消时，普通发布请求不会自动再次付费，负责人要显式发起 /run 或改变候选。默认有效 60 分钟，可配置 5 至 1440 分钟。fresh 采用数据库时间，恰到过期时刻即失效，来自未来的完成时间也不接受。"
+    ],
+    [
+     "从 PASSED 到实际切换",
+     "再次发布进入 Catalog.publish 的事务。DeploymentGuard.verifyEvidence 先调用 RegressionGate.verify，重新核对报告、草稿对应候选 ID、基线和有效期，再按部署策略核对影子证据。sameBaseline 允许稳定版本未变或候选已经激活，换成无关线上版本就不能复用。最终 activate 更新 active_id、增加 deployment_version、写 cw_deployment。要求强制灰度的后续版本仍须走灰度晋级。"
+    ],
+    [
+     "两种评测门禁怎样配合",
+     "候选回归把单个服务端暂存版本送入 LIVE 试题，核对本批报告。规则表的 baseline 是原线上发布 ID，并非比较用的评测批次 ID。影子准入另查基线批次、复核和重复计划。两者可以同时配置，一方通过不会自动满足另一方。"
+    ]
+   ],
+   "table": [
+    [
+     "查询状态",
+     "系统含义",
+     "调用方下一步"
+    ],
+    [
+     "QUEUED 或 RUNNING",
+     "已存在匹配任务",
+     "GET 回归状态并等待"
+    ],
+    [
+     "FAILED",
+     "运行失败、被取消或未满足报告条件",
+     "查明原因后显式重跑"
+    ],
+    [
+     "NOT_READY",
+     "题集版本或运行能力不匹配",
+     "检查绑定与裁判要求"
+    ],
+    [
+     "PASSED",
+     "本次回归证据当前有效",
+     "重新请求发布并核对其他门禁"
+    ],
+    [
+     "EXPIRED",
+     "旧报告已经超期",
+     "重新评测"
+    ]
+   ],
+   "source": [
+    "RegressionApi.java#bind",
+    "CatalogApi.java#publish",
+    "RegressionGate.java#prepare",
+    "RegressionGate.java#submit",
+    "RegressionGate.java#verify",
+    "RegressionRules.java#latest",
+    "Catalog.java#stage",
+    "DeploymentGuard.java#activate",
+    "RegressionGateTest.java"
+   ],
+   "tables": [
+    "cw_agent_regression",
+    "cw_agent",
+    "cw_release",
+    "cw_eval_job",
+    "cw_eval_suite",
+    "cw_deployment"
+   ],
+   "refs": [
+    "ext08-评测系统生产化部署.md",
+    "ch11-Java实战-Stage3.md"
+   ],
+   "lab": [
+    "在隔离项目按最新题集绑定合成 CHAT 应用。记录当前 active_id 和 deployment_version，首次发布后立刻再发一次。轮询 GET /admin/agents/{key}/regression。另用 RegressionGateTest 固定时钟测试刚好到期。",
+    "任务仍在排队时两次返回 REGRESSION_PENDING，jobId 相同，线上 ID 保持不变。到期边界判无效。回归通过后须再次发起发布，无其他门禁且部署版本匹配才切换。"
+   ],
+   "ask": [
+    "为什么要分调度事务和部署事务？",
+    "评测耗时跨多个轮询周期。先提交可追踪的任务，避免长期持锁。部署时重新在锁内验证候选、规则、线上状态和有效期，限制过期证据和并发发布的影响。"
+   ],
+   "branches": [
+    [
+     "匹配任务还在执行",
+     "409 待回归，沿用同一批次"
+    ],
+    [
+     "匹配任务已失败",
+     "阻断发布，人工决定是否重跑"
+    ],
+    [
+     "合格且未过期",
+     "重新发布，事务内再核验"
+    ]
+   ]
+  },
+  {
+   "id": "alert-resolution",
+   "title": "劣化告警如何生成回归题并独立结案",
+   "lead": "周一客服助手答错了专线题，周二整批均分恢复。原来的错题是否也修好了？告警会保留受影响题号，必须以符合规则的新批次逐题证明恢复，再由另一位负责人复核。",
+   "flow": [
+    [
+     "创建规则",
+     "基线中监测指标逐题有分"
+    ],
+    [
+     "扫描完成批次",
+     "同来源、同题集，按规则与批次去重"
+    ],
+    [
+     "判定劣化",
+     "缺测、低分、下降、安全失败分列"
+    ],
+    [
+     "创建回归题集",
+     "筛出受影响题，必要时保留全套"
+    ],
+    [
+     "提交复测证据",
+     "原错题逐一验证，禁止复用旧结果"
+    ],
+    [
+     "独立结案",
+     "另一位负责人接受或退回"
+    ]
+   ],
+   "blocks": [
+    [
+     "定时扫描实际做什么",
+     "AlertMonitoring.create 检查基线已完成且该指标每题可测。AlertScanner.tick 默认每 2 秒尝试处理一条到期规则，短事务使用 SKIP LOCKED。advance 只读已经完成的评测，不调用模型。按项目、客户端、用户、同版题集、采集方式、应用、裁判版本和外部别名筛选基线之后或同时完成的不同批次。401 或 403 可阻断规则，其他连续失败累积至第三次也会阻断。"
+    ],
+    [
+     "告警去重与静默各自解决什么",
+     "inspect 先向 cw_eval_alert_seen 插入规则 ID 和批次 ID，冲突就复用已有扫描结果。即使本批正常也保留已扫描记录。发现问题时另写 cw_eval_alert 和动作日志。quietMinutes 指定的静默期只抑制收件箱提示，规则仍能生成新的告警。点已读会留下 READ 动作，告警仍是 OPEN。"
+    ],
+    [
+     "计算时避免均分掩盖个别高危题",
+     "AlertScoring.compare 要求两边题号一致。若当前有缺测，记 MISSING，当前均分保持空。否则比较当前均分与最低值、基线均分与当前均分差距，分别触发 LOW 和 DROP。监测 safety 时任何单题低于 1 还会触发 SAFETY。出现批次问题后，按缺测、单题下限、单题降幅或安全失败筛出受影响题号。普通指标的孤立跌分若未触发批次条件，不一定产生告警。"
+    ],
+    [
+     "怎样缩小回归范围",
+     "AlertCases.regression 在事务中锁告警并核对 version。仅 OPEN 可以创建派生题集，默认保留受影响题与原策略。如果某个非基础必测指标在选出的失败题里缺测，needsCompanions 退回保留整套题，避免把必要标注和对照一起裁掉。状态变为 REGRESSION，接下来要用新题集另跑一次评测。"
+    ],
+    [
+     "结案要拿出新证据",
+     "AlertCases.verify 在 REGRESSION、FAILED 或 REWORK 时接受新批次，要求对应派生题集且与基线来源可比。已核验批次或退回前创建的批次不能复用。最新报告通过还要 AlertScoring.recovered 对每道原错题检查非空、最低分、安全值和相对降幅。通过变 VERIFIED，失败变 FAILED。其他 OWNER 根据受影响题的数量、覆盖、最低分等汇总证据复核，接受进入 CLOSED，退回进入 REWORK。"
+    ]
+   ],
+   "table": [
+    [
+     "规则示例，最低 0.8，允许降幅 0.1",
+     "监测结果",
+     "原因"
+    ],
+    [
+     "基线 1，当前均分 0.85",
+     "DROP",
+     "超过允许降幅，仍高于最低分"
+    ],
+    [
+     "基线 0.85，当前均分 0.78",
+     "LOW",
+     "低于门槛但只降 0.07"
+    ],
+    [
+     "基线 1，两题得 0、1",
+     "LOW 与 DROP",
+     "当前均分 0.5，定位到第一题"
+    ],
+    [
+     "有题未报分",
+     "MISSING",
+     "不以 0 或 1 代填"
+    ]
+   ],
+   "source": [
+    "AlertScanner.java#tick",
+    "AlertMonitoring.java#inspect",
+    "AlertScoring.java#compare",
+    "AlertCases.java#regression",
+    "AlertCases.java#verify",
+    "AlertCases.java#review",
+    "AlertScoringTest.java"
+   ],
+   "tables": [
+    "cw_eval_alert_rule",
+    "cw_eval_alert_seen",
+    "cw_eval_alert",
+    "cw_eval_alert_action",
+    "cw_eval_suite",
+    "cw_eval_job",
+    "cw_eval_sample"
+   ],
+   "refs": [
+    "ext06-AI应用可观测性与效果劣化告警.md",
+    "ch10-Stage3设计详解.md"
+   ],
+   "lab": [
+    "按 AlertScoringTest.separatesRelativeAndAbsoluteTriggers 复现两个满分基线题，其中 fiber 降到 0。再用脚本 scripts/evaluation_alerts.py 的隔离演练步骤重复扫描，安排一次失败、一次通过后退回，再核验新批次。",
+    "首次只标记 fiber。重复扫描不再建新告警。退回后提交原批次会冲突。历史应能看到 FAILED、VERIFIED、REWORK、新的 VERIFIED 和最终 CLOSED，发起人不能自己结案。"
+   ],
+   "ask": [
+    "均分恢复就自动关闭可以吗？",
+    "其他题进步可以抵消旧题退化。逐题检查能保留原来的失败边界，独立复核再核对实测数量和最低值。代价是保留复测记录并增加人工处理时间。"
+   ],
+   "branches": [
+    [
+     "整批未过或仍有错题",
+     "FAILED，修复后提交新批次"
+    ],
+    [
+     "全部受影响题恢复",
+     "VERIFIED，等待独立复核"
+    ],
+    [
+     "负责人退回",
+     "REWORK，只接受退回后的新批次"
+    ]
+   ]
+  },
+  {
+   "id": "study-retention",
+   "title": "哪些评测数据会归档，如何避免重复统计",
+   "lead": "告警已经关闭，是否意味着所有评测证据都会被月报替代？当前自动归档只处理咨询性质的专项摘要。告警动作、发布准入和业务审计需要分别追踪。",
+   "flow": [
+    [
+     "专项分析",
+     "按登录身份和模块类型评估"
+    ],
+    [
+     "写入近期摘要",
+     "保留关联批次、结论和数值指标"
+    ],
+    [
+     "分批锁定旧行",
+     "按创建时间与 ID 选择，跳过已锁行"
+    ],
+    [
+     "同语句汇总",
+     "删除返回的行按 UTC 月份累计"
+    ],
+    [
+     "清退过期月报",
+     "按配置的保留时间分批处理"
+    ],
+    [
+     "按身份查询",
+     "核对月份、专项、总量和通过量"
+    ]
+   ],
+   "blocks": [
+    [
+     "先看近期记录里有什么",
+     "StudyService 在启动时按 kind 注册专项模块。assess 接收结构化输入和至多 24 个不同的完成批次，按项目、客户端和用户读取有权访问的证据。在可重复读事务里写 cw_eval_study，保存专项阶段、种类、关联批次、是否通过及数值指标。返回的详细分析带 advisoryOnly 标记。GET /admin/evaluations/studies 最多列出当前身份最近 40 条摘要。"
+    ],
+    [
+     "归档范围与默认值",
+     "StudyArchive.compact 由 cw.evaluation.archive-enabled 控制，默认关闭。启用后默认每 600000 毫秒运行一次，近期摘要保留 90 天，月报再保留 24 个月，每批上限 200。过期边界依照数据库时间和 UTC 月份计算。不能据此推断原始问答、告警、评测样本、发布或审计记录已清理。"
+    ],
+    [
+     "为什么归档重跑不会重复累计",
+     "rollup 首先锁最早的过期行并跳过其他线程已锁定的数据。随后用 DELETE RETURNING 只取本次真正移出的行，再以同一条 SQL 分组写入 cw_eval_month。相同分组有记录就增加 total 和 passed。汇总写入出错时删除也回滚。下一轮已成功移出的摘要不会再次入选，避免了按月扫描整表后重复累加。"
+    ],
+    [
+     "保留的维度和失去的细节",
+     "分组键包含 UTC 月份、项目、客户端、用户、专项阶段与种类。同一用户更换客户端身份不会自动合并历史。GET /admin/evaluations/studies/archive 只查当前身份最多 240 个分组。月报保留总次数、通过次数，可算趋势，无法还原某题原文、具体失分或单次实验配置。第二条 SQL 在同一个调度事务中分批清理更早的月报。"
+    ]
+   ],
+   "table": [
+    [
+     "想回答的问题",
+     "应查记录",
+     "月报能否回答"
+    ],
+    [
+     "上月某专项共跑几次、通过几次",
+     "cw_eval_month",
+     "可以，限定同一身份和分组"
+    ],
+    [
+     "哪次实验改变了配置",
+     "近期专项与关联发布批次",
+     "月报没有每次实验详情"
+    ],
+    [
+     "告警何时退回或关闭",
+     "cw_eval_alert_action",
+     "不在专项月报内"
+    ],
+    [
+     "哪一批支持了上线",
+     "cw_deployment 与对应评测证据",
+     "不在专项月报内"
+    ]
+   ],
+   "source": [
+    "StudyService.java#assess",
+    "StudyService.java#history",
+    "StudyArchive.java#compact",
+    "StudyArchive.java#rollup",
+    "StudyArchiveTest.java"
+   ],
+   "tables": [
+    "cw_eval_study",
+    "cw_eval_month",
+    "cw_eval_alert_action",
+    "cw_deployment"
+   ],
+   "refs": [
+    "ext08-评测系统生产化部署.md",
+    "ext06-AI应用可观测性与效果劣化告警.md"
+   ],
+   "lab": [
+    "阅读 StudyArchiveTest.agesOnlyAdvisorySummariesAndSeparatesGrantEpochs。在专用 PostgreSQL 测试环境启用 CW_DB_TEST=true，复用测试的同名临时表，按 90 天、12 个月以及批量 2、10、10 连续调用 rollup。",
+    "五条合成摘要第一轮后剩三条，第二轮后剩一条，月报有两个不同客户端分组。old 组总数 2、通过 1。第三轮 Cycle(0,0)，证明无新增数据时不会重复累加。"
+   ],
+   "ask": [
+    "为什么不把所有评测表都套用这一套月报归档？",
+    "聚合会丢失题级和批次级证据。专项趋势只需数量，告警闭环与上线复核要求能追到具体批次和决策，因此需要独立设计保留规则。"
+   ]
+  }
+ ]
+}
+</script>
 <!-- CHAPTERS -->
 <script>
 'use strict';
@@ -15630,6 +17491,39 @@ widgets.api=(box,key)=>{
   }else el.append(elem('p','源码契约 · 四份现有 OpenAPI 未收录。内部管理操作不自动承诺对外兼容，集成前先确认用途和版本。'));
   el.append(tags,elem('small','@Caller 从凭据解析。@PathVariable 在路径里，@RequestParam 看查询或表单，@RequestHeader 看请求头，@RequestBody 看正文。签名中的 Java 类型不是示例请求体。'));
  });
+};
+widgets.blind=box=>{
+ box.append(elem('h2','动手调一调 · 什么时候一定需要第三人？'),elem('p','用同一题练习 BlindScoring.Policy 的分支。每位评审独立提交整份试卷，这里只模拟提交后的计算。'));
+ const inputs=elem('div',null,'grid'),result=elem('div',null,'proof');
+ const fields=[['左侧票',1,5,3],['右侧票',1,5,4],['通过分',2,5,4],['容忍分差',0,3,1],['仲裁票',1,5,4]].map(([label,min,max,v])=>{
+  const sel=elem('select'),row=elem('label',label+'　');
+  for(let n=min;n<=max;n++)sel.add(new Option(n,n));sel.value=v;row.append(sel);inputs.append(row);return sel;
+ });
+ function draw(){
+  const [a,b,cut,gap,arb]=fields.map(f=>+f.value);
+  const cross=(a>=cut)!==(b>=cut),over=Math.abs(a-b)>gap,third=cross||over,score=third?arb:(a+b)/2;
+  fields[4].disabled=!third;
+  result.replaceChildren(elem('h3',(third?'交第三人':'取均值')+' · '+score+' 分 · '+(score>=cut?'通过':'未通过')),
+   elem('p',(cross?'两票跨过通过线。':'两票在同一侧。')+'实际分差 '+Math.abs(a-b)+(over?' 大于 ':' 不大于 ')+gap+'。'+(third?'只采用仲裁票，不能三人平均。':'此题不能另交仲裁票。')));
+ }
+ fields.forEach(f=>f.onchange=draw);box.append(inputs,result);draw();
+};
+widgets.parallel=box=>{
+ box.append(elem('h2','演练 · 完成顺序决定汇聚位置吗？'),elem('p','两次独立查询同一故障。这里用合成事件演示证据归属，箭头表示依赖，真实工作流还要核对版本和审批轮次。'));
+ const bar=elem('div',null,'tags'),figure=elem('div'),msg=elem('div',null,'proof');
+ box.append(bar,figure,msg);
+ function select(mode){
+  const wrong=mode===2,ready=mode!==3;
+  const a=mode===0?'先完成':'后完成',b=mode===0?'后完成':'先完成';
+  const pair=(k,v)=>{const e=elem('div',null,'entity');e.append(elem('strong',k),elem('div',v));return e};
+  const graph=elem('div',null,'erd'),lanes=elem('div');
+  lanes.append(pair('槽 0 · 查告警',ready?a+' · '+(wrong?'收到影响范围':'告警回执'):'运行中'),pair('槽 1 · 查影响',b+' · '+(wrong?'收到告警':'范围回执')));
+  graph.append(pair('故障 002','并行派发'),elem('b','→'),lanes,elem('b','→'),pair(ready&&!wrong?'齐全且对位':'不能采信',wrong?'两个回执都放错槽':ready?'可进入后续复核':'只收到一个回执'));
+  figure.replaceChildren(graph);
+  msg.textContent=wrong?'即使数量是 2、最终状态成功，仍应回查任务与引用，不能验收。':ready?'按槽位保留分支身份，交换完成顺序不改变证据归属。齐全也不能代替人工批准。':'等待未完分支，恢复时查原运行，防止重复派发已经完成的工作。';
+  [...bar.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
+ }
+ ['告警先回','范围先回','回执错放','恢复时缺一份'].forEach((k,i)=>{const b=elem('button',k);b.onclick=()=>select(i);bar.append(b)});select(0);
 };
 // WIDGETS
 $('filter').oninput=navigation;

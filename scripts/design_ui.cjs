@@ -84,6 +84,18 @@ const {resolve}=require('node:path');
     assert.match(await page.locator('#detail').innerText(),/SCIM/);
     await page.locator('#extra input').fill('GET /v1/inbox/messages');
     assert.match(await page.locator('#detail').innerText(),/源码契约/);
+    await page.evaluate(()=>{location.hash='flow-resume'});
+    await step('回执错放');
+    assert.match(await page.locator('#extra .proof').innerText(),/不能验收/);
+    await step('范围先回');
+    assert.match(await page.locator('#extra .proof').innerText(),/按槽位/);
+    await page.evaluate(()=>{location.hash='blind-calibration'});
+    const votes=page.locator('#extra select');
+    await votes.nth(4).waitFor();
+    assert.match(await page.locator('#extra .proof').innerText(),/交第三人/);
+    await votes.nth(0).selectOption('5');
+    assert.ok(await votes.nth(4).isDisabled());
+    assert.match(await page.locator('#extra .proof').innerText(),/4.5 分/);
     // EXTRA UI
     assert.deepEqual(faults,[]);
     console.log('PASS',keys.length,'chapters × four widths, route, navigation, search, offline');
