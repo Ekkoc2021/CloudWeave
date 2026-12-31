@@ -1,0 +1,104 @@
+{
+  "scope": "Only line-c fresh on loopback, Google Chrome headless, synthetic MCP and synthetic model",
+  "command": "python -B ticketflow.py acceptance/ticket/verify.py:fresh",
+  "scriptExitCode": 0,
+  "wrapperExitCode": 0,
+  "wallSeconds": 127.36,
+  "logModifiedUtc": "2026-12-31T21:13:29.880130+00:00",
+  "passLines": 18,
+  "checks": [
+    "setup rejects wrong token, weak password, replay and console token misuse",
+    "real storage and search with three synthetic concept vectors, expected top-1",
+    "independent MCP registration and approval",
+    "real quick draft, API-verified RAG + single approval + mandatory tool + model + form",
+    "public release 1 zero tool and chat calls on preview/draft/publish",
+    "missing object scope rejected, key rotation and proof, replay denied",
+    "initially unassigned trainee and operator, UI operator grant",
+    "delayed trace preserved manual scroll",
+    "routing policy, inbox, receipt, cooldown, limit, deadline warning and escalation",
+    "declined, cancelled and accepted handovers, stale action blocked, new shift and rejection",
+    "timeout enforcement 61.9 seconds, 0 MCP",
+    "synthetic relief offboarding, login/session/project revoked and backup promoted",
+    "scope, no self-approval, dual, no double vote across credentials, changed object denied",
+    "original + immediate retry + completed replay => 1 run, 1 MCP",
+    "revoked reviewer cannot authorize execution, independent API key still valid"
+  ],
+  "tickets": [
+    {
+      "ticket": "WO-2026-001",
+      "receipt": "LAB-00005",
+      "uiExecutionMs": 1183,
+      "counts": {
+        "before": {
+          "calls": 4,
+          "decisions": 4,
+          "grounded": 4
+        },
+        "after": {
+          "calls": 5,
+          "decisions": 5,
+          "grounded": 5
+        }
+      },
+      "sourceButton": {
+        "top": 609.640625,
+        "bottom": 651.6875,
+        "limit": 676.84375,
+        "hit": true
+      }
+    },
+    {
+      "ticket": "WO-2026-002",
+      "receipt": "LAB-00006",
+      "uiExecutionMs": 1024,
+      "counts": {
+        "before": {
+          "calls": 5,
+          "decisions": 5,
+          "grounded": 5
+        },
+        "after": {
+          "calls": 6,
+          "decisions": 6,
+          "grounded": 6
+        }
+      },
+      "sourceButton": {
+        "top": 608.890625,
+        "bottom": 650.9375,
+        "limit": 676.84375,
+        "hit": true
+      }
+    },
+    {
+      "ticket": "WO-2026-003",
+      "receipt": "LAB-00007",
+      "uiExecutionMs": 1700,
+      "counts": {
+        "before": {
+          "calls": 6,
+          "decisions": 6,
+          "grounded": 6
+        },
+        "after": {
+          "calls": 7,
+          "decisions": 7,
+          "grounded": 7
+        }
+      },
+      "sourceButton": {
+        "top": 529.890625,
+        "bottom": 571.9375,
+        "limit": 628.9375,
+        "hit": true
+      }
+    }
+  ],
+  "callsAfterTest": 8,
+  "modelCountsAfterTest": {
+    "vectors": 20,
+    "decisions": 8,
+    "grounded": 8
+  },
+  "limits": "Single journey, UI + HTTP. No load testing, no external models or live records. UI times exclude sign-in and review."
+}

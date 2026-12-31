@@ -1,0 +1,2000 @@
+{
+  "firstLine": 6124,
+  "lastLine": 15037,
+  "lines": 8914,
+  "total": 218,
+  "observed": 214,
+  "success": 214,
+  "statuses": {
+    "200": 7382,
+    "201": 1,
+    "202": 379,
+    "204": 67,
+    "400": 253,
+    "401": 26,
+    "403": 179,
+    "404": 291,
+    "406": 3,
+    "409": 264,
+    "413": 2,
+    "422": 15,
+    "429": 26,
+    "502": 19,
+    "503": 7
+  },
+  "routingErrors": [],
+  "serverErrors": [
+    {
+      "line": 8103,
+      "route": "POST /v1/knowledge-bases/{kbKey}/search",
+      "status": "502",
+      "expected": "knowledge",
+      "actual": "knowledge"
+    },
+    {
+      "line": 8104,
+      "route": "POST /v1/knowledge-bases/{kbKey}/search",
+      "status": "502",
+      "expected": "knowledge",
+      "actual": "knowledge"
+    },
+    {
+      "line": 8115,
+      "route": "POST /v1/knowledge-bases/{kbKey}/search",
+      "status": "503",
+      "expected": "knowledge",
+      "actual": "knowledge"
+    },
+    {
+      "line": 8120,
+      "route": "POST /v1/knowledge-bases/{kbKey}/search",
+      "status": "503",
+      "expected": "knowledge",
+      "actual": "knowledge"
+    },
+    {
+      "line": 8374,
+      "route": "PUT /admin/memory/{key}",
+      "status": "503",
+      "expected": "runtime",
+      "actual": "runtime"
+    },
+    {
+      "line": 11218,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11248,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11250,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11252,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11254,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11256,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11260,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11261,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11262,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "503",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11330,
+      "route": "GET /admin/mcp/servers/{alias}/tools",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11486,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11488,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11490,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11492,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11494,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11498,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11499,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11500,
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "status": "503",
+      "expected": "tool",
+      "actual": "tool"
+    },
+    {
+      "line": 11716,
+      "route": "POST /v1/agents/{agentKey}/runs",
+      "status": "503",
+      "expected": "runtime",
+      "actual": "runtime"
+    },
+    {
+      "line": 12003,
+      "route": "POST /v1/gateway/runs",
+      "status": "503",
+      "expected": "runtime",
+      "actual": "runtime"
+    },
+    {
+      "line": 12056,
+      "route": "GET /admin/mcp/servers/{alias}/tools",
+      "status": "502",
+      "expected": "tool",
+      "actual": "tool"
+    }
+  ],
+  "routes": [
+    {
+      "route": "DELETE /admin/knowledge-bases/{kb}/documents/{key}",
+      "owner": "knowledge",
+      "responses": {
+        "204": 5,
+        "403": 1,
+        "409": 1
+      }
+    },
+    {
+      "route": "DELETE /admin/workflow-schedules/{key}",
+      "owner": "runtime",
+      "responses": {
+        "200": 2
+      }
+    },
+    {
+      "route": "DELETE /v1/conversations/{conversationId}/memory",
+      "owner": "runtime",
+      "responses": {
+        "200": 25,
+        "404": 3
+      }
+    },
+    {
+      "route": "DELETE /v1/memories/{id}",
+      "owner": "runtime",
+      "responses": {
+        "204": 3,
+        "404": 1
+      }
+    },
+    {
+      "route": "DELETE /v1/workflow-runs/{id}",
+      "owner": "runtime",
+      "responses": {
+        "204": 4
+      }
+    },
+    {
+      "route": "GET /admin/access/audit",
+      "owner": "iam",
+      "responses": {
+        "200": 2,
+        "403": 1
+      }
+    },
+    {
+      "route": "GET /admin/access/members",
+      "owner": "iam",
+      "responses": {
+        "200": 3,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/agents",
+      "owner": "studio",
+      "responses": {
+        "200": 41,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/agents/{agentKey}/experience",
+      "owner": "studio",
+      "responses": {
+        "200": 25,
+        "403": 1,
+        "404": 1
+      }
+    },
+    {
+      "route": "GET /admin/agents/{agentKey}/experience/tests/{exam}",
+      "owner": "studio",
+      "responses": {
+        "200": 1,
+        "403": 1,
+        "404": 1
+      }
+    },
+    {
+      "route": "GET /admin/agents/{agentKey}/feedback",
+      "owner": "studio",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "GET /admin/agents/{agentKey}/tool-policy",
+      "owner": "tool",
+      "responses": {
+        "200": 15
+      }
+    },
+    {
+      "route": "GET /admin/agents/{key}",
+      "owner": "studio",
+      "responses": {
+        "200": 62,
+        "403": 2,
+        "404": 4
+      }
+    },
+    {
+      "route": "GET /admin/agents/{key}/regression",
+      "owner": "evaluation",
+      "responses": {
+        "200": 23,
+        "403": 2,
+        "404": 2
+      }
+    },
+    {
+      "route": "GET /admin/agents/{key}/releases",
+      "owner": "studio",
+      "responses": {
+        "200": 6,
+        "400": 1
+      }
+    },
+    {
+      "route": "GET /admin/dispatches",
+      "owner": "tool",
+      "responses": {
+        "200": 52,
+        "403": 1
+      }
+    },
+    {
+      "route": "GET /admin/dispatches/page",
+      "owner": "tool",
+      "responses": {
+        "200": 2
+      }
+    },
+    {
+      "route": "GET /admin/dispatches/{id}/decisions",
+      "owner": "tool",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/alerts",
+      "owner": "evaluation",
+      "responses": {
+        "200": 18,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/alerts/{id}",
+      "owner": "evaluation",
+      "responses": {
+        "200": 32,
+        "403": 2,
+        "404": 2
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/blind",
+      "owner": "evaluation",
+      "responses": {
+        "200": 22,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/blind/{id}",
+      "owner": "evaluation",
+      "responses": {
+        "200": 60,
+        "404": 12
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/jobs",
+      "owner": "evaluation",
+      "responses": {
+        "200": 33,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/jobs/{id}",
+      "owner": "evaluation",
+      "responses": {
+        "200": 959,
+        "403": 4,
+        "404": 16
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/jobs/{id}/compare",
+      "owner": "evaluation",
+      "responses": {
+        "200": 14,
+        "400": 2,
+        "403": 2,
+        "404": 2,
+        "409": 4
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/plans",
+      "owner": "evaluation",
+      "responses": {
+        "200": 183,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/probes",
+      "owner": "evaluation",
+      "responses": {
+        "200": 8
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/probes/modules",
+      "owner": "evaluation",
+      "responses": {
+        "200": 6,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/probes/{id}",
+      "owner": "evaluation",
+      "responses": {
+        "200": 34,
+        "403": 2,
+        "404": 2
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/studies",
+      "owner": "evaluation",
+      "responses": {
+        "200": 4
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/studies/archive",
+      "owner": "evaluation",
+      "responses": {
+        "200": 6,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/studies/modules",
+      "owner": "evaluation",
+      "responses": {
+        "200": 8,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/evaluations/suites",
+      "owner": "evaluation",
+      "responses": {
+        "200": 32,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/governance",
+      "owner": "runtime",
+      "responses": {
+        "200": 25,
+        "403": 1
+      }
+    },
+    {
+      "route": "GET /admin/governance/metrics",
+      "owner": "runtime",
+      "responses": {
+        "200": 1,
+        "403": 1
+      }
+    },
+    {
+      "route": "GET /admin/governance/overview",
+      "owner": "runtime",
+      "responses": {
+        "200": 2,
+        "400": 1,
+        "403": 1
+      }
+    },
+    {
+      "route": "GET /admin/governance/statement",
+      "owner": "model",
+      "responses": {
+        "200": 3
+      }
+    },
+    {
+      "route": "GET /admin/governance/tails",
+      "owner": "runtime",
+      "responses": {
+        "200": 1,
+        "403": 1
+      }
+    },
+    {
+      "route": "GET /admin/governance/versions",
+      "owner": "runtime",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "GET /admin/governance/windows",
+      "owner": "runtime",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "GET /admin/guard",
+      "owner": "runtime",
+      "responses": {
+        "200": 20,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/heat",
+      "owner": "knowledge",
+      "responses": {
+        "200": 2
+      }
+    },
+    {
+      "route": "GET /admin/heat/{kb}",
+      "owner": "knowledge",
+      "responses": {
+        "200": 17,
+        "403": 1
+      }
+    },
+    {
+      "route": "GET /admin/http-tools",
+      "owner": "tool",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "GET /admin/inbox/history",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "GET /admin/inbox/policy",
+      "owner": "iam",
+      "responses": {
+        "200": 5
+      }
+    },
+    {
+      "route": "GET /admin/instance",
+      "owner": "runtime",
+      "responses": {
+        "200": 3
+      }
+    },
+    {
+      "route": "GET /admin/instance/runtime",
+      "owner": "runtime",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "GET /admin/knowledge-bases",
+      "owner": "knowledge",
+      "responses": {
+        "200": 10
+      }
+    },
+    {
+      "route": "GET /admin/knowledge-bases/documents",
+      "owner": "knowledge",
+      "responses": {
+        "200": 5
+      }
+    },
+    {
+      "route": "GET /admin/knowledge-bases/jobs",
+      "owner": "knowledge",
+      "responses": {
+        "200": 21
+      }
+    },
+    {
+      "route": "GET /admin/launch",
+      "owner": "studio",
+      "responses": {
+        "200": 15,
+        "403": 1
+      }
+    },
+    {
+      "route": "GET /admin/mcp/registrations",
+      "owner": "tool",
+      "responses": {
+        "200": 8
+      }
+    },
+    {
+      "route": "GET /admin/mcp/reviews",
+      "owner": "tool",
+      "responses": {
+        "200": 2
+      }
+    },
+    {
+      "route": "GET /admin/mcp/servers",
+      "owner": "tool",
+      "responses": {
+        "200": 2,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/mcp/servers/{alias}/tools",
+      "owner": "tool",
+      "responses": {
+        "200": 8,
+        "400": 2,
+        "404": 2,
+        "502": 2
+      }
+    },
+    {
+      "route": "GET /admin/memory",
+      "owner": "runtime",
+      "responses": {
+        "200": 4
+      }
+    },
+    {
+      "route": "GET /admin/models",
+      "owner": "model",
+      "responses": {
+        "200": 18
+      }
+    },
+    {
+      "route": "GET /admin/models/providers",
+      "owner": "model",
+      "responses": {
+        "200": 8
+      }
+    },
+    {
+      "route": "GET /admin/policies",
+      "owner": "model",
+      "responses": {
+        "200": 4,
+        "403": 1
+      }
+    },
+    {
+      "route": "GET /admin/policies/attempts",
+      "owner": "model",
+      "responses": {
+        "200": 25
+      }
+    },
+    {
+      "route": "GET /admin/policies/circuits",
+      "owner": "model",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "GET /admin/quality/subjects",
+      "owner": "iam",
+      "responses": {
+        "200": 7,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/retrieval",
+      "owner": "knowledge",
+      "responses": {
+        "200": 4
+      }
+    },
+    {
+      "route": "GET /admin/rollouts/{key}",
+      "owner": "studio",
+      "responses": {
+        "200": 2
+      }
+    },
+    {
+      "route": "GET /admin/skills",
+      "owner": "studio",
+      "responses": {
+        "200": 4
+      }
+    },
+    {
+      "route": "GET /admin/skills/{ref}/export",
+      "owner": "studio",
+      "responses": {
+        "200": 2,
+        "404": 1,
+        "409": 1
+      }
+    },
+    {
+      "route": "GET /admin/templates",
+      "owner": "studio",
+      "responses": {
+        "200": 2
+      }
+    },
+    {
+      "route": "GET /admin/ticket-inquiries",
+      "owner": "tool",
+      "responses": {
+        "200": 8,
+        "403": 3
+      }
+    },
+    {
+      "route": "GET /admin/ticket-inquiries/{ticket}",
+      "owner": "tool",
+      "responses": {
+        "200": 20,
+        "403": 3,
+        "404": 8,
+        "429": 2,
+        "502": 15,
+        "503": 2
+      }
+    },
+    {
+      "route": "GET /admin/tool-approvals",
+      "owner": "tool",
+      "responses": {
+        "200": 28,
+        "403": 1
+      }
+    },
+    {
+      "route": "GET /admin/tools",
+      "owner": "tool",
+      "responses": {
+        "200": 15
+      }
+    },
+    {
+      "route": "GET /admin/tools/parameters",
+      "owner": "tool",
+      "responses": {
+        "200": 6
+      }
+    },
+    {
+      "route": "GET /admin/workflow-reviews",
+      "owner": "runtime",
+      "responses": {
+        "200": 10,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /admin/workflow-schedules",
+      "owner": "runtime",
+      "responses": {
+        "200": 4
+      }
+    },
+    {
+      "route": "GET /admin/workflows",
+      "owner": "studio",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "GET /identity/overview",
+      "owner": "iam",
+      "responses": {
+        "200": 21,
+        "401": 8,
+        "403": 4
+      }
+    },
+    {
+      "route": "GET /identity/scim/v2/Users",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "GET /identity/scim/v2/Users/{id}",
+      "owner": "iam",
+      "responses": {
+        "200": 2
+      }
+    },
+    {
+      "route": "GET /identity/status",
+      "owner": "iam",
+      "responses": {
+        "200": 43
+      }
+    },
+    {
+      "route": "GET /learn/status",
+      "owner": "studio",
+      "responses": {
+        "200": 53
+      }
+    },
+    {
+      "route": "GET /learn/{file}",
+      "owner": "studio",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "GET /v1/access",
+      "owner": "iam",
+      "responses": {
+        "200": 5
+      }
+    },
+    {
+      "route": "GET /v1/agents",
+      "owner": "studio",
+      "responses": {
+        "200": 68,
+        "403": 2
+      }
+    },
+    {
+      "route": "GET /v1/agents/{agentKey}/contract",
+      "owner": "studio",
+      "responses": {
+        "200": 26,
+        "404": 6
+      }
+    },
+    {
+      "route": "GET /v1/agents/{agentKey}/memories",
+      "owner": "runtime",
+      "responses": {
+        "200": 24,
+        "401": 1,
+        "403": 1
+      }
+    },
+    {
+      "route": "GET /v1/delegations",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "GET /v1/inbox",
+      "owner": "iam",
+      "responses": {
+        "200": 5
+      }
+    },
+    {
+      "route": "GET /v1/inbox/messages",
+      "owner": "iam",
+      "responses": {
+        "200": 107
+      }
+    },
+    {
+      "route": "GET /v1/inbox/messages/deliveries",
+      "owner": "iam",
+      "responses": {
+        "200": 12
+      }
+    },
+    {
+      "route": "GET /v1/me",
+      "owner": "iam",
+      "responses": {
+        "200": 190,
+        "401": 14
+      }
+    },
+    {
+      "route": "GET /v1/runs/{runId}",
+      "owner": "runtime",
+      "responses": {
+        "200": 223,
+        "404": 57,
+        "409": 1
+      }
+    },
+    {
+      "route": "GET /v1/runs/{runId}/context",
+      "owner": "runtime",
+      "responses": {
+        "200": 47,
+        "401": 1,
+        "404": 21
+      }
+    },
+    {
+      "route": "GET /v1/runs/{runId}/events",
+      "owner": "runtime",
+      "responses": {
+        "200": 311,
+        "401": 1,
+        "404": 19
+      }
+    },
+    {
+      "route": "GET /v1/runs/{runId}/outputs",
+      "owner": "runtime",
+      "responses": {
+        "200": 54,
+        "403": 1
+      }
+    },
+    {
+      "route": "GET /v1/runs/{runId}/outputs/{output}",
+      "owner": "runtime",
+      "responses": {
+        "200": 2,
+        "403": 2,
+        "404": 5
+      }
+    },
+    {
+      "route": "GET /v1/runs/{runId}/result",
+      "owner": "runtime",
+      "responses": {
+        "200": 5,
+        "404": 1
+      }
+    },
+    {
+      "route": "GET /v1/runs/{runId}/trace",
+      "owner": "runtime",
+      "responses": {
+        "200": 41,
+        "403": 1,
+        "404": 1
+      }
+    },
+    {
+      "route": "GET /v1/sources/{sourceId}",
+      "owner": "knowledge",
+      "responses": {
+        "200": 13,
+        "404": 7
+      }
+    },
+    {
+      "route": "GET /v1/tool-approvals/{id}",
+      "owner": "tool",
+      "responses": {
+        "200": 9,
+        "404": 1
+      }
+    },
+    {
+      "route": "GET /v1/workflow-runs",
+      "owner": "runtime",
+      "responses": {
+        "200": 3
+      }
+    },
+    {
+      "route": "GET /v1/workflow-runs/{id}",
+      "owner": "runtime",
+      "responses": {
+        "200": 253,
+        "404": 8
+      }
+    },
+    {
+      "route": "GET /v1/workflow-runs/{id}/reports/{node}",
+      "owner": "runtime",
+      "responses": {
+        "200": 2,
+        "404": 8
+      }
+    },
+    {
+      "route": "GET /v1/workflows",
+      "owner": "studio",
+      "responses": {
+        "200": 2
+      }
+    },
+    {
+      "route": "PATCH /identity/scim/v2/Users/{id}",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /admin/access/members/{key}/revoke",
+      "owner": "iam",
+      "responses": {
+        "200": 3,
+        "409": 1
+      }
+    },
+    {
+      "route": "POST /admin/access/members/{key}/rotate",
+      "owner": "iam",
+      "responses": {
+        "200": 72,
+        "409": 1
+      }
+    },
+    {
+      "route": "POST /admin/agents/{agentKey}/experience",
+      "owner": "studio",
+      "responses": {
+        "200": 10,
+        "403": 5,
+        "409": 10
+      }
+    },
+    {
+      "route": "POST /admin/agents/{agentKey}/experience/tests",
+      "owner": "studio",
+      "responses": {
+        "200": 6,
+        "400": 4,
+        "403": 2
+      }
+    },
+    {
+      "route": "POST /admin/agents/{agentKey}/feedback/{runId}/resolve",
+      "owner": "studio",
+      "responses": {
+        "204": 2,
+        "409": 2
+      }
+    },
+    {
+      "route": "POST /admin/agents/{agentKey}/preflight",
+      "owner": "studio",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /admin/agents/{agentKey}/warm",
+      "owner": "runtime",
+      "responses": {
+        "200": 5,
+        "403": 1,
+        "409": 1
+      }
+    },
+    {
+      "route": "POST /admin/agents/{key}/access-preview",
+      "owner": "studio",
+      "responses": {
+        "200": 9,
+        "403": 2,
+        "404": 1,
+        "409": 3
+      }
+    },
+    {
+      "route": "POST /admin/agents/{key}/publish",
+      "owner": "studio",
+      "responses": {
+        "200": 173,
+        "400": 5,
+        "403": 2,
+        "404": 1,
+        "409": 16
+      }
+    },
+    {
+      "route": "POST /admin/agents/{key}/regression/run",
+      "owner": "evaluation",
+      "responses": {
+        "200": 10,
+        "409": 4
+      }
+    },
+    {
+      "route": "POST /admin/agents/{key}/rollback",
+      "owner": "studio",
+      "responses": {
+        "200": 1,
+        "400": 1,
+        "409": 8
+      }
+    },
+    {
+      "route": "POST /admin/dispatches/{id}/compensate",
+      "owner": "tool",
+      "responses": {
+        "204": 1,
+        "403": 3,
+        "409": 5
+      }
+    },
+    {
+      "route": "POST /admin/dispatches/{id}/verify",
+      "owner": "tool",
+      "responses": {
+        "204": 1
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/admission",
+      "owner": "evaluation",
+      "responses": {
+        "200": 42,
+        "400": 2,
+        "403": 2,
+        "404": 4,
+        "409": 2
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/alerts/rules",
+      "owner": "evaluation",
+      "responses": {
+        "200": 8,
+        "400": 18,
+        "403": 2,
+        "404": 4,
+        "409": 2
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/alerts/rules/{id}/scan",
+      "owner": "evaluation",
+      "responses": {
+        "200": 14,
+        "404": 2,
+        "409": 4
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/alerts/rules/{id}/stop",
+      "owner": "evaluation",
+      "responses": {
+        "204": 8
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/alerts/{id}/read",
+      "owner": "evaluation",
+      "responses": {
+        "200": 4,
+        "403": 2
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/alerts/{id}/regression",
+      "owner": "evaluation",
+      "responses": {
+        "200": 6,
+        "403": 2,
+        "409": 2
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/alerts/{id}/review",
+      "owner": "evaluation",
+      "responses": {
+        "200": 4,
+        "400": 2,
+        "403": 4,
+        "404": 2,
+        "409": 10
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/alerts/{id}/verify",
+      "owner": "evaluation",
+      "responses": {
+        "200": 14,
+        "409": 4
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/blind",
+      "owner": "evaluation",
+      "responses": {
+        "200": 14,
+        "400": 6,
+        "404": 2,
+        "409": 2
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/blind/{id}/cancel",
+      "owner": "evaluation",
+      "responses": {
+        "204": 4,
+        "404": 2
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/blind/{id}/vote",
+      "owner": "evaluation",
+      "responses": {
+        "204": 28,
+        "400": 6,
+        "404": 2,
+        "409": 8
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/insights",
+      "owner": "evaluation",
+      "responses": {
+        "200": 4,
+        "400": 6,
+        "403": 2,
+        "404": 2,
+        "409": 2
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/jobs",
+      "owner": "evaluation",
+      "responses": {
+        "200": 136,
+        "400": 42,
+        "403": 2,
+        "404": 2,
+        "409": 4
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/jobs/{id}/cancel",
+      "owner": "evaluation",
+      "responses": {
+        "200": 4,
+        "403": 2,
+        "404": 2
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/jobs/{id}/review",
+      "owner": "evaluation",
+      "responses": {
+        "200": 10,
+        "400": 4,
+        "403": 2,
+        "404": 2,
+        "409": 4
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/plans",
+      "owner": "evaluation",
+      "responses": {
+        "200": 14,
+        "400": 10,
+        "404": 2,
+        "409": 2
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/plans/{id}/approve",
+      "owner": "evaluation",
+      "responses": {
+        "200": 12,
+        "403": 2,
+        "404": 2,
+        "409": 8
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/plans/{id}/stop",
+      "owner": "evaluation",
+      "responses": {
+        "200": 2
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/probes",
+      "owner": "evaluation",
+      "responses": {
+        "200": 24,
+        "400": 14,
+        "409": 10
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/studies",
+      "owner": "evaluation",
+      "responses": {
+        "200": 38,
+        "400": 12,
+        "403": 6,
+        "404": 6
+      }
+    },
+    {
+      "route": "POST /admin/evaluations/suites",
+      "owner": "evaluation",
+      "responses": {
+        "200": 79,
+        "400": 16,
+        "403": 2,
+        "409": 2,
+        "413": 2
+      }
+    },
+    {
+      "route": "POST /admin/heat/{kb}/refresh",
+      "owner": "knowledge",
+      "responses": {
+        "204": 4
+      }
+    },
+    {
+      "route": "POST /admin/http-tools/preview",
+      "owner": "tool",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /admin/http-tools/registrations",
+      "owner": "tool",
+      "responses": {
+        "200": 1,
+        "400": 1
+      }
+    },
+    {
+      "route": "POST /admin/knowledge-bases/preview",
+      "owner": "knowledge",
+      "responses": {
+        "200": 1,
+        "400": 2,
+        "403": 1
+      }
+    },
+    {
+      "route": "POST /admin/knowledge-bases/{kb}/documents/{key}/jobs",
+      "owner": "knowledge",
+      "responses": {
+        "202": 4,
+        "409": 1
+      }
+    },
+    {
+      "route": "POST /admin/mcp/registrations",
+      "owner": "tool",
+      "responses": {
+        "200": 5,
+        "400": 4,
+        "404": 2,
+        "409": 3
+      }
+    },
+    {
+      "route": "POST /admin/mcp/registrations/{alias}/decision",
+      "owner": "tool",
+      "responses": {
+        "200": 7,
+        "403": 5,
+        "404": 2,
+        "409": 4
+      }
+    },
+    {
+      "route": "POST /admin/models/{ref}/probe",
+      "owner": "model",
+      "responses": {
+        "200": 1,
+        "429": 1
+      }
+    },
+    {
+      "route": "POST /admin/skills/compact",
+      "owner": "studio",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /admin/skills/import",
+      "owner": "studio",
+      "responses": {
+        "200": 1,
+        "400": 2
+      }
+    },
+    {
+      "route": "POST /admin/skills/{key}/retire",
+      "owner": "studio",
+      "responses": {
+        "200": 1,
+        "409": 1
+      }
+    },
+    {
+      "route": "POST /admin/templates/apply",
+      "owner": "studio",
+      "responses": {
+        "200": 4,
+        "404": 1,
+        "409": 2
+      }
+    },
+    {
+      "route": "POST /admin/tool-approvals/{id}/decisions",
+      "owner": "tool",
+      "responses": {
+        "200": 16,
+        "403": 2,
+        "404": 1,
+        "409": 3
+      }
+    },
+    {
+      "route": "POST /identity/admin/account",
+      "owner": "iam",
+      "responses": {
+        "200": 8
+      }
+    },
+    {
+      "route": "POST /identity/admin/department",
+      "owner": "iam",
+      "responses": {
+        "200": 4
+      }
+    },
+    {
+      "route": "POST /identity/admin/grant",
+      "owner": "iam",
+      "responses": {
+        "200": 8
+      }
+    },
+    {
+      "route": "POST /identity/admin/offboarding/execute",
+      "owner": "iam",
+      "responses": {
+        "200": 1,
+        "400": 1,
+        "409": 1
+      }
+    },
+    {
+      "route": "POST /identity/admin/offboarding/preview",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /identity/admin/project",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /identity/admin/reset",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /identity/admin/role",
+      "owner": "iam",
+      "responses": {
+        "200": 2
+      }
+    },
+    {
+      "route": "POST /identity/admin/sync",
+      "owner": "iam",
+      "responses": {}
+    },
+    {
+      "route": "POST /identity/admin/tenant",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /identity/enter",
+      "owner": "iam",
+      "responses": {
+        "200": 19,
+        "403": 1
+      }
+    },
+    {
+      "route": "POST /identity/ldap",
+      "owner": "iam",
+      "responses": {}
+    },
+    {
+      "route": "POST /identity/link-personal-key",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /identity/link-reviewer",
+      "owner": "iam",
+      "responses": {
+        "200": 1,
+        "409": 2
+      }
+    },
+    {
+      "route": "POST /identity/login",
+      "owner": "iam",
+      "responses": {
+        "200": 40,
+        "401": 1
+      }
+    },
+    {
+      "route": "POST /identity/logout",
+      "owner": "iam",
+      "responses": {
+        "200": 24
+      }
+    },
+    {
+      "route": "POST /identity/mfa/confirm",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /identity/mfa/disable",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /identity/mfa/start",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /identity/oidc/callback",
+      "owner": "iam",
+      "responses": {}
+    },
+    {
+      "route": "POST /identity/oidc/start",
+      "owner": "iam",
+      "responses": {}
+    },
+    {
+      "route": "POST /identity/password",
+      "owner": "iam",
+      "responses": {
+        "200": 8
+      }
+    },
+    {
+      "route": "POST /identity/revoke",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /identity/scim/v2/Users",
+      "owner": "iam",
+      "responses": {
+        "201": 1,
+        "409": 1
+      }
+    },
+    {
+      "route": "POST /identity/setup",
+      "owner": "iam",
+      "responses": {
+        "200": 1,
+        "400": 1,
+        "403": 1,
+        "409": 1
+      }
+    },
+    {
+      "route": "POST /v1/agents/{agentKey}/invoke",
+      "owner": "runtime",
+      "responses": {
+        "200": 13,
+        "404": 4,
+        "406": 3
+      }
+    },
+    {
+      "route": "POST /v1/agents/{agentKey}/memories/{slot}/quarantine",
+      "owner": "runtime",
+      "responses": {
+        "204": 1,
+        "404": 2
+      }
+    },
+    {
+      "route": "POST /v1/agents/{agentKey}/memories/{slot}/review",
+      "owner": "runtime",
+      "responses": {
+        "200": 2,
+        "400": 1,
+        "403": 1,
+        "404": 3,
+        "409": 3
+      }
+    },
+    {
+      "route": "POST /v1/agents/{agentKey}/runs",
+      "owner": "runtime",
+      "responses": {
+        "202": 321,
+        "400": 10,
+        "403": 19,
+        "404": 12,
+        "409": 27,
+        "422": 13,
+        "429": 10,
+        "503": 1
+      }
+    },
+    {
+      "route": "POST /v1/agents/{agentKey}/tool-approvals",
+      "owner": "tool",
+      "responses": {
+        "200": 15,
+        "403": 1,
+        "409": 2
+      }
+    },
+    {
+      "route": "POST /v1/console/logout",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /v1/delegations",
+      "owner": "iam",
+      "responses": {
+        "200": 9,
+        "400": 1,
+        "403": 4
+      }
+    },
+    {
+      "route": "POST /v1/delegations/{id}/revoke",
+      "owner": "iam",
+      "responses": {
+        "204": 1,
+        "404": 1
+      }
+    },
+    {
+      "route": "POST /v1/gateway/runs",
+      "owner": "runtime",
+      "responses": {
+        "202": 5,
+        "400": 1,
+        "404": 3,
+        "409": 1,
+        "503": 1
+      }
+    },
+    {
+      "route": "POST /v1/inbox/handover",
+      "owner": "iam",
+      "responses": {
+        "200": 6,
+        "403": 1,
+        "409": 1
+      }
+    },
+    {
+      "route": "POST /v1/inbox/messages/deliveries/{id}/retry",
+      "owner": "iam",
+      "responses": {
+        "200": 1,
+        "403": 1,
+        "409": 2
+      }
+    },
+    {
+      "route": "POST /v1/inbox/messages/read-all",
+      "owner": "iam",
+      "responses": {
+        "200": 2,
+        "400": 1
+      }
+    },
+    {
+      "route": "POST /v1/inbox/messages/{id}/read",
+      "owner": "iam",
+      "responses": {
+        "200": 1
+      }
+    },
+    {
+      "route": "POST /v1/inbox/remind",
+      "owner": "iam",
+      "responses": {
+        "200": 2,
+        "409": 1,
+        "429": 1
+      }
+    },
+    {
+      "route": "POST /v1/knowledge-bases/{kbKey}/search",
+      "owner": "knowledge",
+      "responses": {
+        "200": 30,
+        "400": 1,
+        "403": 1,
+        "404": 2,
+        "429": 10,
+        "502": 2,
+        "503": 2
+      }
+    },
+    {
+      "route": "POST /v1/runs/{runId}/cancel",
+      "owner": "runtime",
+      "responses": {
+        "200": 2
+      }
+    },
+    {
+      "route": "POST /v1/runs/{runId}/feedback",
+      "owner": "studio",
+      "responses": {
+        "204": 2,
+        "404": 2,
+        "409": 1
+      }
+    },
+    {
+      "route": "POST /v1/workflow-runs/{id}/decisions",
+      "owner": "runtime",
+      "responses": {
+        "200": 27,
+        "400": 7,
+        "403": 11,
+        "404": 2,
+        "409": 40
+      }
+    },
+    {
+      "route": "POST /v1/workflows/{key}/runs",
+      "owner": "runtime",
+      "responses": {
+        "202": 49,
+        "403": 4,
+        "404": 4,
+        "409": 6,
+        "422": 2
+      }
+    },
+    {
+      "route": "PUT /admin/access/members/{key}",
+      "owner": "iam",
+      "responses": {
+        "200": 69,
+        "400": 11,
+        "409": 2
+      }
+    },
+    {
+      "route": "PUT /admin/agents/{agentKey}/configured-draft",
+      "owner": "studio",
+      "responses": {
+        "200": 5,
+        "409": 4
+      }
+    },
+    {
+      "route": "PUT /admin/agents/{agentKey}/tool-policy",
+      "owner": "tool",
+      "responses": {
+        "200": 8
+      }
+    },
+    {
+      "route": "PUT /admin/agents/{key}",
+      "owner": "studio",
+      "responses": {
+        "200": 185,
+        "400": 9
+      }
+    },
+    {
+      "route": "PUT /admin/agents/{key}/regression",
+      "owner": "evaluation",
+      "responses": {
+        "200": 9,
+        "400": 4,
+        "404": 2,
+        "409": 2
+      }
+    },
+    {
+      "route": "PUT /admin/governance",
+      "owner": "runtime",
+      "responses": {
+        "200": 19,
+        "400": 1,
+        "403": 2,
+        "409": 1
+      }
+    },
+    {
+      "route": "PUT /admin/guard",
+      "owner": "runtime",
+      "responses": {
+        "200": 14,
+        "409": 2
+      }
+    },
+    {
+      "route": "PUT /admin/heat/{kb}",
+      "owner": "knowledge",
+      "responses": {
+        "204": 3,
+        "400": 1,
+        "403": 1,
+        "409": 1
+      }
+    },
+    {
+      "route": "PUT /admin/inbox/policy",
+      "owner": "iam",
+      "responses": {
+        "200": 2,
+        "400": 1,
+        "409": 2
+      }
+    },
+    {
+      "route": "PUT /admin/instance",
+      "owner": "runtime",
+      "responses": {
+        "200": 2
+      }
+    },
+    {
+      "route": "PUT /admin/knowledge-bases/{kb}/documents/{key}",
+      "owner": "knowledge",
+      "responses": {
+        "200": 34,
+        "429": 2
+      }
+    },
+    {
+      "route": "PUT /admin/launch",
+      "owner": "studio",
+      "responses": {
+        "200": 12,
+        "400": 4,
+        "409": 1
+      }
+    },
+    {
+      "route": "PUT /admin/memory/{key}",
+      "owner": "runtime",
+      "responses": {
+        "200": 16,
+        "400": 18,
+        "403": 1,
+        "409": 1,
+        "503": 1
+      }
+    },
+    {
+      "route": "PUT /admin/models/{key}",
+      "owner": "model",
+      "responses": {
+        "200": 108
+      }
+    },
+    {
+      "route": "PUT /admin/policies/{key}",
+      "owner": "model",
+      "responses": {
+        "200": 12
+      }
+    },
+    {
+      "route": "PUT /admin/retrieval/{key}",
+      "owner": "knowledge",
+      "responses": {
+        "200": 16,
+        "400": 5,
+        "403": 1,
+        "409": 1
+      }
+    },
+    {
+      "route": "PUT /admin/rollouts/{key}",
+      "owner": "studio",
+      "responses": {
+        "200": 12,
+        "400": 2,
+        "409": 7
+      }
+    },
+    {
+      "route": "PUT /admin/skills/{key}",
+      "owner": "studio",
+      "responses": {
+        "200": 48,
+        "400": 1,
+        "403": 1,
+        "409": 2
+      }
+    },
+    {
+      "route": "PUT /admin/templates/{key}",
+      "owner": "studio",
+      "responses": {
+        "200": 2,
+        "403": 1,
+        "409": 1
+      }
+    },
+    {
+      "route": "PUT /admin/workflow-schedules/{key}",
+      "owner": "runtime",
+      "responses": {
+        "200": 4
+      }
+    },
+    {
+      "route": "PUT /admin/workflows/{key}",
+      "owner": "studio",
+      "responses": {
+        "200": 37,
+        "400": 4,
+        "403": 2,
+        "409": 2
+      }
+    },
+    {
+      "route": "PUT /v1/agents/{agentKey}/memories/{slot}",
+      "owner": "runtime",
+      "responses": {
+        "200": 12,
+        "400": 5,
+        "404": 4,
+        "409": 8
+      }
+    }
+  ]
+}

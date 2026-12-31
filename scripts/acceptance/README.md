@@ -1,6 +1,33 @@
 # 在独立环境复验 CloudWeave
 
-[本轮报告和界面截图](../../docs/architecture/86-business-acceptance.html) · [脱敏路由、SQL 和测试明细](../../docs/verification/86/business-regression.json)
+## 第 99 阶段七服务验收
+
+[按步骤启动](../../docs/architecture/98-start.html) · [接口、调用方向与失败明细](../../docs/architecture/99-acceptance.html) · [证据目录](../../docs/verification/99/)
+
+只读核对已记录的结果时执行 `python -B scripts/acceptance/evidence99.py`。从头复验使用新建的本机演练库和两个新预留库。以下步骤会改变合成项目的策略、用户、发布和工单，禁止指向原预览或生产系统。Python 不能加 -O，注意检查每个脚本自身的返回码。
+
+1. 按第 98 阶段构建 Maven 工程。通过本机 Nginx 58900 验收，58901–58907 分别属于七个服务。启动器增加 `--rpc-report` 指向仓库外不存在的文件。需先启动原测试夹具并在私有 application.json 中填入对应的项目、模型与工具地址。最小启动配置只能验证登录和连通性，无法代替合成业务配置。
+2. 沿用下方工单与评测组的独立用户、模型及环境变量。工单组使用 line-c 和 58981/58982 的合成服务，先 fresh，已有受控测试凭据时用 replay。评测组单独使用 eval-a 和 eval-b，等待报告生成。不要共用模型计数器。
+3. 平台组使用 line-a、line-b，设 `CW_TEST_URL=http://127.0.0.1:58900`、`CW_FUNCTIONAL_ONLY=1`，从私有配置注入测试 Token。按 [22 项清单](../../docs/verification/99/platform.json) 逐个执行。无扩展名的名称加 `_check.py`，冒号后的每段是单独的命令行参数。所有文件在 scripts 下，Python 用 python -B，cjs 用 node。保持合成模型、MCP 与 HTTP 夹具启用。
+4. 顺序执行下面的补充场景。guard.py 使用 58984 上的本地 HTTP 替身验证边界与输出过期，要求 CW_BOX_TOKEN 与隔离箱配置一致。admission_check.py 会短暂将本机 Runtime 摘流再恢复，请勿并发其他场景。个别并发断言用于验证权限、幂等和限额，不运行压力测试。
+
+```powershell
+$env:CW_FUNCTIONAL_ONLY = '1'
+$env:CW_TEST_URL = 'http://127.0.0.1:58900'
+python -B scripts/capability_check.py
+python -B scripts/tool_approval_check.py
+python -B scripts/acceptance/guard.py
+python -B scripts/admission_check.py
+python -B scripts/acceptance/domain_reads.py
+```
+
+5. 只读工单使用 18211 的测试夹具和 `python -B scripts/inquiry_check.py --ui`，CW14_TOKEN 与只读目的地凭据必须一致，不能覆盖为写入夹具的令牌。另一次本机演练启用 18191 合成工单，依次执行 `python -B scripts/business_check.py tickets`、`python -B scripts/acceptance/ticket_history.py`。不要把真实企业系统配置给写入用例。通知重投前先配置两个合成值班人和 line-a 值班策略，见下文通知组。
+6. 等其他运行完成，按 [第 97 阶段](../../docs/architecture/97-reservation.html) 显式设置 CW_REHEARSAL_DB、CW_LEDGER_HOME、CW_PG_DRIVER、CW_DB_USER、CW_DB_PASSWORD、CW_SOAK 和两组项目令牌，再执行 `python -B scripts/acceptance/reservation.py`。按运行号核对两库 XID 和分支，观察正常、额度拒绝、恢复。脚本会短暂降低合成项目容量，使用 finally 和数据库限时双重恢复。
+7. 验收时使用 [路由审计格式](../../deploy/domains/edge/audit.py)，仅在隔离环境记录 URI，不记录查询字符串、请求头和正文。执行 `python -B deploy/domains/edge/audit.py <log> --start-line <N> --output <summary.json>`，任何 5xx 或错误路由均返回非零。必须核查失败行及对应的断言和复测。身份源另用隔离 IAM、LDAPS 与 OIDC 测试证书。结束后先停止新流量、对账，再停止进程，检查 RPC 计数与端口释放。
+
+## 第 86 阶段原角色集群复验
+
+[历史报告和界面截图](../../docs/architecture/86-business-acceptance.html) · [脱敏路由、SQL 和测试明细](../../docs/verification/86/business-regression.json)
 
 这些场景会发布 Agent、创建用户、审批、停用演练账号、修改入口状态和重投通知。只用本机回环、独立空库与合成用户，禁止指向业务环境。所有脚本启用断言运行。不要使用 Python 的 `-O`。执行前从仓库根目录开始。
 

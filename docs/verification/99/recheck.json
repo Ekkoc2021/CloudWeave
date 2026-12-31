@@ -1,0 +1,134 @@
+{
+  "verified_from_utc": "2026-12-31T21:25:22.324482+00:00",
+  "completed_utc": "2026-12-31T21:29:28.314535+00:00",
+  "scope": "Local loopback. Synthetic data. Functional checks only.",
+  "passed": true,
+  "checks": {
+    "ticket": {
+      "child_exit_code": 0,
+      "elapsed_seconds": 30.43,
+      "log_updated_utc": "2026-12-31T21:26:00.777127+00:00",
+      "mode": "replay",
+      "browser": "Chrome",
+      "cases": [
+        {
+          "ms": 3139,
+          "increments": {
+            "calls": 1,
+            "decisions": 1,
+            "grounded": 1
+          },
+          "source_visible_and_clickable": true
+        },
+        {
+          "ms": 1210,
+          "increments": {
+            "calls": 1,
+            "decisions": 1,
+            "grounded": 1
+          },
+          "source_visible_and_clickable": true
+        },
+        {
+          "ms": 1121,
+          "increments": {
+            "calls": 1,
+            "decisions": 1,
+            "grounded": 1
+          },
+          "source_visible_and_clickable": true
+        }
+      ],
+      "delayed_trace_preserved_scroll": true
+    },
+    "evaluation": {
+      "child_exit_code": 0,
+      "elapsed_seconds": 152.08,
+      "log_updated_utc": "2026-12-31T21:28:47.344539+00:00",
+      "passed": true,
+      "scenarios": {
+        "admit": true,
+        "alerts": true,
+        "aui": true,
+        "blind": true,
+        "bui": true,
+        "check": true,
+        "contract": true,
+        "extended": true,
+        "external": true,
+        "extra": true,
+        "gate": true,
+        "live": true,
+        "liveui": true,
+        "memory": true,
+        "opt": true,
+        "otlp": true,
+        "plans": true,
+        "probe": true,
+        "pui": true,
+        "quality": true,
+        "rubric": true,
+        "select": true,
+        "ui": true
+      },
+      "routes_with_2xx": 39,
+      "routes_total": 39,
+      "statuses": {
+        "200": 862,
+        "204": 16,
+        "400": 72,
+        "403": 29,
+        "404": 36,
+        "409": 38,
+        "413": 1
+      },
+      "server_errors": 0,
+      "missing_routes": [],
+      "http_scope": "Instrumented Python calls only. Browser and CLI subprocesses are judged separately."
+    },
+    "cluster": {
+      "child_exit_code": 0,
+      "elapsed_seconds": 1.14,
+      "log_updated_utc": "2026-12-31T21:28:57.010133+00:00",
+      "completed_items": 3,
+      "sse_events": 4
+    },
+    "configuration": {
+      "child_exit_code": 0,
+      "elapsed_seconds": 3.62,
+      "log_updated_utc": "2026-12-31T21:29:00.633631+00:00",
+      "passed_groups": [
+        "empty default credentials reject publication",
+        "whole-turn memory includes or drops the same exchange by character budget",
+        "skill consumes a tool slot, hard cap holds",
+        "invalid inputs cost zero attempts, same idempotency key remains usable",
+        "budgets cannot exceed platform limits"
+      ],
+      "total_groups": 5
+    },
+    "workflow": {
+      "child_exit_code": 0,
+      "elapsed_seconds": 19.34,
+      "log_updated_utc": "2026-12-31T21:29:19.962152+00:00",
+      "passed_groups": [
+        "conditional routes, ordered parallel join, peer review and 4-way duplicate approve/resume",
+        "scoped erasure, tombstone, rejection reason, rejection/cancellation race",
+        "all-or-nothing fan-out, member concurrency and delegated caller denied",
+        "cancel child, no partial answer on branch failure, expired checkpoint cannot resume",
+        "mandatory MCP object permission for reviewer, independent owner approval",
+        "disabled head fences waiting flows and new starts",
+        "shared policy retries, fallback billing trace and project TPM fail-closed"
+      ],
+      "total_groups": 7
+    },
+    "workflow_sources": {
+      "child_exit_code": 0,
+      "elapsed_seconds": 4.15,
+      "log_updated_utc": "2026-12-31T21:29:24.100234+00:00",
+      "passed_groups": [
+        "cited source withdrawal blocks approval, parent, derived no-citation child and SSE"
+      ],
+      "total_groups": 1
+    }
+  }
+}

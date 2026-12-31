@@ -1,0 +1,32 @@
+{
+  "completedRpc": {
+    "evaluation -> iam / iam.authenticate": 1128,
+    "evaluation -> model / model.resolve": 5,
+    "evaluation -> runtime / runtime.evaluate": 94,
+    "iam -> tool / tool.eligible": 8,
+    "iam -> tool / tool.parameters": 66,
+    "iam -> tool / tool.pending": 2,
+    "knowledge -> iam / iam.authenticate": 204,
+    "knowledge -> model / model.embed": 154,
+    "knowledge -> model / model.resolve": 68,
+    "model -> iam / iam.authenticate": 144,
+    "runtime -> iam / iam.authenticate": 1599,
+    "runtime -> iam / iam.resolve": 419,
+    "runtime -> knowledge / knowledge.search": 20,
+    "runtime -> knowledge / knowledge.source": 19,
+    "runtime -> model / model.decide": 187,
+    "runtime -> model / model.embed": 91,
+    "runtime -> model / model.generate": 315,
+    "runtime -> model / model.prepare": 419,
+    "runtime -> model / model.ready": 417,
+    "runtime -> model / model.release": 417,
+    "runtime -> model / model.resolve": 1481,
+    "runtime -> studio / studio.version": 798,
+    "runtime -> tool / tool.invoke": 30,
+    "studio -> evaluation / evaluation.prepare": 150,
+    "studio -> iam / iam.authenticate": 753,
+    "studio -> model / model.resolve": 370,
+    "tool -> iam / iam.authenticate": 228,
+    "tool -> model / model.resolve": 16
+  }
+}

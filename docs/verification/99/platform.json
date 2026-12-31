@@ -1,0 +1,140 @@
+{
+  "initialPass": 21,
+  "initialFailure": 1,
+  "initialSeconds": 249.47,
+  "checks": [
+    {
+      "script": "cluster",
+      "rc": 0,
+      "seconds": 3.96,
+      "pass_lines": 0
+    },
+    {
+      "script": "configuration",
+      "rc": 0,
+      "seconds": 5.55,
+      "pass_lines": 5
+    },
+    {
+      "script": "access",
+      "rc": 0,
+      "seconds": 18.57,
+      "pass_lines": 8
+    },
+    {
+      "script": "resilience",
+      "rc": 0,
+      "seconds": 23.3,
+      "pass_lines": 8
+    },
+    {
+      "script": "retrieval",
+      "rc": 0,
+      "seconds": 13.86,
+      "pass_lines": 6
+    },
+    {
+      "script": "memory_check.py:local",
+      "rc": 0,
+      "seconds": 12.62,
+      "pass_lines": 5
+    },
+    {
+      "script": "personal",
+      "rc": 0,
+      "seconds": 10.79,
+      "pass_lines": 5
+    },
+    {
+      "script": "workflow",
+      "rc": 0,
+      "seconds": 20.05,
+      "pass_lines": 7
+    },
+    {
+      "script": "workflow_sources.py",
+      "rc": 0,
+      "seconds": 4.14,
+      "pass_lines": 1
+    },
+    {
+      "script": "business_check.py:recipes:heat",
+      "rc": 0,
+      "seconds": 6.88,
+      "pass_lines": 3
+    },
+    {
+      "script": "business_check.py:history",
+      "rc": 0,
+      "seconds": 20.09,
+      "pass_lines": 4
+    },
+    {
+      "script": "api_delivery",
+      "rc": 0,
+      "seconds": 7.36,
+      "pass_lines": 4
+    },
+    {
+      "script": "api_delivery_ui.cjs",
+      "rc": 0,
+      "seconds": 9.32,
+      "pass_lines": 3
+    },
+    {
+      "script": "quality_api_ui.cjs",
+      "rc": 0,
+      "seconds": 8.44,
+      "pass_lines": 3
+    },
+    {
+      "script": "quality_gate_ui.cjs",
+      "rc": 0,
+      "seconds": 5.33,
+      "pass_lines": 1
+    },
+    {
+      "script": "quality_access",
+      "rc": 0,
+      "seconds": 1.21,
+      "pass_lines": 1
+    },
+    {
+      "script": "drift",
+      "rc": 0,
+      "seconds": 2.8,
+      "pass_lines": 1
+    },
+    {
+      "script": "governance",
+      "rc": 0,
+      "seconds": 10.65,
+      "pass_lines": 5
+    },
+    {
+      "script": "deployment",
+      "rc": 0,
+      "seconds": 2.07,
+      "pass_lines": 2
+    },
+    {
+      "script": "intelligence_check.py:--quick",
+      "rc": 0,
+      "seconds": 33.55,
+      "pass_lines": 5
+    },
+    {
+      "script": "learning_check.py:--rounds:3",
+      "rc": 0,
+      "seconds": 27.82,
+      "pass_lines": 7
+    },
+    {
+      "script": "inquiry_check.py:--ui",
+      "rc": 1,
+      "seconds": 1.11,
+      "pass_lines": 0
+    }
+  ],
+  "fixed": "See inquiry_check.py:--ui in supplement.json"
+}

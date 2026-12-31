@@ -1,0 +1,82 @@
+[
+  {
+    "suite": "capability",
+    "exit": 0,
+    "seconds": 7.3
+  },
+  {
+    "suite": "tool_approval",
+    "exit": 0,
+    "seconds": 2.74
+  },
+  {
+    "suite": "inquiry_check.py:--ui",
+    "exit": 0,
+    "seconds": 7.98
+  },
+  {
+    "suite": "acceptance/guard.py",
+    "exit": 1,
+    "seconds": 15.04
+  },
+  {
+    "suite": "acceptance/guard.py",
+    "exit": 0,
+    "seconds": 62.18
+  },
+  {
+    "suite": "admission",
+    "exit": 0,
+    "seconds": 12.38
+  },
+  {
+    "suite": "acceptance/domain_reads.py",
+    "exit": 0,
+    "seconds": 0.79
+  },
+  {
+    "suite": "business_check.py:tickets",
+    "exit": 0,
+    "seconds": 21.39
+  },
+  {
+    "suite": "acceptance/ticket/verify.py:replay",
+    "exit": 0,
+    "seconds": 30.43
+  },
+  {
+    "suite": "acceptance/notification.py",
+    "exit": 0,
+    "seconds": 5.34
+  },
+  {
+    "suite": "acceptance/ticket_history.py",
+    "exit": 0,
+    "seconds": 0.26
+  },
+  {
+    "suite": "acceptance/evaluation/verify.py:--out:../final/again",
+    "exit": 0,
+    "seconds": 152.08
+  },
+  {
+    "suite": "cluster",
+    "exit": 0,
+    "seconds": 1.14
+  },
+  {
+    "suite": "configuration",
+    "exit": 0,
+    "seconds": 3.62
+  },
+  {
+    "suite": "workflow",
+    "exit": 0,
+    "seconds": 19.34
+  },
+  {
+    "suite": "workflow_sources.py",
+    "exit": 0,
+    "seconds": 4.15
+  }
+]

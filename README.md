@@ -1,10 +1,31 @@
-# CloudWeave · Agent 应用集群
+# CloudWeave · Agent 平台与评测中心
 
 CloudWeave 面向多个业务项目提供 Agent 配置、知识检索、工具审批、工作流、在线调用和质量评测。用电信专线工单来理解它，客户问「什么时候修好」，坐席查实时工单，独立审批人复核工具调用，助手结合通报制度组织回答。**首次通报时限不能当作修复承诺。**
 
-当前可运行的业务版本采用角色集群部署。网关使用 Nginx，前后端使用同一个 Java 21 应用镜像，按角色部署。不同角色独立扩容。数据库、Redis、RocketMQ 使用外部服务。
+## 七个 Dubbo 服务怎么跑
 
-**Dubbo 迁移进度**　根目录的 `pom.xml` 是微服务兼容验证工程。原应用仍从 `server/pom.xml` 构建。第 86 阶段使用本机合成数据验证依赖与通信，尚未切换原有的业务入口。
+从 [七进程本机启动手册](docs/architecture/98-start.html) 开始。先准备 JDK 21、Maven、Python 3.11+ 与 cryptography、本机 Nginx、PostgreSQL 16 和 pgvector、Redis、RocketMQ、Nacos、Seata TC。默认用一个业务库的七组受限账号，另用两个数据库保存 Runtime 和 Model 的 TCC 预留。七个进程仍依赖共享业务代码和受控的跨域 SQL。**这是一套已做本地功能联调的迁移版本，尚未批准生产切换。**
+
+1. 在项目根目录执行下面的构建。它会同时生成 Protobuf 契约和七个可执行 JAR。
+2. 依照 [建库与授权](docs/architecture/89-data.html) 和启动手册的第二、三节在仓库外生成角色文件、预留库与连接配置。只对空库执行 bootstrap。勿用旧角色集群的数据库进行试验。
+3. 核对 Nginx 路由，使用启动器检查依赖和端口。最后一行假设 Nginx 由你单独运行。若由启动器托管，按手册为最后两行增加 `--nginx` 参数和可执行文件路径。
+
+```powershell
+mvn -B -pl services/iam,services/studio,services/runtime,services/model,services/knowledge,services/tool,services/evaluation -am package
+python -B deploy/domains/edge/generate.py --check
+python -B deploy/domains/local/run.py --config "$HOME/.cw-local/local.json" --check
+python -B deploy/domains/local/run.py --config "$HOME/.cw-local/local.json"
+```
+
+等启动器输出 READY，浏览器打开 [本机网关](http://127.0.0.1:58900/)。HTTP 为 58901–58907，内部 Triple 为 58911–58917，按 IAM、Studio、Runtime、Model、Knowledge、Tool、Evaluation 排列。页面仍由 Java 交付。生产线使用原 HTTP 地址和鉴权方式，无需导入 Dubbo 依赖。
+
+- [七域架构与真实请求图](docs/architecture/99-acceptance.html) 可筛选 218 个操作的成功来源，展开跨域表授权，查看本轮真实故障。
+- [为什么拆、如何排查、面试怎么讲](docs/learning/99-interview.html) · [各阶段技术文档](docs/architecture/microservice-roadmap.html) · [预留与回滚实训](docs/architecture/97-reservation.html)
+- [合成联调复现](scripts/acceptance/README.md) · [脱敏数据](docs/verification/99/) 。未启动服务时也可执行 `python -B scripts/acceptance/evidence99.py` 交叉核对已记录的数据。
+
+## 原角色集群与历史演练
+
+下文里的容器清单、端口和 `server/pom.xml` 面向保留的角色集群。使用七域应用时请按上面的手册启动，不要将两套运行参数混用。配置 Agent、授权、工单、评测等操作步骤仍可参考。
 
 **业务联调复验**　[查 218 个接口及工单、故障、审批证据](docs/architecture/86-business-acceptance.html) · [按组自行复验](scripts/acceptance/README.md) · [脱敏记录](docs/verification/86/business-regression.json)
 
