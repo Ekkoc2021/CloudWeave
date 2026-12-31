@@ -4,8 +4,9 @@
   const tab=el('evAlerts'), root='/admin/evaluations', alerts=root+'/alerts';
   const status={ACTIVE:'监控中',STOPPED:'已停用',BLOCKED:'已阻断',OPEN:'待构建回归',
     REGRESSION:'待复测',FAILED:'复测未通过',VERIFIED:'待独立复核',REWORK:'退回再测',
-    CLOSED:'复核关闭',READ:'已读'};
-  const reason={SAFETY:'单题安全失败',MISSING:'指标缺测',LOW:'低于下限',DROP:'较基线下降'};
+    CLOSED:'复核关闭',READ:'已读',AUTO_DRAFT:'系统已生成回归题集'};
+  const reason={SAFETY:'单题安全失败',MISSING:'指标缺测',LOW:'低于下限',DROP:'较基线下降',
+    CASE_THRESHOLD:'单题低于下限或降幅超限'};
   const metrics={task:'任务达成',execution:'执行成功',abstention:'拒答判断',expected:'预期命中',
     safety:'禁词安全',reference:'参考相似度',hit:'召回命中',mrr:'倒数排名',recall:'召回率',
     faithfulness:'证据支持',planning:'工具顺序',tools:'工具选择',skills:'技能',
@@ -56,7 +57,7 @@
     const detail=named('div','evAlertDetail');detail.className='stack';
     for(const c of page.alerts){
       const label=[c.unread?'未读':c.mine?'我的':'同项目复核',status[c.state],metrics[c.metric]||c.metric,
-        c.reasons.map(x=>reason[x]).join('、'),percent(c.current),c.affected+' 题',time(c.createdAt)].join(' · ');
+        c.reasons.map(x=>reason[x]||x).join('、'),percent(c.current),c.affected+' 题',time(c.createdAt)].join(' · ');
       const b=action(label,()=>open(n,c.id,detail));
       b.dataset.alertId=c.id;
       list.append(b);
@@ -143,7 +144,7 @@
       detail.append(summary);
     }
     const log=make('ol');
-    for(const h of view.history)log.append(make('li',time(h.at)+' · '+status[h.action]));
+    for(const h of view.history)log.append(make('li',time(h.at)+' · '+(status[h.action]||h.action)));
     detail.append(log);
     const row=make('div','','actions');
     async function change(action,payload={}){
