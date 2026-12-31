@@ -7,7 +7,7 @@ const {pathToFileURL}=require('node:url');
 const {CW_TEST_URL:base,CW_CHROME:chrome,CW_SOAK}=process.env;
 const docs=['learn','trace-lab','interview','guide','quality-center','agent-api-delivery',
   'billing-tail','telecom-preview','telecom-cases','evaluation-start','evaluation-scenarios',
-  'identity-lab','identity-workspaces','identity-federation','telecom-identity'];
+  'identity-lab','identity-workspaces','identity-federation','telecom-identity','operations-lab'];
 
 async function trace(page){
   const expected={ok:11,deny:2,cut:12};
@@ -81,6 +81,18 @@ async function verify(browser){
     assert.deepEqual(issues,[],name+' '+issues.join(' / '));
     if(name==='learn')await page.waitForSelector('#topic:not(:empty)');
     if(name==='interview')await page.waitForSelector('#nodes [data-step]',{state:'attached'});
+    if(name==='operations-lab'){
+      for(const [index,expected] of [5,2,1,2,4,3].entries()){
+        await page.locator('#choices button').nth(index).click();
+        assert.equal(await page.locator('#rail .ok').count(),expected);
+        assert.ok(await page.innerText('#explain'));
+      }
+      await page.locator('details').evaluateAll(rows=>rows.forEach(d=>{d.open=true;}));
+      for(const width of [1440,940,390,320]){
+        await page.setViewportSize({width,height:900});
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      }
+    }
     if(name==='telecom-identity'){
       for(const [index,expected] of [5,1,2,3,4].entries()){
         await page.locator('#cases button').nth(index).click();
@@ -112,7 +124,7 @@ async function verify(browser){
     if(name==='trace-lab')await trace(page);
   }
   assert.deepEqual(issues,[]);
-  console.log('PASS 15 hosted lessons, isolated page policies, no credentials or external requests, repository references');
+  console.log('PASS 16 hosted lessons, isolated page policies, no credentials or external requests, repository references');
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:chrome,headless:true});

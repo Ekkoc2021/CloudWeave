@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工单跨班，谁接手？ · CloudWeave 值班实训</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#163245;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}main{max-width:1120px;margin:auto;padding:0 22px 60px}nav,nav div,.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}nav{padding:23px 0;justify-content:space-between;font-size:14px}nav b{font-size:19px;letter-spacing:-.7px}nav b:before{content:"";display:inline-block;width:14px;height:14px;margin-right:15px;border-radius:4px;transform:rotate(25deg);background:#167567;box-shadow:5px -5px #89d9be}
+a{color:#08675e;text-underline-offset:4px}header{padding:clamp(23px,4vw,48px);border-radius:25px;background:radial-gradient(ellipse at 95% 0,#195658,transparent 62%),#102b43;color:#e3eef6}
+h1,h2,h3,p{margin:10px 0 15px}h1,h2,h3{line-height:1.35;color:#123650}h1{font-size:clamp(31px,4.7vw,54px);letter-spacing:-1px;color:white}h2{font-size:clamp(22px,3vw,31px)}h3{font-size:19px}header p{max-width:720px}
+small{color:#597282}header small,section>small{font:bold 12px/1.6 ui-monospace,monospace;letter-spacing:2px;color:#228172}header small{color:#9ce5d4}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;list-style:none;padding:0;margin:26px 0 8px}.flow li{position:relative;padding:13px;background:#ffffff12;border:1px solid #ffffff24;border-radius:12px}.flow span,.flow b{display:block}.flow b{font-size:17px;color:white}.flow span{font-size:13px;color:#c6dbe9}
+.flow li+li:before{content:"→";position:absolute;top:40%;left:-16px;color:#98dfc6}.flow li:last-child{background:#137264}
+section{margin-top:35px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sheet,article,details{min-width:0;padding:20px;border:1px solid #d9e4eb;background:white;border-radius:17px}article h3{margin-top:0}article p:last-child{margin-bottom:0}code{font: .9em/1.7 ui-monospace,Consolas,monospace;color:#214665;background:#edf3fa;border-radius:5px;padding:2px 5px}
+aside{margin:16px 0;padding:14px 18px;background:#e0f2ec;border-left:4px solid #168676;border-radius:0 12px 12px 0}.caution{background:#fff4db;border-color:#d39829}
+ol:not(.flow){margin:0;padding-left:22px}ol:not(.flow) li{padding:8px 0}summary{font-weight:700;cursor:pointer;color:#133852}details{margin:10px 0;padding:14px 18px}
+.sim{background:#112d45;padding:20px;border-radius:19px;color:white}.choices{display:flex;gap:7px;flex-wrap:wrap}.choices button{background:#254963;color:#e9f1f9;font:inherit;font-size:14px;font-weight:600;border:none;border-radius:9px;padding:9px 13px;cursor:pointer}.choices button[aria-pressed=true]{background:#99e8cf;color:#0f3b3a}button:focus-visible,a:focus-visible{outline:3px solid #d89836}
+#rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:22px 0 14px}#rail span{padding:10px;font-size:14px;background:#29465d;border-radius:9px;color:#c7dfea}#rail .ok{color:#a4f2d8;background:#115d58}#rail .stop{color:#ffe6be;background:#754426}#route{color:#abead3}
+.chart{display:grid;grid-template-columns:95px 1fr;align-items:center;gap:14px}.chart i{min-width:76px;display:block;font-size:14px;font-style:normal;background:#177666;border-radius:6px;padding:4px 8px;white-space:nowrap;color:white}.chart i:first-of-type{background:#4b6884}.chart i:last-of-type{background:#376da1}
+footer{padding-top:25px;font-size:14px}.stats{display:flex;gap:24px;flex-wrap:wrap}.stats strong{display:block;font:600 26px/1.45 system-ui;color:#176b62}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#102b43;color:#d4f2e9;padding:16px;border-radius:11px;font-size:14px}
+@media(max-width:730px){main{padding:0 13px 45px}.flow,.grid,#rail{grid-template-columns:1fr}.flow li+li:before{content:"↓";top:-22px;left:49%}.flow b,.flow span{display:inline-block;margin-left:10px}.flow li{padding:10px 12px}.row,nav,nav div{gap:9px}.sheet,article,.sim{padding:15px}}
+</style>
+</head><body><main>
+<nav><b>CloudWeave</b><div><a href="learn.html">学习门户</a><a href="#play">值班推演</a><a href="#how">技术选择</a><a href="#data">实测</a><a href="#talk">面试问答</a></div></nav>
+<header><small>FIELD LAB　/　70　·　政企专线保障中心</small>
+<h1>工单跨班了，谁来接手？</h1>
+<p>17:48，坐席提交一张专线查单申请。陈远临近下班，秦岚还未确认接班。客户来电催进度，系统应通知谁？如果人已离职，旧令牌还能查单吗？</p>
+<ol class="flow"><li><small>17:48</small><b>坐席提交</b><span>仅本轮输入有效</span></li><li><small>17:53</small><b>发起交接</b><span>原主值继续负责</span></li><li><small>17:56</small><b>秦岚接班</b><span>重新核验角色</span></li><li><small>17:58</small><b>剩余五分钟</b><span>提醒当前主值</span></li><li><small>18:01</small><b>剩余两分钟</b><span>升级通知备值</span></li></ol></header>
+<aside>上面是按本机 15 分钟有效期设计的示例。18:03 到期仍未审批，系统拒绝原请求并发送超时通知。若已获批，坐席仍须在有效期内确认执行。所有演练仅使用合成工单。</aside>
+<section><small>01　/　先动手</small><h2>从待办跳回原审批卡片</h2>
+<div class="sheet"><ol>
+<li><b>准备窗口。</b>在已配置的 Windows 本机进入 <code>%LOCALAPPDATA%\CloudWeave\preview</code>。双击 <code>Open-Line.cmd</code>，打开管理员、林晓和陈远的独立窗口。手动登录可用<a href="http://127.0.0.1:8186/">平台首页</a>。详见<a href="telecom-identity.html">三岗账号实训</a>。</li>
+<li><b>看策略。</b>管理员 <code>platform-admin</code> 先进入「政企专线保障中心」，点顶栏「待办与消息 → 通知策略」。主值是陈远 <code>line-reviewer</code>，升级备值是演练项目所有者。真实试点应安排专职备班人员。</li>
+<li><b>坐席查单。</b><code>line-seat</code> 用 <code>WO-2026-002</code> 查询进度。发送后保持聊天页，打开「待办与消息 → 我发起的」核对申请号并催办。连续催办会被限制，催办不会延长审批时间。</li>
+<li><b>复核人接收。</b>陈远打开「消息」查看新待办和催办，标为已读。进入「待我审批」，定位原调用卡片，核对工单、工具和申请人。若要练交班，先不要审批。</li>
+<li><b>交给下一班。</b>陈远从「值班交接」申请交班给 <code>line-relief</code>。另开窗口，运行 <code>Copy-ReliefPassword.cmd</code> 并登录该账号。秦岚进入同一项目，确认接班或拒绝。确认后再催办，新通知会按现任主备路由。练完后可以交回陈远。</li>
+<li><b>闭环。</b>独立复核人同意本次只读查询。坐席返回原聊天页面，刷新审批状态，再点执行。检查工具回执、制度引用和查询结果。不要整页刷新，原申请输入只在提交窗口中保存。</li>
+</ol></div>
+<aside class="caution"><b>只练离职预览。</b> 超级管理员到「成员管理」预览回收范围后取消。真实执行是永久处置，请另建一次性演练账号。原有审批人的个人密钥已绑定，若对其执行离职回收，密码和旧密钥都会失效。</aside></section>
+<section id="play"><small>02　/　可交互推演</small><h2>已读、接班和批准分别改变什么？</h2>
+<div class="sim"><div id="choices" class="choices"></div><div id="rail"></div><div aria-live="polite"><b id="route"></b><p id="explain"></p></div></div>
+<p>页面完全离线，不登录、不发消息、不调用任何工具。可把五个步骤当成面试时画在白板上的状态变化。</p></section>
+<section id="how"><small>03　/　取舍与来源</small><h2>从开源项目借鉴哪些做法？</h2>
+<div class="grid">
+<article><h3>Camunda · 任务入口</h3><p><a href="https://github.com/camunda/camunda-docs/blob/main/docs/components/tasklist/userguide/using-tasklist.md">Tasklist 文档</a>把负责人、到期时间与筛选放在一起。CloudWeave 统一展示工具调用、工作流人工节点和 MCP / HTTP 工具准入，决定仍由原业务接口处理。值班人负责提醒，其他符合权限的复核人仍可处理。</p></article>
+<article><h3>Dify · 人工节点</h3><p><a href="https://github.com/langgenius/dify/blob/main/api/tasks/human_input_timeout_tasks.py">超时任务实现</a>把等待和超时放在持久化状态上。这里区分工具授权截止、流程节点截止与准入处理时限。准入超时提醒责任人，状态仍为待审。工具过期必须重新申请。</p></article>
+<article><h3>Alertmanager · 通知路由</h3><p><a href="https://github.com/prometheus/alertmanager/blob/main/docs/configuration.md">路由与重复间隔</a>给出的启发是把接收人选择、时间与重复控制分开。这里用项目策略、主备路由和同一审批周期的唯一约束。通知只带引用，打开后按当前身份读原记录。</p></article>
+<article><h3>Open WebUI · 目录停用</h3><p><a href="https://github.com/open-webui/docs/blob/main/docs/features/authentication-access/auth/scim.mdx">SCIM 文档</a>展示了目录下发账号和停用的方式。这里保留可逆冻结，另设不可逆离职流程。只允许独立目录凭据处置该目录自己创建的普通账号；禁止按名字接管已有成员。</p></article>
+</div>
+<details open><summary>图解一次查单如何进入消息中心</summary>
+<ol><li><b>写业务表。</b>原服务在事务内写入 <code>cw_invocation</code>。V40 触发器同步更新轻量索引 <code>cw_inbox_task</code>，回滚时两者一起回滚。索引只保存引用和调度信息，不复制输入、审批材料和工具回包。</li>
+<li><b>选收件人。</b><code>InboxWorker</code> 按项目轮转，锁定策略并跳过其他副本已锁的任务。<code>TaskNotices</code> 对照项目、角色、应用、对象和申请人。主值不符合条件就检查备值，两人都不符合时通知申请人联系项目所有者。</li>
+<li><b>生成通知。</b>后台事务内写 <code>cw_notification</code> 并推进提醒时钟。唯一键包含项目、收件人、类型、引用和去重串。消息记录同时保存外发意图，已读状态和投递状态分开。</li>
+<li><b>发送与重试。</b>领取记录后释放数据库锁，再做 HTTP。回写结果校验尝试次数。投递前复核当前班表、资格、审批周期和有效状态，失效消息跳过。连接故障、限流及暂时性服务错误按策略重试。网络上可能重复交付，接收端需按 <code>eventId</code> 去重。</li>
+<li><b>执行。</b>待办页面只定位原申请。最终仍走 <code>ToolApprovals</code>、<code>InvocationFence</code> 和工作流原检查点。已读或交班不会消耗审批票数，也不会触发工具。</li></ol></details>
+<details><summary>为什么用数据库触发器和轮询？</summary><p>三条来源分别有 API、后台执行器和过期清理。用同库触发器覆盖状态变化，避免某个入口忘记发事件。代价是写路径多一次索引更新、迁移与表结构耦合，通知有轮询延迟。每轮最多 32 个项目，每项目最多 24 条。需要观察积压最老时间、数据库锁等待、失败率和投递延迟，跨库或负载增大后再评估 CDC 与消息队列。</p></details>
+<details><summary>离职这一步怎样避免误伤？</summary>
+<p>身份中心的「账号安全」可验证本人同名个人 KEY，原已绑定的审批 KEY 自动纳入。共享令牌不可声明为个人密钥。角色授权与服务身份是不同数据。</p>
+<p>超级管理员预览会话、项目票据、授权、已验证个人密钥、委托、同名候选和排班影响。输入用户名、依据和快照后提交。校验本人、最后一个超级管理员及记录版本，重新取锁核对当前影响范围。变化后返回 409，必须重新预览。</p>
+<p>事务内清理登录与 MFA，停用项目授权，撤销已绑定密钥与委托，处理交接并保存审计。主值离职时有合格备值才接替。失去备值后须补齐；两人均不可用时停用路由。旧发布、审计、未确权同名 KEY、独立服务令牌及部署级客户端保留，需另行盘点。</p>
+<p>目录侧仅支持 Users 子集。部署者独立设置 <code>CW_SCIM_TOKEN</code> 和 <code>CW_SCIM_ISSUER</code>。支持列表、按 ID 查询、开通和 PATCH replace active=false。externalId 对应稳定的 OIDC sub，启用 OIDC 后发行者必须一致。此处停用为永久离职，需确认企业源系统的停用语义一致。组同步、复职和通用 PATCH 未开放。目录功能默认关闭。</p></details></section>
+<section><small>04　/　可以配置的边界</small><h2>哪些参数给值班长，哪些留给部署者？</h2>
+<div class="grid">
+<article><h3>项目所有者在页面调整</h3><p>主值、备值、路由开关。催办冷却 5–3600 秒，每次申请最多 1–10 次。提醒与升级提前量分别为 1–86400 秒，提醒必须早于升级。交接确认 1–1440 分钟。工具准入处理时限 1–10080 分钟。</p><p>当前专线演练配置为冷却 30 秒、最多 3 次，提前 300 秒提醒、120 秒升级，交接 15 分钟，准入处理 240 分钟。实际工具硬截止仍受工具策略及安全策略共同约束。主备不会获得额外业务权限。</p></article>
+<article><h3>部署者维护固定通道</h3><p>站内未读数由页面在可见时每 45 秒检查，打开面板或点刷新可主动更新。默认不外发。外部通道按项目绑定固定 HTTPS 网关，默认最多尝试 4 次、退避 5/10/20 秒、单次超时 1500 毫秒、保留 90 天。显式开启的 HTTP 回环仅用于测试。</p><p>消息体只含 eventId、project、recipient、kind、ref 和 createdAt。运营商内部适配网关负责把身份映射到企业微信、钉钉或邮件。生产线应先在测试租户验证接收方、重复事件和停用账号。</p></article>
+</div>
+<details><summary>部署样例与接口速查</summary>
+<pre>cw:
+  inbox:
+    tick-ms: 3000
+  notifications:
+    enabled: true
+    max-attempts: 4
+    retry-seconds: 5
+    timeout-ms: 1500
+    retention-days: 90
+    webhooks:
+      - project: line-a
+        url: https://notify.example.invalid/v1/events
+        secret: ${CW_NOTIFY_SECRET}</pre>
+<p>地址为占位，密钥由运行环境注入。凭据按用途隔离。回调携带 Bearer 认证与 <code>Idempotency-Key</code>，消费方持久化去重后再返回成功。HTTP 目标变更后旧记录不会改投新地址。</p>
+<ul><li>项目凭据　<code>GET /v1/inbox</code>、<code>POST /v1/inbox/remind</code>、<code>POST /v1/inbox/handover</code>。交接动作 OFFER、ACCEPT、DECLINE、CANCEL 都带版本与说明。</li>
+<li>个人消息　<code>GET /v1/inbox/messages</code>、<code>POST /v1/inbox/messages/{id}/read</code>、<code>POST /v1/inbox/messages/read-all</code>。按游标分页，批量已读带 through 截止编号。</li>
+<li>策略与运营　<code>GET/PUT /admin/inbox/policy</code>、<code>GET /admin/inbox/history</code>。投递失败查询在 <code>/v1/inbox/messages/deliveries</code>，只有项目所有者能用版本化 attempts 重新投递。</li>
+<li>平台会话　<code>POST /identity/admin/offboarding/preview</code>、<code>POST /identity/admin/offboarding/execute</code>。目录独立凭据只用于 <code>/identity/scim/v2/Users</code>。</li></ul>
+</details></section>
+<section id="data"><small>05　/　实测与复现</small><h2>减少网络往返，效果能有多大？</h2>
+<div class="grid"><article><h3>不同读法的 HTTP 中位耗时</h3>
+<div class="chart"><b>三个原列表</b><i style="width:100%">91.61 ms</i><b>统一待办</b><i style="width:55%">50.19 ms</i><b>未读摘要</b><i style="width:24%">21.11 ms</i></div>
+<p>P95 分别是 147.26、83.88、33.66 ms。原三个请求顺序执行，统一入口减少了两次往返与部分详情读取。本批次中位数低约 45%。三个接口返回的信息量不同，未读摘要仅用于角标。</p></article>
+<article><h3>如何比较优化前后</h3>
+<p>同一台 Windows 应用机、Docker PostgreSQL 16 临时库，1.2 核上限、768 MiB。三类待审各一条。用既有项目 Token，单客户端轮换顺序，各预热 3 次再测 21 次。未读由两次查询改为一个语句，同一快照取得计数和分页，P50 从 25.17 变为 21.11 ms。统一待办 P50 则从 47.83 变为 50.19 ms。</p>
+<p>两轮有其他改动和环境波动，不能把全部差异归因于 SQL。若要定容量，应继续测试不同项目数、任务积压和并发量下的 P99、锁等待及投递滞后。</p></article></div>
+<aside><div class="stats"><div><strong>1 / 8</strong>并发催办成功</div><div><strong>0 次</strong>超时后工具调用</div><div><strong>1 / 3</strong>并发离职生效</div></div></aside>
+<details><summary>验收时怎样证明“没误发、没误批”？</summary>
+<p>在空库用不同凭据构造申请人、两位复核人和独立服务。8 个并发催办只有 1 个成功，另外 7 个返回 429。越权工单不投给原复核人。撤权、交班、过期和旧周期在投递前重查。工具 60 秒过期、交班 60 秒未确认和 MCP 时限均按真实时间等待。临时目录重复停用不会重复回收。</p>
+<p>自测入口为 <code>scripts/operations_check.py</code>、<code>operations_ui.cjs</code>、<code>offboarding_check.py</code>。只在隔离库运行。详见<a href="verification/operations-review.txt">审查记录</a>及<a href="verification/operations-metrics.json">逐次样本</a>。</p></details>
+</section>
+<section id="talk"><small>06　/　面试和排障</small><h2>能讲清楚一条失败路径，才算讲清设计</h2>
+<article><p>“我们做运营商专线查单时遇到一个问题，坐席催得很急，复核人却已经下班。原来有三套审批入口，我们保留各自的权限和执行逻辑，新增统一索引和带版本的值班表。交班要下一班确认，催办有冷却，超时只能升级提醒。验证时 8 个并发催办只产生一次有效提醒。真实等待到期后即使再点同意也不能访问工具。后来又发现，消息重试时值班人可能已经换了，所以在每次外发前重新核对收件人和审批周期。”</p></article>
+<details><summary>消息没收到，先查什么？</summary>先核对项目、申请号和审批状态，再看主备是否有当前工具和对象权限，是否已投票或属于申请人。然后查值班记录、Worker 是否排空、站内消息与外发状态。未启用外发时只有站内通知。网关长时间失败时先修通道，再由 OWNER 重放，接收端按事件号查重。</details>
+<details><summary>为何不能保证消息只送一次？</summary>接收端成功写库后响应可能丢失。发送端只能看见超时，重试可能重复。用相同事件号让消费方去重，用租约与条件更新避免旧进程覆盖新结果。消息重试绝不能重新提交工具申请。</details>
+<details><summary>账号停用、解除项目授权、离职有什么差别？</summary>停用可恢复，解除授权仅影响该项目。两者都不自动撤销个人密钥。离职会清理已证明的个人凭据和交接关系，属于永久动作。身份状态不能撤销已经在外部系统完成的业务动作，已发送消息也无法收回。</details>
+<details><summary>为什么不直接让接班人继承前任权限？</summary>交接只是让另一个人承担跟进责任。继承前任权限会把原本不可见的客户对象带给接班人，还会破坏双人审批规则。要扩大业务范围，需要独立授权、记录原因并重新核验。</details>
+</section>
+<footer><a href="telecom-identity.html">上一步 · 账号分权</a>　·　<a href="identity-federation.html">单点登录</a>　·　<a href="interview.html">面试实训</a></footer></main>
+<script>
+const cases=[
+ ['正常接班',5,'已批准 · 等待坐席执行','秦岚确认接班后收到新提醒。她用自己的审批角色复核，坐席持原申请确认执行。'],
+ ['只读了消息',2,'原主值仍负责','已读只更新收件人的 readAt。接班需要确认动作，审批还需独立提交。'],
+ ['催办太频繁',1,'冷却中 · 返回 429','并发催办通过同一任务的行锁串行检查。先成功的一笔写入计数，其余在冷却期内拒绝。'],
+ ['交班超时',2,'交班失效 · 陈远仍是主值','没有收到接班确认，值班关系不变。重新发起交接时使用新版本。'],
+ ['工单过期',4,'已通知备班 · 旧申请不可执行','即使收到了升级提醒也不能放行，坐席需核对输入后重新申请。'],
+ ['复核人离职',3,'重新选人 · 不继承权限','回收复核人凭据和班表，按剩余候选资格接替。历史批准需要在执行前再次核验。']
+];
+const steps=['申请','通知','交接确认','权限校验','批准'];
+const el=id=>document.getElementById(id);
+function draw(i){
+ const [,passed,route,note]=cases[i];
+ Array.from(el('choices').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ el('rail').replaceChildren(...steps.map((s,j)=>{
+   const tag=document.createElement('span');
+   tag.className=j<passed?'ok':j===passed?'stop':'';
+   tag.textContent=(j<passed?'通过 · ':j===passed?'停止 · ':'待办 · ')+s;
+   return tag;
+ }));
+ el('route').textContent=route;
+ el('explain').textContent=note;
+}
+cases.forEach(([text],i)=>{
+ const b=document.createElement('button');
+ b.textContent=text;b.onclick=()=>draw(i);el('choices').append(b);
+});
+draw(0);
+</script>
+</body></html>

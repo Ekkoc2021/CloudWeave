@@ -1,0 +1,337 @@
+{
+  "stage": 70,
+  "base": "a12aa54",
+  "date": "2026-12-31",
+  "environment": "Java 21 on Windows, temporary Docker PostgreSQL 16 (1.2 CPU, 768 MiB), synthetic data, no real corporate systems",
+  "comparison": "Same single-client workload and one pending task of each kind. Different response shapes. Includes HTTP and database travel. No concurrency/capacity inference.",
+  "builds": {
+    "first": "80CFC443212E97C9B8E7C1CA40A14BE761286AF37A9EC658973B397A39AA4E6E",
+    "benchmarked": "3B333EC8D6CF4493FE316AF6BE333F6CC44EC1680F273EDBB49F11A6AFFEEFEC",
+    "deployed": "2BAC9A14A3BC91A3C1251DA3BF353F8750FE1660F4A810F9F019B649C618E1F5",
+    "sameRuntimeEntries": 1067
+  },
+  "before": {
+    "units": "ms",
+    "case": "local HTTP, one sequential client, 3 warmups, 21 rotated samples per variant",
+    "paths": {
+      "threeQueues": [
+        "/admin/tool-approvals",
+        "/admin/workflow-reviews",
+        "/admin/mcp/registrations"
+      ],
+      "inbox": [
+        "/v1/inbox"
+      ],
+      "unread": [
+        "/v1/inbox/messages?unreadOnly=true&limit=1"
+      ]
+    },
+    "summary": {
+      "threeQueues": {
+        "p50": 88.84,
+        "p95": 142.86
+      },
+      "inbox": {
+        "p50": 47.83,
+        "p95": 64.2
+      },
+      "unread": {
+        "p50": 25.17,
+        "p95": 44.4
+      }
+    },
+    "samples": {
+      "threeQueues": [
+        79.42,
+        88.84,
+        115.9,
+        87.22,
+        92.2,
+        101.74,
+        106.83,
+        86.94,
+        145.17,
+        98.28,
+        81.85,
+        72.8,
+        100.99,
+        82.61,
+        76.71,
+        77.39,
+        76.15,
+        93.99,
+        80.17,
+        115.5,
+        142.86
+      ],
+      "inbox": [
+        51.62,
+        67.62,
+        47.83,
+        57.42,
+        63.16,
+        48.56,
+        50.22,
+        44.1,
+        47.17,
+        39.98,
+        44.14,
+        47.43,
+        42.98,
+        50.22,
+        36.06,
+        61.63,
+        42.11,
+        45.59,
+        41.67,
+        64.2,
+        59.27
+      ],
+      "unread": [
+        24.57,
+        23.23,
+        25.18,
+        26.21,
+        36.32,
+        24.8,
+        24.08,
+        25.73,
+        34.06,
+        25.45,
+        24.01,
+        24.73,
+        24.12,
+        25.72,
+        37.78,
+        24.34,
+        24.64,
+        44.41,
+        25.17,
+        23.38,
+        44.4
+      ]
+    }
+  },
+  "after": {
+    "units": "ms",
+    "case": "local HTTP, one sequential client, 3 warmups, 21 rotated samples per variant",
+    "paths": {
+      "threeQueues": [
+        "/admin/tool-approvals",
+        "/admin/workflow-reviews",
+        "/admin/mcp/registrations"
+      ],
+      "inbox": [
+        "/v1/inbox"
+      ],
+      "unread": [
+        "/v1/inbox/messages?unreadOnly=true&limit=1"
+      ]
+    },
+    "summary": {
+      "threeQueues": {
+        "p50": 91.61,
+        "p95": 147.26
+      },
+      "inbox": {
+        "p50": 50.19,
+        "p95": 83.88
+      },
+      "unread": {
+        "p50": 21.11,
+        "p95": 33.66
+      }
+    },
+    "samples": {
+      "threeQueues": [
+        83.16,
+        122.84,
+        103.25,
+        87.08,
+        85.57,
+        114.81,
+        173.87,
+        108.68,
+        89.37,
+        79.1,
+        91.61,
+        125.64,
+        98.59,
+        79.76,
+        80.09,
+        70.62,
+        97.99,
+        93.59,
+        82.94,
+        86.07,
+        147.26
+      ],
+      "inbox": [
+        51.34,
+        47.23,
+        44.57,
+        72.15,
+        62.6,
+        83.88,
+        63.33,
+        47.17,
+        50.32,
+        48.82,
+        85.87,
+        45.8,
+        59.55,
+        52.83,
+        40.69,
+        39.88,
+        41.58,
+        44.67,
+        64.37,
+        44.96,
+        50.19
+      ],
+      "unread": [
+        20.93,
+        21.31,
+        21.29,
+        20.66,
+        20.56,
+        20.55,
+        25.81,
+        21.11,
+        20.67,
+        20.51,
+        43.3,
+        20.48,
+        20.5,
+        21.67,
+        33.66,
+        20.39,
+        22.87,
+        20.73,
+        26.3,
+        25.22,
+        22.64
+      ]
+    }
+  },
+  "toolApproval": {
+    "units": "ms",
+    "workload": "one warmup + nine measured per strategy in rotating order, no human think time, loopback model and MCP",
+    "summary": {
+      "AUTO": {
+        "admission": {
+          "p50": 62.0,
+          "p95": 90.13
+        },
+        "terminal": {
+          "p50": 379.0,
+          "p95": 675.83
+        }
+      },
+      "SINGLE": {
+        "admission": {
+          "p50": 164.26,
+          "p95": 339.22
+        },
+        "terminal": {
+          "p50": 500.42,
+          "p95": 916.63
+        }
+      },
+      "DUAL": {
+        "admission": {
+          "p50": 258.53,
+          "p95": 446.37
+        },
+        "terminal": {
+          "p50": 582.05,
+          "p95": 1029.67
+        }
+      }
+    }
+  },
+  "backend": {
+    "tests": 621,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "regression": [
+    {
+      "test": "quality_api_ui.cjs",
+      "exitCode": 0,
+      "seconds": 9.15
+    },
+    {
+      "test": "api_delivery",
+      "exitCode": 0,
+      "seconds": 6.08
+    },
+    {
+      "test": "api_delivery_ui.cjs",
+      "exitCode": 0,
+      "seconds": 8.29
+    },
+    {
+      "test": "operations",
+      "exitCode": 0,
+      "seconds": 126.98
+    },
+    {
+      "test": "operations_ui.cjs",
+      "exitCode": 0,
+      "seconds": 14.82
+    },
+    {
+      "test": "reviewer_identity",
+      "exitCode": 0,
+      "seconds": 3.23
+    },
+    {
+      "test": "tool_approval",
+      "exitCode": 0,
+      "seconds": 19.69
+    },
+    {
+      "test": "remediation",
+      "exitCode": 0,
+      "seconds": 3.57
+    },
+    {
+      "test": "workspace_check.cjs",
+      "exitCode": 0,
+      "seconds": 4.26
+    },
+    {
+      "test": "workspace_identity_check.py",
+      "exitCode": 0,
+      "seconds": 2.26
+    },
+    {
+      "test": "identity_ui.cjs",
+      "exitCode": 0,
+      "seconds": 6.98
+    },
+    {
+      "test": "offboarding",
+      "exitCode": 0,
+      "seconds": 4.12
+    },
+    {
+      "test": "learning_delivery.cjs",
+      "exitCode": 0,
+      "seconds": 9.44
+    }
+  ],
+  "preview": {
+    "workload": "one synthetic read-only ticket on retained assistant with live model and local MCP",
+    "executionMs": 5019,
+    "preExecutionCalls": 0,
+    "mcpDelta": 1,
+    "finalStatus": "USED",
+    "pendingAfter": 0,
+    "applicantNotifications": [
+      "CLOSED"
+    ]
+  }
+}

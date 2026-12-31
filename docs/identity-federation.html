@@ -97,7 +97,7 @@ pre{background:#172d46;color:#e5f6fb;padding:17px;border-radius:12px;white-space
 <p>只允许 LDAPS。配置 JVM 信任的企业 CA 及与地址匹配的服务器证书。拒绝关闭主机名校验的部署，不跟随目录转介。服务账号至少能搜索指定子树并读取账号、显示名称和不可变 ID。员工本人完成绑定后也应能读取自己的不可变 ID。</p>
 <p>登录账号由 1 至 128 位 ASCII 字母、数字、点、横线、下划线或 @ 组成，首字符为字母或数字。Active Directory 可按实际结构选 <code>sAMAccountName</code>、<code>objectGUID</code> 与 <code>user</code>，先用隔离目录核对样例。目录密码不会写入平台账号表。空密码在连接前即被拒绝，参阅 <a href="https://www.rfc-editor.org/rfc/rfc4513.html#section-5.1.2" rel="noreferrer">RFC 4513 的简单绑定说明</a>。</p>
 <p>超级管理员在「组织与部门 → 同步企业目录」手动导入。目录 DN 的 OU 从根到叶形成部门树。单次上限可设 1 至 1000。遇到结果截断、重复登录标识、重复主体或关键属性异常，拒绝应用不完整快照。目录账号转成小写后需符合平台账号格式 <code>[a-z][a-z0-9._-]{2,47}</code> 才能自动新增。重名等冲突会跳过。可用已核验的标识进行人工绑定。</p>
-<p>相同主体再次同步只更新展示名和组织归属，不调整项目角色。未返回人员不会自动删除。员工离职时，按内部流程同步停用平台账号、清理项目授权及其他凭据，验证旧会话不可用。</p>
+<p>相同主体再次同步只更新展示名和组织归属，不调整项目角色。未返回人员不会自动删除。员工离职时按内部流程核对已验证凭据和服务账号，见<a href="operations-lab.html">离职回收与 SCIM 子集</a>。</p>
 </details>
 </section>
 <section id="checks"><h2><span>03</span>验收清单与面试追问</h2>
