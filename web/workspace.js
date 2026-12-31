@@ -45,7 +45,7 @@ const agentStarters = {
   RAG:{title:'知识问答',icon:'kb',line:'基于知识库回答并引用来源', name:'业务知识助手',
     prompt:'你是业务知识助手。只根据检索材料作答，引用相应出处。材料不足时，说明缺少的信息并引导用户补充。',
     sample:'办理新业务需要准备哪些材料？'},
-  AGENT:{title:'工具助手',icon:'capabilities',line:'按需调用已授权的工具',name:'日程助手',
+  AGENT:{title:'工具助手',icon:'capabilities',line:'调用授权工具，可指定每轮必调项',name:'日程助手',
     prompt:'你是日程助手。使用日期工具确定今天的日期，再根据用户给出的时间和任务制定日程。不要声称已经创建或修改了日历。',
     sample:'今天是几号？帮我安排接下来三天的学习计划。'},
   COMPOSED:{title:'自由组合',icon:'layers',line:'组合记忆、知识库与工具',name:'综合服务助手',
@@ -261,6 +261,7 @@ const workbench=(()=>{
     mark.dataset.mode=app.mode;
     mark.append(glyph(agentStarters[app.mode]?.icon||'bot'));
     top.append(mark,make('span','已发布','liveLabel'));
+    if(app.requiredToolCount>0)top.append(make('small','每轮必调 '+app.requiredToolCount+' 项'));
     const footer=make('div','','row');
     const link=make('a','独立页面 ↗');
     link.href='/apps/'+app.agentKey;link.target='_blank';link.rel='noopener';
@@ -354,7 +355,7 @@ const reviewDesk=(()=>{
     }
     const info=tabs[tab];
     text('reviewTitle',info.title);text('reviewHelp',info.help);text('reviewNext',info.button);
-    el('resumeEdit').hidden=!workbench.hasEditor();
+    el('reviewReturnToEditor').hidden=!workbench.hasEditor();
     el('enrollFilter').hidden=tab!=='enroll';
     for(const b of el('reviewTabs').children)b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
     text('reviewRows','正在读取…');rows=[];
@@ -389,7 +390,7 @@ const reviewDesk=(()=>{
   for(const b of el('reviewTabs').children)listen(b,'click',()=>choose(b.dataset.tab));
   el('reviewFilter').onchange=draw;
   listen(el('editorReview'),'click',()=>choose('enroll'));
-  listen(el('resumeEdit'),'click',()=>{++navigation;show('edit');});
+  listen(el('reviewReturnToEditor'),'click',()=>{++navigation;show('edit');});
   listen(el('reviewNext'),'click',async()=>{
     if(tab==='call'||tab==='history')return choose(tab==='call'?'history':'call');
     if(tab==='log')return choose('enroll');

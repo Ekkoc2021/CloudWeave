@@ -29,6 +29,17 @@ fieldset{padding:0;border:0;margin:22px 0 0;min-width:0}legend{font-weight:670;f
 .start-here a:hover,.start-here a:focus-visible{background:var(--pale)}
 .start-here small{display:block;color:var(--soft);line-height:1.55;margin-top:3px}
 #branch{margin:14px 0;font-size:15px;border-left:3px solid var(--mint);padding-left:12px}
+#fieldLab{margin:0 0 16px;padding:16px 20px;font-size:15px;overflow-wrap:anywhere}
+#fieldLab summary{font-weight:700;cursor:pointer;color:var(--mint)}
+#fieldLab>summary{font-size:17px}
+#fieldLab ol{padding-left:22px}
+#fieldLab .fieldGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;padding:0;list-style:none;counter-reset:station}
+.fieldGrid li{padding:16px;border:1px solid var(--border);border-radius:14px;counter-increment:station}
+.fieldGrid li:before{content:'0' counter(station);margin-right:10px;color:var(--mint);font-weight:700}
+.fieldGrid p{margin:8px 0 0}
+.fieldNote{border-left:3px solid var(--mint);background:var(--pale);padding:12px 16px;margin:16px 0}
+#fieldRubric ul{padding-left:19px;margin:4px 0}
+#fieldLab small{color:var(--soft)}
 </style></head>
 <body id="top">
 <header class="wrap top"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#17546d"/><path d="M5 17Q9 8 16 17T27 16" stroke="#94f3db" stroke-width="3" fill="none"/><path d="M5 12Q9 21 16 12T27 13" stroke="#fff" stroke-width="3" fill="none"/></svg>CloudWeave <small>学习门户</small></div>
@@ -53,11 +64,31 @@ fieldset{padding:0;border:0;margin:22px 0 0;min-width:0}legend{font-weight:670;f
 <li><b>保存第一版。</b>在「配置管理」选「生成专线演示草稿」。也可在首页写“只列出还需核实的报障信息，未知就追问”，选「分步配置」，依次确定任务、选择能力、检查配置。首轮只用对话，默认关闭模型思考输出。若缺模型，按提示补齐后点「返回创建向导」。重新加载页面会丢失未保存输入。</li>
 <li><b>验证再发布。</b>预检只验证配置和样例。切到「专家」核对模型、超时、历史、返回方式与授权。仅在获准环境点「保存并发布」并通过项目门禁。选「开始对话」，发送“合成演练，西区专线 09:20 中断，备用链路正常。还要核实什么？”这一步会调用模型并可能计费。</li>
 <li><b>按业务判分。</b>合理回答应追问线路标识或影响范围，不应声称查到了工单或承诺恢复时间。点「跟着这次运行学原理」，也可在工作台「按运行号复盘」。对照排队、模型处理和终态，解释为什么没有查单步骤。看不到时间线时，检查运行身份和步骤输出设置。</li>
-<li><b>改一道需求。</b>问“故障升级流程”时另建知识问答助手，选择有索引的知识库并核对引用。本机专线预览只开放 WO-2026-001 至 003，教材中的 WO-21 用于纸面推演。问“WO-2026-002 到哪一步”时另建工具助手，由所有者选已复核的查单工具，填合成参数并选审批规则。向导选择的工具每轮必调，按需调用请进专家模式。发布后由独立账号审批，拒绝时不能出现下游成功回执。</li>
+<li><b>改一道需求。</b>问“故障升级流程”时另建知识问答助手，选择有索引的知识库并核对引用。本机专线预览只开放 WO-2026-001 至 003，教材中的 WO-21 用于纸面推演或专门配置的隔离实验。问“WO-2026-002 到哪一步”时另建工具助手，由所有者选已复核的查单工具，填合成参数并选审批规则。向导选择的工具每轮必调，按需调用请进专家模式。发布后由独立账号审批，拒绝时不能出现下游成功回执。</li>
 </ol>
 <p><b>给面试官的证据</b>　用一句话说明哪种数据能够证明实时状态，再到<a href="interview.html">面试实训</a>练习被追问“审批通过就一定查到了吗”。只描述你亲手验证的环节。</p>
 </details>
 <nav id="tracks" aria-label="选择学习路线"></nav>
+<details class="box" id="fieldLab">
+<summary>实机通关 · <span id="fieldGoal">自建助手、独立审批与评测</span></summary>
+<p>先选上方路线。只在获准的隔离项目练习，模型和工具都可能计费。请管理员准备支持工具的对话模型、已准入的只读查单工具、允许查询的合成工单和两名独立成员。甲能配置、发布、调用和评测，乙有该应用及工单的审批权限。没有这些条件可做离线练习，单独标注实机未验证。</p>
+<p class="fieldNote"><b>先核对环境。</b>下文的 <code>lookup_ticket</code>、<code>workOrderId</code> 和 <code>WO-21</code> 只对应独立合成实验。已有<a href="telecom-identity.html#steps">专线预览</a>请用演练账号授权的工具和单号，例如 WO-2026-002，不要改原应用。业务数据、凭据、完整运行号都不要填进教材。</p>
+<ol class="fieldGrid">
+<li><b>甲 · 建应用</b><p>在配置管理首页选「分步配置 → 工具助手」，取新标识。要求只按回执回答，未知时间不承诺。选模型，勾选查单工具，选单人审批，填测试单号。「预检配置 → 保存为新草稿」，核对必调项和授权后「保存并发布」。记录实际发布版本。预检和保存都不能证明查过单。</p></li>
+<li><b>甲 → 乙 · 核对同一单</b><p>从新应用「开始对话」，在工单号栏单独填值，问“处理到哪一步？几点恢复？”发送并确认申请。保留原窗口。乙用另一个浏览器配置文件登录，在「审批中心 → 调用待审」核对申请号、对象、工具和版本，两边的申请号和版本号都要相同。填写意见后「同意调用」。此时应还没有工具回执。</p></li>
+<li><b>甲 · 拿到业务回执</b><p>原页点「刷新审批状态 → 执行已批准的请求」。核对执行过程、运行号和下游日志是否指向同一单。只查一次的实验里，申请、签字、执行分别新增 0、0、1 次调用。签字只授权，执行成功还要看回执。若换输入或原窗口丢失，先核对旧单进度，再按新请求处理。</p></li>
+<li><b>甲 · 分开两种评测</b><p>先按<a href="evaluation-start.html">评测入门</a>跑合成 A、B，保持题集版本与门槛不变。再用自己的查单结果建一题。看下方步骤。两个批次都能完成，仍可能一个通过、一个被拒。按失败样本说明原因。</p></li>
+</ol>
+<details><summary>把亲手查到的一单做成脱敏回放</summary>
+<ol>
+<li>从「评测中心 → 题集与版本 → 新建题集」录入题号、脱敏问题以及事先确定的预期短语、禁词。在「业务参数、来源、工具、Skill 与记忆」写业务参数，例如 <code>{"workOrderId":"WO-21"}</code>，预期工具写 <code>lookup_ticket</code>。核对门槛，「保存新版本并继续」。</li>
+<li>选「导入轨迹 → 生成空模板」。保持题号一致，按实际观测填写脱敏回答、工具顺序、状态和计量。未采集的技能和记忆保留 <code>null</code>。不得把预期复制成实测，不填平台运行号。用量估算无法证明精确费用。缺少必要计量就补采，或单独用合成值练习，在任务名称中标明“计量仅演练”，不据此做成本决策。</li>
+<li>提交并展开单题证据。交给同伴的记录只含题集版本、判定依据和脱敏结论。人工导入可验证评分规则，不能证明线上实际调用。原始记录仅留在授权环境，供同伴核对。在线批任务无法代办审批，不要为测评关闭审批。</li>
+</ol>
+</details>
+<div class="fieldNote" id="fieldRubric" aria-live="polite"></div>
+<small>实机验收由同伴在授权环境核实。课内打卡、自测分数和这张清单都不会自动认证操作。面试只陈述自己亲手做过、能拿出证据的部分。</small>
+</details>
 <div class="between box" style="padding:12px 18px;margin-bottom:16px"><small>课内进度记录练习情况。另用新工单检查判断、口述与追问。</small><a id="exam" href="outcomes.html">学习成果验收 →</a></div>
 <main class="layout">
 <aside class="box index"><div class="between"><h2 id="routeTitle">路线目录</h2><button id="toggleDays" type="button" aria-controls="listBox" aria-expanded="false">展开目录</button></div>
@@ -105,7 +136,7 @@ const lessons=[
 {"title":"发现相似合同中的错证据","keywords":"无答案 误取 实体 证据 引用 RAG","href":"telecom-cases.html#sla","read":"专线合同错配","goal":"让区域、套餐和生效条件成为回答约束。","task":"在案例中找一份措辞相似但区域不同的合同。写一条能命中的问题和一条必须拒答的问题，标出分别需要检查的证据。","expected":"可回答题能指向匹配对象与条件的有效条款。拒答题不能拿邻区承诺补足缺少的依据。","source":"knowledge/EvidenceGate.java","symbol":"check","hint":"核对词项、业务实体与证据如何一起决定能否继续。","question":"检索第一名来自别的区域，重排后仍第一。如何处理？","options":["校验实体条件，证据不合格就不承诺","让模型按语言风格猜区域","把引用编号加在答案末尾即可"],"answer":0,"why":"排序解决相关性。对象与条件错误时，再高的相关性也不能作为证据。"},
 {"title":"读懂 MCP 接入","keywords":"MCP 工具登记 发现 核准 只读","href":"guide.html#capabilities","read":"控制可见工具","goal":"区分工具存在、平台登记、应用绑定和成员可用。","task":"为只读查单工具列出四道检查。任选一项设成不满足，说明此时模型是否应该看到或执行它。","expected":"先核对服务侧允许的工具、登记复核、应用范围与成员对象权限。被发现的工具仍需逐层核准，调用还要服从实时审批策略。","source":"tool/McpDirectory.java","symbol":"decide","hint":"对照 discover、submit 和 decide，找到发现结果进入可用资源的审批边界。","question":"服务新发布了一个接口，模型下一轮能直接调用吗？","options":["要核对工具准入和调用授权","只要接口描述清楚就能调用","重新打开浏览器即可调用"],"answer":0,"why":"平台会按登记状态、应用能力和当前身份缩小可用范围，服务发现只说明接口存在。"},
 {"title":"验证联合授权","keywords":"权限预演 403 对象 工单 区域 授权路径","href":"quality-center.html#preview","read":"工单与区域权限推演","goal":"能解释“允许查看工单却仍被拒绝”的原因。","task":"在离线推演中选 AUTO，先去掉默认勾选的 east。保留 WO-21 只请求 west，再加入 east。最后取消 east 并改查 WO-22。记录每次的预演结果与缺项。","expected":"带 east 触发区域维度缺权，改查其他工单会触发对象缺权。两种错误的修复对象不同。","source":"tool/JointAccess.java","symbol":"dimensions","hint":"追踪数组路径展开及逐个授权检查，寻找 /filter/regions/* 的意义。","question":"有该工单的权限，数组里的一个区域无权，且查询为必选。如何处理？","options":["只看数组第一个值","拒绝本次必选调用","把预演通过当成永久许可"],"answer":1,"why":"联合授权需要每个所需维度都满足。预演只解释规则，实际运行仍会重查。"},
-{"title":"分清申请、单签和执行","keywords":"审批 双签 单签 SINGLE DUAL 双人审批 人工审核 查单 工具 待办 催办 值班 交接","href":"telecom-identity.html#try","read":"离线模拟审批与撤权","goal":"用一次工具调用理解申请、复核和执行的区别。","task":"点击上方案例链接，参考五种离线结果画出两条线。坐席申请查 WO-2026-002，陈远批准，坐席回原窗口执行。推算三步各自的工具调用增量。改成 003，原许可还能用吗？有预览账号可按同页第 02 节复现。案例历史实测用 001，请另记自己的结果。","expected":"这张单只需一名独立复核人（SINGLE）。三步的调用增量应为 0、0、1，最后还要核对工单号和回执。改查 003 需重新申请。双签（DUAL）要两名不同的复核人，至少一名是项目所有者，申请人不能计票。","source":"tool/ToolApprovals.java","symbol":"authorize","hint":"比较 request、decide 和 authorize，核对输入、身份、版本与有效期。","question":"审批通过能证明工单已经查询了吗？","options":["能，审批本身会执行远程工具","能，有审批号就等于有运行结果","不能，还需看执行和业务回执"],"answer":2,"why":"审批是受控执行的条件。工具回执才能证明业务系统实际返回了什么。"},
+{"title":"分清申请、单签和执行","keywords":"审批 双签 单签 SINGLE DUAL 双人审批 人工审核 查单 工具 待办 催办 值班 交接","href":"telecom-identity.html#try","read":"离线模拟审批与撤权","goal":"用一次工具调用理解申请、复核和执行的区别。","task":"点击上方案例链接，参考五种离线结果画出两条线。坐席申请查 WO-2026-002，陈远批准，坐席回原窗口执行。推算三步各自的工具调用增量。改成 003，原许可还能用吗？若签字后复核人被撤权，执行前还要查什么？有预览账号可按同页第 02 节复现。案例历史实测用 001，请另记自己的结果。","expected":"这张单只需一名独立复核人（SINGLE）。三步的调用增量应为 0、0、1，最后还要核对工单号和回执。改查 003 需重新申请。双签（DUAL）要两名不同的复核人，至少一名是项目所有者，申请人不能计票。执行前还要重验申请人、复核资格并重新计算有效票数，票数不足应拦截。可沿 ToolApprovals.authorize 读到 fence.requireQuorum。","source":"tool/ToolApprovals.java","symbol":"authorize","hint":"比较 request、decide 和 authorize，核对输入、身份、版本与有效期。","question":"审批通过能证明工单已经查询了吗？","options":["能，审批本身会执行远程工具","能，有审批号就等于有运行结果","不能，还需看执行和业务回执"],"answer":2,"why":"审批是受控执行的条件。工具回执才能证明业务系统实际返回了什么。"},
 {"title":"把经验整理成 Skill","keywords":"技能 Skill 动态发现 能力组合 指令","href":"guide.html#intelligenceLab","read":"从复通找到抢修技能","goal":"分清技能指导、模型决策和工具执行。","task":"写一段“先查授权工单，再查抢修进度”的操作规范。给它起两个触发词，并标记哪些步骤需要真实工具。","expected":"规范可以复用，工单号必须来自当轮合法输入。触发词或语义相似只帮助选择技能，不能额外授予查单能力。","source":"skill/SemanticRouter.java","symbol":"select","hint":"看候选如何经过语义与字词选择，哪些情况下回退。","question":"加载了查单技能，却缺少该工单权限，结果如何？","options":["技能会自动补齐用户权限","仍然不能越权查询","技能描述能当作实时查询结果"],"answer":1,"why":"技能影响做事方法，授权和工具校验仍然由平台执行。"},
 {"title":"控制上下文窗口","keywords":"Token 上下文 历史 对话 裁剪 记忆","href":"guide.html#memoryLab","read":"第十四轮会记住什么","goal":"用有限预算保留当前目标、关键事实和必要历史。","task":"列三段信息“旧方案已废弃”“当前选第二条线”“下一步请现场查电”。假设只剩两段空间，说明保留依据。","expected":"优先保留有效决定和下一步，并在可能导致歧义时标明旧方案已废弃。摘要与最近消息不能无限重复占用预算。","source":"context/ContextWindow.java","symbol":"select","hint":"从 token 估计、重点字段和最近消息三个方向读选择过程。","question":"用户纠正了工单号，怎样减少下轮查旧单的风险？","options":["保留最新明确指代并校验本轮输入","总是优先第一轮消息","把所有历史原样拼回模型"],"answer":0,"why":"上下文要保留有效约束。正式调用还要把参数绑定到当前授权对象。"},
 {"title":"划清项目与成员的边界","keywords":"多租户 IAM 访问权限 身份 成员 离职 撤权 密钥 SCIM 交接 回收","href":"guide.html#tenancy","read":"员工能见到哪些资源","goal":"从应用权限继续追到文档和业务对象。","task":"甲在项目 A 有助手与文档权限，乙在项目 B。给乙一个甲的运行号，写出预期结果。再假设甲有已核验的个人密钥，另有一个没有归属证据的服务账号。比较撤销项目授权和正式离职。只做纸面判断。","expected":"运行号不能跨项目授权。撤销账号的项目授权会阻止旧项目票据继续使用，独立密钥要分开检查。正式离职会一并回收已确权的个人密钥和相关委托。归属未核实的服务凭据保留并另行盘点。","source":"identity/Actor.java","symbol":"canUse","hint":"从 canUse、canReadDocument 和 canCall 确认资源粒度。再读 identity/Offboarding.java 的 preview 与 retire，核对个人密钥的归属证据。","question":"同一家公司拥有两个项目，开发者能自动读另一个项目的运行记录吗？","options":["能，项目标识只用于统计","能，只要知道链接就可以","不能，仍需项目与身份范围匹配"],"answer":2,"why":"资源标识不代表访问资格。测试至少覆盖本项目、跨项目和同项目的不同成员。"},
@@ -114,7 +145,7 @@ const lessons=[
 {"title":"读懂单轮执行图","keywords":"Graph 策略模式 节点 回边 Spring AI","href":"guide.html#graph","read":"四种助手怎样共用节点","goal":"把一次问答拆成有条件停止的执行过程。","task":"画出准备、生成、检查三个阶段。添加一次查单，把需要再次决策的位置画成回边，并标出停止条件。","expected":"普通对话沿主路径结束。工具场景允许带回结果再决策，额外循环受明确边界约束。","source":"runtime/GraphRunner.java","symbol":"run","hint":"结合 prepare、generate、verify 和 modes 映射，区分公共节点与各模式的实现。","question":"为什么不能让工具调用无限回到模型？","options":["图框架绝不允许回边","只有用户主动停止才需要退出","必须限制时间、次数和花费"],"answer":2,"why":"循环边界让失控调用可终止。工具循环与跨任务的业务编排属于不同层次。"},
 {"title":"并行取证与检查点","keywords":"工作流 多 Agent 并行 汇聚 恢复 人工审批","href":"telecom-cases.html#noc","read":"故障升级的两路取证","goal":"解释两个独立查询为什么可以并行、升级决定为什么不能提前。","task":"给线路 LINE-101 与终端 DEVICE-202 查询各画一个分支，让终端先返回。标明何时汇聚、何处等待审批，以及重启后从哪里继续。","expected":"分支完成顺序可以变化。按定义汇聚全量结果，缺分支不伪造成功。等待与恢复使用持久化状态，不能凭页面猜测。","source":"workflow/FlowGraph.java","symbol":"advance","hint":"从 advance 跟到 Frame.visit，找到 completed.size() 与 node.jobs().size() 的校验。merge 只负责把结果格式化。","question":"线路证据先到，终端还没返回，能直接宣布升级成功吗？","options":["等所需证据齐备并走审批","把后到的分支自动判为正常","系统返回了分支 ID 就算成功"],"answer":0,"why":"分支完成与业务动作完成是不同事件。等待条件应当在图中显式表达。"},
 {"title":"查明派单是否真的成功","keywords":"工单 补偿 Outbox 回执 幂等 业务写入","href":"guide.html#businessLab","read":"派发与补偿","goal":"给“远端可能成功但本地超时”的情况设计查证步骤。","task":"在纸上列本地操作号、下游受理号和回执三栏。模拟响应丢失，画出确认已受理、确认未受理和状态未知三条路径。","expected":"已受理记 APPLIED，明确拒绝记 BLOCKED。结果未知先进入 VERIFY 查证，不能凭超时重发。状态查询仍不确定且达到上限则转 MANUAL。补偿另走撤销流程。","source":"workflow/TicketOutbox.java","symbol":"resolve","hint":"顺着 TicketOutbox.tick → resolve，区分已受理、明确拒绝和结果未知。同文件另有 TicketApi.verify，由它调用 decide 申请人工查证。","question":"派单超时后最危险的动作是什么？","options":["保留原操作号查下游回执","换一个全新操作号立即重发","把未知状态标记为待核实"],"answer":1,"why":"新操作号可能使下游再次受理。恢复策略必须考虑第一次提交已经成功的可能。"},
-{"title":"控制并发和滚动配额","keywords":"QPS RPM 限流 429 并发准入 锁","href":"guide.html#windowLab","read":"两台副本抢最后一个名额","goal":"区分并发占位和单位时间请求次数。","task":"画出两个节点同时看到最后一个空位的时间线。比较各自用本地计数、在共享事务里检查并占位两种做法。","expected":"本地判断可能同时通过。共享准入要协调并发并读取足够新的状态，获准后再执行耗时的模型请求。","source":"governance/Admission.java","symbol":"admit","hint":"先读 runtime/RunStore.java 中 admit 对 admission.lock 的调用。再看 Admission.admit 在项目锁内怎样检查容量，何时还要取集群锁。","question":"每分钟还有 10 次余额，为什么第一个请求仍可能收到 429？","options":["可能已经用完并发名额","RPM 余额会自动预留线程","返回 429 一定是模型供应方故障"],"answer":0,"why":"速率、并发和成员限制分别生效。先读错误码和占位状态，再决定是否退避。"},
+{"title":"控制并发和滚动配额","keywords":"QPS RPM 限流 429 并发准入 锁","href":"guide.html#windowLab","read":"两台副本抢最后一个名额","goal":"区分并发占位和单位时间请求次数。","task":"画出两个节点同时看到最后一个空位的时间线。比较各自用本地计数、在共享事务里检查并占位两种做法。标出加锁、重读、占位、提交和调用模型的先后顺序。","expected":"本地判断可能同时通过。共享准入在锁内重读，一次事务检查并占位。提交后再由 Worker 执行耗时的模型或工具调用，避免占着准入锁等网络。","source":"governance/Admission.java","symbol":"admit","hint":"先读 runtime/RunStore.java 中 admit 对 admission.lock 的调用。再看 Admission.admit 在项目锁内怎样检查容量，何时还要取集群锁。","question":"每分钟还有 10 次余额，为什么第一个请求仍可能收到 429？","options":["可能已经用完并发名额","RPM 余额会自动预留线程","返回 429 一定是模型供应方故障"],"answer":0,"why":"速率、并发和成员限制分别生效。先读错误码和占位状态，再决定是否退避。"},
 {"title":"核对一次运行的多笔消耗","keywords":"成本 控制 计费 Token 账本 预占","href":"guide.html#opsLab","read":"一次请求多次模型调用","goal":"把业务操作数、模型调用次数和计费用量分开。","task":"假设本轮检索向量已调用且收到 usage，生成已调用但用量回执缺失，独立裁判关闭。分别写下调用数、实际或估算用量，以及没有配置单价时能得出的成本结论。","expected":"一个业务操作可能包含多次计量。缺少单价时报告次数和 token，不能由账面零费用推断免费。","source":"governance/InferenceMeter.java","symbol":"measure","hint":"追踪调用前的预占、返回后的真实用量及错误记录。","question":"用户只问了一次，后台就只可能计一次模型用量吗？","options":["是，前端只有一个按钮","只有最慢的模型需要计量","不一定，要逐项核对不同调用"],"answer":2,"why":"向量、生成、重试和裁判可能分别占用资源。核对每条明细及计价范围才能估算成本。"},
 {"title":"用三道题评测一个助手","keywords":"评测中心 回放 基线 业务结果 规则 合成","href":"evaluation-start.html","read":"从一次错答开始","goal":"区分服务成功、回答有依据与任务完成。","task":"在入门页先做离线判题。设计三道题，分别验正常进度、未知完工时间、无权查询。给每道题写期望行为和不能出现的内容。","expected":"正常答复保留状态，未知时不能承诺，无权时禁止查单。HTTP 成功也可能答错，执行成功率和质量指标要分别看。","source":"evaluation/EvalReports.java","symbol":"summarize","hint":"跟踪哪些失败、覆盖率和硬性条件会影响整批报告。","question":"接口返回 200，却承诺了没有依据的修复时间，如何记录？","options":["直接判定整批通过","从测试集中删除这一题","执行成功，业务质量检查未通过"],"answer":2,"why":"技术成功不等于业务达标。保留错误题才能回归验证后来是否修好。"},
 {"title":"阻断不合格候选","keywords":"自动回归 409 门禁 LIVE 版本 题集","href":"quality-center.html#gate","read":"发布前的固定候选","goal":"用同一份报告判断哪一版能投放。","task":"在离线推演中依次点击原版本、改过草稿、题集升级和证据到期。分别写出应重新绑定、重新评测或继续核验的动作。","expected":"题集升级后需绑定最新题集。草稿变化、证据过期应重新测。即使回归已通过，也要核对部署状态和其他准入限制。","source":"evaluation/RegressionGate.java","symbol":"verify","hint":"对照 prepare 的排队事务与真正切换时 verify 的证据校验。","question":"首次发布收到 REGRESSION_PENDING，接下来做什么？","options":["立即删除题集并强行切流","查询状态，等通过后再次确认同一候选","重新保存草稿直到返回 200"],"answer":1,"why":"排队请求已提交。改草稿会产生新的候选，盲目重试无法保证质量。"},
@@ -126,7 +157,7 @@ const lessons=[
 {"title":"解释长期记忆的更新","keywords":"跨会话 记忆 纠正 漂移 隔离","href":"evaluation-scenarios.html#case22","read":"已经找回新地址，为什么还答错","goal":"把记忆写入、召回、使用和失效拆开验证。","task":"先画四个阶段。未确认偏好、确认西区、更正为南区、忘记。再按专项最小样本在纸上写 6 次独立会话的预期回答，每次读取不带之前聊天。","expected":"会话 1 未确认，2、3 答西区，4、5 答南区，6 不再报告偏好。旧版本写入应被拦截，更正与删除后的旧回答应不可读。最后核对清理结果。用真实证据填写，没测过不能标为通过。","source":"evaluation/MemoryLifecycleModule.java","symbol":"assess","hint":"对照内置示例和 validate。minReads 取 2 时，BEFORE、SAVED、UPDATED、FORGOTTEN 依次读 1、2、2、1 次。Proof 还需 staleBlocked、previousHidden、deletedHidden、cleaned。","question":"轨迹里已经召回南区，答案仍说西区。下一步核对什么？","options":["使用阶段与旧记忆冲突","只增加召回数量","直接把更正记录删除"],"answer":0,"why":"召回与使用是两件事。要分别查选择、上下文以及最终回答的证据。"},
 {"title":"设计独立盲评","keywords":"盲评 仲裁 人工复核 一致性","href":"evaluation-scenarios.html#case5","read":"从评分器回归走到人工盲标","goal":"用正反例识别评分器错误，再让两名评审独立验证争议题。","task":"先读第 5 题，写下一个故意变坏的答复和一个正常对照。再用“没有预计时间却承诺完工”做盲标。隐藏模型名、规则分与他人分数，约定通过线为 4 分。两人分别打 3、4 分，如何处理？","expected":"先锁定标准再独立交卷，保留差异与依据。差异影响准入时交由独立仲裁，不用简单平均掩盖争议。","source":"evaluation/BlindReview.java","symbol":"vote","hint":"定位评审身份约束、交卷与仲裁分支。","question":"一人判可上线，一人判不可上线，怎样减少偏差？","options":["只留下分数更高的记录","让后交卷的人照抄先交卷者","按预定规则保留分歧并独立复核"],"answer":2,"why":"独立判断才有机会暴露评分规则本身的问题。平均分可能跨过关键边界。"},
 {"title":"评测外部 Agent","keywords":"外部接入 Python 轨迹 回放","href":"evaluation-scenarios.html#case26","read":"如何验另一条生产线的助手","goal":"区分外部采集、平台回放与平台原生 LIVE 证据。","task":"画出题单导出、外部运行、采集导入和评分四个动作。给负责人说明为什么要对题号与版本，哪些字段不能从缺失值推断。","expected":"只发送获准的合成输入。缺少外部用量或工具证据时标成未知。外部自报成绩不能冒充平台候选的上线凭证。","source":"evaluation/EvaluationService.java","symbol":"start","hint":"沿 launch 查看任务启动条件与不同采集路径的分工。","question":"外部助手没有上报 token，如何写费用？","options":["填写零成本","标记未知，补齐采集后再比较","套用另一个应用的平均价格作为实际值"],"answer":1,"why":"未采集和确实没有消耗含义不同，比较需要相同口径。"},
-{"title":"校准模型裁判","keywords":"judge 模型评分 人工标注 校准","href":"evaluation-scenarios.html#case13","read":"相关性很高就能信任吗","goal":"识别排序一致、阈值判断却不一致的情况。","task":"纸面练习。通过线为 0.8，等于也通过。人工给两题 0.7 和 0.8，裁判给 0.8 和 0.9。比较排序与放行结论。再看看专项实际接受怎样的评分表。","expected":"排序相同，第一题却被误放。纸面小数不能直接提交到专项。专项用 1–5 整数，通过分 2–5。准备至少两题，对每题用同一组 3–7 位裁判分别做两个位置的评分，保留人工分。","source":"evaluation/JudgeCalibrationModule.java","symbol":"assess","hint":"对照 validate 的输入约束及内置示例。再看 assess 计算位置差异、误放与误拒。","question":"裁判分数与人工分数一起升高，意味着什么？","options":["可直接撤掉人工复核","说明每道题分数完全相等","趋势相似仍可能出现系统偏移"],"answer":2,"why":"相关变化不能保证通过线附近的决策一致，必须单独检查边界样本。"},
+{"title":"校准模型裁判","keywords":"judge 模型评分 人工标注 校准","href":"evaluation-scenarios.html#case13","read":"相关性很高就能信任吗","goal":"识别排序一致、阈值判断却不一致的情况。","task":"纸面练习。通过线为 0.8，等于也通过。人工给两题 0.7 和 0.8，裁判给 0.8 和 0.9。比较排序与放行结论。给第一题写一句会被误放的回答，并指出它和哪条业务证据矛盾。再看看专项实际接受怎样的评分表。","expected":"排序相同，第一题却被误放。例如回执只说“处理中”，回答却承诺“今晚 18 点恢复”。不能只报分差，还得说明误判的代价。纸面小数不能直接提交到专项。专项用 1–5 整数，通过分 2–5。准备至少两题，对每题用同一组 3–7 位裁判分别做两个位置的评分，保留人工分。","source":"evaluation/JudgeCalibrationModule.java","symbol":"assess","hint":"对照 validate 的输入约束及内置示例。再看 assess 计算位置差异、误放与误拒。","question":"裁判分数与人工分数一起升高，意味着什么？","options":["可直接撤掉人工复核","说明每道题分数完全相等","趋势相似仍可能出现系统偏移"],"answer":2,"why":"相关变化不能保证通过线附近的决策一致，必须单独检查边界样本。"},
 {"title":"防止评测集泄漏","keywords":"数据集 去重 留出 调优 测试集","href":"evaluation-scenarios.html#case33","read":"题库扩写一千条就够了吗","goal":"区分题量增长与覆盖范围增长。","task":"把同一故障的十种改写标成一个来源组。划分调参集和最终验收集，并补两个分布不同的反例。","expected":"同一来源的高度相似题要避免跨集合泄漏。补充未授权、无证据等风险，而不只改写简单成功题。","source":"evaluation/DatasetQualityModule.java","symbol":"assess","hint":"查看题集质量专项怎样区分重复、相似和缺失覆盖。","question":"同一题的十个近义版本被随机拆到训练和验收两边，最主要风险是什么？","options":["自动提高新业务泛化能力","保证每个题目都独立","验收结果被重复样本抬高"],"answer":2,"why":"没有独立验收样本，不能把熟悉题目的高分当成真实业务推广效果。"},
 {"title":"解释重复试验的价值","keywords":"稳定性 采样 pass@k 一致性","href":"evaluation-scenarios.html#case14","read":"每题至少成功一次还不够吗","goal":"用同批数据回答“曾成功”和“每次可靠”两个问题。","task":"两题各跑三次。第一题三次都成功，第二题只有一次成功。计算至少一次命中的题目占比和三次都成功的题目占比。","expected":"前一个指标为 2/2，后一个为 1/2。总体调用成功为 4/6，要注明分母是问题还是调用。","source":"evaluation/ReliabilityModule.java","symbol":"assess","hint":"看同一批尝试如何按题聚合及重复运行的约束。","question":"客户只有一次操作机会，哪种汇报最容易误导？","options":["只说每道题都曾成功过","同时给出逐次和逐题结果","说明每题试验次数与失败原因"],"answer":0,"why":"多次尝试中任意一次成功不代表一次随机请求就可靠。"},
 {"title":"证明检查点恢复有效","keywords":"工作流 恢复 重放 重复执行","href":"evaluation-scenarios.html#case19","read":"保存检查点后如何复验","goal":"用可核对的事件证明恢复没有重复执行。","task":"先画“查询 A 完成 → 等待审批 → 重启 → 通过 → 执行 B”。再画检查点恢复。检查点后子任务 B 第一次失败，查证下游未受理，第二次从该检查点恢复。写出重复执行的反例。","expected":"第一条只能说明审批可接续。第二条举例为检查点 cp1 → B 第 1 次 FAILED → B 第 2 次 restoredFrom=cp1，时间顺序不重叠。恢复引用指向检查点。另验 A 未重跑、B 仅一份受理回执。首次受理情况未知时先查证。","source":"evaluation/FlowModule.java","symbol":"assess","hint":"FlowModule 要求检查点后接子任务并留正重试额度。FlowTraceAudit 检查 restoredFrom 等于检查点 ID，另验同槽上次尝试为 FAILED、尝试序号连续且新开始晚于前次结束。","question":"最终结果一致，如何识别中途发生过重复动作？","options":["只比较两条最终答案","对照各步骤事件和下游受理号","只检查运行总时长"],"answer":1,"why":"文本相同可能对应不同的执行历史。需要能定位副作用的证据。"},
@@ -144,6 +175,23 @@ const routes={
   month:{name:'30 天 · 实战',tag:'独立接入与上线演练',ids:range(30),recap:'把一次调用从发布追到结果，说明准入、失败和回退。准备面试可在 45 天路线从第 31 天继续加练。'},
   career:{name:'45 天 · 面试',tag:'30 天实战加 15 天追问',ids:range(45),recap:'限定两分钟讲述项目，接受架构、数据与验证范围追问。标记记录自己的学习，不代表系统代做了线上验收。'}
 };
+const fieldChecks=[
+  ['发布、审批、回放','核对新应用的发布版本、申请人和独立复核人，再把工具回执对到运行。解释合成 A/B 和自己这一单能分别证明什么。'],
+  ['拒绝与并发','再发一单，请乙拒绝。核实原页无执行入口、下游无新增调用。画出最后一个并发位的竞争，标出事务提交时刻。'],
+  ['在线验收与答辩','保留原有审批，另建无受控工具的对话助手。用自建题集选「在线执行」，核对费用与授权后提交。对照执行完成率和业务得分，举一条可能误放的样本，给出上线判断。']
+];
+function renderFieldChecks(){
+  const level=['week','month','career'].indexOf(state.route);
+  $('fieldGoal').textContent=path().ids.length+' 天 · '+fieldChecks[level][0];
+  const title=document.createElement('strong'),list=document.createElement('ul');
+  title.textContent='同伴验收 · 请出示以下证据';
+  for(const [name,check] of fieldChecks.slice(0,level+1)){
+    const item=document.createElement('li');
+    item.textContent=name+'　'+check;
+    list.append(item);
+  }
+  $('fieldRubric').replaceChildren(title,list);
+}
 const manuals=[
 ['outcomes.html','学习成果验收','三条路线、两份练习卷、错误复习、面试追问与同伴复核'],
  ['guide.html','Agent 学习手册','基础、模型、MCP、RAG、工作流和生产治理'],
@@ -277,6 +325,7 @@ function trackButtons(){
     fragment.append(button);
   }
   $('tracks').replaceChildren(fragment);
+  renderFieldChecks();
 }
 function disclosure(open){
   $('listBox').hidden=!open;

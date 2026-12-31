@@ -138,7 +138,7 @@
 <button data-go="reviews" data-icon="reload">刷新</button></div></div>
 <div class="row reviewChoices">
 <div id="reviewTabs" class="segmented"><button type="button" data-tab="enroll">工具准入</button><button type="button" data-tab="call">调用待审</button><button type="button" data-tab="history">调用记录</button><button type="button" data-tab="work">工作流审批</button><button type="button" data-tab="log">工具审批记录</button></div>
-<button id="resumeEdit" type="button" hidden data-icon="arrow">返回当前配置</button></div>
+<button id="reviewReturnToEditor" type="button" hidden data-icon="arrow">返回当前配置</button></div>
 <article class="panel reviewLead"><div class="row"><h2 id="reviewTitle"></h2><button class="primary" id="reviewNext"></button></div>
 <p id="reviewHelp"></p></article>
 <div id="enrollFilter" class="row"><label>工具状态<select id="reviewFilter"><option value="">全部状态</option><option value="PENDING">待审核</option><option value="APPROVED">已批准</option><option value="REJECTED">已驳回</option><option value="REVOKED">已注销</option></select></label></div>
@@ -177,7 +177,7 @@
 <div class="row"><h2 data-icon="bot">基础配置</h2><button type="button" id="starterPick" class="quiet" data-icon="spark">套用模板</button></div>
 <div id="editorTemplates" hidden></div>
 <div class="grid"><label>应用名称<input id="name" required maxlength="80" placeholder="宽带办理助手"></label><label>应用标识<input id="key" required pattern="[a-z][a-z0-9._\-]{0,63}" placeholder="assistant"></label></div>
-<div class="grid"><label>运行模板<select id="mode"><option value="CHAT">对话 · 多轮记忆</option><option value="RAG">知识问答 · 引用来源</option><option value="AGENT">工具助手 · 按需调用</option><option value="COMPOSED">自由组合 · 记忆 / 知识 / 工具</option></select></label><label>对话模型版本<select id="modelRef"></select></label></div>
+<div class="grid"><label>运行模板<select id="mode"><option value="CHAT">对话 · 多轮记忆</option><option value="RAG">知识问答 · 引用来源</option><option value="AGENT">工具助手 · 按需或必调</option><option value="COMPOSED">自由组合 · 记忆 / 知识 / 工具</option></select></label><label>对话模型版本<select id="modelRef"></select></label></div>
 <label>系统指令<textarea id="instructions" rows="5" required maxlength="8000" placeholder="说明任务、证据和拒答条件"></textarea></label>
 <div id="combo" hidden><label><input type="checkbox" id="useKnowledge">启用知识库与引用核验</label>
 <small>勾选工具即可启用调用。历史轮数设为 0 可关闭记忆。知识库没有证据时，助手将直接拒答。</small></div>
@@ -296,7 +296,7 @@
 <div class="panel summaryPanel"><h3 data-icon="layers">当前配置</h3><div id="studioSummary"></div></div>
 <fieldset class="cwStudio" id="studioDebug"><legend>预检与调试</legend>
 <div class="testFields"><label>测试消息<textarea id="testMessage" rows="3" maxlength="16000" placeholder="仅使用获准的测试数据"></textarea></label>
-<details id="debugParams"><summary>测试参数 · JSON 对象</summary><label><textarea rows="3" id="testInputs" class="cwCode" placeholder='{"workOrderId":"WO-21"}'></textarea></label></details></div>
+<small>测试消息与参数只在本页暂留，重新打开草稿需重填。</small><details id="debugParams"><summary>测试参数 · JSON 对象</summary><label><textarea rows="3" id="testInputs" class="cwCode" placeholder='{"workOrderId":"WO-21"}'></textarea></label></details></div>
 <div class="row"><button type="button" class="primary" id="studioPreview">预检当前草稿</button><button type="button" id="studioRun">调用线上版本</button><button type="button" hidden id="studioCancel">停止运行</button></div>
 <small>预检仅验证配置、样例、权限与变量。调用线上版本会创建正常任务、调用获准服务并消耗配额，可能命中灰度。未发布修改不参与。</small>
 <details id="debugHistory"><summary>回放已有任务</summary><div class="row"><input id="studioRunId" aria-label="运行 ID" placeholder="已有运行 ID"><button id="studioReplay" type="button">查看执行记录</button></div></details>
@@ -838,6 +838,7 @@
         <button type="button" id="evReplayA">合成基线 A</button>
         <button type="button" id="evReplayB">合成改进 B</button>
       </div>
+      <small id="evTraceOrigin" role="status"></small>
       <label>载入本机 JSON 文件<input type="file" id="evTraceFile" accept="application/json,.json"></label>
       <small>来源与证据片段须逐项对应。技能和记忆未采集时用 null。状态填写 completed、failed 或 cancelled。回放不可填写平台运行号。</small>
       <label>轨迹数组<textarea id="evTraces" required rows="9" spellcheck="false" placeholder="每条包含 id、answer、status、latencyMs、tokens、costNano 与可用证据"></textarea></label>
@@ -847,7 +848,8 @@
         <label>被评应用<select id="evAgent" disabled></select></label>
         <label>独立裁判 · 可选<select id="evJudge" disabled></select></label>
       </div>
-      <p>在线模式每题独立执行，不读取用户历史和个人记忆，不允许委派。来源按“知识库标识/文档标识”核对。在线评测轨迹不保留原文上下文，需要原文的指标可能缺测。</p>
+      <p class="evCue">在线评测无法替申请人办理工具审批。题目涉及受控调用时，请先在对话中完成独立审批、执行并核对回执，再用「导入轨迹」评测获准的脱敏样本。不要关闭审批。</p>
+      <p>在线模式每题独立执行，不读取用户历史和个人记忆，不允许委派。来源按“知识库标识/文档标识”核对。在线评测轨迹不保留回答正文和原文上下文，需要原文的指标可能缺测。</p>
       <p>独立裁判只取已发布的纯 CHAT 应用的模型设置，使用平台评分提示，忽略自定义提示。评分使用 1–5 分及说明。将 judge 设为必测时请务必配置。</p>
       <label><input id="evConsent" type="checkbox" disabled>我确认题目已获授权。在线运行会调用应用及其依赖，可能产生模型和工具费用。</label>
     </div>

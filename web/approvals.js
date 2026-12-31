@@ -125,9 +125,11 @@ const approvalFlow=(()=>{
     const node=el(id),ticket=entry.ticket;
     node.hidden=false;
     node.replaceChildren(make('strong',labels[ticket.status]+' · '+ticket.approved+'/'+ticket.required),
-      make('p',claims(ticket)),make('small','截止 '+dateLabel(ticket.expiresAt)+' · 原输入和授权仅在本页有效'));
+      make('p',claims(ticket)),make('small','申请 '+ticket.id,'claimText'),
+      make('small','版本 '+ticket.releaseId,'claimText'),
+      make('small','截止 '+dateLabel(ticket.expiresAt)+' · 原输入和授权仅在本页有效'));
     if(ticket.status==='PENDING'){
-      node.append(make('small','工具尚未执行。请另一位审批人在「审批中心 → 调用待审」核对申请。'));
+      node.append(make('small','工具尚未执行。保留本页和输入，请另一位审批人在独立会话的「审批中心 → 调用待审」核对申请号与对象。'));
       node.append(action('刷新审批状态',async()=>{
         const fresh=await api('/v1/tool-approvals/'+ticket.id);
         if(pending.get(id)!==entry)return;

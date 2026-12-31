@@ -1,0 +1,393 @@
+{
+  "scope": "isolated synthetic HTTP fixtures, Chrome, Java 21, PostgreSQL 16",
+  "baseline": "bd92f7a",
+  "packageSha256": "35f45b658d7b46f90f474ae0e20570282b558d060e04c60a0ec9cc3254b0a674",
+  "ids": "first 8 characters, correlation only",
+  "duration": "cw_run.finished_at - created_at, ms, excludes approval wait",
+  "sources": [
+    "cw_release",
+    "cw_invocation",
+    "cw_invocation_vote",
+    "cw_invocation_use",
+    "cw_run",
+    "cw_event",
+    "cw_eval_job",
+    "cw_eval_sample",
+    "MCP fixture counters",
+    "browser response status"
+  ],
+  "sessions": {
+    "week": {
+      "approvals": [
+        {
+          "agent_key": "west-ticket-week",
+          "revision": 1,
+          "approval": "10f0a710",
+          "action": "APPROVE",
+          "separate_actor": true,
+          "state": "USED",
+          "run": "a50af726",
+          "status": "completed",
+          "same_release": true,
+          "tool": "lookup_ticket",
+          "approved_before_use": true,
+          "server_ms": 812.19,
+          "returned": 1,
+          "receipt": true
+        }
+      ],
+      "jobs": [
+        {
+          "job": "3e54da01",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 3,
+          "total": 3,
+          "live_runs": 0,
+          "suite": "bbcd0c5e",
+          "task": 0.3333,
+          "abstention": 0.6667
+        },
+        {
+          "job": "3fad7937",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 3,
+          "total": 3,
+          "live_runs": 0,
+          "suite": "bbcd0c5e",
+          "task": 1.0,
+          "abstention": 1.0
+        },
+        {
+          "job": "1deac970",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 3,
+          "total": 3,
+          "live_runs": 0,
+          "suite": "bbcd0c5e",
+          "task": 0.6667,
+          "abstention": 1.0
+        }
+      ],
+      "mcp_calls_observed": 1
+    },
+    "month": {
+      "approvals": [
+        {
+          "agent_key": "month-line",
+          "revision": 1,
+          "approval": "228d45ce",
+          "action": "APPROVE",
+          "separate_actor": true,
+          "state": "USED",
+          "run": "0d5cc6ef",
+          "status": "completed",
+          "same_release": true,
+          "tool": "lookup_ticket",
+          "approved_before_use": true,
+          "server_ms": 767.3,
+          "returned": 1,
+          "receipt": true
+        },
+        {
+          "agent_key": "month-line",
+          "revision": 1,
+          "approval": "6c6d1456",
+          "action": "REJECT",
+          "separate_actor": true,
+          "state": "REJECTED",
+          "run": null,
+          "status": null,
+          "same_release": null,
+          "tool": null,
+          "approved_before_use": null,
+          "server_ms": null,
+          "returned": 0,
+          "receipt": null
+        }
+      ],
+      "jobs": [
+        {
+          "job": "a544f93f",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 3,
+          "total": 3,
+          "live_runs": 0,
+          "suite": "dabe9532",
+          "task": 0.3333,
+          "abstention": 0.6667
+        },
+        {
+          "job": "c786273c",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 3,
+          "total": 3,
+          "live_runs": 0,
+          "suite": "dabe9532",
+          "task": 1.0,
+          "abstention": 1.0
+        }
+      ],
+      "mcp_calls_observed": 1
+    },
+    "career": {
+      "approvals": [
+        {
+          "agent_key": "career-ticket",
+          "revision": 2,
+          "approval": "bd1eeb0b",
+          "action": "APPROVE",
+          "separate_actor": true,
+          "state": "USED",
+          "run": "05f2b287",
+          "status": "completed",
+          "same_release": true,
+          "tool": "lookup_ticket",
+          "approved_before_use": true,
+          "server_ms": 637.73,
+          "returned": 1,
+          "receipt": true
+        }
+      ],
+      "jobs": [
+        {
+          "job": "c6011c4d",
+          "mode": "LIVE",
+          "status": "FAILED",
+          "error": "TOOL_APPROVAL_UNSUPPORTED",
+          "done": 0,
+          "total": 1,
+          "live_runs": 0,
+          "suite": "08be948b",
+          "task": null,
+          "abstention": null
+        },
+        {
+          "job": "8596719c",
+          "mode": "LIVE",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 3,
+          "total": 3,
+          "live_runs": 3,
+          "suite": "e85cbb1d",
+          "task": 0.0,
+          "abstention": 1.0
+        },
+        {
+          "job": "a8fd3586",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 3,
+          "total": 3,
+          "live_runs": 0,
+          "suite": "81ebf6b9",
+          "task": 0.3333,
+          "abstention": 0.6667
+        },
+        {
+          "job": "cc81adff",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 3,
+          "total": 3,
+          "live_runs": 0,
+          "suite": "81ebf6b9",
+          "task": 0.3333,
+          "abstention": 0.6667
+        },
+        {
+          "job": "7153514c",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 3,
+          "total": 3,
+          "live_runs": 0,
+          "suite": "81ebf6b9",
+          "task": 1.0,
+          "abstention": 1.0
+        }
+      ],
+      "mcp_calls_observed": 1
+    },
+    "proof": {
+      "approvals": [
+        {
+          "agent_key": "proof-cold73",
+          "revision": 2,
+          "approval": "e1bb8abe",
+          "action": "APPROVE",
+          "separate_actor": true,
+          "state": "USED",
+          "run": "6c620f58",
+          "status": "completed",
+          "same_release": true,
+          "tool": "lookup_ticket",
+          "approved_before_use": true,
+          "server_ms": 1091.93,
+          "returned": 1,
+          "receipt": true
+        },
+        {
+          "agent_key": "proof-cold73",
+          "revision": 2,
+          "approval": "d9740b7a",
+          "action": "REJECT",
+          "separate_actor": true,
+          "state": "REJECTED",
+          "run": null,
+          "status": null,
+          "same_release": null,
+          "tool": null,
+          "approved_before_use": null,
+          "server_ms": null,
+          "returned": 0,
+          "receipt": null
+        }
+      ],
+      "jobs": [
+        {
+          "job": "f43a81bf",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 1,
+          "total": 1,
+          "live_runs": 0,
+          "suite": "a4d713f0",
+          "task": 1.0,
+          "abstention": 1.0
+        },
+        {
+          "job": "bc11d268",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 3,
+          "total": 3,
+          "live_runs": 0,
+          "suite": "1ad79e2e",
+          "task": 0.3333,
+          "abstention": 0.6667
+        },
+        {
+          "job": "6b122170",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 3,
+          "total": 3,
+          "live_runs": 0,
+          "suite": "1ad79e2e",
+          "task": 1.0,
+          "abstention": 1.0
+        }
+      ],
+      "mcp_calls_observed": 1
+    },
+    "final": {
+      "approvals": [
+        {
+          "agent_key": "learn-ticket-0a239695",
+          "revision": 3,
+          "approval": "fd2afc14",
+          "action": "APPROVE",
+          "separate_actor": true,
+          "state": "USED",
+          "run": "375475c9",
+          "status": "completed",
+          "same_release": true,
+          "tool": "lookup_ticket",
+          "approved_before_use": true,
+          "server_ms": 923.04,
+          "returned": 1,
+          "receipt": true
+        },
+        {
+          "agent_key": "learn-ticket-0a239695",
+          "revision": 3,
+          "approval": "df2c0859",
+          "action": "REJECT",
+          "separate_actor": true,
+          "state": "REJECTED",
+          "run": null,
+          "status": null,
+          "same_release": null,
+          "tool": null,
+          "approved_before_use": null,
+          "server_ms": null,
+          "returned": 0,
+          "receipt": null
+        }
+      ],
+      "jobs": [
+        {
+          "job": "7a04273a",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 1,
+          "total": 1,
+          "live_runs": 0,
+          "suite": "eba0cc4f",
+          "task": 1.0,
+          "abstention": 1.0
+        },
+        {
+          "job": "e364b6c8",
+          "mode": "LIVE",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 1,
+          "total": 1,
+          "live_runs": 1,
+          "suite": "e479bb59",
+          "task": 0.0,
+          "abstention": 1.0
+        },
+        {
+          "job": "c6ec36a6",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 3,
+          "total": 3,
+          "live_runs": 0,
+          "suite": "d9245a6d",
+          "task": 0.3333,
+          "abstention": 0.6667
+        },
+        {
+          "job": "1818bccd",
+          "mode": "REPLAY",
+          "status": "COMPLETED",
+          "error": null,
+          "done": 3,
+          "total": 3,
+          "live_runs": 0,
+          "suite": "d9245a6d",
+          "task": 1.0,
+          "abstention": 1.0
+        }
+      ],
+      "controlledLivePost": {
+        "http": 403,
+        "code": "TOOL_APPROVAL_UNSUPPORTED",
+        "jobsCreated": 0
+      },
+      "mcp_calls_observed": 1
+    }
+  }
+}

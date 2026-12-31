@@ -265,6 +265,11 @@ class Handler(BaseHTTPRequestHandler):
             wire = ("data: "+json.dumps(delta)+"\n\n")*25+"data: {broken}\n\n"
             return self.reply(wire,200,"text/event-stream")
         answer = "" if model=="blank" else "OK [1]"
+        if model == "no-tool" and "TICKET_CHECK_LEARN" in str(body["messages"]):
+            witnessed = any(m["role"] == "tool" and "CW_PENDING_375" in str(m)
+                            for m in body["messages"])
+            answer = ("WO-21 正在处理中，暂未确认恢复时间。回执 CW_PENDING_375。"
+                      if witnessed else "工单状态待核实。")
         if "STUDIO21" in str(body["messages"]) and "MALFORMED" not in str(body["messages"]):
             answer=json.dumps(dict(answer="OK [1]"))
         if model == "ok" and "WF13" in prompt:

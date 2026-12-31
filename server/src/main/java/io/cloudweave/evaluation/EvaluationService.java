@@ -6,6 +6,7 @@ import io.cloudweave.evaluation.EvalInputs.*;
 import io.cloudweave.evaluation.EvalRecords.*;
 import io.cloudweave.identity.*;
 import io.cloudweave.runtime.RunStore;
+import io.cloudweave.tool.ToolApprovals;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.*;
@@ -19,6 +20,7 @@ public class EvaluationService {
     private final Catalog catalog;
     private final Audit audit;
     private final RunStore runs;
+    private final ToolApprovals approvals;
 
     private final int maxActive;
     private final boolean live;
@@ -29,6 +31,7 @@ public class EvaluationService {
             Catalog catalog,
             Audit audit,
             RunStore runs,
+            ToolApprovals approvals,
             @Value("${cw.evaluation.max-active:4}") int maxActive,
             @Value("${cw.evaluation.live-enabled:true}") boolean live) {
         this.store = store;
@@ -36,6 +39,7 @@ public class EvaluationService {
         this.catalog = catalog;
         this.audit = audit;
         this.runs = runs;
+        this.approvals = approvals;
         if (maxActive < 1 || maxActive > 50) throw new IllegalArgumentException("评测并行任务数应为 1–50");
         this.maxActive = maxActive;
         this.live = live;
@@ -105,6 +109,10 @@ public class EvaluationService {
                 throw Fault.invalid("独立在线评测不读取个人记忆。请使用有记忆轨迹的回放题集");
             var target = pinned != null ? pinned : catalog.version(a, launch.agentKey(), null);
             if (target.spec().delegate() != null) throw Fault.invalid("评测助手不可异步委派");
+            if (target.spec().usesTools())
+                approvals.requireUnattended(
+                        a, launch.agentKey(), target.spec(),
+                        suite.questions().stream().map(EvalModel.Question::inputs).toList());
             release = target.id();
             if (launch.judgeKey() != null) {
                 var version = catalog.version(a, launch.judgeKey(), null);

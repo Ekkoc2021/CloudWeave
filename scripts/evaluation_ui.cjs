@@ -34,6 +34,12 @@ async function mock(page, errors) {
           headers:{'Content-Security-Policy':"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"}
         });
       }
+      if(req.method()==='GET' && p==='/learn/status')return json({enabled:true});
+      if(req.method()==='GET' && p==='/identity/status')return json({initialized:true,setupEnabled:false});
+      if(req.method()==='GET' && p==='/v1/inbox/messages'){
+        assert.ok(['Bearer admin','Bearer viewer'].includes(req.headers().authorization));
+        return json({items:[],unread:0});
+      }
       const admin=req.headers().authorization==='Bearer admin';
       if(p==='/v1/me') return json({admin,role:admin?'OWNER':'VIEWER',user:'worker',project:'lab'});
       if(p==='/admin/agents') return json([]);
@@ -101,7 +107,7 @@ async function mock(page, errors) {
       }
       return json(record);
     } catch(e) {
-      errors.push(e.message);
+      errors.push(req.method()+' '+url.pathname+' '+e.message);
       return route.fulfill({status:500,json:{message:'mock mismatch'}});
     }
   });
@@ -130,7 +136,11 @@ async function run() {
       assert.equal(await page.locator('[data-go=evaluations]').isVisible(),false);
     }
     await login(live?process.env.CW_ADMIN_TOKEN:'admin');
-    assert.ok(await page.locator('[id]').evaluateAll(nodes=>new Set(nodes.map(n=>n.id)).size===nodes.length));
+    const duplicates=await page.locator('[id]').evaluateAll(nodes=>{
+      const ids=nodes.map(n=>n.id);
+      return ids.filter((id,i)=>ids.indexOf(id)!==i);
+    });
+    assert.deepEqual(duplicates,[],'duplicate controls: '+duplicates.join(', '));
     await page.click('[data-go=evaluations]');
     if(!live) {
       await by('evMoreSuites').click();
@@ -159,6 +169,7 @@ async function run() {
     }
     await by('evSave').click();
     await by('evReplayA').click();
+    assert.match(await by('evTraceOrigin').innerText(),/合成基线 A/);
     await by('evSubmit').click();
     if(!live) {
       await by('evAbandon').waitFor();
@@ -178,6 +189,7 @@ async function run() {
     }
     await by('evRetest').click();
     await by('evReplayB').click();
+    assert.match(await by('evTraceOrigin').innerText(),/合成改进 B/);
     await by('evSubmit').click();
     await by('evReport').getByText('验收通过',{exact:true}).waitFor();
     const selected=await by('evBaseline').locator('option').filter({hasText:'合成基线 A'}).first().getAttribute('value');

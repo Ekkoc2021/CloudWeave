@@ -145,6 +145,14 @@ async function verify(browser){
   const start=await page.innerText('#first-agent');
   for(const step of ['生成专线演示草稿','分步配置','保存并发布','按运行号复盘','审批'])assert.ok(start.includes(step));
   await page.click('#first-agent summary');
+  await page.click('#fieldLab > summary');
+  assert.equal(await page.locator('#fieldRubric li').count(),1);
+  assert.match(await page.innerText('#fieldLab'),/独立复核人/);
+  await page.click('#fieldLab details summary');
+  assert.match(await page.innerText('#fieldLab'),/生成空模板/);
+  await narrow(page,320);
+  await page.setViewportSize({width:1440,height:960});
+  await page.click('#fieldLab > summary');
   await page.click('#compare summary');
   assert.match(await page.innerText('#expect'),/回执/);
   await practice(page,0);
@@ -174,9 +182,11 @@ async function verify(browser){
   await page.click('#clear');
   await page.click('#reset');
   await page.waitForFunction(()=>document.querySelector('[data-track=month] progress').value===0);
+  assert.equal(await page.locator('#fieldRubric li').count(),2);
   assert.equal(await page.locator('[data-track=week] progress').evaluate(el=>el.value),1);
   await page.click('[data-track=career]');
   assert.equal(await page.locator('#days button').count(),45);
+  assert.equal(await page.locator('#fieldRubric li').count(),3);
   await page.click('[data-scope=code]');
   assert.equal(await page.locator('#shelf button').count(),45);
   for(const width of [1440,940,740,390,320])await narrow(page,width);

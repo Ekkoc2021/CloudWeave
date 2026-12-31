@@ -4,6 +4,7 @@
 
 - **第一次接触 Agent**　打开[Java 开发者学习门户](docs/learn.html)，选择离线推演、预览查单或首次部署。建议先跑 7 天路线，再练[面试追问](docs/interview.html)。本地双击 HTML 可离线使用。服务启用学习页后，从登录页进入或访问 `/learn/learn.html`。
 - **学习成果验收**　[7 天查单、30 天发布、45 天答辩](docs/outcomes.html)。先做 A 卷，跟着错项回课，再做 B 卷。支持自评、同伴复核和本地导出。[模拟学习记录与审查](docs/verification/learning-outcomes-review.txt)。
+- **实机通关**　打开[学习门户](docs/learn.html)，选择路线，展开“实机通关”。从空项目创建助手、跨账号审批，再做脱敏回放。完成后可核对[四次独立实操与回归记录](docs/verification/learning-practice.html)。
 - **统一待办**　[跨班审批、通知与离职回收](docs/operations-lab.html)涵盖值班交接、催办、升级、外部消息网关、SCIM 子集与面试实训。
 - **政企专线实训**　用[账号密码登录、分权与独立审批](docs/telecom-identity.html)走完开通、查单、复核、执行、撤权，再对照原 API 和开源项目。
 - **部署者和管理员**　先看[首次安装与身份实训](docs/identity-lab.html)，再看[租户与项目授权](docs/identity-workspaces.html)和[企业单点登录](docs/identity-federation.html)。[部署检查](deploy/production/runbook.md) · [联调与复核](docs/verification/identity-review.txt)。

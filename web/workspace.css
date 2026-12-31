@@ -259,7 +259,8 @@ body:not(.signedIn){background:radial-gradient(ellipse 60% 80% at 18% 45%,#e2e1f
 .callPolicy p,.callPolicy small,.approvalItem small,#studioApproval small,#chatApproval small{font-size:13px;color:#596187}
 .ruleLine{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(124px,35%);align-items:center;padding-block:10px;border-block-start:1px solid #e7e6f5;overflow-wrap:anywhere}
 .ruleLine small{display:block;font-weight:400}
-#chatApproval,#studioApproval{border-left:4px solid #675cf0;margin:8px 0;justify-items:start}
+#chatApproval .claimText,#studioApproval .claimText{overflow-wrap:anywhere;max-width:100%;user-select:all}
+#chatApproval,#studioApproval{grid-template-columns:minmax(0,1fr);border-left:4px solid #675cf0;margin:8px 0;justify-items:start}
 .approvalItem{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
 .approvalItem .claimText{padding:10px 12px;border-radius:8px;color:#343269;background:#f2f2ff;font-family:Consolas,monospace;white-space:pre-wrap}
 .approvalItem .row:last-child{justify-content:flex-end}

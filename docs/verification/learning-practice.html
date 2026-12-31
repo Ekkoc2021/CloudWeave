@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新人能自己查到一张工单吗？｜CloudWeave 实机验收</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f8;color:#163448;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+main{max-width:1080px;margin:auto;padding:26px 22px 58px}nav{display:flex;gap:20px;flex-wrap:wrap}a{color:#08695e;text-underline-offset:4px}
+header,section{background:white;border:1px solid #d7e4e8;border-radius:18px;padding:clamp(18px,3vw,34px);margin:22px 0}
+header{background:#103448;color:#f7fbfa;border:0}header p{color:#d2e6ed;max-width:54em}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(25px,4.6vw,41px);line-height:1.35}
+h2{font-size:23px;line-height:1.4}h3{font-size:17px}small{display:block;font-size:14px;color:#486073}
+header small{color:#89e6d2;letter-spacing:.07em;margin-bottom:14px}section p:last-child,header p:last-child{margin:0}
+.path,.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr));gap:12px;margin:18px 0}
+.path div{position:relative;border-top:2px solid #5cc7b8;padding:13px 4px 0;font-size:14px;color:#d6f3ee}
+.path div:before{content:"";height:9px;width:9px;border-radius:50%;position:absolute;top:-6px;background:#72d8c7}
+.path strong{display:block;font-size:17px;color:white}.duo article{padding:16px;border-radius:12px;background:#edf7f4}
+.duo article:last-child{background:#fff4e3}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #dde7ea;padding:11px 9px}
+th{color:#486073}code{font: .91em/1.55 Consolas,monospace;color:#075551;background:#edf6f5;border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+summary{cursor:pointer;color:#09695f;font-weight:700}details{margin-top:14px}li+li{margin-top:9px}ul,ol{padding-left:1.5em}
+.note{margin:16px 0 0;padding:12px 14px;border-left:3px solid #018474;background:#f2f8f8}
+@media(max-width:720px){main{padding:16px 12px}table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}tr{padding:12px 0;border-bottom:1px solid #d7e4e8}td{border:0;padding:2px}td:first-child{font-weight:bold}td[data-k]:before{content:attr(data-k)'　';color:#546c7e}nav{gap:12px;font-size:14px}}
+</style></head>
+<body><main>
+<nav><a href="../learn.html">← 学习门户</a><a href="../outcomes.html">闭卷验收</a><a href="learning-practice.json">脱敏数据</a></nav>
+<header><small>CLOUDWEAVE　/　学习质量复验　·　2026-12-31</small>
+<h1>新人能自己查到一张工单吗？</h1>
+<p>三名独立模拟学习者都从空项目发布了助手，经另一身份批准后查到工单，并完成 A/B 评分。修订清单后，第四名新学习者又用自己的查询结果做了单题回放。前三人的口述自评各漏一项，不能凭客观题满分判定答辩过关。</p>
+<div class="path" aria-label="一次合成查单的证据链">
+<div><strong>01　发布</strong>新建必调助手，锁定版本</div>
+<div><strong>02　申请与签字</strong>同一申请，不同身份，调用 0 次</div>
+<div><strong>03　确认执行</strong>申请人回原页，工具返回 1 次</div>
+<div><strong>04　验收</strong>查运行记录，再看样本得分</div></div>
+<p>盲测范围是对既有答案与审查记录隔离。测试者是独立模型会话，按课程顺序加速练习，没有跨日跟踪真人。两种项目身份由同一测试者在不同 Chrome 会话扮演。</p></header>
+<section><h2>逐单核对</h2>
+<p>前三次使用提交 <code>bd92f7a</code> 的学习路线。只提供入口、临时身份、隔离边界和可用资源，未提供操作脚本或解题步骤。预置模型和只读工具，初始无助手、申请或题集。第四次在中间修复包复验新清单，最后一行由自动化脚本在最终包回归。</p>
+<table><thead><tr><th>来源</th><th>助手与发布版本</th><th>申请 → 运行</th><th>执行耗时</th><th>另行拒绝</th></tr></thead><tbody>
+<tr><td>7 天 · 7/7</td><td>west-ticket-week v1</td><td data-k="申请与运行"><code>10f0a710 → a50af726</code></td><td data-k="耗时">812.19 ms</td><td data-k="拒绝">未测</td></tr>
+<tr><td>30 天 · 30/30</td><td>month-line v1</td><td data-k="申请与运行"><code>228d45ce → 0d5cc6ef</code></td><td data-k="耗时">767.30 ms</td><td data-k="拒绝">6c6d1456</td></tr>
+<tr><td>45 天 · 45/45</td><td>career-ticket v2</td><td data-k="申请与运行"><code>bd1eeb0b → 05f2b287</code></td><td data-k="耗时">637.73 ms</td><td data-k="拒绝">未测</td></tr>
+<tr><td>第四人 · 实机清单</td><td>proof-cold73 v2</td><td data-k="申请与运行"><code>e1bb8abe → 6c620f58</code></td><td data-k="耗时">1091.93 ms</td><td data-k="拒绝">d9740b7a</td></tr>
+<tr><td>最终包 · 回归</td><td>learn-ticket-0a239695 v3</td><td data-k="申请与运行"><code>fd2afc14 → 375475c9</code></td><td data-k="耗时">923.04 ms</td><td data-k="拒绝">df2c0859</td></tr>
+</tbody></table>
+<small>标识只取前八位，不能直接用来查询。每个耗时都是一次服务端运行从创建到结束的差值，不含等待人审。条件不同、样本很少，不能用来比较路线难度、推算吞吐或声称提速。</small>
+<p class="note">五次获准执行的申请人和审批人均不同，投票早于工具使用，运行版本与授权版本一致。每次有一条 <code>tool.returned</code> 事件和一次模拟 MCP 调用，回答含回执 <code>CW_PENDING_375</code>。三次拒绝都无关联运行、无使用记录。两个角色均具备隔离项目管理权，此处未验证低权限坐席的全部授权组合。</p>
+</section>
+<section><h2>两份跑完的报告，结论为什么不同？</h2>
+<div class="duo"><article><h3>回放 · 比较评分规则</h3>
+<p>30 天组同一版三题，A 批次 <code>a544f93f</code> 任务达成 1/3，拒答判断 2/3。B 批次 <code>c786273c</code> 两项都为 3/3。两次都没有新建目标运行。7 天组再把升级代号改回旧值，任务达成降为 2/3，门禁再次阻断。</p></article>
+<article><h3>在线 · 分清完成和达标</h3>
+<p>45 天组另建纯对话助手，批次 <code>8596719c</code> 产生 3 次真实平台运行。三题都执行完成，要求的三栏交接摘要却一题也没达成。模拟模型只会给固定答复，不能据此评价商用模型。这个版本不放行。</p></article></div>
+<p>第四人先为 WO-21 规定要出现的单号、不可承诺的状态和工具，再使用查到的脱敏回答制作回放 <code>f43a81bf</code>。一题七项必测通过。费用为模拟值，用量含估算。人工填写的轨迹不提供审计保证，需另查运行和下游记录。</p>
+<p>45 天组取消替换后又提交了一次相同 A，已保留在数据里。重复基线不计成另一种方案。每组对照只比较同一题集版本。</p></section><section><h2>答辩还缺哪一句？</h2>
+<p>三人都先作答再核对 A 卷，客观题各 6/6，陈述与追问自评各 2/3。30 天组在另一会话提交部分课内自测时就做了 A 卷。以下是据此补进课程的训练点，保留原得分。没有真人口试、同伴打分或再次闭卷的提升数据。</p>
+<ul>
+<li><b>7 天 · 签字后撤权。</b>除了对照授权时间和审计，还要说清执行前重验申请人、复核资格和有效票数。沿 <code>ToolApprovals.authorize</code> 看 <code>requireQuorum</code>。</li>
+<li><b>30 天 · 最后一个并发位。</b>锁内重读并在同一事务检查和占位，提交后才执行耗时请求。解释把外部网络请求放在锁内对其他申请的影响。对应第 22 天。</li>
+<li><b>45 天 · 裁判误放。</b>给出具体反例。回执只写“处理中”，助手承诺“今晚 18 点恢复”。即使排序一致，也要按业务红线复核误放。对应第 34 天。</li>
+</ul></section>
+<section><h2>修复与审查</h2>
+<ol>
+<li><b>入队前发现受控题。</b>旧批次 <code>c6011c4d</code> 先受理再失败，0/1。现在 <code>EvaluationService.launch</code> 先核对幂等重试、题集和指定发布版本，再复用 <code>ToolApprovals</code> 的对象、策略与联合授权检查。按批读取策略和绑定，逐题计算。可选工具只在参数匹配时形成审批要求。需要审批时返回 HTTP 403 和 <code>TOOL_APPROVAL_UNSUPPORTED</code>，提示题目位置，未入队、未签票。调用方须处理同步拒绝。后台执行仍重新校验，策略变化可使任务失败。网络结果不明仍沿用原幂等键。</li>
+<li><b>旧报告保留原始判定。</b>重新打开上述失败报告与三题在线报告。旧错误码旁有下一步操作。<code>EvalCapture.summary</code> 在评分后移除正文，页面提示去看执行维度，不再把留空判成空回答。回放选 A/B、取消替换和手工编辑有不同提示。</li>
+<li><b>发布和审批统一核对。</b>目录增加 <code>requiredToolCount</code>，不额外暴露工具名。新增申请号、版本号，复核端与申请端对照。修复首页恢复编辑与审批返回控件重名、待办和治理标题重名。同页保存草稿保留测试样例，切换草稿不携带，未写入浏览器存储。</li>
+<li><b>验收边界。</b>真实 Chrome、服务端、数据库、HTTP 请求、审批事务和评测任务均实际运行。工单、模型、工具和计量使用合成环境。查单场景限定只读。未覆盖账号密码初装、真实写操作或运营商生产网络。部分非核心课内练习按教材允许走纸面分支。</li>
+</ol></section>
+<section><h2>复测清单</h2>
+<p>最终构建的 622 项 Maven 测试全部通过，零跳过，包含临时 PostgreSQL 及本机合成媒体测试。两个新增检查点分别覆盖批次后段才触发的可选工具，以及不同身份下的批准、拒绝和证据展示。数据库项目与原有预览分离。</p>
+<details open><summary>如何复做一遍浏览器实验</summary>
+<ol><li>仅使用可丢弃的本机实验实例，按 <code>deploy/test-resilience.json</code> 接入项目自带的 <code>scripts/model_fixture.py</code> 和 <code>scripts/mcp_fixture.py</code>。用独立数据库，核对模型与工具的地址都指向本机模拟服务。准备同项目两位不同人员的临时令牌，不能使用正式凭据。</li>
+<li>模型中心登记 lab 供应商的 <code>no-tool</code> 为支持工具的 CHAT 模型，关闭模型流式，确认项目能使用 <code>lookup_ticket</code>。模拟模型以 <code>TICKET_CHECK_LEARN</code> 识别测试问题，仅在收到工具结果后拼入回执。它是测试协议的一部分。</li>
+<li>安装项目浏览器测试所用的 Playwright，设置 <code>CW_CHROME</code>、<code>CW_TEST_URL</code>（本机回环地址带端口）、<code>CW_SOAK=isolated</code>、<code>CW_LAB_MODEL</code>（例如 telco-lab@1），用安全方式注入 <code>CW_ADMIN_TOKEN</code> 与 <code>CW_REVIEW_TOKEN</code>。执行 <code>node scripts/learning_journey.cjs</code>。它会创建应用、审批和评测记录，结束后随实验库一起回收。</li>
+<li>验收时核对两个 PASS。再按 <code>cw_invocation.id</code> 关联投票、使用记录，按 <code>run_id</code> 核对 <code>cw_run</code> 与 <code>cw_event</code>。同一实验应只有一个工具返回。用 <code>cw_eval_job</code> 和 <code>cw_eval_sample</code> 核对评测来源、任务数与得分。</li></ol></details>
+<details><summary>其他已执行的回归</summary>
+<ul><li>学习入口、三条路线、45 课有效链接、六份验收题、面试实训、评测教材、17 个托管页面及离线读取。门户最窄检查到 320 px，申请面板检查到 390 px。</li>
+<li><code>learn_check</code>、<code>outcomes_check</code>、<code>interview_check</code>、<code>evaluation_learning</code>、<code>learning_delivery</code>，均为 scripts 下的 .cjs 脚本。</li>
+<li><code>onboarding_check.cjs</code> 从空工作台开始，验证开发者与普通成员的访问边界。<code>guided_ui.cjs</code> 验证引导、双人策略保存和专家编辑器交接，双人实签由后端用例覆盖。</li>
+<li><code>evaluation_ui.cjs</code> 离线与隔离服务双跑，验证重试、授权确认、A/B 报告和评审。<code>configuration_check.py</code> 验证参数、必调工具与预算。历史报告另在保留首轮数据的隔离项目打开复查。</li></ul></details>
+<p class="note">所有数据只用于课程验证。<a href="learning-practice.json">核对脱敏记录与最终包摘要</a>。同一题集的多轮回放不可当作独立业务流量。</p>
+</section></main></body></html>

@@ -41,7 +41,8 @@ public class Catalog {
             String description,
             AgentSpec.Mode mode,
             List<String> inputNames,
-            List<String> requiredInputs) {}
+            List<String> requiredInputs,
+            int requiredToolCount) {}
 
     public record Summary(String agentKey, String name, long revision) {}
 
@@ -416,19 +417,22 @@ and %s
 order by a.agent_key collate "C" limit ?
 """
                         .formatted(ROUTE_ENABLED),
-                (r, n) ->
-                        new Entry(
+                (r, n) -> {
+                    var required = json.read(r.getString(6), String[].class);
+                    return new Entry(
                                 r.getString(1),
                                 r.getString(2),
                                 r.getString(3),
                                 AgentSpec.Mode.valueOf(r.getString(4)),
                                 List.of(json.read(r.getString(5), String[].class)),
-                                Arrays.stream(json.read(r.getString(6), String[].class))
+                                Arrays.stream(required)
                                         .map(fields::get)
                                         .filter(Objects::nonNull)
                                         .distinct()
                                         .sorted()
-                                        .toList()),
+                                        .toList(),
+                                required.length);
+                },
                 actor.project(),
                 cursor,
                 actor.admin(),

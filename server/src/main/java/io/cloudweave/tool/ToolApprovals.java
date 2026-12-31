@@ -231,19 +231,46 @@ public class ToolApprovals {
         return run -> store.bind(a, ticket, run);
     }
 
+    /**
+     * A batch cannot vote on behalf of its submitter. Check the whole batch before
+     * reserving a job, including optional tools only bound by a later question.
+     * Never issue a ticket here. Each live run still checks the current policy.
+     */
+    public void requireUnattended(
+            Actor actor, String key, AgentSpec spec, List<Map<String, String>> samples) {
+        if (spec.tools().stream().allMatch(McpDirectory::reserved)) return;
+        var policy = store.policy(actor.project(), key);
+        if (spec.tools().stream().allMatch(name -> policy.mode(name) == Mode.AUTO)) return;
+        var global = guard.current(actor.project()).config();
+        var targets = tools.validate(actor, spec);
+        for (int i = 0; i < samples.size(); i++) {
+            if (!claims(actor, spec, policy, samples.get(i), global, targets).isEmpty())
+                throw new Fault(
+                        403,
+                        "TOOL_APPROVAL_UNSUPPORTED",
+                        "第 " + (i + 1) + " 题需本人发起工具审批，不能批量代办。请走独立审批后脱敏回放。");
+        }
+    }
+
     // Pure computation shared with the owner's read-only preview. Neither issues nor consumes a
     // ticket.
     List<Claim> claims(Actor a, AgentSpec spec, Policy policy, Run.Input input) {
         if (spec.tools().stream().allMatch(name -> policy.mode(name) == Mode.AUTO))
             return List.of();
+        return claims(a, spec, policy, input.inputs(), guard.current(a.project()).config(),
+                tools.validate(a, spec));
+    }
+
+    private List<Claim> claims(
+            Actor a, AgentSpec spec, Policy policy, Map<String, String> inputs,
+            GuardPolicy global, List<McpContracts.Target> targets) {
         var result = new ArrayList<Claim>();
-        var global = guard.current(a.project()).config();
-        for (var target : tools.validate(a, spec)) {
+        for (var target : targets) {
             var b = target.binding();
             var mode = policy.mode(b.name());
             if (mode == Mode.AUTO) continue;
             if (mode == Mode.DENY) throw new Fault(403, "TOOL_DENIED", "应用绑定了禁用的工具");
-            String value = input.inputs() == null ? null : input.inputs().get(b.parameter());
+            String value = inputs == null ? null : inputs.get(b.parameter());
             if (!Rights.validValue(value) || !a.canCall(b.name(), value)) {
                 if (spec.requiredTools().contains(b.name())) throw Fault.forbidden();
                 continue;
@@ -252,7 +279,7 @@ public class ToolApprovals {
             var args =
                     target.schema() == null
                             ? json.mapper().createObjectNode().put(b.parameter(), value)
-                            : ContractSchema.arguments(target.schema(), input.inputs(), true);
+                            : ContractSchema.arguments(target.schema(), inputs, true);
             if (!JointAccess.allows(a, b.name(), target.contract(), args)) throw Fault.forbidden();
             result.add(Claim.of(json, target, args));
         }

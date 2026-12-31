@@ -87,6 +87,28 @@ class InvocationDatabaseTest {
         catalog.publish(maker, agent, 1);
     }
 
+    @Test
+    void unattendedBatchChecksLaterOptionalBindingsWithoutIssuingTickets() {
+        service.requireUnattended(maker, agent, spec, List.of(input.inputs()));
+        change(0, Mode.SINGLE);
+        service.requireUnattended(maker, agent, spec, List.of(Map.of()));
+        assertThatThrownBy(() -> service.requireUnattended(
+                        maker, agent, spec, List.of(Map.of(), input.inputs())))
+                .isInstanceOfSatisfying(Fault.class, e -> {
+                    assertThat(e.code).isEqualTo("TOOL_APPROVAL_UNSUPPORTED");
+                    assertThat(e.getMessage()).contains("第 2 题").doesNotContain("WO-21");
+                });
+        change(1, Mode.DUAL);
+        assertThatThrownBy(() -> service.requireUnattended(maker, agent, spec, List.of(input.inputs())))
+                .isInstanceOfSatisfying(Fault.class,
+                        e -> assertThat(e.code).isEqualTo("TOOL_APPROVAL_UNSUPPORTED"));
+        assertThat(db.queryForObject("select count(*) from cw_invocation where agent_key=?",
+                Integer.class, agent)).isZero();
+        change(2, Mode.DENY);
+        assertThatThrownBy(() -> service.requireUnattended(maker, agent, spec, List.of(input.inputs())))
+                .isInstanceOfSatisfying(Fault.class, e -> assertThat(e.code).isEqualTo("TOOL_DENIED"));
+    }
+
     private Settings change(long revision, Mode mode) {
         return service.save(
                 maker, agent, new Change(revision, 600, List.of(new Rule("lookup", mode))));

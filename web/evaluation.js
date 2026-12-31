@@ -75,6 +75,7 @@ const loadEvaluations = (() => {
         if(file !== el(id).files[0]) return;
         check(raw,'导入内容');
         el(dest).value=raw;
+        el(dest).dispatchEvent(new Event('input'));
       } catch(e) { notify(e.message); }
       finally { if(file===el(id).files[0]) el(id).value=''; }
     });
@@ -426,6 +427,7 @@ const loadEvaluations = (() => {
   function resetSource() {
     el('evCaptureFile').value=el('evCapture').value='';
     el('evTraceFile').value=el('evTraces').value='';
+    text('evTraceOrigin','');
     el('evConsent').checked=false;
     summarize();
   }
@@ -444,7 +446,11 @@ const loadEvaluations = (() => {
   function template(arm) {
     const s=source(value('evTarget'));
     if(!s) throw Error('先选择题集版本。');
-    if(value('evTraces') && !confirm('替换已填写的轨迹？')) return;
+    if(value('evTraces') && !confirm('替换已填写的轨迹？')){
+      notify('已取消替换。仍是原轨迹，请核对版本后再提交。');
+      el('evTraceOrigin').scrollIntoView({block:'nearest'});
+      return;
+    }
     const rows=s.questions.map(q=>({id:q.id,answer:'',sources:[],contexts:[],tools:[],skills:null,
       memories:null,abstained:false,latencyMs:0,tokens:0,costNano:0,status:'completed'}));
     if(arm) {
@@ -457,14 +463,20 @@ const loadEvaluations = (() => {
       el('evJobName').value=good?'合成改进 B':'合成基线 A';
     }
     el('evTraces').value=pretty(rows);
+    text('evTraceOrigin',arm?'已载入'+(arm==='B'?'合成改进 B':'合成基线 A')+' · 不会调用已发布助手。':'已生成空模板，请填写实际观测。');
   }
+  el('evTraces').addEventListener('input',()=>text('evTraceOrigin',
+    value('evTraces')?'已编辑或导入轨迹，请核对题号、证据和任务名称。':''));
   fileInput('evTraceFile','evTraces');
   click('evReplayA',()=>template('A'));
   click('evReplayB',()=>template('B'));
   click('evTemplate',()=>template());
   click('evRefresh',refreshLists);
   el('evTarget').addEventListener('change',resetSource);
-  el('evMode').addEventListener('change',modeChanged);
+  el('evMode').addEventListener('change',()=>{
+    modeChanged();
+    if(!pending)hint('请核对题集版本和评测来源。合成轨迹仅用于学习。');
+  });
   for(const id of ['evAgent','evJudge']) el(id).addEventListener('change',()=>{el('evConsent').checked=false;});
 
   function runPayload() {
@@ -493,6 +505,7 @@ const loadEvaluations = (() => {
       throw Error('此版本要求独立裁判，请选择在线执行并设置裁判。');
     return body;
   }
+  const approvalAdvice='请在对话中申请，由另一人复核，回原页执行。核对回执，脱敏后用「导入轨迹」评分。若仅练习在线评测，请另建无受控工具的助手。';
   function clearRetry() {
     pending=null;
     el('evAbandon').hidden=true;
@@ -507,6 +520,7 @@ const loadEvaluations = (() => {
     validateSize(signature);
     if(pending && signature!==pending.signature)
       throw Error('上次提交结果未确认。请先查询任务，再决定是否放弃上次重试。');
+    const retry=!!pending;
     pending ??= {signature,key:crypto.randomUUID()};
     const visit=navigation;
     el('evRun').inert=true;
@@ -515,6 +529,17 @@ const loadEvaluations = (() => {
       job=await data('/jobs','POST',body,{'Idempotency-Key':pending.key});
       clearRetry();
     } catch(error) {
+      // An ambiguous earlier submission must keep its key until the user reconciles it.
+      if(!retry&&error.status===403&&['TOOL_APPROVAL_UNSUPPORTED','TOOL_DENIED'].includes(error.code)){
+        clearRetry();
+        el('evConsent').checked=false;
+        if(navigation===visit){
+          const advice=error.code==='TOOL_DENIED'?'请联系项目所有者核对禁用策略。':approvalAdvice;
+          hint('未创建评测任务。'+error.message+'　'+advice,true);
+          el('evHint').scrollIntoView({block:'center'});
+        }
+        return;
+      }
       el('evAbandon').hidden=false;
       text('evSubmit','原请求重试');
       hint('请核对任务列表。原样重试复用幂等键。调整请求前请先核实原任务是否受理。',true);
@@ -691,11 +716,14 @@ const loadEvaluations = (() => {
     const q=source(details.job.suiteId)?.questions.find(x=>x.id===s.trace.id);
     const t=s.trace;
     if(q) box.append(make('strong',q.message));
-    box.append(make('p',t.answer||'没有回答'),
+    const absent=details.job.mode==='LIVE'
+      ? '在线轨迹不留存回答正文。请看「执行完成」判定是否得到有效回答，再核对任务得分。'
+      : '导入的轨迹没有回答正文。';
+    box.append(make('p',t.answer||absent),
       make('small',[t.status,t.latencyMs+' ms',t.tokens+' Token',money(t.costNano),t.runId].filter(Boolean).join(' · ')),
       table(['维度','分数','判定依据'],s.metrics.map(m=>[metric(m.key),score(m.score),m.reason])));
     const raw=make('details');
-    raw.append(make('summary','核对题目标注与原始轨迹'),make('pre',pretty({question:q,trace:t})));
+    raw.append(make('summary','核对题目标注与留存轨迹'),make('pre',pretty({question:q,trace:t})));
     box.append(raw);
   }
   el('evSample').addEventListener('change',sampleDetails);
@@ -726,8 +754,9 @@ const loadEvaluations = (() => {
     if(job.judgeKey) meta.append(make('small','裁判 '+job.judgeKey+' / '+job.judgeReleaseId));
     meta.append(make('small',job.mode==='REPLAY'
       ? '回放使用导入的轨迹与计量。合成数据仅作演示。'
-      : '在线逐题独立执行。轨迹不保留原文上下文，依赖未采集证据的指标显示缺测。'));
-    if(job.error) meta.append(make('div',job.error,'evCue evBad'));
+      : '在线逐题独立执行。轨迹不保留回答正文和原文上下文，依赖未采集证据的指标显示缺测。'));
+    if(job.error) meta.append(make('div',job.error==='TOOL_APPROVAL_UNSUPPORTED'
+      ? job.error+' · 在线任务不能代办工具审批。'+approvalAdvice : job.error,'evCue evBad'));
     renderReport(report);
     el('evRaw').hidden=!samples.length;
     options('evSample',samples.map(s=>[s.trace.id,s.trace.id+' · '+s.trace.status]),value('evSample'));

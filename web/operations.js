@@ -38,9 +38,9 @@ const operationsDesk=(()=>{
 
   const dialog=make('dialog','','ops-dialog');
   dialog.id='opsDesk';
-  dialog.setAttribute('aria-labelledby','opsTitle');
+  dialog.setAttribute('aria-labelledby','inboxDialogTitle');
   const heading=make('h2','待办与消息');
-  heading.id='opsTitle';
+  heading.id='inboxDialogTitle';
   const project=make('small');
   const pages=make('div','','ops-pages');
   pages.setAttribute('role','group');

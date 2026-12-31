@@ -318,7 +318,15 @@ async function saveAgent(e) {
     text('revision','草稿 v'+revision);
     workbench.saved();
     if(e.submitter?.value!=='publish'){
-      await edit(id);notify('草稿已保存');return;
+      // Keep the sample across this one save only. Never copy it to another draft or session.
+      const owner=me, message=el('testMessage').value, inputs=el('testInputs').value;
+      const expanded=el('debugParams').open;
+      await edit(id);
+      if(currentVisit+1!==navigation||owner!==me||value('key')!==id||revision!==draft.revision)return;
+      el('testMessage').value=message;
+      el('testInputs').value=inputs;
+      el('debugParams').open=expanded;
+      notify('草稿已保存');return;
     }
     if(draft.requiresCanary&&draft.activeId){
       await go('production');
@@ -362,7 +370,8 @@ function openApp(app) {
   resetMemoryReport();
   openPersonal(app);
   text('agent',app.name);
-  text('address',app.mode+' / '+app.agentKey);
+  text('address',app.mode+' / '+app.agentKey+
+    (app.requiredToolCount>0?' · 每轮必调 '+app.requiredToolCount+' 项，成功返回后才能交付回答':''));
   text('progress','');
   el('thread').replaceChildren(make('p',app.description || '可以开始提问了。'));
   el('compose').reset();

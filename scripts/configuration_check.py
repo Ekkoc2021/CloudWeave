@@ -37,7 +37,7 @@ def main():
     key = app("contract", tools, policy_ref, mode="AGENT", inputNames=["workOrderId"],
               tools=["lookup_ticket"], requiredTools=["lookup_ticket"])
     entry = next(it for it in request("/v1/agents?limit=100")["items"] if it["agentKey"] == key)
-    assert entry["requiredInputs"] == ["workOrderId"]
+    assert entry["requiredInputs"] == ["workOrderId"] and entry["requiredToolCount"] == 1
     idem = uuid.uuid4().hex
     for invalid in (None, {}, {"workOrderId": "a b"}, {"workOrderId": "z"*129}):
         submit(key, "query", inputs=invalid, expected=400, idem=idem)
