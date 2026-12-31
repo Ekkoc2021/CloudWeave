@@ -1,243 +1,88 @@
-# CloudWeave
+# CloudWeave · Agent 应用集群
 
-CloudWeave 把模型、知识库和业务工具组合成可发布的 Agent。管理员划定权限，业务人员在页面使用助手，其他系统可以通过 HTTP 一次获取结果，也可以用 SSE 逐段接收。评测中心用同一批问题检查新版本是否更可靠。
+CloudWeave 面向多个业务项目提供 Agent 配置、知识检索、工具审批、工作流、在线调用和质量评测。用电信专线工单来理解它，客户问「什么时候修好」，坐席查实时工单，独立审批人复核工具调用，助手结合通报制度组织回答。**首次通报时限不能当作修复承诺。**
 
-例如，客户问「专线什么时候修好？」坐席用助手查工单，审批人核对是否允许查这张单，助手再查制度、解释进展。工单告诉你当前状态，制度告诉你多久必须通报。**通报时限不能当作修复承诺。** 下面就用这件事练习。
+当前交付只维护集群部署。网关使用 Nginx，前后端使用同一个 Java 21 应用镜像，按角色部署。不同角色独立扩容。数据库、Redis、RocketMQ 使用外部服务。
 
-**目标是自己登录、进入项目、看到一份评测报告，再发布一个能回答的助手。** 前端和后端一起启动。没有模型密钥也可以完成这条路线。
-
-| 你现在的情况 | 从这里开始 | 完成标志 |
-|---|---|---|
-| 用这台已经配好专线助手的 Windows 电脑 | [A · 直接用 IDEA 启动](#existing) | 用已有账号看到「政企专线保障中心」 |
-| 新电脑、新同事、第一次下载项目 | [B · 从空库开始](#fresh) | 自己创建管理员、租户、项目 |
-| 已经登录，想先试业务 | [三题回放](#replay) → [发布第一个 Agent](#first-agent) → [专线查单](#ticket) | 能区分模型回答、实时工单和制度依据 |
-| 启动报错或页面打不开 | [按现象排查](#trouble) | 知道应该检查哪个端口、配置或权限 |
-| 已经做过实操 | [学习顺序与源码入口](#study) · [原 README 的功能详解和历次实验](docs/project-reference.md) | 能沿一次业务请求读懂代码 |
-
-**两条启动路线选一条。** 已有专线环境的电脑不要执行空库初始化，不要覆盖 `config/application.yml`。本仓库适合本地学习和受控联调，生产部署另看[运行手册](deploy/production/runbook.md)。
+| 想先做什么 | 入口 |
+|---|---|
+| 第一次部署、从原环境升级 | [完整部署手册](deploy/cluster/README.md) · [应用清单](deploy/cluster/compose.yaml) · [配置示例](deploy/cluster/cluster.example.yml) |
+| 从业务理解系统 | [三题合成回放](#replay) → [配置并发布助手](#first-agent) → [专线审批](#ticket) |
+| 理解集群原理和面试追问 | [节点分工与缓存同步](docs/cluster.html) · [学习路线](#study) |
+| 排查问题 | [现象与处理](#trouble) · [积压查询](deploy/cluster/observability.sql) |
+| 查历史版本 | [功能与阶段资料](docs/project-reference.md) · [旧版本演练记录](docs/verification/) |
 
 <a id="existing"></a>
-
-## A · 已配好的专线环境
-
-这条路线仅适用于已有本机配置、专线演练账号和小主机数据库的电脑。新检出仓库没有这些密钥和工单，直接走 [B](#fresh)。
-
-1. 让小主机保持开机，电脑接入同一局域网。用 IDEA 打开 `E:\workspace\java\CloudWeave` **根目录**。你应当能同时看到 `server`、`web` 和 `docs`。
-2. 在 **File → Project Structure → Project SDK** 选择 **JDK 21**。等待 Maven 同步。如果 IDEA 没有识别依赖，右键 [server/pom.xml](server/pom.xml) 选择 **Add as Maven Project**。
-3. 想查工单，右上角选 **CloudWeaveLocal** 并点绿色三角。找不到时在 `server/src/test/java/io/cloudweave/CloudWeaveLocal.java` 里运行 `main`。它会启动本机合成工单 MCP 服务和应用。若只看平台及学习页，可运行 [CloudWeave.java](server/src/main/java/io/cloudweave/CloudWeave.java)。两个入口共用端口，**只启动一个**。
-4. 等控制台出现 `Started CloudWeave`。打开 [平台首页](http://127.0.0.1:8186/) 或 [学习门户](http://127.0.0.1:8186/learn/learn.html)。不需要再启动前端，不需要打开旧的预览脚本。
-5. 用已有账号登录。第一次建议用坐席，进入「政企专线保障中心」，按[专线查单步骤](#ticket)操作。只想熟悉页面时可停在发送前，发送真实模型请求会消耗配额。
-
-| 本机角色 | 登录账号 | 获取密码的本机脚本 |
-|---|---|---|
-| 专线坐席 | `line-seat` | `Copy-SeatPassword.cmd` |
-| 独立审批人 | `line-reviewer` | `Copy-ApproverPassword.cmd` |
-| 超级管理员 | `platform-admin` | `Copy-PlatformPassword.cmd` |
-| 见习坐席 | `line-trainee` | `Copy-TraineePassword.cmd` |
-
-按 `Win + R`，输入 `%LOCALAPPDATA%\CloudWeave\preview`。双击对应脚本，将复制的密码粘贴到登录框。脚本仅在原预览电脑上可用，改密后以新密码为准。两个角色请分别使用普通窗口和无痕窗口。
-
-**本机连接方式**　IDEA 工作目录设为 `$PROJECT_DIR$`。Spring Boot 从根目录 `config/application.yml` 读取已有配置。数据库直连 `192.168.1.8:55479/cloudweave`，无需 SSH 隧道。当前局域网放行的电脑地址为 `192.168.1.2`。换网络或电脑后先核对数据库访问规则。此库已经初始化，保留现有 MFA 密钥。原库和备用容器共用数据卷，切勿同时启动两份 PostgreSQL。
-
 <a id="fresh"></a>
+<a id="本地启动"></a>
 
-## B · 从空库开始
+## 第一步 · 准备环境
 
-**安装顺序**　准备 JDK → [建库并生成配置](#database) → [启动应用](#本地启动) → [检查表与创建管理员](#setup) → [做第一次练习](#replay)。
-
-第一次接触这些名词，可以把租户理解为一家公司，项目理解为这家公司的一个业务空间。稍后会在这个空间里新建模型配置、助手和评测题集。照本节操作无需提前阅读源码。
-
-### 1. 准备环境
-
-本节以 Windows、PowerShell 和 IDEA 为例。命令都从仓库根目录执行。其他系统可使用相同的 Maven、Docker 和 Java 命令，按系统习惯设置环境变量。
-
-| 依赖 | 何时需要 | 怎样确认 |
-|---|---|---|
-| JDK 21 | 编译、运行后端 | `java -version` 和 `mvn -v` 的 Java 版本都应当是 21 |
-| Maven 3.9.x | 构建项目 | IDEA 可用 Bundled Maven。终端执行 `mvn` 需要加入 PATH |
-| PostgreSQL 16 + pgvector | **唯一必需的外部中间件**。保存账户、配置、运行、消息、评测、向量 | 选下方 Docker 或已有数据库之一。两种方式都需要支持 `vector` |
-| Docker 与 Docker Compose v2 或更新版本 | 仅在需要新建数据库容器时 | `docker version`、`docker compose version`。Windows 先打开 Docker Desktop |
-| Python 3.10+ | 本机模拟模型、专线模拟工具或运行部分验证脚本 | `python --version`。本节用的模拟模型只依赖标准库 |
-| 对话模型、向量模型 | 真实对话需要对话凭据。知识库向量化还需要向量凭据 | 初次启动和三题回放都可留空 |
-
-基础安装无需独立部署 Redis、消息队列、Elasticsearch、向量数据库、OpenViking 或 Nginx。浏览器页面位于 [web/](web/)，由 [Maven 的 resources 配置](server/pom.xml) 复制到类路径 `static/`，与 Spring Boot 共用端口。无需 `npm install`、`npm run dev`。浏览器自动化测试另需 Node.js 和 Playwright。
+| 组件 | 用途 |
+|---|---|
+| JDK 21、Maven 3.9.x | 从根目录构建 server 模块，页面一同打包，无需 Node.js 开发服务器 |
+| Docker、Compose v2、Nginx | 构建镜像、启动多个应用角色与入口。Nginx 已包含在清单中 |
+| PostgreSQL 16 + pgvector | 保存项目、权限、发布、任务、账本和知识库向量。连接可写主库 |
+| Redis | 发布配置和工具候选向量的共享缓存，按项目限制请求突发 |
+| Apache RocketMQ 5.x | 文档入库与评测唤醒。提前建两个普通 Topic |
+| 推理和工具服务 | 三题回放可不配模型。真实对话、知识入库和专线工具分别配置对应凭据与网络 |
 
 ```mermaid
 flowchart LR
-    U["浏览器<br/>首页与工作台"] -->|"HTTP · 8186"| A["Spring Boot<br/>静态页面、API、后台任务"]
-    A -->|"JDBC"| P[("PostgreSQL 16<br/>业务表 + vector 扩展")]
-    A -. "免费练习 · 18194" .-> F["本机固定回答"]
-    A -. "真实对话与知识入库" .-> M["对话 / 向量模型"]
-    A -. "专线演练 · 18293" .-> T["只读工单 MCP"]
-    classDef core fill:#e5f4ff,stroke:#2570a6,color:#143b59
-    classDef opt fill:#edf8f1,stroke:#358360,color:#153b2a
-    class U,A,P core
-    class F,M,T opt
+    A[浏览器与业务系统] --> N[Nginx]
+    N -->|页面、登录、管理| C[控制台]
+    N -->|/v1/| P[API 副本]
+    P --> D[(PostgreSQL)]
+    C --> D
+    D --> W[在线与评测执行节点]
+    W --> M[模型与企业工具]
+    D --> O[后台转发与工作流]
+    O --> Q[RocketMQ]
+    Q --> T[文档入库与评测调度]
+    T --> D
+    P --> R[(Redis)]
+    W --> R
+    classDef core fill:#dff1ff,stroke:#3170ad,color:#143b59
+    classDef store fill:#dff9ec,stroke:#268464,color:#134b36
+    class N,C,P,W,O,T core
+    class D,R,Q store
 ```
-
-先检查你在哪个目录、终端正在使用哪个 Java。
-
-```powershell
-# 替换为自己的项目路径
-Set-Location E:\workspace\java\CloudWeave
-Test-Path .\server\pom.xml
-Test-Path .\web\index.html
-java -version
-mvn -v
-```
-
-前两行检查应返回两个 `True`。如果终端显示 Java 8 或没有 `mvn`，仍可直接走 IDEA 路线。在 **Settings → Build Tools → Maven** 选择 Bundled Maven，把 Importing 和 Runner 使用的 JDK 也设为 21。首次导入 Maven 需要下载依赖。
 
 <a id="database"></a>
 
-### 2. 新建本机配置，准备数据库
+新环境由数据库管理员创建一个专用的 cloudweave 库并启用 vector 扩展。已有库先做备份，不要清库、重新建表或重新创建管理员。表和索引通过 [Flyway 迁移](server/src/main/resources/db/migration/) 管理。当前增加 V41 事务发件箱和 V42 缓存修订表，历史 80 张业务表的统计只适用于 V40。
 
-只选 **B1** 或 **B2**。两条路最终都要让应用能用正确的用户名和密码，连接一个专用的 PostgreSQL 数据库。
+## 第二步 · 构建和启动
 
-#### B1 · 自己用 Docker 创建数据库
-
-在项目根目录打开 PowerShell，整段复制并执行下面的命令。它会根据[配置模板](config/application.example.yml)生成两份不同的随机值，一份是数据库密码，一份用于首次创建超级管理员。配置文件保存在根目录 `config/application.yml`。不要在已配置的电脑上执行。
-
-```powershell
-if (!(Test-Path .\config\application.example.yml)) { throw '请先进入 CloudWeave 根目录' }
-if (Test-Path .\config\application.yml) { throw '已有本机配置，请勿覆盖' }
-$env:CW_DB_PASSWORD = [guid]::NewGuid().ToString('N')
-$setup = [guid]::NewGuid().ToString('N')
-$sample = Get-Content .\config\application.example.yml -Raw -Encoding UTF8
-$local = $sample.Replace('__DB_PASSWORD__', $env:CW_DB_PASSWORD).Replace('__SETUP_TOKEN__', $setup)
-$target = Join-Path $PWD 'config/application.yml'
-$bytes = [Text.UTF8Encoding]::new($false).GetBytes($local)
-$stream = [IO.File]::Open($target, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
-try {
-    $stream.Write($bytes, 0, $bytes.Length)
-} finally {
-    $stream.Dispose()
-    Remove-Variable local, sample, setup, bytes, stream
-}
-```
-
-**继续使用同一个 PowerShell 窗口**。Compose 从这个窗口的 `CW_DB_PASSWORD` 读取数据库密码，Spring Boot 从刚才的文件读取。两边的值必须相同。
-
-```powershell
-docker compose -f deploy/compose.yaml up -d --wait
-docker compose -f deploy/compose.yaml ps
-docker compose -f deploy/compose.yaml exec db pg_isready -U cloudweave -d cloudweave
-```
-
-看到 `healthy` 和 `accepting connections` 即可继续。[Compose 清单](deploy/compose.yaml)会创建以下资源。
-
-| 项目 | 值 |
-|---|---|
-| 数据库镜像 | `pgvector/pgvector:pg16` |
-| 数据库名 / 登录角色 | `cloudweave` / `cloudweave` |
-| 电脑访问地址 | `127.0.0.1:55479`，映射到容器内 `5432` |
-| 数据存放 | Compose 的 `pgdata` 持久卷。关闭应用不会清空数据库 |
-
-**重新打开终端时**，不需要再生成密码。若 Compose 提示缺少变量，可用下面的方式重新读取本节生成的配置，再运行 Compose。该命令适用于原样生成的双引号配置。
-
-```powershell
-$line = (Select-String -Path .\config\application.yml -Pattern '^CW_DB_PASSWORD:').Line
-$env:CW_DB_PASSWORD = ($line -split ':', 2)[1].Trim().Trim('"')
-docker compose -f deploy/compose.yaml up -d --wait
-```
-
-如果同名卷已经有数据，创建容器时的密码仍然有效。修改 `CW_DB_PASSWORD` 不会自动重置库里的账号。不要通过删除卷解决密码错误。
-
-**如果使用 B1，直接去[第 3 步启动应用](#本地启动)，跳过 B2。**
-
-#### B2 · 已有 PostgreSQL，或直连自己的小主机
-
-让数据库管理员确认服务器已安装与 PostgreSQL 16 匹配的 pgvector 扩展文件，并允许开发机连入。若已有专用空库和数据库账号，跳过创建角色和数据库两步。
-
-在 `psql` 里以数据库管理员连接维护库 `postgres`，依次执行下列命令。执行 `\password` 时输入你自己保存的密码。
-
-```sql
-CREATE ROLE cloudweave LOGIN;
-\password cloudweave
-CREATE DATABASE cloudweave OWNER cloudweave;
-\connect cloudweave
-CREATE EXTENSION IF NOT EXISTS vector;
-SELECT current_database(), extversion FROM pg_extension WHERE extname = 'vector';
-```
-
-使用 IDEA Database 或其他图形客户端时，`\password` 和 `\connect` 是 psql 专属命令。可用客户端创建登录角色、设置密码并建库，把库的所有者设为该角色，再切到新库执行最后两条 SQL。应用账号需要在 `public` 下建表、建索引和执行后续迁移。生产环境按[部署手册](deploy/production/runbook.md)单独规划权限。
-
-将 [config/application.example.yml](config/application.example.yml) 复制为 `config/application.yml`。替换 `CW_DB_URL`、`CW_DB_USER`、`__DB_PASSWORD__` 和 `__SETUP_TOKEN__`。JDBC 地址格式为 `jdbc:postgresql://主机IP:对外端口/库名`。首次部署的初始化令牌可以在 PowerShell 中用 `[guid]::NewGuid().ToString('N')` 生成，不能和其他凭据共用。已有管理员的库请删除 `CW_SETUP_TOKEN` 这一行。
-
-```powershell
-# 替换为自己服务器的实际地址和端口
-Test-NetConnection -ComputerName 192.168.1.8 -Port 55479
-```
-
-`TcpTestSucceeded = True` 只能说明端口可达。账号、库名和扩展还需要在应用启动时验证。
-
-<a id="本地启动"></a>
-
-### 3. 一次启动前后端
-
-只选下面一种方式。启动前确认根目录的 `config/application.yml` 已存在，配置里的两个占位符已替换。仓库中的 [server/src/main/resources/application.yml](server/src/main/resources/application.yml) 提供默认值，实际凭据放在项目根目录的外部文件中。不要把它复制到 `web/`、`docs/` 或打包资源目录。
-
-**用 IDEA 运行，适合开发和断点调试**
-
-1. 打开整个 CloudWeave 文件夹，选择 JDK 21。使用 [server/pom.xml](server/pom.xml) 导入 Maven 模块 `cloudweave-server`。根目录没有 `pom.xml`。
-2. 打开 [CloudWeave.java](server/src/main/java/io/cloudweave/CloudWeave.java)，点 `main` 左侧绿色箭头。
-3. 在 **Run → Edit Configurations** 核对主类 `io.cloudweave.CloudWeave`、模块 `cloudweave-server`、工作目录 `$PROJECT_DIR$`。工作目录选择能看到 `config`、`server` 和 `web` 的那一层。
-4. 若改了工作目录，停止后重新运行。看到 `Started CloudWeave` 再打开页面。IDEA 和终端无需同时启动。
-
-**用终端运行，适合确认拿到的代码能否独立打包**
+从仓库根目录执行。示例使用 Windows PowerShell，首次复制配置后停下来填写实际值。
 
 ```powershell
 mvn -f server/pom.xml clean package -DskipTests
-java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar
+docker build --build-arg CW_JRE_IMAGE=eclipse-temurin:21-jre-jammy -f deploy/production/Dockerfile -t cloudweave:cluster .
+Set-Location deploy/cluster
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+if (!(Test-Path cluster.local.yml)) { Copy-Item cluster.example.yml cluster.local.yml }
 ```
 
-两条命令均在根目录执行。看到 `BUILD SUCCESS` 说明构建完成，第二条命令运行期间请保持终端开启。这里跳过测试是为了首次启动，完整回归使用独立测试库，见[验证说明](#verify)。
+编辑 `cluster.local.yml`。填写主库 JDBC 地址与凭据、Redis 地址和密码、RocketMQ NameServer、环境命名空间与 TLS 选项。示例命名空间 cw-line-dev 对应 cw-line-dev-eval 和 cw-line-dev-ingest 两个 Topic。**原电脑的 config/application.yml 不会自动挂载到容器。** 沿用已有环境时，保留原 MFA 密钥、Token、模型和工具配置，按项目确认各服务地址可从容器访问。新库才需要首次初始化令牌 CW_SETUP_TOKEN。
 
-| 打开地址 | 正常现象 |
-|---|---|
-| [服务就绪检查](http://127.0.0.1:8186/actuator/health/readiness) | 返回 `{"status":"UP"}`，数据库可用 |
-| [安装状态](http://127.0.0.1:8186/identity/status) | 全新库显示 `initialized=false`、`setupEnabled=true` |
-| [平台首页](http://127.0.0.1:8186/) | 显示初始化或登录页面 |
-| [学习门户](http://127.0.0.1:8186/learn/learn.html) | 可以打开第一张工单练习 |
+继续在 deploy/cluster 执行。
+
+```powershell
+docker compose up -d --wait
+docker compose ps
+```
+
+浏览器打开 [平台首页](http://127.0.0.1:8186/) 或 [学习门户](http://127.0.0.1:8186/learn/learn.html)。端口由 .env 中的 CW_GATEWAY_PORT 决定。镜像、配置、扩容、故障恢复和安全边界见[部署手册](deploy/cluster/README.md)。同机多容器不能抵抗整台主机故障。
 
 <a id="setup"></a>
 
-### 4. 自动建表与首次登录
+## 第三步 · 登录与进入项目
 
-**自己准备一个数据库即可，业务表全部由 Flyway 在第一次启动时创建。** [V3](server/src/main/resources/db/migration/V3__knowledge.sql) 会尝试启用 `vector`，所以即便只做聊天，数据库也要装好 pgvector。受限账号请让管理员提前在目标库启用扩展。不要手工拼接 SQL 或导入别人的表结构。
-
-在数据库客户端连接 `cloudweave`，执行以下只读查询。用 Docker 时可在准备好密码变量的终端执行 `docker compose -f deploy/compose.yaml exec db psql -U cloudweave -d cloudweave` 进入，输入 `\q` 退出。
-
-```sql
-SELECT current_database(), current_user;
-SELECT extname, extversion FROM pg_extension WHERE extname = 'vector';
-SELECT version, description, success FROM flyway_schema_history
-WHERE success ORDER BY installed_rank DESC LIMIT 1;
-SELECT count(*) AS business_tables FROM pg_catalog.pg_tables
-WHERE schemaname = 'public' AND left(tablename, 3) = 'cw_';
-```
-
-当前代码有 [V1–V40 共 40 个迁移](server/src/main/resources/db/migration/)，最新成功版本为 `40`，应有 **80 张 `cw_` 业务表**。Flyway 的 `flyway_schema_history` 单独计算。将来新增迁移时以代码为准。要查每一列、外键和读写位置，打开 [80 张表与关系图](docs/design.html#database/lab)。
-
-| 业务动作 | 对应表举例 |
-|---|---|
-| 初始化、账号登录、进入项目 | `cw_install`、`cw_account`、`cw_login_session`、`cw_console_ticket` |
-| 租户、项目与授权 | `cw_space_tenant`、`cw_space_project`、`cw_space_role`、`cw_space_grant` |
-| 保存草稿、发布版本 | `cw_agent`、`cw_release`、`cw_resource_version` |
-| 对话与检索 | `cw_conversation`、`cw_run`、`cw_event`、`cw_kb`、`cw_chunk` |
-| 工具审批和执行 | `cw_invocation`、`cw_invocation_vote`、`cw_invocation_use` |
-| 题集、评测任务、逐题结果 | `cw_eval_suite`、`cw_eval_job`、`cw_eval_sample` |
-
-如果数据库检查通过，回到[首页](http://127.0.0.1:8186/)创建第一位管理员。**初始化凭据、管理员登录密码、模型 API Key 各有用途**，请分别保存。
-
-1. 在「初始化 CloudWeave」填入 `config/application.yml` 的 `CW_SETUP_TOKEN` 值，不含引号。若在登录页，可点「初始化平台」。
-2. 账号示例为 `demo-admin`，显示名称填「演练管理员」。另设登录密码，至少 12 个字符，最多 72 个 UTF-8 字节。点「创建超级管理员」后用这个账号和密码登录。
-3. 打开「租户与项目」，点「新建租户」。标识填 `demo-telco`，名称填「演练运营公司」，保留启用并保存。
-4. 点「新建项目」。选择刚才的租户，项目标识填 **`demo-line`**，名称填「专线演练」，保存。项目标识全平台唯一，下面的模拟线路也使用它。
-5. 从「我的项目」点「进入项目」。允许浏览器打开新窗口，保留身份中心窗口。看到「Agent 工作台」即完成。
-6. 从本机配置里删除 `CW_SETUP_TOKEN` 那一行。下次启动仍能用管理员密码登录。已初始化的库无需再建管理员。
-
-如果你此刻看不到「专线工单助手」，这是空库的正常状态。数据库迁移只负责建立数据结构。先用下一节的三道合成题熟悉平台。
+1. **新库**在「初始化 CloudWeave」填入 CW_SETUP_TOKEN，另设管理员登录账号和密码。密码至少 12 个字符、最多 72 个 UTF-8 字节。创建管理员后移除初始化令牌，并在发布窗口更新各节点配置。
+2. 打开「租户与项目」，新建演练租户 demo-telco，在其下创建项目 demo-line。租户代表一家公司，项目代表一个独立业务空间。
+3. 从「我的项目」进入项目，允许浏览器打开新窗口。看到「Agent 工作台」即可做下面的练习。
+4. **已有专线环境**用原账号登录，坐席 line-seat 与审批人 line-reviewer 使用两个独立浏览器会话。原演练电脑的密码复制脚本位于 `%LOCALAPPDATA%\CloudWeave\preview`。这些账号和工单不会跟随空库迁移自动创建。
 
 <a id="replay"></a>
 
@@ -264,53 +109,13 @@ WHERE schemaname = 'public' AND left(tablename, 3) = 'cw_';
 
 ## 第二项实操 · 自己配置、发布、调用 Agent
 
-在空库创建一个「专线接单练习」助手。你会看到三个不同的动作，依次是保存模型版本、保存助手草稿、把草稿发布给使用者。先选下面任一条模型路线。
+在空库创建一个「专线接单练习」助手。你会看到三个不同的动作，依次是保存模型版本、保存助手草稿、把草稿发布给使用者。先完成模型登记。
 
-### 路线 1 · 免费跑通调用链
+### 先登记模型服务
 
-适用于新建的 `demo-line` 隔离项目。仓库中的 [model_fixture.py](scripts/model_fixture.py) 能模拟一个固定回答的模型服务，便于排除外部网络、余额和账号影响。
+在集群共享配置中填写获准的 CW_CHAT_KEY、CW_CHAT_URL 和 CW_MODEL。按发布流程更新所有相关节点。在「模型中心」选择授权服务 chat，选择该账号允许使用的模型，首次练习可将标识设为 line-chat、名称设为演练模型，保存启用的对话版本。先关闭未经确认的工具、流式和模型思考能力。对话可能产生费用，请只使用合成数据或已获授权的数据。
 
-1. 在根目录另开终端，执行 `python scripts/model_fixture.py`。它监听 `127.0.0.1:18194`，终端等待请求时保持打开。
-2. 打开 `config/application.yml`，取消示例末尾从 `# cw:` 到 `#         allowed-models: [ok]` 各行的注释。每行只去掉开头的 `# `，保留缩进。若没有这段，可复制下面的配置。文件中已有 `cw:` 时只合并其下的 `inference`，避免重复顶层键。
-3. 已经建好管理员时，删除 `CW_SETUP_TOKEN`。重启 Java，重新登录并进入项目。只修改 YAML 不需要重新打包。
-
-```yaml
-cw:
-  inference:
-    allow-loopback: true
-    backends:
-      - project: demo-line
-        alias: practice
-        kind: CHAT
-        url: http://127.0.0.1:18194
-        key: fixture-only
-        allowed-models: [ok]
-```
-
-4. 打开「模型中心 → 新建模型」。填入下表内容，点「保存模型版本」。首次保存会得到 `practice-chat@1`。
-
-| 页面字段 | 要填的值 |
-|---|---|
-| 模型标识 / 显示名称 | `practice-chat` / 演练模型 |
-| 启用 / 用途 | 勾选启用，选择「对话」 |
-| 授权服务 / 模型名称 | `practice` / `ok` |
-| 最大输出 Token | `512` |
-| 支持工具调用、流式生成、模型思考 | 三项全部关闭。前两项可能默认勾选 |
-
-模拟模型仅用于本机练习，不要给它发真实工单或凭据。用完退出 Python 进程，保留该练习应用时下次先重启模拟服务。真实项目不要开启 `allow-loopback`。
-
-### 路线 2 · 使用自己获准的真实模型
-
-只想和模型对话时，在本机配置填好 `CW_CHAT_KEY`，检查账号允许的模型和地址，重启 Java。在模型中心选择授权服务 `chat`，保存一个启用的对话版本。首次可将模型标识设为 `line-chat`，关闭未验证过的工具调用、流式生成和思考能力。真实探测和对话可能计费，只发送合成数据或已获授权的数据。
-
-| 本机配置项 | 作用 | 项目默认值或填写要求 |
-|---|---|---|
-| `CW_CHAT_URL`、`CW_MODEL` | 对话服务地址、允许的默认模型 | `https://api.deepseek.com`、`deepseek-v4-flash` |
-| `CW_CHAT_KEY` | 对话服务凭据 | 本机填写，空值时这条线路不可用 |
-| `CW_EMBED_URL`、`CW_EMBED_MODEL` | 把资料转成检索向量 | `https://dashscope.aliyuncs.com/compatible-mode`、`qwen3.7-text-embedding` |
-| `CW_EMBED_KEY` | 向量服务凭据 | 需要向量入库时填写。使用与索引匹配的 1024 维模型 |
-
-这些是[仓库中的默认配置](server/src/main/resources/application.yml)，模型是否可用取决于你的供应商账号。默认服务地址不加末尾的 `/v1`。页面只展示部署时允许的模型。把模型名称填到应用标识、把服务密钥粘进提示词都不会完成线路配置。
+向量入库另需 CW_EMBED_KEY、CW_EMBED_URL 和 CW_EMBED_MODEL，选择与既有索引兼容的 1024 维模型。模型密钥仅配置在服务端，不能放在浏览器或提示词里。没有获准模型时可先做三题回放和[集群课](docs/cluster.html)中的离线判断题。
 
 ### 保存草稿、发布与试跑
 
@@ -318,10 +123,10 @@ cw:
 
    > 你是专线受理助手。客户报告网络异常时，先列出需要核实的信息。如果没有工单回执，不要编造修复时间。
 
-2. 名称填「专线接单练习」，标识填 `first-line`。点「下一步」，选择刚才保存的模型版本，例如 `演练模型 · practice-chat@1`。其他资源先留空。
+2. 名称填「专线接单练习」，标识填 `first-line`。点「下一步」，选择刚才保存的模型版本，例如 `演练模型 · line-chat@1`。其他资源先留空。
 3. 点「预检配置」，检查摘要，再点「保存为新草稿」。进入编辑器后，确认显示「草稿 v1」。此时还没有给普通用户发布。
 4. 点「保存并发布」。回到工作台后，在应用卡片点「开始对话」，输入「请告诉我专线报障需要哪些信息」，点击发送。
-5. 使用模拟模型时，预期看到 **`OK [1]`**。这证明页面、已发布应用、后台执行和模型返回走通了。固定字符串中的 `[1]` 也不能当成知识库引用。使用真实模型时，重点检查它是否追问了必要信息，以及是否虚构了修复时刻。
+5. 记下运行号，检查是否得到回答、是否追问了必要信息，以及是否虚构修复时间。需要查真实工单状态时，继续绑定受控工具。
 
 也可以点「生成专线演示草稿」体验自动填充。它会使用可用模型直接生成草稿，后续仍需发布。**生成的演示草稿没有接入专线实时查单工具。**
 
@@ -337,7 +142,7 @@ cw:
 
 ## 第三项实操 · 坐席查单、独立审批与执行
 
-有 A 环境就实际查单。新装空库可以先打开[运营商业务实训](docs/telecom-cases.html)，在离线页面做选择，再按下面的表核对。样例中的公司、员工、制度和工单均为虚构。
+已有专线演练数据且工具端点可达时可以实际查单。新装空库可以先打开[运营商业务实训](docs/telecom-cases.html)，在离线页面做选择，再按下面的表核对。样例中的公司、员工、制度和工单均为虚构。
 
 **客户问「几点能修好？」** 坐席需要判断当前工单状态、通报时限和下一步措施。先猜哪些信息来自工单，哪些信息来自制度。
 
@@ -378,46 +183,18 @@ flowchart LR
 
 ## 日常启停与排障
 
-### 以后每天要启动什么
+在 deploy/cluster 目录使用 docker compose ps 查看服务，使用 docker compose logs --tail=80 加服务名读取日志。停止本应用集群使用 docker compose stop，恢复使用 docker compose up -d --wait。操作共享环境前需要安排变更窗口。
 
-- **用现有专线环境**　确认小主机在线，运行 `CloudWeaveLocal`。IDEA 停止按钮可结束本机应用和随进程启动的工单模拟服务。数据库在小主机独立运行。
-- **用新建环境**　先检查数据库就绪。如选了固定回答线路，再启动 `python scripts/model_fixture.py`。最后运行 `CloudWeave.java`。看到登录页直接输入账号密码，无需再次初始化。
-- **停止**　IDEA 点红色停止按钮，或在 Java 所在终端按 `Ctrl+C`。单独启动的模拟模型也在它自己的终端按 `Ctrl+C`。本机独占的数据库可以执行 `docker compose -f deploy/compose.yaml stop db`，下次用 `up -d --wait` 恢复。新开终端先按 B1 恢复密码变量。不要停其他人正在用的共享库。
-- **改了页面**　IDEA 重新构建模块，或重新执行打包命令并启动新 JAR，再强制刷新浏览器。页面源码、编译出的静态资源和浏览器缓存可能是三个版本。
-
-### 哪些配置影响启动
-
-| 配置项 | 适用范围 |
+| 现象 | 首先排查 |
 |---|---|
-| `CW_BIND`、`CW_PORT` | 默认仅监听本机 `127.0.0.1:8186`。端口变更后首页和就绪检查一起换 |
-| `CW_DB_URL`、`CW_DB_USER`、`CW_DB_PASSWORD` | PostgreSQL 连接信息。默认本机端口 55479，已有专线环境用根目录文件覆盖 |
-| `CW_SETUP_TOKEN` | 空库首次创建管理员时使用。独立随机值，32–192 位，可用字母、数字和 `._~-` |
-| `CW_MFA_KEY` | 启用动态验证码时使用。Base64 编码的 32 字节随机密钥。同一库长期保存，不能每次重启重生成 |
-| `CW_ADMIN_TOKEN`、`CW_USER_TOKEN`、`CW_SECOND_TOKEN` | 可选的历史项目凭据，沿用现有集成时保留。项目管理令牌并非超级管理员密码 |
-| `CW_CHAT_*`、`CW_MODEL`、`CW_EMBED_*` | 真实模型接入参数，见[模型路线](#first-agent) |
-| `cw.mcp.servers`、`idea.python` | 原电脑的工具地址、允许调用的工具和本机解释器路径。普通启动无需这些值 |
-| `CW_DB_TEST` | 只在独立回归库运行数据库测试时设为 `true`。正常开发和共享库不要设置 |
-
-保存配置时区分三个位置。根目录 `config/application.yml` 是当前电脑的实际配置，`server/src/main/resources/application.yml` 是打包默认值，IDEA 的 Environment variables 或命令行参数也可能覆盖默认值。出现「我改了文件但实际没变」时，优先核对工作目录、环境变量和当前端口对应的进程。不要把真实密钥写进示例文件、提交记录或故障截图。
-
-### 按现象定位
-
-| 现象 | 先查什么 | 怎样修正 |
-|---|---|---|
-| 找不到 `mvn`、`release version 21 not supported` | 看 `mvn -v` 里的 Java home | 切换到 JDK 21，重开终端，或在 IDEA 使用 Bundled Maven 和 JDK 21 |
-| Maven 找不到项目或依赖没有导入 | 当前目录是否能看到 `server/pom.xml` | 从根目录使用 `mvn -f server/pom.xml ...` 并重新加载 Maven |
-| Compose 要求 `CW_DB_PASSWORD` | 查看本终端是否设置该变量，不要打印密码 | 按 B1 的重新读取命令恢复变量。Spring 的 YAML 不会自动传给 Docker |
-| `Connection refused`、连接超时 | 本机库查容器状态。小主机查 IP、对外端口和访问规则 | 区分宿主机 55479 与容器 5432。检查开发机 IP 是否变化 |
-| `password authentication failed` | 核对用户名、库名和卷首次创建时的密码 | 让管理员核对数据库密码。不要为重设密码清卷 |
-| `extension "vector" is not available` 或权限不足 | 在目标库查 `pg_extension` | 确认服务端装了 pgvector，再请管理员在目标库执行 `CREATE EXTENSION IF NOT EXISTS vector` |
-| Flyway 报迁移冲突、校验失败 | 看最早一条异常、实际数据库和 `flyway_schema_history` | 检查分支和已执行版本。先备份，避免直接删历史、改旧 SQL 或盲目 repair |
-| 找不到 `CW_DB_PASSWORD` 或提示 `Provide CW_SETUP_TOKEN` | 检查文件名、工作目录和空库状态 | 根目录下应为 `config/application.yml`。全新库先配置初始化令牌 |
-| 首页 404，健康检查正常 | 查看 `server/target/classes/static/index.html` 是否存在 | 重新加载 Maven、构建资源，再运行。不要直接双击 `web/index.html` |
-| 8186 被占用 | PowerShell 执行 `Get-NetTCPConnection -LocalPort 8186 -State Listen` | 检查是否同时运行了两个入口。只停止自己启动的实例或换端口 |
-| 没有初始化按钮，或没有可进入的项目 | 查 `/identity/status` 中的 `initialized` 和当前身份 | 已初始化就登录。管理员新建项目，普通成员需获得项目授权。允许弹窗 |
-| 模型列表为空、预检或发布失败 | 看模型中心是否有已启用且允许使用的对话模型 | 检查项目标识、线路别名、模型名、密钥以及是否已保存版本。修改配置后重启 |
-| 发消息没有得到 `OK [1]` | 模型版本是否为 `practice-chat@1`，18194 是否监听 | 检查模拟进程、关闭工具与流式生成，确认草稿已发布。此固定答案只适用于该练习 |
-| 专线查单没有回执 | 分清草稿、已发布助手、审批票和调用记录 | 核对 `telco-line-desk`、工单号、审批人、时效、18293 端口，最后由申请人确认执行 |
+| 节点报缺少 CW_NODE_ROLES | 选择集群部署入口。每个进程必须声明服务职责 |
+| console 启动失败 | 配置挂载权限、主库可达性、vector 扩展、V41/V42 迁移、Redis 凭据和环境命名空间 |
+| 页面正常，业务请求 502 | 检查 api 副本和 Nginx 的内部 DNS，不能把业务 API 路由到管理节点 |
+| 请求一直排队 | 根据 assessment 标记区分 online 和 assessment 执行节点，再查排队时间、模型额度及有效权限 |
+| 评测没有推进 | 分别看 evaluation 调度、assessment 执行、operations 转发和发件箱 |
+| 用户收到 429 | 区分 INGRESS_LIMIT 与数据库 QPS、RPM、成员、项目及集群上限，保留幂等键退避 |
+| 配置看起来没变化 | 对照实际项目、草稿与发布版、灰度、固定版本及项目 epoch。按[缓存同步](deploy/cluster/README.md#5-缓存同步协议)处理 |
+| 旧账号登录不了 | 核对目标库、MFA 和原有凭据，不能重新初始化或覆盖本机旧配置 |
 
 <a id="study"></a>
 
@@ -454,9 +231,11 @@ HTML 教材可以在项目目录中用浏览器直接打开。代码托管网站
 
 ## 自查与后续资料
 
+本次版本的交付边界、已知问题和未验证项见[集群变更说明](docs/cluster-ops-note.md)。
+
 完成下面前四项，说明你已经能独立安装和使用基础平台。后两项按实际接入条件选做。
 
-- [ ] 关闭再打开应用后，首页和就绪检查都正常。
+- [ ] 能明确指出网关、控制台、业务 API 和执行节点的职责。
 - [ ] 删除初始化令牌后，仍可登录并进入自己创建的项目。
 - [ ] 能指出一次合成回放为何执行成功却没有通过验收。
 - [ ] 能保存模型版本、预检助手、发布，再从应用卡片收到回答。
@@ -467,7 +246,7 @@ HTML 教材可以在项目目录中用浏览器直接打开。代码托管网站
 |---|---|
 | 查看完整功能、模型配置顺序、各阶段设计和实验记录 | [项目功能与阶段参考](docs/project-reference.md) |
 | 运行测试 | 基础回归使用 `mvn -f server/pom.xml clean test`。数据库测试另需独立测试库及 `CW_DB_TEST=true`，媒体测试另需夹具。跳过项不算通过。详见[重跑验证](docs/project-reference.md#重跑验证) |
-| 查看本次空库安装和浏览器操作记录 | [启动指南自测与审查](docs/verification/readme-quickstart.md) |
+| 查看 V40 历史启动记录 | [旧版启动记录](docs/verification/readme-quickstart.md) |
 | 做可编译的二次开发 | [七个扩展实战](labs/85-extensions/README.md) · [接口与构建审查记录](docs/design-review.md#stage85) |
 | 查看历次验证、压测样本 | [验证资料目录](docs/verification/) · [技术选型与取舍](docs/guide.html#decisions) |
 

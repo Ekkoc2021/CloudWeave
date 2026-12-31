@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专线助手换版时，其他节点怎么知道？ · CloudWeave</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#172c43;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}
+main,nav{max-width:1080px;margin:auto;padding:22px}nav{display:flex;justify-content:space-between;align-items:center}a{color:#056f77;text-decoration:none;font-weight:650}
+header{background:#102d42;color:white;border-radius:22px;padding:clamp(22px,5vw,52px);background-image:radial-gradient(circle at 93% 0%,#1c615f,transparent 48%)}
+label,.k{color:#70e1c6;font-size:13px;letter-spacing:.15em;font-weight:700}header p{color:#d4e5ed;margin-bottom:0;max-width:800px}
+h1{font-size:clamp(26px,4vw,42px);line-height:1.28;letter-spacing:-.02em}h2{margin:0 0 16px;font-size:23px}h3{font-size:17px;margin:0 0 8px}
+section{margin-top:20px;padding:clamp(16px,3.6vw,34px);background:#fff;border:1px solid #dfe8ee;border-radius:18px}
+b,summary{font-weight:700}small{display:block;color:#52687b}p{margin:12px 0}
+em{font-style:normal;color:#087c70;font-weight:750}code{color:#244b65;font:14px/1.6 Consolas,monospace;overflow-wrap:anywhere;background:#edf4f8;border-radius:5px;padding:2px 5px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:23px;margin:20px 0}.box{position:relative;border-radius:13px;background:#e8f3fd;padding:16px;display:flex;flex-direction:column;justify-content:center}
+.box+.box:before{content:"→";position:absolute;left:-21px;color:#6090a5;font-size:18px}.green{background:#e2f6ef}.sand{background:#fff3de}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.panel{background:#f4f7fa;border-radius:12px;padding:17px;min-width:0}
+.timeline{border-left:2px solid #b4dbd9;margin:20px 0 12px 12px;padding-left:22px}.event{position:relative;padding:0 0 18px}
+.event:before{content:"";width:10px;height:10px;border-radius:50%;background:#14887a;position:absolute;left:-28px;top:9px}
+button{border:1px solid #bacfd8;border-radius:8px;background:white;color:#123d54;padding:10px 15px;cursor:pointer;font:inherit;font-weight:600}button[aria-pressed=true]{background:#095e63;color:#fff}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}button:focus-visible,summary:focus-visible{outline:3px solid #ed9826;outline-offset:3px}
+.consider{border-left:4px solid #e1a23e;background:#fff7e8;padding:14px 18px;border-radius:0 10px 10px 0}details{border-top:1px solid #dee8ee;padding:13px 0}summary{cursor:pointer}
+footer{padding:25px;color:#556e80}#outcome{color:#046e65;font-weight:650}.mono{font:15px/1.5 Consolas,monospace;word-break:break-all}
+@media(max-width:740px){.flow,.grid{grid-template-columns:1fr}.box+.box:before{content:"↓";top:-28px;left:49%}main,nav{padding:12px}body{font-size:15px}}
+</style></head>
+<body>
+<nav><a href="learn.html">← 学习门户</a><strong>CloudWeave　/　架构演进</strong></nav>
+<main>
+<header><span class="k">应用集群　·　从一个故障学会版本控制</span><h1>专线助手刚刚发布，<br>另一个节点还会读到旧配置吗？</h1>
+<p>坐席在节点 A 看到了新流程，同事从节点 B 发起的请求却使用了旧模板。先看运行号和发布版本，再判断是不是缓存错误。带着这张工单沿一次请求往下读。</p></header>
+<section><h2>01　先分清谁接单、谁执行</h2>
+<div class="flow"><div class="box"><b>Nginx</b><small>分发浏览器和 API 请求</small></div><div class="box"><b>API A 或 B</b><small>鉴权、项目限流、幂等</small></div><div class="box green"><b>主库任务</b><small>固定发布 ID，生成 runId</small></div><div class="box green"><b>在线 Worker</b><small>领任务、调模型、写事件</small></div></div>
+<div class="grid"><div class="panel"><h3>为什么执行要单独扩容？</h3>API 返回运行号后，模型可能还要生成十几秒。增加 API 副本可以接更多连接，但不会增加模型执行位。在线 Worker 只领取非评测任务。</div><div class="panel"><h3>为什么评测有两类进程？</h3>evaluation 负责选择下一题、记录分数。assessment 执行评测产生的模型任务。合成回放可以不调模型，因此回放成功不能证明在线裁判可用。</div></div>
+<p>回到工作台打开同一运行号。另一台 API 能从事件表接着读。SSE 客户端携带 <code>Last-Event-ID</code> 续读，已经过期的思考文本可能只剩事件标记。</p></section>
+<section><h2>02　先确定版本，再找缓存</h2>
+<p><em>epoch 是项目当前的一枚版本标记。</em> 管理员在控制台发布或回滚，数据库在同一事务里更新生效版本与标记。事务失败，两项一起撤销。</p>
+<div class="flow"><div class="box green"><b>① 主库</b><small>授权、发布 ID、epoch、摘要</small></div><div class="box"><b>② Caffeine</b><small>这台 JVM 中解码过的对象</small></div><div class="box"><b>③ Redis</b><small>集群共享的不可变正文</small></div><div class="box sand"><b>④ 按 ID 回源</b><small>主库读取正文并核对摘要</small></div></div>
+<p>命中即停止向后查找。事务内本地未命中时直接读取主库，避免持有准入锁等待 Redis。每次调用都保留原有权限和依赖检查。</p>
+<h3>离线演示　选择一次变更</h3><div class="controls" id="controls"><button type="button" aria-pressed="true">新发布</button><button type="button" aria-pressed="false">慢请求晚回填</button><button type="button" aria-pressed="false">回滚到旧版</button><button type="button" aria-pressed="false">取消发布事务</button><button type="button" aria-pressed="false">Redis 断开</button></div>
+<div aria-live="polite"><div class="grid"><div class="panel"><small>旧请求已经固定的版本</small><div class="mono">line-a / v7 / E1 / h7</div></div>
+<div class="panel"><small>另一节点新请求从主库取得的键</small><div id="current" class="mono">line-a / v8 / E2 / h8</div></div></div>
+<div id="story" class="timeline"></div><p id="outcome"></p></div>
+<small>这里用 v7、E1 和 h7 代表发布 UUID、项目修订 UUID 和正文摘要。演示只切换本地示意数据，不连接后台。</small>
+<p class="consider">先查是否为同一项目、同一灰度分组、同一运行号。已经开始的 v7 运行允许按原版本结束。新运行读取主库时才确定它应该看到哪个版本。</p>
+</section>
+<section><h2>03　两台机器同时计算候选向量</h2>
+<p>系统先筛出当前用户有权调用的工具，再把工具描述转成向量。用户的问题、授权结论以及真实工单内容不作为共享候选缓存。</p>
+<div class="grid"><div class="panel"><h3>同一 JVM</h3>同一项目、版本、模型和描述的计算共享一个进行中的任务。版本变化后，新请求不能加入旧版本未完成的计算。</div>
+<div class="panel"><h3>不同 JVM</h3>两个节点可能都算了一次。用 <code>SET NX</code> 选出先写入的值，再读取胜出值。Redis 不可用时本次临时计算，放弃把这次回源结果写入本地缓存。</div></div>
+<p>代码阅读顺序为 <code>SemanticRouter</code> → <code>CandidateVectors</code> → <code>SharedVectors</code> → <code>ClusterRedis</code>。如果只修改模型后端而没有新建模型版本，统一所有节点的服务配置后，执行 <code>rotate-cache.sql</code> 给指定项目换代。</p>
+<p><b>为什么不只靠删除？</b> 删除动作可能发生在旧请求计算期间，后者还会写回来。只靠广播也怕节点断线漏收。新键让旧值不再可见，TTL 才负责回收空间。代价是版本查询仍然访问主库，项目级换代也会暂时降低命中率。</p></section>
+<section><h2>04　消息到了，为什么文档仍在排队？</h2>
+<div class="flow"><div class="box"><b>业务事务</b><small>文档任务与发件箱一起提交</small></div><div class="box sand"><b>operations</b><small>领租约，发任务编号</small></div><div class="box sand"><b>RocketMQ</b><small>投递到对应消费者组</small></div><div class="box green"><b>ingest</b><small>唤醒领取器，按任务状态执行</small></div></div>
+<p>观察三个事实。<code>sent_at</code> 说明发送得到确认，<code>received_at</code> 说明消费者接收了信号，<code>cw_ingest.state = DONE</code> 才说明文档入库完成。发送确认也可能晚于消费回执。</p>
+<p>数据库补扫负责漏通知，消费时按原任务表的状态、优先级和行锁领取。重复信号不等于重复创建任务。外部写操作还要单独处理幂等和补偿。</p>
+</section>
+<section><h2>05　面试官继续追问</h2>
+<details><summary>缓存可以保证每次看到最新数据吗？</summary><p>先给出边界。新请求从写主库取得版本快照，已开始的请求允许继续。旧值可以在物理上存在，却不能匹配新版本的键。依赖读主、变更触发器、统一模型配置和正确的环境隔离。缓存不承担权限撤销。</p></details>
+<details><summary>为什么不让 Redis 直接决定还能花多少钱？</summary><p>它挡住入口突发，但请求尝试、准入次数和模型实际用量是三件事。故障时再经数据库检查额度。最终账本、幂等和审批仍由事务控制。</p></details>
+<details><summary>任务都交给 RocketMQ 后为什么还有数据库轮询？</summary><p>只有入库和评测的唤醒信号进入 MQ。评测游标、授权、重试和业务终态仍在主库。轮询为漏通知兜底，也推进没有新消息的中间步骤。</p></details>
+<details><summary>是否必须接入 XXL-JOB？</summary><p>任务领取、重试和消费需要持续运行，角色归属与业务记录已经承担调度控制。跨系统夜间计划需要统一日历、依赖编排和人工补跑时再评估外部调度器。</p></details>
+<details><summary>能说已经实现运营商级高可用吗？</summary><p>只能说明应用职责可独立扩容。数据库、Redis、RocketMQ、网关和故障域仍需基础设施支持。旧包的合成压测不构成新版本容量证明。本页不提供生产容量承诺。</p></details>
+</section>
+<footer>CloudWeave　/　按运行号追踪证据　·　<a href="learn.html">返回学习门户</a></footer>
+</main>
+<script>
+const cases=[
+ ['v8 / E2 / h8','A 在一个事务里激活 v8 和 E2。','B 从主库读出 E2，旧 E1 对象不能命中。','只读取 v8 的内容。'],
+ ['v8 / E2 / h8','A 在发布前读取 v7，随后计算停顿。','B 发布 v8 后，A 终于把 v7 写入 E1。','迟到的写入只影响 E1，不会覆盖 E2。'],
+ ['v7 / E3 / h7','管理员先发布 v8，随后重新激活 v7。','发布 ID 和正文可以相同，但修订标记已变为 E3。','回滚复用正确的发布内容，仍重新检查权限。'],
+ ['v7 / E1 / h7','A 尝试发布 v8，但事务回滚。','发布指针和新修订都没有提交。','B 继续使用 v7，不会提前看到 v8。'],
+ ['v8 / E2 / h8','新请求从主库读到 E2，本机未命中。','共享缓存读取失败，按发布 ID 回源并核对摘要。','数据库承受更多读取。失去主库时不能据缓存绕过授权。']
+];
+const buttons=Array.from(document.querySelectorAll('#controls button'));
+function show(n){
+ const row=cases[n];
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+ document.querySelector('#current').textContent='line-a / '+row[0];
+ const story=document.querySelector('#story');
+ story.replaceChildren();
+ for(const text of row.slice(1,3)){const div=document.createElement('div');div.className='event';div.textContent=text;story.append(div)}
+ document.querySelector('#outcome').textContent=row[3];
+}
+buttons.forEach((b,i)=>b.addEventListener('click',()=>show(i)));show(0);
+</script></body></html>
