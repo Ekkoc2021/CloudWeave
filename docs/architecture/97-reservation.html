@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>97 · 一张专线工单，两个库如何同时预留资源？ | CloudWeave</title>
+<style>
+:root{color-scheme:light;--ink:#102944;--gray:#49617a;--teal:#006c65;--line:#d3dfeb;--paper:#f2f6fa;--blue:#2857b4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}a{color:var(--blue);text-underline-offset:4px}main,nav{max-width:1120px;margin:auto;padding:0 24px}nav{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding-block:17px;font-size:.91rem}nav b{margin-right:auto;letter-spacing:.09em}nav a{text-decoration:none}article,header{border-radius:20px;border:1px solid var(--line);padding:clamp(18px,3.5vw,40px);margin-bottom:22px;background:white}header{background:linear-gradient(120deg,#102944,#163862 60%,#155562);color:white}header p{max-width:830px;color:#dce9f5}.eyebrow{letter-spacing:.11em;color:#87e4ce;font-weight:700;font-size:.9rem}h1,h2,h3{line-height:1.4;margin:0 0 .5em}h1{font-size:clamp(1.7rem,3.8vw,2.6rem);margin-top:12px}h2{font-size:1.45rem}h3{font-size:1.07rem}p{margin:.6em 0 1em}article>:last-child,header>:last-child{margin-bottom:0}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:14px;margin:1rem 0}.tile{border-radius:14px;padding:18px;background:#f1f5fb;border:1px solid var(--line)}.tile p{margin:0;color:var(--gray)}.step{font:700 .9rem ui-monospace,monospace;color:var(--teal);margin-bottom:7px}.scroll{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;min-width:610px;width:100%;font-size:.94rem}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid var(--line)}th{color:#22516e;background:#eff5fa}tr:last-child td{border:0}code,pre{font: .9em/1.65 ui-monospace,Consolas,monospace}code{border-radius:4px;background:#edf3fc;color:#18478b;padding:2px 4px;overflow-wrap:anywhere}pre{border-radius:14px;background:#10273d;color:#e4f3ff;padding:18px;overflow-x:auto}aside{border-left:4px solid var(--teal);background:#edf8f5;padding:14px 18px;border-radius:0 12px 12px 0}.warn{border-color:#af5d05;background:#fff7e7}button{cursor:pointer;border:1px solid #b8cad9;background:white;color:var(--ink);padding:9px 14px;font:inherit;font-size:.95rem;border-radius:10px;margin:0 4px 8px 0}button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}:focus-visible{outline:3px solid #e78f31;outline-offset:3px}.visual{min-width:780px;max-width:100%;display:block}svg text{font-family:inherit;font-size:15px;fill:var(--ink)}svg .label{font-size:13px;fill:#48627a}details{padding:14px 0;border-bottom:1px solid var(--line)}summary{font-weight:700;cursor:pointer}footer{color:var(--gray);padding:8px 2px 34px}small{color:var(--gray)}
+@media(max-width:550px){main,nav{padding-inline:12px}nav b{width:100%}}@media print{body{background:white;font-size:12px}nav,button{display:none}article,header{break-inside:auto;border:0;padding:8px}header,header p,.eyebrow,pre{background:white;color:#111}.scroll{overflow:visible}table,.visual{min-width:0;width:100%}tr,.tile,svg{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<nav aria-label="阅读路线"><b>CLOUDWEAVE / 97</b><a href="microservice-roadmap.html">阶段计划</a><a href="#flow">业务流程</a><a href="#ledger">账本</a><a href="#run">复现</a><a href="#proof">实测</a><a href="#interview">面试</a></nav>
+<main>
+<header>
+<div class="eyebrow">RUNTIME × MODEL　/　SEATA TCC</div>
+<h1>一张专线工单，两个库如何同时预留资源？</h1>
+<p>营业厅助手准备处理一张报障工单。Runtime 还能同时处理 1 个任务，Model 还容得下 8 个输出 token。请求需要 9 个时，能不能保证模型不执行、名额还给后面的用户？</p>
+<p>先沿着一次拒绝看懂事务，再用独立 JVM、PostgreSQL 和 Seata 验证。示例数字刻意缩小，方便手算。</p>
+</header>
+<article id="flow">
+<div class="step">01 / 先定位边界</div>
+<h2>领取任务后，开始推理前，只协调两份可撤回的资源</h2>
+<p><code>Worker.execute</code> 领取任务并核对身份、发布版本和项目策略。接下来，Runtime 发起全局事务，两个服务分别写自己的库。Seata Server 负责记录全局决定并驱动回调。业务代码只在两份资源都确认后继续。</p>
+<div class="scroll">
+<svg class="visual" viewBox="0 0 992 362" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">从运行名额、模型预算到执行与释放</title>
+<desc id="diagram-desc">Runtime 在本库预留一个名额，携带全局事务号调用 Model。Model 在自己的库预留预算。Seata 协调两边确认或取消。两个确认都到达后才允许执行，运行结束后释放。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#42709c"/></marker></defs>
+<rect x="8" y="8" width="976" height="346" rx="18" fill="#f3f7fb"/>
+<g fill="white" stroke="#abc2d8" stroke-width="1.4">
+<rect x="34" y="117" width="248" height="76" rx="13"/><rect x="710" y="117" width="248" height="76" rx="13"/>
+<rect x="34" y="252" width="248" height="75" rx="13" fill="#e4f4f2" stroke="#84bdb6"/><rect x="710" y="252" width="248" height="75" rx="13" fill="#e4f4f2" stroke="#84bdb6"/>
+<rect x="348" y="22" width="296" height="72" rx="13" fill="#e3ecff"/><rect x="348" y="230" width="296" height="108" rx="13" fill="#fff6e0" stroke="#e5bd6a"/>
+</g>
+<g stroke="#42709c" fill="none" stroke-width="2" marker-end="url(#arrow)">
+<path d="M348 58H158V112" stroke-dasharray="6 4"/><path d="M644 58H834V112" stroke-dasharray="6 4"/>
+<path d="M284 145H704"/><path d="M708 178H286"/><path d="M158 195V247"/><path d="M834 195V247"/>
+<path d="M265 196Q300 224 342 262"/>
+</g>
+<g text-anchor="middle" font-weight="700">
+<text x="496" y="51">Seata TC · 全局决定</text><text x="158" y="148">Runtime · 运行名额</text><text x="834" y="148">Model · 模型预算</text>
+<text x="158" y="283">cw_msr / PostgreSQL</text><text x="834" y="283">cw_msm / PostgreSQL</text>
+<text x="496" y="260">两份确认 → READY</text>
+</g>
+<g text-anchor="middle" class="label">
+<text class="label" x="496" y="76">全局事务号 XID · 两个分支 ID</text><text class="label" x="247" y="47">确认或取消</text><text class="label" x="745" y="47">确认或取消</text>
+<text class="label" x="158" y="172">发起事务，先占 1 个名额</text><text class="label" x="834" y="172">按输出上限冻结 token</text>
+<text class="label" x="496" y="132">prepare · 只在这次调用传播 XID</text><text class="label" x="496" y="199">ready · 按项目、运行、XID 查确认</text>
+<text class="label" x="158" y="307">cwRuntimeSlotV1</text><text class="label" x="834" y="307">cwModelBudgetV1</text>
+<text class="label" x="496" y="284">退出全局事务，执行模型或工具</text><text class="label" x="496" y="310">任务结束 → 先释放预算，再还名额</text>
+</g>
+</svg>
+</div>
+<aside><a href="../../services/runtime/src/main/java/io/cloudweave/runtime/RuntimeBoundary.java">RuntimeBoundary.acquire</a> 以当前主模型的 <code>profile.maxTokens()</code> 作为本次运行的输出容量预留值，一直保留到运行结束。它只为每次运行预留一次，不会累加每一轮工具调用。实际用量、费用、滚动配额继续由原有计量链处理。模型推理与工单写入存在外部副作用，不能靠取消资源预留撤销。</aside>
+</article>
+<article id="ledger">
+<div class="step">02 / 跟着一次请求读账本</div>
+<h2>选择场景，观察两个库各自发生什么</h2>
+<p>项目容量设为 1 个运行名额和 8 个 token。<code>HELD</code> 表示 Try 已占用资源，<code>CONFIRMED</code> 表示收到了协调器的确认，<code>READY</code> 表示 Runtime 已核验两份确认。</p>
+<div id="cases" role="group" aria-label="账本场景"><button aria-pressed="true">预算不足</button><button aria-pressed="false">正常执行</button><button aria-pressed="false">Try 响应丢失</button><button aria-pressed="false">释放响应丢失</button></div>
+<div class="scroll" aria-live="polite"><table><thead><tr><th>步骤</th><th>Runtime</th><th>Model</th><th>能否推理</th></tr></thead>
+<tbody id="timeline"><tr><td>① 占运行名额</td><td>HELD · 1</td><td>尚未写入</td><td>否</td></tr>
+<tr><td>② 申请 9，余量 8</td><td>HELD · 1</td><td>拒绝</td><td>否</td></tr>
+<tr><td>③ 全局取消</td><td>CANCELLED · 还 1</td><td>CANCELLED · 还 0</td><td>否</td></tr></tbody></table></div>
+<aside id="reason">预算分支已经在 TC 登记，实际占用量为 0。即使 Try 尚未落库，Cancel 也写一条取消记录。迟到的同一 XID 再请求时就无法占用资源。</aside>
+<div class="row">
+<div class="tile"><h3>为什么要两个唯一键？</h3><p>主键为项目、运行、XID，隔开重试记录。部分唯一索引限制同一项目与运行只能有一个未取消的批次。释放过的运行不能重复占用，取消过的运行允许新事务重试。</p></div>
+<div class="tile"><h3>两个请求同时看到余额怎么办？</h3><p>先锁本项目的 <code>cw_reservation_pool</code> 行，再汇总活跃记录。只有 Try 和 Cancel 需要这把项目锁。锁在本库事务结束时释放，外部 RPC 在锁外执行。</p></div>
+<div class="tile"><h3>Worker 崩溃怎么办？</h3><p>每次从已确认或已就绪记录中轮转取 32 条。发现释放意图，或在主库查到完成、失败、取消，重试释放。未决的 HELD 留给 TC 驱动，不能用本地超时猜测全局结果。</p></div>
+</div>
+</article>
+<article id="run">
+<div class="step">03 / 从空库复现</div>
+<h2>先复现实验，再接入业务服务</h2>
+<p>准备 JDK 21、Maven 3.9、PostgreSQL 和一台独立的 Seata 2.7.0 Server。下方示例使用本机 PostgreSQL 58487，TC 18091。TC 自己持久化事务记录，应用账号不需要读取 TC 表。以下命令从项目根目录运行，凭据文件放在工作树外。</p>
+<h3>第一步　创建隔离测试库</h3>
+<p><a href="../../services/reservation/scripts/PrepareReservation.java">PrepareReservation.java</a> 只连接回环地址，自动生成两份独立随机密码，检查登录、归属以及两库间的 CONNECT 权限。已有账号缺少对应凭据会中止。管理员要有建库与建角色权限，Windows 请使用仅当前用户可读的目录。</p>
+<pre># PowerShell　按本机路径替换下方三个值
+$pg = 'D:\local\postgresql-42.7.11.jar'
+$adminFile = 'D:\private\pg-admin.pw'
+$secrets = 'D:\private\reservation'
+java -cp $pg services/reservation/scripts/PrepareReservation.java test 58487 postgres $adminFile $secrets
+
+$env:CW_RESERVATION_TEST_TC_PORT = '18091'
+$env:CW_RESERVATION_TEST_PG_PORT = '58487'
+$env:CW_RESERVATION_TEST_R_PASSWORD = (Get-Content "$secrets/cw_tcc_test_r.pw" -Raw).Trim()
+$env:CW_RESERVATION_TEST_M_PASSWORD = (Get-Content "$secrets/cw_tcc_test_m.pw" -Raw).Trim()
+mvn -f services/reservation/pom.xml -B test</pre>
+<aside class="warn">先停用连接同一 TC、同名 TCC 资源但指向其他测试库的实例，或给实验独立 TC。只改 application-id 不能作为跨环境隔离的依据。未设置测试端口时集成用例会跳过，检查 Maven 输出中的 skipped 数。</aside>
+<h3 style="margin-top:24px">第二步　接入 Runtime 与 Model</h3>
+<p>将上面的 <code>test</code> 换成 <code>local</code> 创建业务演练库 <code>cw_msr</code> 和 <code>cw_msm</code>。两个进程各自加载 <a href="../../services/reservation/src/main/java/io/cloudweave/reservation/ReservationConfiguration.java">ReservationConfiguration</a>。预留连接池和 Flyway 历史表独立，原有业务数据源继续服务于运行状态查询。</p>
+<div class="scroll"><table>
+<thead><tr><th>进程参数</th><th>Runtime 示例</th><th>Model 示例</th><th>配置含义</th></tr></thead>
+<tbody>
+<tr><td><code>cw.reservation.role</code></td><td>runtime</td><td>model</td><td>同一 JVM 只注册所属领域的分支。</td></tr>
+<tr><td><code>seata.application-id</code></td><td>cw-runtime</td><td>cw-model</td><td>区分事务发起服务和模型服务。</td></tr>
+<tr><td><code>CW_RESERVATION_URL</code></td><td>jdbc:postgresql://127.0.0.1:58487/cw_msr</td><td>jdbc:postgresql://127.0.0.1:58487/cw_msm</td><td>分别设置 <code>CW_RESERVATION_USERNAME</code> 和 <code>CW_RESERVATION_PASSWORD</code>。用户名与库名相同。</td></tr>
+<tr><td><code>cw.reservation.capacity</code></td><td>8 个名额</td><td>65536 token</td><td>只填正整数。每个项目独立计算，同域副本配置相同。项目级上限只能继续收紧。</td></tr>
+<tr><td><code>cw.reservation.ready-timeout-ms</code></td><td>2000</td><td>无需设置</td><td>等待双确认的轮询窗口，范围 1 至 15000 毫秒。单次 RPC 和数据库超时还需单独配置。</td></tr>
+<tr><td><code>cw.reservation.recovery-ms</code></td><td>15000</td><td>无需设置</td><td>启动后首次扫描延迟与后续两次任务间隔。只让 Runtime 调度。</td></tr>
+</tbody></table></div>
+<p>本机演练的公共配置如下。其他进程不要配置资源角色，关闭 Seata 自动装配。事务组名和映射名必须一致，实际集群按其注册中心配置。</p>
+<pre>seata.enabled=true
+seata.enable-auto-data-source-proxy=false
+seata.tx-service-group=cw_production_group
+seata.registry.type=file
+seata.config.type=file
+seata.service.vgroup-mapping.cw_production_group=default
+seata.service.grouplist.default=127.0.0.1:18091</pre>
+<h3>第三步　在隔离业务环境制造一次可逆的拒绝</h3>
+<p><a href="../../services/reservation/scripts/LocalAudit.java">LocalAudit.java</a> 固定连接本机 58487 的 <code>cw_split87</code>、<code>cw_msr</code>、<code>cw_msm</code>。先启动两个服务完成迁移。独立观察工具需要同时读三个库，不能把这组权限授予任一在线服务。只在演练项目执行。</p>
+<pre>$audit = 'services/reservation/scripts/LocalAudit.java'
+$env:CW_DB_USER = 'cw_split87_runtime'
+$env:CW_DB_PASSWORD = (Get-Content "$secrets/roles.json" -Raw | ConvertFrom-Json).runtime
+$project = 'your-isolated-project'
+java -cp $pg $audit $secrets report $project
+java -cp $pg $audit $secrets freeze $project
+# 记录返回的 change_id。页面提交一张新工单，等待任务结束。
+java -cp $pg $audit $secrets report $project
+java -cp $pg $audit $secrets restore $project '&lt;刚才的 change_id&gt;'
+# 重新提交一张新工单，再检查一次。
+java -cp $pg $audit $secrets report $project</pre>
+<p><code>freeze</code> 把指定项目的新 Model 预算上限暂时降为 0。既有预留继续有效，已有有效项目上限会阻止本次改动。提前恢复必须匹配项目和变更号，断线后数据库时钟满 5 分钟自动忽略这条临时上限。</p>
+<aside>先看任务错误码。<code>RESERVATION_DENIED</code> 表示本次申请被拒绝，<code>RESERVATION_UNAVAILABLE</code> 表示无法确认决策。停流后再对账。先看 <code>pairedCancelled</code> 增加，恢复后检查 <code>pairedReleased</code> 增加。缺失记录、分支冲突、终态仍占用都需解释。三个库分开读取，活跃请求可能造成瞬时差异。仅有全零结果不能证明业务请求经过了 TCC。</aside>
+</article>
+<article id="proof">
+<div class="step">04 / 看得见的验收依据</div>
+<h2>两进程、两个 PostgreSQL 库、一个真实 TC</h2>
+<p>阶段自测结果为 <b>7 项通过，0 失败，0 跳过</b>。其中 3 项覆盖未启用角色、缺少全局事务与非法键，3 项覆盖独立数据库、项目容量收紧及两名申请者竞争同一额度，1 项在两个 JVM 中执行多步事务与重启恢复。测试进程通过私有管道传递请求和 XID，TC 分支登记与回调使用真实网络协议。独立脚本还在本机隔离演练库对随机空项目完成了冻结、查证、按变更号恢复。空项目验证脚本和权限。下面是另外经过七个真实进程的业务演练。</p>
+<div class="row">
+<div class="tile"><h3>5 次真实事务</h3><p>4 次进入 Model，1 次在 Runtime 本地拒绝。按全局事务号核对，进入 Model 的 4 对记录分别拥有不同的分支号。</p></div>
+<div class="tile"><h3>两次释放，三次取消</h3><p>包含回复丢失、进程退出后重新启动、任务终态补偿。复查时两边均无活跃预留。</p></div>
+<div class="tile"><h3>并发安全检查</h3><p>容量 8 时，同项目两个申请者同时申请 5，各自独立事务，恰好一个成功。另一项目仍可申请 8。此项只检验并发正确性。</p></div>
+</div>
+<p>下表来自合成项目 <code>line-389c368e-871d-4b09-8591-f9b595dbf59d</code> 的两库实查，运行 ID 仅显示前八位。表中数量是历史预留量，当前占用只汇总 HELD、CONFIRMED、READY。</p>
+<div class="scroll"><table>
+<thead><tr><th>运行</th><th>触发条件</th><th>Runtime 状态与名额</th><th>Model 状态与 token</th><th>关键断言</th></tr></thead>
+<tbody>
+<tr><td>47162fed</td><td>申请 8，释放回复丢失</td><td>RELEASED · 1</td><td>RELEASED · 8</td><td>重启 Model，重放释放仍然成功。</td></tr>
+<tr><td>0878c6f4</td><td>上一个任务尚未结束</td><td>CANCELLED · 0</td><td>无分支</td><td>本地拒绝，未调用远端。</td></tr>
+<tr><td>85e24d18</td><td>申请 9，超过上限</td><td>CANCELLED · 1</td><td>CANCELLED · 0</td><td>预算空回滚，名额退回。</td></tr>
+<tr><td>e09f496d</td><td>预算占用后 Try 回复丢失</td><td>CANCELLED · 1</td><td>CANCELLED · 3</td><td>双侧都取消，线程无残留 XID。</td></tr>
+<tr><td>85e24d18</td><td>新事务申请 7，任务失败</td><td>RELEASED · 1</td><td>RELEASED · 7</td><td>终态扫描恢复，旧取消记录仍保留。</td></tr>
+</tbody></table></div>
+<p><small>口径说明　测试夹具只在 Runtime 主数据源建立临时 cw_run 表模拟任务终态。双进程用例用时 9.216 秒，含启动与重启，不据此推算生产延迟或吞吐量。本阶段没有执行压力测试。</small></p>
+<h3>审查时最容易漏掉的四处</h3>
+<ol>
+<li><b>分支注册。</b> 两个不同资源名，按角色导入具体实现。Seata 代理在接口和目标方法上都需要参数元数据；恢复回调只传项目和运行标识，不传工单正文。</li>
+<li><b>提交结果未知。</b> Try 异常可以请求回滚。发出提交请求后遇到超时，拒绝继续推理，等待协调器恢复决定。不能自行反向下发 Cancel。</li>
+<li><b>释放的顺序。</b> 先持久化释放意图，再通知 Model，最后释放 Runtime。只要远端回复丢失，仍然保留一份可重放的证据。</li>
+<li><b>运维边界。</b> 两个预留库的服务账号彼此没有 CONNECT 权限。部署时还需核查其他库的默认 PUBLIC 权限。当前只覆盖首个预留批次，未提供跨机房灾备、历史账本自动清理或人工处理长期未决分支的控制台。</li>
+</ol>
+</article>
+<article id="interview">
+<div class="step">05 / 面试追问</div>
+<h2>再从网页入口追到两本账</h2>
+<p>隔离库 cw_accept87 复验。启动 7 个 JVM 后设置 CW_REHEARSAL_DB=cw_accept87，CW_LEDGER_HOME 指向预留角色文件目录，CW_DB_USER 对应 cw_accept87_runtime，CW_DB_PASSWORD 从私有凭据读取。CW_PG_DRIVER 指 PostgreSQL 驱动 JAR，CW_TEST_URL 指 http://127.0.0.1:58900，CW_SOAK=isolated 仅为实验保护开关。注入 CW_ADMIN_TOKEN、CW_SECOND_TOKEN 两个合成项目身份，运行 <code>python -B scripts/acceptance/reservation.py</code>。不要用生产库。</p>
+<table><thead><tr><th>运行 ID 前缀</th><th>动作</th><th>名额</th><th>模型容量</th></tr></thead><tbody>
+<tr><td>41db3210</td><td>正常回答</td><td>RELEASED</td><td>RELEASED</td></tr>
+<tr><td>b5a03208</td><td>模型限额归零；相同幂等键仍指向本次失败，没有回答</td><td>CANCELLED</td><td>CANCELLED</td></tr>
+<tr><td>d0ea83bb</td><td>核对变更号并恢复后新请求成功</td><td>RELEASED</td><td>RELEASED</td></tr>
+</tbody></table>
+<p>LocalAudit pair 逐个核对项目、运行号、同一非空 XID、两个不同分支编号和终态。它避免把以前的取消总数误作本次回滚。后续静默对账共 421 条运行，419 批双分支，其中 417 对释放、2 对取消。两个库都没有活动或未决占用，未发现缺少运行、缺分支、分支矛盾或终态仍占用。没有预留的运行不能算入分支成功数。</p>
+<p>独立采集的 Runtime → Model 成功响应为 prepare 419、ready 417、release 417。prepare 有响应包括业务拒绝，不能把次数解释成准入成功数。模型失败、外部写入、消息投递仍各有独立状态机。</p>
+<h2>用一次拒绝和一次故障讲清决策</h2>
+<details open><summary>一个本地事务能否同时锁住这两份资源？</summary>
+<p>本地事务只能控制当前连接的写入。运行名额与预算分属不同服务、不同数据库。需要在真实执行前就决定能否同时占有两份资源，所以采用 TCC。代价是两套持久化状态、幂等回调和恢复逻辑。单库内的普通更新仍用本地事务。</p></details>
+<details><summary>为什么不用 AT 自动撤销全部 SQL？</summary>
+<p>本例业务动作天然可分成预留、确认、取消，取消的范围也很清楚。平台原有 PostgreSQL 函数和复杂写入要逐项验证自动撤销能力。只给两份资源写明确的分支，可以缩小影响面，避免将模型推理、工具副作用和计量结算放进一个长事务。</p></details>
+<details><summary>业务说“页面失败了，模型是不是已经扣钱？”怎么查？</summary>
+<p>先查运行 ID、同一 XID 的两份预留和 READY 是否出现。若预算拒绝，两个取消记录说明该次申请没获执行权。若 READY 后才失败，需要进一步查推理请求、模型实际用量与账单。资源 RELEASED 只能证明占用已归还。</p></details>
+<details><summary>看到只有 Runtime 一条 CANCELLED 就判断分库丢数据吗？</summary>
+<p>先核对名额和步骤。示例中的 0878c6f4 在 Runtime 容量不足时就短路，Model 没接到请求。若 Runtime 已占 1 个名额却没有 Model 记录，要核对远程调用是否在分支登记前失败，并结合 TC 与服务日志定位。</p></details>
+<details><summary>预算库崩溃后，能否在 Runtime 超过 30 秒直接清空所有 HELD？</summary>
+<p>HELD 可能已经收到全局提交决定但等待回调。直接释放会让后续请求超额。先恢复 Model 与 TC 连接，按 XID 检查决定、分支回调与重试。对于已经确认且任务结束的资源，再检查释放意图和终态扫描。</p></details>
+<details><summary>练习题　哪条断言能证明“没有重复占用”？</summary>
+<p>把同一次运行、相同金额重放两次，再换金额重放一次。检查前两次复用同一条活动记录，变更金额被拒绝；相同释放命令执行两次后仍为 RELEASED。重试响应成功只能说明接口可用，还要核对活动资源总量。</p></details>
+<p>推荐阅读顺序　<a href="../../services/reservation/src/main/java/io/cloudweave/reservation/Admission.java">Admission</a> → <a href="../../services/reservation/src/main/java/io/cloudweave/reservation/ReservationStore.java">ReservationStore</a> → <a href="../../services/reservation/src/main/java/io/cloudweave/reservation/ReservationRecovery.java">ReservationRecovery</a> → <a href="../../services/reservation/src/test/java/io/cloudweave/reservation/TwoProcessTest.java">TwoProcessTest</a>。</p>
+</article>
+<footer>CloudWeave · 阶段 97　<a href="dubbo-v1.html#tx">回看跨服务事务设计</a>　<a href="#flow">返回流程图</a></footer>
+</main>
+<script>
+const paths=[
+{rows:[['占运行名额','HELD · 1','尚未写入','否'],['申请 9，余量 8','HELD · 1','拒绝','否'],['全局取消','CANCELLED · 还 1','CANCELLED · 还 0','否']],note:document.getElementById('reason').textContent},
+{rows:[['占用资源','HELD · 1','HELD · 8','否'],['TC 分别回调','CONFIRMED','CONFIRMED','等待核验'],['核对同一 XID','READY','CONFIRMED','可以'],['运行结束','RELEASED','RELEASED','结束']],note:'Runtime 查到了同一项目、运行、XID 的预算确认，才能切到 READY。模型执行发生在全局事务结束后。'},
+{rows:[['两边完成 Try','HELD · 1','HELD · 3','否'],['预算回复丢失','HELD · 1','HELD · 3','否'],['TC 驱动取消','CANCELLED · 还 1','CANCELLED · 还 3','否']],note:'远端超时无法说明请求有没有执行。此时尚未请求提交，可以让 TC 驱动取消。实际检查两边都留下了非零的历史占用量。'},
+{rows:[['执行结束','READY','CONFIRMED','结束'],['写入释放意图','READY · 待释放','CONFIRMED','结束'],['远端回复丢失','READY · 待释放','RELEASED','结束'],['重启后按原 XID 重放','RELEASED','RELEASED','结束']],note:'Model 已释放，重复释放仍然成功。Runtime 收到这次确认后归还名额，重放不会重复增加容量。'}
+]
+const buttons=[...document.querySelectorAll('#cases button')]
+buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+  buttons.forEach((other,k)=>other.setAttribute('aria-pressed',String(i===k)))
+  const timeline=document.getElementById('timeline')
+  timeline.replaceChildren()
+  paths[i].rows.forEach((cells,index)=>{
+    const row=timeline.insertRow()
+    cells.forEach((value,j)=>row.insertCell().textContent=(j===0?'①②③④'[index]+' ':'')+value)
+  })
+  document.getElementById('reason').textContent=paths[i].note
+}))
+</script>
+</body>
+</html>
