@@ -1,0 +1,325 @@
+resource	owner	review	check
+DELETE /admin/knowledge-bases/{kb}/documents/{key}	knowledge	跨域	保持文档范围、修订与引用有效性，切片和向量索引一致
+DELETE /admin/workflow-schedules/{key}	runtime	跨域	保留检查点、审批及授权到期行为，节点回执可对账
+DELETE /v1/conversations/{conversationId}/memory	runtime	跨域	按会话、授权和发布隔离记忆，删除及来源失效后不得重放
+DELETE /v1/memories/{id}	runtime	跨域	按会话、授权和发布隔离记忆，删除及来源失效后不得重放
+DELETE /v1/workflow-runs/{id}	runtime	跨域	保留检查点、审批及授权到期行为，节点回执可对账
+GET /admin/access/audit	iam	跨域	撤权后阻止旧授权继续使用文档、应用和工单
+GET /admin/access/members	iam	跨域	撤权后阻止旧授权继续使用文档、应用和工单
+GET /admin/agents	studio	单域	草稿版本冲突和成员可见范围保持原行为
+GET /admin/agents/{agentKey}/experience	studio	跨域	按发布版本关联学习证据，撤销时不可误伤新版本
+GET /admin/agents/{agentKey}/experience/tests/{exam}	studio	跨域	按发布版本关联学习证据，撤销时不可误伤新版本
+GET /admin/agents/{agentKey}/feedback	studio	跨域	按发布版本关联学习证据，撤销时不可误伤新版本
+GET /admin/agents/{agentKey}/tool-policy	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+GET /admin/agents/{key}	studio	单域	草稿版本冲突和成员可见范围保持原行为
+GET /admin/agents/{key}/regression	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+GET /admin/agents/{key}/releases	studio	跨域	按冻结快照校验模型、工具和知识引用，灰度回退保留契约
+GET /admin/dispatches	tool	跨域	只读查证未知结果，补偿前核实外部回执和管理员权限
+GET /admin/dispatches/page	tool	跨域	只读查证未知结果，补偿前核实外部回执和管理员权限
+GET /admin/dispatches/{id}/decisions	tool	跨域	只读查证未知结果，补偿前核实外部回执和管理员权限
+GET /admin/evaluations/alerts	evaluation	单域	按项目核查可见性与复核角色，保持保留期和归档口径
+GET /admin/evaluations/alerts/{id}	evaluation	单域	按项目核查可见性与复核角色，保持保留期和归档口径
+GET /admin/evaluations/blind	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+GET /admin/evaluations/blind/{id}	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+GET /admin/evaluations/jobs	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+GET /admin/evaluations/jobs/{id}	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+GET /admin/evaluations/jobs/{id}/compare	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+GET /admin/evaluations/plans	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+GET /admin/evaluations/probes	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+GET /admin/evaluations/probes/modules	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+GET /admin/evaluations/probes/{id}	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+GET /admin/evaluations/studies	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+GET /admin/evaluations/studies/archive	evaluation	单域	按项目核查可见性与复核角色，保持保留期和归档口径
+GET /admin/evaluations/studies/modules	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+GET /admin/evaluations/suites	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+GET /admin/governance	runtime	待定	运行额度与模型账本拆开后，明确治理接口的聚合责任及版本
+GET /admin/governance/metrics	runtime	待定	运行额度与模型账本拆开后，明确治理接口的聚合责任及版本
+GET /admin/governance/overview	runtime	待定	运行额度与模型账本拆开后，明确治理接口的聚合责任及版本
+GET /admin/governance/statement	model	跨域	费用账本统一查询，按 UTC 和运行号对账
+GET /admin/governance/tails	runtime	单域	按项目和原时间口径返回长耗时记录
+GET /admin/governance/versions	runtime	待定	运行额度与模型账本拆开后，明确治理接口的聚合责任及版本
+GET /admin/governance/windows	runtime	待定	运行额度与模型账本拆开后，明确治理接口的聚合责任及版本
+GET /admin/guard	runtime	待定	确认防护策略和外置输出存储边界，清理与访问控制须联动
+GET /admin/heat	knowledge	单域	热区查询复核授权，文档删除后清理热片段
+GET /admin/heat/{kb}	knowledge	单域	热区查询复核授权，文档删除后清理热片段
+GET /admin/http-tools	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+GET /admin/inbox/history	iam	跨域	待办只展示投影，提交时重新核实角色和真实业务状态
+GET /admin/inbox/policy	iam	跨域	待办只展示投影，提交时重新核实角色和真实业务状态
+GET /admin/instance	runtime	待定	各服务独立摘流，旧实例选择和统一运维入口待定
+GET /admin/instance/runtime	runtime	待定	各服务独立摘流，旧实例选择和统一运维入口待定
+GET /admin/knowledge-bases	knowledge	跨域	保持文档范围、修订与引用有效性，切片和向量索引一致
+GET /admin/knowledge-bases/documents	knowledge	跨域	保持文档范围、修订与引用有效性，切片和向量索引一致
+GET /admin/knowledge-bases/jobs	knowledge	跨域	保持文档范围、修订与引用有效性，切片和向量索引一致
+GET /admin/launch	studio	跨域	核验评测门禁与目标修订，旧运行继续使用原快照
+GET /admin/mcp/registrations	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+GET /admin/mcp/reviews	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+GET /admin/mcp/servers	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+GET /admin/mcp/servers/{alias}/tools	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+GET /admin/memory	runtime	跨域	按会话、授权和发布隔离记忆，删除及来源失效后不得重放
+GET /admin/models	model	单域	保留模型版本和密钥引用，探测结果不得包含密钥
+GET /admin/models/providers	model	单域	保留模型版本和密钥引用，探测结果不得包含密钥
+GET /admin/policies	model	跨域	模型调用重试只由一层执行，关联运行并保留尝试记录
+GET /admin/policies/attempts	model	跨域	模型调用重试只由一层执行，关联运行并保留尝试记录
+GET /admin/policies/circuits	model	跨域	模型调用重试只由一层执行，关联运行并保留尝试记录
+GET /admin/quality/subjects	iam	跨域	预检对象来自成员目录，复核操作者授权
+GET /admin/retrieval	knowledge	跨域	保持文档范围、修订与引用有效性，切片和向量索引一致
+GET /admin/rollouts/{key}	studio	跨域	核验评测门禁与目标修订，旧运行继续使用原快照
+GET /admin/skills	studio	跨域	按发布版本关联学习证据，撤销时不可误伤新版本
+GET /admin/skills/{ref}/export	studio	跨域	按发布版本关联学习证据，撤销时不可误伤新版本
+GET /admin/templates	studio	跨域	按冻结快照校验模型、工具和知识引用，灰度回退保留契约
+GET /admin/ticket-inquiries	tool	跨域	只读查证未知结果，补偿前核实外部回执和管理员权限
+GET /admin/ticket-inquiries/{ticket}	tool	跨域	只读查证未知结果，补偿前核实外部回执和管理员权限
+GET /admin/tool-approvals	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+GET /admin/tools	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+GET /admin/tools/parameters	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+GET /admin/workflow-reviews	runtime	跨域	保留检查点、审批及授权到期行为，节点回执可对账
+GET /admin/workflow-schedules	runtime	跨域	保留检查点、审批及授权到期行为，节点回执可对账
+GET /admin/workflows	studio	跨域	流程定义归 Studio，Runtime 固定发布版本执行
+GET /identity/overview	iam	单域	保留现有登录凭据、项目范围和撤销语义
+GET /identity/scim/v2/Users	iam	单域	保留现有登录凭据、项目范围和撤销语义
+GET /identity/scim/v2/Users/{id}	iam	单域	保留现有登录凭据、项目范围和撤销语义
+GET /identity/status	iam	单域	保留现有登录凭据、项目范围和撤销语义
+GET /learn/status	studio	待定	Nginx 提供静态课程，确认白名单、访问策略与 /learn/status 开关归属
+GET /learn/{file}	studio	待定	Nginx 提供静态课程，确认白名单、访问策略与 /learn/status 开关归属
+GET /v1/access	iam	跨域	撤权后阻止旧授权继续使用文档、应用和工单
+GET /v1/agents	studio	跨域	只读已发布且当前成员有权使用的版本
+GET /v1/agents/{agentKey}/contract	studio	跨域	只读已发布且当前成员有权使用的版本
+GET /v1/agents/{agentKey}/memories	runtime	跨域	按会话、授权和发布隔离记忆，删除及来源失效后不得重放
+GET /v1/delegations	iam	跨域	撤权后阻止旧授权继续使用文档、应用和工单
+GET /v1/inbox	iam	跨域	待办只展示投影，提交时重新核实角色和真实业务状态
+GET /v1/inbox/messages	iam	跨域	待办只展示投影，提交时重新核实角色和真实业务状态
+GET /v1/inbox/messages/deliveries	iam	跨域	待办只展示投影，提交时重新核实角色和真实业务状态
+GET /v1/me	iam	单域	只返回当前授权范围内的身份
+GET /v1/runs/{runId}	runtime	跨域	保留幂等键、已发布内容、SSE 续读、取消与终态
+GET /v1/runs/{runId}/context	runtime	跨域	按会话、授权和发布隔离记忆，删除及来源失效后不得重放
+GET /v1/runs/{runId}/events	runtime	跨域	保留幂等键、已发布内容、SSE 续读、取消与终态
+GET /v1/runs/{runId}/outputs	runtime	待定	确认防护策略和外置输出存储边界，清理与访问控制须联动
+GET /v1/runs/{runId}/outputs/{output}	runtime	待定	确认防护策略和外置输出存储边界，清理与访问控制须联动
+GET /v1/runs/{runId}/result	runtime	跨域	保留幂等键、已发布内容、SSE 续读、取消与终态
+GET /v1/runs/{runId}/trace	runtime	跨域	授权后按运行号读取关联的模型、工具与检索轨迹
+GET /v1/sources/{sourceId}	knowledge	跨域	保持文档范围、修订与引用有效性，切片和向量索引一致
+GET /v1/tool-approvals/{id}	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+GET /v1/workflow-runs	runtime	跨域	保留检查点、审批及授权到期行为，节点回执可对账
+GET /v1/workflow-runs/{id}	runtime	跨域	保留检查点、审批及授权到期行为，节点回执可对账
+GET /v1/workflow-runs/{id}/reports/{node}	runtime	跨域	保留检查点、审批及授权到期行为，节点回执可对账
+GET /v1/workflows	studio	跨域	流程定义归 Studio，Runtime 固定发布版本执行
+JOB cluster.ClusterReport#report	iam+studio+runtime+model+knowledge+tool+evaluation	跨域	各实例只上报本进程计数，保留开关
+JOB cluster.RocketBridge#cleanup	iam+studio+runtime+model+knowledge+tool+evaluation	跨域	各服务清理已完成记录，保留待补投项
+JOB cluster.RocketBridge#relay	iam+studio+runtime+model+knowledge+tool+evaluation	跨域	仅产生事件的服务投递本地 Outbox，租约过期可重领
+JOB context.ShadowCleanup#reconcile	runtime	跨域	对账 OpenViking 异步清理，删除失败可重试
+JOB evaluation.AlertScanner#tick	evaluation	单域	扫描告警规则，重复触发不重复告警
+JOB evaluation.EvalPump#tick	evaluation	跨域	按批次领取，调用 Runtime 隔离回放和正式流量
+JOB evaluation.PlanDispatcher#tick	evaluation	跨域	到期计划按唯一标识启动，恢复时不重复派发
+JOB evaluation.StudyArchive#compact	evaluation	单域	按保留策略归档，保留月汇总对账
+JOB governance.QuotaWindows#prune	runtime+model	待定	拆分运行与 Token 分桶后，各服务只清理本域历史
+JOB knowledge.DocumentHeat#tick	knowledge	单域	文档热度聚合与过期，撤权后不得暴露旧片段
+JOB knowledge.IngestQueue#poll	knowledge	跨域	入库任务与文档修订核对，模型及解析超时保留旧版
+JOB knowledge.LibraryBudget#purge	knowledge	单域	清理过期检索额度记录，保留滚动窗口
+JOB notification.NotificationOutbox#poll	iam	跨域	投递前核实接收权限，处理外部响应丢失
+JOB notification.NotificationOutbox#purge	iam	单域	保留仍待投递与重试的消息
+JOB operations.InboxWorker#tick	iam	跨域	催办和超时升级依赖主状态，交接后旧负责人不能处理
+JOB production.Guard#purge	runtime	待定	清理工具输出与工作流报告，确认与 Tool 的存储责任
+JOB runtime.ReasoningWindow#expire	runtime	单域	每实例清理临时输出，严守可见性与保留时限
+JOB runtime.Worker#expire	runtime	跨域	超时释放运行资源，外部结果未知时对账
+JOB runtime.Worker#poll	runtime	跨域	在线及评测独立预算，领取后恢复冻结快照
+JOB tool.InvocationStore#purge	tool	单域	清理过期审批数据，已使用票据不可重放
+JOB workflow.FlowPump#poll	runtime	跨域	按检查点推进流程，重复唤醒不得重复触发副作用
+JOB workflow.FlowSchedules#tick	runtime	跨域	按已发布流程和计划时间核对幂等，失效授权不可触发
+JOB workflow.TicketOutbox#tick	tool	跨域	按工单动作号只读查证未知结果，禁止盲重试
+PAGE GET /apps/{key}	studio	跨域	应用定义由 Studio 提供，网关保留深链刷新行为
+PATCH /identity/scim/v2/Users/{id}	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /admin/access/members/{key}/revoke	iam	跨域	撤权后阻止旧授权继续使用文档、应用和工单
+POST /admin/access/members/{key}/rotate	iam	跨域	撤权后阻止旧授权继续使用文档、应用和工单
+POST /admin/agents/{agentKey}/experience	studio	跨域	按发布版本关联学习证据，撤销时不可误伤新版本
+POST /admin/agents/{agentKey}/experience/tests	studio	跨域	按发布版本关联学习证据，撤销时不可误伤新版本
+POST /admin/agents/{agentKey}/feedback/{runId}/resolve	studio	跨域	按发布版本关联学习证据，撤销时不可误伤新版本
+POST /admin/agents/{agentKey}/preflight	studio	跨域	按冻结快照校验模型、工具和知识引用，灰度回退保留契约
+POST /admin/agents/{agentKey}/warm	runtime	待定	条件技能的运行缓存按实例预热，明确旧接口如何指定目标副本
+POST /admin/agents/{key}/access-preview	studio	跨域	仅预检授权，不能把预检结果用作执行票据
+POST /admin/agents/{key}/publish	studio	跨域	按冻结快照校验模型、工具和知识引用，灰度回退保留契约
+POST /admin/agents/{key}/regression/run	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/agents/{key}/rollback	studio	跨域	按冻结快照校验模型、工具和知识引用，灰度回退保留契约
+POST /admin/dispatches/{id}/compensate	tool	跨域	只读查证未知结果，补偿前核实外部回执和管理员权限
+POST /admin/dispatches/{id}/verify	tool	跨域	只读查证未知结果，补偿前核实外部回执和管理员权限
+POST /admin/evaluations/admission	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/evaluations/alerts/rules	evaluation	单域	按项目核查可见性与复核角色，保持保留期和归档口径
+POST /admin/evaluations/alerts/rules/{id}/scan	evaluation	单域	按项目核查可见性与复核角色，保持保留期和归档口径
+POST /admin/evaluations/alerts/rules/{id}/stop	evaluation	单域	按项目核查可见性与复核角色，保持保留期和归档口径
+POST /admin/evaluations/alerts/{id}/read	evaluation	单域	按项目核查可见性与复核角色，保持保留期和归档口径
+POST /admin/evaluations/alerts/{id}/regression	evaluation	单域	按项目核查可见性与复核角色，保持保留期和归档口径
+POST /admin/evaluations/alerts/{id}/review	evaluation	单域	按项目核查可见性与复核角色，保持保留期和归档口径
+POST /admin/evaluations/alerts/{id}/verify	evaluation	单域	按项目核查可见性与复核角色，保持保留期和归档口径
+POST /admin/evaluations/blind	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/evaluations/blind/{id}/cancel	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/evaluations/blind/{id}/vote	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/evaluations/insights	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/evaluations/jobs	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/evaluations/jobs/{id}/cancel	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/evaluations/jobs/{id}/review	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/evaluations/plans	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/evaluations/plans/{id}/approve	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/evaluations/plans/{id}/stop	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/evaluations/probes	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/evaluations/studies	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/evaluations/suites	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+POST /admin/heat/{kb}/refresh	knowledge	单域	热区查询复核授权，文档删除后清理热片段
+POST /admin/http-tools/preview	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+POST /admin/http-tools/registrations	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+POST /admin/knowledge-bases/preview	knowledge	跨域	保持文档范围、修订与引用有效性，切片和向量索引一致
+POST /admin/knowledge-bases/{kb}/documents/{key}/jobs	knowledge	跨域	保持文档范围、修订与引用有效性，切片和向量索引一致
+POST /admin/mcp/registrations	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+POST /admin/mcp/registrations/{alias}/decision	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+POST /admin/models/{ref}/probe	model	单域	保留模型版本和密钥引用，探测结果不得包含密钥
+POST /admin/skills/compact	studio	跨域	按发布版本关联学习证据，撤销时不可误伤新版本
+POST /admin/skills/import	studio	跨域	按发布版本关联学习证据，撤销时不可误伤新版本
+POST /admin/skills/{key}/retire	studio	跨域	按发布版本关联学习证据，撤销时不可误伤新版本
+POST /admin/templates/apply	studio	跨域	按冻结快照校验模型、工具和知识引用，灰度回退保留契约
+POST /admin/tool-approvals/{id}/decisions	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+POST /identity/admin/account	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/admin/department	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/admin/grant	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/admin/offboarding/execute	iam	跨域	撤权后阻止旧授权继续使用文档、应用和工单
+POST /identity/admin/offboarding/preview	iam	跨域	撤权后阻止旧授权继续使用文档、应用和工单
+POST /identity/admin/project	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/admin/reset	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/admin/role	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/admin/sync	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/admin/tenant	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/enter	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/ldap	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/link-personal-key	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/link-reviewer	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/login	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/logout	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/mfa/confirm	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/mfa/disable	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/mfa/start	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/oidc/callback	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/oidc/start	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/password	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/revoke	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/scim/v2/Users	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /identity/setup	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /v1/agents/{agentKey}/invoke	runtime	跨域	保留幂等键、已发布内容、SSE 续读、取消与终态
+POST /v1/agents/{agentKey}/memories/{slot}/quarantine	runtime	跨域	按会话、授权和发布隔离记忆，删除及来源失效后不得重放
+POST /v1/agents/{agentKey}/memories/{slot}/review	runtime	跨域	按会话、授权和发布隔离记忆，删除及来源失效后不得重放
+POST /v1/agents/{agentKey}/runs	runtime	跨域	保留幂等键、已发布内容、SSE 续读、取消与终态
+POST /v1/agents/{agentKey}/tool-approvals	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+POST /v1/console/logout	iam	单域	保留现有登录凭据、项目范围和撤销语义
+POST /v1/delegations	iam	跨域	撤权后阻止旧授权继续使用文档、应用和工单
+POST /v1/delegations/{id}/revoke	iam	跨域	撤权后阻止旧授权继续使用文档、应用和工单
+POST /v1/gateway/runs	runtime	跨域	保留幂等键、已发布内容、SSE 续读、取消与终态
+POST /v1/inbox/handover	iam	跨域	待办只展示投影，提交时重新核实角色和真实业务状态
+POST /v1/inbox/messages/deliveries/{id}/retry	iam	跨域	待办只展示投影，提交时重新核实角色和真实业务状态
+POST /v1/inbox/messages/read-all	iam	跨域	待办只展示投影，提交时重新核实角色和真实业务状态
+POST /v1/inbox/messages/{id}/read	iam	跨域	待办只展示投影，提交时重新核实角色和真实业务状态
+POST /v1/inbox/remind	iam	跨域	待办只展示投影，提交时重新核实角色和真实业务状态
+POST /v1/knowledge-bases/{kbKey}/search	knowledge	跨域	保持文档范围、修订与引用有效性，切片和向量索引一致
+POST /v1/runs/{runId}/cancel	runtime	跨域	保留幂等键、已发布内容、SSE 续读、取消与终态
+POST /v1/runs/{runId}/feedback	studio	跨域	按发布版本关联学习证据，撤销时不可误伤新版本
+POST /v1/workflow-runs/{id}/decisions	runtime	跨域	保留检查点、审批及授权到期行为，节点回执可对账
+POST /v1/workflows/{key}/runs	runtime	跨域	保留检查点、审批及授权到期行为，节点回执可对账
+PUT /admin/access/members/{key}	iam	跨域	撤权后阻止旧授权继续使用文档、应用和工单
+PUT /admin/agents/{agentKey}/configured-draft	studio	待定	草稿和工具审批策略当前原子保存。跨服务失败时须阻止半成品发布
+PUT /admin/agents/{agentKey}/tool-policy	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
+PUT /admin/agents/{key}	studio	单域	草稿版本冲突和成员可见范围保持原行为
+PUT /admin/agents/{key}/regression	evaluation	跨域	隔离评测与线上运行，发布证据绑定题集、裁判和快照
+PUT /admin/governance	runtime	待定	运行额度与模型账本拆开后，明确治理接口的聚合责任及版本
+PUT /admin/guard	runtime	待定	确认防护策略和外置输出存储边界，清理与访问控制须联动
+PUT /admin/heat/{kb}	knowledge	单域	热区查询复核授权，文档删除后清理热片段
+PUT /admin/inbox/policy	iam	跨域	待办只展示投影，提交时重新核实角色和真实业务状态
+PUT /admin/instance	runtime	待定	各服务独立摘流，旧实例选择和统一运维入口待定
+PUT /admin/knowledge-bases/{kb}/documents/{key}	knowledge	跨域	保持文档范围、修订与引用有效性，切片和向量索引一致
+PUT /admin/launch	studio	跨域	核验评测门禁与目标修订，旧运行继续使用原快照
+PUT /admin/memory/{key}	runtime	跨域	按会话、授权和发布隔离记忆，删除及来源失效后不得重放
+PUT /admin/models/{key}	model	单域	保留模型版本和密钥引用，探测结果不得包含密钥
+PUT /admin/policies/{key}	model	跨域	模型调用重试只由一层执行，关联运行并保留尝试记录
+PUT /admin/retrieval/{key}	knowledge	跨域	保持文档范围、修订与引用有效性，切片和向量索引一致
+PUT /admin/rollouts/{key}	studio	跨域	核验评测门禁与目标修订，旧运行继续使用原快照
+PUT /admin/skills/{key}	studio	跨域	按发布版本关联学习证据，撤销时不可误伤新版本
+PUT /admin/templates/{key}	studio	跨域	按冻结快照校验模型、工具和知识引用，灰度回退保留契约
+PUT /admin/workflow-schedules/{key}	runtime	跨域	保留检查点、审批及授权到期行为，节点回执可对账
+PUT /admin/workflows/{key}	studio	跨域	流程定义归 Studio，Runtime 固定发布版本执行
+PUT /v1/agents/{agentKey}/memories/{slot}	runtime	跨域	按会话、授权和发布隔离记忆，删除及来源失效后不得重放
+TABLE cw_account	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_admission	runtime	跨域	运行占位和模型预算分开计量，重放幂等请求不得再次扣减
+TABLE cw_agent	studio	跨域	成员授权、待办和调用审批引用应用标识，删除或停用须同步失效
+TABLE cw_agent_regression	evaluation	跨域	外键改为标识引用与有效性复核，检查删除及历史回放
+TABLE cw_attempt	model	跨域	外键改为标识引用与有效性复核，检查删除及历史回放
+TABLE cw_audit	iam+studio+runtime+model+knowledge+tool+evaluation	待定	每域写本地审计。项目审计汇总、顺序与保留策略待定
+TABLE cw_breaker	model	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_cache_revision	studio+runtime+model+knowledge	待定	V42 资源与发布触发器需拆分。确定每域权威版本及组合校验
+TABLE cw_chunk	knowledge	跨域	去掉 IAM 校验时的跨库读和回放时的跨域可见性查询
+TABLE cw_console_ticket	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_conversation	runtime	跨域	外键改为标识引用与有效性复核，检查删除及历史回放
+TABLE cw_daily_cost	model	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_delegation	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_department	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_deployment	studio	跨域	评测证据和发布版本绑定，过期或错版不得上线
+TABLE cw_dispatch	tool	跨域	外键改为标识引用与有效性复核，检查删除及历史回放
+TABLE cw_dispatch_decision	tool	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_duty_log	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_duty_policy	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_eval_alert	evaluation	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_eval_alert_action	evaluation	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_eval_alert_rule	evaluation	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_eval_alert_seen	evaluation	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_eval_ballot	evaluation	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_eval_blind	evaluation	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_eval_job	evaluation	跨域	候选发布入场依据按快照和题集版本核验
+TABLE cw_eval_month	evaluation	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_eval_plan	evaluation	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_eval_probe	evaluation	跨域	外键改为标识引用与有效性复核，检查删除及历史回放
+TABLE cw_eval_review	evaluation	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_eval_sample	evaluation	跨域	外键改为标识引用与有效性复核，检查删除及历史回放
+TABLE cw_eval_study	evaluation	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_eval_suite	evaluation	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_event	runtime	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_flow	runtime	跨域	V40 流程审批待办需事件化，检查点仍由 Runtime 唯一推进
+TABLE cw_flow_effect	runtime	跨域	对接工单派发回执，幂等键按流程及节点锁定
+TABLE cw_flow_point	runtime	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_flow_schedule	runtime	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_gateway_choice	runtime	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_heat	knowledge	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_heat_hour	knowledge	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_hot	knowledge	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_identity_log	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_inbox_task	iam	跨域	V40 从 Invocation、Flow、MCP 三种状态投影，处理重放及乱序
+TABLE cw_ingest	knowledge	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_install	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_invocation	tool	跨域	V40 工具审批待办同步，运行删除不能留下可执行票据
+TABLE cw_invocation_policy	tool	跨域	外键改为标识引用与有效性复核，检查删除及历史回放
+TABLE cw_invocation_policy_history	tool	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_invocation_use	tool	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_invocation_vote	tool	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_job_outbox	iam+studio+runtime+model+knowledge+tool+evaluation	跨域	V41 当前只唤醒评测与入库。目标按生产者分表，并与业务同事务
+TABLE cw_kb	knowledge	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_library_charge	knowledge	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_login_limit	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_login_session	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_mcp_decision	tool	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_mcp_registration	tool	跨域	V40 由工具审核事件投影待办，历史可追溯
+TABLE cw_member	iam	跨域	权限收回后阻止旧运行、委托、审批与待办继续使用旧授权
+TABLE cw_meter_span	model	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_notification	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_offboarding	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_oidc_flow	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_personal_key	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_personal_memory	runtime	跨域	撤权、遗忘、知识变更后需同步失效，复核 V16 与 V17 可见性函数
+TABLE cw_quota_second	runtime+model	待定	V18 请求数归 Runtime、Token 归 Model，分桶、审计、清理必须分离
+TABLE cw_release	studio	跨域	固定发布号与摘要，兼容旧回放及评测记录
+TABLE cw_resource	studio+runtime+model+knowledge	待定	按资源 kind 迁移，明确 QUOTA 与 GUARD 的版本归属
+TABLE cw_resource_version	studio+runtime+model+knowledge	待定	按资源 kind 拆分并保留不可变修订号，先迁旧引用再切换
+TABLE cw_rollout	studio	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_run	runtime	跨域	跨域依赖最多的运行主记录，执行号、忘记及取消事件均需保留
+TABLE cw_skill_exam	studio	跨域	外键改为标识引用与有效性复核，检查删除及历史回放
+TABLE cw_skill_feedback	studio	跨域	外键改为标识引用与有效性复核，检查删除及历史回放
+TABLE cw_skill_review	studio	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_skill_vote	studio	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_space_grant	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_space_project	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_space_role	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_space_tenant	iam	单域	校验旧记录、主键与约束，按权威写入方迁移
+TABLE cw_tool_result	runtime	待定	暂归运行输出。与 Tool 确认原文存储和遗忘级联责任
+TABLE cw_usage	model	跨域	运行、流程和评测按关联号查询，禁止分别写账
+TABLE cw_viking_cleanup	runtime	单域	校验旧记录、主键与约束，按权威写入方迁移

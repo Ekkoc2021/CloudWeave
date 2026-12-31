@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudWeave · 原有功能迁移清单</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f6f9;color:#183447;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+main{max-width:1260px;margin:auto;padding:25px}header,section,details{border:1px solid #d8e4ec;background:#fff;border-radius:15px;margin-bottom:16px;padding:clamp(14px,2.5vw,26px)}
+header{background:#11354e;color:#fff}header a{color:#93f2e1}header p{color:#dbeaf5}h1{font-size:clamp(25px,3.5vw,33px);margin:10px 0}
+h2{font-size:19px;margin:0 0 8px}p{margin:8px 0}strong{color:#8bf1d6}summary{font-weight:bold;cursor:pointer}
+code,small{overflow-wrap:anywhere}code{font:14px/1.5 Consolas,monospace;color:#164c74}small{display:block;color:#486577;font-size:13px;margin-top:6px}
+.grid,.filters{display:grid;gap:12px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid article{padding:14px;background:#edf5fa;border-radius:10px}
+.grid article:nth-child(2){background:#e6f6ee}.grid article:nth-child(3){background:#fdf2de}.grid p{font-size:15px}
+.filters{grid-template-columns:2fr 1fr 1fr 1fr auto;align-items:end}
+input,select,button{display:block;height:42px;border-radius:7px;border:1px solid #afc4d3;background:#fff;padding:6px;width:100%;color:#123352;font-family:inherit;font-size:15px}
+button{cursor:pointer;background:#135b65;color:white;border:none;padding-inline:15px}button:hover{background:#033942}
+:focus-visible{outline:3px solid #008774;outline-offset:2px}
+output{display:block;font-weight:600;margin:15px 0;color:#1c536d}
+table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:left;font-size:15px}
+th,td{padding:12px 9px;border-bottom:1px solid #dfebf1;vertical-align:top;overflow-wrap:anywhere}
+th{background:#e5eff6;position:sticky;top:0}th:first-child{width:10%}th:nth-child(2){width:36%}th:nth-child(3){width:18%}
+td code{display:block;margin-bottom:6px;font-weight:700}td span,em{display:inline-block;padding:2px 7px;font-style:normal;border-radius:5px;background:#e6f1f7;font-size:14px;margin:0 4px 5px 0}
+em{background:#e1f4ea;color:#14533d}tr[data-risk="待定"] em{background:#fceacc;color:#773900}tr[data-risk="跨域"] em{background:#e8e9ff;color:#41409a}
+tr:hover{background:#f7fafc}[hidden]{display:none!important}footer{padding:8px;color:#425c73}
+@media(max-width:800px){main{padding:10px}.grid{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}
+table,tbody,tr,td{display:block;width:100%}tr{padding:13px 0;border-top:1px solid #ccdce7}td{border:none;padding:3px 0}thead{display:none}label{min-width:0}}
+@media print{main{padding:0}header{background:white;color:#163650}header strong,header p,header a{color:inherit}th{position:static}.filters{display:none}tr{break-inside:avoid}}
+</style>
+</head><body><main>
+<header><a href="../dubbo-v1.html">← 回到微服务架构</a>
+<h1>CloudWeave 原有功能迁移清单</h1>
+<p>第 86 阶段 · 遗留源码基线 <strong>6825733</strong> · 总计 <strong>[[count]] 项</strong></p>
+<p>[[totals]]</p>
+<p>这张表回答“哪些行为要保留，由谁负责”。归属均为目标设计，尚未据此判定新服务实现、联调或上线通过。</p></header>
+<section>
+<h2>拆分时最容易漏掉的三条路径</h2>
+<div class="grid">
+<article><b>草稿与审批策略</b><p>旧版一次事务保存两份数据。拆到 Studio 和 Tool 后，若策略写入失败，不能发布半成品。搜索 <code>configured-draft</code>。</p></article>
+<article><b>审批与统一待办</b><p>V40 由工具、流程和 MCP 的触发器更新 IAM 待办。切换后要校验重复事件、乱序和撤权。搜索 <code>V40</code>。</p></article>
+<article><b>准入与计费</b><p>V18 同一张表记录请求与 Token。Runtime 与 Model 拆开后要分别核对扣减、过期和补偿。搜索 <code>quota_second</code>。</p></article>
+</div>
+<p>共 [[undecided]] 项待定、[[cross]] 项需要跨域核对、[[local]] 项暂按单域迁移。跨域外键共 [[fk]] 对，按源表与引用表去重。多服务标签意味着按资源类型拆分或逐服务复制职责，禁止多个服务共同写同一张业务表。</p>
+</section>
+<details><summary>读法、检查范围与复查命令</summary>
+<p>API 按 HTTP 方法和完整路径核对。展开 OpenAPI 服务器前缀后，对照 Spring 映射。参数名不同的路径按形状匹配，表中同时保留双方原名。页面转发单独统计。</p>
+<p>表格只列 Flyway 版本脚本中的建表及显式 REFERENCES 关系。函数、触发器、动态 SQL 和事务调用链必须继续人工核查。调度只统计显式 @Scheduled，显示旧角色与原调度参数，不含消息消费者和程序内常驻线程。</p>
+<p>“待定”表示需确定最终归属或一致性方案。“跨域”表示需要保留跨服务语义。“单域”仅代表主要业务边界，鉴权和租户隔离对所有条目仍然有效。每次切流都要另行核对真实响应、权限、事务及失败恢复。</p>
+<p>在仓库根目录运行 <code>python -B scripts/migration/guard.py</code> 和 <code>python -B -m unittest discover -s scripts/migration</code>。默认只读。手工评审 scripts/migration/ownership.tsv 的归属，再用 <code>--write-report</code> 重建本页。修改契约或旧库脚本需单独评审 <code>--show-sources</code> 的候选输出，避免覆盖基线掩盖回退。</p>
+</details>
+<section>
+<h2>按职责查找</h2>
+<form class="filters">
+<label>关键词<input type="search" name="q" placeholder="路径、表名、Java 类、检查点"></label>
+<label>负责服务<select name="owner"><option value="">全部服务</option>[[services]]</select></label>
+<label>类型<select name="kind"><option value="">全部类型</option>[[kinds]]</select></label>
+<label>评审状态<select name="risk"><option value="">全部状态</option>[[risks]]</select></label>
+<button type="reset">清除筛选</button></form>
+<output aria-live="polite">显示 [[count]] 项</output>
+<noscript>当前浏览器未启用脚本，全部条目仍可通过浏览器搜索。</noscript>
+<table><thead><tr><th>类型</th><th>原入口 / 表 / 任务及来源</th><th>目标责任方</th><th>迁移检查点</th></tr></thead>
+<tbody>[[rows]]</tbody></table>
+</section><footer>CloudWeave · 服务拆分前的行为清单 · 旧入口和标签会影响调用方及自动化脚本。</footer>
+</main>
+<script>
+const form = document.querySelector("form");
+const output = document.querySelector("output");
+const rows = [...document.querySelectorAll("tbody tr")].map(row => ({
+  row, search: row.textContent.toLowerCase(), owners: row.dataset.owner.split(" ")
+}));
+function update() {
+  const {q, owner, kind, risk} = Object.fromEntries(new FormData(form));
+  const terms = q.trim().toLowerCase().split(/\s+/);
+  let count = 0;
+  for (const {row, search, owners} of rows) {
+    row.hidden = !terms.every(term => search.includes(term)) ||
+      (owner && !owners.includes(owner)) || (kind && row.dataset.kind !== kind) ||
+      (risk && row.dataset.risk !== risk);
+    if (!row.hidden) count++;
+  }
+  output.textContent = count ? "显示 " + count + " / " + rows.length + " 项" : "没有匹配项，请调整筛选条件。";
+}
+form.addEventListener("input", update);
+form.addEventListener("submit", e => e.preventDefault());
+form.addEventListener("reset", () => setTimeout(update, 0));
+update();
+</script></body></html>
