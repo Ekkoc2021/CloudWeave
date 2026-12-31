@@ -1,5 +1,7 @@
 # 企业 Agent 与 RAG 平台设计草案
 
+> 此文保留立项时的候选架构。下文的示意 JSON、能力范围、时限和部署设想不能直接用于当前版本。请查[当前设计中心](design.html)、[实际配置字段](guide.html#configuration)和[业务接口](agent-runtime.openapi.json)。
+
 **评审版 0.3 · 内部多条生产线 · API 优先**
 
 本版补充了 [Spring AI 1.1.5 与 Graph 的源码复用评审](spring-ai-graph-review.md)，包含三个本地项目的代码位置和隔离验证结果。

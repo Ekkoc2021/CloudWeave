@@ -1,0 +1,87 @@
+"""Offline design references. Run with python scripts/design_check.py [--write]."""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOC = ROOT / "docs/design.html"
+SRC = ROOT / "server/src"
+DB = SRC / "main/resources/db/migration"
+
+
+def read(p):
+    return p.read_text(encoding="utf-8-sig")
+
+
+def data(html, key):
+    return json.loads(re.search(fr'id="{key}">([\s\S]*?)</script>', html)[1])
+
+
+def sections(html):
+    return [json.loads(s) for s in re.findall(r'data-stage>([\s\S]*?)</script>', html)]
+
+
+def index(html):
+    paths = {}
+    for p in SRC.rglob("*.java"):
+        assert p.name not in paths, p
+        paths[p.name] = p
+    for p in DB.glob("*.sql"):
+        for name in re.findall(r"\bcreate\s+table\s+(?:if not exists )?(\w+)", read(p), re.I):
+            paths[name] = p
+    selected = {}
+    ids = set()
+    stages = sections(html)
+    assert [s["no"] for s in stages] == list(range(75, 75+len(stages)))
+    for stage in stages:
+        for c in stage["items"]:
+            slug = c["id"]
+            assert slug not in ids and re.fullmatch("[a-z0-9-]+", slug), slug
+            ids.add(slug)
+            for key in ("flow", "blocks", "lab", "ask", "table", "source", "title", "lead"):
+                assert c[key], (slug, key)
+            assert len(c["flow"]) >= 3 and len(c["blocks"]) >= 4 and len(c["table"]) >= 4, slug
+            assert all(len(row) == len(c["table"][0]) for row in c["table"]), slug
+            assert all(len(row) == 2 for row in c["blocks"] + c["flow"] + c.get("branches", []))
+            assert len(c["lab"]) == len(c["ask"]) == 2
+            for ref in c["source"] + c["tables"]:
+                key, _, symbol = ref.partition("#")
+                assert key in paths, (slug, key)
+                p = paths[key]
+                selected[key] = p.relative_to(ROOT).as_posix()
+                if symbol:
+                    assert re.search(r"\b"+re.escape(symbol)+r"\s*\(", read(p)), (slug, ref)
+            for _, url in c.get("links", []):
+                if not url.startswith("#"):
+                    assert (DOC.parent / url.split("#")[0]).is_file(), url
+    for stage in stages:
+        for c in stage["items"]:
+            for _, url in c.get("links", []):
+                if url.startswith("#"):
+                    assert url[1:].split("/")[0] in ids, url
+    return dict(sorted(selected.items()))
+
+
+def gate():
+    html = read(DOC)
+    refs = index(html)
+    if "--write" in sys.argv:
+        text = json.dumps(refs, ensure_ascii=False, indent=1)
+        html = re.sub(r'(?<=id="paths">)[\s\S]*?(?=</script>)', lambda m: text, html)
+        with DOC.open("w", encoding="utf-8", newline="\n") as f:
+            f.write(html)
+    assert refs == data(html, "paths"), "Run --write after checking source moves"
+    guide = read(DOC.with_name("guide.html"))
+    assert "应用 19 字段" not in guide and "不会自动在多个技能中语义匹配" not in guide
+    spec = read(SRC/"main/java/io/cloudweave/catalog/AgentSpec.java")
+    members = re.search(r"record AgentSpec\(([\s\S]*?)\) \{", spec)[1]
+    fields = re.findall(r"(\w+)\s*(?:,|$)", re.sub(r"@\w+\([^)]*\)", "", members))
+    assert len(fields) == 20 and all(x in guide for x in fields), fields
+    # EXTRA CHECKS
+    print("PASS", len(sections(html)), "stages", sum(len(x["items"]) for x in sections(html)),
+          "chapters", len(refs), "source targets")
+
+
+if __name__ == "__main__":
+    gate()

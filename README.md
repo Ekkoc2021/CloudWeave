@@ -2,6 +2,7 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
+- **系统设计中心**　离线打开[从一张专线工单读懂系统](docs/design.html)，按章节对照 Java、SQL、练习和面试反例。下载完整仓库后使用源码链接。设计中心不随应用对外发布。
 - **第一次接触 Agent**　打开[Java 开发者学习门户](docs/learn.html)，选择离线推演、预览查单或首次部署。建议先跑 7 天路线，再练[面试追问](docs/interview.html)。本地双击 HTML 可离线使用。服务启用学习页后，从登录页进入或访问 `/learn/learn.html`。
 - **面试四轮盲答**　打开[运营商实训](docs/interview.html#defense)，先提交原答，再按新条件追问。交卷后再读[两场访谈与网页实训复验](docs/verification/interview-defense.html)。
 - **学习成果验收**　[7 天查单、30 天发布、45 天答辩](docs/outcomes.html)。先做 A 卷，跟着错项回课，再做 B 卷。支持自评、同伴复核和本地导出。[模拟学习记录与审查](docs/verification/learning-outcomes-review.txt)。

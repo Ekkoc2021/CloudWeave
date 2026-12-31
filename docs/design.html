@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>CloudWeave 设计中心 · 从一张专线工单读懂系统</title>
+<style>
+:root{font:16px/1.76 system-ui,"Microsoft YaHei",sans-serif;color:#173147;background:#f2f6f8;--ink:#102e44;--jade:#006d62;--edge:#d8e4e9;--nav:276px;overflow-wrap:anywhere}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}a{color:var(--jade);text-underline-offset:4px}button,input,select{font:inherit;color:inherit}button,summary,select{cursor:pointer}
+button,input,select{border:1px solid #c6d8de;border-radius:9px;background:white;padding:8px 13px;max-width:100%}
+button:hover,button[aria-pressed=true]{background:#e0f6ef;border-color:#5caa98}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #ed9a36;outline-offset:3px}
+aside{background:#102b40;color:#d7e6ef;height:100dvh;position:sticky;top:0;overflow:auto;padding:23px 16px}
+body{display:grid;grid-template-columns:var(--nav) minmax(0,1fr)}
+aside a{text-decoration:none;color:inherit}aside b{font-size:17px;color:white;display:block;margin-bottom:8px}
+aside header{padding:0 9px 14px;border-bottom:1px solid #436070}aside header a{font-size:13px}
+small,.muted{font-size:14px;color:#466379}aside input{width:100%;margin:15px 0 6px;color:#173147;font-size:14px}aside details{margin:6px 0}
+aside summary{padding:7px;color:white;font-weight:600;list-style:none}aside summary::before{content:'＋';margin-right:6px;color:#83dcca}aside details[open] summary::before{content:'−'}
+aside details a{display:block;padding:7px 9px 7px 20px;font-size:14px;border-radius:7px;line-height:1.5}aside details a:hover{background:#234963}
+aside [aria-current=page]{background:#b1eee2;color:#103349;font-weight:700}#num{color:#abccdc;font-size:12px;margin:0 8px}
+main{width:100%;max-width:1330px;margin:auto auto 0;align-self:start;margin-top:0;padding:20px clamp(14px,3vw,44px) 45px}
+.top,footer,.line,.tags{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.top,footer{justify-content:space-between;margin:0 0 15px}.top{font-size:14px}#menu{display:none}
+.hero{position:relative;color:white;background:radial-gradient(ellipse at bottom right,#176864 0%,transparent 67%),#10314a;padding:clamp(20px,3vw,34px);border-radius:19px;isolation:isolate;overflow:hidden}
+.hero svg{position:absolute;right:-26px;top:-36px;opacity:.22;width:340px;z-index:-1}
+.hero small{color:#a8f0de;letter-spacing:.07em;font-weight:700}
+h1,h2,h3{line-height:1.42}h1{font-size:clamp(23px,3vw,35px);margin:7px 0 11px}h2{font-size:21px;margin-bottom:12px}h3{font-size:17px;margin-bottom:8px;color:#133c52}
+.hero p{max-width:53em;color:#e0f0f5;font-size:17px}
+section,.card{border:1px solid var(--edge);background:white;margin:18px 0;border-radius:15px;padding:clamp(16px,2vw,26px)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0}.grid .card{margin:0}
+.card{white-space:pre-line}.card p{font-size:15px}.card h3{display:flex;gap:8px}.card h3::before{content:'';border-left:4px solid #00937d;border-radius:3px}
+.flow{display:flex;align-items:stretch;gap:18px;list-style:none;padding:0;margin:15px 0}
+.flow li{flex:1;min-width:0;position:relative;padding:14px 11px;background:#edf5fa;border-radius:12px;border-bottom:3px solid #8bb6ce}
+.flow li:nth-child(even){background:#ecf8f5;border-color:#52b6a2}
+.flow li:last-child{background:#15374e;color:white;border-color:#15374e}.flow b{display:block;font-size:15px;line-height:1.55;margin:9px 0 5px}
+.flow span{font-size:14px;line-height:1.6;display:block}.flow em,.chip{display:inline-block;font:600 12px/1.5 ui-monospace,Consolas,monospace;border-radius:7px;background:#cdeee6;color:#10594d;padding:3px 8px}
+.flow li+li::before{content:'→';color:#007669;position:absolute;left:-17px;top:calc(50% - 16px);font-weight:bold}
+.fork{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(194px,100%),1fr));align-items:stretch}
+.fork div{padding:12px 14px;border-left:3px solid #d99439;background:#fff6e8;color:#634621;border-radius:9px;font-size:14px}
+.fork b{display:block;color:#744007;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}th,td{vertical-align:top;padding:10px;border-bottom:1px solid var(--edge);white-space:pre-line}
+th{background:#e5eff4;color:#204862}tr:nth-child(even){background:#f7fafb}td:first-child{font-weight:600;color:#184460}
+main summary{font-weight:650;color:var(--jade);padding:9px 0}main details{margin:8px 0}main details[open]>summary{margin-bottom:8px}
+pre,code{font:14px/1.65 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}pre{background:#143448;color:#e4f7fa;padding:16px;border-radius:12px}
+.tags a,.tags button{display:inline-block;text-decoration:none;padding:4px 9px;border-radius:7px;background:#e8f4f0;color:#045d56;font-size:14px;border:1px solid #cbe3dc}
+.tags{gap:7px;margin:9px 0}.work{background:#effbf7;border-color:#bedfd4}.proof{padding:13px 16px;background:white;border-left:3px solid #148373;white-space:pre-line}
+footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9px}.picker input,.picker select{min-width:0}
+#extra h3{margin-top:18px}#extra{min-width:0}dl{margin:12px 0}dt{font-weight:650;color:#174966}dd{margin:0 0 12px}
+#results{max-height:245px;overflow:auto;padding:3px}#results button{text-align:left;font-size:14px}
+@media(max-width:1250px){.flow{flex-direction:column}.flow li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:start}.flow b{margin:0}.flow span{grid-column:2}.flow li+li::before{left:20px;top:-23px;content:'↓'}}
+@media(max-width:960px){body{display:block}aside{display:none;position:static;height:auto;max-height:66dvh}aside.open{display:block}#menu{display:block}.top{justify-content:flex-start}}
+@media(max-width:700px){.grid,.picker{grid-template-columns:minmax(0,1fr)}.hero p{font-size:15px}table,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid var(--edge);margin:9px 0;border-radius:9px;overflow:hidden}td::before{content:attr(data-label);display:block;font-size:12px;color:#456982;font-weight:400}td{padding:7px 9px}td:last-child{border:none}.top{font-size:13px}}
+@media print{aside,.top,footer,#results{display:none}body{display:block}section,.card{break-inside:avoid}.hero,.hero p,.hero small{color:black;background:white}}
+</style></head><body>
+<aside id="nav"><header><b>◈　CloudWeave</b>系统设计中心<br><a href="learn.html">学习门户 ↗</a>　<a href="guide.html">学习手册 ↗</a></header>
+<input type="search" id="filter" aria-label="搜索设计章节" placeholder="搜场景、表、类名、术语"><div id="num"></div><nav id="list"></nav></aside>
+<main><div class="top"><button id="menu" aria-controls="nav" aria-expanded="false">章节目录</button><span id="place"></span><a href="#start">回到第一课</a></div>
+<div id="content"></div><footer id="foot"></footer><small>本地设计手册 · 图中箭头表示本节阅读或执行顺序。仅在本地跳转源码，不读取项目凭据。请在隔离项目练习。</small></main>
+<noscript>本地交互目录需要浏览器启用 JavaScript。</noscript>
+<script type="application/json" id="paths">{
+ "AgentSpec.java": "server/src/main/java/io/cloudweave/catalog/AgentSpec.java",
+ "Catalog.java": "server/src/main/java/io/cloudweave/catalog/Catalog.java",
+ "CatalogApi.java": "server/src/main/java/io/cloudweave/catalog/CatalogApi.java",
+ "GraphRunner.java": "server/src/main/java/io/cloudweave/runtime/GraphRunner.java",
+ "Run.java": "server/src/main/java/io/cloudweave/runtime/Run.java",
+ "RunApi.java": "server/src/main/java/io/cloudweave/runtime/RunApi.java",
+ "RunStore.java": "server/src/main/java/io/cloudweave/runtime/RunStore.java",
+ "StudioSpec.java": "server/src/main/java/io/cloudweave/catalog/StudioSpec.java",
+ "cw_agent": "server/src/main/resources/db/migration/V1__catalog.sql",
+ "cw_event": "server/src/main/resources/db/migration/V2__runs.sql",
+ "cw_release": "server/src/main/resources/db/migration/V1__catalog.sql",
+ "cw_run": "server/src/main/resources/db/migration/V2__runs.sql"
+}</script>
+<script type="application/json" data-stage>
+{
+ "no": 75,
+ "title": "如何读懂项目",
+ "items": [
+  {
+   "id": "start",
+   "title": "先判断这张工单能回答到哪一步",
+   "lead": "“专线 002 已经派修，能保证今晚恢复吗？”先把这句话拆成查状态、找条款、做判断三个小任务。每一步都有自己的证据。",
+   "flow": [
+    [
+     "认人",
+     "系统从登录态或令牌确定项目"
+    ],
+    [
+     "找规则",
+     "查当前客户适用的合同与手册"
+    ],
+    [
+     "查状态",
+     "核准参数后查工单系统"
+    ],
+    [
+     "核对回答",
+     "把目标时间与实际时间分开"
+    ]
+   ],
+   "blocks": [
+    [
+     "从一个 Controller 开始",
+     "普通查单接口固定接收单号，查库后返回状态。用户用自然语言同时问状态和合同，服务需要决定去哪里拿证据。Agent 负责组织步骤。只有一个确定查询时，保留普通接口更简单。"
+    ],
+    [
+     "模型能做到哪一步",
+     "大语言模型根据输入生成文字或结构化调用请求。它可以提出“查 002”，真正发出请求的是 Java 服务。模型给出的理由、审批人的意见和下游回执是三种不同记录。"
+    ],
+    [
+     "怎样使用这本手册",
+     "先看图再读各块。点“回到实现核对”打开本地源码，在 IDE 搜 # 后的方法。图中顺序只描述本节场景，例如组合模式先查知识，纯工具模式可以不查。手机点章节目录。每节先做题再展开核对。"
+    ],
+    [
+     "没有账号也能开始",
+     "在仓库双击本页，打开下方运行号实训。先用合成工单推演，不需要密钥。需要保存和发布时再按首次部署实训开隔离项目。预览账号、演练工单与生产权限不能混用。"
+    ]
+   ],
+   "table": [
+    [
+     "客户在问",
+     "能支持结论的材料",
+     "常见误判"
+    ],
+    [
+     "如何升级故障",
+     "适用版本的规程原文",
+     "拿过期附件当现行规则"
+    ],
+    [
+     "现在派修了吗",
+     "指定工单的授权查询回执",
+     "把已提交审批当已派修"
+    ],
+    [
+     "几点能修好",
+     "合同目标和受理时间只能算出目标",
+     "把目标说成承诺"
+    ]
+   ],
+   "source": [
+    "RunApi.java#submit",
+    "GraphRunner.java#generate",
+    "AgentSpec.java"
+   ],
+   "tables": [
+    "cw_agent",
+    "cw_release",
+    "cw_run"
+   ],
+   "refs": [
+    "ch02-前置知识.md",
+    "ch02-前置知识-评测方法论.md"
+   ],
+   "lab": [
+    "只给“已派修”三个字，写一句客户答复。再列出还缺哪两类证据。",
+    "可以确认派修，无法确认恢复。还需要实际恢复回执、适用合同和起算条件。仅有文档时连派修状态也不能确认。"
+   ],
+   "ask": [
+    "直接把手册塞进模型为什么不够？",
+    "资料有版本、权限、长度限制，且不会实时同步工单状态。先按权限查适用片段，再核实业务事实。"
+   ],
+   "links": [
+    [
+     "运行号实训",
+     "trace-lab.html"
+    ],
+    [
+     "新手路线",
+     "learn.html"
+    ],
+    [
+     "首次部署",
+     "identity-lab.html"
+    ]
+   ],
+   "branches": [
+    [
+     "只有规程",
+     "可解释流程，不能确认实时状态"
+    ],
+    [
+     "缺查询权限",
+     "转授权申请，不能换高权账号代查"
+    ],
+    [
+     "有状态无承诺",
+     "答已派修，保留恢复时间未知"
+    ]
+   ]
+  },
+  {
+   "id": "vocabulary",
+   "title": "把 Java 里的熟悉概念接到 Agent",
+   "lead": "跟一次服务调用学八个词。遇到陌生名词，先问它对请求、数据或权限究竟改变了什么。",
+   "flow": [
+    [
+     "HTTP",
+     "浏览器把 JSON 交给接口"
+    ],
+    [
+     "准入",
+     "验证身份和资源预算"
+    ],
+    [
+     "图执行",
+     "按状态选择下一步"
+    ],
+    [
+     "事件",
+     "客户端读取过程与结果"
+    ]
+   ],
+   "blocks": [
+    [
+     "请求和运行",
+     "HTTP 是一次网络对话，JSON 描述其中字段。POST 提交任务拿到 202，只代表服务受理。runId 标识一次运行，conversationId 标识可连续追问的会话。关网页不会自动撤销任务。"
+    ],
+    [
+     "模型和工具",
+     "Prompt 是给模型的指令与材料。Token 是模型处理文本的单位，数量不等于汉字数。Function Calling 是模型请求调用一个函数。MCP 是平台同工具服务通信的一种协议。Skill 提供处理步骤，不能授予权限。"
+    ],
+    [
+     "检索和记忆",
+     "RAG 先检索获准资料再生成答案。向量把文本变成一串数，便于寻找语义相近内容。相近不代表属于同一客户。记忆负责保留上下文，历史说法也需要核验。"
+    ],
+    [
+     "事务和幂等",
+     "事务把一次本地数据库操作里的相关变更一起提交或回滚。幂等让同一请求重传时不重复创建运行。外部服务可能已成功，本地回滚无法撤掉派修，必须另行对账。"
+    ]
+   ],
+   "table": [
+    [
+     "Java 视角",
+     "这里怎么理解",
+     "检查点"
+    ],
+    [
+     "方法参数",
+     "模型能看到的输入有边界",
+     "用户不能从参数里自授角色"
+    ],
+    [
+     "条件分支",
+     "Graph 用有向边控制后续步骤",
+     "工具回填后可能再次生成"
+    ],
+    [
+     "持续响应",
+     "SSE 是服务器不断发送事件的 HTTP 响应",
+     "断线可按上次事件编号续读"
+    ],
+    [
+     "测试断言",
+     "评测题把预期写清再看输出",
+     "任务完成仍可能答错"
+    ]
+   ],
+   "source": [
+    "Run.java",
+    "RunApi.java",
+    "RunStore.java#create"
+   ],
+   "tables": [
+    "cw_run",
+    "cw_event"
+   ],
+   "refs": [],
+   "lab": [
+    "在 Run.java 中找出请求体和结果各有的一个字段。断线后要复用什么？",
+    "请求有 message，结果有 runId。已知运行号时用它查状态或续读，提交结果未知时在相同身份和应用下复用原幂等键、原内容。"
+   ],
+   "ask": [
+    "为什么评测还要看调用轨迹？",
+    "答案碰巧正确，可能没查真实工单。检查输入、调用次数、参数与返回证据，再核对措辞。"
+   ],
+   "links": [
+    [
+     "三题入门",
+     "evaluation-start.html"
+    ],
+    [
+     "事件样例",
+     "agent-api-delivery.html"
+    ]
+   ]
+  },
+  {
+   "id": "map",
+   "title": "文档冲突时，如何判断以谁为准",
+   "lead": "拿 modelRef 举例。早期设想、实际字段、运行记录和历史实验回答的是四个不同问题。",
+   "flow": [
+    [
+     "定位版本",
+     "检查当前 Git 版本与部署版本"
+    ],
+    [
+     "核对字段",
+     "对照请求对象与校验"
+    ],
+    [
+     "验证效果",
+     "查发布快照和一次运行"
+    ],
+    [
+     "查负例",
+     "换错版本或撤权再观察"
+    ]
+   ],
+   "blocks": [
+    [
+     "读参考资料",
+     "knowledge 先讲单个 Agent 的决策循环，再讲配置、隔离与工作流。knowledge2 从一条样本讲到自动评测与生产告警。这里借用它们的问题顺序，具体实现以 CloudWeave 的类和迁移为准。"
+    ],
+    [
+     "读设计草案",
+     "0.3 的 execution、retrieval 是当时设想，不能照抄成草稿。应用路径指定 key，编辑提交 expectedRevision 和 spec。spec.modelRef 可填已登记的版本，策略另用 policyRef。"
+    ],
+    [
+     "读测试报告",
+     "历史数据有实验对象、样本量、计时范围。不要跨业务拼接。118 项是参考模板末级字段，不是平台总功能数。测试过的合成场景不能代替公司合同、真实授权与生产容量验收。"
+    ],
+    [
+     "选学习入口",
+     "只想跑一单，先走学习门户的 7 天路线。要接手开发，顺着目录对照类和 SQL。要答辩，带着一次运行和一条失败证据做四轮盲答。不能确定事实时，写清缺哪份证据。"
+    ]
+   ],
+   "table": [
+    [
+     "要回答的问题",
+     "先查",
+     "再查"
+    ],
+    [
+     "页面能填什么",
+     "学习手册的配置清单",
+     "AgentSpec 及嵌套类"
+    ],
+    [
+     "谁可以发布",
+     "当前项目权限和控制器",
+     "服务校验与发布记录"
+    ],
+    [
+     "效果有没有提高",
+     "核对同题、同版本、同条件",
+     "逐题错因与未覆盖的场景"
+    ]
+   ],
+   "source": [
+    "AgentSpec.java",
+    "StudioSpec.java",
+    "CatalogApi.java",
+    "Catalog.java#save"
+   ],
+   "tables": [
+    "cw_agent",
+    "cw_release"
+   ],
+   "refs": [
+    "学习指引.md",
+    "ch00-学习指引.md"
+   ],
+   "lab": [
+    "找出旧草案和当前配置的一处差异，给出当前值应放在哪里。",
+    "草案的 execution.deadlineSeconds 不能直接传给编辑器。当前 spec.timeoutSeconds 范围为 5–100 秒，topK 即便 CHAT 也需合法。"
+   ],
+   "ask": [
+    "能通过编译就能交付吗？",
+    "编译没有证明发布校验、外部依赖或用户权限正确。应再检查运行结果、负例和回滚。"
+   ],
+   "links": [
+    [
+     "当前配置表",
+     "guide.html#configuration"
+    ],
+    [
+     "历史设想",
+     "agent-platform-plan.md"
+    ],
+    [
+     "四轮盲答",
+     "interview.html#defense"
+    ]
+   ]
+  }
+ ]
+}
+</script>
+<!-- CHAPTERS -->
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const elem=(tag,value,cls)=>{const el=document.createElement(tag);if(value!=null)el.textContent=value;if(cls)el.className=cls;return el};
+const link=(name,path)=>{const a=elem('a',name);a.href=path;return a};
+function grid(data){
+ const t=elem('table'),[head,...rows]=data;
+ const tr=t.createTHead().insertRow();
+ head.forEach(h=>tr.append(elem('th',h)));
+ const body=t.createTBody();
+ for(const row of rows){
+  const line=body.insertRow();
+  row.forEach((v,i)=>{const cell=line.insertCell();cell.dataset.label=head[i];cell.textContent=v});
+ }
+ return t;
+}
+function reveal(title,body){
+ const el=elem('details');el.append(elem('summary',title),elem('div',body,'proof'));return el;
+}
+const stages=[...document.querySelectorAll('script[data-stage]')].map(x=>JSON.parse(x.textContent));
+const articles=stages.flatMap(s=>s.items.map(c=>({...c,no:s.no,stage:s.title})));
+const paths=JSON.parse($('paths').textContent);
+const pages=new Map(articles.map(c=>[c.id,c]));
+let current;
+function navigation(){
+ const q=$('filter').value.trim().toLowerCase();
+ const list=$('list');list.replaceChildren();
+ let count=0;
+ for(const stage of stages){
+  const links=stage.items.filter(c=>!q||JSON.stringify([stage.title,c]).toLowerCase().includes(q));
+  if(!links.length)continue;
+  count+=links.length;
+  const group=elem('details');
+  group.open=!!q||stage.no===current.no;
+  group.append(elem('summary',stage.no+'　'+stage.title));
+  for(const c of links){
+   const a=link(c.title,'#'+c.id);
+   if(c.id===current.id)a.setAttribute('aria-current','page');
+   group.append(a);
+  }
+  list.append(group);
+ }
+ $('num').textContent=count?count+' 节 · 标题可展开':'未找到，试试审批或配额';
+}
+function draw(c){
+ const panel=elem('section'),flow=elem('ol',null,'flow');
+ panel.append(elem('h2',c.caption||'顺着一条主线读'));
+ c.flow.forEach(([k,v],i)=>{
+  const step=elem('li');step.append(elem('em',String(i+1).padStart(2,'0')),elem('b',k),elem('span',v));flow.append(step);
+ });
+ panel.append(flow);
+ if(c.branches){
+  const split=elem('div',null,'fork');
+  for(const [k,v] of c.branches){const branch=elem('div');branch.append(elem('b','↳ '+k),elem('span',v));split.append(branch)}
+  panel.append(split);
+ }
+ return panel;
+}
+function render(){
+ const parts=location.hash.slice(1).split('/');
+ const c=pages.get(parts[0])||articles[0];current=c;
+ document.title=c.title+' · CloudWeave 设计中心';
+ $('place').textContent='第 '+c.no+' 阶段　/　'+c.stage;
+ const page=$('content');page.replaceChildren();
+ const hero=elem('div',null,'hero');
+ hero.innerHTML='<svg viewBox="0 0 300 190" aria-hidden="true"><g stroke="#72e4cd" fill="none" stroke-width="1.4"><path d="M0 35H65L100 70H168L212 26H300M30 156L90 96H177L245 164H300M60 190L125 125H160L224 61H290"/><circle cx="100" cy="70" r="7"/><circle cx="177" cy="96" r="9"/><circle cx="245" cy="164" r="6"/><circle cx="125" cy="125" r="6"/></g></svg>';
+ hero.append(elem('small','CLOUDWEAVE　 /　 '+c.no+' · '+String(articles.indexOf(c)+1).padStart(2,'0')),elem('h1',c.title),elem('p',c.lead));
+ page.append(hero,draw(c));
+ const cards=elem('div',null,'grid');
+ for(const [k,v] of c.blocks){const card=elem('article',null,'card');card.append(elem('h3',k),elem('p',v));cards.append(card)}
+ page.append(cards);
+ const table=elem('section');table.append(elem('h2',c.compare||'对照条件与结果'),grid(c.table));page.append(table);
+ if(c.code)table.append(elem('pre',c.code));
+ if(c.extra){const box=elem('section');box.id='extra';page.append(box);widgets[c.extra](box,parts[1])}
+ const work=elem('section',null,'work');
+ work.append(elem('h2','换你动手'),elem('p',c.lab[0]),reveal('做完再核对 · 怎样才算通过',c.lab[1]),reveal('面试追问 · '+c.ask[0],c.ask[1]));page.append(work);
+ const src=elem('section'),tags=elem('div',null,'tags');
+ src.append(elem('h2','回到实现核对'),elem('small','离线仓库 · 文件打开后搜索 # 后的方法名。测试类中的断言是可复现的验收依据。'));
+ for(const ref of c.source)tags.append(link(ref,'../'+paths[ref.split('#')[0]]));
+ for(const t of c.tables)tags.append(link(t,pages.has('database')?'#database/'+t:'../'+paths[t]));
+ for(const [label,path] of c.links||[])tags.append(link(label,path));
+ src.append(tags);
+ if(c.refs.length)src.append(elem('small','延伸阅读 · 本地 references 目录中的 '+c.refs.join('、')+'。参考设计按当前实现核对。'));
+ page.append(src);
+ const idx=articles.indexOf(c);
+ $('foot').replaceChildren();
+ if(idx)$('foot').append(link('← '+articles[idx-1].title,'#'+articles[idx-1].id));
+ if(idx+1<articles.length)$('foot').append(link(articles[idx+1].title+' →','#'+articles[idx+1].id));
+ $('nav').classList.remove('open');$('menu').setAttribute('aria-expanded','false');
+ navigation();window.scrollTo(0,0);
+}
+const widgets={};
+// WIDGETS
+$('filter').oninput=navigation;
+$('list').onclick=e=>{if(e.target.closest('a')){$('filter').value='';if(e.target.hash===location.hash)render()}};
+$('menu').onclick=()=>{const open=$('nav').classList.toggle('open');$('menu').setAttribute('aria-expanded',String(open));if(open){window.scrollTo(0,0);$('filter').focus()}};
+addEventListener('hashchange',render);render();
+</script></body></html>
