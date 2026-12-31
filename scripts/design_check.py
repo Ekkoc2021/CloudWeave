@@ -63,6 +63,39 @@ def index(html):
     return dict(sorted(selected.items()))
 
 
+def schema_fingerprint():
+    import hashlib
+    files = sorted(DB.glob("V*.sql"))
+    digest = hashlib.sha256()
+    for p in files:
+        digest.update((p.name+"\n"+read(p)+"\n").encode("utf-8"))
+    return digest.hexdigest()
+
+
+def verify_database(html):
+    book = data(html, "schema")
+    assert book["migrations"] == schema_fingerprint(), "Recheck schema using scripts/design_schema.sql"
+    tables = book["tables"]
+    ddl = {t: p.relative_to(ROOT).as_posix() for p in DB.glob("V*.sql")
+           for t in re.findall(r"\bcreate\s+table\s+(?:if not exists )?(\w+)", read(p), re.I)}
+    assert set(tables) == set(ddl)
+    for name, table in tables.items():
+        assert table["ddl"] == ddl[name] and table["note"] and table["domain"], name
+        for ref in table["readers"]:
+            assert name in read(ROOT/ref), (name, ref)
+        for col, _, _, _ in table["cols"]:
+            assert book["cols"].get(name+"."+col) or book["cols"].get(col), (name, col)
+        for _, rule in table["rules"] or []:
+            fk = re.search(r"REFERENCES (cw_\w+)", rule)
+            if fk:
+                assert fk[1] in tables, fk[1]
+    if "--schema-json" in sys.argv:
+        dump = json.loads(read(Path(sys.argv[sys.argv.index("--schema-json")+1])))
+        assert tables.keys() == dump.keys()
+        for name, row in dump.items():
+            assert all(tables[name][k] == row[k] for k in ("cols","indexes","triggers","rules")), name
+    print("Schema", len(tables), "tables", sum(len(t["cols"]) for t in tables.values()), "columns")
+
 def gate():
     html = read(DOC)
     refs = index(html)
@@ -78,6 +111,7 @@ def gate():
     members = re.search(r"record AgentSpec\(([\s\S]*?)\) \{", spec)[1]
     fields = re.findall(r"(\w+)\s*(?:,|$)", re.sub(r"@\w+\([^)]*\)", "", members))
     assert len(fields) == 20 and all(x in guide for x in fields), fields
+    verify_database(html)
     # EXTRA CHECKS
     print("PASS", len(sections(html)), "stages", sum(len(x["items"]) for x in sections(html)),
           "chapters", len(refs), "source targets")

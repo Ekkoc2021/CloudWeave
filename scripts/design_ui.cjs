@@ -51,6 +51,29 @@ const {resolve}=require('node:path');
     assert.match(await page.locator('#extra .flow').innerText(),/EXPIRED/);
     for(const label of ['重新推演','甲同意','乙同意','本人确认并通过准入','未选中该工具'])await step(label);
     assert.match(await page.locator('#extra .proof').innerText(),/不能推断/);
+    await page.evaluate(()=>{location.hash='database/cw_invocation'});
+    await page.locator('#detail h3').waitFor();
+    const nTables=await page.locator('#results button').count();
+    assert.equal(nTables,80);
+    assert.match(await page.locator('#detail h3').innerText(),/cw_invocation/);
+    await page.locator('#detail .erd a[href="#database/cw_run"]').first().click();
+    await page.waitForFunction(()=>location.hash.endsWith('/cw_run')&&document.querySelector('#detail h3').textContent.includes('cw_run'));
+    const counts=await page.evaluate(()=>{
+      const buttons=[...document.querySelectorAll('#results button')];
+      let n=0;
+      for(const b of buttons){
+        b.click();
+        const el=document.querySelector('#detail');
+        if(!el.querySelector('h3').textContent.includes(b.dataset.row))throw Error(b.dataset.row);
+        n+=el.querySelectorAll('tbody tr').length;
+      }
+      return n;
+    });
+    assert.equal(counts,733);
+    await page.locator('#extra input').fill('idem_key');
+    assert.ok(await page.locator('[data-row=cw_run]').count());
+    await page.locator('#extra input').fill('missing-xxx');
+    assert.equal(await page.locator('#detail h3').count(),0);
     // EXTRA UI
     assert.deepEqual(faults,[]);
     console.log('PASS',keys.length,'chapters × four widths, route, navigation, search, offline');
