@@ -292,7 +292,15 @@ and citations @> jsonb_build_array(jsonb_build_object('sourceId',?::text)))
         return source(a, id);
     }
 
+    public interface SourceLookup {
+        Source source(Actor actor, UUID id);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private SourceLookup lookup;
+
     public Source source(Actor actor, UUID id) {
+        if (lookup != null) return lookup.source(actor, id);
         identities.fresh(actor);
         return db
                 .query(
