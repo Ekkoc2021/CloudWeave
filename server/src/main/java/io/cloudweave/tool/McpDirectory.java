@@ -323,13 +323,13 @@ values(?,?,'PENDING',?::jsonb,?::jsonb,?,?,?) on conflict do nothing
                 params.toArray());
     }
 
-    Map<String, String> parameters(Actor a) {
+    Map<String, String> parameters(String project) {
         var permitted = new HashMap<String, String>();
         for (var s : settings.servers())
-            if (s.project().equals(a.project()))
+            if (s.project().equals(project))
                 for (String t : s.allowedTools()) permitted.put(s.alias() + "_" + t, s.endpoint());
         for (var op : enterprise.http())
-            if (op.project().equals(a.project())) permitted.put(op.alias(), op.address());
+            if (op.project().equals(project)) permitted.put(op.alias(), op.address());
         if (permitted.isEmpty()) return Map.of();
         return db.query(
                 "select alias,endpoint,parameter from cw_mcp_registration where project=? and"
@@ -343,7 +343,7 @@ values(?,?,'PENDING',?::jsonb,?::jsonb,?,?,?) on conflict do nothing
                     }
                     return fields;
                 },
-                a.project());
+                project);
     }
 
     List<Target> active(Actor a, Collection<String> names) {

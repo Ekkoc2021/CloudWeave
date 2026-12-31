@@ -40,7 +40,16 @@ class TaskNotices implements DeliveryPolicy {
         this.store = store;
     }
 
+    interface Reviews {
+        Set<String> pending(Actor actor);
+        boolean eligible(String type, String project, String username, UUID task, boolean expired);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private Reviews remote;
+
     Set<String> reviews(Actor actor) {
+        if (remote != null) return remote.pending(actor);
         Set<String> refs = new HashSet<>();
         if (actor.admin() || actor.role() == MemberProfile.Role.REVIEWER)
             tools.pendingIds(actor).forEach(id -> refs.add("TOOL:" + id));
@@ -49,9 +58,13 @@ class TaskNotices implements DeliveryPolicy {
         return refs;
     }
 
-    private boolean eligible(Task t, Actor subject) {
+    // Lookup is keyed by login username. The projected actor may instead identify a linked
+    // legacy member, or carry a "u." prefix. Never derive a login from that business id.
+    private boolean eligible(Task t, String username, Actor subject) {
         if (subject.user().equals(t.requester())) return false;
         try {
+            if (remote != null && ("TOOL".equals(t.type()) || ("FLOW".equals(t.type()) && t.pending())))
+                return remote.eligible(t.type(), subject.project(), username, t.id(), "EXPIRED".equals(t.state()));
             return switch (t.type()) {
                 case "TOOL" ->
                         tools.eligibleForNotice(subject, t.id(), "EXPIRED".equals(t.state()));
@@ -82,8 +95,8 @@ class TaskNotices implements DeliveryPolicy {
         var primary = escalation ? p.backup() : p.primary();
         var alternate = escalation ? p.primary() : p.backup();
         return lookup.apply(primary)
-                .filter(a -> eligible(t, a))
-                .or(() -> lookup.apply(alternate).filter(a -> eligible(t, a)));
+                .filter(a -> eligible(t, primary, a))
+                .or(() -> lookup.apply(alternate).filter(a -> eligible(t, alternate, a)));
     }
 
     @Override

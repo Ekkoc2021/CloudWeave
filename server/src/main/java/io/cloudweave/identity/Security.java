@@ -29,6 +29,10 @@ class Security {
     @Bean
     SecurityFilterChain http(HttpSecurity http, Identities access, ObjectMapper json)
             throws Exception {
+        if (remote != null)
+            http.addFilterBefore(
+                    new IdentityAvailability(json),
+                    org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.class);
         return http.csrf(c -> c.disable())
                 .sessionManagement(m -> m.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(

@@ -28,9 +28,12 @@ service Releases {
   rpc Version(Call) returns (Reply);
 }
 service Runs {
+  rpc Pending(Call) returns (Reply);
+  rpc Eligible(Call) returns (Reply);
   rpc Evaluate(Call) returns (Reply);
 }
 service Models {
+  rpc Resolve(Call) returns (Reply);
   rpc Embed(Call) returns (Reply);
   rpc Decide(Call) returns (Reply);
   rpc Generate(Call) returns (stream Reply);
@@ -41,9 +44,12 @@ service Reservations {
   rpc Release(Call) returns (Reply);
 }
 service Library {
+  rpc Source(Call) returns (Reply);
   rpc Search(Call) returns (Reply);
 }
 service Tools {
+  rpc Pending(Call) returns (Reply);
+  rpc Eligible(Call) returns (Reply);
   rpc Parameters(Call) returns (Reply);
   rpc Invoke(Call) returns (Reply);
 }

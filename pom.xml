@@ -20,6 +20,10 @@
         <module>contracts/parser-api</module>
         <module>services/compat-parser</module>
         <module>services/compat-tcc</module>
+        <module>contracts/domain-api</module>
+        <module>services/business-kernel</module>
+        <module>services/domain-boot</module>
+        <module>services/iam</module>
     </modules>
 
     <properties>

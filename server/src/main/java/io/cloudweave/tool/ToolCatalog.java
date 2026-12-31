@@ -98,11 +98,24 @@ public class ToolCatalog implements ToolInputContract {
         return names;
     }
 
+    public interface Directory {
+        Map<String, String> parameters(Actor actor);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private Directory lookup;
+
     @Override
     public Map<String, String> parameters(Actor a) {
-        var fields = new HashMap<>(directory.parameters(a));
+        if (lookup != null) return lookup.parameters(a);
+        return projectParameters(a.project());
+    }
+
+    // IAM validates grants before a project account exists. No endpoint or secret leaves Tool.
+    Map<String, String> projectParameters(String project) {
+        var fields = new HashMap<>(directory.parameters(project));
         for (var b : settings.tools())
-            if (b.project().equals(a.project())) fields.put(b.name(), b.parameter());
+            if (b.project().equals(project)) fields.put(b.name(), b.parameter());
         return Map.copyOf(fields);
     }
 
