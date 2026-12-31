@@ -2,6 +2,8 @@
 
 [首页](../../README.md) · [应用拓扑图](../../docs/cluster-topology.html) · [集群课与面试练习](../../docs/cluster.html) · [配置示例](cluster.example.yml) · [应用拓扑](compose.yaml) · [网关](nginx.conf)
 
+[![集群节点图，默认 8 种服务、10 个应用容器](../../docs/assets/cluster-topology.png)](../../docs/cluster-topology.html)
+
 ## 1. 本次发布的边界
 
 这是同一个 Java 21 JAR 按职责启动的应用集群。只维护这一套运行代码。生产业务从 Nginx 进入，前端由控制台节点提供。PostgreSQL、Redis 和 Apache RocketMQ 由环境提供。本文不创建这些中间件，也不包含存储选主、自动切主、跨机房容灾或分布式事务管理器。
