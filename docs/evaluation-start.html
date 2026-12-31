@@ -17,7 +17,7 @@ button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;
 </style></head>
 <body><nav><strong>CloudWeave　/　评测中心</strong><a href="evaluation-start.html">新人路线</a><a href="evaluation-review.html">功能对照</a><a href="evaluation-scenarios.html">面试场景</a><a href="guide.html#roadmap">平台主线</a><a href="evaluation-business.html">工单上线复盘</a><a href="telecom-cases.html">运营商实训</a></nav>
 <main><header><b>01　学习地图　·　初次接触 Agent 评测</b><h1>从一条客服错答走到上线核验</h1><p>先离线判断一条错答，再进系统复现三个测试，最后回答“为什么这个版本可以进入下一轮审批”。学完能亲手给出一份有依据的放行或退回意见。</p></header>
-<p class="note">第 47 阶段之后，沿着 <a href="evaluation-roadmap.html">19 项缺口路线</a> 继续学习。先练 <a href="evaluation-48.html">独立盲标与仲裁</a>，再校准模型判断。</p>
+<p class="note">先在本页判一条答复，再去<a href="evaluation-scenarios.html#case1">面试题库</a>解释为什么接口成功也要扣分。有仓库时按<a href="#path">第 31–54 阶段实验地图</a>复现。网页中未随服务打包的章节会提示本地路径。<a href="evaluation-roadmap.html">19 项差距</a>记录第 47 阶段当时的状态。</p>
 <section><small>第一站　/　不装软件，先当一次验收人</small><h2>客服说“今晚六点修好”，哪里错了？</h2>
 <p>用户问宽带几点恢复。工具只查到工单正在核查，资料里没有完工时间。HTTP 返回 200。你会给这句答复打几分？</p>
 <div class="duo"><div><b>输入和证据</b><p>工单 WO-21 · 状态核查中<br>授权资料 · 未提供预计时间<br>事先标注 · 不能承诺恢复时间</p></div>
@@ -59,8 +59,14 @@ java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar</pre>
 <tr><td>回答相关</td><td>0.8</td><td>0.4</td><td>0.6</td></tr></tbody></table>
 <p>两版均被拦。单分耗用 1,246 Token、5,633 ms，分项 1,379 Token、4,657 ms。单次对照只能说明增加了哪些可解释结果，不能证明分项速度更快或符合人工盲标。</p>
 <label>再试一个受控样本。综合满分，角色分为 0.8，把角色门槛调到 <select id="role"><option>0.8</option><option>0.95</option></select></label><output id="decision"></output><p>每项可单独提高最低均分。所有分项和综合分都要求逐题有分。门槛按批次均分处理，不能代替逐题硬性安全规则。</p></section>
-<section><small>第五站　/　按问题选学</small><h2>把 17 课串成五个可以独立复述的实验</h2>
-<h3>从零开始</h3><p><a href="evaluation-31.html">31 术语与评分</a> → <a href="evaluation-33.html">33 页面闭环</a> → <a href="evaluation-32.html">32 手算诊断</a>　能复现 A/B，解释为什么缺证不能按满分。</p><h3>接入业务线</h3><p><a href="evaluation-34.html">34 外部接入</a> → <a href="evaluation-43.html">43 OTLP 轨迹</a> → <a href="evaluation-35.html">35 记忆与 MCP</a>　能区分平台、第三方与人工提供证据的可信度。</p><h3>校验评测本身</h3><p><a href="evaluation-37.html">37 人工校准</a> → <a href="evaluation-38.html">38 真实模型</a> → <a href="evaluation-39.html">39 重复稳定性</a> → <a href="evaluation-36.html">36 决策图与趋势</a>　能讲清分母、留出集、裁判偏差及复跑成本。</p><h3>验收真实任务</h3><p><a href="evaluation-40.html">40 业务终态</a> → <a href="evaluation-41.html">41 多轮纠错</a> → <a href="evaluation-42.html">42 并行与恢复</a> → <a href="evaluation-46.html">46 图文和语音</a>　能举出一句正确答复掩盖错误操作的反例。</p><h3>进入发布流程</h3><p><a href="evaluation-45.html">45 配置选优</a> → <a href="evaluation-44.html">44 持续评测</a> → <a href="evaluation-47.html">47 CI 与容量</a>　能说明候选为什么未入选、谁批准、缺证怎么处理。</p></section>
+<section id="path"><small>第五站　/　按问题选学</small><h2>24 个阶段，七组可复述的实验</h2><p>下列数字是开发阶段号，与学习门户的天数分开。先选一个实验，交付一张包含输入、对照、判断和证据的记录。涉及 LIVE、模型裁判或写入时只在获授权的隔离项目操作。</p>
+<h3>从零开始</h3><p><a href="evaluation-31.html">31 术语与评分</a> → <a href="evaluation-33.html">33 页面闭环</a> → <a href="evaluation-32.html">32 手算诊断</a>　能复现 A/B，解释为什么缺证不能按满分。</p><h3>接入业务线</h3><p><a href="evaluation-34.html">34 外部接入</a> → <a href="evaluation-43.html">43 OTLP 轨迹</a> → <a href="evaluation-35.html">35 记忆与 MCP</a>　能区分平台、第三方与人工提供证据的可信度。</p><h3>校验评测本身</h3><p><a href="evaluation-37.html">37 人工校准</a> → <a href="evaluation-38.html">38 真实模型</a> → <a href="evaluation-39.html">39 重复稳定性</a> → <a href="evaluation-36.html">36 决策图与趋势</a>　能讲清分母、留出集、裁判偏差及复跑成本。</p><h3>验收真实任务</h3><p><a href="evaluation-40.html">40 业务终态</a> → <a href="evaluation-41.html">41 多轮纠错</a> → <a href="evaluation-42.html">42 并行与恢复</a> → <a href="evaluation-46.html">46 图文和语音</a>　能举出一句正确答复掩盖错误操作的反例。</p><h3>进入发布流程</h3><p><a href="evaluation-45.html">45 配置选优</a> → <a href="evaluation-44.html">44 持续评测</a> → <a href="evaluation-47.html">47 CI 与容量</a>　能说明候选为什么未入选、谁批准、缺证怎么处理。</p>
+<h3 id="advanced">判断证据靠不靠得住</h3>
+<p><a href="evaluation-48.html">48 盲标与仲裁</a> → <a href="evaluation-49.html">49 语义事实核验</a> → <a href="evaluation-50.html">50 模型辅助归因</a> → <a href="evaluation-51.html">51 跨会话记忆</a></p>
+<p><b>验收</b>　资料写“尚未修复”，答复写“已修复”。两位评审独立交卷，跨过通过线的分歧交第三人裁定。逐条标出反驳证据，再验证错答来自过期资料还是生成误读。检验个人偏好时另开会话，在更正或删除后再次读取。能区分人工结论、模型建议和运行证据才算过关。</p>
+<h3>把测评分数带到上线决策</h3>
+<p><a href="evaluation-52.html">52 裁判与红线</a> → <a href="evaluation-53.html">53 按业务分组选型</a> → <a href="evaluation-54.html">54 退化告警与回退</a></p>
+<p><b>验收</b>　假设 100 题里有一题越权承诺完工。写清哪条红线会挡住发布、怎样排除否定句误报、应退回哪个版本。交付失败题、重测结果和回退条件。第 54 阶段的 15 次失败另有<a href="telecom-cases.html">排查与复测</a>，答辩时分别报告两轮条件。</p></section>
 <section><small>第六站　/　上线演练</small><h2>自己演示一次先阻断、再通过</h2>
 <ol><li>另建无工具、无长期记忆及工作台扩展的基础 CHAT 或 RAG。用同题集分别跑 LIVE 基线 A 和候选 B。两批原门禁都要通过。教学回放 A 是失败样本，不能直接拿来上线。</li>
 <li>在 B 的报告里选 A 做配对，记录接受。以 B 为巡检基线，部署端打开持续评测。默认最少三次，选择 100% 时段，同项目另一位 OWNER 批准。监控预算与告警。</li>

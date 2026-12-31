@@ -73,7 +73,7 @@ button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;
 <h2>评测系统自己算错分，怎么发现？</h2>
 <div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
 <details class="first"><summary>看主问答法与实操</summary><p class="note answer">让已知好题和故意变坏的题同时跑，分别查漏放与误拦。</p>
-<h3>怎么验证</h3><p>专项评测选评分器正反例回归，逐项看漏工具、逆序、错误拒答和超时的处理。</p><h3>可以引用的依据</h3><p>第 39 课七种固定变异全部检出，两条正常对照未误拦。</p></details>
+<h3>怎么验证</h3><p>专项评测选评分器正反例回归，逐项看漏工具、逆序、错误拒答和超时的处理。</p><h3>可以引用的依据</h3><p>第 39 课七种固定变异全部检出，两条正常对照未误拦。</p><h3>换成人工复核呢？</h3><p>再让两位评审只看同一段脱敏问答和统一量表。隐藏另一人的结论、模型名和规则分。假设 4 分通过，分别打了 3 分和 4 分，须让第三人仲裁。自动变异测试与人工盲标分别检查评分逻辑和业务标准。参见<a href="evaluation-48.html">第 48 阶段</a>。</p></details>
 <details class="follow"><summary>追问　能说缺陷检出率 100% 吗？</summary><p>只能说这七个变异。遇到线上新错误要脱敏后加进回归集，避免把小样本当生产召回率。</p></details>
 <p class="row"><a href="evaluation-39.html">第 39 课</a><a href="verification/39-lab.txt">实验与审查</a><a href="#case5">本题链接</a></p>
 </article>
@@ -92,7 +92,7 @@ button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;
 <div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
 <details class="first"><summary>看主问答法与实操</summary><p class="note answer">先看错句来自哪里。旧资料排前与正确资料已到但模型没遵循，处理方式不同。</p>
 <h3>怎么验证</h3><p>把最新公告设为正确来源，旧资费列为禁用短语。核对每个检索片段与错误词，再人工去掉旧文做对照。</p><h3>可以引用的依据</h3><p>错误只出现在干扰片段时，优先查版本过滤和重排。若正确证据很强，检查提示和生成。</p></details>
-<details class="follow"><summary>追问　能证明就是噪声造成的吗？</summary><p>现有代理只给线索。去噪重跑要固定其余条件，平台尚未自动做完整因果验证。</p></details>
+<details class="follow"><summary>追问　能证明就是噪声造成的吗？</summary><p><a href="evaluation-50.html">模型辅助归因</a>给出待复核的线索。去噪重跑要固定其余条件，平台尚未自动做完整因果验证。</p></details>
 <p class="row"><a href="evaluation-32.html">第 32 课</a><a href="verification/32-lab.txt">实验与审查</a><a href="#case7">本题链接</a></p>
 </article>
 <article id="case8" data-id="8" data-group="知识检索">
@@ -118,7 +118,7 @@ button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;
 <h2>参考答案写“停机”，资料却说“未停机”，能算忠实吗？</h2>
 <div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
 <details class="first"><summary>看主问答法与实操</summary><p class="note answer">词面命中无法判断否定关系，正确回答还要核对实体、时间和上下文。</p>
-<h3>怎么验证</h3><p>先用冲突句检验短语代理，再给一对明确的支持与反驳状态，检查来源和断言标签。</p><h3>可以引用的依据</h3><p>faithfulness 只衡量命中短语能否在片段中找到。回答相关性由可选裁判评价，两者不能互换。</p></details>
+<h3>怎么验证</h3><p>先用冲突句检验短语代理，再给一对明确的支持与反驳状态，检查来源和断言标签。</p><h3>可以引用的依据</h3><p>第 31 阶段的 faithfulness 只衡量命中短语能否在片段中找到。<a href="evaluation-49.html">第 49 阶段</a>另做语义事实核验，比较同一实体、时间下的支持与反驳证据。回答相关性由可选裁判评价，两者不能互换。</p></details>
 <details class="follow"><summary>追问　和 RAGAS 的分数能直接比较吗？</summary><p>必须统一断言拆分、证据范围、判断器和分母。当前没有同题跨框架复现实验。</p></details>
 <p class="row"><a href="evaluation-31.html">第 31 课</a><a href="verification/31-lab.txt">实验与审查</a><a href="#case10">本题链接</a></p>
 </article>
@@ -146,7 +146,7 @@ button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;
 <div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
 <details class="first"><summary>看主问答法与实操</summary><p class="note answer">顺序一致仍可能整体偏高。把误差、方向和重复评分波动一起看。</p>
 <h3>怎么验证</h3><p>举例人工 0.2、0.4、0.6，裁判 0.4、0.6、0.8。按同题同答案输入实验室。</p><h3>可以引用的依据</h3><p>排名完全相同，平均绝对误差和平均偏差均为 0.2，照样有可能误放。</p></details>
-<details class="follow"><summary>追问　如何判断上线后漂移？</summary><p>固定独立锚点，按版本复评和抽检。当前有离线校准，不宣称已有异构投票和生产漂移通知。</p></details>
+<details class="follow"><summary>追问　如何判断上线后漂移？</summary><p>固定独立锚点，按版本复评和抽检。参考<a href="evaluation-52.html">裁判来源与重复评分</a>和<a href="evaluation-54.html">质量告警</a>。同一裁判多跑几次仍然是单一来源。质量告警也不能单独证明裁判发生了漂移。</p></details>
 <p class="row"><a href="evaluation-37.html">第 37 课</a><a href="verification/37-lab.txt">实验与审查</a><a href="#case13">本题链接</a></p>
 </article>
 <article id="case14" data-id="14" data-group="裁判与稳定性">
@@ -218,7 +218,7 @@ button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;
 <div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
 <details class="first"><summary>看主问答法与实操</summary><p class="note answer">区分接收更正、保留新值和最后正确使用。只测最后一个关键词容易漏掉过程错误。</p>
 <h3>怎么验证</h3><p>按询问、提供 WO-21、改为 WO-22、插入一轮、追问的顺序回放。把旧值列为禁止词。</p><h3>可以引用的依据</h3><p>第 41 课用同一会话做过五轮合成实跑，隔两轮核对新工单号，检查澄清次数和剩余耐心。</p></details>
-<details class="follow"><summary>追问　这就是跨会话长期记忆吗？</summary><p>不是。跨会话必须另建会话并验证隔离、有效期和撤销。评测中心尚未自动建立测试记忆空间。</p></details>
+<details class="follow"><summary>追问　这就是跨会话长期记忆吗？</summary><p>这五轮共享同一会话，答对可能只靠聊天历史。<a href="evaluation-51.html">跨会话实验</a>固定成员、助手与发布版本，分八个会话完成两次写入来源和六次读取，再检查更正和删除后的结果。</p></details>
 <p class="row"><a href="evaluation-41.html">第 41 课</a><a href="verification/41-lab.txt">实验与审查</a><a href="#case21">本题链接</a></p>
 </article>
 <article id="case22" data-id="22" data-group="记忆与多模态">
@@ -227,7 +227,7 @@ button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;
 <div class="prompt">先说清业务风险，再说准备拿哪条证据。想好以后展开回答。</div>
 <details class="first"><summary>看主问答法与实操</summary><p class="note answer">把记住、取出、采用分开。新旧值都存在时，回答可能采用过期版本。</p>
 <h3>怎么验证</h3><p>对同一地址槽标出变更轮次，给出旧值与新值的别名及版本，分别检查召回和回答。</p><h3>可以引用的依据</h3><p>旧值与新值同时被召回不能直接宣布成功。要看时效、冲突处理和后续一致性。</p></details>
-<details class="follow"><summary>追问　为什么不直接读管理员的历史？</summary><p>会造成隐私风险和样本污染。用独立、授权、可清理的人工观测，真实跨会话另测。</p></details>
+<details class="follow"><summary>追问　为什么不直接读管理员的历史？</summary><p>会造成隐私风险和样本污染。用隔离的合成偏好，在独立会话中实测。更正或删除后检查旧运行的结果、事件与上下文。详见<a href="evaluation-51.html">第 51 阶段</a>。</p></details>
 <p class="row"><a href="evaluation-35.html">第 35 课</a><a href="verification/35-lab.txt">实验与审查</a><a href="#case22">本题链接</a></p>
 </article>
 <article id="case23" data-id="23" data-group="记忆与多模态">
@@ -430,7 +430,9 @@ function select(card){
 function move(n){select(pool[(pool.indexOf(active)+n+pool.length)%pool.length]);}
 function clearFilters(){by('search').value='';by('group').value='';by('wrong').checked=false;}
 function fromHash(){
- const target=cards.find(c=>'#'+c.id===location.hash);
+ // Older portal bookmarks used #22. Resolve those as well as canonical #case22.
+ const hash=location.hash.replace(/^#(\d+)$/, '#case$1');
+ const target=cards.find(c=>'#'+c.id===hash);
  if(target){clearFilters();render(target);by('practice').scrollIntoView();}else render(cards[0]);
 }
 document.querySelectorAll('a[href^="#case"]').forEach(a=>a.onclick=e=>{

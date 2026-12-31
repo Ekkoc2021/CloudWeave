@@ -33,13 +33,15 @@ async function check(browser) {
   });
   for (const href of links){
     const [file,id]=href.split('#');
-    assert.ok(['','guide.html','learn.html','quality-center.html'].includes(file));
+    assert.ok(['','guide.html','learn.html','quality-center.html','telecom-identity.html','operations-lab.html'].includes(file));
     if(file==='learn.html'&&!fs.existsSync(doc(file)) && process.env.CW_DRILL_STANDALONE==='1')continue;
     const source=fs.readFileSync(doc(file||'interview.html'),'utf8');
     if(id&&file!=='learn.html')assert.ok(source.includes('id="'+id+'"'),href);
   }
   assert.equal(await text('score'),'0 / 6');
-  for(const scenario of ['access','stream','gate']) {
+  const scenarios=await by('case').locator('option').evaluateAll(options=>options.map(item=>item.value));
+  assert.deepEqual(scenarios,['access','duty','stream','gate']);
+  for(const scenario of scenarios) {
     const follow=new Set();
     for(const path of [0,1]){
       await by('case').selectOption(scenario);
@@ -172,7 +174,7 @@ async function check(browser) {
     assert.equal(await by('business').inputValue(),'');
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS 3 branching interviews, timer, 2 valid orders, dependency errors, 3 incidents, 4 trade-offs, 2 capacity baselines, expression drill, deep links, 1440/960/390/320, offline');
+  console.log('PASS 4 branching interviews, timer, 2 valid orders, dependency errors, 3 incidents, 4 trade-offs, 2 capacity baselines, expression drill, deep links, 1440/960/390/320, offline');
 }
 
 (async()=>{

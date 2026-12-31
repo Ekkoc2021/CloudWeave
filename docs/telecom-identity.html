@@ -75,7 +75,7 @@ footer{margin-top:28px;font-size:14px}
 <article><h3>同名只是线索，要证明两边都是本人</h3>
 <p>给已有同名成员分配审批角色时先阻止进入。本人完成平台登录后，项目卡片「核验原审批身份」使用有效的同项目同名管理员成员密钥做一次证明。已在本机完成，不需要再次粘贴。</p>
 <p>绑定只记录项目内的复核人标识。角色的工单范围不得超过原对象授权。新票据仍是 REVIEWER，旧令牌仍为 ADMIN。两者对同一申请投票时使用相同复核人标识。</p></article></div>
-<aside class="warn"><b>离职检查需覆盖两条通道。</b> 停用密码账号或撤销项目授权不会注销原 API 密钥。原管理员令牌仍有项目管理能力，勿分发给坐席。需要彻底回收时还要在项目「访问权限」停用原成员或按用途轮换密钥。绑定后的审批权限依赖原成员仍启用且范围覆盖；旧密钥到期只影响该密钥的后续认证。</aside>
+<aside class="warn"><b>先分清回收范围。</b> 撤销某项目授权或暂停密码登录，旧成员密钥仍需单独检查。正式离职会回收已核验的个人密钥、相关委托并调整值班。无法证明归属的同名服务凭据需要人工盘点。原管理员令牌请勿分发给坐席。复核人授权依赖原成员保持启用且权限范围足够。详见<a href="operations-lab.html#retirement">离职影响与复核</a>。</aside>
 <details><summary>从哪个类开始读？</summary>
 <p>先看 <code>identity/ReviewerLinkApi</code> 的双凭据核验和版本条件更新，再看 <code>WorkspaceDirectory</code> 保存授权及票据失效、<code>WorkspaceAccess</code> 查询实际范围和 <code>Security</code> 的接口白名单。</p>
 <p>再读 <code>tool/InvocationStore.list</code>，先过滤应用与对象再取最近 100 条。<code>ToolApprovals.decide</code> 再校验项目、审批人、版本与已投票人。<code>InvocationFence</code> 在执行前重新解析凭据，核实有效票数和原始输入。双人策略仍须至少一位 OWNER，联合对象需 OWNER。</p></details>
@@ -95,18 +95,18 @@ footer{margin-top:28px;font-size:14px}
 <p>本机用 <code>scripts/telecom_accounts.py</code> 核对配置，<code>scripts/telecom_password_lab.cjs --check</code> 验证独立窗口。<code>--execute-synthetic</code> 会产生一笔真实模型费用，仅用于已授权的本机演练。默认打开窗口不自动提交或审批。证据见 <a href="verification/telecom-identity.json">验证摘要</a>。</p>
 <p>测试窗口由同一人操作，验证的是账号隔离。真实值班交接、企业目录停权、企业工单及生产并发需另验。</p></details>
 </section>
-<aside>后续进展　下一步看<a href="operations-lab.html">统一待办与跨班工单实训</a>。下列差距按当时版本保留。已验证个人密钥现在支持随正式离职一起回收，普通停用仍与密钥独立。</aside>
+<aside>本页复现第 69 阶段的三岗查单。第 70 阶段增加了接班复核人秦岚 <code>line-relief</code>。继续练习时由陈远交班，秦岚确认后再复核。见<a href="operations-lab.html">统一待办与跨班工单</a>。</aside>
 <section id="compare"><span class="num">06　/　开源项目对照</span><h2>把这套流程交给真实生产线，还差哪几步？</h2>
-<p>对照的是公开代码和文档中的具体能力。以下为建议优先级和验收条件，尚未作为新功能交付。开源组件替换之前需要核对许可证、数据边界与运维成本。</p>
+<p>前两项已完成本地演练，下面区分已验证的行为与企业试点仍需补交的证据。P1 和 P2 为后续建议。</p>
 <div class="grid">
-<article><h3><span class="tag">P0</span>人员离职与双通道回收</h3>
+<article><h3><span class="tag">P0 · 已演练</span>人员离职与双通道回收</h3>
 <p>现有 OIDC、LDAP、MFA、手动目录同步和账号停用。目录未返回的成员不会自动删除，密码停用与旧密钥撤销也是两件事。参考 <a href="https://github.com/open-webui/docs/blob/main/docs/features/authentication-access/auth/scim.mdx">Open WebUI 的 SCIM 用户和组同步</a>。</p>
-<p><b>先补</b>　列出个人账号、项目授权、关联成员、委托和独立服务账号。支持离职预览、一键停用人员凭据、差异复核。目录缺页不得批量停用。</p>
-<small>验收　模拟离职后，旧会话、票据和个人令牌均被拒绝，未关联的服务账号照常工作。重复事件不能二次变更。</small></article>
-<article><h3><span class="tag">P0</span>待审提醒、超时与交接班</h3>
-<p>现有待审、拒绝、过期、审计和工作流人工节点。工具待审仍需主动刷新。参考 <a href="https://docs.dify.ai/en/self-host/use-dify/nodes/human-input">Dify 人工输入</a> 与 <a href="https://github.com/langgenius/dify/blob/main/api/tasks/human_input_timeout_tasks.py">超时任务</a>。</p>
-<p><b>先补</b>　接入值班表，配置站内提醒、提前量和升级路径。通知仅带申请号和登录入口，打开后重查授权。用事务发件箱去重、重试和记录投递结果。</p>
-<small>验收　模拟当班人离线、重复投递和交班。过期不得自动放行，转派不能绕过对象权限或双签。</small></article>
+<p><b>已验证</b>　超级管理员先预览，核对回收依据和账号后提交。三次并发确认只有一次生效，原会话、项目票据、已关联个人密钥和委托不可用，无关服务仍可用。</p>
+<small>待验　企业目录的临时停用能否映射为永久离职。当前只实现 SCIM Users 子集，未开放组同步和自动复职。</small></article>
+<article><h3><span class="tag">P0 · 已演练</span>待审提醒、超时与交接班</h3>
+<p>站内待办覆盖工具调用、工作流人工节点和工具准入。支持催办、到期提醒和主备交班。参考 <a href="https://docs.dify.ai/en/self-host/use-dify/nodes/human-input">Dify 人工输入</a> 与 <a href="https://github.com/langgenius/dify/blob/main/api/tasks/human_input_timeout_tasks.py">超时任务</a>。</p>
+<p><b>已验证</b>　8 次并发催办仅一次成功。下一班确认前仍由原主值负责。交班和已读不增加票数，审批通过也不会触发查询。</p>
+<small>待验　企业通知网关的重复投递、身份映射和专职主备排班。本机只发站内消息。</small></article>
 <article><h3><span class="tag">P1</span>改权限前预演影响</h3>
 <p>已有权限预检、按项目授权、精确对象校验和自动回归。缺少管理员可维护、随角色版本执行的人员 × 动作 × 资源用例集。参考 <a href="https://openfga.dev/docs/modeling/testing">OpenFGA 的模型测试</a> 与 <a href="https://github.com/openfga/cli">CLI</a>。</p>
 <p><b>先补</b>　存储允许和拒绝样例，用现有 Java 授权逻辑计算变更前后差异。先复用 Actor 和审批校验，复杂跨组织委托出现后再评估外置权限引擎。</p>
@@ -125,7 +125,7 @@ footer{margin-top:28px;font-size:14px}
 <small>验收　把 001 换成 002 后只能走新一轮授权。旧申请无法触发新对象，重复提交仍只查一次。</small></article>
 </div></section>
 <section id="talk"><span class="num">07　/　面试复盘</span><h2>把技术决定讲成业务结果</h2>
-<article><p>“我们接入政企专线坐席时，原复核人持有项目管理员令牌。直接复制权限会让复核人同时能改应用，另建一个无关联账号又可能让同一个人投两票。我们保留旧 API，给网页单独设限定应用和工单的审批角色，用两边的有效凭据绑定复核人。提交、审批、执行分开计数。实测批准时外调为 0，坐席确认后才查 1 次。另一次测试在批准后撤权，调用被拦住。现阶段仍需把个人令牌纳入离职处置，并补齐交接班通知。”</p></article>
+<p>以下为合成演练示例。只阅读过记录时，请用「我从实验中看到」开头，亲自操作后再补自己的结果。</p><article><p>“我们接入政企专线坐席时，原复核人持有项目管理员令牌。直接复制权限会让复核人同时能改应用，另建一个无关联账号又可能让同一个人投两票。我们保留旧 API，给网页单独设限定应用和工单的审批角色，用两边的有效凭据绑定复核人。提交、审批、执行分开计数。实测批准时外调为 0，坐席确认后才查 1 次。另一次测试在批准后撤权，调用被拦住。后来在隔离环境验证了交班通知和已绑定个人令牌的离职回收，企业目录和外发网关还需联调。”</p></article>
 <details><summary>追问一　为什么不用部门直接授权？</summary>同部门有正式坐席和见习人员。人员归属变化不应直接扩大数据范围。用项目内角色约束资源，用审批限制某一次动作。</details>
 <details><summary>追问二　审批和最终业务成功有什么区别？</summary>审批只说明满足本次调用条件。还要验证运行状态、工具回执、引用是否匹配。将来接写接口还需独立幂等号、结果对账和补偿，不能把模型的文字当成成功凭证。</details>
 <details><summary>追问三　为什么不一开始就引入独立权限服务？</summary>当前主要是一个用户在一个项目内的一种角色，加精确资源范围。新增远程权限服务需处理额外往返、一致性和故障拒绝。先积累权限样例与实际组织关系，再用相同用例和负载比较。</details>

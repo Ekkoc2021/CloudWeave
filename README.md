@@ -2,10 +2,10 @@
 
 生产线共用的 Agent 与知识问答平台。管理员配置并发布，员工打开应用，业务后端通过 HTTP 和 SSE 调用。当前版本用于受控联调。
 
+- **第一次接触 Agent**　打开[Java 开发者学习门户](docs/learn.html)，选择离线推演、预览查单或首次部署。建议先跑 7 天路线，再练[面试追问](docs/interview.html)。本地双击 HTML 可离线使用。服务启用学习页后，从登录页进入或访问 `/learn/learn.html`。
 - **统一待办**　[跨班审批、通知与离职回收](docs/operations-lab.html)涵盖值班交接、催办、升级、外部消息网关、SCIM 子集与面试实训。
 - **政企专线实训**　用[账号密码登录、分权与独立审批](docs/telecom-identity.html)走完开通、查单、复核、执行、撤权，再对照原 API 和开源项目。
 - **部署者和管理员**　先看[首次安装与身份实训](docs/identity-lab.html)，再看[租户与项目授权](docs/identity-workspaces.html)和[企业单点登录](docs/identity-federation.html)。[部署检查](deploy/production/runbook.md) · [联调与复核](docs/verification/identity-review.txt)。
-- **第一次接触 Agent**　先打开[Java 开发者学习门户](docs/learn.html)，展开「第一次进控制台」，再用[运行号实训](docs/trace-lab.html)和[面试实训](docs/interview.html)练习。直接双击 HTML 可离线使用。启动服务后可从登录页进入，或访问 `/learn/learn.html`。
 - **想马上动手**　在隔离项目用配置管理账号点「生成专线演示草稿」，核对模型和授权后再决定是否发布。也可选「分步配置」自行绑定知识库、工具与审批。演示草稿只做信息梳理。发布后发送消息会消耗模型配额。
 - [Agent 学习与面试手册](docs/guide.html) 可离线阅读。按 [八个单元和 22 个主线章节](docs/guide.html#roadmap) 从一张工单学到模拟上线。章号保留用于查阅。
 - [生产线接入与自动化质量保障实训](docs/quality-center.html) 从区域授权、候选回归走到 SSE 续读，含 [方案对比](docs/quality-center.html#perf)、[一小时结果](docs/quality-center.html#load) 和 [复现与审查记录](docs/verification/quality-review.txt)。

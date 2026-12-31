@@ -15,7 +15,11 @@ const checkLink = href => {
   const [file,hash] = href.split('#');
   assert.match(file,/^[a-z0-9-]+\.html$/);
   assert.ok(existsSync(resolve(docs,file)),file);
-  if(hash)assert.ok(read(file).includes('id="'+hash+'"')||read(file).includes("id='"+hash+"'"),href);
+  if(hash){
+    assert.match(hash,/^[\w-]+$/);
+    // A data-id is not a fragment target. Exercise rendered links as well.
+    assert.ok(new RegExp('\\sid=["\\x27]'+hash+'["\\x27]').test(read(file)),href);
+  }
 };
 function sources(){
   const links=Array.from(read('trace-lab.html').matchAll(/([a-z]+\/[A-Za-z0-9]+\.java) → (\w+)/g));
@@ -60,6 +64,57 @@ async function practice(page,index){
   assert.ok(await page.isEnabled('#complete'));
   await page.click('#complete');
   assert.match(await page.innerText('#state'),/已完成/);
+}
+async function checkDestinations(browser){
+  const context=await browser.newContext({offline:true,viewport:{width:390,height:840}});
+  const portal=await context.newPage(), reader=await context.newPage(), errors=[];
+  for(const page of [portal,reader]){
+    page.setDefaultTimeout(3500);
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('request',req=>{if(!req.url().startsWith('file:'))errors.push(req.url());});
+  }
+  async function open(href){
+    checkLink(href);
+    const target=new URL(href,url);
+    await reader.goto(target.href);
+    if(target.hash){
+      const part=reader.locator(target.hash);
+      await part.waitFor({state:'visible'});
+      assert.equal(await part.count(),1,href);
+    }
+  }
+  try{
+    await portal.goto(url);
+    const first=await portal.locator('.start-here a').evaluateAll(links=>links.map(a=>a.getAttribute('href')));
+    assert.deepEqual(first,['trace-lab.html','telecom-identity.html#steps','identity-lab.html']);
+    for(const href of first)await open(href);
+    const scenarios=[22,5,26,13,33,14,19,7,31];
+    const extensions=[];
+    for(const [index,l] of lessons.entries()){
+      const day=index+1;
+      await portal.goto(url+'#career/'+day);
+      await portal.waitForFunction(t=>document.getElementById('topic').textContent===t,l.title);
+      const href=await portal.locator('#link').getAttribute('href');
+      assert.equal(href,l.href);
+      await open(href);
+      if(day>=31 && day<=39){
+        const card='case'+scenarios[day-31];
+        assert.equal(await reader.locator('article:visible').getAttribute('id'),card,href);
+        assert.equal(await reader.locator('#list [aria-current=true]').getAttribute('href'),'#'+card);
+      }
+      if(await portal.locator('#branch').isVisible()){
+        extensions.push(day);
+        await open(await portal.locator('#branch a').getAttribute('href'));
+      }
+    }
+    assert.deepEqual(extensions,[13,16,24,29,32,44]);
+    for(const n of scenarios){
+      await reader.goto(new URL('evaluation-scenarios.html#'+n,url).href);
+      await reader.locator('#case'+n).waitFor({state:'visible'});
+    }
+    assert.deepEqual(errors,[]);
+    console.log('PASS 3 start points, 45 rendered destinations, 6 follow-ups, 9 active scenarios and legacy bookmarks');
+  }finally{await context.close();}
 }
 async function verify(browser){
   const page=await browser.newPage({viewport:{width:1440,height:920}});
@@ -145,5 +200,5 @@ async function verify(browser){
 (async()=>{
   sources();
   const browser=await chromium.launch({headless:true,executablePath:process.env.CW_CHROME});
-  try{await verify(browser);}finally{await browser.close();}
+  try{await verify(browser);await checkDestinations(browser);}finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

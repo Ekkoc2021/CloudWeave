@@ -36,6 +36,9 @@ async function main(){
     for(const width of [1366,390,320]){
       await page.setViewportSize({width,height:860});
       await open('start');
+      const stages=await by('path').locator('a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))
+        .filter(file=>/^evaluation-[0-9]+[.]html$/.test(file)).sort());
+      assert.deepEqual(stages,Array.from({length:24},(_,k)=>'evaluation-'+(31+k)+'.html'));
       await by('response').selectOption({index:2});
       assert.match(await by('explain').innerText(),/超时|失败/);
       await by('role').selectOption('0.95');
