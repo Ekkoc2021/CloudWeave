@@ -7,9 +7,9 @@ import java.util.UUID;
 public final class Messages {
     private Messages() {}
 
-    public record Version(Subject subject, String key, UUID release, boolean admission) {
+    public record Version(Subject subject, String key, UUID release, boolean admission, String validator) {
         public Version(Subject subject, String key, UUID release) {
-            this(subject, key, release, false);
+            this(subject, key, release, false, null);
         }
     }
     public record Prepare(Subject subject, String key, long revision, Long deploymentVersion) {}

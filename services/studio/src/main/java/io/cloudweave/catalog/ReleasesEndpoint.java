@@ -17,9 +17,15 @@ public class ReleasesEndpoint {
                 return channel.serve(request, "studio.version", Set.of("runtime"), Messages.Version.class,
                         v -> {
                             var actor = v.subject().resolve(identities);
-                            return v.admission()
+                            var current = v.admission()
                                     ? catalog.availableVersion(actor, v.key(), v.release())
                                     : catalog.version(actor, v.key(), v.release());
+                            // Authorization precedes validation. A digest never grants access.
+                            if (current.id().equals(v.release()) && v.validator() != null
+                                    && v.validator().equals(ReleaseDigest.of(current.spec()))) {
+                                return new Catalog.Published(current.id(), null);
+                            }
+                            return current;
                         });
             }
         });

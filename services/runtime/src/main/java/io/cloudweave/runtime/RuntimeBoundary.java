@@ -14,6 +14,9 @@ public class RuntimeBoundary implements Worker.Boundary, RunStore.ReleaseReader 
             cluster = "failfast", check = false, retries = 0, timeout = 9000, url = "${cw.rpc.studio:}")
     private io.cloudweave.domain.v1.Releases releasesStub;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ReleaseSnapshots snapshots;
+
     private final Channel channel;
     private final IdentityClient identities;
     private final Admission admission;
@@ -38,8 +41,17 @@ public class RuntimeBoundary implements Worker.Boundary, RunStore.ReleaseReader 
 
     @Override
     public Catalog.Published fetch(Actor actor, String key, java.util.UUID id, boolean admission) {
-        var data = new Messages.Version(Subject.of(actor), key, id, admission);
-        return channel.read(releasesStub.version(channel.request("studio.version", data)), Catalog.Published.class);
+        var pin = snapshots == null || id == null ? null : snapshots.find(actor.project(), key, id);
+        String validator = pin == null ? null : ReleaseDigest.of(pin.spec());
+        var data = new Messages.Version(Subject.of(actor), key, id, admission, validator);
+        var approved = channel.read(releasesStub.version(channel.request("studio.version", data)), Catalog.Published.class);
+        if (id != null && !id.equals(approved.id())) throw Fault.missing();
+        if (approved.spec() == null) {
+            if (pin == null) throw Fault.missing();
+            return pin;
+        }
+        if (snapshots != null) snapshots.remember(actor.project(), key, approved);
+        return approved;
     }
 
     @Override

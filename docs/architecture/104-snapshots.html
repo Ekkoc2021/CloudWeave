@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 104 发布快照与实时权限</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f6fa;color:#172942;font:16px/1.8 system-ui,"Microsoft YaHei";margin:0}main{max-width:970px;margin:auto;padding:24px 16px}header,article,footer{border:1px solid #d7e2ed;background:white;padding:clamp(16px,3.5vw,36px);border-radius:20px;margin-bottom:15px}header{background:linear-gradient(130deg,#132b4a,#104d65);color:white}small{font:700 13px monospace;letter-spacing:.14em;color:#87e4dc}h1,h2,p{margin:0 0 .6em}h1{font-size:clamp(24px,4vw,34px);line-height:1.45;margin-top:12px}h2{font-size:20px}article p:last-child,header p{margin-bottom:0}ol{list-style:none;display:flex;gap:22px;padding:10px 0;margin:12px 0 22px}li{flex:1;background:#fff;border:1px solid #c9dce5;border-top:4px solid #168888;padding:14px;border-radius:14px;position:relative;min-width:0}li:not(:last-child):after{content:'→';position:absolute;right:-21px;top:33%;color:#107579;font-weight:800}b{display:block;color:#0c7173;margin-bottom:4px}li span{font-size:14px}summary{cursor:pointer;font-weight:bold;color:#14547a}details p{padding:12px;background:#ecf7f5;border-radius:12px}pre{padding:14px;background:#102743;color:#d2fff9;border-radius:10px;overflow:auto}code{font-size:.92em;overflow-wrap:anywhere}p{overflow-wrap:anywhere}a{color:#155e86}footer{font-size:14px}@media(max-width:670px){ol{flex-direction:column}li:not(:last-child):after{content:'↓';top:auto;bottom:-26px;right:50%}}@media print{details>*{display:block}header{background:white;color:#172942}article{break-inside:avoid}}
+</style><main>
+<header><small>CLOUDWEAVE / 104 · DUBBO</small><h1>发布快照与实时权限</h1><p>客服发布了专线助手 v2，昨天的会话仍然按 v1 回放。若今天成员离职，持有昨天的运行编号也无法再取回这段回答。</p></header>
+<ol aria-label="调用顺序"><li><b>Runtime 本地读</b><span>按项目、Agent、版本找快照</span></li><li><b>Studio 复核</b><span>校验调用服务、当前成员、版本可见性</span></li><li><b>摘要比对</b><span>一致时只回版本 ID，否则返回完整配置</span></li><li><b>执行或拒绝</b><span>校验版本，缺少凭据或内容冲突时拒绝</span></li></ol>
+<article><h2>从哪里看代码</h2><p>从 RunStore.read 和 page 入手。先限定 project、client、actor，并检查遗忘标志、引用可见性和工作流条件。RuntimeBoundary.fetch 只向 Studio 发送 Subject 和版本参数，Studio 重新解析当前成员。新建任务用 availableVersion，历史读取用 version。</p><p>ReleaseSnapshots 持久化不可变配置，ReleaseDigest 在序列化前排序映射键。命中时减少配置体传输，授权仍然逐次远程确认。键包含项目和版本，读取还要求 agent_key 相同。不会把成员权限和提问写到快照表。</p></article>
+<article><h2>为什么还要访问控制面</h2><p>成员权限、工具及知识可见性会变更。Studio 不可用时读取失败，不允许直接使用旧权限。当前方案未实现脱离控制面的自治执行。隐含代价包括额外的 RPC 延迟、Studio 依赖以及配置升级时的兼容校验。</p><p>相同版本首次并发回填使用 ON CONFLICT DO NOTHING，再按 jsonb 比对。发现同一个版本号对应不同内容就拒绝服务。需要核对发布迁移记录，禁止用覆盖写掩盖漂移。</p></article>
+<article><h2>验证与审查</h2><p>本机专用数据库验证 1 条快照、2 个回答片段，原序号回放成功。配置、API 交付、权限三组用例均通过，覆盖旧版绑定、流式游标、其他用户读拒绝和缩减授权后访问旧会话被阻止。</p><p>委派提交仍依赖 cw_agent 行锁，任务凭证绑定仍在创建事务内。消除读取联表没有解除这些事务依赖。</p><pre><code>python -B scripts/acceptance/online.py
+python -B scripts/api_delivery_check.py
+python -B scripts/access_check.py</code></pre></article>
+<article><h2>面试追问 · 先自己答再展开</h2><details><summary>缓存里有版本，如何避免授权过期？</summary><p>每次复核先于摘要比对。缓存命中仅减少正文传输，权限仍以本次判定为准。</p></details><details><summary>配置包含敏感信息怎么办？</summary><p>限制 Online 账号和快照读取权限，配置中只保存提供方引用。指令也可能包含业务秘密，备份、留存与导出按敏感配置管理。</p></details></article>
+<footer><a href="microservice-roadmap.html">回到迁移路线</a> · 合成本机环境 · 仅功能验证，不提供容量或可用性承诺</footer>
+</main></html>
