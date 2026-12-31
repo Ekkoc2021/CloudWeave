@@ -57,10 +57,14 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
 <div id="content"></div><footer id="foot"></footer><small>本地设计手册 · 图中箭头表示本节阅读或执行顺序。仅在本地跳转源码，不读取项目凭据。请在隔离项目练习。</small></main>
 <noscript>本地交互目录需要浏览器启用 JavaScript。</noscript>
 <script type="application/json" id="paths">{
+ "Actor.java": "server/src/main/java/io/cloudweave/identity/Actor.java",
+ "Admission.java": "server/src/main/java/io/cloudweave/governance/Admission.java",
  "AgentMode.java": "server/src/main/java/io/cloudweave/tool/AgentMode.java",
  "AgentSpec.java": "server/src/main/java/io/cloudweave/catalog/AgentSpec.java",
  "ArchiveRecall.java": "server/src/main/java/io/cloudweave/context/ArchiveRecall.java",
  "ArchiveRecallTest.java": "server/src/test/java/io/cloudweave/context/ArchiveRecallTest.java",
+ "AtomicBilling.java": "server/src/main/java/io/cloudweave/governance/AtomicBilling.java",
+ "Attempts.java": "server/src/main/java/io/cloudweave/resilience/Attempts.java",
  "CandidateQuery.java": "server/src/main/java/io/cloudweave/skill/CandidateQuery.java",
  "CandidateStore.java": "server/src/main/java/io/cloudweave/knowledge/CandidateStore.java",
  "Catalog.java": "server/src/main/java/io/cloudweave/catalog/Catalog.java",
@@ -76,11 +80,18 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "ContextWindowTest.java": "server/src/test/java/io/cloudweave/context/ContextWindowTest.java",
  "ContractSchema.java": "server/src/main/java/io/cloudweave/common/ContractSchema.java",
  "DashScopeReranker.java": "server/src/main/java/io/cloudweave/knowledge/DashScopeReranker.java",
+ "Delegations.java": "server/src/main/java/io/cloudweave/identity/Delegations.java",
  "DeploymentGuard.java": "server/src/main/java/io/cloudweave/catalog/DeploymentGuard.java",
  "DiscoveryPlan.java": "server/src/main/java/io/cloudweave/catalog/DiscoveryPlan.java",
  "DocumentApi.java": "server/src/main/java/io/cloudweave/knowledge/DocumentApi.java",
  "DocumentParser.java": "server/src/main/java/io/cloudweave/knowledge/DocumentParser.java",
+ "DutyLifecycle.java": "server/src/main/java/io/cloudweave/operations/DutyLifecycle.java",
+ "DutyRulesTest.java": "server/src/test/java/io/cloudweave/operations/DutyRulesTest.java",
+ "DutyService.java": "server/src/main/java/io/cloudweave/operations/DutyService.java",
+ "DutyStore.java": "server/src/main/java/io/cloudweave/operations/DutyStore.java",
  "EnterpriseSettings.java": "server/src/main/java/io/cloudweave/tool/EnterpriseSettings.java",
+ "EnterpriseTokens.java": "server/src/main/java/io/cloudweave/identity/EnterpriseTokens.java",
+ "EnterpriseTokensTest.java": "server/src/test/java/io/cloudweave/identity/EnterpriseTokensTest.java",
  "EnterpriseToolsTest.java": "server/src/test/java/io/cloudweave/tool/EnterpriseToolsTest.java",
  "EvidenceGate.java": "server/src/main/java/io/cloudweave/knowledge/EvidenceGate.java",
  "EvidenceGateTest.java": "server/src/test/java/io/cloudweave/knowledge/EvidenceGateTest.java",
@@ -88,11 +99,20 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "Execution.java": "server/src/main/java/io/cloudweave/runtime/Execution.java",
  "ExecutionMode.java": "server/src/main/java/io/cloudweave/runtime/ExecutionMode.java",
  "Experience.java": "server/src/main/java/io/cloudweave/skill/Experience.java",
+ "FederationBindingsTest.java": "server/src/test/java/io/cloudweave/identity/FederationBindingsTest.java",
+ "FederationFlows.java": "server/src/main/java/io/cloudweave/identity/FederationFlows.java",
+ "FederationFlowsTest.java": "server/src/test/java/io/cloudweave/identity/FederationFlowsTest.java",
+ "FederationLdap.java": "server/src/main/java/io/cloudweave/identity/FederationLdap.java",
+ "FederationOidc.java": "server/src/main/java/io/cloudweave/identity/FederationOidc.java",
  "GraphRunner.java": "server/src/main/java/io/cloudweave/runtime/GraphRunner.java",
  "HttpAttempt.java": "server/src/main/java/io/cloudweave/tool/HttpAttempt.java",
  "HttpToolApi.java": "server/src/main/java/io/cloudweave/tool/HttpToolApi.java",
  "HttpTools.java": "server/src/main/java/io/cloudweave/tool/HttpTools.java",
  "HttpTransportTest.java": "server/src/test/java/io/cloudweave/tool/HttpTransportTest.java",
+ "Identities.java": "server/src/main/java/io/cloudweave/identity/Identities.java",
+ "InboxApi.java": "server/src/main/java/io/cloudweave/operations/InboxApi.java",
+ "InboxStore.java": "server/src/main/java/io/cloudweave/operations/InboxStore.java",
+ "InboxWorker.java": "server/src/main/java/io/cloudweave/operations/InboxWorker.java",
  "InferenceMeter.java": "server/src/main/java/io/cloudweave/governance/InferenceMeter.java",
  "IngestQueue.java": "server/src/main/java/io/cloudweave/knowledge/IngestQueue.java",
  "Invocation.java": "server/src/main/java/io/cloudweave/tool/Invocation.java",
@@ -101,30 +121,56 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "InvocationStore.java": "server/src/main/java/io/cloudweave/tool/InvocationStore.java",
  "InvocationTest.java": "server/src/test/java/io/cloudweave/tool/InvocationTest.java",
  "JointAccess.java": "server/src/main/java/io/cloudweave/tool/JointAccess.java",
+ "JointAccessTest.java": "server/src/test/java/io/cloudweave/tool/JointAccessTest.java",
  "Knowledge.java": "server/src/main/java/io/cloudweave/knowledge/Knowledge.java",
  "KnowledgeApi.java": "server/src/main/java/io/cloudweave/knowledge/KnowledgeApi.java",
  "KnowledgeTest.java": "server/src/test/java/io/cloudweave/knowledge/KnowledgeTest.java",
  "LearningTest.java": "server/src/test/java/io/cloudweave/skill/LearningTest.java",
+ "Ledger.java": "server/src/main/java/io/cloudweave/governance/Ledger.java",
+ "LedgerTest.java": "server/src/test/java/io/cloudweave/governance/LedgerTest.java",
+ "LoginAccounts.java": "server/src/main/java/io/cloudweave/identity/LoginAccounts.java",
+ "LoginActions.java": "server/src/main/java/io/cloudweave/identity/LoginActions.java",
+ "LoginManager.java": "server/src/main/java/io/cloudweave/identity/LoginManager.java",
+ "LoginSessions.java": "server/src/main/java/io/cloudweave/identity/LoginSessions.java",
  "McpApi.java": "server/src/main/java/io/cloudweave/tool/McpApi.java",
  "McpContracts.java": "server/src/main/java/io/cloudweave/tool/McpContracts.java",
  "McpContractsTest.java": "server/src/test/java/io/cloudweave/tool/McpContractsTest.java",
  "McpDirectory.java": "server/src/main/java/io/cloudweave/tool/McpDirectory.java",
+ "MemberDirectory.java": "server/src/main/java/io/cloudweave/identity/MemberDirectory.java",
+ "MemberDirectoryTest.java": "server/src/test/java/io/cloudweave/identity/MemberDirectoryTest.java",
+ "Memberships.java": "server/src/main/java/io/cloudweave/identity/Memberships.java",
  "MemoryGateTest.java": "server/src/test/java/io/cloudweave/context/MemoryGateTest.java",
  "MemoryGuard.java": "server/src/main/java/io/cloudweave/context/MemoryGuard.java",
  "MemoryLifecycleModuleTest.java": "server/src/test/java/io/cloudweave/evaluation/MemoryLifecycleModuleTest.java",
+ "MessageApi.java": "server/src/main/java/io/cloudweave/notification/MessageApi.java",
  "ModelDirectory.java": "server/src/main/java/io/cloudweave/model/ModelDirectory.java",
  "ModelDirectoryTest.java": "server/src/test/java/io/cloudweave/model/ModelDirectoryTest.java",
  "ModelPort.java": "server/src/main/java/io/cloudweave/model/ModelPort.java",
  "ModelProfile.java": "server/src/main/java/io/cloudweave/model/ModelProfile.java",
+ "NotificationGateway.java": "server/src/main/java/io/cloudweave/notification/NotificationGateway.java",
+ "NotificationGatewayTest.java": "server/src/test/java/io/cloudweave/notification/NotificationGatewayTest.java",
+ "NotificationOutbox.java": "server/src/main/java/io/cloudweave/notification/NotificationOutbox.java",
+ "NotificationStoreTest.java": "server/src/test/java/io/cloudweave/notification/NotificationStoreTest.java",
+ "Notifications.java": "server/src/main/java/io/cloudweave/notification/Notifications.java",
+ "Offboarding.java": "server/src/main/java/io/cloudweave/identity/Offboarding.java",
+ "OffboardingApi.java": "server/src/main/java/io/cloudweave/identity/OffboardingApi.java",
+ "OffboardingTest.java": "server/src/test/java/io/cloudweave/identity/OffboardingTest.java",
  "OpenApiTools.java": "server/src/main/java/io/cloudweave/tool/OpenApiTools.java",
  "PersonalEntries.java": "server/src/main/java/io/cloudweave/context/PersonalEntries.java",
  "PersonalMemory.java": "server/src/main/java/io/cloudweave/context/PersonalMemory.java",
  "PersonalRecall.java": "server/src/main/java/io/cloudweave/context/PersonalRecall.java",
  "PlatformTest.java": "server/src/test/java/io/cloudweave/PlatformTest.java",
+ "PolicyTest.java": "server/src/test/java/io/cloudweave/model/PolicyTest.java",
+ "ProjectRules.java": "server/src/main/java/io/cloudweave/governance/ProjectRules.java",
+ "ProviderErrors.java": "server/src/main/java/io/cloudweave/model/ProviderErrors.java",
  "PublishedSpecs.java": "server/src/main/java/io/cloudweave/catalog/PublishedSpecs.java",
+ "Quota.java": "server/src/main/java/io/cloudweave/governance/Quota.java",
+ "QuotaWindows.java": "server/src/main/java/io/cloudweave/governance/QuotaWindows.java",
+ "QuotaWindowsTest.java": "server/src/test/java/io/cloudweave/governance/QuotaWindowsTest.java",
  "RagMode.java": "server/src/main/java/io/cloudweave/knowledge/RagMode.java",
  "Ranking.java": "server/src/main/java/io/cloudweave/knowledge/Ranking.java",
  "ReadOnlyMcp.java": "server/src/main/java/io/cloudweave/tool/ReadOnlyMcp.java",
+ "RecipientGate.java": "server/src/main/java/io/cloudweave/notification/RecipientGate.java",
  "Registry.java": "server/src/main/java/io/cloudweave/registry/Registry.java",
  "RegressionGate.java": "server/src/main/java/io/cloudweave/evaluation/RegressionGate.java",
  "ReleasePolicy.java": "server/src/main/java/io/cloudweave/catalog/ReleasePolicy.java",
@@ -134,9 +180,14 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "RetrievalEngine.java": "server/src/main/java/io/cloudweave/knowledge/RetrievalEngine.java",
  "RetrievalProfile.java": "server/src/main/java/io/cloudweave/knowledge/RetrievalProfile.java",
  "RetrievalTest.java": "server/src/test/java/io/cloudweave/knowledge/RetrievalTest.java",
+ "ReviewerLinkApi.java": "server/src/main/java/io/cloudweave/identity/ReviewerLinkApi.java",
+ "ReviewerRoleTest.java": "server/src/test/java/io/cloudweave/identity/ReviewerRoleTest.java",
+ "Rights.java": "server/src/main/java/io/cloudweave/identity/Rights.java",
  "Run.java": "server/src/main/java/io/cloudweave/runtime/Run.java",
  "RunApi.java": "server/src/main/java/io/cloudweave/runtime/RunApi.java",
  "RunStore.java": "server/src/main/java/io/cloudweave/runtime/RunStore.java",
+ "ScimApi.java": "server/src/main/java/io/cloudweave/identity/ScimApi.java",
+ "ScimSecurity.java": "server/src/main/java/io/cloudweave/identity/ScimSecurity.java",
  "SemanticRouter.java": "server/src/main/java/io/cloudweave/skill/SemanticRouter.java",
  "SemanticRouterTest.java": "server/src/test/java/io/cloudweave/skill/SemanticRouterTest.java",
  "SessionMemory.java": "server/src/main/java/io/cloudweave/context/SessionMemory.java",
@@ -153,6 +204,7 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "SpringModels.java": "server/src/main/java/io/cloudweave/model/SpringModels.java",
  "SqlContext.java": "server/src/main/java/io/cloudweave/context/SqlContext.java",
  "StudioSpec.java": "server/src/main/java/io/cloudweave/catalog/StudioSpec.java",
+ "TaskNotices.java": "server/src/main/java/io/cloudweave/operations/TaskNotices.java",
  "TextIndex.java": "server/src/main/java/io/cloudweave/knowledge/TextIndex.java",
  "ThinkingChatTest.java": "server/src/test/java/io/cloudweave/model/ThinkingChatTest.java",
  "ToolApprovalApi.java": "server/src/main/java/io/cloudweave/tool/ToolApprovalApi.java",
@@ -160,7 +212,12 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "ToolCallbacks.java": "server/src/main/java/io/cloudweave/tool/ToolCallbacks.java",
  "ToolCatalog.java": "server/src/main/java/io/cloudweave/tool/ToolCatalog.java",
  "ToolDispatch.java": "server/src/main/java/io/cloudweave/tool/ToolDispatch.java",
+ "WindowAudit.java": "server/src/main/java/io/cloudweave/governance/WindowAudit.java",
  "Worker.java": "server/src/main/java/io/cloudweave/runtime/Worker.java",
+ "WorkspaceAccess.java": "server/src/main/java/io/cloudweave/identity/WorkspaceAccess.java",
+ "WorkspaceDirectory.java": "server/src/main/java/io/cloudweave/identity/WorkspaceDirectory.java",
+ "WorkspaceDirectoryTest.java": "server/src/test/java/io/cloudweave/identity/WorkspaceDirectoryTest.java",
+ "cw_account": "server/src/main/resources/db/migration/V35__console_login.sql",
  "cw_admission": "server/src/main/resources/db/migration/V10__governance.sql",
  "cw_agent": "server/src/main/resources/db/migration/V1__catalog.sql",
  "cw_agent_regression": "server/src/main/resources/db/migration/V34__agent_regression.sql",
@@ -168,19 +225,35 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "cw_audit": "server/src/main/resources/db/migration/V1__catalog.sql",
  "cw_breaker": "server/src/main/resources/db/migration/V5__resilience.sql",
  "cw_chunk": "server/src/main/resources/db/migration/V3__knowledge.sql",
+ "cw_console_ticket": "server/src/main/resources/db/migration/V35__console_login.sql",
+ "cw_conversation": "server/src/main/resources/db/migration/V2__runs.sql",
+ "cw_daily_cost": "server/src/main/resources/db/migration/V10__governance.sql",
+ "cw_delegation": "server/src/main/resources/db/migration/V6__project_access.sql",
  "cw_deployment": "server/src/main/resources/db/migration/V31__deployment_guard.sql",
+ "cw_duty_log": "server/src/main/resources/db/migration/V40__operations_inbox.sql",
+ "cw_duty_policy": "server/src/main/resources/db/migration/V40__operations_inbox.sql",
  "cw_event": "server/src/main/resources/db/migration/V2__runs.sql",
  "cw_flow": "server/src/main/resources/db/migration/V12__workflows.sql",
  "cw_flow_point": "server/src/main/resources/db/migration/V12__workflows.sql",
+ "cw_identity_log": "server/src/main/resources/db/migration/V35__console_login.sql",
+ "cw_inbox_task": "server/src/main/resources/db/migration/V40__operations_inbox.sql",
  "cw_ingest": "server/src/main/resources/db/migration/V8__retrieval.sql",
  "cw_invocation": "server/src/main/resources/db/migration/V33__tool_approval.sql",
  "cw_invocation_policy": "server/src/main/resources/db/migration/V33__tool_approval.sql",
+ "cw_invocation_policy_history": "server/src/main/resources/db/migration/V33__tool_approval.sql",
  "cw_invocation_use": "server/src/main/resources/db/migration/V33__tool_approval.sql",
  "cw_invocation_vote": "server/src/main/resources/db/migration/V33__tool_approval.sql",
  "cw_kb": "server/src/main/resources/db/migration/V3__knowledge.sql",
+ "cw_login_session": "server/src/main/resources/db/migration/V35__console_login.sql",
  "cw_mcp_decision": "server/src/main/resources/db/migration/V7__mcp_registration.sql",
  "cw_mcp_registration": "server/src/main/resources/db/migration/V7__mcp_registration.sql",
+ "cw_member": "server/src/main/resources/db/migration/V6__project_access.sql",
+ "cw_notification": "server/src/main/resources/db/migration/V39__notification_outbox.sql",
+ "cw_offboarding": "server/src/main/resources/db/migration/V38__person_lifecycle.sql",
+ "cw_oidc_flow": "server/src/main/resources/db/migration/V35__console_login.sql",
+ "cw_personal_key": "server/src/main/resources/db/migration/V38__person_lifecycle.sql",
  "cw_personal_memory": "server/src/main/resources/db/migration/V16__personal_memory.sql",
+ "cw_quota_second": "server/src/main/resources/db/migration/V18__quota_windows.sql",
  "cw_release": "server/src/main/resources/db/migration/V1__catalog.sql",
  "cw_resource": "server/src/main/resources/db/migration/V4__registry.sql",
  "cw_resource_version": "server/src/main/resources/db/migration/V4__registry.sql",
@@ -190,6 +263,10 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "cw_skill_feedback": "server/src/main/resources/db/migration/V22__skill_quality.sql",
  "cw_skill_review": "server/src/main/resources/db/migration/V20__experience.sql",
  "cw_skill_vote": "server/src/main/resources/db/migration/V22__skill_quality.sql",
+ "cw_space_grant": "server/src/main/resources/db/migration/V36__workspaces.sql",
+ "cw_space_project": "server/src/main/resources/db/migration/V36__workspaces.sql",
+ "cw_space_role": "server/src/main/resources/db/migration/V36__workspaces.sql",
+ "cw_space_tenant": "server/src/main/resources/db/migration/V36__workspaces.sql",
  "cw_usage": "server/src/main/resources/db/migration/V10__governance.sql",
  "cw_viking_cleanup": "server/src/main/resources/db/migration/V9__memory.sql"
 }</script>
@@ -2580,6 +2657,1354 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  ]
 }
 </script>
+<script type="application/json" data-stage>
+{
+ "no": 78,
+ "title": "身份、审批与治理",
+ "items": [
+  {
+   "id": "enterprise-login",
+   "title": "企业开通与登录分两步，先认人再发会话",
+   "lead": "工单坐席小林能在企业门户登录，为什么在平台还看到未绑定？先分清三个动作。目录开通建立本地账号，登录证明来访者身份，项目授权决定他可以查哪些工单。前两个动作都不会替他新增项目权限。",
+   "flow": [
+    [
+     "开通账号",
+     "SCIM 写入签发方与稳定标识，或同步 LDAP"
+    ],
+    [
+     "启动登录",
+     "保存五分钟有效的一次性验证记录"
+    ],
+    [
+     "核验回调",
+     "原浏览器匹配后原子取走凭据，再换令牌"
+    ],
+    [
+     "查找账号",
+     "按来源和稳定标识锁定本地账号"
+    ],
+    [
+     "签发会话",
+     "校验账号状态与动态码，写会话和登录记录"
+    ],
+    [
+     "进入项目",
+     "完成改密与必要的验证器绑定后申请票据"
+    ]
+   ],
+   "blocks": [
+    [
+     "目录推送的边界",
+     "SCIM 是企业目录向应用同步账号的协议。ScimSecurity.provision 单独保护 /identity/scim/v2/**，只认独立配置的目录令牌。未配置令牌与签发方时入口不会接受凭据。启用 OIDC 时两边签发方须一致。安装初始化完成后，POST /identity/scim/v2/Users 只接受普通启用账号。把 externalId 填为该签发方稳定的 sub，即用户标识，别填显示名。ScimApi.create 在同一事务写 cw_account 和 SCIM_CREATE 日志。重复用户名或绑定冲突返回 409，调用方可按 externalId 等值查回。"
+    ],
+    [
+     "两条企业认证路径",
+     "OIDC 是基于令牌的身份认证协议。FederationOidc.begin 生成请求状态 state、随机数 nonce 和授权码校验材料。回调校验签名、签发方、受众、有效期、nonce 等，再由 Federation.subject 将签发方与区分大小写的 sub 组合为本地查找键。LDAP 是目录访问协议，FederationLdap.login 先用只读账号查目录，再用返回的完整目录名和本人密码登录，重读稳定属性，防止同名目录项被重建后认错人。"
+    ],
+    [
+     "为何单独开一个事务",
+     "FederationFlows.issue 把 state 和浏览器绑定值的摘要写入 cw_oidc_flow。consume 以两个摘要和未过期为条件执行 DELETE RETURNING，只有成功删除行的请求拿到校验材料。两台服务同时回调只能成功一次。REQUIRES_NEW 让这次消费独立提交，后续换令牌或本地验证失败都要重新发起登录。错误浏览器条件不匹配，不会消耗原记录。"
+    ],
+    [
+     "本地账号才决定能否继续",
+     "LoginApi.mapped 在事务里调用 LoginManager.federated，按 oidc_subject 或 ldap_subject 加行锁。找不到时返回 Unbound 并记录 UNBOUND。已有账号必须启用，已绑定多因素认证（MFA）的用户还需通过动态码校验并推进 mfa_step。LoginSessions.issue 只落令牌摘要。必须改密或强制绑定验证器尚未完成时，会话只有补办权限。"
+    ],
+    [
+     "同步时别把组织变化当作撤权",
+     "管理员调用 /identity/admin/sync 时，LoginAccounts.sync 用 ldap_subject 找原账号，匹配后只改部门和显示名。新增时用户名冲突会跳过，离职账号不更新。这段循环没有按目录缺席名单停用人员，也没有写项目授权。参考资料提出在入口识别身份，排障时还要查本地绑定与会话状态。"
+    ]
+   ],
+   "table": [
+    [
+     "现场现象",
+     "先核对",
+     "预期结果"
+    ],
+    [
+     "目录推送带 superAdmin",
+     "ScimApi 允许的字段",
+     "400，不能通过同步提权"
+    ],
+    [
+     "同名但稳定标识不同",
+     "联邦来源与主体绑定",
+     "未绑定，不接管旧账号"
+    ],
+    [
+     "回调重复提交",
+     "cw_oidc_flow 是否已被消费",
+     "后来的请求被拒绝"
+    ],
+    [
+     "登录成功仍无法进项目",
+     "mustChangePassword、mustEnroll、项目授权",
+     "补齐前置条件再申请票据"
+    ]
+   ],
+   "source": [
+    "ScimSecurity.java#provision",
+    "ScimApi.java#create",
+    "FederationOidc.java#callback",
+    "FederationFlows.java#consume",
+    "FederationLdap.java#login",
+    "LoginAccounts.java#sync",
+    "LoginManager.java#federated",
+    "LoginSessions.java#issue",
+    "FederationFlowsTest.java",
+    "FederationBindingsTest.java"
+   ],
+   "tables": [
+    "cw_account",
+    "cw_identity_log",
+    "cw_oidc_flow",
+    "cw_login_session"
+   ],
+   "refs": [
+    "第-2-章-·-多租户隔离.md",
+    "第-3-章-·-权限体系.md"
+   ],
+   "lab": [
+    "在 server 目录运行 mvn \"-Dtest=FederationTest,FederationLdapTest,OffboardingTest\" test。接入独立测试库并设置 CW_DB_TEST=true 后，再运行 FederationFlowsTest 和 FederationBindingsTest。用不同浏览器绑定值、同一浏览器并发回调和目录调部门三个场景对照。",
+    "错误绑定不消耗原记录，两个正确并发回调只有一个取得凭据。后续登录回滚不能复用 state。调部门后原账号仍可识别，项目授权数不增加。检查测试报告中的跳过数，未启用数据库的用例不能算通过。"
+   ],
+   "ask": [
+    "为什么不能在企业认证成功时按同名账号自动登录？",
+    "用户名会被回收，也可能跨签发方重复。用来源限定的稳定标识匹配，再查本地启用状态和 MFA。代价是需要显式开通或绑定，并处理未绑定用户的引导。"
+   ]
+  },
+  {
+   "id": "project-actor",
+   "title": "租户、项目、角色和对象如何变成一次授权",
+   "lead": "小林在甲项目可以查 WO-21，在乙项目也有账号。两个窗口能否共用一张凭据？看服务端生成的 Actor。这个 Java 记录包含项目、授权标识、用户、角色、资源集合和有效期，业务代码据此判断每一次访问。",
+   "flow": [
+    [
+     "选择项目",
+     "控制台会话调用 /identity/enter"
+    ],
+    [
+     "取得票据",
+     "按会话与项目写入或轮换令牌摘要"
+    ],
+    [
+     "恢复身份",
+     "联查租户、项目、授权、角色和会话"
+    ],
+    [
+     "生成 Actor",
+     "确定项目、用户、客户端和精确权限集合"
+    ],
+    [
+     "判断动作",
+     "逐项检查应用、文档与业务对象"
+    ],
+    [
+     "后台再查",
+     "原授权过期、撤回或换代就停止使用"
+    ]
+   ],
+   "blocks": [
+    [
+     "隔离键怎样落到数据库",
+     "参考资料用 tenantId 串联资源。V36 的 cw_space_project 以 project 为全局唯一主键，tenant 指向上层组织。租户适合整体启停，运行数据按项目隔离。RunStore.admit 复用会话时同时匹配会话编号、project、client、actor 和 agent_key。外部请求不能靠在问题里写另一个项目名切换权限。"
+    ],
+    [
+     "两种令牌的有效范围",
+     "控制台会话 cw8_s_ 用于身份管理，Identities.authenticate 拒绝把它用于项目调用。LoginSessions.enter 先验证就绪状态，再由 WorkspaceAccess.actor 校验授权。写事务给租户与项目行加共享锁，等待后再读授权。同一会话重复进入同一项目只替换 token_hash，保留票据编号和 w. 开头的 client。旧令牌失效，服务端用编号定位的授权范围仍在。"
+    ],
+    [
+     "每次访问如何找到当前角色",
+     "WorkspaceAccess.resolveTicket 用一条查询联查票据、会话、账号、项目、租户和授权，检查到期、改密及强制 MFA 等条件。平台超级管理员在启用的项目中映射为 OWNER。普通账号需要有效授权。WorkspaceDirectory.save 以版本号更新角色或授权，删除受影响的项目票据。旧请求需要重新进入项目，后台通过 Identities.resolve 也找不到已删除的票据。"
+    ],
+    [
+     "资源权限细到哪一层",
+     "Rights 将授权分成应用、知识库/文档、工具/对象三组。Actor.canReadDocument 先看库，再看具体文档，管理员及获准读库的 BOOTSTRAP 配置身份有整库范围。canCall 对普通业务对象按工具名和对象值精确比较。current_date 有单独规则。角色编辑不允许自定义 OWNER，REVIEWER 还必须列出应用与普通工具对象，文档和带维度对象均不允许。"
+    ],
+    [
+     "兼容路径需要单独检查",
+     "旧集成可能缺少工作区目录行。WorkspaceAccess.requireEnabled 对已登记且租户或项目停用的项目明确拒绝，缺少目录行本身不会触发该拒绝。控制台票据走更严格的联表查询。上线核对项目清单时，应把存量服务配置与目录记录对齐。"
+    ]
+   ],
+   "table": [
+    [
+     "身份",
+     "可以做什么",
+     "容易误判的边界"
+    ],
+    [
+     "OWNER",
+     "管理项目并通过工具对象检查",
+     "仍受工具禁用规则和自审限制"
+    ],
+    [
+     "ADMIN",
+     "管理项目，使用应用并读库",
+     "业务工具仍需具体对象权限"
+    ],
+    [
+     "DEVELOPER / VIEWER",
+     "按集合运行应用和读取文档",
+     "仅开发者能编辑获授权的应用"
+    ],
+    [
+     "REVIEWER",
+     "在控制台复核指定应用和工具对象",
+     "不能运行应用、读库或调用工具"
+    ]
+   ],
+   "source": [
+    "LoginSessions.java#enter",
+    "Identities.java#authenticate",
+    "WorkspaceAccess.java#resolveTicket",
+    "WorkspaceDirectory.java#save",
+    "Rights.java#check",
+    "Actor.java#canCall",
+    "Actor.java#canReadDocument",
+    "RunStore.java#admit",
+    "WorkspaceDirectoryTest.java",
+    "ReviewerRoleTest.java"
+   ],
+   "tables": [
+    "cw_space_tenant",
+    "cw_space_project",
+    "cw_space_grant",
+    "cw_space_role",
+    "cw_login_session",
+    "cw_console_ticket",
+    "cw_conversation"
+   ],
+   "refs": [
+    "第-2-章-·-多租户隔离.md",
+    "第-3-章-·-权限体系.md",
+    "ext08-评测系统生产化部署.md"
+   ],
+   "lab": [
+    "运行 WorkspaceDirectoryTest 与 ReviewerRoleTest。再在隔离环境给一个开发者授权应用 support、文档 kb/guide 和 lookup/WO-21。用同一会话两次进入项目，记录票据编号与摘要是否变化，再修改角色。",
+    "第一次轮换后编号不变、摘要改变，旧凭据不可继续调用。lookup/WO-22 与 kb/other 不在集合中。角色更新后原票据行消失，重新进入只能获得新范围。"
+   ],
+   "ask": [
+    "已经有角色判断，为什么还要给文档和工单单独授权？",
+    "角色说明允许执行哪类动作，资源集合说明允许作用于哪些对象。把两者分开可以让项目管理员管理配置而无法随意查询所有业务数据。代价是每次调用与后台恢复都须核对当前范围。"
+   ]
+  },
+  {
+   "id": "member-delegation",
+   "title": "服务凭据、企业令牌与临时委托如何收窄权限",
+   "lead": "小林要让批处理程序代查一组工单。直接交出日常凭据会让程序继承过多权限。先找出调用者对应的项目成员，再用有期限的委托限制应用、文档与工具对象。",
+   "flow": [
+    [
+     "识别入口",
+     "按令牌类型进入配置、成员或企业校验"
+    ],
+    [
+     "还原成员",
+     "企业令牌按项目、客户端与主体精确匹配"
+    ],
+    [
+     "冻结授权版本",
+     "成员的 scope_id 决定 m. 客户端标识"
+    ],
+    [
+     "创建委托",
+     "子权限是父权限子集，保存父授权版本"
+    ],
+    [
+     "执行时复核",
+     "查到期、撤销、父版本及资源覆盖关系"
+    ],
+    [
+     "绑定任务",
+     "指定发布版的委托在准入事务内绑定运行"
+    ]
+   ],
+   "blocks": [
+    [
+     "控制台单点登录和程序访问走两条路",
+     "企业程序可提交签名访问令牌 JWT。EnterpriseTokens.verify 以固定公钥、签发方、受众和有效期完成校验，只提取 project、client_id、sub、过期时间。MemberDirectory.enterprise 要求前三项精确命中同一个 ENTERPRISE 成员。令牌里声称的管理员角色无法覆盖本地 profile。静态服务凭据则走 Access.authenticate，它的身份来自部署配置。"
+    ],
+    [
+     "为什么 client 不是设备编号",
+     "成员密钥 cw8_m_ 按摘要查 cw_member 并检查数据库时间。成员身份使用 m. 加 scope_id，代表本次授权版本。Memberships.save 修改成员时换 scope_id 并清掉旧凭据，rotate 轮换时也换代。后台保存的旧 client 无法匹配新授权，即使用户名相同且重新启用，旧队列任务也不能沿用新权限。"
+    ],
+    [
+     "委托如何保证逐层收窄",
+     "Delegations.issue 只接受一个应用，验证子权限后给父成员加共享锁并复查身份，过期时间不得晚于父凭据。singleRun 开启时还会锁定当前生效的发布版。临时凭据 cw8_d_ 对应 cw_delegation。MemberDirectory.delegated 联查父成员及 parent_scope，要求未过期、未撤销，父成员有效且允许委托，并用 Rights.covers 逐组检查子集。生成的身份固定为 VIEWER 和 DELEGATED，不可继续转授，沿用父成员的并发上限。InboxApi.check 还显式拒绝委托身份访问待办。"
+    ],
+    [
+     "普通委托与任务委托",
+     "RunStore.admit 在写入新运行后按委托编号、成员、项目、有效期与撤销状态条件更新。指定 task_release 的委托还需发布版匹配且 bound_run 为空。两个不同幂等键争用时，无法绑定的一方回滚新运行和准入记录。未指定 task_release 时 bound_run 保持空值，不能把所有短期委托都理解为一次性凭据。"
+    ]
+   ],
+   "table": [
+    [
+     "来访方式",
+     "本地依据",
+     "失效信号"
+    ],
+    [
+     "企业程序 JWT",
+     "签名校验后匹配 ENTERPRISE 成员",
+     "过期、映射不符或本地成员停用"
+    ],
+    [
+     "成员密钥",
+     "密钥摘要、scope_id 与 valid_until",
+     "换代、撤销或到期"
+    ],
+    [
+     "临时委托",
+     "父 scope、子集及有效期",
+     "父授权换代或委托撤销"
+    ],
+    [
+     "控制台项目票据",
+     "票据行加实时授权",
+     "账号、会话或项目访问失效"
+    ]
+   ],
+   "source": [
+    "Identities.java#resolve",
+    "EnterpriseTokens.java#verify",
+    "MemberDirectory.java#enterprise",
+    "MemberDirectory.java#delegated",
+    "Memberships.java#rotate",
+    "Delegations.java#issue",
+    "RunStore.java#admit",
+    "EnterpriseTokensTest.java",
+    "MemberDirectoryTest.java"
+   ],
+   "tables": [
+    "cw_member",
+    "cw_delegation",
+    "cw_run",
+    "cw_admission"
+   ],
+   "refs": [
+    "第-3-章-·-权限体系.md",
+    "第-2-章-·-多租户隔离.md"
+   ],
+   "lab": [
+    "先读 EnterpriseTokensTest 的签名样本，再在 CW_DB_TEST=true 的独立测试库运行 MemberDirectoryTest。分别改动 client_id、项目或 sub，保留合法签名。另在轮换密钥前保存旧 Actor 的 client，轮换后用原值恢复。",
+    "三元组错任一项都不能映射。额外管理员声明不会提升本地角色。恢复旧 client 应失败，用新凭据取得的 client 已变化。"
+   ],
+   "ask": [
+    "能否只把签名令牌解析一次，把完整权限放进队列？",
+    "签名证明当时的来源。排队期间成员、对象权限和委托都可能被撤回。保存主体、授权版本和有效期并在执行前回查，增加数据库读取，换来可及时撤销的权限。"
+   ]
+  },
+  {
+   "id": "tool-review",
+   "extra": "ticket",
+   "title": "对象级工具审批，从申请到双人复核",
+   "lead": "假设 lookup 可以查询工单详情。小林有权查 WO-21，项目仍要求两人复核。能申请、谁能签字、通过后能执行什么，是三个独立问题。沿着审批票编号和版本号读代码最清楚。",
+   "flow": [
+    [
+     "提交原始输入",
+     "申请接口带幂等键、问题、会话及工单号"
+    ],
+    [
+     "选择发布版",
+     "按申请人计算灰度路由并校验输入"
+    ],
+    [
+     "生成审批范围",
+     "逐个工具确认主对象、联合维度和策略"
+    ],
+    [
+     "存储申请",
+     "写入版本、指纹、票数和有效期"
+    ],
+    [
+     "第一人复核",
+     "排除申请人，写投票并推进版本"
+    ],
+    [
+     "第二人确认",
+     "复查已有签字，双签中至少一位所有者"
+    ]
+   ],
+   "branches": [
+    [
+     "AUTO 或未配置规则",
+     "不生成该工具的审批项，仍须满足调用权限"
+    ],
+    [
+     "DENY",
+     "命中被禁用的远程工具绑定即拒绝"
+    ],
+    [
+     "SINGLE",
+     "本票只有单签项时需要一名合格复核人"
+    ],
+    [
+     "DUAL",
+     "任一项需双签，整票要求两名不同用户"
+    ]
+   ],
+   "blocks": [
+    [
+     "从幂等键定位同一次申请",
+     "调用 POST /v1/agents/{key}/tool-approvals，Idempotency-Key 用 8 至 128 位字母、数字、点、下划线或短横线。ToolApprovals.request 在事务内取得项目锁并复查身份，再按项目、client、申请人、应用与幂等键找旧票。Invocation.fingerprint 把票号、问题、会话编号、排序后的输入映射一起计算摘要。同键同内容返回原回执，调整输入字段顺序不影响结果，换工单或会话会冲突。"
+    ],
+    [
+     "从输入推导授权范围",
+     "先选发布版并校验声明参数、模板及必需工具，再调用 claims 逐个检查远程目标。必需工具缺少有效主对象或授权会失败，可选工具缺少合格主对象时可跳过。已进入审批分支的对象若联合维度检查失败则拒绝。Claim.of 还把目标服务、远端名称、地址、参数名、契约和完整实参加入指纹。票中保留复核所需的工具与对象，不另存整份问题正文。没有审批项时主动申请会冲突。"
+    ],
+    [
+     "票数、时限和资格",
+     "策略由 OWNER 按 expectedRevision 修改。票据有效秒数取应用策略与项目审批时限的较小值。Invocation.Ticket.requireReviewer 排除异项目与申请人本人，换客户端也无法自审。每名复核人必须覆盖整张票。普通对象要求对应权限，REVIEWER 还须命中应用。任一项含联合维度时每名复核人都要是 OWNER。双签的普通票要求至少一名 OWNER。"
+    ],
+    [
+     "为何第二人要刷新版本",
+     "POST /admin/tool-approvals/{id}/decisions 提交 expectedVersion、APPROVE 或 REJECT 和理由。decide 取项目锁，在同意分支重查申请人、版本、工具许可与已有签字。InvocationStore.vote 以待审状态、版本、截止时间和部署代次为条件更新，再写 cw_invocation_vote 与审计。同一版本并发决策只有一方成功。拒绝直接结束，通过第一票后双签仍为 PENDING。"
+    ],
+    [
+     "把参考材料转成验收规则",
+     "工具评测要求观察选择、参数和失败处理。这里要加一项负例。EvaluationService 预检批量样本时调用 requireUnattended，即使只有后面的题目绑定了需审批的可选工具，也要拒绝批量代办。预检不替任何人签字或生成票据。"
+    ]
+   ],
+   "table": [
+    [
+     "核对点",
+     "输入或事件",
+     "可见结果"
+    ],
+    [
+     "首次申请",
+     "WO-21，同键提交两次",
+     "同一票号，PENDING"
+    ],
+    [
+     "重复投票",
+     "同一用户换客户端",
+     "拒绝自审或重复投票"
+    ],
+    [
+     "并发提交",
+     "两个用户提交相同旧版本",
+     "后到者冲突，刷新后重审"
+    ],
+    [
+     "规则被改",
+     "策略版本推进",
+     "原待审及已批票变为 INVALIDATED"
+    ],
+    [
+     "部署切回",
+     "发布版相同但部署代次变化",
+     "旧票仍不可恢复"
+    ]
+   ],
+   "source": [
+    "ToolApprovalApi.java#request",
+    "ToolApprovals.java#claims",
+    "ToolApprovals.java#decide",
+    "Invocation.java#fingerprint",
+    "InvocationStore.java#vote",
+    "InvocationFence.java#revalidateVotes",
+    "ToolApprovals.java#requireUnattended",
+    "InvocationTest.java",
+    "InvocationDatabaseTest.java"
+   ],
+   "tables": [
+    "cw_invocation_policy",
+    "cw_invocation_policy_history",
+    "cw_invocation",
+    "cw_invocation_vote",
+    "cw_audit"
+   ],
+   "refs": [
+    "第-3-章-·-权限体系.md",
+    "ext04-MCP评测器实现.md"
+   ],
+   "lab": [
+    "在隔离测试库开启 CW_DB_TEST=true，运行 InvocationDatabaseTest。跟随 dualReviewRequiresDistinctUsersAndTheExactRunAndArguments，在首次投票后分别以旧版本和新版本提交第二票。再看 unattendedBatchChecksLaterOptionalBindingsWithoutIssuingTickets。",
+    "第一票后仍待审，旧版本不新增投票，新版本且满足所有者条件后才 APPROVED。自审、重复投票、改工单失败。批处理命中审批时返回 TOOL_APPROVAL_UNSUPPORTED，预检不发票。"
+   ],
+   "ask": [
+    "双签已经过了，为什么执行前还要重新校验两位签字人？",
+    "审批从提交到执行存在时间差，签字人可能离职、密钥轮换或失去对象范围。记录投票时的授权标识与期限，绑定运行、实际派发前都重新解析，不能只数历史投票行。"
+   ]
+  },
+  {
+   "id": "tool-send",
+   "title": "审批通过后，怎样保证只发送获批的参数",
+   "lead": "小林拿到 APPROVED 回执，运行却排队了两分钟。此时工单号、策略或审批人都可能变化。CloudWeave 先把票据绑定到一次运行，在真正调用 HTTP 或 MCP 工具前再做一次短事务检查。MCP 是让客户端发现并调用远程工具的协议。",
+   "flow": [
+    [
+     "重新提交运行",
+     "沿用申请时的身份、幂等键和完整输入"
+    ],
+    [
+     "核对票据",
+     "比较发布版、策略版本、工具清单和签字"
+    ],
+    [
+     "原子绑定",
+     "写准入记录与 queued 运行，票据转 USED"
+    ],
+    [
+     "校验工具参数",
+     "对照固定入参，拒绝模型换对象"
+    ],
+    [
+     "发送前复核",
+     "检查运行存活、部署代次和授权，登记使用"
+    ],
+    [
+     "发出请求",
+     "事务提交后才调用业务工具，不重放已发调用"
+    ]
+   ],
+   "branches": [
+    [
+     "同键原运行已存在",
+     "核对请求及读取权限，返回原运行"
+    ],
+    [
+     "运行入库或绑定失败",
+     "同一准入事务回滚，不能留下半次绑定"
+    ],
+    [
+     "已登记使用后网络超时",
+     "远端结果可能未知，禁止凭原票再发同一工具"
+    ]
+   ],
+   "blocks": [
+    [
+     "新运行和旧运行分开处理",
+     "POST /v1/agents/{key}/runs 沿用申请时的 Idempotency-Key。RunStore.create 的事务先查旧运行，命中时验证请求一致并检查读取权限。新运行才调用 ToolApprovals.authorize。它要求已有事务，重算审批项，核对输入指纹、发布版、策略版本和全部签字。保护工具缺票返回 409 TOOL_APPROVAL_REQUIRED，内部带冒号的幂等键遇到需审批项时返回 403 TOOL_APPROVAL_UNSUPPORTED。"
+    ],
+    [
+     "先通过准入，再把票交给运行",
+     "authorize 返回一个 Binding 回调。RunStore.admit 通过配额检查并插入 cw_run 后才执行 permit.bind。InvocationStore.bind 条件更新 APPROVED 为 USED，写入 run_id。任何后续准入失败都能连同绑定一起回滚。USED 表示这张票分配给某次运行，模型可能根本没有选择相应工具，此时使用明细仍为空。"
+    ],
+    [
+     "不能让模型改写业务对象",
+     "ToolCatalog.bind 按调用者与输入筛选可见工具。简单回调要求模型给出的值等于已绑定的值。结构化回调由 ToolCallbacks.bound 对照完整参数。JointAccess.pin 要求联合授权路径层层必填且末端为字符串，数组通配路径要求数组非空且每个元素均获准。例如 lookup/region:17 无法授权 account 维度的 17。任一越权元素会使整组检查失败。"
+    ],
+    [
+     "最后一次本地提交保护什么",
+     "InvocationFence.beforeSend 给 cw_agent 行加共享锁，运行本地权限检查，再查运行仍在 running、未超时、所属流程有效。存在绑定票时先检查状态、策略版本、部署代次和到期时间，即使策略改成 AUTO 也不能让过期绑定继续。受保护调用还核对本次实参指纹、申请人、联合范围和投票资格。cw_invocation_use 的主键为票号与工具名，每个获批工具最多消费一次。"
+    ],
+    [
+     "远程结果为什么仍可能未知",
+     "MCP 可先连服务、发现并核对工具定义，允许重连且遇到暂时连接故障时，派发前最多再试一次。真正的 callTool 在本地复核之后。HTTP 路径也在发送前复核，POST 不自动重放。本地登记提交后进程可能在发包前退出，也可能在远端处理后丢失响应。排障时结合运行编号、HTTP 调用编号与对端日志，不能凭使用明细断言远端成功。"
+    ]
+   ],
+   "table": [
+    [
+     "证据",
+     "能确认",
+     "不能确认"
+    ],
+    [
+     "cw_invocation 为 APPROVED",
+     "复核已达到要求",
+     "目前还未过期或签字人仍有效"
+    ],
+    [
+     "USED 且有 run_id",
+     "票已绑定运行",
+     "模型已调用该工具"
+    ],
+    [
+     "cw_invocation_use 有该工具",
+     "该工具的发送许可已消费",
+     "远端成功处理且返回有效结果"
+    ],
+    [
+     "返回内容为空或超过上限",
+     "MCP 会报 TOOL_OUTPUT",
+     "原票因此可再用一次"
+    ]
+   ],
+   "source": [
+    "RunStore.java#admit",
+    "ToolApprovals.java#authorize",
+    "InvocationStore.java#bind",
+    "ToolCatalog.java#bind",
+    "ToolCallbacks.java#bound",
+    "JointAccess.java#allows",
+    "InvocationFence.java#beforeSend",
+    "InvocationStore.java#consume",
+    "ReadOnlyMcp.java#invoke",
+    "HttpTools.java#execute",
+    "InvocationDatabaseTest.java",
+    "JointAccessTest.java",
+    "HttpTransportTest.java"
+   ],
+   "tables": [
+    "cw_run",
+    "cw_agent",
+    "cw_invocation",
+    "cw_invocation_use",
+    "cw_invocation_vote",
+    "cw_admission"
+   ],
+   "refs": [
+    "第-3-章-·-权限体系.md",
+    "第-11-章-·-MCP-集成与工具协议.md",
+    "ext04-MCP评测器实现.md"
+   ],
+   "lab": [
+    "用 JointAccessTest 验证数组中混入一个未授权对象。运行 HttpTransportTest 核对拒绝发送与 POST 失败时的请求次数。另用启用数据库的 InvocationDatabaseTest 对比 WO-21、WO-22、再次发送 WO-21 三种实参，以及切换 AUTO 后的原运行。",
+    "错误对象与本地拒绝都不能消费许可。正确实参只能成功登记一次，重复调用冲突。策略放宽不会恢复原票。用本地模拟服务验证 POST 出错也只收到一次请求。"
+   ],
+   "ask": [
+    "这里能否承诺远程工具恰好执行一次？",
+    "只能证明本地每张票每个受控工具最多获得一次发送许可。跨网络无法靠本地事务同时保证送达和去重。如果要可靠完成外部写入，需要对端幂等、结果查询和对账机制。"
+   ]
+  },
+  {
+   "id": "inbox-duty",
+   "title": "待办如何产生，催办、升级和换班怎样协作",
+   "lead": "工单申请已经提交，主班小周却看不到待办。先查这张申请是否进入待办索引，再查小周有没有资格复核整张票，最后查通知路由。接班人只能接收自己有权处理的事项。",
+   "flow": [
+    [
+     "业务变更",
+     "数据库触发器在原事务写入待办索引"
+    ],
+    [
+     "按权限列举",
+     "合并本人申请、工具审批和流程待审范围"
+    ],
+    [
+     "安排提醒",
+     "定时任务先锁值班策略，再取到期待办"
+    ],
+    [
+     "路由复核人",
+     "平时先主班，升级先备班，逐人重查资格"
+    ],
+    [
+     "提出交接",
+     "记录接班人和到期时间，现任继续值班"
+    ],
+    [
+     "接班确认",
+     "新版本重排提醒，审批权仍由业务服务判断"
+    ]
+   ],
+   "branches": [
+    [
+     "两人均无资格",
+     "新提醒改为通知申请人 UNASSIGNED"
+    ],
+    [
+     "工具票硬截止",
+     "有效状态变 EXPIRED，不能再签字"
+    ],
+    [
+     "MCP 注册超过约定时限",
+     "告知超时并升级，注册仍由原服务判定"
+    ],
+    [
+     "交接超时或拒绝",
+     "清除交接请求，原主班继续处理"
+    ]
+   ],
+   "blocks": [
+    [
+     "一张索引连接三种业务",
+     "V40 迁移定义三个 PostgreSQL 触发器，随 cw_invocation、cw_flow、cw_mcp_registration 变更维护 cw_inbox_task。业务事务回滚时索引也回滚。主键是项目与 ref，前缀 TOOL、FLOW、MCP 区分来源。一个流程再次进入人工节点时会重建索引行并生成新的 cycle，上一轮的催办次数和旧提醒不能套到下一轮。"
+    ],
+    [
+     "谁能看到、谁能操作",
+     "GET /v1/inbox 在只读可重复读事务中组装结果，保证多次查询观察同一快照。TaskNotices.reviews 复用工具待审队列及流程复核列表，MCP 待审另查 OWNER。mine 表示本人的申请，actionable 表示当前可处理。控制台本人可跨 w. 票据看到自己的记录，REVIEWER 不走本人分支。最多返回 500 条，多读一行用于标记 truncated。具体决策时业务接口仍会重验资格。"
+    ],
+    [
+     "催办与时限如何判定",
+     "默认值班策略关闭。OWNER 配置时启用必须有不同的主备人员，预警提前量大于升级提前量。POST /v1/inbox/remind 先锁策略再锁任务，检查本人、待审、次数、冷却与可用收件人。发送本地通知成功后才增加次数。冷却未结束是 429 REMINDER_COOLDOWN，达到总上限或无人合格是冲突。MCP 没有硬截止时，用开单时间加约定服务时限（SLA）安排提醒。"
+    ],
+    [
+     "多实例怎样分工",
+     "InboxWorker.tick 默认每轮间隔三秒，最多选 32 个启用项目，每个项目单独开事务。process 先以 SKIP LOCKED 跳过其他实例正在处理的策略，再锁最多 24 条到期待办。TaskNotices.advance 在停机恢复后直接选当前阶段，已进入升级窗口时不补发全部过时提醒。升级优先找备班，若其无权再试主班。定时任务不代替业务服务作审批决定。"
+    ],
+    [
+     "交接为什么要两人参与",
+     "POST /v1/inbox/handover 带版本、动作和理由。主班或 OWNER 发起 OFFER，被提名者才能 ACCEPT 或 DECLINE，主班或 OWNER 可 CANCEL。发起和接受时按用户名排序锁相关账号，再锁策略，复验身份与版本。若接班人原为备班，旧主班转备班。DutyStore.save 写版本日志，启用状态下接受交接会重新安排未过期待审事项。"
+    ]
+   ],
+   "table": [
+    [
+     "事项",
+     "索引中的时间",
+     "业务效果"
+    ],
+    [
+     "TOOL",
+     "票据 expires_at 与部署代次",
+     "到期或部署变化使原票不可用"
+    ],
+    [
+     "FLOW",
+     "流程截止与审批截止取较早值",
+     "再进人工节点开启新一轮"
+    ],
+    [
+     "MCP",
+     "opened_at 加 mcpSlaMinutes",
+     "超时提醒，仍可能处于 PENDING"
+    ],
+    [
+     "交接 OFFER",
+     "pending_until",
+     "超时记录 TIMEOUT，保留原主班"
+    ]
+   ],
+   "source": [
+    "InboxApi.java#list",
+    "InboxApi.java#remind",
+    "InboxStore.java#visible",
+    "InboxWorker.java#process",
+    "TaskNotices.java#advance",
+    "DutyService.java#handover",
+    "DutyStore.java#save",
+    "DutyLifecycle.java#expire",
+    "DutyRulesTest.java"
+   ],
+   "tables": [
+    "cw_inbox_task",
+    "cw_duty_policy",
+    "cw_duty_log",
+    "cw_invocation",
+    "cw_flow",
+    "cw_mcp_registration"
+   ],
+   "refs": [
+    "第-3-章-·-权限体系.md",
+    "ext06-AI应用可观测性与效果劣化告警.md"
+   ],
+   "lab": [
+    "运行 DutyRulesTest，使用其中冷却 5 秒、最多两次的策略。参照 scripts/operations_check.py，在独立演练实例让提交人对同一待办并发催办八次，再由主班发起交接并让它超时。",
+    "首次并发催办一次成功、七次 429，计数只增加一。距上次恰满五秒可以再催，达到两次后不再允许。交接超时保留原主班，历史出现 TIMEOUT，没有产生工具调用。"
+   ],
+   "ask": [
+    "为什么待办表不用作审批权限表？",
+    "索引只收集可展示、可调度的摘要。工具需要对象范围、签字人数和部署版本，流程有独立截止与节点规则。列表复用已有队列，审批仍回到业务服务，避免两套授权逻辑漂移。"
+   ]
+  },
+  {
+   "id": "notification-outbox",
+   "title": "通知从站内消息到外部网关，超时后如何去重",
+   "lead": "换班前发出一条提醒，网关已收到，平台却没拿到响应。直接丢弃会漏发，重新生成消息又可能重复提醒。这里把消息持久化，再让后台凭同一个事件编号重试，每次发送前重新检查收件人。",
+   "flow": [
+    [
+     "事务内写消息",
+     "按项目、收件人、类别、引用及去重键插入"
+    ],
+    [
+     "选择渠道",
+     "无网关保留站内，有网关进入待发送"
+    ],
+    [
+     "原子领取",
+     "跳过已锁定行，取得三十秒租约和尝试号"
+    ],
+    [
+     "临发复查",
+     "检查路由、收件人、任务轮次和当前班次"
+    ],
+    [
+     "网络投递",
+     "以 eventId 作幂等键，禁止跟随重定向"
+    ],
+    [
+     "条件回写",
+     "只允许当前尝试号完成，旧回执标记过时"
+    ]
+   ],
+   "blocks": [
+    [
+     "为什么用事务发件箱",
+     "发件箱是先把待发送事件和业务变更一起提交，再由后台发送的模式。Notifications.send 只接受预定义事件、资源引用和去重标识，在调用者事务写 cw_notification。相同五元组重复插入不产生第二行。未配通知网关时状态为 LOCAL，已配置时为 PENDING 并保存目标地址摘要。GET /v1/inbox/messages 可读站内消息，read_at 表示用户已读，与外部投递状态分开。"
+    ],
+    [
+     "领取后为什么不一直锁着行",
+     "NotificationOutbox.claim 一条语句选取配置项目中到时的 PENDING 或租约已到的 SENDING 行，跳过其他实例已锁记录，更新为 SENDING，递增 attempts 和 cycle_attempts，把下次可领取时间推迟三十秒。网络请求在数据库锁外执行。finish 只更新编号、SENDING 状态与 attempts 仍匹配的行，旧实例迟到时记录 STALE 指标，不能覆盖新结果。"
+    ],
+    [
+     "交接后旧提醒如何失效",
+     "dispatch 先判断保留期、尝试上限及路由摘要。RecipientGate.active 重查项目和收件人资格，已关联控制台的审批身份不能在授权失效后退回同名成员密钥。TaskNotices.current 对新提醒、催办等核对任务轮次和当前收件人，对交接邀请核对交接编号、目标和到期时间。结果类通知有自己的处理分支，不能假定所有事件都必须仍在待审。"
+    ],
+    [
+     "网关如何处理重复与失败",
+     "NotificationGateway.deliver 只发送事件编号、项目、收件人、类型、资源引用与创建时间。HTTP 请求头 Idempotency-Key 固定为 eventId。超时可能发生在网关接收之后，接收端须按此编号去重。重试使用指数退避，最多等待一小时。地址变化与重定向不会自动转发到其他位置。"
+    ],
+    [
+     "人工重投保留什么证据",
+     "OWNER 可调用 POST /v1/inbox/messages/deliveries/{id}/retry。MessageApi.retry 要求项目、DEAD 状态、累计尝试次数和当前路由匹配且仍在保留期内。重置本轮次数，保留累计次数和 event_id，另写审计。排查时将 cw.notification.delivery 的结果和表中 last_error 对照，已读和审批完成须分别核对。"
+    ]
+   ],
+   "table": [
+    [
+     "投递结果",
+     "落库状态",
+     "下一步"
+    ],
+    [
+     "HTTP 2xx",
+     "DELIVERED",
+     "记录网关已接受"
+    ],
+    [
+     "408、425、429、5xx、超时或临时不可用",
+     "有剩余次数则 PENDING",
+     "退避重试，耗尽后 DEAD"
+    ],
+    [
+     "收件人失效、已过期、过时提醒",
+     "SKIPPED",
+     "停止外发"
+    ],
+    [
+     "重定向、路由改变或不可重试的拒绝",
+     "DEAD",
+     "核对路由和原因，再决定是否重投"
+    ]
+   ],
+   "source": [
+    "Notifications.java#send",
+    "NotificationOutbox.java#claim",
+    "NotificationOutbox.java#dispatch",
+    "NotificationOutbox.java#finish",
+    "RecipientGate.java#active",
+    "TaskNotices.java#current",
+    "NotificationGateway.java#deliver",
+    "MessageApi.java#retry",
+    "NotificationGatewayTest.java",
+    "NotificationStoreTest.java"
+   ],
+   "tables": [
+    "cw_notification",
+    "cw_inbox_task",
+    "cw_duty_policy",
+    "cw_space_grant",
+    "cw_audit"
+   ],
+   "refs": [
+    "第-10-章-·-错误处理与容错.md",
+    "ext06-AI应用可观测性与效果劣化告警.md"
+   ],
+   "lab": [
+    "运行 NotificationGatewayTest 的本机模拟网关用例。启用 CW_DB_TEST=true 后运行 NotificationStoreTest，跟踪 expiredLeaseCannotFinalizeAfterAnotherReplicaOrOwnerRetry 和 actualPolicyDropsObsoleteShiftTaskAndHandover。",
+    "重复投递的 eventId 相同，重定向不跟随。租约被接管后旧尝试无法回写。交接后过时提醒或授权失效的收件人不应触发网络发送。"
+   ],
+   "ask": [
+    "数据库去重、尝试号和网关幂等键是否重复？",
+    "三者分别约束事件生产、并发写回和跨网络重复处理。数据库唯一键无法判断网关是否已收到响应丢失的那次请求，接收端仍要保存事件编号。"
+   ]
+  },
+  {
+   "id": "offboarding-proof",
+   "title": "离职回收如何处理同名密钥、在途委托和未完交接",
+   "lead": "小林离职，公司两个项目都存在名为 lin 的 API 成员。甲项目是他本人的密钥，乙项目是同名服务。离职前要查清哪一把有归属证据，再核对哪些登录、授权、委托和值班安排会受影响。",
+   "flow": [
+    [
+     "确认归属",
+     "以本人会话和同项目有效密钥证明关联"
+    ],
+    [
+     "预览范围",
+     "汇总授权、会话、密钥、委托及值班版本"
+    ],
+    [
+     "人工确认",
+     "提交账号原文、预览版本、摘要和处置依据"
+    ],
+    [
+     "加锁复核",
+     "锁账号、会话、授权、成员并重算预览"
+    ],
+    [
+     "统一回收",
+     "撤会话与授权，停个人密钥并撤委托"
+    ],
+    [
+     "处置交接",
+     "复核备班资格，保存值班日志和离职证据"
+    ]
+   ],
+   "branches": [
+    [
+     "仅同名，来源 UNVERIFIED",
+     "列入 candidates，保留密钥并单独核实"
+    ],
+    [
+     "版本或预览摘要不一致",
+     "返回 409，重新检查受影响范围"
+    ],
+    [
+     "主班离职且备班有效",
+     "备班升为主班，备班位暂空"
+    ],
+    [
+     "没有有效接任人",
+     "关闭提醒策略，保留业务审批要求"
+    ]
+   ],
+   "blocks": [
+    [
+     "为什么先区分停用和离职",
+     "日常停用可以恢复。Offboarding.retire 把账号置为 offboarded 并禁用，清空动态码材料，原本有本地密码的账号替换密码摘要。会话删除通过外键级联删除项目票据，已启用的项目授权被禁用。离职证据保留在 cw_offboarding。不能把一次停用或改密当成完整离职，也不能假设所有历史运行和日志都会被删除。"
+    ],
+    [
+     "先证明哪把密钥属于本人",
+     "ReviewerLinkApi.verify 要求就绪的普通账号提交通道为 KEY 的有效密钥，项目、用户名必须匹配。/identity/link-personal-key 以有效项目授权写 cw_personal_key。专职审批人走 /identity/link-reviewer，还需本项目 ADMIN 密钥、匹配的授权版本以及覆盖审批角色的对象范围。两种证明都不会让控制台自动继承密钥的管理权。preview 仅把 REVIEWER 和 VERIFIED 放进 keys。"
+    ],
+    [
+     "人工预览与并发确认",
+     "超级管理员向 /identity/admin/offboarding/preview 提交目标账号，不能操作自己，处置超级管理员时还须保留其他启用的超级管理员。快照包含账号版本、授权与成员明细、有效会话编号、票据数量和相关值班版本。/execute 提交 version、snapshot、confirm 和 4 至 180 字依据。LoginActions.admin 开事务，先保护管理员变更和发起人会话，Offboarding.lock 再锁目标账号及相关记录。重新预览后比对，旧快照不能覆盖新状态。"
+    ],
+    [
+     "跨项目撤权和交接怎样一起提交",
+     "对已证明归属的密钥，retire 条件更新成员版本、置 retired、换 scope_id、清密钥和期限，撤销尚未撤销的委托。DutyLifecycle.offboard 同时处理主班、备班、待接班人和交接发起人，清掉相关交接。主班离岗可由合格备班接手，若无人合格则停用提醒。值班记录与离职证据随事务提交。已发出的外部请求无法靠删除本地会话撤回。"
+    ],
+    [
+     "目录撤回走独立入口",
+     "ScimApi.retire 只允许单个 replace active=false 操作，由目录资源编号与签发方查找受管普通账号。Offboarding.directory 加锁后调用同一套回收逻辑，无需人工快照。已离职时返回未发生新变化，不重复写 SCIM_OFFBOARD。active=true 不能复活账号。未证实的同名服务凭据、企业访问令牌映射及静态集成还需各自核对。"
+    ]
+   ],
+   "table": [
+    [
+     "对象",
+     "依据",
+     "处置"
+    ],
+    [
+     "账号、会话、项目票据",
+     "目标账号及会话外键",
+     "终止登录并级联删除票据"
+    ],
+    [
+     "个人密钥与委托",
+     "归属表或 review_member",
+     "换代、撤密钥、撤委托"
+    ],
+    [
+     "同名未验证 KEY",
+     "只出现在 candidates",
+     "保留并提交人工核验"
+    ],
+    [
+     "旧审批签字",
+     "签字人的原授权标识",
+     "后续复核时再查有效性，不伪造替代签字"
+    ]
+   ],
+   "source": [
+    "ReviewerLinkApi.java#verify",
+    "OffboardingApi.java#preview",
+    "LoginActions.java#admin",
+    "Offboarding.java#preview",
+    "Offboarding.java#execute",
+    "Offboarding.java#retire",
+    "DutyLifecycle.java#offboard",
+    "ScimApi.java#retire",
+    "OffboardingTest.java"
+   ],
+   "tables": [
+    "cw_account",
+    "cw_login_session",
+    "cw_console_ticket",
+    "cw_space_grant",
+    "cw_member",
+    "cw_personal_key",
+    "cw_delegation",
+    "cw_duty_policy",
+    "cw_duty_log",
+    "cw_offboarding"
+   ],
+   "refs": [
+    "第-3-章-·-权限体系.md",
+    "第-2-章-·-多租户隔离.md"
+   ],
+   "lab": [
+    "本节只在可销毁的独立演练环境操作。先运行 OffboardingTest，再照 scripts/offboarding_check.py 给两个项目各建一把同名密钥。预览后仅关联甲项目密钥并发出委托，先提交旧快照，再以新快照并发确认三次。",
+    "旧快照应返回 409。新快照并发请求只有一次成功。甲项目票据、密钥及委托均失效，乙项目未验证密钥仍可用。重复发送目录停用请求只新增一次离职事件。"
+   ],
+   "ask": [
+    "为什么不按用户名批量删除所有服务密钥，避免漏收？",
+    "同名不能证明归属，误删会中断无关服务。已验证关联走原子回收，未验证候选进入人工核验。交接与值班缺口要另有负责人处理，不能通过自动通过审批消除积压。"
+   ]
+  },
+  {
+   "id": "admission-windows",
+   "title": "请求准入怎样守住项目、成员和集群的最后一个名额",
+   "lead": "两个服务实例同时收到请求，集群只剩一个名额。若各自先查数量再插入，双方都有可能看到空位。这里先按项目串行核对短期流量，最后才争用集群名额，锁只覆盖数据库准入事务。",
+   "flow": [
+    [
+     "项目锁",
+     "同项目串行核对身份、幂等键和策略"
+    ],
+    [
+     "读滚动窗口",
+     "只计 ALLOW，检查一秒和六十秒请求数"
+    ],
+    [
+     "计算在途负载",
+     "排队与运行中的任务加有效搜索租约"
+    ],
+    [
+     "集群锁",
+     "等待锁返回后另起语句读取最新占用"
+    ],
+    [
+     "准入落库",
+     "同一事务记录放行、运行和工具票绑定"
+    ],
+    [
+     "拒绝留痕",
+     "运行准入回滚后，在外层记录限流原因"
+    ]
+   ],
+   "blocks": [
+    [
+     "把三类限制分开",
+     "QPS 表示一秒内请求数，RPM 表示一分钟内请求数，并发表示此刻还占位置的工作。Admission.admit 先按策略检查会话闲置期限，超出时返回 409 SESSION_EXPIRED。QuotaWindows.traffic 对同项目的 ALLOW 明细统计 QPS、RPM，再将 queued、running 的运行与尚有效的搜索租约合计，分别得到项目和本成员的并发数。排队也占名额。"
+    ],
+    [
+     "用一组数字推演",
+     "假设项目配置并发 8，部署上限 12，小林个人上限 2。当前项目有 5 条运行和 1 个有效搜索租约，共占 6 个位置。若其中 2 个已属于小林，他仍会碰到 RATE_LIMITED。换成未占满额度的同事才可能继续检查集群。项目阈值取策略并发与部署上限的较小值。Admission.search 为搜索申请 180 秒租约，release 可提前清空租约。"
+    ],
+    [
+     "为什么等锁和读数量分两条 SQL",
+     "ProjectRules.lock 使用 PostgreSQL 事务级咨询锁，即应用约定同一键的写者要排队。Admission 先取得项目锁，临近写入才取得 cw.cluster.admission 集群锁。在读已提交隔离级别，等待锁的那条语句可能沿用等待前的快照。拿到锁后再发语句才能看见上一位提交的运行。默认 compact 路径把最新占用判断放到条件 INSERT，未插入即 CLUSTER_LIMIT。模型和工具的网络耗时不占用这个锁。"
+    ],
+    [
+     "秒级汇总怎样保持滑动边界",
+     "参考资料讨论令牌桶。这里 DIRECT 直接查明细，SECOND 使用 cw_quota_second 加边界明细，VERIFY 同时对照两种结果。若当前时刻为 10:01:00.400，分钟窗口严格排除 10:00:00.400 及更早的数据，余下的首个不足一秒区间读明细，从 10:00:01 起读秒汇总。QPS 仍读一秒明细。V18 的触发器在同一事务更新请求和用量汇总。"
+    ],
+    [
+     "什么时候牺牲可用性",
+     "VERIFY 遇到总数差异会报 503 WINDOW_MISMATCH。两个秒桶一高一低也可能总数相同，因此 ProjectRules.update 在切到 SECOND 前同时拿项目和计费锁，用 WindowAudit 按秒逐桶比较。出错可回 DIRECT 查明细。RunApi 捕获限流后在准入事务外调用 denied 写入 429 的原因，拒绝记录不进入后续 ALLOW 计数。"
+    ]
+   ],
+   "table": [
+    [
+     "场景",
+     "错误码或结果",
+     "定位证据"
+    ],
+    [
+     "一秒、分钟任一达到上限",
+     "QPS_LIMIT 或 RPM_LIMIT",
+     "按项目和时间查 ALLOW"
+    ],
+    [
+     "项目或成员在途数已满",
+     "RATE_LIMITED",
+     "运行状态、搜索租约、成员上限"
+    ],
+    [
+     "跨项目争抢末位",
+     "CLUSTER_LIMIT",
+     "拿集群锁后的全局占用"
+    ],
+    [
+     "秒桶不一致",
+     "WINDOW_MISMATCH",
+     "比对每一秒及窗口边界"
+    ]
+   ],
+   "source": [
+    "RunStore.java#admit",
+    "Admission.java#admit",
+    "Admission.java#search",
+    "Admission.java#denied",
+    "QuotaWindows.java#traffic",
+    "ProjectRules.java#lock",
+    "ProjectRules.java#update",
+    "WindowAudit.java#inspect",
+    "QuotaWindowsTest.java"
+   ],
+   "tables": [
+    "cw_admission",
+    "cw_run",
+    "cw_quota_second",
+    "cw_usage",
+    "cw_resource",
+    "cw_resource_version"
+   ],
+   "refs": [
+    "第-4-章-·-资源控制.md",
+    "ext08-评测系统生产化部署.md"
+   ],
+   "lab": [
+    "在 CW_DB_TEST=true 的独立 PostgreSQL 测试环境运行 QuotaWindowsTest，分别跟踪 lastClusterSlotCannotBeSpentTwice、blockedReaderUsesSnapshotAfterLock、detectOffsettingBucketErrorsAndRefuseCutover。",
+    "并发争抢最后名额时只有一方获准。等待者在拿锁后能读到先提交的数据。人为制造相邻秒桶一增一减时，即使总和一致也不能切换到 SECOND。"
+   ],
+   "ask": [
+    "为什么已有项目锁，还需要集群锁？",
+    "项目锁只让同项目请求排队，两个项目仍可能同时看到最后一个名额。集群锁缩到实际分配阶段有助于控制争用。代价是全局准入仍有串行点，应结合 lock_us 和实际吞吐判断压力。"
+   ]
+  },
+  {
+   "id": "usage-settlement",
+   "title": "一次运行多次花费，预留、结算与预算降级",
+   "lead": "一个工单问答可能先检索、再让模型选工具、最后总结，失败重试还会再调用一次模型。查一次运行的成本要按 run_id 汇总各次实际推理和相关计量记录，不能只看请求是否成功。",
+   "flow": [
+    [
+     "估算用量",
+     "统计消息、工具定义及可用的最大输出量"
+    ],
+    [
+     "读取余额",
+     "按项目取得计费锁，固定时间、费率与日期"
+    ],
+    [
+     "预留额度",
+     "检查价格、分钟用量和日限额，写预留行"
+    ],
+    [
+     "模型调用",
+     "不持有计费锁，接收模型报告的令牌数"
+    ],
+    [
+     "结算差额",
+     "仅更新 RESERVED，修正原日期与原秒桶"
+    ],
+    [
+     "按运行核账",
+     "比对各次计量来源、计费依据和执行结果"
+    ]
+   ],
+   "branches": [
+    [
+     "开启日限额但费率缺失",
+     "409 PRICE_MISSING，不自动切换模型"
+    ],
+    [
+     "TPM_LIMIT",
+     "允许降级时新方案须严格减少预估令牌"
+    ],
+    [
+     "COST_LIMIT",
+     "允许降级时新方案须严格降低预估费用"
+    ],
+    [
+     "模型缺少有效用量回执",
+     "按预留估算结算，执行成败单独记"
+    ]
+   ],
+   "blocks": [
+    [
+     "先估输入，给输出留位置",
+     "令牌（token）是模型处理文字的计量单位。InferenceMeter.estimate 用 CL100K_BASE 编码估算消息、工具调用、工具返回与工具定义等开销。book 对聊天模型将 maxTokens 作为预计输出，未设置则按零。TPM 是最近一分钟允许的输入和输出令牌总和。向量化和重排也有自己的计量入口，单个运行可对应多行 cw_usage。"
+    ],
+    [
+     "预留与结算为何分开",
+     "Ledger.reserve 对普通首次预留默认可走 AtomicBilling.reserve，调用 V21 中的 cw_reserve_once。函数通过 cw_meter_snapshot 取得项目计费锁后的快照，用同一时刻确定分钟用量和协调世界时（UTC）日期。按缺费率、TPM、日预算的顺序检查。允许时写 RESERVED 与 PENDING 并累加日成本，拒绝时保留申请量但实际用量和成本记零。显式降级走 Java 的 reserveCompatible 与 check。"
+    ],
+    [
+     "拿计算器对一笔账",
+     "计费整数单位为纳元，十亿纳元等于一元。假设每输入令牌 1000 纳元、每输出令牌 2000 纳元。预留输入 800、输出 400，总共 160 万纳元。报告实际输入 810、输出 100，应计 101 万纳元，日账修正负 59 万纳元。若实际比预留更多，差额也会向上调整。这里限制的是申请时的估算，实际结算可能超过估算。"
+    ],
+    [
+     "失败和跨天如何记账",
+     "InferenceMeter.measure 在 finally 中结算。提供方上报的输入须大于零，输出非负且两者之和小于一亿，符合时标 REPORTED，否则按申请量标 ESTIMATED。成功与失败另记 OK 或 ERROR。cw_settle_once 只更新同项目、同编号且 basis 仍为 RESERVED 的行，命中才修正日账。跨午夜仍按原日和原费率结算，V18 触发器同时修正原预留秒桶。进程在结算前退出时要另查遗留的 RESERVED。"
+    ],
+    [
+     "价格更低为何仍可能被拒",
+     "日限额 dailyCents 为零时关闭日预算检查。允许降级还要有备用模型，原策略与当前策略都允许，尚未输出且没有工具结果。Ledger.check 对照最初被拒的申请，按触发限制严格降低对应维度，再重新检查全部预算。便宜但令牌量相同的备用模型无法解除 TPM_LIMIT。触发限制的尝试可在 cw_attempt 看到，不能当成模型实际已被调用。"
+    ]
+   ],
+   "table": [
+    [
+     "字段",
+     "解释",
+     "排障提示"
+    ],
+    [
+     "decision",
+     "ALLOW、DOWNGRADE 或拒绝原因",
+     "区分获准调用与被拦截"
+    ],
+    [
+     "basis",
+     "RESERVED、REPORTED、ESTIMATED、NONE",
+     "区分尚待结算、实际报告、估算及拒绝"
+    ],
+    [
+     "outcome",
+     "PENDING、OK、ERROR、REJECTED",
+     "失败也可能有成本"
+    ],
+    [
+     "cost_nano",
+     "这行当前记账金额",
+     "与日账按 UTC 日期对照，避免重复加预留"
+    ]
+   ],
+   "source": [
+    "InferenceMeter.java#estimate",
+    "InferenceMeter.java#measure",
+    "Ledger.java#reserve",
+    "Ledger.java#check",
+    "Ledger.java#settle",
+    "AtomicBilling.java#reserve",
+    "AtomicBilling.java#settle",
+    "Quota.java#dailyNano",
+    "ChatGateway.java#invoke",
+    "LedgerTest.java",
+    "QuotaWindowsTest.java"
+   ],
+   "tables": [
+    "cw_usage",
+    "cw_daily_cost",
+    "cw_quota_second",
+    "cw_attempt",
+    "cw_run"
+   ],
+   "refs": [
+    "第-4-章-·-资源控制.md",
+    "ext08-评测系统生产化部署.md"
+   ],
+   "lab": [
+    "运行 LedgerTest 的精确上限、价格缺失和降级用例。用独立数据库运行 QuotaWindowsTest 的 threeModesRespectPricePriorityDowngradeAndSingleSettlement 与 mixedVersionRaceForLastTokens。按本节算例在纸上再结算一次。",
+    "第一次修正后成本应为 101 万纳元，重复结算后金额不变。刚好等于预算可放行，多一个令牌就可能被拒。不同版本的计费实现竞争剩余令牌时不能同时超额预留。"
+   ],
+   "ask": [
+    "为什么不等模型返回用量后再扣费？",
+    "并发请求会同时看到尚未扣减的余额。先在短事务内预留，再在网络调用结束后结算差额，可以避免争抢同一份余额。应保留估算来源和未结算记录，承认令牌估算与真实回执之间存在偏差。"
+   ]
+  },
+  {
+   "id": "failure-recovery",
+   "title": "失败后是否还能重试，何时必须结束运行",
+   "lead": "同样是模型返回 503，回答尚未输出时可以按策略尝试备用服务，已经向用户展示半段答案或取得工具结果后就要停止重放。排查时先找最后一次成功动作，再看错误类型和剩余时间。",
+   "flow": [
+    [
+     "恢复上下文",
+     "重验身份、知识来源、工具能力与剩余时间"
+    ],
+    [
+     "申请调用许可",
+     "按项目、策略、服务商和模型判断熔断状态"
+    ],
+    [
+     "预留并调用",
+     "记录本次费用和尝试结果"
+    ],
+    [
+     "分类故障",
+     "识别超时、限流、服务异常或不可恢复错误"
+    ],
+    [
+     "判断能否重放",
+     "已有可见输出或工具结果就停止重试"
+    ],
+    [
+     "退避或换路",
+     "检查等待上限、截止时间和连续失败次数"
+    ]
+   ],
+   "branches": [
+    [
+     "模型 401 或 403",
+     "MODEL_AUTH，停止并检查服务配置"
+    ],
+    [
+     "允许恢复，未输出且无工具结果",
+     "按策略退避，同路尝试用尽再看备路"
+    ],
+    [
+     "冷却期尚未结束",
+     "记录 CIRCUIT_OPEN，跳过当前线路"
+    ],
+    [
+     "缺少必需工具回执",
+     "TOOL_REQUIRED，禁止把猜测当成答案"
+    ]
+   ],
+   "blocks": [
+    [
+     "先看是否允许恢复",
+     "ChatGateway.invoke 未引用策略时使用 DIRECT，只试一次，关闭模型熔断且无备路。配置后每条线路的 attempts 为 1 到 3，包含首次调用，最多两条备路。ProviderErrors.classify 将 429 归为限流、408 和 504 归为超时、其余 5xx 归为服务故障，空回复或过短回复归为空输出。只有命中策略 retryOn 才进入恢复逻辑。鉴权失败、参数错误和无法识别的协议异常不自动重试。"
+    ],
+    [
+     "退避不能耗尽整个运行时间",
+     "每次重新尝试前，Attempts.checkActive 检查运行状态、总截止、无进展时限、上下文来源和父流程。ChatGateway.backoff 以指数增加等待，减去最多约五分之一的随机量，再与服务端 Retry-After 提示取较大值。超过 maxWaitMs 或越过运行截止时跳过本线路剩余等待，外层才可能检查备路。Execution.failedAttempt 达连续失败上限会直接抛 FAILURE_LIMIT，成功会清零。"
+    ],
+    [
+     "何时连重试都不安全",
+     "answerGate 先缓存正文，去掉首尾空白后按 Unicode 码点检查最低长度，放出前缀时标记已输出。对允许展示的模型思考片段，也会提前关闭重放窗口。已有工具返回后只考虑上次成功使用的模型，后续故障不重试。Execution.requireTools 还要求实际返回过所有必需工具。连续三次过短的非终止工具决策会触发 LOW_PROGRESS，工具名出现在模型文字里不能证明调用成功。"
+    ],
+    [
+     "熔断如何在多实例间生效",
+     "熔断是在一段冷却期内跳过故障服务。CircuitBreaker.acquire 短事务锁 cw_breaker 的复合键。达到阈值时打开并推进 generation，旧请求稍后返回也不能覆盖新代次。冷却后只允许一个试探请求，取得 110 秒租约。成功重置，失败重新冷却，试探者中断可 abandon 释放。模型路径把是否命中 retryOn 传给 finish。工具路径使用独立的 HTTP 和 MCP 键，只把未中断的对应 UNAVAILABLE 计入故障。"
+    ],
+    [
+     "检索降级有单独开关",
+     "RetrievalEngine 在允许 keywordFallback 且向量化报 EMBEDDING_FAILED 时才切到关键词检索并记录 KEYWORD_ONLY。重排服务报 RERANK_UNAVAILABLE 且检索计划允许回退时使用已融合的候选顺序，标记 RRF_ONLY。证据筛选仍然生效，降级结果不会写入正常热缓存。参考资料讨论质量劣化归因，实际可把这些标记与同一批问题的命中率、引用质量和延迟一起比较。"
+    ]
+   ],
+   "table": [
+    [
+     "现场证据",
+     "应如何解释",
+     "进一步核对"
+    ],
+    [
+     "MODEL_SERVER、MODEL_SERVER、OK",
+     "可能主路两次失败后备路成功",
+     "核对模型引用与各次 cw_usage"
+    ],
+    [
+     "CIRCUIT_OPEN 且 attempt 为 0",
+     "此次跳过该线路",
+     "查询项目熔断状态及冷却时间"
+    ],
+    [
+     "已有 answer.delta 后失败",
+     "已向调用者发出正文，不能拼接第二份回答",
+     "核对唯一终态和尝试条数"
+    ],
+    [
+     "KEYWORD_ONLY 或 RRF_ONLY",
+     "检索路径发生变化",
+     "复测原问题的命中率与证据质量"
+    ]
+   ],
+   "source": [
+    "ChatGateway.java#invoke",
+    "ChatGateway.java#answerGate",
+    "ChatGateway.java#backoff",
+    "ProviderErrors.java#classify",
+    "ResiliencePolicy.java#check",
+    "CircuitBreaker.java#acquire",
+    "Attempts.java#checkActive",
+    "Execution.java#requireTools",
+    "RetrievalEngine.java",
+    "ToolDispatch.java#execute",
+    "PolicyTest.java",
+    "ThinkingChatTest.java",
+    "RequiredToolTest.java"
+   ],
+   "tables": [
+    "cw_attempt",
+    "cw_breaker",
+    "cw_usage",
+    "cw_run"
+   ],
+   "refs": [
+    "第-10-章-·-错误处理与容错.md",
+    "第-4-章-·-资源控制.md",
+    "ext04-MCP评测器实现.md",
+    "ext06-AI应用可观测性与效果劣化告警.md"
+   ],
+   "lab": [
+    "运行 PolicyTest、ProviderTransportTest、ThinkingChatTest 和 RequiredToolTest。对照 scripts/resilience_check.py 的模拟模型，用主路两次 503 后备路正常、鉴权失败、工具返回后断线三组输入，管理员按 runId 查询 /admin/policies/attempts。",
+    "按时间正序，首组应为 MODEL_SERVER、MODEL_SERVER、OK，鉴权失败只有 MODEL_AUTH，工具已返回的用例为 OK、MODEL_SERVER 后结束。另查部分输出断线用例只尝试一次，事件中只出现一个运行终态。"
+   ],
+   "ask": [
+    "为什么不能把所有异常都交给统一的三次重试？",
+    "要同时判断错误是否暂时、请求是否已产生可见结果、调用是否可重放以及剩余时间和预算。盲目重试会重复计费、混合回答或重复外部动作。把是否重试与能否降级分别记录，才能解释最终质量和成本。"
+   ]
+  }
+ ]
+}
+</script>
 <!-- CHAPTERS -->
 <script>
 'use strict';
@@ -2703,6 +4128,32 @@ widgets.sequence=(box)=>{
  };
  events.forEach((e,i)=>{const b=elem('button',(i+1)+' '+e[2]);b.onclick=()=>show(i);buttons.append(b)});
  panel.append(buttons,info);wrap.append(svg,panel);box.append(wrap);show(0);
+};
+widgets.ticket=box=>{
+ box.append(elem('h2','双签状态推演 · 申请号 T-002'),elem('p','仅推演规则。前提为申请合法、两位复核人资格独立且签字有效。试试在签字后切换版本。'));
+ const output=elem('div'),bar=elem('div',null,'tags'),trail=elem('ol',null,'flow'),note=elem('div',null,'proof');
+ box.append(trail,output,bar,note);
+ const steps={
+  start:['PENDING','等待两人签字','提交申请后未发出工具调用。',[['甲同意','one'],['甲拒绝','no'],['到期','expired']]],
+  one:['PENDING','已有一票','票数不足，换一个独立复核人。',[['乙同意','approved'],['乙拒绝','no'],['策略修改','invalid']]],
+  no:['REJECTED','拒绝','结束当前票，不能发起执行。'],
+  approved:['APPROVED','两票齐全','签字没有运行工具。同一组参数执行时还要复查签字、版本、权限和时限。',[['本人确认并通过准入','used'],['切换发布版','invalid'],['到期','expired']]],
+  invalid:['INVALIDATED','失效','策略变更可把未到期的待审或已批票写为失效。部署版本不同也会在查询时算出失效。需要重新申请。'],
+  expired:['EXPIRED','过期','这是查询时根据时钟计算的有效状态。原数据库行可能仍为 PENDING 或 APPROVED。'],
+  used:['USED','已绑定运行','已分配 run_id。模型没有选工具也可能处在此状态。',[['未选中该工具','unused'],['发送前核验并消费','consumed']]],
+  unused:['USED','没有使用明细','不能推断工具已经调用，也不能把原票拿去绑定其他运行。'],
+  consumed:['USED','产生使用明细','cw_invocation_use 按票据和工具名防重。即使有这行仍需下游回执才能确认查询结果。']
+ };
+ function move(key){
+  const [state,label,why,next=[]]=steps[key];
+  const point=elem('li');point.append(elem('em',trail.children.length+1),elem('b',state),elem('span',label));trail.append(point);
+  output.textContent='当前 · '+label;bar.replaceChildren();note.textContent=why;
+  for(const [text,k] of [...next,['重新推演','start']]){
+   const b=elem('button',text);
+   b.onclick=()=>{if(k==='start')trail.replaceChildren();move(k)};bar.append(b);
+  }
+ }
+ move('start');
 };
 // WIDGETS
 $('filter').oninput=navigation;

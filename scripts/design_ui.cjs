@@ -45,6 +45,12 @@ const {resolve}=require('node:path');
     await page.evaluate(()=>{location.hash='journey'});
     await page.locator('.seqLayout button').last().click();
     assert.match(await page.locator('.seqLayout .proof').innerText(),/续读/);
+    await page.evaluate(()=>{location.hash='tool-review'});
+    const step=label=>page.locator('#extra').getByRole('button',{name:label,exact:true}).click();
+    for(const label of ['甲同意','乙同意','到期'])await step(label);
+    assert.match(await page.locator('#extra .flow').innerText(),/EXPIRED/);
+    for(const label of ['重新推演','甲同意','乙同意','本人确认并通过准入','未选中该工具'])await step(label);
+    assert.match(await page.locator('#extra .proof').innerText(),/不能推断/);
     // EXTRA UI
     assert.deepEqual(faults,[]);
     console.log('PASS',keys.length,'chapters × four widths, route, navigation, search, offline');
