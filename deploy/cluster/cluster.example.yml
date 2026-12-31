@@ -9,6 +9,9 @@ CW_DB_IDLE: 1
 CW_SETUP_TOKEN: ""
 # Retain the exact keys and tokens of the environment you are upgrading.
 CW_MFA_KEY: ""
+# Optional. Same independent Base64-encoded 32 random bytes on API and RUN.
+# Redis Pub/Sub relays encrypted, short-lived provider fragments. Never reuse CW_MFA_KEY.
+CW_REASONING_KEY: ""
 CW_ADMIN_TOKEN: ""
 CW_USER_TOKEN: ""
 CW_SECOND_TOKEN: ""

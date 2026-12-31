@@ -417,10 +417,27 @@ function displayAnswer(bubble,answer){
   body.append(answer.slice(start));
   bubble.replaceChildren(body);
 }
-function follow() {
-  window.scrollTo(0,document.body.scrollHeight);
+// The final trace and source controls can arrive after the last answer delta.
+// Keep the newest bubble above the sticky composer unless the reader scrolled back.
+function followAnswer(bubble) {
+  let lastY = window.scrollY;
+  let paused = false;
+  return () => {
+    if (el('chat').hidden || bubble !== el('thread').lastElementChild) return;
+    const y = window.scrollY;
+    if (y + innerHeight >= document.documentElement.scrollHeight - 2) paused = false;
+    else if (y < lastY - 2) paused = true;
+    lastY = y;
+    if (paused) return;
+    const edge = Math.min(innerHeight, el('compose').getBoundingClientRect().top);
+    const overlap = bubble.getBoundingClientRect().bottom + 8 - edge;
+    if (overlap > 0) {
+      window.scrollBy(0, Math.ceil(overlap));
+      lastY = window.scrollY;
+    }
+  };
 }
-function receive(path, bubble, timeline, thinking) {
+function receive(path, bubble, timeline, thinking, follow) {
   return readRunEvents(path, event => {
     thinking.observe(event);
     const label = timeline.observe(event);
@@ -467,10 +484,11 @@ listen(el('compose'),'submit',async () => {
     timeline=runProgress(run);
     thinking=modelThinking();
     el('thread').append(make('div',body.message,'bubble mine'),timeline.panel,thinking.panel,bubble);
+    const follow = followAnswer(bubble);
     follow();
-    const result = await receive('/v1/runs/'+running,bubble,timeline,thinking);
+    const result = await receive('/v1/runs/'+running,bubble,timeline,thinking,follow);
     thinking.finish(result);
-    timeline.finish(result);
+    timeline.finish(result,follow);
     if(result.status==='completed' && reportedRun===run)offerMemory(run,body.message);
     if(result.answer)displayAnswer(bubble,result.answer);
     else bubble.textContent=result.error?.message||'已停止运行';
@@ -480,9 +498,9 @@ listen(el('compose'),'submit',async () => {
     refreshMemoryReport(run);
     el('runTrace').hidden=timeline.panel.hidden;
     onboarding.runVisible(!timeline.panel.hidden);
-    if(!timeline.panel.hidden&&['AGENT','COMPOSED'].includes(current.mode))loadRunOutputs(bubble,run.runId).catch(e=>notify(e.message));
+    if(!timeline.panel.hidden&&['AGENT','COMPOSED'].includes(current.mode))loadRunOutputs(bubble,run.runId).then(follow).catch(e=>notify(e.message));
     text('progress',result.status+' · '+(result.error?.traceId || running));
-    if(timeline.panel.getBoundingClientRect().top < 0)timeline.panel.scrollIntoView({block:'start'});
+    follow();
   } catch (e) {
     thinking?.finish({status:'unknown'});
     timeline?.interrupted();

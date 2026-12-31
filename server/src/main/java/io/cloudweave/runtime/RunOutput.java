@@ -36,9 +36,11 @@ record RunOutput(RunStore store, ReasoningWindow window, Json json) {
         var reasoning = new ArrayList<ObjectNode>();
         var steps = new ArrayList<ObjectNode>();
         boolean incomplete = false;
-        for (var event : store.summaryEvents(run.runId(), notes, process)) {
+        var events = store.summaryEvents(run.runId(), notes, process);
+        long deadline = window.deadline();
+        for (var event : events) {
             if (ReasoningWindow.KIND.equals(event.kind())) {
-                var piece = json.read(window.hydrate(run.runId(), event).data(), ObjectNode.class);
+                var piece = json.read(window.hydrate(run.runId(), event, deadline).data(), ObjectNode.class);
                 incomplete |= !piece.hasNonNull("text") || piece.path("truncated").asBoolean();
                 piece.remove("part");
                 reasoning.add(piece);

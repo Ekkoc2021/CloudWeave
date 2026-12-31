@@ -31,6 +31,16 @@ class NodeRolesTest {
         assertThrows(IllegalArgumentException.class, () -> new NodeRoles("", NodeRoles.Lane.ALL));
     }
 
+    @Test void directDrainControlsDoNotOpenAnyOtherManagementEndpoints() {
+        var api = new NodeRoles("API", NodeRoles.Lane.ALL);
+        var worker = new NodeRoles("RUN", NodeRoles.Lane.ONLINE);
+        assertTrue(api.permits("/admin/instance"));
+        assertTrue(api.permits("/admin/instance/runtime"));
+        assertFalse(api.permits("/admin/instance/extra"));
+        assertFalse(api.permits("/admin/agents"));
+        assertFalse(worker.permits("/admin/instance"));
+    }
+
     @Test void rejectPartialBackendConfiguration() {
         assertThrows(IllegalArgumentException.class, () ->
                 new ClusterRedis.Settings("redis", 6379, null, null, false, "test", true, 1, null));

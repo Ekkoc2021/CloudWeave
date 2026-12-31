@@ -444,10 +444,11 @@ join cw_release v on v.id=r.release_id and v.project=r.project and v.agent_key=r
         var view = spec.outputPolicy().forCaller(a);
         if (view.reasoning() == ApiOutput.Delivery.STREAM) {
             var events = batch.page().events();
+            long deadline = thinking.deadline();
             for (int i = 0; i < events.size(); i++) {
                 var event = events.get(i);
                 if (ReasoningWindow.KIND.equals(event.kind()))
-                    events.set(i, thinking.hydrate(id, event));
+                    events.set(i, thinking.hydrate(id, event, deadline));
             }
         }
         return new Page(batch.page().terminal(), batch.page().events(), view);

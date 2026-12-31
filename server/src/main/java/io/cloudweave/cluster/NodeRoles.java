@@ -35,6 +35,10 @@ public final class NodeRoles {
 
     boolean permits(String path) {
         if (path.equals("/actuator/health") || path.startsWith("/actuator/health/")) return true;
+        // The operator targets an individual API process, never an arbitrary console replica.
+        // Drain still enforces an explicitly configured operator project and a fresh owner.
+        if (path.equals("/admin/instance") || path.equals("/admin/instance/runtime"))
+            return has(Role.API) || has(Role.CONSOLE);
         if (path.equals("/v1") || path.startsWith("/v1/")) return has(Role.API);
         return has(Role.CONSOLE);
     }

@@ -51,7 +51,7 @@ function runProgress(run){
       status.textContent='工具已返回';
     }
   }
-  function finish(result){
+  function finish(result,onTraceReady=()=>{}){
     if(panel.hidden)return;
     panel.dataset.state=result.status;
     const state=states[result.status]||'状态待确认';
@@ -71,6 +71,7 @@ function runProgress(run){
       if(cited)line('回答引用',result.citations.map(c=>c.title).join('、'));
       status.textContent=summary+(Number.isFinite(trace.total_ms)?' · '+duration(trace.total_ms):'');
       note.textContent='耗时从提交运行开始计算，不含人工等待。各步计至下一步或运行结束。';
+      onTraceReady();
     }).catch(()=>{ /* Keep the stream and the answer when diagnostics are unavailable. */ });
   }
   function interrupted(){

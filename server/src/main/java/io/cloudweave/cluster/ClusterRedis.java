@@ -48,11 +48,31 @@ public final class ClusterRedis implements AutoCloseable {
         var pool = new GenericObjectPoolConfig<Connection>();
         pool.setMaxTotal(12);
         pool.setMaxWait(Duration.ofMillis(40));
+        client = new JedisPooled(address(), options(), pool);
+    }
+
+    private HostAndPort address() {
+        return new HostAndPort(settings.host, settings.port == null ? 6379 : settings.port);
+    }
+
+    private JedisClientConfig options() {
         var options = DefaultJedisClientConfig.builder().timeoutMillis(150).ssl(settings.tls)
                 .password(settings.password);
         if (settings.username != null && !settings.username.isBlank()) options.user(settings.username);
-        client = new JedisPooled(new HostAndPort(settings.host, settings.port == null ? 6379 : settings.port),
-                options.build(), pool);
+        return options.build();
+    }
+
+    public String reasoningTopic() {
+        if (settings.host == null || settings.host.isBlank()
+                || settings.password == null || settings.password.isBlank()
+                || settings.namespace == null || !settings.namespace.matches("[a-zA-Z0-9_-]{1,48}"))
+            throw new IllegalArgumentException("Reasoning relay requires Redis host, password and namespace");
+        return settings.namespace + ":reasoning:v1";
+    }
+
+    // Dedicated blocking connections never occupy the ingress/cache pool.
+    public Jedis openRelayConnection() {
+        return new Jedis(address(), options());
     }
 
     // Count HTTP attempts, including retries; never use a caller-supplied key to evade the cap.

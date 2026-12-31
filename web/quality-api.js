@@ -112,6 +112,10 @@ function qualityApi(root, key, draft, active) {
     const answer = node('pre', 'Answer', '发送后在这里核对最终回答。');
     const notes = node('pre', 'Notes');
     const thinking = fold('模型思考', notes);
+    const notice = node('output', 'ReasoningNotice');
+    notice.setAttribute('aria-live', 'polite');
+    notice.dataset.tone = 'error';
+    notice.hidden = true;
     const list = node('ol', 'Steps');
     const timeline = fold('Agent 执行过程', list);
     thinking.hidden = policy.reasoning === 'OFF';
@@ -124,7 +128,7 @@ function qualityApi(root, key, draft, active) {
     const checks = node('output', 'Checks');
     checks.setAttribute('aria-live', 'polite');
     const response = box('qaApiCard', box('qaApiRow', make('h3','响应'), state), values, actual, details,
-      thinking, timeline, make('b','最终回答'), answer, box('qaApiActions', refresh, probe), checks);
+      notice, thinking, timeline, make('b','最终回答'), answer, box('qaApiActions', refresh, probe), checks);
     host.replaceChildren(summary, channels, box('qaApiGrid', request, response));
 
     const channelNames = {reasoning:'模型思考', steps:'Agent 步骤', answer:'最终回答'};
@@ -173,8 +177,29 @@ function qualityApi(root, key, draft, active) {
     function identity() {
       details.textContent = '运行号 ' + (session.run || '待确认') + '　·　幂等键 ' + session.id;
     }
+    // STREAM ends without a reasoning array. Keep its gap markers until an authoritative
+    // snapshot arrives, even when the answer is complete and the fold stays closed.
+    let missing = false, truncated = false;
+    function clearReasoning() {
+      missing = truncated = false;
+      notes.textContent = notice.textContent = '';
+      notice.hidden = true;
+    }
+    function observePiece(piece) {
+      missing ||= typeof piece.text !== 'string';
+      truncated ||= piece.truncated === true;
+      if (typeof piece.text === 'string') notes.append(document.createTextNode(piece.text));
+    }
+    function showGaps(incomplete = false) {
+      if (!missing && !truncated && !incomplete) return;
+      const reason = missing && truncated ? '缺失或被截断' : missing ? '缺失' : truncated ? '被截断' : '暂不可用';
+      const label = '模型思考不完整，部分片段' + reason + '。';
+      if (notice.textContent !== label) notice.textContent = label;
+      notice.hidden = false;
+    }
     function reset() {
-      answer.textContent = notes.textContent = checks.textContent = '';
+      answer.textContent = checks.textContent = '';
+      clearReasoning();
       list.replaceChildren();
       actual.hidden = true;
       thinking.open = false;
@@ -197,7 +222,10 @@ function qualityApi(root, key, draft, active) {
       } else if (event.type === 'answer.delta') {
         answer.append(document.createTextNode(event.text || ''));
       } else if (event.type === 'reasoning.delta') {
-        if (!thinking.hidden && event.text) notes.append(document.createTextNode(event.text));
+        if (!thinking.hidden) {
+          observePiece(event);
+          showGaps();
+        }
       } else if (!timeline.hidden && event.type !== 'run.started') step(event);
     }
     function present(result) {
@@ -218,11 +246,13 @@ function qualityApi(root, key, draft, active) {
       actual.hidden = false;
       thinking.hidden = view.reasoning === 'OFF';
       timeline.hidden = view.steps === 'OFF';
-      if (thinking.hidden) notes.textContent = '';
+      if (thinking.hidden || Array.isArray(result.reasoning)) clearReasoning();
+      if (!thinking.hidden) {
+        if (Array.isArray(result.reasoning)) result.reasoning.forEach(observePiece);
+        showGaps(result.reasoningIncomplete);
+        if (!notes.textContent && notice.hidden) notes.textContent = '本次没有可展示的模型片段。';
+      }
       if (timeline.hidden) list.replaceChildren();
-      if (result.reasoning && !thinking.hidden) notes.textContent = result.reasoning.map(r=>r.text || '').join('');
-      if (result.reasoningIncomplete) notes.append(document.createTextNode('\n部分片段暂不可用。'));
-      if (!notes.textContent && !thinking.hidden) notes.textContent = '本次没有可展示的模型片段。';
       if (result.steps && !timeline.hidden) {
         list.replaceChildren();
         for (const event of result.steps) step(event);
