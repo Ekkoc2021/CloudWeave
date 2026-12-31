@@ -102,23 +102,43 @@ public class Worker {
         }
     }
 
+    public interface Boundary {
+        io.cloudweave.identity.Actor resolve(Run.Task task);
+        Catalog.Published release(io.cloudweave.identity.Actor actor, Run run);
+        void acquire(Execution execution);
+        void release(Run.Task task);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private Boundary boundary;
+
     private void execute(Run.Task task) {
         var run = task.run();
         UUID id = run.runId();
         threads.put(id, Thread.currentThread());
+        boolean reserved = false;
         try (var probe = metrics ? io.cloudweave.governance.RunProbe.begin() : null) {
             var actor =
-                    access.resolve(task.project(), task.client(), task.user(), task.authUntil());
-            var spec = catalog.version(actor, run.agentKey(), run.releaseId()).spec();
+                    boundary == null
+                            ? access.resolve(task.project(), task.client(), task.user(), task.authUntil())
+                            : boundary.resolve(task);
+            var spec = (boundary == null ? catalog.version(actor, run.agentKey(), run.releaseId())
+                    : boundary.release(actor, run)).spec();
             var e = new Execution(task, actor, spec, (k, p) -> store.emit(id, k, p));
             e.configure(rules.current(actor.project()).config());
+            if (boundary != null) {
+                boundary.acquire(e);
+                reserved = true;
+                e.checkActive();
+            }
             switch (task.purpose()) {
                 case JUDGE -> judge.grade(e);
                 case SKILL_ASSESSMENT -> judge.evaluate(e);
                 case NORMAL, EVALUATION -> runner.run(e);
             }
             access.fresh(actor);
-            catalog.version(actor, run.agentKey(), run.releaseId());
+            if (boundary == null) catalog.version(actor, run.agentKey(), run.releaseId());
+            else boundary.release(actor, run);
             store.complete(id, e.answer, e.citations, task.assessment() ? null : e.learningPath());
         } catch (Exception ex) {
             Thread.interrupted();
@@ -138,6 +158,13 @@ public class Worker {
                     ex.getClass().getSimpleName());
             store.fail(id, error);
         } finally {
+            if (reserved) {
+                try {
+                    boundary.release(task);
+                } catch (RuntimeException delayed) {
+                    log.warn("run={} reservation release deferred to reconciliation", id);
+                }
+            }
             threads.remove(id);
             drain.release();
             capacity.release();

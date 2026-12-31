@@ -27,10 +27,16 @@ class NodeConfiguration {
     // no idle timer, transaction or database polling on a node that does not own the job.
     @Bean(name = TaskManagementConfigUtils.SCHEDULED_ANNOTATION_PROCESSOR_BEAN_NAME)
     @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
-    static ScheduledAnnotationBeanPostProcessor scheduling(NodeRoles nodes) {
+    static ScheduledAnnotationBeanPostProcessor scheduling(
+            NodeRoles nodes, org.springframework.beans.factory.ObjectProvider<BusinessScope> scopes) {
         return new ScheduledAnnotationBeanPostProcessor() {
             @Override
             protected void processScheduled(Scheduled scheduled, Method method, Object bean) {
+                BusinessScope scope = scopes.getIfAvailable();
+                if (scope != null) {
+                    if (scope.schedules(method)) super.processScheduled(scheduled, method, bean);
+                    return;
+                }
                 RunsOn owner = method.getDeclaringClass().getAnnotation(RunsOn.class);
                 if (owner == null || nodes.has(owner.value())) super.processScheduled(scheduled, method, bean);
             }

@@ -23,6 +23,9 @@ class Security {
                         AuthorityAuthorizationManager.hasAuthority(Identities.REVIEW_ONLY)));
     }
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private org.springframework.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector remote;
+
     @Bean
     SecurityFilterChain http(HttpSecurity http, Identities access, ObjectMapper json)
             throws Exception {
@@ -114,7 +117,7 @@ class Security {
                                                             + " 'none'")))
                 .oauth2ResourceServer(
                         o ->
-                                o.opaqueToken(t -> t.introspector(access::authenticate))
+                                o.opaqueToken(t -> t.introspector(remote == null ? access::authenticate : remote))
                                         .authenticationEntryPoint(
                                                 (req, res, err) -> {
                                                     res.setStatus(401);

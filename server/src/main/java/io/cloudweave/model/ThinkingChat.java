@@ -53,6 +53,11 @@ public final class ThinkingChat {
         return m.getMetadata().get(STATE) instanceof Continuation value ? value.text() : "";
     }
 
+    /** Recreate only the private provider state after a trusted model RPC. */
+    static Map<String, Object> continuationState(String text) {
+        return Map.of(STATE, new Continuation(text));
+    }
+
     AssistantMessage request(
             List<Message> messages,
             List<ToolCallback> tools,
@@ -260,7 +265,7 @@ public final class ThinkingChat {
                 if (completed.stream().map(AssistantMessage.ToolCall::id).distinct().count()
                         != calls.size()) throw protocol();
                 reply.toolCalls(completed);
-                reply.properties(Map.of(STATE, new Continuation(thoughts.toString())));
+                reply.properties(continuationState(thoughts.toString()));
             }
             return reply.build();
         }

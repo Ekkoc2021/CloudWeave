@@ -22,6 +22,16 @@ final class ProviderErrors {
 
     record Problem(Failure reason, long delayMs, Fault fault) {}
 
+    /** A model service reports only the classified failure, never the raw provider exception. */
+    static final class Remote extends RuntimeException {
+        final Problem problem;
+
+        Remote(Problem problem) {
+            super(problem.fault().code);
+            this.problem = problem;
+        }
+    }
+
     private static final class Status extends RuntimeException {
         final int code;
         final long retryAfter;
@@ -82,6 +92,7 @@ final class ProviderErrors {
 
     static Problem classify(Throwable error) {
         for (var cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof Remote remote) return remote.problem;
             if (cause instanceof Fault fault)
                 return new Problem(
                         ("EMPTY_RESPONSE".equals(fault.code) || "LOW_OUTPUT".equals(fault.code))

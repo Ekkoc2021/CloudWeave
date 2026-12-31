@@ -109,7 +109,7 @@ public final class Execution {
             throw new Fault(422, "FAILURE_LIMIT", "连续调用失败达到上限");
     }
 
-    Execution(
+    public Execution(
             Run.Task task, Actor actor, AgentSpec spec, BiConsumer<String, Map<String, ?>> events) {
         this.task = task;
         this.actor = actor;

@@ -18,6 +18,14 @@ import java.util.*;
 
 @Service
 public class RunStore {
+    public interface EvaluationAdmission {
+        Run evaluate(Actor actor, String key, UUID release, UUID job,
+                     int position, Run.Input input, boolean judge);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private EvaluationAdmission evaluationAdmission;
+
     private final JdbcTemplate db;
     private final RunSignals signals;
     private final ReasoningWindow thinking;
@@ -145,7 +153,7 @@ public class RunStore {
         return child;
     }
 
-    /** Internal-only evaluation keys. The coordinator and admission commit in one transaction. */
+    /** Internal-only evaluation keys are stable across a lost remote admission reply. */
     @Transactional
     public Run evaluate(
             Actor a,
@@ -156,6 +164,8 @@ public class RunStore {
             Run.Input input,
             boolean judge) {
         a.manage();
+        if (evaluationAdmission != null)
+            return evaluationAdmission.evaluate(a, key, release, job, position, input, judge);
         if (input.conversationId() != null || input.message().length() > 16000)
             throw Fault.invalid("评测输入须独立且不超过16000字");
         return admit(
@@ -529,6 +539,18 @@ update cw_run set status='running',assessment_claimed=assessment,progress_at=clo
                         .findFirst();
         next.ifPresent(task -> append(task.run().runId(), "run.started", Map.of()));
         return next;
+    }
+
+    /** Tool resolves the committed request instead of trusting caller-supplied arguments or URLs. */
+    public Run.Task executing(UUID id) {
+        return db.query("select * from cw_run where id=? and status='running' and due_at>clock_timestamp()",
+                        (rs, n) -> new Run.Task(
+                                map(rs, n), rs.getString("project"), rs.getString("client"),
+                                rs.getString("actor"), json.read(rs.getString("request"), Run.Input.class),
+                                rs.getTimestamp("due_at").toInstant(),
+                                rs.getTimestamp("auth_until") == null ? null : rs.getTimestamp("auth_until").toInstant(),
+                                Run.Purpose.resolve(rs.getString("idem_key"))), id)
+                .stream().findFirst().orElseThrow(Fault::missing);
     }
 
     public List<Run.Event> events(UUID id, int after) {

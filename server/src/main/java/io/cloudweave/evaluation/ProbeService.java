@@ -157,7 +157,9 @@ class ProbeService {
                         Integer.class,
                         a.project());
         if (active >= limit) throw new Fault(429, "PROBE_LIMIT", "项目研判并行数已达上限");
-        var id = UUID.randomUUID();
+        // A lost admission reply must address the same run even if our local transaction rolls back.
+        var id = UUID.nameUUIDFromBytes(json.write(List.of("probe", a.project(), a.client(), a.user(), key))
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
         var run =
                 runs.evaluate(
                         a,

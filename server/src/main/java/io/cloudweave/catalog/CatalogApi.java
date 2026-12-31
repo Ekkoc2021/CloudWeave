@@ -14,6 +14,13 @@ import java.util.*;
 public class CatalogApi {
     private final Catalog catalog;
 
+    public interface Gate {
+        boolean prepare(Actor actor, String key, long revision, Long version);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private Gate gate;
+
     private final ReleasePolicy.Regression regression;
 
     CatalogApi(Catalog catalog, ReleasePolicy.Regression regression) {
@@ -69,7 +76,8 @@ public class CatalogApi {
     Catalog.Release publish(
             @Caller Actor actor, @PathVariable String key, @Valid @RequestBody Publish request) {
         // The scheduling transaction must commit even though publication is deferred.
-        if (regression.prepare(actor, key, request.revision(), request.expectedDeploymentVersion()))
+        if ((gate == null ? (Gate) regression::prepare : gate)
+                .prepare(actor, key, request.revision(), request.expectedDeploymentVersion()))
             throw new Fault(409, "REGRESSION_PENDING", "已排队或正在回归，请在接入中心查看结果，通过后再发布");
         return catalog.publish(
                 actor,

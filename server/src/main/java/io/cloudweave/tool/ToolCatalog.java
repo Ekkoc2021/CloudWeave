@@ -20,6 +20,22 @@ public class ToolCatalog implements ToolInputContract {
     private final Json json;
     private final ToolCallbacks callbacks;
     private final ToolDispatch remote;
+
+    public interface InvocationPort {
+        String invoke(UUID run, String name, com.fasterxml.jackson.databind.JsonNode args);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private InvocationPort transport;
+
+    private String invoke(UUID run, Target target, Object value, Runnable check) {
+        var args = value instanceof com.fasterxml.jackson.databind.JsonNode node ? node
+                : json.mapper().createObjectNode().put(target.binding().parameter(), (String) value);
+        if (transport == null) return remote.execute(run, target, args, check);
+        check.run();
+        return transport.invoke(run, target.binding().name(), args);
+    }
+
     private final McpDirectory directory;
     private final SkillLibrary skills;
     private final Identities identities;
@@ -234,7 +250,7 @@ public class ToolCatalog implements ToolInputContract {
                                 target,
                                 expected,
                                 args ->
-                                        remote.execute(
+                                        invoke(
                                                 e.task.run().runId(),
                                                 target,
                                                 args,
@@ -263,7 +279,7 @@ public class ToolCatalog implements ToolInputContract {
                             supplied -> {
                                 if (!supplied.equals(value) || !e.actor.canCall(b.name(), supplied))
                                     throw Fault.forbidden();
-                                return remote.execute(
+                                return invoke(
                                         e.task.run().runId(),
                                         target,
                                         supplied,

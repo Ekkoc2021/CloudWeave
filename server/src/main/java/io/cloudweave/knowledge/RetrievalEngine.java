@@ -29,6 +29,14 @@ class RetrievalEngine {
 
     record Page(String indexVersion, List<Source> items, Trace trace) {}
 
+    interface Remote {
+        Page search(Actor actor, String base, String ref, String query, int topK,
+                    boolean fallback, Consumer<String> notify, UUID run);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private Remote remote;
+
     private final Knowledge knowledge;
     private final DocumentHeat heat;
     private final LibraryBudget budget;
@@ -88,6 +96,8 @@ class RetrievalEngine {
             boolean keywordFallback,
             Consumer<String> onFallback,
             UUID runId) {
+        if (remote != null)
+            return remote.search(actor, base, ref, query, topK, keywordFallback, onFallback, runId);
         long start = System.nanoTime();
         identities.fresh(actor);
         var p = plans.resolve(actor, ref, base, topK);

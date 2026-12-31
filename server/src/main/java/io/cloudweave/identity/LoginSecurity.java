@@ -15,6 +15,8 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 class LoginSecurity {
     @Bean
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+            name = "cw.domain", havingValue = "iam", matchIfMissing = true)
     ApplicationRunner workspaceBootstrap(
             WorkspaceDirectory workspaces,
             Access access,
