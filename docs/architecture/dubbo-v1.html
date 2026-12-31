@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CloudWeave · Dubbo 微服务技术基线 v1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;color:#172e43;background:#f2f5f8}main{max-width:1140px;margin:auto;padding:25px}header,section{background:white;padding:clamp(18px,3vw,38px);border-radius:18px;margin-bottom:18px;border:1px solid #dce5ea}header{background:#102d41;color:#fff;border:none}header p{color:#d8e8ef}header small{color:#7ce5c9;letter-spacing:2px}h1{font-size:clamp(24px,4vw,40px)}h2{font-size:24px;margin:0 0 12px}h3{font-size:18px;margin:18px 0 4px}p{margin:8px 0}a{color:#086a77;text-decoration:underline;text-underline-offset:3px}nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}nav a{background:white;text-decoration:none;border:1px solid #d2dfeb;border-radius:9px;padding:5px 12px}code{font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere;background:#e9f1f5;padding:2px 5px;border-radius:5px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:710px;text-align:left;font-size:15px}td,th{vertical-align:top;padding:11px;border-bottom:1px solid #dae3eb}th{background:#e8f2f8;color:#174569}td:first-child{font-weight:650;white-space:nowrap}th:nth-child(2){min-width:180px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.card{background:#edf6fb;border-radius:12px;padding:15px}.warn{background:#fff5e2;border-left:4px solid #c27b1b;padding:12px 17px;margin:16px 0}.ok{background:#e7f7f0;border-radius:12px;padding:14px 18px}.fine{color:#566e83;font-size:14px}svg{display:block;min-width:820px;width:100%;font-family:inherit}svg text{text-anchor:middle;fill:#173850;font-size:15px}svg .name{font-weight:bold;font-size:17px}svg .sub{font-size:13px;fill:#41627a}svg path{fill:none;stroke:#527589;stroke-width:2}svg .event{stroke:#b37229;stroke-dasharray:6 5}li{padding:4px 0}details{border-top:1px solid #e0e7ef;padding:12px 0}summary{cursor:pointer;font-weight:650}footer{padding:15px;color:#486078}section{scroll-margin:14px}@media(max-width:680px){main{padding:12px}.grid{grid-template-columns:1fr}h2{font-size:21px}}@media print{main{padding:0}header{background:white;color:#172e43}header p,header small{color:#172e43}nav{display:none}section{break-inside:auto}tr,.card,svg{break-inside:avoid}svg,table{min-width:0}}
+</style></head><body><main>
+<header><small>CloudWeave · ADR 001 · 设计提案 v1</small><h1>从角色集群演进到 Dubbo 微服务</h1><p>以现有 Spring AI 1.1.5 和外部 HTTP / SSE 契约为约束。七个业务服务独立打包、独立启动、独立拥有数据。本文用于确定选型，未改造运行代码，未启动任何服务。</p></header>
+<nav><a href="#top">全景图</a><a href="#stack">版本与风险</a><a href="#owner">数据边界</a><a href="#case">专线工单</a><a href="#rules">通信与缓存</a><a href="#local">本地启动</a><a href="#migration">迁移顺序</a></nav>
+<section id="top"><h2>01　七个服务各自解决什么问题</h2>
+<p>外部继续从 Nginx 进入。图中蓝色代表业务编排，绿色代表可复用能力。实线表示主要同步依赖，虚线表示异步事件。认证、配置及其他横向依赖在下表展开。</p>
+<div class="scroll"><svg viewBox="0 0 1000 520" role="img" aria-label="外部请求由 Nginx 进入各服务，评测调用运行服务，运行服务调用知识、工具与模型，知识和评测也使用模型服务。">
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><polygon points="0,0 8,4 0,8" fill="#527589"/></marker></defs>
+<rect x="302" y="6" width="396" height="49" rx="13" fill="#153b55"/><text x="500" y="36" style="fill:#fff;font-weight:bold">坐席工作台 · 审批人 · 各生产线系统</text>
+<path d="M500 55V80" marker-end="url(#a)"/>
+<rect x="45" y="81" width="910" height="47" rx="10" fill="#d9e8f5"/><text x="500" y="110" class="name">Nginx　8186　·　HTTP / SSE　·　原路径按归属转发</text>
+<path d="M130 128V174 M365 128V174 M615 128V174 M862 128V174" marker-end="url(#a)"/>
+<g fill="#e5f2ff" stroke="#a9cce8"><rect x="18" y="175" width="211" height="70" rx="12"/><rect x="259" y="175" width="211" height="70" rx="12"/><rect x="507" y="175" width="211" height="70" rx="12"/><rect x="765" y="175" width="211" height="70" rx="12"/></g>
+<text x="124" y="204" class="name">IAM · 身份与权限</text><text x="124" y="228" class="sub">登录、授权、撤权</text><text x="365" y="204" class="name">Studio · 管理</text><text x="365" y="228" class="sub">草稿、快照、发布</text><text x="612" y="204" class="name">Runtime · 运行</text><text x="612" y="228" class="sub">Graph、会话、执行事件</text><text x="871" y="204" class="name">Evaluation · 评测</text><text x="871" y="228" class="sub">题集、回放、裁判</text>
+<path d="M764 208H721" marker-end="url(#a)"/><path d="M506 208H472" marker-end="url(#a)"/>
+<path d="M552 245 V275 H168 V329" marker-end="url(#a)"/><path d="M612 245 V292 H498 V329" marker-end="url(#a)"/><path d="M674 245V277H799V329" marker-end="url(#a)"/><path d="M876 245V329" marker-end="url(#a)"/>
+<text x="309" y="301" class="sub">Dubbo Triple RPC</text>
+<g fill="#e1f5ec" stroke="#9fcebf"><rect x="40" y="330" width="248" height="67" rx="11"/><rect x="374" y="330" width="248" height="67" rx="11"/><rect x="706" y="330" width="248" height="67" rx="11"/></g>
+<text x="164" y="358" class="name">Tool · 工具</text><text x="164" y="380" class="sub">MCP、审批、回执、补偿</text><text x="498" y="358" class="name">Knowledge · 知识</text><text x="498" y="380" class="sub">文档、检索、引用</text><text x="830" y="358" class="name">Model · 模型</text><text x="830" y="380" class="sub">推理、嵌入、用量</text>
+<path d="M622 364 H704" marker-end="url(#a)"/><text x="664" y="352" class="sub">向量</text>
+<path class="event" d="M346 246V261H13V431H206 M164 397V431 M498 397V431 M830 397V431 M948 245H988V431H206"/>
+<rect x="40" y="450" width="914" height="54" rx="12" fill="#fef0d8"/><text x="497" y="483" class="name">RocketMQ · 版本发布、撤权、审批结果、任务唤醒、评测结论</text><path class="event" d="M498 431V449"/></svg></div>
+<div class="grid"><div class="card"><b>Nacos 只负责治理</b><p>提供者注册，消费者订阅实例列表并直连提供者。请求正文、模型输出和知识文档不经过 Nacos。Nginx 有自己的上游配置。</p></div><div class="card"><b>七个服务，一套源码仓库</b><p>每个业务服务有自己的 main、POM、配置、数据库迁移和启动包。一个服务增加副本，无需为其他服务重新编译。服务之间只能依赖契约。</p></div></div>
+</section>
+<section id="stack"><h2>02　选择哪些技术，锁到哪一级</h2>
+<p>版本号分成现有约束、迁移候选和正式锁定三类。只有兼容性结果和依赖解析清单同时齐备，候选才能写入正式 BOM。下面没有任何一组新依赖被宣称为已跑通。</p>
+<div class="scroll"><table><thead><tr><th>层次</th><th>基线</th><th>选择与约束</th></tr></thead><tbody>
+<tr><td>工程</td><td>JDK 21 LTS · Maven 3.9.11</td><td>父工程统一 BOM，Maven Wrapper 固定构建工具。Enforcer 约束 JDK 与关键依赖收敛，ArchUnit 检查模块依赖。禁止 SNAPSHOT、动态版本和 latest。</td></tr>
+<tr><td>Java 服务</td><td>Spring Boot 3.5.16 候选</td><td>现有 3.5.7。保留 MVC、Security、JDBC、Validation、Actuator。使用虚拟线程承载合适的阻塞调用，通过信号量限制外部并发。<a href="https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/">3.5.16 是该线最后一个开源补丁</a>。</td></tr>
+<tr><td>AI 与编排</td><td>Spring AI 1.1.5<br>Graph Core 1.1.2.2<br>MCP Java SDK 0.17.0</td><td>沿用当前 POM，仅在需要的服务引入。<a href="https://docs.spring.io/spring-ai/reference/1.1/getting-started.html">Spring AI 1.1 的 Boot 支持范围</a>覆盖 3.5。<a href="https://github.com/spring-ai-alibaba/website/blob/main/docs/versions.md">Graph 上游版本表</a>对齐的补丁不同，需保留运行、流式和恢复回归。</td></tr>
+<tr><td>内部 RPC</td><td>Apache Dubbo 3.3.8 候选<br>Triple / HTTP/2 / Protobuf IDL</td><td>用 dubbo-bom 收敛版本，契约以 .proto 为准。普通查询走 unary，模型生成走服务端流。<a href="https://github.com/apache/dubbo/releases/tag/3.3.8">发布说明</a> · <a href="https://dubbo.apache.org/en/overview/reference/protocols/triple-spec/">Triple 规范</a></td></tr>
+<tr><td>注册与配置</td><td>Nacos Server 3.3.2 候选<br>Client 2.5.2 候选</td><td>客户端先与 Dubbo 的依赖管理对齐。应用级注册，按环境分 namespace、服务与契约分组。Nacos 配置中心保存非敏感运行参数。<a href="https://www.nacos.io/docs/latest/manual/admin/upgrading/">客户端兼容表</a> · <a href="https://github.com/alibaba/nacos/releases/tag/3.3.2">服务端发布说明</a></td></tr>
+<tr><td>外部入口</td><td>Nginx 1.28 系列<br>HTTP / JSON · SSE</td><td>沿用 HTTP 和事件格式。按路径归属分发，禁止缓冲 SSE，写请求禁止代理重放。本机上游使用明确地址，容器内的 127.0.0.1 不能指向宿主机。</td></tr>
+<tr><td>数据</td><td>PostgreSQL 16 + pgvector<br>Spring JDBC · Flyway</td><td>一个实例、七个 schema、七组受限账号与迁移历史。保留 SQL、全文检索、向量检索和必要的本地事务锁。pgvector 由知识服务使用。</td></tr>
+<tr><td>缓存</td><td>Caffeine 3.2.2<br>Redis · Jedis 5.2.0</td><td>本地一级、共享二级。环境、项目与内容版本隔离。连接外部可写端点。分片集群直连不在本方案内。账号密钥和审批判定不进共享缓存。</td></tr>
+<tr><td>消息</td><td>RocketMQ 5.x<br>Java 客户端 5.3.2</td><td>沿用 Remoting、普通 Topic、Outbox、Inbox 去重、重试与死信。大文件传对象引用，消息体只包含必要标识和事件版本。</td></tr>
+<tr><td>可观测与测试</td><td>Micrometer · OpenTelemetry<br>Prometheus · Grafana</td><td>日志关联 traceId、runId、invocationId。指标按服务、结果、模型分组。JUnit 5、Mockito、ArchUnit、契约测试、真实中间件联调和 Playwright 覆盖浏览器流程。</td></tr>
+</tbody></table></div>
+<div class="warn"><b>两个需要在第一个技术验证阶段解决的问题</b><p>① 保留 Spring AI 1.1.5 时，Boot 3.5.16 可以作为迁移基线。对外生产必须明确安全补丁来源。若没有受支持的维护渠道，应在大规模迁移前决定是否整体切换受支持的 Boot、AI 和 Graph 组合。</p>
+<p>② <a href="https://github.com/spring-projects/spring-boot/blob/v3.5.16/spring-boot-project/spring-boot-dependencies/build.gradle">Boot 的 Netty 4.1.135.Final</a>、<a href="https://github.com/apache/dubbo/blob/3.3.8/dubbo-dependencies-bom/pom.xml">Dubbo 依赖基线 4.2.15.Final</a> 和 <a href="https://github.com/apache/rocketmq/blob/rocketmq-all-5.3.2/pom.xml">RocketMQ 的 4.1.114.Final</a> 不一致。实际解析版本取决于 BOM 与传递依赖。先做同 JVM 的 RPC、长流取消、消息收发和模型客户端共存验证，避免靠调整 BOM 顺序碰运气。</p></div></section><section id="owner"><h2>03　七个服务，七个数据所有者</h2>
+<p>端口是本机运行约定，尚未绑定。HTTP 端口只面向本地网关及运维，Triple 端口只对内部服务开放。一个服务持有一组写权限。</p>
+<div class="scroll"><table><thead><tr><th>服务</th><th>HTTP / Triple · schema</th><th>拥有的业务与记录</th><th>提供的主要能力</th></tr></thead><tbody>
+<tr><td>cw-iam</td><td>18101 / 20881 · iam</td><td>租户、项目、部门、成员、角色、账号、会话、服务身份、撤权</td><td>验证身份、细粒度授权、任务授权剩余时间</td></tr>
+<tr><td>cw-studio</td><td>18102 / 20882 · studio</td><td>Agent 草稿、Prompt、Skill、工作流定义、不可变发布快照、灰度与回滚</td><td>解析发布路由、获取指定快照、冻结发布引用</td></tr>
+<tr><td>cw-runtime</td><td>18103 / 20883 · runtime</td><td>运行、会话、记忆、Graph、检查点、工作流实例、幂等、任务队列、执行事件和项目准入</td><td>创建、取消、恢复运行，事件查询、外部 SSE</td></tr>
+<tr><td>cw-model</td><td>18104 / 20884 · model</td><td>模型连接、模型版本、密钥引用、路由与熔断、Token 预留、计费明细和结算</td><td>Chat、流式生成、Embedding、Rerank、用量查询</td></tr>
+<tr><td>cw-knowledge</td><td>18105 / 20885 · knowledge</td><td>原文、解析、文档任务、切片、索引、检索策略、引用与热度</td><td>按授权范围召回、混合检索和引用回读</td></tr>
+<tr><td>cw-tool</td><td>18106 / 20886 · tool</td><td>MCP、HTTP、沙盒、工具审批、票据、执行回执、补偿与对账</td><td>申请、独立复核、一次性执行、按幂等号查证</td></tr>
+<tr><td>cw-evaluation</td><td>18107 / 20887 · evaluation</td><td>题集、回放、在线评测、裁判、盲标、归因、报告、回归门禁证据</td><td>同题复测、报告和不可变验收证据</td></tr>
+</tbody></table></div>
+<p>待办与通知采用事件投影。IAM 聚合面向成员的待办视图，审批票由 Tool 持有，工作流审批由 Runtime 持有，业务结果以对应服务为准。模型执行账本由 Model 单写，Runtime 用关联号读取用量。平台日报由事件汇总，禁止借报表跨库改业务数据。</p>
+<h3>模块依赖</h3>
+<p>父工程 <code>cloudweave-parent</code> 管理版本和构建。<code>contracts/</code> 按领域放置 Proto、生成的 RPC 客户端和事件契约。<code>starters/</code> 只放鉴权、日志、追踪、缓存和消息等基础能力。<code>services/</code> 下七个应用各自包含入口、应用、领域与基础设施代码。共享模块不放实体、跨域 SQL 或审批逻辑。</p>
+<p>依赖方向为业务入口 → 应用用例 → 领域接口，基础设施实现领域接口。消费方依赖提供方的契约 JAR。禁止引入其他服务的实现 JAR、Repository 及 JDBC 账号。前端继续使用原有静态资源，统一由本机 Nginx 提供页面和 /learn 教材，迁移 CSP 与访问控制时保留原安全策略。</p></section>
+<section id="case"><h2>04　一张专线工单如何贯穿七个服务</h2>
+<ol><li>管理员在 Studio 发布专线工单助手。发布引用已获准的模型版本、知识库、工具和策略。发布前从 Evaluation 已送达的门禁证据中校验候选快照、题集版本和有效期。过期或错版禁止晋级。</li>
+<li>坐席请求经 Nginx 到 Runtime。用 IAM 验证现有 Token 或登录票据，再从 Studio 得到命中的发布 ID 和修订标识。Runtime 用同一事务记录幂等键、版本快照引用和 runId。</li>
+<li>Runtime 调用 Knowledge 检索通报制度。Knowledge 需要嵌入和重排时直接调用 Model。Model 不回调 Runtime。查询内容与引用编号随证据返回。</li>
+<li>查 WO-2026-002 需要独立审批。Tool 保存申请人、对象、参数摘要、工具版本及有效期。Runtime 存检查点并释放工作线程，等待人工操作，不保持一条持续数小时的 RPC。</li>
+<li>复核人批准后，Tool 将审批结果写入本地 Outbox。Runtime 收到事件后更新为可继续。申请人确认执行，Tool 再次核实授权、票据、对象与幂等键，落执行回执。审批通过本身不触发写操作。</li>
+<li>Model 通过 Triple 服务端流回传模型提供的增量。Runtime 分离模型思考、Agent 步骤和答案，按原输出配置经 SSE 或 JSON 返回。敏感内容沿用现有可见性和保留策略。</li>
+<li>Evaluation 通过 Runtime 发起独立的带评测标识的运行，查询已脱敏轨迹，调用 Model 完成裁判。防止评测流量写入正式长期记忆。结论回到 Studio，不产生同步循环依赖。</li></ol>
+<div class="ok">面试追问　为什么增加模型服务？知识入库要向量，Runtime 要生成，Evaluation 要裁判。共用供应商接入、额度、路由和计费，能让 Knowledge 和 Evaluation 避免为调用模型而反向依赖 Runtime。代价是多一跳和一个关键依赖，需明确预算、截止时间与失败处理。</div></section>
+<section id="rules"><h2>05　调用与一致性规则</h2>
+<div class="grid"><div class="card"><b>同步 RPC</b><p>应用级发现，Triple 单次请求或服务端流。内网默认不透明重试，写操作显式 failfast、retries=0。只读查询仅在总预算允许且尚未输出结果时，由调用方决定是否重试一次。模型输出首帧后禁止悄悄切换重放。</p></div>
+<div class="card"><b>消息</b><p>本地事务内提交业务记录和 Outbox。消费组内竞争，按 eventId 去重，按聚合版本拒绝倒序覆盖。每个下游服务使用自己的消费组。消息只携带最小标识，失败可回查、补投和对账。</p></div>
+<div class="card"><b>用户与服务双重身份</b><p>服务间生产目标为双向 TLS 和受限的短期委托凭证。调用方不能通过普通附件自报租户或角色。提供方校验受众、服务身份、项目、资源和过期时间。审批、资金、写操作及权限变更二次核验。</p></div>
+<div class="card"><b>一致性</b><p>同一业务事实只有一个写入服务。跨服务采用本地事务、事件、状态机、幂等键和补偿。工单超时首先按外部请求号只读查证，结果未知进入人工处理，不能自动重复派单。</p></div></div>
+<h3>两级缓存如何保留原来的正确性</h3>
+<p>当前项目用共享数据库查发布 ID 和修订号。拆开 schema 后，Runtime 通过 Studio 的 ResolveRelease RPC 取得权威的发布 ID、epoch 和摘要。各服务只读自己的表。新运行按本次解析结果固定版本，旧运行按快照继续。键包含环境、项目、发布号、修订和摘要，先查 Caffeine 再查 Redis，未命中回源并校验摘要。</p>
+<p>发布事件加速淘汰，普通 RocketMQ 消费组不能通知每个 JVM。不能把收到广播作为缓存正确性的前提。断线后新请求重新读取权威版本，旧计算只能回填旧键。模型、工具和知识库分别维护自身修订值。Redis 不可用时走限时回源和原有硬性准入。权威授权不可用时敏感操作拒绝执行。</p>
+<h3>治理与追踪</h3>
+<p>每次调用携带 traceId、runId、租户及服务端签发的授权上下文。按剩余截止时间控制下游超时，取消信号向上游模型传递。执行服务分隔在线和评测预算。以队列等待、首字耗时、工具成功率、消息积压、缓存回源率和异常账本定位问题。禁止把 Token、完整提示词和思考文本写进普通日志。</p>
+<p>首期不引入 Spring Cloud Gateway、OpenFeign、Eureka、ZooKeeper、Seata、XXL-JOB 或第二套 MQ。原有熔断和降级策略归入具体的调用责任方，禁止多层重试放大。跨系统定时编排出现统一日历和人工补跑需求时再单独决策。</p></section>
+<section id="local"><h2>06　开发机布局</h2>
+<p>应用全部在 Windows 本机通过 IDEA 或本机启动脚本运行。Nginx 本机反向代理已有页面和 HTTP 接口。建议准备 IDEA Compound 配置，按 IAM、Model、Knowledge、Tool、Studio、Runtime、Evaluation 的依赖关系分组。各应用支持独立调试，不需要七份工程仓库。</p>
+<div class="scroll"><table><thead><tr><th>类别</th><th>本地建议端口</th><th>约束</th></tr></thead><tbody>
+<tr><td>统一入口</td><td>8186</td><td>外部仍使用 HTTP / SSE。保留原路径及幂等、流式、认证语义。</td></tr>
+<tr><td>内部服务</td><td>18101–18107 / 20881–20887</td><td>仅本机运行应用。每服务一个 JVM 基线，副本使用不同端口。</td></tr>
+<tr><td>Nacos</td><td>8848、9848、控制台 8080</td><td>仅使用内网地址。Nacos 3.x 需区分控制台与客户端连接端口。<a href="https://www.nacos.io/en/docs/latest/manual/admin/deployment/deployment-overview/">官方端口表</a></td></tr>
+<tr><td>数据与缓存</td><td>PostgreSQL 55479、Redis 6379</td><td>示例端口。优先本机，隔离测试数据。不要直接复用生产线数据库。</td></tr>
+<tr><td>RocketMQ</td><td>NameServer 9876、Broker 10911</td><td>需确认客户端可到达 Broker 返回的地址。其他端口按实际部署、客户端选项和防火墙管理。</td></tr>
+</tbody></table></div>
+<p>本机最小完整应用布局为 7 个业务 JVM 加 1 个 Nginx。如果所有中间件也自建，PostgreSQL、Redis、Nacos、NameServer、Broker 另计 5 个主要进程。向量扩展、Caffeine、Dubbo SDK 和 Graph 都随已有进程运行。监控系统、外部模型与业务工具另计。</p>
+<p>不在原小主机部署。新提供的 Termux Linux 主机只作为可选中间件位置。必要时先查系统架构、运行库、磁盘持久化、后台存活与网络可达性，再决定能否承载个别组件。不预设具备 Docker、systemd 或完整内核能力。部署配置中不写主机登录凭据。</p></section>
+<section id="migration"><h2>07　如何避免越拆越改</h2>
+<ol><li><b>先锁依赖。</b> 两个最小服务走通 Dubbo 注册、Proto 生成、HTTP/2 单次和流式 RPC、取消、鉴权、RocketMQ 收发、Redis 与 Spring AI 共存。输出 effective-pom、完整依赖树、插件版本和兼容矩阵，并明确 Boot 生命周期。</li>
+<li><b>再定所有权。</b> 逐个列出现有 HTTP 路由、数据表、外键、事务、队列和任务归属。统一 tenantId、projectId、runId、releaseId 以及错误码。拆分过程中每张表只能有一个写方。</li>
+<li><b>拆独立基础能力。</b> 先 Model 与 IAM，再拆 Knowledge 和 Tool。对旧 HTTP 调用保持契约兼容，先迁只读路径，写路径通过幂等和对账后切换。</li>
+<li><b>拆编排和质量闭环。</b> Studio 负责版本，Runtime 负责执行，Evaluation 独立调用。完成专线审批、流式输出、评测隔离、发布回退及历史账号兼容。</li>
+<li><b>收口。</b> 本机七个独立包通过功能与联调后，删除旧角色分发逻辑和重复迁移路径。技术选型、依赖版本、事件契约变更必须附原因、影响范围、迁移办法和回退说明。</li></ol>
+<div class="warn">明确禁止的替换　服务间不得绕开领域契约直连其他 schema，不得悄悄混用多套 RPC，不能让消息通知代替权威权限核验。出现不兼容先解决依赖隔离和适配，再决定是否需要变更已确定的架构方向。</div>
+</section>
+<footer>CloudWeave · Dubbo 目标架构 v1　|　<a href="../cluster-topology.html">回看当前角色集群图</a>　|　<a href="https://cn.dubbo.apache.org/zh-cn/overview/mannual/java-sdk/tasks/service-discovery/nacos/">Dubbo 应用级发现</a>　|　<a href="https://dubbo.apache.org/en/overview/mannual/java-sdk/versions/">兼容说明</a></footer>
+</main></body></html>
