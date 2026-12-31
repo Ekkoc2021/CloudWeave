@@ -18,3 +18,7 @@ dist/
 /.blind-local/
 __pycache__/
 *.pyc
+# Spring Boot local configuration can contain database passwords and model credentials
+/config/application.yml
+/config/application.yaml
+/config/application.properties
