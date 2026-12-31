@@ -1,0 +1,56 @@
+{
+  "compat-data": {
+    "MapperContractTest": [
+      "returningMutationIsMarkedDirtyEvenWithoutDatabase"
+    ],
+    "PostgresCompatibilityTest": [
+      "orphanOutboxWritesAreRejected",
+      "poolMigrationsAndMapperShareOneDataSource",
+      "rejectedOutboxWriteRollsBackBaseMapperInsert",
+      "returningUpdateIsRolledBackAndNotReplayedFromCache",
+      "scopePrecedesLexicalLimitAndEmptyRightsDeny",
+      "scopePrecedesVectorLimitEvenWhenOtherTenantsMatchExactly",
+      "secondConnectionSkipsLockedHeadAndCannotReclaimIt",
+      "staleAckAndDuplicateDeliveryCannotWin"
+    ]
+  },
+  "compat-parser": {
+    "ParserInteropTest": [
+      "checksBodyLimitAtBothEdges",
+      "checksTypeEncodingDigestAndPolicy",
+      "refusesTruncatedResults",
+      "roundTripsUnicodeBlocksAndVersionWithoutFabricatedPageNumbers",
+      "timeoutReachesPythonThenTheSameClientCanRecover"
+    ]
+  },
+  "compat-rpc": {
+    "TripleTransportTest": [
+      "cancellationReachesProvider",
+      "errorAfterFirstFrameDoesNotReplay",
+      "propagatesSyntheticTransactionIdAndClearsContext",
+      "streamsOrderedTypedUtf8Deltas",
+      "unaryCrossesProcessBoundaryAndTraceDoesNotLeak"
+    ]
+  },
+  "compat-stack": {
+    "MiddlewareIT": [
+      "roundTripThroughBrokerUsingDiscoveredQueue",
+      "staleComputationCannotOverwriteNewSnapshot"
+    ],
+    "ModelGraphTest": [
+      "authorizedGraphBranchCallsLocalSpringAiEndpointOnlyOnce",
+      "checkFrameworkGeneration"
+    ]
+  },
+  "compat-tcc": {
+    "ProbeLedgerTest": [
+      "emptyRollbackBlocksLateTryAndRepeatedCancelIsHarmless",
+      "repeatedPrepareAndCommitDoNotDoubleCharge",
+      "replayInAnotherTransactionCannotReleaseTheOriginalHold"
+    ],
+    "TccCoordinatorTest": [
+      "commitsBothHoldsAndRejectsNewTransactionForSameRun",
+      "rejectedBudgetReleasesHeldSlot"
+    ]
+  }
+}

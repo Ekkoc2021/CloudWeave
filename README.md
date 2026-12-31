@@ -2,7 +2,11 @@
 
 CloudWeave 面向多个业务项目提供 Agent 配置、知识检索、工具审批、工作流、在线调用和质量评测。用电信专线工单来理解它，客户问「什么时候修好」，坐席查实时工单，独立审批人复核工具调用，助手结合通报制度组织回答。**首次通报时限不能当作修复承诺。**
 
-当前交付只维护集群部署。网关使用 Nginx，前后端使用同一个 Java 21 应用镜像，按角色部署。不同角色独立扩容。数据库、Redis、RocketMQ 使用外部服务。
+当前可运行的业务版本采用角色集群部署。网关使用 Nginx，前后端使用同一个 Java 21 应用镜像，按角色部署。不同角色独立扩容。数据库、Redis、RocketMQ 使用外部服务。
+
+**Dubbo 迁移进度**　根目录的 `pom.xml` 是微服务兼容验证工程。原应用仍从 `server/pom.xml` 构建。第 86 阶段使用本机合成数据验证依赖与通信，尚未切换原有的业务入口。
+
+[改造路线](docs/architecture/microservice-roadmap.html) · [微服务架构](docs/architecture/dubbo-v1.html) · [324 项功能清单](docs/architecture/migration/index.html) · [兼容性验收和复现](docs/architecture/86-compatibility.html) · [面试实训](docs/learning/86-interview.html)
 
 | 想先做什么 | 入口 |
 |---|---|

@@ -1,0 +1,68 @@
+{
+  "source": "Selected artifacts in Surefire java.class.path on Windows, no local paths",
+  "rejected": [
+    "|  +- org.springframework:spring-core:jar:5.3.39:compile",
+    "|  +- com.fasterxml.jackson.core:jackson-databind:jar:2.13.5:compile"
+  ],
+  "resolved": {
+    "compat-data": [
+      "HikariCP-6.3.3.jar",
+      "flyway-core-11.7.2.jar",
+      "jackson-databind-2.21.4.jar",
+      "mybatis-3.5.19.jar",
+      "mybatis-plus-spring-boot3-starter-3.5.19.jar",
+      "mybatis-spring-3.0.6.jar",
+      "postgresql-42.7.11.jar",
+      "spring-boot-3.5.16.jar",
+      "spring-core-6.2.19.jar"
+    ],
+    "compat-parser": [
+      "dubbo-3.3.8.jar",
+      "netty-common-4.2.15.Final.jar",
+      "protobuf-java-4.35.0.jar",
+      "spring-boot-3.5.16.jar",
+      "spring-core-6.2.19.jar"
+    ],
+    "compat-rpc": [
+      "dubbo-3.3.8.jar",
+      "dubbo-filter-seata-3.3.1.jar",
+      "jackson-databind-2.21.4.jar",
+      "nacos-client-2.5.2.jar",
+      "netty-common-4.2.15.Final.jar",
+      "protobuf-java-4.35.0.jar",
+      "seata-core-2.7.0.jar",
+      "spring-boot-3.5.16.jar",
+      "spring-core-6.2.19.jar"
+    ],
+    "compat-stack": [
+      "caffeine-3.2.2.jar",
+      "dubbo-3.3.8.jar",
+      "dubbo-filter-seata-3.3.1.jar",
+      "jackson-databind-2.21.4.jar",
+      "jedis-5.2.0.jar",
+      "mcp-0.17.0.jar",
+      "nacos-client-2.5.2.jar",
+      "netty-common-4.2.15.Final.jar",
+      "protobuf-java-4.35.0.jar",
+      "rocketmq-client-5.3.2.jar",
+      "seata-all-2.7.0.jar",
+      "seata-core-2.7.0.jar",
+      "spring-ai-alibaba-graph-core-1.1.2.2.jar",
+      "spring-ai-openai-1.1.5.jar",
+      "spring-boot-3.5.16.jar",
+      "spring-core-6.2.19.jar"
+    ],
+    "compat-tcc": [
+      "caffeine-3.2.2.jar",
+      "dubbo-filter-seata-3.3.1.jar",
+      "jackson-databind-2.21.4.jar",
+      "netty-common-4.2.15.Final.jar",
+      "postgresql-42.7.11.jar",
+      "protobuf-java-4.35.0.jar",
+      "seata-all-2.7.0.jar",
+      "seata-core-2.7.0.jar",
+      "spring-boot-3.5.16.jar",
+      "spring-core-6.2.19.jar"
+    ]
+  }
+}

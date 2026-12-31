@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>86 面试实训 · 第一次把专线助手拆到两个 JVM</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#19324b;font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1080px;margin:auto;padding:20px}header,section{padding:clamp(16px,3vw,30px);margin-bottom:17px;background:white;border:1px solid #d6e3ed;border-radius:15px}header{background:#0e344a;color:white}header small{color:#79e4ce;font-size:15px}h1{font-size:clamp(24px,4vw,34px);line-height:1.32}h2{font-size:23px;margin:0 0 14px}h3{font-size:18px;margin-bottom:5px}p{margin:9px 0}section,li,p,code{overflow-wrap:anywhere}a{color:#096866;text-underline-offset:4px}header a{color:#9feee1}table{width:100%;min-width:660px;border-collapse:collapse;text-align:left;font-size:15px}th,td{padding:12px;border-bottom:1px solid #dae5ea;vertical-align:top}th{background:#edf4f9}td:first-child{font-weight:650;width:21%}.scroll{overflow-x:auto}aside{padding:14px 17px;background:#fff2dc;border-left:4px solid #c78928;margin:16px 0}code{font:14px/1.5 Consolas,monospace;color:#0c5265}pre{background:#133850;color:white;overflow:auto;padding:14px;border-radius:11px;font:14px/1.6 Consolas,monospace}summary{color:#115271;font-weight:650;cursor:pointer}details{border-top:1px solid #dbe7ed;padding:12px 0}details[open]{background:#f6fafb;padding:12px}.line{display:flex;align-items:stretch;gap:10px;margin:15px 0}.line div{padding:15px;border-radius:13px;background:#e4f1fb;flex:1;min-width:0}.line div:nth-child(even){background:#e3f6f1}.line b{display:block;color:#0c5361}.line i{margin:auto 0;color:#48758a}svg{display:block;min-width:760px;width:100%}svg text{font-size:15px;fill:#193c52;text-anchor:middle}li{padding:3px}button{font:inherit;padding:6px 13px;border:1px solid #b4cfd7;color:#104d60;background:white;border-radius:7px;cursor:pointer}button[aria-pressed=true]{background:#15556b;color:white}#decision{background:#f0f6fb;border-radius:10px;padding:14px}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #128e85}@media(max-width:700px){main{padding:10px}.line{flex-direction:column}.line i{align-self:center;transform:rotate(90deg)}h2{font-size:21px}}@media print{body{background:white}section,header{border:none}header,header a,header small{color:#12384e}summary,td,.line{break-inside:avoid}svg,table{min-width:0}}</style>
+<main><header><small>Java 新人实训 / 86　·　建议 25 分钟</small><h1>坐席只点了一次，后台能扣两次预算吗？</h1><p>以“东区金标专线修复目标为 4 小时”为合成案例。学完能画出两次进程间调用，解释一次故障，指出哪些证据还缺失。</p><a href="../architecture/86-compatibility.html">实测与源码入口</a>　<a href="../architecture/migration/index.html">查找旧功能</a>　<a href="../architecture/dubbo-v1.html">目标架构图</a></header>
+<section><h2>01　先找出变化的地方</h2><p>过去 Java 方法可以在一个进程里共享 Spring 本地事务。拆分后，Runtime 管任务，Model 管预算。即使它们都连同一台 PostgreSQL，两个服务拿到的也可能是两条独立连接。Runtime 回滚自己的连接，Model 已经提交的扣款仍会存在。</p>
+<div class="scroll"><svg viewBox="0 0 920 362" role="img" aria-label="目标交互。Runtime 发起，Model 持有预算，Seata 协调预留。两侧准备成功才确认，拒绝则释放，模型推理在事务之外。">
+<defs><marker id="go" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2e667c"/></marker></defs>
+<rect x="4" y="6" width="912" height="298" fill="#eff5f9" rx="16"/>
+<g fill="#d9e9fe"><rect x="24" y="22" width="200" height="48" rx="11"/><rect x="354" y="22" width="200" height="48" rx="11"/></g><rect x="684" y="22" width="210" height="48" rx="11" fill="#d2f0e7"/>
+<text x="124" y="52">Runtime · 运行名额</text><text x="454" y="52">Seata · 协调器</text><text x="789" y="52">Model · 首轮预算</text>
+<path d="M124 70V287 M454 70V287 M789 70V287" stroke="#829bb2" fill="none" stroke-dasharray="5 5"/>
+<g fill="none" marker-end="url(#go)" stroke="#2e667c" stroke-width="2"><path d="M124 112H452"/><path d="M454 150H126"/><path d="M124 194H787"/><path d="M789 231H456"/><path d="M454 276H126"/><path d="M454 276H787"/></g>
+<text x="288" y="102">① 开始短事务</text><text x="287" y="142">② 得到 XID，先占名额</text><text x="456" y="184">③ Dubbo 传递事务号，申请冻结首轮预算</text><text x="621" y="223">④ 登记预算分支</text>
+<text x="288" y="266">⑤ 确认或取消名额</text><text x="625" y="266">⑤ 确认或取消预算</text>
+<rect x="4" y="313" width="912" height="43" rx="11" fill="#e8f8ee"/><text x="460" y="340">两端确认后再执行模型调用，按实际用量结算。等待人工审批时不持有全局事务。</text></svg></div>
+<p>这张图只展示目标方案中成功预留的关键交互，省略各分支内部消息。普通对话仍可采用实际调用前预留。若客户要求“受理成功就必须有预算”，才考虑联合预留。</p>
+<aside>本阶段已分别跑通两个 JVM 的事务号传递，以及一个客户端进程内的两个真实 TCC 分支。还需要把两者合到独立业务服务中，并验证断电后能恢复。</aside>
+</section>
+<section><h2>02　动手选择故障点</h2><p>先说出你会查哪张表、哪个编号，再点击查看判断。</p>
+<div id="choices"><button type="button" aria-pressed="true">网关返回 502</button> <button type="button" aria-pressed="false">预算不足</button> <button type="button" aria-pressed="false">事务表未空</button> <button type="button" aria-pressed="false">首帧后断流</button></div>
+<p id="decision" aria-live="polite">按原幂等键查业务结果。网关看见断线时，上游可能已经写入。本次实测上游收到请求后断开，Nginx 返回 502，备用节点收到 0 次写请求。</p>
+<script>
+const cases=[document.querySelector('#decision').textContent,
+'第二个分支拒绝时，取消先占的名额。若取消比预留先到，仍要记下取消终态，迟到的 Try 才不会重新冻结。查业务资源号与 XID，核对金额、状态和重复回调。',
+'先确认查对了协调器库，再用本轮 XID 查全局、分支和锁。实测先看到 3、0、0，随后自动归零。业务账本已确认、分支已空时先观察协调器清理周期。不要凭记录条数重复扣款或清表。',
+'已经输出过首帧，重新生成可能重复内容并产生第二笔费用。停止透明重试，保存进度、回执和错误。有可重放事件时按游标恢复。已验证示例流只出现一次首帧，取消信号能到达提供方。'];
+document.querySelectorAll('button').forEach((b,i,all)=>b.addEventListener('click',()=>{all.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));document.querySelector('#decision').textContent=cases[i]}))
+</script>
+<h3>三个编号别混淆</h3><div class="line"><div><b>幂等键</b>客户端重发时保持相同。服务端结合项目、调用方和请求摘要防重复。</div><div><b>runId</b>指向一次业务运行，串联执行、工具、计量与引用。</div><div><b>XID</b>标记一次全局事务尝试。同一业务请求重提可能生成新 XID。</div></div>
+</section>
+<section><h2>03　从源码还原证据</h2><ol>
+<li>进入<a href="../architecture/migration/index.html">迁移清单</a>。搜索 <code>tool-approvals</code>，再查 <code>cw_invocation</code>。解释为什么待办由 IAM 展示，执行前仍要由 Tool 核票。找出它引用发布版本与运行记录的位置。</li>
+<li>打开 <a href="../../services/compat-rpc/src/test/java/io/cloudweave/compat/rpc/TripleTransportTest.java">TripleTransportTest</a>。找出提供者 PID 断言，解释为什么只比对返回值不能排除同进程调用。再查看同一线程连续请求的 XID 清理断言。</li>
+<li>打开 <a href="../../services/compat-tcc/src/test/java/io/cloudweave/compat/TccCoordinatorTest.java">TccCoordinatorTest</a>。把一笔预算想成 20，再想成 101。测试夹具上限 100。找出第一笔确认、重复提交拒绝、第二笔取消三种证据。</li>
+<li>查看 <a href="../verification/86/independent.json">协调器只读快照</a>，解释为什么表里还有 3 条全局记录而分支为零。然后读 <a href="../../services/compat-tcc/src/test/java/io/cloudweave/compat/CoordinatorAudit.java">CoordinatorAudit</a>，说明只查结束状态为何会在连错空库时误通过。</li>
+<li>参照<a href="../architecture/86-compatibility.html">复现步骤</a>在隔离环境运行。没有中间件时先跑迁移检查与验收脚本的负例。写出你没有运行的用例，避免把静态检查当成联调。</li></ol></section>
+<section><h2>04　面试官怎么追问</h2>
+<details><summary>为什么不能把 JAR 拆成七个就说微服务改造完成？</summary><p>要能独立部署、控制数据写入权、管理失败和版本兼容。当前静态清单有 82 张表和 16 对跨服务外键。拆包后如果任一服务还能跨库修改其他领域的数据，一次升级仍可能迫使所有服务同时发布。</p></details>
+<details><summary>启动时 NoSuchMethodError，你第一步查什么？</summary><p>先看抛错方法和调用方，再查实际运行类路径和 Maven 版本仲裁。这里 Boot 3.5.16 遇到 Spring 5.3.39。显式管理 Dubbo 的依赖后，Spring 回到 6.2.19，重新验证直连与 Nacos 两种模式，并用构建规则阻止旧版本混入。</p></details>
+<details><summary>为什么 TCC 不能直接包住一次大模型对话？</summary><p>供应商可能已计费，流数据可能已被用户看见，本地事务回滚无法收回。短事务只冻结可以控制的资源，生成发生在事务外，拿到回执后结算。外部工单也要先拿幂等号查证，未经查证不重放。</p></details>
+<details><summary>一次 RocketMQ 发送失败怎样排查？</summary><p>先看 Broker 返回码，再看具体存储日志。本次 14 号错误伴随磁盘使用率约 92% 和禁止写入提示。将测试存储迁到有余量的 E 盘，用同样配置复测，按消息键和偏移读回。不能只凭错误码推断所有同类问题都由磁盘导致。</p></details>
+<details><summary>面试时能说支撑了多少运营商流量吗？</summary><p>不能。这次只做功能验证。634 项回归证明旧版在隔离环境通过既有断言。28 项新工程测试分别验证具体组合。真实生产线、容量、跨 JVM 持久化恢复和模型成本都需要各自的证据。</p></details>
+<h3>两分钟过关标准</h3><p>关掉答案，独立画出名额和预算的归属。用一个失败样例区分网络错误与业务结果，指出一项实测数据、一个限制和一项下一步验证。能解释“账户里没有记录，为什么也可能检查错了”才算讲清楚。</p></section></main></html>
