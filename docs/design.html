@@ -59,26 +59,139 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
 <script type="application/json" id="paths">{
  "AgentMode.java": "server/src/main/java/io/cloudweave/tool/AgentMode.java",
  "AgentSpec.java": "server/src/main/java/io/cloudweave/catalog/AgentSpec.java",
+ "ArchiveRecall.java": "server/src/main/java/io/cloudweave/context/ArchiveRecall.java",
+ "ArchiveRecallTest.java": "server/src/test/java/io/cloudweave/context/ArchiveRecallTest.java",
+ "CandidateQuery.java": "server/src/main/java/io/cloudweave/skill/CandidateQuery.java",
+ "CandidateStore.java": "server/src/main/java/io/cloudweave/knowledge/CandidateStore.java",
  "Catalog.java": "server/src/main/java/io/cloudweave/catalog/Catalog.java",
  "CatalogApi.java": "server/src/main/java/io/cloudweave/catalog/CatalogApi.java",
+ "CatalogTest.java": "server/src/test/java/io/cloudweave/catalog/CatalogTest.java",
+ "ChatDispatchTest.java": "server/src/test/java/io/cloudweave/runtime/ChatDispatchTest.java",
+ "ChatGateway.java": "server/src/main/java/io/cloudweave/model/ChatGateway.java",
+ "CircuitBreaker.java": "server/src/main/java/io/cloudweave/resilience/CircuitBreaker.java",
  "CloudWeave.java": "server/src/main/java/io/cloudweave/CloudWeave.java",
+ "ComposedMode.java": "server/src/main/java/io/cloudweave/runtime/ComposedMode.java",
+ "ContextAssembly.java": "server/src/main/java/io/cloudweave/context/ContextAssembly.java",
+ "ContextWindow.java": "server/src/main/java/io/cloudweave/context/ContextWindow.java",
+ "ContextWindowTest.java": "server/src/test/java/io/cloudweave/context/ContextWindowTest.java",
+ "ContractSchema.java": "server/src/main/java/io/cloudweave/common/ContractSchema.java",
+ "DashScopeReranker.java": "server/src/main/java/io/cloudweave/knowledge/DashScopeReranker.java",
+ "DeploymentGuard.java": "server/src/main/java/io/cloudweave/catalog/DeploymentGuard.java",
+ "DiscoveryPlan.java": "server/src/main/java/io/cloudweave/catalog/DiscoveryPlan.java",
+ "DocumentApi.java": "server/src/main/java/io/cloudweave/knowledge/DocumentApi.java",
+ "DocumentParser.java": "server/src/main/java/io/cloudweave/knowledge/DocumentParser.java",
+ "EnterpriseSettings.java": "server/src/main/java/io/cloudweave/tool/EnterpriseSettings.java",
+ "EnterpriseToolsTest.java": "server/src/test/java/io/cloudweave/tool/EnterpriseToolsTest.java",
+ "EvidenceGate.java": "server/src/main/java/io/cloudweave/knowledge/EvidenceGate.java",
+ "EvidenceGateTest.java": "server/src/test/java/io/cloudweave/knowledge/EvidenceGateTest.java",
+ "EvidenceLayout.java": "server/src/main/java/io/cloudweave/knowledge/EvidenceLayout.java",
+ "Execution.java": "server/src/main/java/io/cloudweave/runtime/Execution.java",
  "ExecutionMode.java": "server/src/main/java/io/cloudweave/runtime/ExecutionMode.java",
+ "Experience.java": "server/src/main/java/io/cloudweave/skill/Experience.java",
  "GraphRunner.java": "server/src/main/java/io/cloudweave/runtime/GraphRunner.java",
+ "HttpAttempt.java": "server/src/main/java/io/cloudweave/tool/HttpAttempt.java",
+ "HttpToolApi.java": "server/src/main/java/io/cloudweave/tool/HttpToolApi.java",
+ "HttpTools.java": "server/src/main/java/io/cloudweave/tool/HttpTools.java",
+ "HttpTransportTest.java": "server/src/test/java/io/cloudweave/tool/HttpTransportTest.java",
+ "InferenceMeter.java": "server/src/main/java/io/cloudweave/governance/InferenceMeter.java",
+ "IngestQueue.java": "server/src/main/java/io/cloudweave/knowledge/IngestQueue.java",
+ "Invocation.java": "server/src/main/java/io/cloudweave/tool/Invocation.java",
+ "InvocationDatabaseTest.java": "server/src/test/java/io/cloudweave/tool/InvocationDatabaseTest.java",
+ "InvocationFence.java": "server/src/main/java/io/cloudweave/tool/InvocationFence.java",
+ "InvocationStore.java": "server/src/main/java/io/cloudweave/tool/InvocationStore.java",
+ "InvocationTest.java": "server/src/test/java/io/cloudweave/tool/InvocationTest.java",
+ "JointAccess.java": "server/src/main/java/io/cloudweave/tool/JointAccess.java",
+ "Knowledge.java": "server/src/main/java/io/cloudweave/knowledge/Knowledge.java",
+ "KnowledgeApi.java": "server/src/main/java/io/cloudweave/knowledge/KnowledgeApi.java",
+ "KnowledgeTest.java": "server/src/test/java/io/cloudweave/knowledge/KnowledgeTest.java",
+ "LearningTest.java": "server/src/test/java/io/cloudweave/skill/LearningTest.java",
+ "McpApi.java": "server/src/main/java/io/cloudweave/tool/McpApi.java",
+ "McpContracts.java": "server/src/main/java/io/cloudweave/tool/McpContracts.java",
+ "McpContractsTest.java": "server/src/test/java/io/cloudweave/tool/McpContractsTest.java",
+ "McpDirectory.java": "server/src/main/java/io/cloudweave/tool/McpDirectory.java",
+ "MemoryGateTest.java": "server/src/test/java/io/cloudweave/context/MemoryGateTest.java",
+ "MemoryGuard.java": "server/src/main/java/io/cloudweave/context/MemoryGuard.java",
+ "MemoryLifecycleModuleTest.java": "server/src/test/java/io/cloudweave/evaluation/MemoryLifecycleModuleTest.java",
+ "ModelDirectory.java": "server/src/main/java/io/cloudweave/model/ModelDirectory.java",
+ "ModelDirectoryTest.java": "server/src/test/java/io/cloudweave/model/ModelDirectoryTest.java",
  "ModelPort.java": "server/src/main/java/io/cloudweave/model/ModelPort.java",
+ "ModelProfile.java": "server/src/main/java/io/cloudweave/model/ModelProfile.java",
+ "OpenApiTools.java": "server/src/main/java/io/cloudweave/tool/OpenApiTools.java",
+ "PersonalEntries.java": "server/src/main/java/io/cloudweave/context/PersonalEntries.java",
+ "PersonalMemory.java": "server/src/main/java/io/cloudweave/context/PersonalMemory.java",
+ "PersonalRecall.java": "server/src/main/java/io/cloudweave/context/PersonalRecall.java",
+ "PlatformTest.java": "server/src/test/java/io/cloudweave/PlatformTest.java",
+ "PublishedSpecs.java": "server/src/main/java/io/cloudweave/catalog/PublishedSpecs.java",
+ "RagMode.java": "server/src/main/java/io/cloudweave/knowledge/RagMode.java",
+ "Ranking.java": "server/src/main/java/io/cloudweave/knowledge/Ranking.java",
+ "ReadOnlyMcp.java": "server/src/main/java/io/cloudweave/tool/ReadOnlyMcp.java",
+ "Registry.java": "server/src/main/java/io/cloudweave/registry/Registry.java",
+ "RegressionGate.java": "server/src/main/java/io/cloudweave/evaluation/RegressionGate.java",
+ "ReleasePolicy.java": "server/src/main/java/io/cloudweave/catalog/ReleasePolicy.java",
+ "RequiredToolTest.java": "server/src/test/java/io/cloudweave/runtime/RequiredToolTest.java",
  "Reranker.java": "server/src/main/java/io/cloudweave/knowledge/Reranker.java",
+ "ResiliencePolicy.java": "server/src/main/java/io/cloudweave/resilience/ResiliencePolicy.java",
+ "RetrievalEngine.java": "server/src/main/java/io/cloudweave/knowledge/RetrievalEngine.java",
+ "RetrievalProfile.java": "server/src/main/java/io/cloudweave/knowledge/RetrievalProfile.java",
+ "RetrievalTest.java": "server/src/test/java/io/cloudweave/knowledge/RetrievalTest.java",
  "Run.java": "server/src/main/java/io/cloudweave/runtime/Run.java",
  "RunApi.java": "server/src/main/java/io/cloudweave/runtime/RunApi.java",
  "RunStore.java": "server/src/main/java/io/cloudweave/runtime/RunStore.java",
+ "SemanticRouter.java": "server/src/main/java/io/cloudweave/skill/SemanticRouter.java",
+ "SemanticRouterTest.java": "server/src/test/java/io/cloudweave/skill/SemanticRouterTest.java",
+ "SessionMemory.java": "server/src/main/java/io/cloudweave/context/SessionMemory.java",
+ "ShadowCheck.java": "server/src/main/java/io/cloudweave/context/ShadowCheck.java",
+ "SkillApi.java": "server/src/main/java/io/cloudweave/skill/SkillApi.java",
+ "SkillBudgetTest.java": "server/src/test/java/io/cloudweave/skill/SkillBudgetTest.java",
+ "SkillCompactor.java": "server/src/main/java/io/cloudweave/skill/SkillCompactor.java",
+ "SkillFeedback.java": "server/src/main/java/io/cloudweave/skill/SkillFeedback.java",
+ "SkillLibrary.java": "server/src/main/java/io/cloudweave/skill/SkillLibrary.java",
+ "SkillProfile.java": "server/src/main/java/io/cloudweave/skill/SkillProfile.java",
+ "SkillProfileTest.java": "server/src/test/java/io/cloudweave/skill/SkillProfileTest.java",
+ "SkillQuality.java": "server/src/main/java/io/cloudweave/skill/SkillQuality.java",
+ "SkillQualityTest.java": "server/src/test/java/io/cloudweave/skill/SkillQualityTest.java",
+ "SpringModels.java": "server/src/main/java/io/cloudweave/model/SpringModels.java",
+ "SqlContext.java": "server/src/main/java/io/cloudweave/context/SqlContext.java",
  "StudioSpec.java": "server/src/main/java/io/cloudweave/catalog/StudioSpec.java",
+ "TextIndex.java": "server/src/main/java/io/cloudweave/knowledge/TextIndex.java",
+ "ThinkingChatTest.java": "server/src/test/java/io/cloudweave/model/ThinkingChatTest.java",
+ "ToolApprovalApi.java": "server/src/main/java/io/cloudweave/tool/ToolApprovalApi.java",
+ "ToolApprovals.java": "server/src/main/java/io/cloudweave/tool/ToolApprovals.java",
+ "ToolCallbacks.java": "server/src/main/java/io/cloudweave/tool/ToolCallbacks.java",
+ "ToolCatalog.java": "server/src/main/java/io/cloudweave/tool/ToolCatalog.java",
+ "ToolDispatch.java": "server/src/main/java/io/cloudweave/tool/ToolDispatch.java",
  "Worker.java": "server/src/main/java/io/cloudweave/runtime/Worker.java",
  "cw_admission": "server/src/main/resources/db/migration/V10__governance.sql",
  "cw_agent": "server/src/main/resources/db/migration/V1__catalog.sql",
+ "cw_agent_regression": "server/src/main/resources/db/migration/V34__agent_regression.sql",
  "cw_attempt": "server/src/main/resources/db/migration/V5__resilience.sql",
+ "cw_audit": "server/src/main/resources/db/migration/V1__catalog.sql",
+ "cw_breaker": "server/src/main/resources/db/migration/V5__resilience.sql",
+ "cw_chunk": "server/src/main/resources/db/migration/V3__knowledge.sql",
+ "cw_deployment": "server/src/main/resources/db/migration/V31__deployment_guard.sql",
  "cw_event": "server/src/main/resources/db/migration/V2__runs.sql",
  "cw_flow": "server/src/main/resources/db/migration/V12__workflows.sql",
  "cw_flow_point": "server/src/main/resources/db/migration/V12__workflows.sql",
+ "cw_ingest": "server/src/main/resources/db/migration/V8__retrieval.sql",
+ "cw_invocation": "server/src/main/resources/db/migration/V33__tool_approval.sql",
+ "cw_invocation_policy": "server/src/main/resources/db/migration/V33__tool_approval.sql",
+ "cw_invocation_use": "server/src/main/resources/db/migration/V33__tool_approval.sql",
+ "cw_invocation_vote": "server/src/main/resources/db/migration/V33__tool_approval.sql",
+ "cw_kb": "server/src/main/resources/db/migration/V3__knowledge.sql",
+ "cw_mcp_decision": "server/src/main/resources/db/migration/V7__mcp_registration.sql",
+ "cw_mcp_registration": "server/src/main/resources/db/migration/V7__mcp_registration.sql",
+ "cw_personal_memory": "server/src/main/resources/db/migration/V16__personal_memory.sql",
  "cw_release": "server/src/main/resources/db/migration/V1__catalog.sql",
- "cw_run": "server/src/main/resources/db/migration/V2__runs.sql"
+ "cw_resource": "server/src/main/resources/db/migration/V4__registry.sql",
+ "cw_resource_version": "server/src/main/resources/db/migration/V4__registry.sql",
+ "cw_rollout": "server/src/main/resources/db/migration/V13__production.sql",
+ "cw_run": "server/src/main/resources/db/migration/V2__runs.sql",
+ "cw_skill_exam": "server/src/main/resources/db/migration/V22__skill_quality.sql",
+ "cw_skill_feedback": "server/src/main/resources/db/migration/V22__skill_quality.sql",
+ "cw_skill_review": "server/src/main/resources/db/migration/V20__experience.sql",
+ "cw_skill_vote": "server/src/main/resources/db/migration/V22__skill_quality.sql",
+ "cw_usage": "server/src/main/resources/db/migration/V10__governance.sql",
+ "cw_viking_cleanup": "server/src/main/resources/db/migration/V9__memory.sql"
 }</script>
 <script type="application/json" data-stage>
 {
@@ -714,6 +827,1754 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
      "设计模式",
      "guide.html#patterns"
     ]
+   ]
+  }
+ ]
+}
+</script>
+<script type="application/json" data-stage>
+{
+ "no": 77,
+ "title": "应用、检索与工具",
+ "items": [
+  {
+   "id": "agent-release",
+   "title": "从草稿到线上版本",
+   "lead": "客服应用 desk 的操作说明刚改完，正在排队的工单会读到新规则吗？一次运行保存了选中的发布版本。改草稿、生成候选快照、切换线上流量是三个可以分别观察的动作。",
+   "flow": [
+    [
+     "编辑",
+     "PUT 提交完整 spec 和预期修订号"
+    ],
+    [
+     "保存",
+     "按项目、应用和 revision 条件更新"
+    ],
+    [
+     "固化",
+     "核对依赖，同一修订复用 releaseId"
+    ],
+    [
+     "准入",
+     "检查回归、灰度限制和所需评测证据"
+    ],
+    [
+     "激活",
+     "更新 active_id 并追加部署记录"
+    ],
+    [
+     "接收请求",
+     "确定路由，写入 cw_run.release_id"
+    ]
+   ],
+   "branches": [
+    [
+     "回归仍在排队或运行",
+     "保留候选和评测任务，返回 REGRESSION_PENDING"
+    ],
+    [
+     "线上状态已变更",
+     "拒绝旧操作，重读部署版本再判断"
+    ],
+    [
+     "当前已激活同一快照且无灰度",
+     "通过前置检查后复用结果，不增加部署记录"
+    ]
+   ],
+   "blocks": [
+    [
+     "先把 Agent 当作一份有约束的 Java 配置",
+     "这里的 Agent 是由平台按配置运行的应用。AgentSpec 这个 record 保存任务说明 instructions、运行模式、业务字段名和可用能力。CHAT 用于普通对话，RAG 让模型依据检索资料回答，AGENT 允许模型提出工具请求，COMPOSED 可以组合这些能力。比如“查询工单并解释规则”需要 COMPOSED，知识库放规则，工具查状态，inputNames 声明工单号。用户输入的工单号只提供业务数据，授权还要另查。"
+    ],
+    [
+     "先检查组合，再检查实际资源",
+     "CatalogApi.save 用 @Valid 检查字段范围，例如检索返回数 topK 为 1～10，历史轮数 historyTurns 为 0～10，超时秒数 timeoutSeconds 为 5～100。Catalog.save 还会执行 AgentSpec.check，必调工具必须唯一、在工具清单内且不超次数。CHAT 和 COMPOSED 只有 historyTurns 大于零才读历史。保存成功仍可能在发布时因模型缺凭据、知识库不可读或工具参数未声明而失败。"
+    ],
+    [
+     "两人同时编辑时看更新行数",
+     "PUT /admin/agents/{key} 传 expectedRevision。首次用 0 插入修订 1，冲突时不覆盖。后续只更新 revision 等于预期值的记录并自增，影响行数不为 1 即冲突。保存与 draft.saved 审计在同一事务。非管理员还不能借编辑草稿改变对外输出策略。"
+    ],
+    [
+     "为什么发布返回 409 却有评测任务",
+     "POST /admin/agents/{key}/publish 的请求字段是 revision 和 expectedDeploymentVersion。CatalogApi.publish 先调用有独立事务边界的 RegressionGate.prepare。发布回归指用预定题集检查候选是否引入退步。启用回归时它可先固化候选并排队，方法返回后控制器才报告 409。通过后重新提交同一候选，若草稿或线上状态已变化，应重新核对。评测失败需要显式处理，反复点击发布不会自动重测失败批次。"
+    ],
+    [
+     "发布事务具体锁了什么",
+     "Catalog.publish 先经 DeploymentGuard.lock 取得项目锁并锁定应用行。Catalog.stage 校验修订、子应用、工具及 ReleaseCheck 扩展，按项目、应用、修订去重写入 cw_release。激活时用旧 deployment_version 做条件更新并写 cw_deployment 和审计。灰度指先让一部分流量试用候选。启用强制灰度后，已有线上版本的应用须走灰度晋级。活动灰度期间普通发布和回滚均受阻。"
+    ],
+    [
+     "版本固定仍需要检查权限",
+     "参考资料中工厂按配置组装能力的思路可沿用。这里线上选择依靠数据库记录。RunStore.admit 在新请求入队前按可用版本及灰度选择固定 release_id，Worker 后续按该 ID 取快照。PublishedSpecs 只缓存不可变配置的反序列化结果。停用模型或撤销工具权限仍会影响后续准入或执行。回滚须选择曾上线的更早修订，绑定影子应用时还要有原部署证据。"
+    ]
+   ],
+   "table": [
+    [
+     "观察值",
+     "回答的问题",
+     "典型变化"
+    ],
+    [
+     "cw_agent.revision",
+     "手里的草稿还新吗",
+     "编辑成功加一"
+    ],
+    [
+     "cw_release.id",
+     "本次执行用哪份配置",
+     "同一应用同一修订重复固化复用 ID"
+    ],
+    [
+     "cw_agent.deployment_version",
+     "这次上线基于哪个路由状态",
+     "激活、回滚或灰度路由变化会推进"
+    ],
+    [
+     "cw_run.release_id",
+     "旧任务跟随哪次发布",
+     "任务入队后可据此回查快照"
+    ]
+   ],
+   "source": [
+    "AgentSpec.java#check",
+    "CatalogApi.java#publish",
+    "Catalog.java#save",
+    "Catalog.java#stage",
+    "DeploymentGuard.java#activate",
+    "ReleasePolicy.java#checkVersion",
+    "RegressionGate.java#prepare",
+    "RunStore.java#admit",
+    "PublishedSpecs.java#decode",
+    "PlatformTest.java#revisionsAreIsolated",
+    "CatalogTest.java#rejectsUnknownBindings"
+   ],
+   "tables": [
+    "cw_agent",
+    "cw_release",
+    "cw_deployment",
+    "cw_rollout",
+    "cw_agent_regression",
+    "cw_run",
+    "cw_audit"
+   ],
+   "refs": [
+    "ch05-Stage2设计详解.md",
+    "ch02-前置知识-评测方法论.md"
+   ],
+   "lab": [
+    "在隔离测试项目用两个窗口读取 desk 同一草稿。甲改名称并保存，乙带原 expectedRevision 再存。甲刷新后发布并记录 releaseId，再只修改草稿。在测试库对照 PlatformTest.revisionsAreIsolated。",
+    "乙收到冲突，甲的内容保留。新草稿修订增加，active_id 在下一次真正激活前不变。若开启回归，先核对排队状态与部署记录，不能把待评测当成上线成功。"
+   ],
+   "ask": [
+    "为什么有了 revision 仍需 deployment_version？",
+    "同一草稿可以经历灰度调权、停止和回滚。只检查编辑修订会允许基于旧线上状态的操作。部署版本提供第二个并发检查点，运行的 release_id 则用于追溯实际选择。"
+   ]
+  },
+  {
+   "id": "model-routing",
+   "title": "模型选择、计量与重试",
+   "lead": "同一个工单问题，首次连接超时可以尝试备用模型。已经输出半句答案或已经取回工具结果时，再发一遍很可能得到两段互相矛盾的回答。判断能否恢复要同时看错误类别和本轮已经发生的动作。",
+   "flow": [
+    [
+     "解析引用",
+     "按项目、资源类型和版本读模型配置"
+    ],
+    [
+     "选择客户端",
+     "检查用途、供应商白名单和凭据"
+    ],
+    [
+     "调用前",
+     "复核任务与权限，取熔断许可并预留用量"
+    ],
+    [
+     "请求",
+     "stream 收正文，decide 收决策或工具请求"
+    ],
+    [
+     "结算",
+     "用量回执优先，缺失时按预留量核算"
+    ],
+    [
+     "判断恢复",
+     "记录尝试结果，再判断能否重试或换线"
+    ]
+   ],
+   "branches": [
+    [
+     "未配置 policyRef",
+     "默认单线路调用一次"
+    ],
+    [
+     "允许恢复，尚无输出和工具结果",
+     "受每条线路次数、退避和总时限约束"
+    ],
+    [
+     "已开输出通道或已有工具结果",
+     "本次错误直接抛出，防止重放"
+    ],
+    [
+     "线路冷却中",
+     "记录 CIRCUIT_OPEN，检查下一条可用线路"
+    ]
+   ],
+   "blocks": [
+    [
+     "分清模型配置与凭据",
+     "modelRef 可以像 support@2 那样引用项目内 MODEL 的固定修订。Registry.save 在一个事务里修改资源头并新增配置版本，resolve 仍检查启用状态。ModelDirectory.target 未收到引用时走默认 chat 或 embed。项目提供方别名、允许的模型和密钥来自部署设置。客户端缓存以项目和完整 ModelProfile 为键，容量 64，两个项目即使配置相同也分别创建客户端。"
+    ],
+    [
+     "同一接口背后有三类操作",
+     "CHAT 生成文本或工具请求，EMBEDDING 把一段文本变成数字向量以比较语义。ChatGateway.validate 遍历主备线路，要求工具应用的每个对话模型都声明工具能力，并拒绝重复的供应商和模型组合。SpringModels 关闭框架内部自动执行工具，普通 Spring AI 客户端的 RetryTemplate 只尝试一次，由网关统一决定恢复。"
+    ],
+    [
+     "看懂一次付费调用",
+     "Token 是模型处理文本时划分的单位。InferenceMeter.estimate 将历史、工具描述、参数结构和工具结果纳入估算。book 预留输入及输出上限，measure 在 finally 中调用 Ledger.settle，即使抛错也会进入结算。查询时区分 cw_attempt 的尝试结果与 cw_usage 的计量记录。被熔断拦截时有尝试记录，但没有发出本次推理。"
+    ],
+    [
+     "次数上限怎样计算",
+     "ResiliencePolicy.attempts 在每条线路上为 1～3，含首次请求，最多两条备用线路。配置两次尝试和一条备用线路，理论上最多四次。前提是 ProviderErrors 返回的故障分类在 retryOn 中，而且连续失败上限、剩余时间和熔断状态均允许。退避以初始毫秒数指数增长，加入随机减量并尊重服务端等待提示。等待超过上限或截止时间会放弃本线路的这次等待。"
+    ],
+    [
+     "两个停止重放的信号",
+     "answerGate 暂存正文，去掉首尾空白后按 Unicode 码点计数，达到项目最低正文长度才放行并标记 emitted。启用且允许返回模型思考片段时，收到该片段也会关闭重试窗口，但它不计入正文。工具已成功返回时只允许原模型继续，而且后续调用出错即停止恢复。即使上层暂存了正文，网关自己的 emitted 也可能已置位。"
+    ],
+    [
+     "故障恢复如何避免并发误判",
+     "熔断指一条线路持续失败后暂时拒绝新调用。阈值为 0 时对话网关跳过熔断器。启用后 CircuitBreaker.acquire 在短事务内按项目、策略、供应商、模型锁行。冷却结束后只有首个请求获得新一代探测许可，探测租约为 110 秒。finish 以 generation 为更新条件，较早请求的迟到成功不能清除新一轮故障。"
+    ]
+   ],
+   "table": [
+    [
+     "现象",
+     "先核对",
+     "处理"
+    ],
+    [
+     "模型建连前就失败",
+     "能力、允许名单、密钥及版本启用状态",
+     "修配置，普通重试无助"
+    ],
+    [
+     "预算拒绝",
+     "是否允许降级及拒绝码",
+     "缺费率 PRICE_MISSING 直接失败"
+    ],
+    [
+     "前缀还短且线路超时",
+     "是否出现思考片段或工具结果",
+     "无上述信号且策略允许才尝试恢复"
+    ],
+    [
+     "已发正文后断流",
+     "emitted 和运行终态",
+     "保留失败证据，客户端勿拼接第二份回复"
+    ]
+   ],
+   "source": [
+    "Registry.java#save",
+    "ModelDirectory.java#target",
+    "ModelProfile.java#check",
+    "SpringModels.java#decide",
+    "ChatGateway.java#invoke",
+    "ChatGateway.java#answerGate",
+    "InferenceMeter.java#measure",
+    "CircuitBreaker.java#acquire",
+    "ResiliencePolicy.java",
+    "ModelDirectoryTest.java#onlyReuseClientInsideOwnProject",
+    "ThinkingChatTest.java#reasoningPreventsReplayWithoutReleasingShortAnswer",
+    "PlatformTest.java#singleProbeAcrossConcurrentCallersAndLateSuccessDoesNotHeal"
+   ],
+   "tables": [
+    "cw_resource",
+    "cw_resource_version",
+    "cw_attempt",
+    "cw_breaker",
+    "cw_usage"
+   ],
+   "refs": [
+    "ch05-Stage2设计详解.md",
+    "第-10-章-·-错误处理与容错.md",
+    "ch07-Stage2设计详解.md"
+   ],
+   "lab": [
+    "用 JDK 21 在仓库根目录执行 mvn -f server/pom.xml \"-Dtest=ModelDirectoryTest,ThinkingChatTest,ProviderTransportTest\" test。在 ModelDirectory.target 与 ChatGateway.answerGate 设断点，跟踪缓存键和 emitted。",
+    "同项目相同配置两次取到同一客户端，不同项目取到不同实例。未配凭据时工厂不应被调用。短正文仍在缓冲时，如果已有思考片段，重试窗口已关闭。"
+   ],
+   "ask": [
+    "为什么不能给所有模型请求统一套三次重试？",
+    "一次工具交互可能已经产生可观察结果，每次模型调用也会占用时间和用量。先判断故障能否恢复，再看输出、工具、熔断和剩余预算，最后决定重试。底层与网关同时重试还会放大次数。"
+   ]
+  },
+  {
+   "id": "agent-graph",
+   "title": "沿 Graph 走完一轮执行",
+   "lead": "同一句“解释规则并查工单”，为什么可能调用两次模型、只查一次工具？Graph 是一张由处理节点和条件分支组成的执行图，它把一次请求拆成准备、生成、校验。模型提出工具请求，Java 执行后把结果写回本轮消息，再由模型决定是否结束。",
+   "flow": [
+    [
+     "领取任务",
+     "queued 改为 running，追加 run.started"
+    ],
+    [
+     "prepare",
+     "组织指令、历史、问题和本轮证据"
+    ],
+    [
+     "generate",
+     "记录生成步骤，按 mode 选择处理器"
+    ],
+    [
+     "工具回合",
+     "绑定允许的回调，执行后填入工具结果"
+    ],
+    [
+     "verify",
+     "检查资料来源和结构化输出"
+    ],
+    [
+     "提交结果",
+     "校验截止时间和终态，写回答、引用与事件"
+    ]
+   ],
+   "branches": [
+    [
+     "prepare 已给出拒答",
+     "generate 直接结束，不花生成步骤"
+    ],
+    [
+     "工具调用成功，again 为 true",
+     "回到 generate，不重复读取历史或检索"
+    ],
+    [
+     "生成最终回答，again 为 false",
+     "进入 verify，校验失败则转入失败处理"
+    ],
+    [
+     "普通 CHAT 且 linear-chat 开启",
+     "顺序调用同一组方法，不构造本轮图状态"
+    ]
+   ],
+   "blocks": [
+    [
+     "先找到工作线程和事务边界",
+     "RunStore.claim 通过 FOR UPDATE SKIP LOCKED 跳过其他工作线程锁定的任务，在短事务中领取一条并追加开始事件。Worker.execute 重新解析身份和已选发布版本，创建本轮专用的 Execution。普通运行和 EVALUATION 进入 GraphRunner，JUDGE 和 SKILL_ASSESSMENT 则交给 QualityJudge。网络推理期间不会一直占用领取任务时的数据库事务。"
+    ],
+    [
+     "把图翻译成熟悉的 Java 控制流",
+     "GraphRunner 构造时把各 ExecutionMode 装入 EnumMap 并编译 StateGraph。运行时以 runId 作为 threadId，把 Execution 经 cw.request 元数据传给节点。图中 again 只是控制是否再生成的布尔值。消息、引用、已返回的工具和答案保存在本轮对象。图形分支能解释控制流，持久化运行状态和事件仍需查看 RunStore。"
+    ],
+    [
+     "从一个具体调用数步骤",
+     "假设 COMPOSED 开启知识库和一个必调工具，未启用语义发现或额外加载。取得证据算一步，第一次 generation 请求工具算一步，tool 派发算一步，读完结果第二次 generation 输出结论再算一步。正常路径合计四步、两次模型决策、一次业务工具。ComposedMode.prepare 先准备工具约束再准备资料，生成时优先走 AgentMode，有知识库时还会执行 RagMode.verify。"
+    ],
+    [
+     "追踪工具返回后的消息",
+     "AgentMode.generate 先用 ToolCatalog.bind 构造本轮可见回调并排除已完成的工具。模型返回含工具调用的 AssistantMessage 后，逐项校验并执行，按原调用 ID 组成 ToolResponseMessage，两条消息一起加入列表。下一次生成能区分工具结果和用户描述。如果模型直接交最终文本，requireTools 会检查必调工具是否已有返回。"
+    ],
+    [
+     "哪些循环会被停止",
+     "累计工具调用受 limits.toolCalls 约束，默认 4，重复工具名触发 TOOL_LOOP，超量触发 TOOL_LIMIT。连续三次工具决策低于项目设定的输出阈值，第三次派发前触发 LOW_PROGRESS。Execution.step 另查总步数和截止时间，达到 70% 或 90% 时事件分别提示 WARN 或 FINAL。这些约束比参考示例中的固定迭代次数更便于定位成本。"
+    ],
+    [
+     "收到增量后还要等终态",
+     "RunStore.emit 逐次记事件。模型返回后，Worker 再次核对身份及版本。complete 只更新仍在运行、未到期、工作流仍有效且未空闲超时的记录，并在事务中追加引用事件和 run.completed。若迟到更新没有命中行就返回，取消结果不会被覆盖。异常交给 fail，在行锁下判断是否应报告 TIMEOUT 或 IDLE_TIMEOUT。"
+    ]
+   ],
+   "table": [
+    [
+     "模式",
+     "prepare 的特殊动作",
+     "生成与结束方式"
+    ],
+    [
+     "CHAT",
+     "可加入历史",
+     "默认按顺序执行，模型输出一次"
+    ],
+    [
+     "RAG",
+     "检索授权资料",
+     "有证据才生成，核验引用"
+    ],
+    [
+     "AGENT",
+     "校验工具并补充使用约束",
+     "可多次决策，最终回答前检查必调工具"
+    ],
+    [
+     "COMPOSED",
+     "按配置同时准备工具、资料、历史",
+     "有工具走决策循环，无工具按资料或普通对话处理"
+    ]
+   ],
+   "source": [
+    "RunStore.java#claim",
+    "Worker.java#execute",
+    "GraphRunner.java#run",
+    "GraphRunner.java#prepare",
+    "ComposedMode.java#generate",
+    "AgentMode.java#generate",
+    "Execution.java#step",
+    "Execution.java#requireTools",
+    "RunStore.java#complete",
+    "ChatDispatchTest.java#bothPathsSharePromptsEventsAndOneDecision",
+    "RequiredToolTest.java#thirdShortDecisionStopsBeforeDispatchAndThresholdIsStrict"
+   ],
+   "tables": [
+    "cw_run",
+    "cw_event",
+    "cw_release"
+   ],
+   "refs": [
+    "ch04-Stage1设计详解.md",
+    "第-10-章-·-错误处理与容错.md",
+    "ch07-Stage2设计详解.md"
+   ],
+   "lab": [
+    "执行 mvn -f server/pom.xml \"-Dtest=ChatDispatchTest,RequiredToolTest\" test。调试时观察 GraphRunner.run 两条 CHAT 路径的消息和事件，再观察 RequiredToolTest 中先返回 load_skill、后返回 lookup 的变化。",
+    "两条 CHAT 路径各调用一次模型，提示和事件一致。过期任务不进入模型。只有 load_skill 的回执不能满足 lookup，第三次连续短决策在派发前被拦截。"
+   ],
+   "ask": [
+    "为什么不用一个 while 循环覆盖所有场景？",
+    "简单聊天直接按顺序执行足够。多能力组合需要统一准备、可回环的生成和独立校验。图让每次回环的入口可见，但并不会自动提供数据库事务、权限控制或中断续跑。"
+   ]
+  },
+  {
+   "id": "rag-index",
+   "title": "文档入库与索引切换",
+   "lead": "检索增强生成（RAG）先取有权限的资料，再让模型据此回答。一次新版手册上传到一半就失败，老手册还能查到吗？新片段的向量准备完毕后，数据库才会在一个事务内切换版本。",
+   "flow": [
+    [
+     "选择入口",
+     "短文本走 PUT，上传文件先预览再排队"
+    ],
+    [
+     "登记任务",
+     "记录文档当前修订、期限和待解析文件"
+    ],
+    [
+     "提取切片",
+     "解码文本，按边界与重叠参数切段"
+    ],
+    [
+     "生成向量",
+     "逐段检查权限和期限，计量 INDEX 调用"
+    ],
+    [
+     "事务切换",
+     "核对模型与修订，停用旧段并插入新段"
+    ],
+    [
+     "刷新结果",
+     "清理任务载荷，提交后移除相关缓存"
+    ]
+   ],
+   "branches": [
+    [
+     "同一文档还有待处理任务",
+     "唯一索引拒绝重复入队"
+    ],
+    [
+     "排队期间文档已被更新",
+     "旧任务不能覆盖新内容，事务回滚"
+    ],
+    [
+     "模型版本与库不一致",
+     "拒绝混用，换向量模型需另建库"
+    ],
+    [
+     "解析失败或任务超时",
+     "标记 FAILED 并清空载荷，修正后重新提交"
+    ]
+   ],
+   "blocks": [
+    [
+     "两种写入入口有什么区别",
+     "PUT /admin/knowledge-bases/{name}/documents/{key} 接收 title 和 text，缺省段长 850、重叠 0，直接调用 Knowledge.ingest。上传 TXT、Markdown 或 PDF 则用 POST /admin/knowledge-bases/{kb}/documents/{key}/jobs，返回 202 与任务 ID。GET /admin/knowledge-bases/jobs 可查项目最近 100 条任务。202 只表示已受理。"
+    ],
+    [
+     "预览能提前暴露哪些问题",
+     "POST /admin/knowledge-bases/preview 与后台共用 DocumentParser.parse。文件最大 1 MiB，纯文本使用 UTF-8，PDFBox 只提取未加密且最多 32 页的文本 PDF，扫描件应先做文字识别。即使文件体积合格，提取后送入 TextIndex.split 的文本经清理仍须为 1～16000 个 Java 字符单位。空白、无法解码或含空字符的文件会被拒绝。"
+    ],
+    [
+     "为什么相邻段落要留重叠",
+     "假设第 200 个字符附近恰好是“仅限工作日”，固定切分会把条件与承诺拆开。段长 200～1600，重叠不得大于段长四分之一。TextIndex 在窗口内寻找靠后的换行或句号，位置达到段长的 7/17 才优先沿边界切，切点避开 Unicode 代理对。重叠保留跨段语义，也会增加向量调用和存储，超过 100 段会拒绝。"
+    ],
+    [
+     "后台任务为何要保存 expected",
+     "IngestQueue.enqueue 在事务中读取当前文档有效片段的最大修订，没有记录则为 0。V8 迁移为同一项目、库、文档的 QUEUED 或 PROCESSING 任务建部分唯一索引。poll 每秒调度，以跳过已锁行的方式领取任务，每个实例的信号量只允许一个文件处理任务。默认期限从入队起十分钟。超时与运行异常会清空 payload，队列没有把 FAILED 自动转回 QUEUED 的循环。"
+    ],
+    [
+     "外部调用和版本切换分开",
+     "Knowledge.index 先校验库与向量模型绑定，执行容量预检，逐片调用 InferenceMeter.embed。SpringModels 检查 1024 维向量和响应序号。这段工作发生在索引写事务之前，避免等待模型时占住写锁。已发生的推理成本不会因后来版本冲突而自动撤销。同步 PUT 传入的 expected 为 null，没有异步任务的旧文档保护。"
+    ],
+    [
+     "真正可见的切换点",
+     "TransactionTemplate 内再次核对容量，按模型名及 embedding_ref 更新库修订。异步任务还要验证 expected、PROCESSING 与截止时间。在同一事务内任务置 DONE，旧段 active 置假，新段保存内容、向量和标题加正文的全文检索词，并写审计。事务成功后清理缓存。更新后的旧段虽仍存储，Knowledge.source 只允许读 active 段。显式删除则核对文档修订并删除该文档各版片段。"
+    ]
+   ],
+   "table": [
+    [
+     "对象",
+     "关键字段",
+     "排障时的含义"
+    ],
+    [
+     "cw_ingest",
+     "state、expected、deadline、failure",
+     "排队快照、超时和失败码"
+    ],
+    [
+     "cw_kb",
+     "revision、model、embedding_ref",
+     "整库索引版本与向量空间"
+    ],
+    [
+     "cw_chunk",
+     "document_key、revision、active",
+     "文档本次切换对应的有效段"
+    ],
+    [
+     "cw_usage",
+     "origin=INDEX",
+     "已经发起的向量调用成本"
+    ]
+   ],
+   "source": [
+    "KnowledgeApi.java#ingest",
+    "DocumentApi.java#preview",
+    "IngestQueue.java#enqueue",
+    "IngestQueue.java#poll",
+    "DocumentParser.java#parse",
+    "TextIndex.java#split",
+    "Knowledge.java#index",
+    "Knowledge.java#source",
+    "SpringModels.java#embedBatch",
+    "RetrievalTest.java#overlapIsBoundedAndRespectsSurrogates",
+    "RetrievalTest.java#pdfExtractsTextAndRejectsBlankPage"
+   ],
+   "tables": [
+    "cw_ingest",
+    "cw_kb",
+    "cw_chunk",
+    "cw_usage",
+    "cw_audit"
+   ],
+   "refs": [
+    "ch04-Stage1设计详解.md",
+    "第-7-章-·-RAG-在-agent-平台的集成.md",
+    "ch02-前置知识-评测方法论.md"
+   ],
+   "lab": [
+    "执行 mvn -f server/pom.xml -Dtest=RetrievalTest test。用预览接口提交包含 199 个字母 a、一个电话表情和 70 个字母 b 的 UTF-8 文件，chunkSize=200，overlap=20，再把 overlap 改成 51。",
+    "第一段只有 199 个 a，第二段以 20 个 a 和完整表情开头。重叠 51 被拒绝，预览本身不创建任务或索引。空白 PDF 也不能产生有效段。"
+   ],
+   "ask": [
+    "为什么不从开始解析就开一个大事务？",
+    "推理耗时长且外部服务无法跟随数据库回滚。先准备向量，再用短事务验证修订并原子切换，读者只会在提交后看到新版。代价是并发冲突时可能已经付出推理成本。"
+   ]
+  },
+  {
+   "id": "rag-ranking",
+   "title": "召回、融合和精排",
+   "lead": "问“E102 断网如何恢复”，精确错误码有利于关键词搜索，“无法联网”这样的同义表达有利于向量搜索。先查看两个渠道各自找到了什么，再判断答案依赖的段落在哪一步被淘汰。",
+   "flow": [
+    [
+     "确定范围",
+     "核对授权库、模型、检索版本和查询预算"
+    ],
+    [
+     "分路召回",
+     "先限定可读文档，每路最多 recallK 条"
+    ],
+    [
+     "证据过滤",
+     "按正文检查实体、编号、主题与覆盖率"
+    ],
+    [
+     "名次融合",
+     "按两路排名算分，保留 candidateK 条"
+    ],
+    [
+     "可选精排",
+     "只发送合格候选，校验返回序号和分数"
+    ],
+    [
+     "最终结果",
+     "再验版本，取 topK 并返回检索轨迹"
+    ]
+   ],
+   "branches": [
+    [
+     "KEYWORD",
+     "只做全文检索，无查询向量"
+    ],
+    [
+     "VECTOR 或 HYBRID",
+     "计算查询向量，混合模式再加入关键词"
+    ],
+    [
+     "RERANK",
+     "先融合，再对非空候选集做精排"
+    ],
+    [
+     "命中有效热缓存",
+     "复核身份与库版本，返回 hot=true 的结果"
+    ]
+   ],
+   "blocks": [
+    [
+     "先区分三个 K",
+     "召回是把可能相关的片段收集起来，排序再决定先看谁。RetrievalProfile 限制每路 recallK 最多 100，融合候选 candidateK 最多 60，且 topK ≤ candidateK ≤ recallK。Agent 的 topK 上限 10，独立搜索接口上限 20、默认 5。默认混合策略每路与融合各取至多 40。独立搜索可用 POST /v1/knowledge-bases/{name}/search，提交 query、topK 和可选的 retrievalRef。最多可以另加四个库，向量检索要求它们的模型名和版本引用都一致。"
+    ],
+    [
+     "权限检查的位置会改变命中率",
+     "CandidateStore.recall 先用项目、有效标记、知识库和文档权限限定行，再在授权范围内排名。先取全库前十后过滤会让无权文档挤掉可用结果。关键词分支用 PostgreSQL 全文检索，中文连续汉字按相邻两字生成词，查询至多取 64 个词做或匹配。向量分支使用 1 减余弦距离，再与 minSimilarity 比较。"
+    ],
+    [
+     "按名次手算一次融合",
+     "倒数排名融合（RRF）只要求各渠道给出名次。Ranking.Hit.score 对关键词名次 L 贡献 1/(60+L)，向量名次 V 贡献 vectorWeight/(60+V)，缺席贡献 0。权重为 1 时，A 只在关键词排第一，B 只在向量排第一，C 两路均第二。C 得 2/62，超过单路第一的 1/61。平分时按库、文档键、段落定位等稳定字段排序。"
+    ],
+    [
+     "为什么标题命中也会被过滤",
+     "标题参与关键词建索引，但 EvidenceGate 在融合截断前检查的是正文。启用 exactIdentifiers 后，问题识别出的编号须全部出现。触发多个主题组时，每组都须有匹配。启用实体规则或最小覆盖率还要另过相应条件。未配置证据策略时这层直接通过。查看 trace.rejected 可以区分编号缺失、主题缺失和覆盖率不足。"
+    ],
+    [
+     "精排只决定顺序和去留",
+     "RERANK 把问题及候选的标题与正文交给重排服务。DashScopeReranker.parse 检查结果长度、完整且不重复的下标、有限且位于 0～1 的分数。Ranking.reorder 用这些下标取回本地原始来源，只保留不低于 minRerank 的条目。远端即使夹带替代文本也不会覆盖原文。计量单独标为 RERANK。"
+    ],
+    [
+     "哪些故障能降级",
+     "运行策略开启 keywordFallback 时，向量调用报 EMBEDDING_FAILED 才能退为 KEYWORD_ONLY。独立搜索接口固定关闭此开关。精排只有 RERANK_UNAVAILABLE 且检索策略允许时才退为 RRF_ONLY，设置正数 minRerank 就禁止该回退。协议异常、项目未配置或权限错误不适用。降级结果不写热缓存。缓存键含项目、客户端、用户、索引版本列表、策略引用、topK 及查询。检索期间库版本变化会报告冲突，应重新查询。"
+    ]
+   ],
+   "table": [
+    [
+     "检索轨迹",
+     "表示什么",
+     "下一步"
+    ],
+    [
+     "recalled",
+     "两路合并去重后、证据过滤前的条数",
+     "为零时先核对权限、分词和相似度"
+    ],
+    [
+     "candidates",
+     "过滤并融合截断后的候选数",
+     "对照 rejected，检查文档正文"
+    ],
+    [
+     "reranks、rerankTokens",
+     "精排调用数和用量",
+     "结合 fallbacks 核对是否退回融合顺序"
+    ],
+    [
+     "hot、items",
+     "是否缓存命中及最终列表",
+     "热命中时统计可为零但仍有结果"
+    ]
+   ],
+   "source": [
+    "KnowledgeApi.java#search",
+    "RetrievalProfile.java#check",
+    "RetrievalEngine.java#search",
+    "CandidateStore.java#recall",
+    "EvidenceGate.java#filter",
+    "Ranking.java#fuse",
+    "Ranking.java#reorder",
+    "DashScopeReranker.java#parse",
+    "RetrievalTest.java#fusedRankUsesBothPositionsThenAppliesLimit",
+    "RetrievalTest.java#malformedRankingsMustNotBePartiallyAccepted",
+    "EvidenceGateTest.java#literalCoverageHasInclusiveBoundaryAndCannotBeMetByTitle"
+   ],
+   "tables": [
+    "cw_chunk",
+    "cw_kb",
+    "cw_resource_version",
+    "cw_usage",
+    "cw_attempt"
+   ],
+   "refs": [
+    "第-7-章-·-RAG-在-agent-平台的集成.md",
+    "ch02-前置知识-评测方法论.md",
+    "ch07-Stage2设计详解.md"
+   ],
+   "lab": [
+    "调试 RetrievalTest.fusedRankUsesBothPositionsThenAppliesLimit，将 A、B、C 三条候选的向量权重从 1 改成 1.5，候选数保持 2。再查看 malformedRankingsMustNotBePartiallyAccepted 的越界序号与非法分数。",
+    "权重为 1 时顺序 C、A，1.5 时变为 C、B。非法精排结果整批拒绝。若唯一相关项是 B，前两名的命中从 0 变 1，单题倒数排名从 0 变 1/2。"
+   ],
+   "ask": [
+    "怎么证明精排值得这次额外调用？",
+    "在同一批问题、授权范围、索引版本和候选集上比较有无精排。记录前 K 命中率、首个相关项的倒数排名、回答是否有依据，再比较延迟、降级率和费用。候选里根本没有正确段落时，精排无法补出来。"
+   ]
+  },
+  {
+   "id": "rag-citations",
+   "title": "证据如何进入回答与引用",
+   "lead": "搜索页返回三段材料，最终回答却只剩一个来源。先看送入模型的是哪段文字，再看模型引用了哪些编号。检索结果顺序、提示中的编号和用户看到的编号可能都不同。",
+   "flow": [
+    [
+     "检索",
+     "使用本轮原始 message 查知识库"
+    ],
+    [
+     "调整位置",
+     "按策略把次优证据移到末尾"
+    ],
+    [
+     "节选与复查",
+     "截短后再过证据规则，合格片段依次编号"
+    ],
+    [
+     "生成草稿",
+     "正文暂存，工具结果与资料分开使用"
+    ],
+    [
+     "核验",
+     "按首次引用顺序去重并回查有效原文"
+    ],
+    [
+     "交付",
+     "重编号，结构化输出再校验后发送"
+    ]
+   ],
+   "branches": [
+    [
+     "没有合格资料，普通文本",
+     "返回固定拒答，清空引用"
+    ],
+    [
+     "没有合格资料，结构化输出",
+     "返回 NO_EVIDENCE 错误"
+    ],
+    [
+     "编号越界或超过两位数字",
+     "BAD_CITATION 阻断交付"
+    ],
+    [
+     "有资料但正文未引用",
+     "MISSING_CITATION 阻断交付"
+    ]
+   ],
+   "blocks": [
+    [
+     "模型看到的问题和检索用词可能不同",
+     "RagMode.prepare 用 e.task.input().message() 发起搜索。Studio 模板渲染结果、附加的业务 inputs、最近几轮对话不会自动拼成检索词。用户只追问“那怎么办”时，即使历史里有 E102，本轮检索也可能失去关键编号。先核对原问题与搜索轨迹，再决定应用是否需要显式改写问题。"
+    ],
+    [
+     "第一名和第二名各放一次",
+     "参考资料讨论长上下文中部的材料容易被忽略。EvidenceLayout.place 在 headTail 开启且超过两条时保留第一名，把第二名移到末尾。例如 A、B、C 变为 A、C、B。summaryChars 只压缩中间项，按问题关键词挑选窗口。项目级 forPrompt 对超长条目还可再次节选。若节选丢失必要编号，EvidenceGate.check 会跳过该段，剩余资料连续编号。"
+    ],
+    [
+     "明确资料、工具和历史各能证明什么",
+     "合格资料以单独的 UserMessage 插在本轮问题前，系统指令约束其用途。手册能证明处理规则，实时进度须来自工具，历史可帮助复述用户曾经提供的信息。组合模式若资料为空，普通文本会先写入固定拒答，GraphRunner.generate 见已有答案便跳过模型与工具。此时不能把没有工具事件解释为工具故障。"
+    ],
+    [
+     "拆开原始编号与显示编号",
+     "若本轮提示为 [1] A、[2] C、[3] B，模型给出“按 B[3]，再看 A[1]，复核 B[3]”，select 先得到 B、A。verify 对每个 sourceId 重新调用 Knowledge.source，检查有效片段和文档权限，然后将正文改为 [1]、[2]、[1]。RunStore.complete 按最终引用写 citation.added。编号随本次回答变化，跨请求追溯要用 sourceId 和索引版本。"
+    ],
+    [
+     "哪些内容会被拦下",
+     "模型明确返回 NO_EVIDENCE 时，文本走固定拒答，结构化回答返回错误。普通检索回答先暂存，结构化回答只扫描 JSON 字符串值中的编号，数字数组保留数据含义。核验编号只能证明某一条授权资料存在，无法证明每一句话都由资料支持。比如原文说两个工作日，回答写成两小时并标 [1]，合法编号仍可能通过。"
+    ],
+    [
+     "回查原文还有独立边界",
+     "GET /v1/sources/{id} 会重新检查可见性。委托渠道还要证明相同项目、客户端和用户已有完成运行引用过这个来源，并且不能直接使用独立知识库搜索。资料被更新后，旧 sourceId 对应的段不再活跃，不能用标题相同的新资料替代原引用。"
+    ]
+   ],
+   "table": [
+    [
+     "观察点",
+     "样例",
+     "可下结论"
+    ],
+    [
+     "搜索 items",
+     "A、B、C",
+     "三个合格搜索结果"
+    ],
+    [
+     "送入模型前",
+     "A、C、B",
+     "启用了首尾布局，假设节选都通过"
+    ],
+    [
+     "原始引用",
+     "[3]、[1]、[3]",
+     "先引用 B，再引用 A"
+    ],
+    [
+     "交付结果",
+     "[1]、[2]、[1]",
+     "来源列表只有 B、A，仍需核对语义"
+    ]
+   ],
+   "source": [
+    "RagMode.java#prepare",
+    "EvidenceLayout.java#place",
+    "EvidenceLayout.java#forPrompt",
+    "EvidenceGate.java#check",
+    "RagMode.java#select",
+    "RagMode.java#verify",
+    "Execution.java#verifyOutput",
+    "Knowledge.java#citedSource",
+    "KnowledgeTest.java#keepsOrderedSubsetOfTheEvidence",
+    "KnowledgeTest.java#inventedReferenceIsRejected",
+    "RetrievalTest.java#middleExcerptRetainsIdAndMatchedWindow"
+   ],
+   "tables": [
+    "cw_chunk",
+    "cw_run",
+    "cw_event"
+   ],
+   "refs": [
+    "第-7-章-·-RAG-在-agent-平台的集成.md",
+    "ch02-前置知识-评测方法论.md",
+    "ch07-Stage2设计详解.md"
+   ],
+   "lab": [
+    "运行 mvn -f server/pom.xml \"-Dtest=KnowledgeTest,RetrievalTest,EvidenceLimitTest\" test。跟踪三个来源在 place 和 select 的变化，分别试只引用第三项、重复引用、引用第四项和完全不引用。",
+    "重复的有效引用只保留一次，越界编号和缺引用均被拒绝。中间证据即使截短仍保留原 sourceId。另写一条有合法编号但事实相反的句子，确认需要单独做忠实度评测。"
+   ],
+   "ask": [
+    "为什么不能边生成检索回答边把每个字都发出去？",
+    "最后一个编号仍可能越界，原文也可能失效，引用列表还需按首次出现重新编号。先暂存再验证会延后首段正文，却能避免用户拿到无法撤回的错误引用。模型给出的编号仍要与实际事实分开评估。"
+   ]
+  },
+  {
+   "id": "context-window",
+   "title": "会话历史、压缩和归档召回",
+   "lead": "用户先说“目标是恢复专线”，几轮后改口“先恢复宽带”。助手是否还能看到旧目标，取决于选中了哪些历史问答、哪些字段能进入摘要以及剩余预算。可以直接检查本轮送入模型的消息。",
+   "flow": [
+    [
+     "确定作用域",
+     "锁定项目、客户端、用户、应用、会话和版本"
+    ],
+    [
+     "读取历史",
+     "按时间倒序取已完成且未遗忘的运行"
+    ],
+    [
+     "筛选",
+     "检查记忆资格、来源有效性和敏感内容"
+    ],
+    [
+     "压缩",
+     "按 token 与字符双重上限保留完整问答"
+    ],
+    [
+     "补充旧问题",
+     "从近期窗口之外检索，绑定间接来源"
+    ],
+    [
+     "冻结本轮",
+     "组装消息，写入 context_trace 供复盘"
+    ]
+   ],
+   "branches": [
+    [
+     "未开历史或任务属于 EVALUATION",
+     "不执行会话记忆装配"
+    ],
+    [
+     "开启历史但没有 memoryRef",
+     "LEGACY 只按轮次与字符数保留近期问答"
+    ],
+    [
+     "WINDOW",
+     "按 token 与字符保留问答，不提炼字段摘要"
+    ],
+    [
+     "STRUCTURED 或 SHADOW",
+     "可做字段摘要，SHADOW 另比对外部服务结果"
+    ]
+   ],
+   "blocks": [
+    [
+     "模型怎样获得上一轮内容",
+     "GraphRunner.prepare 先构造系统说明，再视 AgentSpec.usesHistory 调用 ContextAssembly.prepare，最后加本轮用户消息。只有 CHAT 和 COMPOSED 且历史轮数为正才会进入。EVALUATION 跳过这一步，避免借用执行评测的管理员历史。模型循环时复用同一份消息，不会每轮工具返回后重新读取数据库。"
+    ],
+    [
+     "SQL 能看到的历史不一定能喂给模型",
+     "SqlContext.history 按项目、客户端、用户、应用、会话、发布版本匹配 cw_run，只读已完成且未遗忘的记录，有模板再受保留天数约束。先取限定数量的新记录，再排除不可记忆的问答或失效的直接与间接来源。MemoryGuard 对文本做规范化并识别伪造角色、敏感凭据及部分越权指令。实际可用轮数可能低于配置值。"
+    ],
+    [
+     "字符数与 token 预算要一起看",
+     "historyChars 默认 12000，模板 tokenBudget 允许 128～8192，只约束召回的历史。ContextWindow.cost 用 CL100K_BASE 编码器统计问答文本再加 8，非空备注另加 4。按新到旧选完整问答，遇到第一对放不下就停止，再按时间正序加入提示。系统指令、工具定义、检索证据、本轮问题和输出仍要另留空间。"
+    ],
+    [
+     "压缩如何避免把猜测记成事实",
+     "STRUCTURED 与 SHADOW 在总量达到 compact 水位、历史多于应用窗口或字符超限时可触发压缩。latest 只从用户消息中抽取以目标、进度、决策、资源、下一步、偏好开头且带冒号的行，按时间顺序覆盖。新值为空、清除或超过 512 个 Java 字符单位时移除该字段。摘要不会退回旧值，但仍保留的原始问答可能出现旧文本。目标还可以按 anchorEvery 定期提醒。"
+    ],
+    [
+     "更早的记录如何参与本轮",
+     "开启 archive 时回看轮数须大于应用近期轮数。ArchiveRecall.eligible 跳过近期窗口，排除超过 1024 个字符单位、含结构字段或未过安全检查的问题。关键词模式根据词项重合排序，混合模式仅对前四个合格旧问题及本次问题临时计算向量，再融合名次。只拼接用户旧问题，整条放不下会跳过。允许回退且故障是 EMBEDDING_FAILED 时记录 KEYWORD_FALLBACK。"
+    ],
+    [
+     "影子比对和来源继承各解决什么",
+     "SHADOW 仅将本地选出的备注和近期问答交给 ShadowCheck.compare，比对消息顺序、角色和原文，远端返回不会替换本轮提示。归档补充与个人备注在比对后插入。SessionMemory.inherit 把引用及继承的记忆标识写回 context_sources，并要求依赖有效且不超过 256 项。GET /v1/runs/{id}/context 可以看到扫描、排除、压缩、召回和预算统计。"
+    ]
+   ],
+   "table": [
+    [
+     "轨迹字段",
+     "能解释的问题",
+     "常见误读"
+    ],
+    [
+     "scanned、excluded",
+     "查到多少，过滤了多少",
+     "无法直接推出最终注入轮数"
+    ],
+    [
+     "beforeTokens、pressure",
+     "压缩前的历史相对预算有多大",
+     "高水位不等同于整个模型窗口已满"
+    ],
+    [
+     "recent、fields、anchored",
+     "保留几轮及哪些类型的摘要信息",
+     "字段数不包含助手自由推断的事实"
+    ],
+    [
+     "archiveMode、retrieved",
+     "更早问题是否被召回",
+     "召回旧问题不代表旧结论仍可信"
+    ]
+   ],
+   "source": [
+    "GraphRunner.java#prepare",
+    "ContextAssembly.java#prepare",
+    "SqlContext.java#history",
+    "MemoryGuard.java#eligible",
+    "ContextWindow.java#select",
+    "ContextWindow.java#latest",
+    "ArchiveRecall.java#find",
+    "ShadowCheck.java#compare",
+    "SessionMemory.java#inherit",
+    "ContextWindowTest.java#duplicateFactRemovedAndDecisionReasonPreserved",
+    "ArchiveRecallTest.java#wholeQuestionsWithinTwoBudgets",
+    "MemoryGateTest.java#normalizedRolesAndSecrets"
+   ],
+   "tables": [
+    "cw_run",
+    "cw_event",
+    "cw_viking_cleanup",
+    "cw_attempt"
+   ],
+   "refs": [
+    "第-1-章-·-记忆系统.md",
+    "ext03-Memory评测器实现.md"
+   ],
+   "lab": [
+    "运行 mvn -f server/pom.xml \"-Dtest=ContextWindowTest,ArchiveRecallTest,MemoryGateTest\" test。调试 duplicateFactRemovedAndDecisionReasonPreserved，再给用户的最新偏好赋值“清除”或 513 个汉字。",
+    "摘要保留新决策及其原因，没有助手伪造的目标，也不复活旧偏好。历史备注与整轮问答同时满足字符和 token 上限。归档结果仅含合格的旧问题。"
+   ],
+   "ask": [
+    "为什么不让模型把整段历史总结一遍？",
+    "显式字段摘要可复现、可核对用户原话，也省去额外推理。它会遗漏没有按格式表达的事实，可用近期问答和受限归档补充。检验时要分别观察是否召回、是否采用最新值和是否混入已失效内容。"
+   ]
+  },
+  {
+   "id": "personal-memory",
+   "title": "跨会话记忆的确认、更正与遗忘",
+   "lead": "工单处理完，用户希望下次仍按“偏好：先给简短结论”回答。会话摘要只帮助本次对话。跨会话使用需要个人记忆策略、用户明确确认和仍然有效的原始运行。",
+   "flow": [
+    [
+     "找到原话",
+     "已完成、非工作流、本人当前应用版本的运行"
+    ],
+    [
+     "本人确认",
+     "提交 sourceRun、完整 question 与槽位版本"
+    ],
+    [
+     "保存引用",
+     "保存来源 ID、修订号、到期时间和复核时间"
+    ],
+    [
+     "其他会话召回",
+     "按偏好或词项匹配筛选，检验剩余预算"
+    ],
+    [
+     "绑定依赖",
+     "保存 memoryId、revision 和来源文档"
+    ],
+    [
+     "再读历史",
+     "核对复核状态、修订、有效期和来源存活"
+    ]
+   ],
+   "branches": [
+    [
+     "暂停或到复核时间",
+     "退出召回，依赖该修订的历史也受限"
+    ],
+    [
+     "重新确认原话",
+     "增加修订，旧回答不能借新修订恢复"
+    ],
+    [
+     "更正同一槽位",
+     "退役旧引用，按新来源生成新 ID"
+    ],
+    [
+     "隔离问题来源",
+     "禁用源运行的记忆资格并撤掉同源引用"
+    ]
+   ],
+   "blocks": [
+    [
+     "谁能创建个人记忆",
+     "应用需要启用历史并绑定含 personal 的记忆模板，SHADOW 模式不允许同时启用个人记忆。PersonalMemory.eligible 限 KEY 或 ENTERPRISE 渠道。PUT /v1/agents/{agent}/memories/{slot} 需传 sourceRun、kind、question、expectedRevision 和 confirm=true。新槽位从 0 开始，更正还需带上旧 expectedId。偏好 PREFERENCE 需模板开启 preferences，情景 EPISODE 则用于相关问题。"
+    ],
+    [
+     "为什么拒绝管理员代写一句摘要",
+     "PersonalMemory.pin 在事务中锁定项目并校验当前应用版本、身份、内容和配额。原运行须属于同一项目、客户端、用户、应用和发布版本，已完成、未遗忘、允许记忆且无工作流。question 最多 512 个字符单位，须逐字等于 request.message。个人记忆表保存引用，展示文字通过 source_run 回到 cw_run 取得。到期日从原运行创建时间计算，反复确认不会延长绝对期限。"
+    ],
+    [
+     "不同会话里怎样装入提示",
+     "PersonalRecall.find 排除工作流、来源会话自身、待复核项和不合格内容。允许的偏好优先，历史情景按与本轮问题的词项重合打分。个人条目只用历史预算剩余部分，超限时整条跳过。选定后将 memoryId、revision 及来源文档绑定到当前运行的 context_sources，并在写入时重查有效性。个人备注参与本轮对话，不能据此授权访问工单。"
+    ],
+    [
+     "复核和更正为何必须变更版本",
+     "POST /v1/agents/{agent}/memories/{slot}/review 用 PAUSE 暂停，待复核时用 CONFIRM 并提交原话。PersonalEntries.review 每次都递增 revision。V17 迁移定义的 cw_live_sources 对照记忆 ID、修订、到期、复核和遗忘状态，RunStore 读取也应用这一检查。这样旧回答不会因今天重新确认而重新变得可读。过期或旧版本冲突时应先重新读取条目。"
+    ],
+    [
+     "移除、隔离与遗忘影响范围不同",
+     "remove 只标记一个引用已移除。quarantine 使源运行不可再用于记忆、清空学习路径并移除该范围内所有同源个人条目。DELETE /v1/conversations/{id}/memory?releaseId=… 调用 SessionMemory.erase，持项目锁检查有无排队或执行中的任务，再清空对应运行的请求、回答、引用和轨迹，删除相关事件。保留运行标识及幂等键，避免旧请求再触发工具。远端影子清理可能仍有 pendingCleanup。"
+    ]
+   ],
+   "table": [
+    [
+     "情景",
+     "预期结果",
+     "证据"
+    ],
+    [
+     "第一次确认",
+     "本人原话被固定",
+     "记忆 ID、revision、sourceRun"
+    ],
+    [
+     "同一会话再提问",
+     "个人召回排除本会话",
+     "区分 recent 与 personalCount"
+    ],
+    [
+     "新会话提问",
+     "满足策略和预算时可召回",
+     "personalCount、personalTokens"
+    ],
+    [
+     "旧偏好被更正",
+     "旧修订的引用检查失效",
+     "context_sources 中的 ID 与修订"
+    ]
+   ],
+   "source": [
+    "PersonalMemory.java#pin",
+    "PersonalMemory.java#review",
+    "PersonalMemory.java#quarantine",
+    "PersonalEntries.java#review",
+    "PersonalRecall.java#find",
+    "SessionMemory.java#erase",
+    "RunStore.java#admit",
+    "MemoryLifecycleModuleTest.java#separatesRecallFromUsingTheWrongValue",
+    "MemoryLifecycleModuleTest.java#confirmationAndErasureCannotBeAveragedAway"
+   ],
+   "tables": [
+    "cw_personal_memory",
+    "cw_run",
+    "cw_event",
+    "cw_viking_cleanup"
+   ],
+   "refs": [
+    "第-1-章-·-记忆系统.md",
+    "ext03-Memory评测器实现.md"
+   ],
+   "lab": [
+    "在测试应用开启偏好并只使用合成数据。会话 A 发送“偏好：先给简短结论”，取得完成的 runId 并确认 summary 槽位。在新会话 B 提问，记录 context 的 personalCount，再暂停该槽位，在新会话 C 重试。",
+    "预算充足且无其他条目时 B 可观察到 1，C 为 0。改写原话再确认应失败。重新确认时修订递增，之前依赖旧修订的回答仍不可读。对照 MemoryLifecycleModuleTest，分别核对召回证据与回答用值。"
+   ],
+   "ask": [
+    "只在个人记忆表删掉这一行够吗？",
+    "历史回答可能已经携带旧值。把记忆 ID、修订及文档来源沿后续运行传递，读历史时重验，才能防止旧内容经后续轮次再次出现。代价是某条依赖失效后，整份关联回答也可能受限。"
+   ]
+  },
+  {
+   "id": "mcp-registration",
+   "title": "MCP 工具的发现、登记和调用",
+   "lead": "工单系统已经暴露 ticket 查询，模型能立即使用吗？模型上下文协议（MCP）是让客户端发现工具描述、参数结构并发起调用的协议。动态工具还要经过部署允许、登记审核、应用绑定和本次对象授权。",
+   "flow": [
+    [
+     "部署连接",
+     "固定项目、服务别名、端点、凭据及远程名单"
+    ],
+    [
+     "发现",
+     "初始化 MCP 会话，逐页读取工具与参数结构"
+    ],
+    [
+     "筛选",
+     "检查只读提示、字段约束及对象标识"
+    ],
+    [
+     "登记",
+     "固定连接与契约，写入 PENDING"
+    ],
+    [
+     "审核",
+     "其他 OWNER 复查实时定义并作决定"
+    ],
+    [
+     "使用",
+     "按别名绑定，发送前重新发现并核对契约"
+    ]
+   ],
+   "branches": [
+    [
+     "动态定义或端点已变",
+     "停止使用旧定义，重新走审核流程"
+    ],
+    [
+     "连接或发现阶段发生可恢复故障",
+     "开启 reconnect 才允许一次重连"
+    ],
+    [
+     "业务调用已经派发",
+     "失败直接返回，不自动重发 callTool"
+    ],
+    [
+     "工具已撤销",
+     "旧别名保留登记历史，不能重新占用"
+    ]
+   ],
+   "blocks": [
+    [
+     "从服务名找到可调用工具",
+     "假设部署配置为服务 desk、远端工具 ticket，允许列表包含 ticket。GET /admin/mcp/servers/{alias}/tools 调用 McpDirectory.discover。ReadOnlyMcp.connect 使用 Streamable HTTP，每次操作创建会话，默认路径 /mcp，禁用重定向。端点要求 HTTPS，另允许 127.0.0.1 的本机 HTTP。认证头由部署端填充，模型看到的是工具定义。"
+    ],
+    [
+     "列表和契约有两层过滤",
+     "ReadOnlyMcp.list 初始化后沿 nextCursor 翻页，拒绝重复工具名、异常或重复游标以及累计超过 512 个工具的列表。动态登记的严格检查要求 readOnlyHint=true、destructiveHint=false、输入为非空对象且字段不超过 32 个，并有必填字符串作为授权对象。多字段定义还要从部署配置指定对象字段。远端自称只读仍需项目负责人审核实际用途。"
+    ],
+    [
+     "申请与审批分别提交",
+     "POST /admin/mcp/registrations 提交 server、remote、用途、不适用范围、示例、返回长度及重连选项。McpDirectory.submit 再次发现，register 在事务中按 desk_ticket 这类别名固定配置、端点、对象字段和契约并记录审计。提交人不能批准自己的申请。负责人（OWNER）批准前会重查实时定义，随后事务按预期状态更新登记，写 cw_mcp_decision 及审计。拒绝和撤销不释放旧别名。"
+    ],
+    [
+     "静态绑定是另一条入口",
+     "ToolCatalog.targets 先匹配部署预置的固定工具，再向 McpDirectory.active 查询缺少的动态别名。固定 MCP 工具没有动态登记快照，要求单字符串输入并复核参数名，默认返回上限 4000 字符且不自动重连。动态工具按完整远端定义核对，另检查本地联合授权配置。两种入口都需要应用及对象权限。"
+    ],
+    [
+     "什么时候可以重连",
+     "ReadOnlyMcp.invoke 重新初始化并读取目标工具，核对契约后运行本地发送前检查，随后把 dispatched 置为 true 并调用 callTool。仅开启 reconnect、尚未派发、尚未重连、线程未被中断且故障链含 I/O 或超时异常时允许再连接一次，重连前还要复核本地访问。Fault 类型的权限、契约或业务错误直接上抛。"
+    ],
+    [
+     "观察远端返回的边界",
+     "远端 isError=true 映射为 MCP_ERROR，只合并文本内容，空文本或超出上限触发 TOOL_OUTPUT。ToolDispatch 按项目、传输类型、固定或登记方式以及服务标识隔离熔断状态。未被中断的 MCP_UNAVAILABLE 才作为该线路不可用计入失败。排查时分开记录工具选择、参数正确性、协议合规和处理结果。"
+    ]
+   ],
+   "table": [
+    [
+     "状态或事件",
+     "能说明什么",
+     "下一步检查"
+    ],
+    [
+     "PENDING",
+     "已保存待审定义",
+     "核对提交人、对象字段及实际用途"
+    ],
+    [
+     "APPROVED",
+     "该登记通过审核",
+     "是否仍在部署名单且应用已绑定"
+    ],
+    [
+     "tool.requested",
+     "本轮已经提出调用",
+     "本地权限、契约和发送前审批是否通过"
+    ],
+    [
+     "tool.returned",
+     "平台收到通过输出检查的结果",
+     "模型是否正确使用了返回值"
+    ]
+   ],
+   "source": [
+    "McpApi.java#discover",
+    "McpDirectory.java#discoverable",
+    "McpDirectory.java#register",
+    "McpDirectory.java#decide",
+    "McpDirectory.java#active",
+    "McpContracts.java#eligible",
+    "ReadOnlyMcp.java#list",
+    "ReadOnlyMcp.java#invoke",
+    "ToolDispatch.java#execute",
+    "McpContractsTest.java#onlyReadOnlyRequiredStringParameterIsEligible",
+    "McpContractsTest.java#serverCredentialsAreNotPartOfDiagnostics"
+   ],
+   "tables": [
+    "cw_mcp_registration",
+    "cw_mcp_decision",
+    "cw_breaker",
+    "cw_event",
+    "cw_audit"
+   ],
+   "refs": [
+    "第-11-章-·-MCP-集成与工具协议.md",
+    "ext04-MCP评测器实现.md"
+   ],
+   "lab": [
+    "执行 mvn -f server/pom.xml -Dtest=McpContractsTest test。调试只读样例 ticket，逐项去掉 orderId 必填约束、把字段改为数字、开启附加字段或取消只读提示。",
+    "原样例能提取 orderId。四种改动在严格模式均不能进入候选列表，连接信息的诊断文本只显示项目和服务别名。这个测试覆盖定义筛选，远端真实行为仍需单独验证。"
+   ],
+   "ask": [
+    "MCP 服务已经返回了 JSON Schema，为什么还要保存一份？",
+    "Schema 描述参数格式。平台还需固定审核时看到的契约、连接和对象授权字段，防止服务升级后旧授权自动扩大。重复发现有网络成本，但可在发送业务参数前识别变化。"
+   ]
+  },
+  {
+   "id": "http-binding",
+   "title": "HTTP 工具怎样绑定真实业务参数",
+   "lead": "用户获准查询工单 A01，模型提议把附加条件从“本月”改成“全年”。即使工单号没变，平台仍会拒绝。HTTP 工具的请求由部署路由和本次业务输入共同决定，模型只能提出与它们一致的调用。",
+   "flow": [
+    [
+     "部署",
+     "固定 origin、路径、方法、字段和时限"
+    ],
+    [
+     "预览",
+     "从 OpenAPI 提取与已部署路由匹配的结构"
+    ],
+    [
+     "登记",
+     "复用工具审核，固定响应取值路径"
+    ],
+    [
+     "绑定",
+     "从 inputs 投影参数，检查对象及联合权限"
+    ],
+    [
+     "回调",
+     "核对模型参数与预期 JSON 完全相等"
+    ],
+    [
+     "发送与取值",
+     "检查响应体大小和类型，仅取指定 JSON 节点"
+    ]
+   ],
+   "branches": [
+    [
+     "可选工具缺少合格对象或参数",
+     "通常不加入可选回调列表"
+    ],
+    [
+     "必调工具缺少授权对象或必填字段",
+     "在输入校验阶段拒绝运行"
+    ],
+    [
+     "HTTP 429、服务端错误或传输超时",
+     "报告 HTTP_UNAVAILABLE，不自动重放 POST"
+    ],
+    [
+     "响应类型、提取路径或长度不合格",
+     "返回 TOOL_OUTPUT，阻止原始内容进入模型"
+    ]
+   ],
+   "blocks": [
+    [
+     "导入接口文档的权限边界",
+     "EnterpriseSettings.Operation 要求明确声明只读，只允许 GET、POST，超时 100～10000 毫秒。管理员可用 POST /admin/http-tools/preview 预览 OpenAPI 文本。HttpToolApi.list 只遍历项目已部署的操作，OpenApiTools 从中提取匹配的参数定义。服务源、对象字段与凭据由部署控制，导入文件不能增加一个新目的地。"
+    ],
+    [
+     "让同一份契约约束前后两次校验",
+     "POST /admin/http-tools/registrations 提交 proposal、schema 与 pointer。schema 是约束参数名称、类型和取值范围的结构定义。HttpTools.verify 要求契约字段在部署白名单内，授权对象为必填字符串。GET 只支持标量和非空标量数组，只有 GET 路径能替换对象变量。响应取值使用 JSON Pointer，例如 /data/status 表示先取 data 再取 status。登记复用 McpDirectory，HTTP 的 reconnect 必须关闭。"
+    ],
+    [
+     "Java 端如何把字符串变成类型安全的参数",
+     "Run.Input.inputs 沿用 Map 类型的字符串键值。ContractSchema.arguments 按工具契约挑字段，字符串直接使用，数值、布尔、数组或对象按 JSON 解析，再递归核对必填字段、类型、范围和枚举。例如输入 count 的字符串值为 3 时可投影成整数 3。ToolCallbacks.bound 先校验模型提交的 JSON，再与 expected 整体比较，实际发送已核对的 expected。"
+    ],
+    [
+     "查工单还可能需要区域权限",
+     "ToolCatalog.validateInputs 在准入时检查必调工具，bind 在每轮决策前筛选可用工具。Actor.canCall 先看工具与主对象，JointAccess.allows 再按登记的命名维度逐项核对。若区域与账户都为 17，区域授权不能替代账户授权。数组路径要求非空且每个元素都满足授权。联合规则本身也固定在登记契约中。"
+    ],
+    [
+     "哪些内容会进入提示",
+     "HttpTools.address 对 GET 查询参数做编码，编码后查询串长度上限为 8192，禁止用点路径替代对象变量。POST 使用 JSON 请求体。execute 复查部署和契约，发送前调用审批检查，禁用重定向。CappedBody 在解码前限制 65536 字节，成功响应还须是 JSON 类型。提取值不能缺失、为 null 或序列化后超出 maxChars。其余字段不会被带回模型。"
+    ],
+    [
+     "超时后如何排查重复调用",
+     "SHARED 复用客户端，ISOLATED 为一次请求建立独立客户端，适合连接关闭行为不明确的旧系统。每次发送生成独立 X-CloudWeave-Call 标识，结合 run、call、原因、状态和耗时定位。403 映射为 HTTP_REJECTED，429 或服务端错误映射为 HTTP_UNAVAILABLE。上层没有自动重放 POST 的逻辑。远端是否实际处理仍应按调用标识核查。"
+    ]
+   ],
+   "table": [
+    [
+     "输入变化",
+     "应在哪一层发现",
+     "可见结果"
+    ],
+    [
+     "OpenAPI 增加未部署地址",
+     "HttpToolApi.list",
+     "没有新增可登记目的地"
+    ],
+    [
+     "模型添加未声明字段",
+     "ContractSchema.validate",
+     "参数错误，未发送"
+    ],
+    [
+     "模型只修改可选 note",
+     "ToolCallbacks.bound",
+     "与 expected 不符，拒绝调用"
+    ],
+    [
+     "响应含 data 与无关详情",
+     "HttpTools.execute",
+     "pointer=/data 只返回 data 的值"
+    ]
+   ],
+   "source": [
+    "EnterpriseSettings.java",
+    "HttpToolApi.java#preview",
+    "OpenApiTools.java#schema",
+    "HttpTools.java#verify",
+    "ContractSchema.java#arguments",
+    "ToolCatalog.java#bind",
+    "JointAccess.java#allows",
+    "ToolCallbacks.java#bound",
+    "HttpTools.java#execute",
+    "HttpAttempt.java#classify",
+    "EnterpriseToolsTest.java#callbackPinsEveryField",
+    "HttpTransportTest.java#noPostReplayOrRawError"
+   ],
+   "tables": [
+    "cw_mcp_registration",
+    "cw_mcp_decision",
+    "cw_breaker",
+    "cw_audit"
+   ],
+   "refs": [
+    "第-11-章-·-MCP-集成与工具协议.md",
+    "ext04-MCP评测器实现.md"
+   ],
+   "lab": [
+    "运行 mvn -f server/pom.xml \"-Dtest=EnterpriseToolsTest,HttpTransportTest,JointAccessTest\" test。跟踪 callbackPinsEveryField 中的 orderId=A01 与 note=ok，再查看本地 HTTP 测试的 403、429、503 和提前断连。",
+    "改 note 导致 403，加入新字段也被拒绝。发送前被拒绝时服务端收到零次调用，429、503 或断连各只观察到一次 POST，日志里没有凭据、原始对象号或响应详情。"
+   ],
+   "ask": [
+    "参数通过 JSON Schema 是否就可以发送？",
+    "Schema 只校验输入形状。对象授权决定调用者能查什么，完整参数比对决定模型有没有改变本次请求，发送前复查处理运行期间的撤权。三个判断分别要有测试。"
+   ]
+  },
+  {
+   "id": "tool-approval",
+   "title": "一次远程调用为什么需要两次核对",
+   "lead": "审批人批准查询 WO-21，用户在运行前切换了会话，或者发布版本经历回滚。旧批准还能用吗？申请时固定输入和工具目标，运行入队时绑定任务，真正发送前再核对当下的策略、审批人与参数。",
+   "flow": [
+    [
+     "申请",
+     "使用同一幂等键和完整运行输入创建申请"
+    ],
+    [
+     "决策",
+     "核对申请版本、对象权限及独立审批人"
+    ],
+    [
+     "准入",
+     "新运行事务内绑定票据，状态改为 USED"
+    ],
+    [
+     "复查",
+     "共享锁下检查部署、策略、时限和有效票数"
+    ],
+    [
+     "消费",
+     "每个需审批工具登记一次使用并写审计"
+    ],
+    [
+     "发出请求",
+     "本地事务提交后才进行远程业务调用"
+    ]
+   ],
+   "branches": [
+    [
+     "AUTO 且无失效绑定",
+     "通过其他权限检查后可发送"
+    ],
+    [
+     "DENY",
+     "禁止使用，不进入人工审批"
+    ],
+    [
+     "SINGLE 或 DUAL",
+     "核对独立票数，双人审批至少一位 OWNER"
+    ],
+    [
+     "策略或部署版本、输入发生变化",
+     "拒绝旧批准，按当前条件重新申请"
+    ]
+   ],
+   "blocks": [
+    [
+     "登记审核与单次调用审批的区别",
+     "工具登记审核决定 desk_ticket 这个能力能否接入。负责人另用 PUT /admin/agents/{key}/tool-policy 规定每次使用是否需要批准。ToolApprovals.claims 根据应用绑定的远程工具、实际输入和对象权限计算审批范围。即使工具是可选项，只要输入使它成为需审批的可用目标，也可能要申请。DENY 对绑定的禁用远程工具直接阻断。"
+    ],
+    [
+     "幂等键如何把申请和运行串起来",
+     "POST /v1/agents/{key}/tool-approvals 带 Idempotency-Key 和与运行一致的 message、conversationId、inputs。幂等键用于识别同一请求。Invocation.fingerprint 对输入字段按键排序，加入申请 ID、消息与会话标识。Claim.of 另把服务、远程操作、端点、对象字段、契约及实际参数绑定为摘要。调整输入字段顺序不改变内容，改变会话或区域值则不同。"
+    ],
+    [
+     "投票后何时算通过",
+     "审批接口 POST /admin/tool-approvals/{id}/decisions 接收 expectedVersion、action 和 reason。申请人换客户端仍不能自审，审批人不能重复投票，还需有相应对象的复核权限。含联合授权的申请要求负责人身份。只要有一项是 DUAL 就需两名有效审批人且至少一位 OWNER。申请期限取工具策略和项目审批上限中较短者。"
+    ],
+    [
+     "USED 只证明绑定了运行",
+     "用相同的幂等键与原输入 POST /v1/agents/{key}/runs。RunStore.admit 在获取新运行名额前调用 ToolApprovals.authorize，核对批准状态、路由版本、策略修订、参数与票数。插入 cw_run 后调用 permit.bind，把申请绑定到唯一运行。两步同属准入事务，失败一起回滚。已经存在的相同请求走幂等读取，仍受当前读取权限约束。"
+    ],
+    [
+     "为什么发送前还要一次短事务",
+     "InvocationFence.beforeSend 对应用行加共享锁，重新检查本地授权、任务运行状态、截止时间和工作流状态。审批策略或部署版本发生变化时，已绑定申请会被拒绝，即使后来改成 AUTO 也不能沿用旧票。需审批时按当前身份重验每一票并逐项校验声明，InvocationStore.consume 插入 cw_invocation_use，重复消费触发冲突。"
+    ],
+    [
+     "审批消费与远端完成不能混为一谈",
+     "审批消费提交后才发送业务请求，避免持锁等网络。提交后若进程崩溃，可能已经登记消费却没有远端结果。发出请求后断线，也不能仅凭本地日志证明对方没收到。先按运行 ID、调用标识及服务端记录核查。自动批量评测不能代用户批准，requireUnattended 会检查后续题目里才出现的可选绑定。"
+    ]
+   ],
+   "table": [
+    [
+     "证据",
+     "确定发生的动作",
+     "尚不能证明"
+    ],
+    [
+     "cw_invocation_vote",
+     "独立审批人提交了决定",
+     "全部票据到发送时仍然有效"
+    ],
+    [
+     "cw_invocation.state=USED",
+     "已绑定某次运行",
+     "模型实际选择过该工具"
+    ],
+    [
+     "cw_invocation_use",
+     "本地已消费指定工具的许可",
+     "远端成功返回"
+    ],
+    [
+     "tool.returned",
+     "本轮取得合格返回值",
+     "最终用户答案完全正确"
+    ]
+   ],
+   "source": [
+    "ToolApprovalApi.java#request",
+    "ToolApprovals.java#claims",
+    "ToolApprovals.java#decide",
+    "ToolApprovals.java#authorize",
+    "RunStore.java#admit",
+    "Invocation.java#fingerprint",
+    "InvocationFence.java#beforeSend",
+    "InvocationStore.java#consume",
+    "InvocationTest.java#inputBindingIsStableAcrossKeyOrderingAndPinsConversationAndTicket",
+    "InvocationDatabaseTest.java#returningToTheOriginalReleaseDoesNotRestoreApprovals"
+   ],
+   "tables": [
+    "cw_invocation_policy",
+    "cw_invocation",
+    "cw_invocation_vote",
+    "cw_invocation_use",
+    "cw_run",
+    "cw_agent",
+    "cw_audit"
+   ],
+   "refs": [
+    "第-11-章-·-MCP-集成与工具协议.md",
+    "ext04-MCP评测器实现.md"
+   ],
+   "lab": [
+    "先运行 mvn -f server/pom.xml -Dtest=InvocationTest test。再阅读 InvocationDatabaseTest 的双人审批和回滚场景。若要执行数据库用例，用独立的测试库和合成数据，确保业务服务未连接该库，再在测试环境配置连接并设置 CW_DB_TEST=true。",
+    "输入键顺序改变仍匹配，换会话或对象会失配。申请人不能通过另一个客户端投票。集成用例还应验证回滚到原发布 ID 也无法复用旧票，同一审批工具只能成功消费一次。"
+   ],
+   "ask": [
+    "有唯一约束是否就能承诺远程操作恰好执行一次？",
+    "这里能够约束同一票据对同一工具的本地消费次数。数据库提交与远程执行之间仍存在中断窗口。端到端承诺还要依靠外部系统配合去重、结果查询和对账。"
+   ]
+  },
+  {
+   "id": "skill-routing",
+   "title": "Skill 按需加载与工具发现",
+   "lead": "同一客服应用有账单和报障两套步骤。收到报障问题时，模型应当只看到恰当的操作说明和允许的工具。Skill 是可版本化的操作规范，决定提示内容并缩小候选范围，实际调用仍受用户授权约束。",
+   "flow": [
+    [
+     "绑定",
+     "指定单个技能版本或配置多条技能路由"
+    ],
+    [
+     "选择",
+     "常驻技能直接保留，按本轮问题匹配可选项"
+    ],
+    [
+     "合并",
+     "校验说明预算、工具范围与必调覆盖"
+    ],
+    [
+     "加载",
+     "ON_DEMAND 先只暴露 load_skill"
+    ],
+    [
+     "发现",
+     "需要搜索时先暴露 search_tools"
+    ],
+    [
+     "执行",
+     "仅为搜索命中且本轮获准的目标生成回调"
+    ]
+   ],
+   "branches": [
+    [
+     "条件路由全部落空且无常驻技能",
+     "保留空工具清单，禁止退回应用全部工具"
+    ],
+    [
+     "选中的任一技能要求按需加载",
+     "整组合并为 ON_DEMAND，先读说明"
+    ],
+    [
+     "语义发现不可用且允许关键词回退",
+     "仅在原候选中取字面命中项"
+    ],
+    [
+     "说明或调用预算不足",
+     "拒绝绑定或执行，不能截去安全步骤"
+    ]
+   ],
+   "blocks": [
+    [
+     "三种写法有什么区别",
+     "AgentSpec.skill 是应用内的短规范，无工具时直接进入系统消息，有工具时可用 load_skill 读取。skillRef 引用发布过的单个版本，例如 ticket@1。studio.skills 支持最多六条路由，清单内同一技能只能绑定一个版本。三种写法互斥。内联短规范与 SkillProfile 的 INLINE 加载方式是两个不同配置项。"
+    ],
+    [
+     "为什么要在发布阶段检查所有候选",
+     "SkillApi.publish 检查工具在本项目开放后保存版本。SkillLibrary.resolve 在多路由下按全部候选检查最大组合，SkillProfile.validate 要求技能允许该应用，工具不得超出应用清单。多技能的必调工具必须由常驻技能覆盖，防止业务条件没命中时丢失关键工具。执行时 select 再按消息选取，只有命中的技能内容会合并。"
+    ],
+    [
+     "匹配阶段分别看哪些字段",
+     "any 为空的路由常驻。关键词模式忽略大小写做子串匹配。SemanticRouter 的 VECTOR 模式计算余弦相似度，HYBRID 将字面命中记为 2 分，其余按相似度和最低分筛选，同分按标识排序。技能和工具各有独立的前 K 限制。向量只缓存候选说明，并按项目、向量模型引用及配置隔离，用户问题与本次选择不放进该缓存。"
+    ],
+    [
+     "摘要、说明、工具定义分批进入模型",
+     "INLINE 将说明加入系统提示，ON_DEMAND 先只给摘要。ToolCatalog.bind 在说明尚未加载时只暴露 load_skill。启用 search 或语义工具发现时，完成加载后先暴露 search_tools，它只搜索已经通过应用、技能、项目和对象权限筛选的条目。命中名保存在 Execution，后续仅展示命中且仍可用的回调。没有匹配时不会开放其他工具。"
+    ],
+    [
+     "把额度换算成可执行步骤",
+     "按需加载一次、搜索一次、必调 desk_ticket 一次，至少需要 3 次工具调用额度，若再要求一个业务工具则至少 4 次。每次模型决策还会占生成步骤，语义匹配也可能增加总步骤。应用超过六个工具时必须启用向量或混合工具发现。toolTopK 要覆盖必调数量，数量足够仍不保证语义搜索一定命中所需工具。"
+    ],
+    [
+     "如何缩短和停用技能",
+     "名称与摘要、正文各有 token 上限，组合还可设置单项和总量。SkillCompactor 只折叠代码围栏外相邻相同且以说明、背景或参考标注的行，保留有序操作和其他重复句。仍超限则报 SKILL_CONTENT_LIMIT。调用 /admin/skills/{key}/retire 会追加停用修订。资源头停用后旧引用也不可解析，Registry.save 对已停用技能键另有更新限制。"
+    ]
+   ],
+   "table": [
+    [
+     "阶段",
+     "模型可见的例子",
+     "关键检查"
+    ],
+    [
+     "首次决策",
+     "load_skill",
+     "仅看到摘要和加载入口"
+    ],
+    [
+     "加载完成",
+     "search_tools",
+     "检索范围已受授权限制"
+    ],
+    [
+     "查找命中",
+     "desk_ticket",
+     "参数仍须与本轮输入一致"
+    ],
+    [
+     "目标已返回",
+     "已用过的回调被排除",
+     "最终回答前检查必调工具结果"
+    ]
+   ],
+   "source": [
+    "SkillApi.java#publish",
+    "SkillApi.java#retire",
+    "SkillProfile.java#validate",
+    "SkillLibrary.java#select",
+    "SkillLibrary.java#merge",
+    "SemanticRouter.java#rank",
+    "ToolCatalog.java#bind",
+    "SkillCompactor.java#apply",
+    "DiscoveryPlan.java#check",
+    "SkillProfileTest.java#summaryDoesNotRevealStepsAndSearchReservesOneCall",
+    "SemanticRouterTest.java#hybridPinsLiteralAndBoundsOthers",
+    "SkillBudgetTest.java#neverTruncateInstructionsToMeetTheBudget"
+   ],
+   "tables": [
+    "cw_resource",
+    "cw_resource_version",
+    "cw_run",
+    "cw_event",
+    "cw_usage",
+    "cw_breaker"
+   ],
+   "refs": [
+    "第-5-章-·-Skill-按需加载与释放.md",
+    "ch07-Stage2设计详解.md",
+    "ext04-MCP评测器实现.md"
+   ],
+   "lab": [
+    "运行 mvn -f server/pom.xml \"-Dtest=SkillProfileTest,SemanticRouterTest,SkillBudgetTest,LearningTest\" test。先核对按需技能在 3 次和 2 次额度下的验证结果，再给两个语义候选相同的向量分数并加一个字面命中。",
+    "3 次额度满足加载、搜索和一个目标，2 次失败。摘要不含实际操作正文。混合模式优先保留字面项，其余同分项按稳定标识排序。正文超过预算一个 token 也应拒绝。"
+   ],
+   "ask": [
+    "为什么既在提示里限制工具，又要裁剪回调？",
+    "提示向模型解释使用场景，回调列表约束实际候选，参数和权限校验决定请求能否发出。按需加载可减少无关提示和参数结构，代价是额外决策、工具额度和发现失败的风险。"
+   ]
+  },
+  {
+   "id": "skill-experience",
+   "title": "成功工具路径怎样成为候选技能",
+   "lead": "客服经常先查账户再查工单。重复出现的顺序值得复用，但相同顺序也可能在错误场景中反复出现。平台先从有效运行归纳路径，再用独立正反例判断何时适用，最后由管理成员复核和发布。",
+   "flow": [
+    [
+     "收集",
+     "已完成运行保留按返回顺序排列的业务工具名"
+    ],
+    [
+     "筛选",
+     "近 30 天的有效样本按发布版本和路径分组"
+    ],
+    [
+     "形成候选",
+     "固定应用范围，生成有序操作说明"
+    ],
+    [
+     "独立评测",
+     "模型只预测路径或空值，标签留在评分端"
+    ],
+    [
+     "人工复核",
+     "核对来源、票数、角色和未处理反馈"
+    ],
+    [
+     "发布",
+     "创建新技能版本，应用另行选择和发布"
+    ]
+   ],
+   "branches": [
+    [
+     "有效样本不足或不再满足门槛",
+     "该路径不进入候选列表"
+    ],
+    [
+     "仍有待处理反馈的未发布候选",
+     "暂停推进，交由其他管理成员处理"
+    ],
+    [
+     "预测出现误触发或非法路径",
+     "FAILED，修订独立测试题后按批次复测"
+    ],
+    [
+     "评测通过且有效复核票足够",
+     "OWNER 可发布为新的技能资源"
+    ]
+   ],
+   "blocks": [
+    [
+     "这里的学习究竟保存什么",
+     "StudioSpec.learning 只允许不带委托的工具应用。Execution.learningPath 按成功返回顺序提取应用工具清单内的名称，过滤 load_skill、search_tools 等辅助动作。Worker 对评估类任务不传学习路径。RunStore.complete 将路径写到 cw_run.learning_path。学习字段不复制提问、工具实参、正文或模型内部信息，候选生成也不会修改模型权重。"
+    ],
+    [
+     "用两道门槛避免偶然路径",
+     "GET /admin/agents/{key}/experience 经 CandidateQuery.load 查看当前线上版本。先筛近 30 天最多 2000 条符合条件的完成记录，排除已遗忘、不允许记忆、来源失效和反馈已确认的样本。工作流样本还要父流程成功且未擦除。按路径分组，次数至少 minRuns，次数乘路径长度至少 minCalls，最多取 100 组。两次相同双工具路径贡献两次运行、四次调用。"
+    ],
+    [
+     "怎样防止学习样本自己给自己评分",
+     "Experience.derive 按工具顺序生成仅限当前应用的 INLINE 规范。Experience.start 在事务里锁定项目，核对当前发布版本及上一批次。贡献者不能担任该候选的出题人。题集至多 12 题，至少两道适用和两道不适用，还要达到配置下限。题干规范化去重并与近期学习样本比对。运行只接收题目、路径及说明，标签和来源快照存入 cw_skill_exam。"
+    ],
+    [
+     "为什么 75% 有时通过有时不通过",
+     "SkillQuality.grade 只接受完全相同的工具路径或空字符串。假设两道正例、两道负例，门槛 75%。漏掉一道正例但其余全对，有一次命中且没有误触发，可以通过。若两道正例都对，却在一道负例执行了路径，同为 75% 也失败。缺项、多项和错序属于非法输出。缺省门槛为 4 题、90%、2 名复核人。"
+    ],
+    [
+     "发布还要做哪些复查",
+     "Experience.decide 要求提交当前 exam。评测人不能再决策，样本贡献者不能投票，同一人不能重复投票。发布时 OWNER 不能兼任本批赞成票的投票人，还须重新解析投票人的权限。当前工具仍可用且票数满足要求时，同一事务创建新的 SKILL 资源并登记 cw_skill_review。要使其服务于线上应用，仍需绑定引用并走应用发布流程。"
+    ],
+    [
+     "反馈怎样影响已有技能",
+     "用户可对符合条件的完成运行提交不安全、结果错误或不相关的反馈。SkillFeedback.resolve 由其他管理成员处置。若确认问题且关联技能仍是登记时的已启用修订，则追加停用版本。若已有更高修订，系统报告冲突，要求先核对当前版本。评测验证的是路径触发判断，还需另用同一批业务样例比较绑定技能前后的最终效果。"
+    ]
+   ],
+   "table": [
+    [
+     "候选表现",
+     "判定线索",
+     "下一步"
+    ],
+    [
+     "PENDING",
+     "样本达到门槛，尚无合格评测",
+     "提交独立题集"
+    ],
+    [
+     "STALE",
+     "已有评测，来源或候选快照发生变化",
+     "先复查样本，按上一批次重新发起"
+    ],
+    [
+     "REVIEW、APPROVED",
+     "评测达标，复核票数尚缺或已足",
+     "核实有效投票后由负责人发布"
+    ],
+    [
+     "PUBLISHED、SUSPENDED",
+     "已有技能引用，资源头启用或停用",
+     "核对引用及依赖应用"
+    ]
+   ],
+   "source": [
+    "Execution.java#learningPath",
+    "CandidateQuery.java#load",
+    "Experience.java#derive",
+    "Experience.java#start",
+    "SkillQuality.java#grade",
+    "Experience.java#decide",
+    "Experience.java#publish",
+    "SkillFeedback.java#resolve",
+    "LearningTest.java#learnedSkillIsBoundAndKeepsOrder",
+    "SkillQualityTest.java#neverAcceptAnUnknownPathMissingEntryOrFalsePositive"
+   ],
+   "tables": [
+    "cw_run",
+    "cw_skill_exam",
+    "cw_skill_vote",
+    "cw_skill_review",
+    "cw_skill_feedback",
+    "cw_resource",
+    "cw_resource_version"
+   ],
+   "refs": [
+    "第-5-章-·-Skill-按需加载与释放.md",
+    "ch07-Stage2设计详解.md"
+   ],
+   "lab": [
+    "执行 mvn -f server/pom.xml \"-Dtest=LearningTest,SkillQualityTest\" test。给定路径 a,b，标签为适用、适用、不适用、不适用。先让第二题漏选，再改为第四题误选。最后把预测改成 b,a。",
+    "75% 测试阈值下漏选一题仍可通过，误选一题必须失败，顺序错误算非法路径。再恢复默认 90% 阈值，四题只对三题也不再达标。"
+   ],
+   "ask": [
+    "为什么不能把调用频率最高的路径直接设为默认技能？",
+    "频率只说明常见程度。独立负例能发现不应触发时仍调用的风险，来源校验与人工复核可以防止已失效或被投诉的路径继续传播。还需对照最终回答质量、调用费用和不必要工具次数。"
    ]
   }
  ]
