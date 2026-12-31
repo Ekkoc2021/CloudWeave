@@ -1,0 +1,21 @@
+{
+  "scope": "loopback nginx and seven synthetic upstreams",
+  "routes": 218,
+  "owners": {
+    "evaluation": 39,
+    "iam": 53,
+    "knowledge": 15,
+    "model": 9,
+    "runtime": 42,
+    "studio": 36,
+    "tool": 24
+  },
+  "web": 45,
+  "learningRedirects": 2,
+  "refused": 9,
+  "head": true,
+  "sseBeforeCompletion": true,
+  "retryAfterWriteFailure": false,
+  "requestAndResponseHeaders": true,
+  "accessLogScrubbed": true
+}

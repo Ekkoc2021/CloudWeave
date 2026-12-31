@@ -1,0 +1,52 @@
+syntax = "proto3";
+package cloudweave.domain.v1;
+option java_package = "io.cloudweave.domain.v1";
+option java_multiple_files = true;
+
+// Action-specific record payloads are decoded only by the named endpoint.
+// Never accept a Java type name or a remote target in the wire data.
+message Call {
+  string caller = 1;
+  string action = 2;
+  string id = 3;
+  int64 issued = 4;
+  string xid = 5;
+  bytes body = 6;
+  bytes signature = 7;
+}
+message Reply {
+  int32 status = 1;
+  string code = 2;
+  string message = 3;
+  bytes body = 4;
+}
+service Identity {
+  rpc Authenticate(Call) returns (Reply);
+  rpc Resolve(Call) returns (Reply);
+}
+service Releases {
+  rpc Version(Call) returns (Reply);
+}
+service Runs {
+  rpc Evaluate(Call) returns (Reply);
+}
+service Models {
+  rpc Embed(Call) returns (Reply);
+  rpc Decide(Call) returns (Reply);
+  rpc Generate(Call) returns (stream Reply);
+}
+service Reservations {
+  rpc Prepare(Call) returns (Reply);
+  rpc Ready(Call) returns (Reply);
+  rpc Release(Call) returns (Reply);
+}
+service Library {
+  rpc Search(Call) returns (Reply);
+}
+service Tools {
+  rpc Parameters(Call) returns (Reply);
+  rpc Invoke(Call) returns (Reply);
+}
+service Evaluations {
+  rpc Prepare(Call) returns (Reply);
+}

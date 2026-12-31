@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudWeave · 88 入口路由与 91 模型调用</title>
+<style>
+:root{--ink:#153146;--muted:#49677b;--line:#d9e4ec;--teal:#00685d;--tint:#e9f6f3;--night:#123449}
+*{box-sizing:border-box}body{margin:0;background:#f0f5f8;color:var(--ink);font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1100px;margin:auto;padding:20px}
+header,section{background:white;border:1px solid var(--line);border-radius:17px;padding:clamp(16px,3vw,32px);margin-bottom:17px}header{background:linear-gradient(120deg,#112f47,#12545e);color:#fff}
+header div{letter-spacing:.12em;color:#98f3dc;font-size:14px}header p{max-width:730px;color:#dbf2f7}
+h1,h2,h3{margin:0 0 12px;line-height:1.4}h1{font-size:clamp(24px,4vw,36px);margin-top:8px}h2{font-size:24px}h3{font-size:18px}p{margin:10px 0}a{color:var(--teal);text-underline-offset:4px}
+nav{display:flex;gap:10px 18px;flex-wrap:wrap;padding:0 4px 14px}small,figcaption{color:var(--muted)}figure{margin:16px 0}.scroll{overflow:auto}svg{display:block;min-width:760px;width:100%;background:#f6f9fb;border-radius:14px}svg text{font-family:inherit;fill:var(--ink);font-size:15px}svg .title{font-weight:700;font-size:18px}svg .white{fill:#fff}svg .tag{font-size:13px;fill:#48677d}
+table{border-collapse:collapse;min-width:650px;width:100%;margin-bottom:10px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:9px}th{background:#f3f7fa}
+code{font:14px/1.6 Consolas,monospace;color:#155963;overflow-wrap:anywhere}pre{overflow:auto;background:var(--night);border-radius:12px;padding:15px}pre code{color:#ebfafa}
+aside{background:var(--tint);border-left:4px solid #148878;border-radius:4px 12px 12px 4px;padding:14px;margin:12px 0}.warn{background:#fff6e5;border-color:#cc8628}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid article{background:#f5f8fb;border-radius:12px;padding:16px}details{border-top:1px solid var(--line);padding:13px 0}summary{cursor:pointer;font-weight:650;color:var(--teal)}
+@media(max-width:680px){main{padding:8px}.grid{grid-template-columns:1fr}h2{font-size:21px}td,th{padding:7px}}
+@media print{body{background:white}section{break-inside:avoid}.scroll{overflow:visible}svg,table{min-width:0}pre{white-space:pre-wrap}}
+</style>
+</head>
+<body><main>
+<header><div>CLOUDWEAVE / 88 · 91 · 98</div><h1>一次专线工单请求，如何走对服务</h1>
+<p>客户打开助手，提交请求，看到模型增量，最后由独立成员审批工具操作。沿着这些动作学会区分 HTTP 入口、内部 RPC 和业务授权，并亲手复核 218 条路由。</p></header>
+<nav><a href="#trace">请求图</a><a href="#routes">七域分工</a><a href="#model">模型流</a><a href="#verify">动手验证</a><a href="#audit">日志复核</a><a href="#oral">面试追问</a><a href="microservice-roadmap.html">阶段计划</a></nav>
+<section id="trace"><h2>01 · 地址相似，谁来处理由动作决定</h2>
+<p>先把 Agent 理解成一份已经发布的业务助手配置。打开配置和运行助手分别访问不同的服务。外部系统仍然只认识一个入口。</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 950 385" role="img" aria-label="浏览器和业务系统通过 Nginx 向 Studio、Runtime 和 Tool 发 HTTP 请求。Runtime 通过 Dubbo 调用 Model，身份在服务侧复核。">
+<defs>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7" fill="#376989"/></marker>
+<marker id="rpc" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7" fill="#08776c"/></marker>
+</defs>
+<g fill="none" stroke="#376989" stroke-width="2" marker-end="url(#arrow)">
+<path d="M166 176H226"/><path d="M384 176H490"/><path d="M384 145H430V60H490"/><path d="M384 210H430V293H490"/>
+</g>
+<g fill="none" stroke="#08776c" stroke-width="2" marker-end="url(#rpc)" stroke-dasharray="6 4">
+<path d="M662 176H765"/><path d="M618 131V96H765"/><path d="M765 201H662"/>
+</g>
+<g text-anchor="middle">
+<rect x="20" y="137" width="146" height="78" rx="14" fill="#e2edf7"/>
+<text x="93" y="168" class="title">业务前端</text><text x="93" y="193" class="tag">浏览器 / 调用方</text>
+<rect x="227" y="112" width="157" height="128" rx="16" fill="#123b55"/>
+<text x="305" y="147" class="title white">Nginx</text><text x="305" y="175" class="white">127.0.0.1</text><text x="305" y="205" class="white">58900</text>
+<rect x="491" y="23" width="171" height="73" rx="13" fill="#e1edfa"/>
+<text x="576" y="52" class="title">Studio</text><text x="576" y="77">打开页面与草稿</text>
+<rect x="491" y="132" width="171" height="87" rx="13" fill="#d8efe9"/>
+<text x="576" y="167" class="title">Runtime</text><text x="576" y="193">启动运行与回放</text>
+<rect x="491" y="256" width="171" height="73" rx="13" fill="#ffecd5"/>
+<text x="576" y="286" class="title">Tool</text><text x="576" y="310">申请与独立审批</text>
+<rect x="766" y="37" width="162" height="76" rx="13" fill="#e2edf7"/>
+<text x="847" y="66" class="title">IAM</text><text x="847" y="91">复核当前授权</text>
+<rect x="766" y="143" width="162" height="86" rx="13" fill="#d8efe9"/>
+<text x="847" y="176" class="title">Model</text><text x="847" y="200">受控模型访问</text>
+<text x="711" y="156" class="tag">签名请求</text><text x="711" y="226" class="tag">增量与回执</text>
+<text x="88" y="328" class="tag">实线为 HTTP</text><text x="270" y="328" class="tag">虚线为 Dubbo Triple</text>
+<text x="475" y="364" class="tag">图中仅展开专线助手的一条调用链。知识检索与评测另由 Knowledge 和 Evaluation 承担。</text>
+</g>
+</svg></div>
+<figcaption>图中的三条 HTTP 分支是三个独立动作。审批决策受业务权限约束，模型只能提出工具调用请求。</figcaption></figure>
+<p><strong>从同一前缀辨认所有权。</strong> <code>GET /admin/agents/{key}</code> 查草稿归 Studio，<code>GET /admin/agents/{key}/regression</code> 查回归门禁归 Evaluation，<code>GET /admin/agents/{agentKey}/tool-policy</code> 查工具策略归 Tool。只按 <code>/admin/agents/</code> 切分会把后两类请求转错。</p></section>
+<section id="routes"><h2>02 · 一张清单生成七域入口</h2>
+<p>先查 <a href="../../scripts/migration/ownership.tsv">ownership.tsv</a>。同一份资源清单约束 Java MVC 控制器归属和 <a href="../../deploy/domains/edge/routes.conf">Nginx 映射</a>。生成器只处理 HTTP 行，按方法与完整路径匹配，先固定字面量，再单段参数，大小写敏感。未声明的路径或方法在入口返回 404。</p>
+<div class="scroll"><table><thead><tr><th>服务</th><th>本轮 HTTP</th><th>设计 HTTP</th><th>契约数</th><th>一个有辨识度的动作</th></tr></thead><tbody>
+<tr><td>IAM</td><td>58901</td><td>18101</td><td>53</td><td>登录、授权、统一待办</td></tr>
+<tr><td>Studio</td><td>58902</td><td>18102</td><td>36</td><td>发布助手，承载控制台和学习页</td></tr>
+<tr><td>Runtime</td><td>58903</td><td>18103</td><td>42</td><td>提交运行、SSE 回放、工作流</td></tr>
+<tr><td>Model</td><td>58904</td><td>18104</td><td>9</td><td>模型探测、容错策略、用量报表</td></tr>
+<tr><td>Knowledge</td><td>58905</td><td>18105</td><td>15</td><td>入库、检索、回读证据</td></tr>
+<tr><td>Tool</td><td>58906</td><td>18106</td><td>24</td><td>工具接入、审批、执行查证</td></tr>
+<tr><td>Evaluation</td><td>58907</td><td>18107</td><td>39</td><td>盲标与回归评测</td></tr>
+</tbody></table></div>
+<aside>218 是不同方法与路径模板的总数。页面与深链单列。<code>/apps/{key}</code> 由 Studio 接收，<code>/learn</code> 和 <code>/learn/</code> 跳转至 <code>/learn/learn.html</code>。切换至 <a href="dubbo-v1.html">最初设计端口</a> 可用生成器 <code>--http-base 18101 --output 目标目录/routes.conf</code>，同时调整后端 HTTP 监听。Dubbo 使用独立端口。</aside>
+<div class="grid"><article><h3>保留什么</h3>Bearer 票据、Cookie、幂等键、Last-Event-ID、表单边界和响应中的运行编号。SSE 指服务端连续推送的事件，关闭代理缓冲可让用户先看到第一批文字。</article><article><h3>拒绝什么</h3>默认关闭原始请求头透传，仅恢复允许项。外部声明的租户、用户、管理员、XID 和内部调用头均被丢弃。每次 HTTP 由入口生成请求号，签名 RPC 另有独立编号。</article></div>
+<p>入口连接超时 2 秒，读取间隔上限 130 秒，请求体上限 12 MiB。上游出现 503 时保留错误。网关不会重试写入，避免外部工单已经创建但回执丢失时再创建一单。</p></section><section id="model"><h2>03 · 一次模型调用如何经过两个进程</h2>
+<ol>
+<li>业务端的 <a href="../../services/domain-boot/src/main/java/io/cloudweave/model/RemoteModel.java">RemoteModel</a> 实现原来的 ModelPort 接口。把项目、授权主体、有效期、模型引用和预期版本放入签名请求。发往供应商的密钥留在模型调用侧。</li>
+<li>Model 域 <a href="../../services/model/src/main/java/io/cloudweave/model/ModelServing.java">ModelServing</a> 复核调用域、动作、签名、防重放和当前授权，再按项目解析模型。发现版本不一致返回冲突，防止计费采用旧版本、推理采用新版本。</li>
+<li>普通决策和批量向量使用一次请求一次响应。正文生成、需要实时推理字段的决策使用 Triple 服务端流。传递工具名称、描述和参数结构，声明对象自身调用会被拒绝。工具回填的续接数据只用于下一次模型请求。</li>
+<li>Dubbo 回调将响应送入最多 128 帧的有界队列，执行线程依次处理正文、已授权的模型推理字段及最终回执。整段等待上限 110 秒。消费过慢会报告 <code>MODEL_BACKPRESSURE</code>，缺少终帧则报告 <code>MODEL_PROTOCOL</code>。取消向下游尽力传播，供应商是否停止计费另需查证。</li>
+<li>终帧携带用量或已经分类的失败。即使发生失败，也先回传已收到的有效用量，交给原有计量逻辑结算。保留 429 的等待时间，由既有策略决定是否再试。已输出可见内容或已有工具结果时禁止自动重放。</li>
+</ol>
+<aside><strong>识别证据。</strong> <a href="../../services/model/src/test/java/io/cloudweave/model/ModelWireTest.java">ModelWireTest</a> 通过 7 项检查。测试使用真实签名、Protobuf 封装和 Spring AI 消息，网络由内存桩替代。覆盖首段早到、用量、工具续接、向量顺序、429 等待 3 秒、权限收回、模型漂移、缺终帧和重放。跨 JVM、注册发现和真实模型响应需看独立联调记录。</aside>
+</section>
+<section id="verify"><h2>04 · 自己证明一次请求走对服务</h2>
+<p>在仓库根目录使用 Python 3 与本机 Nginx 可执行文件。以下命令可以单独运行，无需运行七个 Java 进程。示例中的 Nginx 路径需换成本机文件。</p>
+<pre><code>python -B deploy/domains/edge/generate.py --check
+python -B deploy/domains/edge/test_audit.py
+python -B deploy/domains/edge/verify.py D:/nginx/nginx.exe
+mvn -pl services/model -am test -Dtest=ModelWireTest -Dsurefire.failIfNoSpecifiedTests=false</code></pre>
+<p>验证程序创建独立临时目录与随机回环端口。真实 Nginx 逐条访问七个回显服务。每次断言实际到达的域、方法、查询参数、请求体与票据。SSE 用一次双向等待验证首包先到，测试端收到第一个事件后才放行最后一个事件。</p>
+<div class="scroll"><table><thead><tr><th>已执行的检查</th><th>本轮结果</th><th>还需查什么</th></tr></thead><tbody>
+<tr><td>真实 Nginx 1.28.3 + 回显服务</td><td>218 / 218，页面与资源 45 个</td><td>Java 接口业务断言、库内变更</td></tr>
+<tr><td>边界与浏览器行为</td><td>拒绝 9 项，学习页 2 次跳转，HEAD 通过</td><td>账号角色、跨项目、独立审批</td></tr>
+<tr><td>流与故障</td><td>早到事件、写入返回 503 只请求一次</td><td>业务对账、取消后的资源释放</td></tr>
+<tr><td>日志核对</td><td>2 项通过，含 218 合成行与异常样本</td><td>七服务实际请求的逐项报告</td></tr>
+</tbody></table></div>
+<p><a href="../../deploy/domains/edge/verification.json">查看脱敏回显结果</a> · <a href="../../deploy/domains/edge/verify.py">检查代码</a> · <a href="../../deploy/domains/edge/nginx.conf">入口配置</a></p>
+<h3>切换到实际业务服务</h3>
+<p>把两份 conf 放进独立 Nginx 目录的 <code>conf/</code>。在该目录执行 <code>nginx -t</code> 检查语法，确保七个上游端口已就绪，再运行 <code>nginx</code>。入口仅监听 <code>127.0.0.1:58900</code>，单进程前台运行。关闭仅针对该目录下的实例。</p>
+<aside class="warn">本轮联调仅在本机进行。Nacos 开启认证，HTTP 端口 18848。RocketMQ NameServer 19876，Broker 21011，使用 cw-ms87-ingest 和 cw-ms87-eval。Seata TC 2.7.0 监听 18091，file 注册、db 存储，独立 PostgreSQL 库 cw_ms87tc。启动前核对五张表、四条锁种子和零条在途全局、分支、业务锁记录。本机 TC 测试启动器限制 Netty 仅回环绑定并关闭对外指标端口，原版 JAR 保持不变。未验证中间件高可用与吞吐能力。</aside>
+</section>
+<section id="audit"><h2>05 · 审查一段真实路由日志</h2>
+<p>默认访问日志只记域、请求号、状态和时间。<strong>仅在隔离合成数据验证环境</strong>，将 log_format 中 <code>$request_method $cw_backend</code> 改成 <code>$request_method $uri</code>。路径可能带业务编号，只保留脱敏汇总，拒绝导入业务原始日志。默认格式无法恢复具体模板，工具会给出格式错误。</p>
+<pre><code>python -B deploy/domains/edge/audit.py logs/results.log --start-line 1 --output routes.json
+python -B deploy/domains/edge/audit.py logs/results.log --start-line 21 --end-line 250 --require-2xx</code></pre>
+<p>第二条仅示范如何切片。起止行从 1 算起且都包含。使用其他端口时加 <code>--http-base</code>。先看 <code>routingErrors</code> 错域、无上游或多上游，再查 <code>serverErrors</code> 中的 5xx。两栏均按原始行号定位。任一异常、空区间或区间不完整均以非零退出。<code>--require-all</code> 要求每个接口至少到达过一次正确上游，<code>--require-2xx</code> 还要求每个接口有一次 2xx。</p>
+<p>例子里，权限测试预期返回 403，去对服务也能通过该用例。2xx 只能说明获得成功状态，仍要核对审批人、工单编号、幂等回执和计费结果。故障注入时预期的 503 同样会被标记，应单列证据。</p>
+</section>
+<section id="oral"><h2>06 · 面试追问，先自己回答</h2>
+<details><summary>客户报错 404，怎样区分路由没配和服务查不到资源？</summary><p>按请求号定位网关访问记录。无上游先核对方法、路径和生成表。已到达正确端口再查 MVC 归属、租户范围和资源可见性。不要为解决 404 开放整个前缀。</p></details>
+<details><summary>模型已经逐字生成，为什么页面到最后一下才显示？</summary><p>在模型服务回调、Runtime 事件、网关和浏览器分别记录首帧到达时间。先用双向等待检查代理缓冲，再查业务最低输出门槛、事件持久化和前端读取策略。向用户暴露的是供应商明确返回且授权允许的字段，和平台工具执行轨迹分开。</p></details>
+<details><summary>用户提交后超时，可以在网关自动重试吗？</summary><p>专线派单有外部副作用。返回超时可能发生在对方已入库、响应丢失之后。先按原幂等号查证客户工单和本地回执，明确未执行才允许受控重试。分布式事务无法自动撤回任意外部 HTTP 写入。</p></details>
+<details><summary>218 条都命中，就能宣布拆分完成吗？</summary><p>仍需证明旧账号能登录、撤权及时、审批必须由另一人完成、模型流可重连、消息可恢复、跨库事务能够提交及回滚。回显服务只回答了路由和 HTTP 传输是否正确。</p></details>
+</section></main></body></html>
