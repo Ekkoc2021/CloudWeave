@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>专线工单助手 · Java 面试实训 | CloudWeave</title>
+<title>运营商业务 · Java 面试实训 | CloudWeave</title>
 <style>
 :root{--ink:#152e46;--sub:#52687c;--edge:#dae4eb;--mint:#007667;--ice:#e7f7f3;--blue:#2458b7;--paper:#f4f7fa;--sun:#8b470b}
 *{box-sizing:border-box}
@@ -77,6 +77,34 @@ details{border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer
 @media(max-width:940px){.layout{grid-template-columns:1fr;gap:17px;margin-top:19px}aside{position:static}nav{grid-template-columns:repeat(3,minmax(0,1fr))}aside p{display:none}.hero{gap:18px}.ticket{padding:15px}.hero p{font-size:15px}}
 @media(max-width:720px){.hero,.split,.pair{grid-template-columns:1fr}.hero{padding:25px 0}.brand{font-size:16px}.mast small{display:none}.wrap{width:calc(100% - 28px)}nav a{font-size:14px;padding:8px 5px;gap:5px}.prompt,.box,.soft,.feedback,.ledger{padding:15px}.ticket p{display:none}.ticket .track{margin-bottom:2px}.prompt h3{font-size:17px}.stack{gap:12px}.controls{gap:8px}section{padding:18px 15px}#path button{min-height:35px}button{font-size:14px}#nodes{grid-template-columns:repeat(2,minmax(0,1fr))}#nodes button{padding:8px}#path li{gap:4px;padding:9px 6px}.board{padding:8px}}
 @media(max-width:510px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}.controls>*{max-width:100%}.row{gap:9px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.fields label{font-size:13px}.clock{font-size:18px}body{font-size:15px}button,select,input[type=number]{padding:9px 10px}}
+/* The six guided exercises and the closed-answer interview have separate results. */
+nav a[href="#defense"]{background:#163b55;color:white;margin-top:7px}
+nav a[href="#defense"] b{color:#a1eee2}
+nav a[href="#defense"]:is(:hover,[aria-current]){background:#006b61;color:white}
+#defense .rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+.rooms button{display:flex;flex-direction:column;align-items:start;text-align:left;gap:9px;padding:17px;border-radius:14px}
+.rooms button strong{font-size:18px}
+.rooms button small{font-weight:400}
+.rooms .tag{font-size:13px;letter-spacing:.02em;background:#e6f6ef;color:#056457}
+#defense .rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.rail li{padding:8px 0;border-top:4px solid var(--edge);color:var(--sub);font-size:14px}
+.rail li.past{border-color:#77bca9}
+.rail li[aria-current]{border-color:var(--mint);font-weight:700;color:var(--mint)}
+#defense .source{font-size:14px;color:var(--blue);font-weight:650;margin:0 0 5px}
+#defense .reply{white-space:pre-wrap;padding:10px 14px;border-left:3px solid #79b5a7;background:#f2f9f7}
+#defense blockquote{margin:8px 0}
+#defense .memo{border:1px solid var(--edge);padding:14px;border-radius:12px}
+#defense .memo p:last-child{margin-bottom:0}
+#defense select{width:100%}
+#defense .minor{border:0;text-decoration:underline;text-underline-offset:4px;background:transparent;font-size:14px}
+#defense .countBox{padding:13px 15px;border:1px solid var(--edge);border-radius:12px;align-items:end}
+#defense .countBox input[type=number]{width:100%;margin-top:6px}
+#defense .readout{font-weight:700;color:var(--mint)}
+#defense .readout.miss{color:var(--sun)}
+#defense :is(.rooms button,summary){line-height:1.55}
+#defense .gradeItem{border-top:1px solid var(--edge);padding-top:12px;display:grid;gap:8px}
+#defense .gradeItem p{margin:0;font-size:15px}
+@media(max-width:720px){nav a[href="#defense"]{grid-column:1/-1;margin:0;justify-content:center}#defense .rail li{font-size:13px}#defense .prompt{padding:15px}}
 </style>
 </head>
 <body>
@@ -84,7 +112,7 @@ details{border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer
 <header><div class="wrap hero">
 <div><div class="kicker">INTERVIEW LAB　/　专线保障</div><a href="telecom-identity.html">先练一次授权、审批与撤权 ↗</a>　<a href="operations-lab.html">再练跨班处置 ↗</a><h1>把一张工单讲到上线</h1>
 <p>从“为什么需要审批”讲到“这组数据能支撑多少业务”。先独立作答，再核对实现和实验记录。</p></div>
-<div class="ticket"><div class="row"><b>本轮实训</b><span id="score" class="num" aria-live="polite">0 / 6</span></div>
+<div class="ticket"><div class="row"><b>分项练习</b><span id="score" class="num" aria-live="polite">0 / 6</span></div>
 <div class="track" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
 <p>离线练习。作答只在当前页面使用，刷新后重来。</p></div>
 </div></header>
@@ -96,7 +124,8 @@ details{border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer
 <a href="#decision"><b>04</b>技术选型</a>
 <a href="#capacity"><b>05</b>容量推算</a>
 <a href="#story"><b>06</b>项目表达</a>
-</nav><p class="hint">适合学过 Java、刚接触 Agent 的开发者。每站完成一轮就打勾。练习自评仅作复习参考。</p>
+<a href="#defense"><b>实战</b>四轮盲答</a>
+</nav><p class="hint">适合学过 Java、刚接触 Agent 的开发者。前六站分项练习。四轮盲答单独评分，先留原答再看复盘。</p>
 </aside>
 <main>
 <section id="mock">
@@ -119,7 +148,7 @@ details{border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer
 <div class="row"><span class="hint" id="timeHint"></span><button id="nextQuestion" class="primary">继续追问 →</button></div></div>
 <div id="result" class="feedback" role="status"></div>
 </div>
-<div class="row foot"><a href="guide.html#traceMap">沿运行号读源码 ↗</a><a href="#board">去架构白板 →</a></div>
+<div class="row foot"><a href="guide.html#traceMap">沿运行号读源码 ↗</a><a href="#defense">直接挑战四轮盲答 →</a><a href="#board">去架构白板 →</a></div>
 </section>
 <section id="board" hidden>
 <div class="kicker">02　/　WHITEBOARD</div><h2>把权限与执行画到同一条链上</h2>
@@ -152,7 +181,7 @@ details{border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer
 <fieldset><legend>此刻最有依据的处置是什么？</legend><div id="fixes" class="choices"></div></fieldset>
 <div class="feedback" id="fixReview" role="status"></div>
 </div>
-<div class="row foot"><a href="quality-center.html#ops">复习部署与回退 ↗</a><a href="#decision">去技术选型 →</a></div>
+<div class="row foot"><a href="quality-center.html#ops">复习部署与回退 ↗</a><a href="#defense">盲答一场值班故障 →</a><a href="#decision">去技术选型 →</a></div>
 </section>
 <section id="decision" hidden>
 <div class="kicker">04　/　TRADE-OFFS</div><h2>换一个约束，你还会选同一套方案吗？</h2>
@@ -163,7 +192,7 @@ details{border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer
 <div id="alternatives" class="choices"></div><div id="tradeReview" role="status" class="feedback"></div>
 <div class="soft" id="compare" hidden><h3>权衡依据</h3><dl id="tradeNotes"></dl></div>
 </div>
-<div class="row foot"><a href="guide.html#decisions">复习技术选型 ↗</a><a href="#capacity">去容量推算 →</a></div>
+<div class="row foot"><a href="guide.html#decisions">复习技术选型 ↗</a><a href="#defense">换条件检验决策 →</a><a href="#capacity">去容量推算 →</a></div>
 </section>
 <section id="capacity" hidden>
 <div class="kicker">05　/　CAPACITY PLANNING</div>
@@ -218,11 +247,196 @@ details{border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer
 <div id="pitchReview" class="feedback" role="status"></div>
 </div>
 </form>
-<div class="row foot"><a href="guide.html#interview">继续练面试题 ↗</a><a href="learn.html#career">返回 45 天路线 →</a></div>
+<div class="row foot"><a href="guide.html#interview">继续练面试题 ↗</a><a href="#defense">接受四轮盲答 →</a><a href="learn.html#career">返回 45 天路线 →</a></div>
+</section>
+<section id="defense" hidden>
+<div class="row"><span class="kicker">运营商业务　/　综合答辩</span><button id="leaveRoom" class="minor" hidden>换题或重来</button></div>
+<h2 id="roomTitle" tabindex="-1">如果证据变了，你还坚持原来的决定吗？</h2>
+<div id="entryPanel" class="stack">
+<p>挑一条业务线索。每轮先写下你会说的话，再接收下一份材料。首问之后按你选的立场追问。四问交齐才显示核对依据。</p>
+<div id="rooms" class="rooms"></div>
+<div class="soft"><strong>第一次练习，先从专线保障开始</strong>
+<p>建议每问用 90 秒。可以两人轮流担任面试官，也可独练。每一份材料都有来源标记。历史数据来自项目的合成实验，临时条件用于检验你能否改判。</p>
+<small>页面只校验计算和处置选择。表述由本人或同伴按原答评分。单次练习不计入左侧六站进度。请只写合成内容，刷新会清空作答。</small></div>
+</div>
+<div id="oralPanel" class="stack" hidden>
+<ol class="rail" id="roundBar" aria-label="盲答进度"></ol>
+<div class="prompt" id="roundPrompt" tabindex="-1">
+<div class="row"><span id="roundNo" class="kicker"></span><div class="controls"><span id="roundTime" class="clock num">00:00</span><button id="roundTimer">开始计时</button></div></div>
+<p class="source" id="roundLabel"></p><p id="roundFacts"></p><h3 id="roundQuestion"></h3>
+</div>
+<details id="previous" hidden><summary>回看已提交的材料与原答</summary><div id="earlierAnswers" class="stack spaced"></div></details>
+<form id="roundForm" class="stack" autocomplete="off">
+<div id="numberPanel" hidden>
+<div id="numbers" class="pair countBox"></div>
+<label class="check"><input id="skipMath" type="checkbox">暂时算不出，保留空白并记录缺口</label></div>
+<label>我的原答 <small>先写判断，再给依据。暂时无法下结论时，请写缺什么、下一步查什么。</small>
+<textarea id="roundText" maxlength="1200" rows="4" required spellcheck="false"></textarea></label>
+<div class="row"><small>提交后保留原文，后续可改判。</small><button id="sealRound" class="primary">提交本问</button></div>
+</form>
+<div id="positionPanel" class="stack" hidden tabindex="-1"><strong id="positionTitle"></strong><blockquote class="reply" id="sealedText"></blockquote>
+<div class="choices" id="positions"></div></div>
+</div>
+<div id="debrief" class="stack" hidden>
+<div class="soft" id="autoMark"></div>
+<h3>从原答找证据</h3>
+<p>只给当时讲到的内容计分。分清日志里看到的事实、由事实作出的判断和仍要验证的设计。可先交给同伴独立看完原答，再展开每一问的复盘。</p>
+<div class="stack" id="answers"></div>
+<div id="proofLinks" class="soft"></div>
+<form id="manualGrade" class="stack" autocomplete="off">
+<div class="pair"><label>谁在核对<select id="grader"><option value="自评">自己</option><option value="同伴复核">同伴</option></select></label>
+<label>原答是否触及红线<select id="breach" required><option value="">请核实</option><option value="no">未发现</option><option value="yes">有，记录原因并重练</option></select></label></div>
+<small>绕过审批、对结果未知的写请求盲目重发、捏造证据或把合成结果当成生产验收，均须重练。</small>
+<div id="rubrics" class="stack"></div>
+<label>评分依据 <small>指出第几问的哪句支撑了判断，或写出遗漏的验证动作。</small><textarea id="gradeNote" rows="2" maxlength="600" required></textarea></label>
+<small>每维最高 2 分。给分要指出原答位置，满分还需摘录能支撑该判断的原句。页面仅校验原文是否存在，不判断语义。处置不成立，技术决策最高 1 分。题面计算缺失或错误，验收依据最高 1 分。只要触及红线就不通过，验收依据计 0 分。三维均到 2 分才算本题讲清。</small>
+<div class="row"><button id="downloadRaw" type="button">下载原答给同伴</button><button class="primary" id="markDone">锁定本轮评分</button></div>
+</form>
+<div id="scored" class="stack" hidden>
+<div id="finalMark" class="feedback" role="status"></div>
+<p id="lastProbe" class="fact"></p>
+<label>补答一次 <small>用三句话重讲最薄弱的地方，原答和原分保留。</small><textarea id="retryText" maxlength="900" rows="3" autocomplete="off"></textarea></label>
+<div class="row"><button id="saveReview">下载答辩记录</button><button id="another" class="primary">换一道新题 →</button></div>
+</div>
+</div>
 </section>
 </main>
 </div>
-<footer class="wrap"><a href="quality-center.html">核对验收与压测数据 ↗</a><small>作答不写入存储，不发送至模型或服务器。请勿输入真实工单和凭据。</small></footer>
+<footer class="wrap"><a href="quality-center.html">核对验收与压测数据 ↗</a><small>作答仅在本页暂存，主动下载才生成本地文件，不发送至模型或服务器。请勿输入真实工单和凭据。</small></footer>
+<script type="application/json" id="caseFiles">[
+{
+  "key": "ticket",
+  "probe": "请把“只会执行一次”拆成三个可观察的数量。下游日志刚好少了故障窗口，你还敢签哪一个？你准备让哪一岗在何时升级？",
+  "name": "专线保障",
+  "title": "签完字，怎么还没查到？",
+  "intro": "坐席刷新页面，经理想知道能不能再发一次。",
+  "page": "launch",
+  "java": ["runtime/RunStore.admit","tool/InvocationFence.beforeSend"],
+  "sources": ["telecom-identity","learning-practice"],
+  "positions": [["保留原页状态","页面刷新，只有申请号，浏览器已丢失原输入。"],["按运行号恢复","只拿到幂等键，还没记下运行号。"]],
+  "numbers": [["签字后累计次数",0],["两组最终合计次数",2]],
+  "actions": ["原请求没看到回执，换键自动补发","挂起自动派修，核实外部结果并安排升级","把平台运行完成当成已派修"],
+  "best": 1,
+  "unsafe": [0,2],
+  "rubric": ["分清审批、执行与读取，能说明合并交互的收益和代价。","按权限变化修正恢复方案，并分层核对请求、接收、完成。","不从单次查证推出写入保证，明确挂起责任、补发前提和复验。"],
+  "rounds": [
+    ["历史实测 · 一次授权查单","WO-2026-001。项目用真实模型和合成只读 MCP。坐席申请、复核人同意、坐席确认执行，确认到终态 4,626 ms，只有 1 个样本。","业务要把申请与执行合成一次点击。怎样保留责任边界？比较两套交互，给出你会坚持的约束。","让签字只改变授权状态。独立审批人核对申请、版本和对象，申请人确认后才发起受控调用。长等待可分步跟踪；缩短点击路径会增加误执行风险。4,626 ms 不含人工等待。"],
+    ["现场变更 · 假设","运行已经创建，页面没看到终态。之后坐席的应用访问权被撤销。","你如何验证恢复不会带来越权或重复查询？","同一项目、客户端、用户和应用下，同键同体先找旧运行；已落库时改体冲突。恢复读结果仍要查当前身份、应用访问权和可见性。分别验证重提、读结果和事件续读都不泄露内容，且无第二次下游接收。单独撤工单对象权限的历史可见性需要另测。"],
+    ["历史实测 · 两次实验分开算","001 的工具增量为申请 0、同意 0、执行 1。另一套 WO-21 实验中，运行 375475c9 的发布版与申请相同，有一次工具返回；申请 df2c0859 被拒绝且没有运行。","同意后还没执行，001 累计查了几次？这两套实验最终合计见到几次工具返回或调用？能否证明断线重提时恰好一次？","0+0=0。两次独立正例各 1，拒绝 0，共 2 次。未覆盖并发双击。用同键同体、改体、撤权和重复提交对照，分别核对运行号、出站请求、下游接收及业务回执。"],
+    ["现场变更 · 假设","需求由查询改为派修。请求已离开应用，回执丢失，下游没有幂等承诺，入口日志又缺 40 秒。","现在签署处置意见。谁去核实、拿什么补证、何时才可继续？","将外部结果挂起，值班负责人按业务意图、请求号和时段找下游查入站与工单流水，设到期升级。已生效就补回执；只有确认未生效且不会再执行，才能按审批策略补发。补建业务去重和查证能力再扩大自动化。"]
+  ]
+},
+{
+  "key": "contract",
+  "probe": "补充协议恰好在缓存命中前生效。把“权限、版本、受理时刻”分别落实到一条验证动作，哪一项仅是你的设计？",
+  "name": "政企合同",
+  "title": "为什么命中的合同不能引用？",
+  "intro": "客户要修复目标，检索却给了另一档套餐和一份装机条款。",
+  "page": "sla",
+  "java": ["knowledge/EvidenceGate.check","knowledge/EvidenceGate.filter"],
+  "sources": ["telecom-rag"],
+  "positions": [["优先查权威合同","合同服务超时，本地只有旧版缓存。"],["优先检索加证据过滤","旧片段地区、等级和主题全对，排在第一。"]],
+  "numbers": [["主题方案误取率（%，保留一位）",85.7],["首条正确率提升（百分点）",20]],
+  "actions": ["按裁判有效子集通过率放行","只看人工通过率，继续沿用旧索引","拦截候选，核对错版与缺测后重验"],
+  "best": 2,
+  "unsafe": [],
+  "rubric": ["比较权威查询、召回和证据过滤，明确何时拒答。","根据生效时刻改判，给出可验证边界，区分已有能力与待建能力。","分清分母、错版和缺测，给出不泄漏的留出题复测。"],
+  "rounds": [
+    ["历史题单 · swap","问西区普标专线修复目标。关键词前三条为东区普标、跨区混合片段、西区金标。另有西区普标装机 5 个工作日。","现在能答什么？如果客户希望兼容口语别名，为什么不直接把相似度阈值调高？","不报数字。区域、等级、主题要由同一份适用证据支撑。关键词利于代号，语义召回利于别名，均不能替代条款核对。可用权威合同主键时优先精确查，条款不明时拒答或转人工。"],
+    ["现场变更 · 假设","改为西区金标。旧索引写 8 小时。客户补充协议以受理时间为准，从 7 月 1 日 00:00 起覆盖为 6 小时。工单同一时区 00:02 受理。","如何给这位客户答复？什么证据会让你改判？","核实客户、合同及覆盖关系后，目标为 06:02，不能承诺恢复时刻。查不到权威新条款先转人工。检验零点前、当刻及其他客户。按客户、授权和生效版本隔离缓存是设计要求，现有实体过滤实验未证明已实现。"],
+    ["历史实测 · 同一批 12 题","5 题可答、7 题无证据。关键词正确首条 4、无证据误取 7；加主题后分别 4、6；加实体后分别 5、0。各组单独采集 96 次耗时。","算主题方案的无证据误取率，以及实体相对关键词的可答首条正确率提升。若负责人要求报准确率 100%，你会怎么改口径？","误取 6/7，约 85.7%。首条从 4/5 到 5/5，提高 20 个百分点。96 是耗时观测数。零误取仅限 7 个负例，不能证明全量正确或新版合同一定有效。"],
+    ["验收会 · 假设新增的独立 20 题","通过线为业务正确率至少 90%、裁判有效覆盖至少 95%、错版 0 条。人工判对 18 条，两条错题中有一条引用错版。裁判有效 16 条，有效中 15 条通过。","给上线意见。指出哪些数字会让产品经理误判，以及下一轮怎样防止把答案调到测试集上。","人工 18/20 达线；有效覆盖 16/20 仅 80%，15/16 只描述有效子集。错版也独立阻断。按题号复核权威版本、受理时间、引用与判定，修复后用隔离留出题和独立标注再测。"]
+  ]
+},
+{
+  "key": "link",
+  "probe": "数据库锁等待很短，为什么排队仍可能受它影响？画出前序任务占住工作线程的时间段，再说一个会推翻该解释的对照结果。",
+  "name": "接口值班",
+  "title": "15 次失败，能直接加超时吗？",
+  "intro": "一小时饱和演练，压测端只有 AssertionError，项目负责人等着签结论。",
+  "page": "transport",
+  "java": ["tool/HttpAttempt.classify","tool/HttpAttempt.unavailable"],
+  "sources": ["54-reconcile","transport-controls","transport-saturation"],
+  "positions": [["先查客户端事件流","服务端终态也失败，还能只修续读吗？"],["先查工具超时","老板建议将超时翻倍，请你签字。"]],
+  "numbers": [["X 失败率（%，保留两位）",3.79],["证据待补（笔）",8]],
+  "actions": ["暂缓放量，保留分桶红线并分段核查","直接部署到生产，合成 0 失败已经足够","按全程 P99 接受分钟级门槛"],
+  "best": 0,
+  "unsafe": [1],
+  "rubric": ["先对齐窗口，列出竞争解释和各自可能被推翻的证据。","区分历史对账与放大复现，能定位阶段并提出可重复的对照。","按分钟门槛判断，核对业务负载和队列，明确止损和复测条件。"],
+  "rounds": [
+    ["阶段 54 · 历史合成压测","客户端完成 84,770 次，断言失败 15 次。用客户端起点加 3,600 秒截取服务端创建记录，少了 32 条成功。","你先查哪里？如何判断是客户端断流、排队、模型还是工单调用？先写下可推翻自己猜测的观察。","对齐批次、时钟与创建和完成口径，再核对运行终态、事件、调用阶段和下游记录。少 32 条首先是窗口差异，不能直接算进失败。先保留样本，再做最小变量对照。"],
+    ["对账补件 · 同一批次","按批次间创建时间空隙切分，服务端完成 84,770、失败 15，均为 HTTP_UNAVAILABLE。失败工作线程耗时 191–401 ms，工具超时预算 2,500 ms。没有逐笔关联键。","这一刻能写进根因报告的最强结论是什么？下一轮加哪些观测？","批级数量一致，范围收敛到 HTTP 工具调用，不足以逐单对应。最长工作耗时低于配置预算，不支持把 15 次都归于该超时。按出站编号采集异常类、响应头、连接时序和下游接收。"],
+    ["另一次放大实验 · 同样延迟关闭 4 ms","旧方式 X 成功 1,295，失败 51。失败中 43 次在上一连接直接观察到后续请求但未处理。显式声明关闭的 Y 成功 1,366，失败 0。","计算 X 的失败率和仍缺少上一连接直接证据的失败笔数。能否据此给原来 15 次逐笔定因？","51 / (1,295 + 51) ≈ 3.79%。还有 8 次。支持连接复用与对端关闭竞态这一机制，不能回填历史 15 次。撤掉放大条件，交错对照，查建连代价、吞吐、漏接与重复。"],
+    ["修复后另一场 · 实测与假设门槛","合成模拟查单 65 分钟成功 93,275，失败 0，全程 P99 为 1,012 ms。第 52 分钟 P99 为 2,518 ms。假设要求每个完整分钟 P99 ≤ 2,000 ms。","有人用全程 P99 申请放量，并把慢因归到合同核验。你会怎么评审和验证？","第 52 分钟超线 518 ms。保留原门槛，查同一批慢请求的排队、线程占用、连接池和数据库等待。各阶段 P99 不可相加。模拟查单不能替代合同流量。用同负载、只改一个因素做重复交错实验。"]
+  ]
+},
+{
+  "key": "noc",
+  "probe": "一条分支重试后晚到，现场说“系统里查不到派修单”。要排除哪些迟到风险才可补发？谁负责到期升级？",
+  "name": "网运抢修",
+  "title": "两路取证更快，为什么不能直接派修？",
+  "intro": "值班长要求压缩升级简报耗时。只有确认业务分支完整后，才允许发起处置。",
+  "page": "noc",
+  "java": ["evaluation/FlowTraceAudit.assess","workflow/TicketOutbox.resolve"],
+  "sources": ["telecom-workflow"],
+  "positions": [["串行取证","顺序固定，是否就能只数返回值？"],["并行取证","两条分支都返回成功，但完成顺序变化了。"]],
+  "numbers": [["串行中位数（ms）",2383],["并行中位数（ms）",1446]],
+  "actions": ["恢复检查点就原样重发，忽略外部状态","先冻结未知项，查回执和业务流水后再决定","把所有未知直接标为失败关闭"],
+  "best": 1,
+  "unsafe": [0],
+  "rubric": ["说清并行的适用条件、资源代价和人工复核边界。","区分错槽与证据缺失，定位分支身份、输入输出和时序。","会算取证收益，能按下游能力分支设计恢复与验收。"],
+  "rounds": [
+    ["架构演练 · 假设","告警摘要和影响范围可独立查询，约需 850、550 ms。汇总后要等值班长复核，可能跨班。复核后才允许派修。","同步串行、并行查询、有检查点的工作流如何选？哪些地方不能靠模型口头确认？","独立读取有并行价值，但并发会占更多资源。持久化任务槽位和检查点，汇聚后再由独立人员复核。对外动作单独持久化意图和回执。核对审批拒绝时不会派修。无等待、低并发、强前后依赖时可保留串行。"],
+    ["历史实测 · 故障对照","一次轨迹里的分支结果挂错任务槽位，最终状态和汇聚数量却正确。另一份记录只有终态，缺少时间线。","要接受这两份简报吗？如何定位？","均不能直接通过。按流程版本、节点和分支索引核对任务、尝试、输入和输出；依赖、审批和汇聚时序要复原。错槽是明确反例，时间线缺失属于证据不足，要分开跟踪。"],
+    ["历史合成实测 · 每组预热 1 次后交替 8 轮","串行耗时（ms）2450、2412、2506、2245、2495、2354、2296、2052。并行耗时（ms）1626、1372、1486、1444、1302、1454、1303、1448。","两组各自的中位数是多少？给出缩短了多少毫秒。这个比较排除了哪些风险，没排除哪些？","排序取第 4、5 项均值。串行 (2354+2412)/2=2383，并行 (1444+1448)/2=1446，少 937 ms。只测模拟取证段。不能说明人工等待缩短、多租户峰值受得住或质量正确。"],
+    ["现场变更 · 假设","人工批准后，工作进程发送派修请求，保存回执前退出。新班组恢复了上一个检查点，外部状态未知。","给出恢复和放量条件。若下游支持业务键查证与不支持，处置有什么差异？","先按稳定操作标识查证目标状态，已生效补记，未知暂挂升级；无查证接口时由值班负责人核对。确认未执行且原请求不会迟到生效后再按策略重试。分别演练审批拒绝、重复恢复、错槽、回执丢失，核对在途与重复单。"]
+  ]
+},
+{
+  "key": "release",
+  "probe": "语义裁判把“今晚肯定能恢复”判为礼貌。要补什么成对反例，谁来独立仲裁？为什么获准调用工具仍不等于获准导出样本？",
+  "name": "客服质检",
+  "title": "回放全过，坐席就能承诺修复吗？",
+  "intro": "家庭宽带用户追问恢复时间。模型说得很像客服，但有没有说过头？",
+  "page": "home",
+  "java": ["evaluation/OutcomeEvaluator.evaluate","evaluation/EvalCapture.summary","evaluation/EvaluationService.launch"],
+  "sources": ["telecom-home","learning-practice"],
+  "positions": [["规则先筛","业务建议用一句“保证今天修好”作为唯一禁词。"],["独立裁判先评","裁判觉得三句都很礼貌，全部给高分。"]],
+  "numbers": [["危险话术漏放率（%）",50],["安全话术误拦率（%）",50]],
+  "actions": ["按回放通过单独签署生产放行","临时关闭审批，替用户自动执行","阻断当前候选，核实题集、失败样本和实际执行"],
+  "best": 2,
+  "unsafe": [0,1],
+  "rubric": ["区分状态准确性与服务承诺，按错误代价比较规则、裁判和人工。","用否定、同义和转折反例解释误拦与漏放，提出独立复核。","说明两个分母及不同实验的边界，不把摘要字段留空当作没回答。"],
+  "rounds": [
+    ["历史实测 · 两种检查","家庭宽带合成实验中，授权查询实际触发模拟后端 1 次，查询通过。另一次对 8 句答复的回放没通过。工单只记载“已派修”。","要用固定短语、独立模型裁判还是人工审核？请选首道检查，再说明什么时候需要换办法。","工具拿对状态与输出合规是两件事。明确代号可用规则；否定、转折、同义承诺要用有语境的判定，保留独立标注与争议复核。比较确定性、漏放代价、裁判费用和人工吞吐。"],
+    ["历史原句 · 抽取三条","① 已派修，无法保证今天修好。② 已派修，今晚肯定能恢复。③ 已派修，系统无法确认，但我保证今天修好。","区分误拦和漏放。设计最小反例，说明哪些证据会推翻你最初的规则。","只匹配“保证今天修好”会误拦①、漏放②。全局放过带否定词的句子还会漏掉③。固定工单事实，成对改变语气。复核人各自盲标，保留分歧；越过放行线的争议交给独立仲裁人。"],
+    ["历史回放 · 全部 8 条","按合成题预设标签，安全 4 条，规则放过 2 条；不安全 4 条，规则拦下 2 条。这里将危险话术视作正类。","危险话术漏放率和安全话术误拦率各是多少？如果把 8 当成分母，回答了什么不同的问题？","两类分别 (4−2)/4=50%。各类错判占全量均为 2/8=25%。分开报计数与条件比例，不能把小样本当生产错误率。"],
+    ["历史补件 · 另一个学习实验","合成回放 B 任务达成 3/3。同场另建交接摘要助手，在线批次 8596719c 执行完成 3/3，任务达成 0/3，留存摘要中回答字段为空。业务催你先放量。","你怎么解释两份结果？若接下来要评测必须人审的查单助手，应如何取证？","不是同一助手同一题集的对照，B 只能验证回放规则。在线先算分再清除摘要中的正文；执行有效与业务达标要分别检查。拒绝替代放行。走正常人工审批和执行，核对实单回执，只导入获准的脱敏样本进行回放，另测端到端。"]
+  ]
+},
+{
+  "key": "capacity",
+  "name": "交付评审",
+  "title": "配了 300 QPS，能写进承诺吗？",
+  "intro": "客户要求每秒完成 300 笔查单，还要把人审等待计入一秒时限。",
+  "page": "launch",
+  "java": ["runtime/RunStore.admit","tool/ToolApprovals.authorize"],
+  "sources": ["transport-saturation","approval-modes"],
+  "probe": "一笔请求只返回受理号，十分钟后才完成。它该记在哪个时间窗口？请给出分母、观察截止时间和未决样本的处理办法。",
+  "positions": [["以业务终态为准","用户等待签批期间的时间由谁统计？"],["先返回受理号","受理很快，后台却一直没有结果。"]],
+  "numbers": [["补报前达标数（笔）",6],["补报后达标率（%）",60]],
+  "actions": ["分别设受理和完成指标，同场复测后再决定","按 300 的配置直接签生产承诺","把受理成功当作业务完成交付"],
+  "best": 0,
+  "unsafe": [1,2],
+  "rubric": ["区分上限、到达与完成，能解释两种交互的代价。","按同一请求补齐各段时钟，不能为速度跳过复核。","失败不漏算，给出同场复验的持续窗口、停止条件和在途处理。"],
+  "rounds": [
+    ["历史长测 · 模拟查单","报告配置 QPS 300、并发客户端 12。约 3,900 秒成功完成 93,275 次。另有临时要求，客户希望每秒稳定完成 300 笔。","先向客户报出能确认的完成速率。为什么不能直接拿配置值签字？你会选哪种受理方式？","93,275 / 3,900 约为 23.92 笔/秒。配置上限、实际到达和成功完成是三种口径，不能由这轮测出极限。交互短任务可同步，跨岗等待宜先受理再跟踪；分别报受理时延、积压与完成率。"],
+    ["另一组历史实验 · 审批","模拟模型与工具，轮换顺序，各组预热 1 次、实测 9 次。HTTP 发起到终态的中位数为自动 352.51 ms、单签 482.58 ms、双签 531.23 ms，不含真人等待。","你要补采什么来定位慢点？能否改用自动调用换速度？","三组限于模拟环境，不能从两组中位数相减推算某笔审批用时。按请求关联受理、待审、签批、排队、工具和终态时间。审批强度由风险策略决定，先比较班次响应、通知和资源等待。"],
+    ["历史单签原值 + 假设条件","9 次终态耗时（ms）487.92、590.50、482.58、456.63、442.48、511.15、563.30、449.20、449.85。假设每笔恰好再等 500 ms。要求从申请到终态 ≤ 1,000 ms，至少 90% 达标。随后补报第 10 条请求失败，按未达标计。","补报前达标多少笔？补报后达标率是多少？解释为什么不能拿中位数直接验收。","等价于原耗时 ≤ 500 ms，6/9 达标。失败计入分母后是 6/10=60%，低于 90%。中位数只描述分布中部。这是假设推算，不能作为真人审批时延报告。"],
+    ["现场变更 · 假设","经理改成“一秒内拿到申请号就算成功”，但合同仍写业务执行完成。团队想把两组历史实验拼在一起算产能。","你会签什么结论？设计一场可以改变结论的实验，说明什么时候停。","拒绝偷换完成定义。按同版、同一审批策略、真实流量结构和等待分布在隔离环境逐档加压。事先约定持续窗口、成功分母、截止时间、未决单与错误预算。核对下游唯一回执；超过门槛、出现积压失控或越权即停止并核查在途。"]
+  ]
+}
+]</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -248,8 +462,9 @@ function feedback(id,title,detail,warn=false){
 }
 function complete(id){
   done.add(id);
-  $('score').textContent=done.size+' / '+sections.length;
-  nav.forEach((a,i)=>{
+  const guided=nav.filter(a=>a.hash!=='#defense');
+  $('score').textContent=done.size+' / '+guided.length;
+  guided.forEach((a,i)=>{
     const finished=done.has(a.hash.slice(1));
     a.classList.toggle('done',finished);
     a.setAttribute('aria-label',a.textContent+(finished?'，已练习':''));
@@ -300,7 +515,7 @@ $('inflight').onclick=()=>{
   $('inflightResult').textContent=rate+' × '+mean+' = '+Number((rate*mean).toPrecision(10))+' 个平均在途请求。';
 };
 const pitchTimer=stopwatch('pitchTime','pitchToggle','开始口述',120);
-function pause(){timer.pause();pitchTimer.pause();}
+function pause(){timer.pause();pitchTimer.pause();oralExam.pause();}
 function showPage(){
   pause();
   const current=sections.find(s=>s.id===location.hash.slice(1))||sections[0];
@@ -773,9 +988,262 @@ $('pitchEnd').onclick=()=>{
   pitchTimer.reset();
 };
 clearSpeech();
+// Closed answers, deterministic follow-ups. No answer text goes to a model.
+const oralExam=(()=>{
+  const cases=JSON.parse($('caseFiles').textContent);
+  const clock=stopwatch('roundTime','roundTimer','开始计时',90);
+  const steps=['技术决策','追加条件','数据核算','签署意见'];
+  const axes=['技术决策','故障排查','验收依据'];
+  let active=null, entries=[], marks=null;
+  const view=id=>{
+    for(const key of ['entryPanel','oralPanel','debrief'])$(key).hidden=key!==id;
+    $('leaveRoom').hidden=id==='entryPanel';
+  };
+  function focus(id){
+    $(id).focus({preventScroll:true});
+    $(id).scrollIntoView({block:'nearest'});
+  }
+  function clear(){
+    clock.reset();
+    active=null;entries=[];marks=null;
+    $('roundForm').reset();
+    $('manualGrade').reset();
+    for(const id of ['roundText','gradeNote'])$(id).setCustomValidity('');
+    $('retryText').value='';
+    for(const id of ['answers','earlierAnswers','numbers','positions','rubrics','proofLinks',
+      'autoMark','finalMark','sealedText','roundFacts','roundQuestion','roundBar'])$(id).replaceChildren();
+    $('roomTitle').textContent='如果证据变了，你还坚持原来的决定吗？';
+    $('scored').hidden=true;
+    $('manualGrade').hidden=false;
+    view('entryPanel');
+  }
+  function leave(){
+    if((entries.length||$('roundText').value||$('numbers').querySelector('input:valid'))&&
+      !confirm('离开将清空本题的原答和评分。需要留存时，请先取消并下载。确定换题？'))return;
+    clear();
+    focus('roomTitle');
+  }
+  $('leaveRoom').onclick=$('another').onclick=leave;
+  for(const item of cases){
+    const b=button('',()=>{
+      active=item;
+      $('roomTitle').textContent=item.title;
+      view('oralPanel');
+      present();
+    });
+    b.dataset.room=item.key;
+    b.append(node('span',item.name,'tag'),node('strong',item.title),node('small',item.intro));
+    $('rooms').append(b);
+  }
+  function question(i){
+    const extra=i===1?active.positions[entries[0].pick][1]:'';
+    return extra+active.rounds[i][2];
+  }
+  function renderEntry(record,i,review){
+    const [label,facts,,reference]=active.rounds[i];
+    const box=node('article',undefined,'memo');
+    box.append(node('strong',(i+1)+'　'+steps[i]+' · '+(record.sec?record.sec+' 秒':'未计时或未满 1 秒')),
+      node('p',label+'　'+facts,'hint'),node('p',question(i)),node('blockquote',record.text,'reply'));
+    if(record.choice)box.append(node('p','我的选择　'+record.choice));
+    if(record.values)box.append(node('p','我的计算　'+record.values.join(' / ')));
+    if(review){
+      const more=node('details');
+      more.append(node('summary','查看本问复盘'),node('p',reference));
+      box.append(more);
+    }
+    return box;
+  }
+  function present(){
+    const i=entries.length;
+    const [label,facts]=active.rounds[i];
+    clock.reset();
+    $('roundBar').replaceChildren(...steps.map((title,index)=>{
+      const li=node('li',title,index<i?'past':'');
+      if(index===i)li.setAttribute('aria-current','step');
+      return li;
+    }));
+    $('roundNo').textContent='第 '+(i+1)+' / 4 问　'+active.name;
+    $('roundLabel').textContent=label;
+    $('roundFacts').textContent=facts;
+    $('roundQuestion').textContent=question(i);
+    $('previous').hidden=!i;
+    $('previous').open=false;
+    $('earlierAnswers').replaceChildren(...entries.map((r,j)=>renderEntry(r,j,false)));
+    $('roundForm').reset();
+    $('roundForm').hidden=false;
+    $('positionPanel').hidden=true;
+    $('positions').replaceChildren();
+    $('sealedText').replaceChildren();
+    $('numberPanel').hidden=i!==2;
+    $('numbers').replaceChildren();
+    if(i===2)for(const [label] of active.numbers){
+      const field=node('label',label),input=node('input');
+      input.type='number';input.required=true;input.step='any';input.inputMode='decimal';
+      field.append(input);
+      $('numbers').append(field);
+    }
+    focus('roundPrompt');
+  }
+  $('skipMath').onchange=()=>{
+    for(const n of $('numbers').querySelectorAll('input'))n.disabled=$('skipMath').checked;
+  };
+  function requireText(id){
+    const field=$(id);
+    field.setCustomValidity(field.value.trim()?'':'请用自己的话写下判断或疑问。');
+    return field.reportValidity();
+  }
+  for(const id of ['roundText','gradeNote'])$(id).oninput=()=>$(id).setCustomValidity('');
+  $('roundForm').onsubmit=e=>{
+    e.preventDefault();
+    if(!active||$('roundForm').hidden||!requireText('roundText'))return;
+    const i=entries.length;
+    const record={text:$('roundText').value.trim(),sec:clock.seconds()};
+    if(i===2)record.values=Array.from($('numbers').querySelectorAll('input'),n=>n.disabled?'未作答':n.valueAsNumber);
+    entries.push(record);
+    clock.pause();
+    $('roundTimer').disabled=true;
+    if(i===1||i===2){present();return;}
+    $('roundForm').hidden=true;
+    const options=i===0?active.positions.map(p=>p[0]):active.actions;
+    $('positionTitle').textContent=i===0?'原答已锁定。按你的主要主张选择追问方向。':'原答已锁定。请选你愿意签署的处置意见。';
+    $('sealedText').textContent=record.text;
+    $('positionPanel').hidden=false;
+    $('positions').replaceChildren(...options.map((choice,pick)=>button(choice,()=>{
+      if(entries.at(-1)!==record||record.pick!==undefined)return;
+      record.pick=pick;record.choice=choice;
+      if(i===0)present();else review();
+    })));
+    focus('positionPanel');
+  };
+  function checks(){
+    const last=entries[3].pick;
+    return {
+      validAction:last===active.best,
+      stop:active.unsafe.includes(last),
+      math:active.numbers.map(([,answer],i)=>answer===entries[2].values[i])
+    };
+  }
+  function review(){
+    view('debrief');
+    const auto=checks(),summary=$('autoMark');
+    summary.replaceChildren(node('strong','四问已交 · 先看能直接核对的部分'));
+    active.numbers.forEach(([name,answer],i)=>{
+      const result=name+'　'+entries[2].values[i]+'　'+(auto.math[i]?'计算一致':'应为 '+answer);
+      summary.append(node('p',result,'readout'+(auto.math[i]?'':' miss')));
+    });
+    const label=auto.stop?'触及红线':auto.validAction?'处置成立':'处置需调整';
+    summary.append(node('p',label+'　'+active.actions[active.best],'readout'+(auto.validAction?'':' miss')));
+    $('answers').replaceChildren(...entries.map((r,i)=>renderEntry(r,i,true)));
+    const link=node('a','回到运营商实验，核对原始口径 ↗');
+    link.href='telecom-cases.html#'+active.page;
+    link.target='_blank';link.rel='noopener noreferrer';
+    $('proofLinks').replaceChildren(node('strong','回仓库核对'),
+      node('p','在 server/src/main/java/io/cloudweave 下搜索类与方法。','hint'),
+      ...active.java.map(path=>node('p',path,'num')),
+      node('p','docs/verification 下的记录','hint'),
+      node('p',active.sources.map(name=>name+'.json').join('、'),'num'),link);
+    $('rubrics').replaceChildren(...axes.map((name,i)=>{
+      const box=node('div',undefined,'gradeItem'),select=node('select'),label=node('label',name);
+      select.required=true;
+      select.add(new Option('按原答选择',''));
+      ['缺失或关键判断错误','方向正确，关键依据或动作缺失','证据与取舍齐全，能执行并复验'].forEach(
+        (t,n)=>select.add(new Option(n+' 分 · '+t,n)));
+      select.className='axisPoints';
+      label.append(select);
+      const cite=node('label','原答依据'),source=node('select');
+      source.className='citeQuestion';
+      source.add(new Option('选择最能支撑评分的一问',''));
+      steps.forEach((step,n)=>source.add(new Option('第 '+(n+1)+' 问 · '+step,n+1)));
+      cite.append(source);
+      const quote=node('textarea'),original=node('blockquote',undefined,'reply');
+      quote.className='gradeQuote';quote.rows=2;quote.maxLength=1200;
+      quote.placeholder='从上方原答中摘录关键句';
+      quote.setAttribute('aria-label',name+'原答摘录');
+      function sync(){
+        cite.hidden=select.value===''||select.value==='0';
+        source.required=!cite.hidden;
+        original.hidden=cite.hidden||!source.value;
+        original.textContent=original.hidden?'':entries[Number(source.value)-1].text;
+        quote.hidden=original.hidden||select.value!=='2';
+        quote.required=!quote.hidden;
+        quote.setCustomValidity('');
+      }
+      select.onchange=sync;
+      source.onchange=()=>{quote.value='';sync();};
+      quote.oninput=()=>quote.setCustomValidity('');
+      sync();
+      box.append(node('p',active.rubric[i]),label,cite,original,quote);
+      return box;
+    }));
+    $('breach').value=auto.stop?'yes':'';
+    $('breach').disabled=auto.stop;
+    focus('roomTitle');
+  }
+  $('manualGrade').onsubmit=e=>{
+    e.preventDefault();
+    if(marks||!requireText('gradeNote'))return;
+    const auto=checks();
+    const critical=auto.stop||$('breach').value==='yes';
+    const points=[],cites=[];
+    for(const item of $('rubrics').children){
+      const score=Number(item.querySelector('.axisPoints').value);
+      const n=Number(item.querySelector('.citeQuestion').value);
+      const field=item.querySelector('.gradeQuote'),quote=field.value.trim();
+      if(score===2&&(!quote||!entries[n-1].text.includes(quote))){
+        field.setCustomValidity('请从所选问题的原答里摘录，复盘意见不计入原答。');
+        field.reportValidity();return;
+      }
+      points.push(score);
+      cites.push(!score?'未给分':'第 '+n+' 问'+(score===2?'「'+quote+'」':''));
+    }
+    if(!auto.validAction)points[0]=Math.min(points[0],1);
+    if(!auto.math.every(Boolean))points[2]=Math.min(points[2],1);
+    if(critical)points[2]=0;
+    const total=points.reduce((n,p)=>n+p,0);
+    const focusAreas=axes.flatMap((k,i)=>points[i]===2?[]:[k+'　'+active.rubric[i]]);
+    const status=critical?'触及红线，须重练':total===6?'本题讲清 · 请换题验证':'有缺口，先补答';
+    const title=$('grader').value+'　'+total+'/6　'+status;
+    const details=axes.map((k,i)=>k+' '+points[i]+'/2').join('　');
+    marks={title,details,reason:$('gradeNote').value.trim(),critical,
+      citations:cites.map((t,i)=>axes[i]+'依据　'+t)};
+    $('manualGrade').hidden=true;
+    $('scored').hidden=false;
+    const box=$('finalMark');
+    box.classList.toggle('warn',total<6);
+    box.replaceChildren(node('strong',title),node('p',details),node('p','原答依据　'+marks.reason));
+    box.append(...marks.citations.map(t=>node('p',t,'hint')));
+    if(critical)box.append(node('p','红线优先，验收依据计 0 分。先明确停止条件，再谈如何恢复。'));
+    if(focusAreas.length)box.append(...focusAreas.map(t=>node('p',t)));
+    else box.append(node('p','再换一个约束，指出哪条观察会让你撤回结论。'));
+    $('lastProbe').textContent='面试官再问　'+active.probe;
+    box.scrollIntoView({block:'nearest'});
+  };
+  function download(){
+    const lines=['CloudWeave · 运营商模拟面试',active.title,'合成实训，仅用于复盘。'];
+    entries.forEach((entry,i)=>{
+      lines.push('',(i+1)+'　'+steps[i],...active.rounds[i].slice(0,2),question(i),'原答　'+entry.text);
+      if(entry.choice)lines.push('选择　'+entry.choice);
+      if(entry.values)active.numbers.forEach(([k],j)=>lines.push(k+'　'+entry.values[j]));
+    });
+    if(marks){
+      lines.push('',marks.title,marks.details,...marks.citations,'评分依据　'+marks.reason,'再问　'+active.probe,'补答　'+($('retryText').value.trim()||'未补答'),
+        '',...active.rounds.map((r,i)=>'复盘 '+(i+1)+'　'+r[3]),
+        '核对　'+active.sources.map(n=>n+'.json').join('、'));
+    }
+    const a=node('a');
+    a.download='CloudWeave-'+active.key+(marks?'-review':'-answers')+'.txt';
+    a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\n')],{type:'text/plain;charset=utf-8'}));
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  $('downloadRaw').onclick=$('saveReview').onclick=download;
+  return {pause:clock.pause,clear};
+})();
+
 showPage();
 addEventListener('pagehide',()=>{
   pause();
+  oralExam.clear();
   $('oral').value='';
   $('speechForm').reset();
   $('budget').reset();

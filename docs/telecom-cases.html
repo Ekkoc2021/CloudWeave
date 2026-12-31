@@ -325,6 +325,7 @@ POST /v1/workflow-runs/{flowId}/decisions</pre></details>
 <div class="jump"><a href="../server/src/main/java/io/cloudweave/tool/HttpAttempt.java">故障分类</a><a href="../scripts/http_boundary_probe.py">本机复现</a><a href="../scripts/transport_audit.py">三方对账</a><a href="verification/transport-controls.json">等长窗口</a><a href="verification/transport-saturation.json">最终原始记录</a><a href="verification/transport-review.txt">自测与审查</a><a href="#interview">试讲故障复盘</a></div>
 </section>
 <section id="interview"><div class="eyebrow">05　/　面试练习</div><h2>只讲一件事，直到面试官相信你的选择</h2>
+<p><a href="interview.html#defense">先不看答法，进入四轮盲答 →</a>　选一项决策，随着条件变化修正判断，再拿原答和项目数据核对。</p>
 <p>先选一个你实际复现过的场景。把页面滚到证据之前，试着自己讲。可以直接说明这是用合成数据完成的技术验证。没接过生产系统就不要声称处理过真实故障、节省过客服人力或降低了投诉率。</p>
 <details open><summary>开场两分钟 · 先把三个场景讲成一个项目</summary>
 <p>“我做的是给多条业务线用的 Agent 配置平台和评测中心。业务线保留自己的前端，后台按发布版本调接口。为了验证这套设计，我用合成数据做了一组催修演练。客户问几点能修好，背后其实有三份不同的事实。工单能说明派修进度，合同能说明目标时限，网管和值班人员才能确认实际恢复情况。把这三件事混在一起，助手就可能拿一句真话作出错误承诺。</p>

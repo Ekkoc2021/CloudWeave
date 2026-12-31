@@ -322,7 +322,7 @@ function review(){
   });
   summary();
   const next=variant?'A 卷':'B 卷';
-  const help=el('a','回到面试实训 ↗');help.href='interview.html#mock';help.target='_blank';help.rel='noopener';
+  const help=el('a','换一个业务场景，练四轮盲答 ↗');help.href='interview.html#defense';help.target='_blank';help.rel='noopener';
   $('buttons').append(button('下载本次记录',download,'go'),button('切换到 '+next,()=>{
     location.hash=route+(variant?'':'/B');
   }),button('清除本卷并重练',()=>{

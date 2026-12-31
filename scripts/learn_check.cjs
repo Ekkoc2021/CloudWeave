@@ -120,13 +120,13 @@ async function checkDestinations(browser){
         await open(await portal.locator('#branch a').getAttribute('href'));
       }
     }
-    assert.deepEqual(extensions,[13,16,24,29,32,44]);
+    assert.deepEqual(extensions,[13,16,24,29,32,44,45]);
     for(const n of scenarios){
       await reader.goto(new URL('evaluation-scenarios.html#'+n,url).href);
       await reader.locator('#case'+n).waitFor({state:'visible'});
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS 3 start points, 45 rendered destinations, 6 follow-ups, 9 active scenarios and legacy bookmarks');
+    console.log('PASS 3 start points, 45 rendered destinations, 7 follow-ups, 9 active scenarios and legacy bookmarks');
   }finally{await context.close();}
 }
 async function verify(browser){
