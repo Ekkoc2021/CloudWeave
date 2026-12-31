@@ -13,6 +13,8 @@ message Call {
   string xid = 5;
   bytes body = 6;
   bytes signature = 7;
+  // W3C v00 parent. Covered by the same signature as the action and the body.
+  string traceparent = 8;
 }
 message Reply {
   int32 status = 1;
@@ -31,6 +33,7 @@ service Runs {
   rpc Pending(Call) returns (Reply);
   rpc Eligible(Call) returns (Reply);
   rpc Evaluate(Call) returns (Reply);
+  rpc Capture(Call) returns (Reply);
 }
 service Models {
   rpc Resolve(Call) returns (Reply);

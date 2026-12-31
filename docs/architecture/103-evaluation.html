@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>103 · 评测中心怎样回采运行证据 | CloudWeave</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:clamp(10px,2vw,28px);background:#eff4f7;color:#19374b;font:16px/1.76 system-ui,"Microsoft YaHei",sans-serif}
+header,section{background:white;border-radius:18px;margin-bottom:16px;padding:clamp(16px,3vw,30px)}
+header{background:linear-gradient(120deg,#112f43,#095857);color:white}header small{color:#9ee5de;letter-spacing:2px}
+h1,h2,h3,p{margin:0 0 .7em}h1{font-size:clamp(24px,4vw,36px);line-height:1.4}h2{font-size:clamp(20px,2.5vw,25px)}h3,summary,a{color:#006c65}
+h3{font-size:17px}ul,ol{padding-left:1.4em}li{padding:3px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px}
+article,aside{border-radius:14px;padding:15px;background:#eef7f7}article p{margin:0}aside{margin-top:16px;background:#fff3df;border-left:4px solid #a15922}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center;margin-bottom:16px}.flow b{color:#00766b;font-size:24px}.flow article:nth-of-type(2){background:#d9f3ed}
+.wide{overflow:auto}table{border-collapse:collapse;min-width:660px;width:100%;text-align:left}th,td{padding:11px;border-bottom:1px solid #d4e1e8;vertical-align:top}th{background:#edf6f7}td:first-child{font-weight:600;width:22%}
+code,pre{font:14px/1.7 Consolas,monospace}code{background:#edf3f5;padding:3px;border-radius:4px;overflow-wrap:anywhere}
+pre{color:#ddfff8;background:#112f43;padding:15px;border-radius:12px;overflow:auto}summary{font-weight:600;cursor:pointer}details{border-top:1px solid #d7e5eb;padding:12px 0}details p{margin:10px 0 0}
+@media(max-width:750px){.flow{grid-template-columns:1fr;gap:2px}.flow b{justify-self:center;transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<header>
+<small>CLOUDWEAVE　/　103　/　EVALUATION</small>
+<h1>评测中心怎么知道助手调用了哪些工具？</h1>
+<p>客服提问“专线中断，先查告警再定位”。回答说已经查过，评测还要核对实际返回的工具名、技能、知识来源、耗时和费用。这里把这一步叫作回采。先理解一条题目，再看整批如何评分。</p>
+</header>
+<section>
+<h2>01　跟着一道在线评测题走</h2>
+<div class="flow" role="group" aria-label="Evaluation 提交任务，Runtime 执行并回传摘要，Evaluation 按权限解析知识来源">
+<article><h3>① Evaluation</h3><p>EvalPump 锁定批次，取出当前题号和已保存的目标运行号。回放题单走另一条路径。</p></article>
+<b aria-hidden="true">→</b>
+<article><h3>② Runtime</h3><p>Runs.Capture 验签、复核身份和运行权限，检查任务绑定，返回最小证据和用量。</p></article>
+<b aria-hidden="true">→</b>
+<article><h3>③ Evaluation → Knowledge</h3><p>按来源 UUID 再核文档权限，在内存里评分。长期摘要保留结论、来源标识和计数。</p></article>
+</div>
+<p>运行未结束时进入下一轮轮询。需要模型裁判时，先比较目标费用和剩余预算。目标费用小于余额才允许发起裁判。裁判完成后分别取两份摘要，合并 Token 和费用。目标运行的耗时单独保留，避免把裁判耗时算到被测助手头上。</p>
+<aside>本地旧装配和七服务使用相同的 <code>AssessmentEvidence</code> 接口。旧装配直接注入 RuntimeEvidence，七服务的 EvaluationRuns 使用 Dubbo。远端异常沿原评测失败路径处理，禁止自动切到本地读库。</aside>
+</section>
+<section>
+<h2>02　为什么单凭运行号拿不到数据</h2>
+<ol>
+<li><b>核对服务。</b> Dubbo 新增 <code>Runs.Capture</code>，沿用签名动作 <code>runtime.capture</code>，只接受 Evaluation。签名覆盖请求与追踪头。调用方无法提供事件过滤条件或表名。</li>
+<li><b>核对人。</b> 接收方用 Subject 重新解析身份，要求管理权限并拒绝委托身份。<code>RunStore.require</code> 复核运行归属、授权、来源和发布版本。读取未终结的运行会得到冲突。</li>
+<li><b>核对题。</b> 同时匹配项目、授权客户端、用户、运行号、评测标记和内部幂等键。目标题用 <code>ev:批次UUID:从零开始的题号</code>，裁判用 <code>ej:批次UUID:题号</code>。遗忘、用途错配或归属不符时拒绝返回。数据库按运行标识和内部键绑定，不再由调用者自由拼接条件。</li>
+<li><b>限制投影。</b> Runtime 在一个 SQL 快照内按序号聚合指定事件、耗时和同项目费用。工具重复调用保留顺序和次数。裁判不返回任何事件信号。来源 UUID 还要经过 Knowledge 的实时读取授权。</li>
+</ol>
+<div class="wide"><table>
+<thead><tr><th>返回字段</th><th>从哪里得到</th><th>明确排除</th></tr></thead>
+<tbody>
+<tr><td>tools、skills</td><td>studio.tool.name 与 studio.prepare.skills</td><td>工具实参、返回正文、技能提示词。仅有工具返回事件还不能证明外部业务成功。</td></tr>
+<tr><td>sources</td><td>studio.evidence.ids，按出现顺序展开</td><td>文档原文、引用片段和个人记忆。来源变得不可读时不继续打分。</td></tr>
+<tr><td>latencyMs</td><td>运行结束减去创建的毫秒数，最低为零</td><td>不能直接当作纯模型推理耗时。内含排队、检索和工具执行等时间。</td></tr>
+<tr><td>tokens、costNano</td><td>按项目和运行号将账本输入输出 Token、费用分别汇总</td><td>其他项目费用、价格明细、请求内容、模型思考过程。</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2>03　哪些权限已经能撤</h2>
+<div class="grid">
+<article><h3>事件读取已收口</h3><p><code>EvalCapture</code> 不再持有 JdbcTemplate，也不查询 cw_event、cw_run、cw_usage。权限清单把 Evaluation 对 cw_event 的 SI 收为 I。取消操作仍由同一事务写取消事件。</p></article>
+<article><h3>仍有共享事务</h3><p>RunStore.require 和 cancel 仍由共享组件执行。ProbeService 在项目级准入锁下核对运行中的研判数。单独远程逐条查询可能放大锁等待并破坏计数一致性。</p></article>
+<article><h3>账单边界</h3><p>SelectionSnapshots 还需批量核对多模型费率、修订和结算依据，Runtime 聚合也读现有账本。后续可由计费方提供批量快照接口。不能据此宣称跨域 SQL 已清零。</p></article>
+</div>
+<aside>先发布支持新方法的 Runtime，再更新 Evaluation，验证在线评测、取消和回归门禁后再收权限。既有库不会因修改 access.tsv 自动变化。若回退到旧版 Evaluation，须按变更流程先恢复旧权限并复核。现有演练库在这轮独立验证中保持不变。</aside>
+</section>
+<section>
+<h2>04　怎样复核这个改动</h2>
+<pre>mvn -pl services/evaluation,services/runtime -am test
+mvn -f server/pom.xml "-Dtest=RuntimeEvidenceTest,EvalCaptureTest,EvalEngineTest,EvalInputsTest,EvalReportsTest,EvalTrendsTest" test
+mvn -f server/pom.xml "-Dtest=RuntimeEvidenceDatabaseTest" test</pre>
+<ul>
+<li>离线 JDK 21 隔离构建通过。微服务依赖链 17 项通过，另有 5 项 Online 与预留服务的环境用例跳过。新增 CaptureRequestTest 检查调用方、撤权、参数和 6 个返回字段。旧装配上述 6 个测试类共 45 项通过，涵盖重复工具、用量汇总、权限回收及摘要脱敏。</li>
+<li>PostgreSQL 15 在独立临时实例实测 RuntimeEvidenceDatabaseTest 通过 1 项。测试故意让 RunStore 模拟放行，单独验证 SQL 仍会拒绝 10 种不匹配情况。包含错误批次、题号、用途、运行、项目、客户端、用户，以及非评测、进行中、已遗忘。</li>
+<li>合成费用 90 和 5，混入其他项目 10,000，实际只得到 95。Token 为 36，耗时 227 毫秒由固定时间戳构造。逆序插入的工具按序返回 lookup、resolve。这些都是功能断言。临时实例已停止并清理。</li>
+<li>数据库测试需要显式提供 <code>CW_EVIDENCE_TEST_PORT</code> 和 <code>CW_EVIDENCE_TEST_PASSWORD</code>，只连本机专用账户 cw_evidence_test 的 postgres 库。表位于 pg_temp，结束回滚。未指定端口时跳过。启动器与报告脚本 19 项通过，授权清单核对 218 个 HTTP 资源、23 个任务、82 张表。</li>
+</ul>
+<p>独立测试没有替代七服务联调。实际验收时发起带工具的在线评测，记录目标、裁判和题号，核对 <code>runtime.capture</code> 成功次数和费用，再取消另一批任务并检查事件。上线前用实际数据库角色复核禁止直接读事件。定位方式见<a href="107-observability.html">可观测性实训</a>。</p>
+</section>
+<section>
+<h2>05　面试追问</h2>
+<details><summary>为什么不把事件表整行发给评分器？</summary><p>评分需要工具标识、技能标识和来源 ID。整行事件会扩大数据暴露范围，也把评分代码绑定到执行日志格式。由 Runtime 提供固定摘要，裁判只能获得必要输入。回采接口还能独立测试字段范围。</p></details>
+<details><summary>为何先查 RunStore 再做精确 SQL，算不算重复？</summary><p>前者复用运行读取权限和动态授权，后者限制只可回采这一题的目标或裁判，聚合时还要排除遗忘和未终态。两层分别处理访问资格与业务归属。动态撤权还需在重新读取来源时复核。</p></details>
+<details><summary>为什么不把剩余关联查询一律换成远程调用？</summary><p>先列一致性要求。项目限额需要并发下可核对的占位与释放，多模型选型需要同一统计口径的批量快照。下一步应先设计归属、幂等与失败恢复，再迁移对应读写授权。</p></details>
+</section>
+</body></html>

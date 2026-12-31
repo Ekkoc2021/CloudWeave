@@ -24,7 +24,7 @@ from threading import Lock
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parents[1]
-JAVA = SCRIPTS.parent / "server/src/main/java/io/cloudweave/evaluation"
+JAVA = SCRIPTS.parent / "services/evaluation/src/business/java/io/cloudweave/evaluation"
 sys.path.insert(0, str(SCRIPTS))
 from evaluation_check import local_environment
 

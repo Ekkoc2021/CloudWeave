@@ -9,7 +9,7 @@ import io.cloudweave.transport.*;
 import org.springframework.stereotype.Component;
 
 @Component
-public class RuntimeBoundary implements Worker.Boundary {
+public class RuntimeBoundary implements Worker.Boundary, RunStore.ReleaseReader {
     @org.apache.dubbo.config.annotation.DubboReference(protocol = "tri", scope = "remote",
             cluster = "failfast", check = false, retries = 0, timeout = 9000, url = "${cw.rpc.studio:}")
     private io.cloudweave.domain.v1.Releases releasesStub;
@@ -33,7 +33,12 @@ public class RuntimeBoundary implements Worker.Boundary {
 
     @Override
     public Catalog.Published release(Actor actor, Run run) {
-        var data = new Messages.Version(Subject.of(actor), run.agentKey(), run.releaseId());
+        return fetch(actor, run.agentKey(), run.releaseId(), false);
+    }
+
+    @Override
+    public Catalog.Published fetch(Actor actor, String key, java.util.UUID id, boolean admission) {
+        var data = new Messages.Version(Subject.of(actor), key, id, admission);
         return channel.read(releasesStub.version(channel.request("studio.version", data)), Catalog.Published.class);
     }
 

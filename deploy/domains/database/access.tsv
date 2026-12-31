@@ -50,7 +50,7 @@ cw_quota_second	model	-	SIU	SIUD	SIUD	SIU	-	S	V18 计量触发器
 cw_usage	model	-	S	SIU	SIU	SIU	-	S	InferenceMeter 与读账
 cw_admission	runtime	-	SIU(lease_until)	S	SIU	SIU(lease_until)	-	S	Admission.search/release；QuotaWindows
 cw_conversation	runtime	-	SI	-	SI	-	-	-	RunStore.assess
-cw_event	runtime	-	SI	S	SID	-	-	SI	评测取消与试题准入事件
+cw_event	runtime	-	SI	S	SID	-	-	I	评测取消仍需事务内追加事件。回采仅经 Runtime 的任务证据接口
 cw_flow	runtime	-	S	S	SIU	S	S	S	流程可见性和工具回查
 cw_flow_effect	runtime	-	-	-	SIU	-	-	-	FlowStore
 cw_flow_point	runtime	-	-	-	SIU	-	-	-	FlowStore

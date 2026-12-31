@@ -15,7 +15,12 @@ public class ReleasesEndpoint {
             @Override
             public Reply version(Call request) {
                 return channel.serve(request, "studio.version", Set.of("runtime"), Messages.Version.class,
-                        v -> catalog.version(v.subject().resolve(identities), v.key(), v.release()));
+                        v -> {
+                            var actor = v.subject().resolve(identities);
+                            return v.admission()
+                                    ? catalog.availableVersion(actor, v.key(), v.release())
+                                    : catalog.version(actor, v.key(), v.release());
+                        });
             }
         });
     }

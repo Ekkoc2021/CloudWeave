@@ -156,7 +156,8 @@ class EvalPump {
             return;
         }
         boolean graded = j.judgeKey() != null && target.status().equals("completed");
-        if (graded && judge == null && !capture.budgetUsed(target.runId(), left)) {
+        var targetEvidence = capture.summary(a, j.id(), j.done(), target, false);
+        if (graded && judge == null && targetEvidence.costNano() < left) {
             var prompt = capture.prompt(q, target, suite.policy().rubric());
             var r =
                     runs.evaluate(
@@ -170,7 +171,8 @@ class EvalPump {
             store.waitFor(j.id(), target.runId(), r.runId());
             return;
         }
-        Trace trace = capture.trace(a, q, target, judge);
+        var judgeEvidence = judge == null ? null : capture.summary(a, j.id(), j.done(), judge, true);
+        Trace trace = capture.trace(a, q, target, targetEvidence, judgeEvidence);
         var metrics = new ArrayList<>(engine.evaluate(q, trace));
         if (j.judgeKey() != null) {
             boolean split = suite.policy().rubric() != null;

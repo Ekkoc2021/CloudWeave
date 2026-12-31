@@ -10,7 +10,8 @@ import java.util.Set;
 @Configuration(proxyBeanMethods = false)
 public class RunsEndpoint {
     @Bean
-    ServiceBean<Runs> runtimeRpc(ApplicationContext context, Channel channel, RunStore store, io.cloudweave.identity.Identities identities,
+    ServiceBean<Runs> runtimeRpc(ApplicationContext context, Channel channel, RunStore store,
+            AssessmentEvidence evidence, io.cloudweave.identity.Identities identities,
             io.cloudweave.workflow.Workflows flows, io.cloudweave.identity.DutyDirectory duty) {
         return DomainApplication.expose(context, Runs.class, new DubboRunsTriple.RunsImplBase() {
             @Override
@@ -31,6 +32,12 @@ public class RunsEndpoint {
                 return channel.serve(request, "runtime.evaluate", Set.of("evaluation"), Messages.Evaluate.class,
                         v -> store.evaluate(v.subject().resolve(identities), v.key(), v.release(), v.job(),
                                 v.position(), v.input(), v.judge()));
+            }
+
+            @Override
+            public Reply capture(Call request) {
+                return channel.serve(request, CaptureRequest.ACTION, Set.of("evaluation"), CaptureRequest.class,
+                        query -> query.resolve(identities, evidence));
             }
         });
     }

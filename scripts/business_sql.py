@@ -11,7 +11,7 @@ def query(text, values):
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    source = (root/"server/src/main/java/io/cloudweave/knowledge/CandidateStore.java").read_text("utf8")
+    source = (root/"cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/CandidateStore.java").read_text("utf8")
     old, new = re.findall(r'"""(.*?)"""', source, re.S)
     if "--rank-all" in sys.argv:
         new = """

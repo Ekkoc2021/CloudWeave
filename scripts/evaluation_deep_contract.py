@@ -12,7 +12,7 @@ from uuid import UUID
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = ROOT / "docs/evaluation-deep.openapi.json"
-JAVA = ROOT / "server/src/main/java/io/cloudweave/evaluation"
+JAVA = ROOT / "services/evaluation/src/business/java/io/cloudweave/evaluation"
 MEDIA = "application/json"
 REF = "#/components/schemas/"
 
@@ -29,7 +29,12 @@ def unique(pairs):
 
 
 def source(name):
-    return (JAVA / f"{name}.java").read_text(encoding="utf-8-sig")
+    candidates = [JAVA / f"{name}.java"] + list((ROOT / "cloudweave-common").glob(
+        f"*/src/main/java/io/cloudweave/evaluation/{name}.java"))
+    files = [source for source in candidates if source.is_file()]
+    if len(files) != 1:
+        raise ValueError(f"Expected one owner of {name}.java")
+    return files[0].read_text(encoding="utf-8-sig")
 
 
 def record_fields(name):

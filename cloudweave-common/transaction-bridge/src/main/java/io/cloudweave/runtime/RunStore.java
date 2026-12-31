@@ -75,7 +75,7 @@ public class RunStore {
     }
 
     public ApiOutput.View output(Actor actor, Run run) {
-        return catalog.version(actor, run.agentKey(), run.releaseId())
+        return release(actor, run.agentKey(), run.releaseId(), false)
                 .spec()
                 .outputPolicy()
                 .forCaller(actor);
@@ -230,7 +230,7 @@ public class RunStore {
         if (!old.isEmpty()) return require(a, old.getFirst().runId());
 
         // Replays still require read access, but do not need the model to remain enabled.
-        var published = catalog.availableVersion(a, key, release);
+        var published = release(a, key, release, true);
         guard.check(a, input.message(), input.inputs());
         UUID trial = null;
         if (release == null) {
@@ -238,7 +238,7 @@ public class RunStore {
             if (route != null) {
                 trial = route.trial();
                 if (!route.release().equals(published.id()))
-                    published = catalog.availableVersion(a, key, route.release());
+                    published = release(a, key, route.release(), true);
             }
         }
         var purpose = Run.Purpose.resolve(idem);
@@ -358,18 +358,24 @@ and case when flow_id is null then true else cw_flow_visible(flow_id) end
 
     private record Batch(String agent, UUID release, Page page) {}
 
-    // The project, owner, source dependencies and pinned release share a snapshot.
-    // The mutable ACLs still go through Catalog after the query releases its JDBC connection.
-    private static final String VISIBLE_RELEASE =
-            "(select * from cw_run where "
-                    + VISIBLE
-                    + """
-) r join cw_agent a on a.project=r.project and a.agent_key=r.agent_key
- and (a.active_id is not null or r.idem_key like 'ev:%')
-join cw_release v on v.id=r.release_id and v.project=r.project and v.agent_key=r.agent_key
-""";
+    private record Authorized<T>(String agent, UUID release, T value) {}
 
-    private record Authorized<T>(String agent, UUID release, String spec, T value) {}
+    // A runtime read has no access to the Studio release body until ownership was checked.
+    public interface ReleaseReader {
+        Catalog.Published fetch(Actor actor, String key, UUID id, boolean admission);
+    }
+
+    private ReleaseReader releaseReader;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void releases(ReleaseReader reader) {
+        this.releaseReader = reader;
+    }
+
+    private Catalog.Published release(Actor actor, String key, UUID id, boolean admission) {
+        if (releaseReader != null) return releaseReader.fetch(actor, key, id, admission);
+        return admission ? catalog.availableVersion(actor, key, id) : catalog.version(actor, key, id);
+    }
 
     private <T> T read(
             Actor a, String select, UUID id, org.springframework.jdbc.core.RowMapper<T> map) {
@@ -377,15 +383,13 @@ join cw_release v on v.id=r.release_id and v.project=r.project and v.agent_key=r
         var result =
                 db
                         .query(
-                                "select r.agent_key,r.release_id,v.spec,"
+                                "select r.agent_key,r.release_id,"
                                         + select
-                                        + " from "
-                                        + VISIBLE_RELEASE,
+                                        + " from (select * from cw_run where " + VISIBLE + ") r",
                                 (rs, i) ->
                                         new Authorized<>(
                                                 rs.getString(1),
                                                 rs.getObject(2, UUID.class),
-                                                rs.getString(3),
                                                 map.mapRow(rs, i)),
                                 id,
                                 a.project(),
@@ -394,7 +398,7 @@ join cw_release v on v.id=r.release_id and v.project=r.project and v.agent_key=r
                         .stream()
                         .findFirst()
                         .orElseThrow(Fault::missing);
-        catalog.checkSnapshot(a, result.agent(), result.release(), result.spec());
+        release(a, result.agent(), result.release(), false);
         return result.value();
     }
 
@@ -450,7 +454,7 @@ join cw_release v on v.id=r.release_id and v.project=r.project and v.agent_key=r
                         a.project(),
                         a.client(),
                         a.user());
-        var spec = catalog.version(a, batch.agent(), batch.release()).spec();
+        var spec = release(a, batch.agent(), batch.release(), false).spec();
         var view = spec.outputPolicy().forCaller(a);
         if (view.reasoning() == ApiOutput.Delivery.STREAM) {
             var events = batch.page().events();
