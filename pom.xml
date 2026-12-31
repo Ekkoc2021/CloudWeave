@@ -23,7 +23,9 @@
         <module>contracts/domain-api</module>
         <module>cloudweave-common/core</module>
         <module>contracts/business-types</module>
-        <module>services/business-kernel</module>
+        <module>cloudweave-common/transaction-bridge</module>
+        <module>cloudweave-common/release-gate</module>
+        <module>cloudweave-common/execution-plans</module>
         <module>services/domain-boot</module>
         <module>services/reservation</module>
         <module>services/iam</module>

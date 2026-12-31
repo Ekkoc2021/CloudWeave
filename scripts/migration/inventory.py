@@ -112,7 +112,7 @@ def mapped_path(raw, constants):
 
 def load_java(root, inventory):
     base = root / JAVA
-    sources = [base, root / "cloudweave-common/core/src/main/java/io/cloudweave",
+    sources = [base, *sorted(root.glob("cloudweave-common/*/src/main/java/io/cloudweave")),
                root / "contracts/business-types/src/main/java/io/cloudweave"]
     sources += sorted(root.glob("services/*/src/business/java/io/cloudweave"))
     files = {}

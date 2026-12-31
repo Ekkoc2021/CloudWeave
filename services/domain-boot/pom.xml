@@ -12,7 +12,7 @@
     <dependencies>
         <dependency>
             <groupId>io.cloudweave</groupId>
-            <artifactId>business-kernel</artifactId>
+            <artifactId>transaction-bridge</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
