@@ -1,5 +1,32 @@
 # 在独立环境复验 CloudWeave
 
+## 第 111 阶段的复核顺序
+
+[实操和验收地图](../../docs/architecture/111-verification.html) · [技术边界](../../docs/architecture/100-boundaries.html) · [脱敏证据](../../docs/verification/111/)
+
+在仓库根目录运行以下命令。第一条核对已记录的结果。第二条对比当前代码和授权与已审查清单，第三条需要先完成七服务打包。第四条按完全独立的目标检查，目前预期返回非零。
+
+~~~powershell
+python -B scripts/acceptance/evidence111.py
+python -B scripts/migration/isolation.py
+python -B scripts/migration/artifacts.py
+python -B scripts/migration/isolation.py --strict
+~~~
+
+### 重新联调
+
+1. 按第 99 阶段准备本机夹具、空白管理库与七个业务角色。使用本阶段固定名称 cw_schema_105final 和 58487 端口时，PrepareReservation.java 的模式为 domains111，生成独立的 _r 和 _m 两个账本。若已存在同名库，不得覆盖。启动器默认的 cw_split87 配置保持兼容。
+2. 停应用后按 [Online 操作手册](../../docs/architecture/105-online.html) 执行 activate、verify，配置 local.json 的 online 字段。设置 cw.workers 为 4、cw.assessment-workers 为 1。以当前 JDK 21 启动，给启动器传入 --rpc-report 和 --trace-report 两个仓库外、尚不存在的文件路径。应用日志不得收集口令、请求正文、模型推理内容或任意工具参数。
+3. 通过 58900 操作独立 line-a。除原有合成令牌、CW_SOAK=isolated、CW_FUNCTIONAL_ONLY=1、CW_TEST_URL=http://127.0.0.1:58900 外，设置 CW_REHEARSAL_DB=cw_schema_105final、CW_DB_PORT=58487、CW_PG_DRIVER、CW_LEDGER_HOME、CW_DB_USER=cw_schema_105final_runtime。CW_DB_PASSWORD 和 CW_ONLINE_PASSWORD 仅从两套独立角色文件的 runtime 项注入。运行 python -B scripts/acceptance/online.py。它先发布合成模型和助手，再断言历史 SSE 回放、跨用户拒绝、删除与副本回收。审计程序仅在这个空白演练库对上运行。再单独执行 python -B scripts/acceptance/reservation.py。该脚本临时改变合成预留额度，运行时不要并发执行其他用例。
+4. 平台组的 29 个检查见 checks.json 的 all4。文件按调用顺序记录，冒号分隔参数，未加后缀的名称对应 scripts 下的同名 _check.py 文件。使用只读查证夹具时不配置派单写入。同项目或同主机端口不能既配置 inquiries 又配置 tickets，启动器会拒绝。单独的合成派单场景只连 127.0.0.1:18191/tickets。先执行 python -B scripts/business_check.py tickets 再执行 python -B scripts/acceptance/ticket_history.py。
+5. 专线组使用独立 line-c，按工单手册运行 fresh 和 replay。用例初始化超级管理员，绝不能指向已经有用户的实例。向导需要实际发布确认，工单要返回审批号、运行号和回执。评测组单独使用 eval-a，按 evaluation/verify.py 文件头准备夹具并选择不存在的 --out 目录。正式验收要求 23 组通过，浏览器有明确 PASS，39 条路由均有成功响应。
+6. 完成后停止演练应用，运行 python -B scripts/observability/report.py 轨迹文件 --require-run。告警评估使用 --alerts deploy/observability/alerts.json，负向测试会触发阈值。检查 111 目录 telemetry.json 各轮汇总。记录中 2 是首轮大套件，3 验证快照，4 包含失败复盘与 29 项功能检查，6 是修复后评测，8 为独立写入、补偿和复验。编号对应各次独立启动。仅保留脱敏聚合，未提交账号、私有配置、逐条轨迹和用户标识。
+7. 201 个操作的成功来自上述多轮服务记录，另 17 个单独在合成身份环境直连验证。计数不代表 218 个操作全都在同一次启动或经同一个网关验证过。第 110 阶段 P2 与压测均未执行。
+
+### 模块移动后如何读旧课
+
+旧课的 server/src/main/java/io/cloudweave 路径是历史定位。先按类名搜索 services/域名/src/business/java，再查 contracts/business-types、cloudweave-common/core 和共享模块。保留包名不代表位于同一个 Maven 工程。跨域引用的已知范围见 scripts/migration/isolation.json。
+
 ## 第 99 阶段七服务验收
 
 [按步骤启动](../../docs/architecture/98-start.html) · [接口、调用方向与失败明细](../../docs/architecture/99-acceptance.html) · [证据目录](../../docs/verification/99/)

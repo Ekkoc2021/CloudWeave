@@ -2,6 +2,13 @@
 
 CloudWeave 面向多个业务项目提供 Agent 配置、知识检索、工具审批、工作流、在线调用和质量评测。用电信专线工单来理解它，客户问「什么时候修好」，坐席查实时工单，独立审批人复核工具调用，助手结合通报制度组织回答。**首次通报时限不能当作修复承诺。**
 
+## 先看本轮验收
+
+- [第 100 至 111 阶段学习地图](docs/architecture/111-verification.html) 包含服务图、源码导航、可筛选的 218 个 HTTP 操作、失败复盘和独立性检查。第 110 阶段 P2 暂缓。
+- [专线工单独立实操](docs/architecture/111-independent.html) 记录了首次部署、审批、执行与跨账号拒绝。[联调凭证与复测说明](scripts/acceptance/README.md) 说明如何复核脱敏证据。
+- 七个服务分别从 `services/<域>/src/business/java` 编译业务入口。`src/main/java` 存放启动类与远程适配器。原 server 使用同一份源码做兼容测试。业务内核、事务和表权限尚未全部分离。
+- 选用独立 Online 库时，先按 [双库接管和恢复](docs/architecture/105-online.html) 操作，再将 `"online":"online.json"` 加入私有 local.json。仅接管断路、检索额度、发布快照和历史回答分片。运行主表仍在业务库。可在私有应用配置的 cw 下设置 `workers` 和 `assessment-workers` 预留离线名额。
+
 ## 七个 Dubbo 服务怎么跑
 
 从 [七进程本机启动手册](docs/architecture/98-start.html) 开始。先准备 JDK 21、Maven、Python 3.11+ 与 cryptography、本机 Nginx、PostgreSQL 16 和 pgvector、Redis、RocketMQ、Nacos、Seata TC。默认用一个业务库的七组受限账号，另用两个数据库保存 Runtime 和 Model 的 TCC 预留。七个进程仍依赖共享业务代码和受控的跨域 SQL。**这是一套已做本地功能联调的迁移版本，尚未批准生产切换。**

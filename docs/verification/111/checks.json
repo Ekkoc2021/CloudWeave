@@ -1,0 +1,346 @@
+{
+  "all4": [
+    {
+      "elapsed": "4.75s",
+      "exit": 0,
+      "suite": "acceptance/online.py"
+    },
+    {
+      "elapsed": "8.25s",
+      "exit": 0,
+      "suite": "acceptance/reservation.py"
+    },
+    {
+      "elapsed": "1.17s",
+      "exit": 0,
+      "suite": "cluster"
+    },
+    {
+      "elapsed": "4.07s",
+      "exit": 0,
+      "suite": "configuration"
+    },
+    {
+      "elapsed": "12.17s",
+      "exit": 0,
+      "suite": "access"
+    },
+    {
+      "elapsed": "17.51s",
+      "exit": 0,
+      "suite": "resilience"
+    },
+    {
+      "elapsed": "8.43s",
+      "exit": 0,
+      "suite": "retrieval"
+    },
+    {
+      "elapsed": "9.04s",
+      "exit": 0,
+      "suite": "memory_check.py:local"
+    },
+    {
+      "elapsed": "9.64s",
+      "exit": 0,
+      "suite": "personal"
+    },
+    {
+      "elapsed": "19.98s",
+      "exit": 0,
+      "suite": "workflow"
+    },
+    {
+      "elapsed": "3.57s",
+      "exit": 0,
+      "suite": "workflow_sources.py"
+    },
+    {
+      "elapsed": "5.18s",
+      "exit": 0,
+      "suite": "business_check.py:recipes:heat"
+    },
+    {
+      "elapsed": "18.51s",
+      "exit": 0,
+      "suite": "business_check.py:history"
+    },
+    {
+      "elapsed": "6.07s",
+      "exit": 0,
+      "suite": "api_delivery"
+    },
+    {
+      "elapsed": "8.48s",
+      "exit": 0,
+      "suite": "api_delivery_ui.cjs"
+    },
+    {
+      "elapsed": "8.49s",
+      "exit": 0,
+      "suite": "quality_api_ui.cjs"
+    },
+    {
+      "elapsed": "5.46s",
+      "exit": 0,
+      "suite": "quality_gate_ui.cjs"
+    },
+    {
+      "elapsed": "1.27s",
+      "exit": 0,
+      "suite": "quality_access"
+    },
+    {
+      "elapsed": "2.76s",
+      "exit": 0,
+      "suite": "drift"
+    },
+    {
+      "elapsed": "9.90s",
+      "exit": 0,
+      "suite": "governance"
+    },
+    {
+      "elapsed": "1.23s",
+      "exit": 0,
+      "suite": "deployment"
+    },
+    {
+      "elapsed": "24.92s",
+      "exit": 0,
+      "suite": "intelligence_check.py:--quick"
+    },
+    {
+      "elapsed": "20.17s",
+      "exit": 0,
+      "suite": "learning_check.py:--rounds:3"
+    },
+    {
+      "elapsed": "7.60s",
+      "exit": 0,
+      "suite": "inquiry_check.py:--ui"
+    },
+    {
+      "elapsed": "7.69s",
+      "exit": 0,
+      "suite": "capability"
+    },
+    {
+      "elapsed": "2.79s",
+      "exit": 0,
+      "suite": "tool_approval"
+    },
+    {
+      "elapsed": "62.08s",
+      "exit": 0,
+      "suite": "acceptance/guard.py"
+    },
+    {
+      "elapsed": "11.53s",
+      "exit": 0,
+      "suite": "admission"
+    },
+    {
+      "elapsed": "0.25s",
+      "exit": 0,
+      "suite": "acceptance/domain_reads.py"
+    }
+  ],
+  "audit": [
+    {
+      "elapsed": "7.30s",
+      "exit": 0,
+      "suite": "acceptance/online.py"
+    },
+    {
+      "elapsed": "8.28s",
+      "exit": 0,
+      "suite": "acceptance/reservation.py"
+    }
+  ],
+  "control3": [
+    {
+      "elapsed": "5.08s",
+      "exit": 0,
+      "suite": "configuration"
+    },
+    {
+      "elapsed": "8.33s",
+      "exit": 0,
+      "suite": "api_delivery"
+    },
+    {
+      "elapsed": "16.13s",
+      "exit": 0,
+      "suite": "access"
+    }
+  ],
+  "dispatch8": [
+    {
+      "elapsed": "28.33s",
+      "exit": 0,
+      "suite": "business_check.py:tickets"
+    },
+    {
+      "elapsed": "0.28s",
+      "exit": 0,
+      "suite": "acceptance/ticket_history.py"
+    }
+  ],
+  "firstpass": [
+    {
+      "elapsed": "4.22s",
+      "exit": 0,
+      "suite": "cluster"
+    },
+    {
+      "elapsed": "4.35s",
+      "exit": 0,
+      "suite": "configuration"
+    },
+    {
+      "elapsed": "13.99s",
+      "exit": 0,
+      "suite": "access"
+    },
+    {
+      "elapsed": "21.37s",
+      "exit": 0,
+      "suite": "resilience"
+    },
+    {
+      "elapsed": "10.99s",
+      "exit": 0,
+      "suite": "retrieval"
+    },
+    {
+      "elapsed": "9.17s",
+      "exit": 0,
+      "suite": "memory_check.py:local"
+    },
+    {
+      "elapsed": "9.13s",
+      "exit": 0,
+      "suite": "personal"
+    },
+    {
+      "elapsed": "20.47s",
+      "exit": 0,
+      "suite": "workflow"
+    },
+    {
+      "elapsed": "3.30s",
+      "exit": 0,
+      "suite": "workflow_sources.py"
+    },
+    {
+      "elapsed": "3.79s",
+      "exit": 0,
+      "suite": "business_check.py:recipes:heat"
+    },
+    {
+      "elapsed": "18.47s",
+      "exit": 0,
+      "suite": "business_check.py:history"
+    },
+    {
+      "elapsed": "6.25s",
+      "exit": 0,
+      "suite": "api_delivery"
+    },
+    {
+      "elapsed": "8.82s",
+      "exit": 0,
+      "suite": "api_delivery_ui.cjs"
+    },
+    {
+      "elapsed": "7.51s",
+      "exit": 0,
+      "suite": "quality_api_ui.cjs"
+    },
+    {
+      "elapsed": "5.82s",
+      "exit": 0,
+      "suite": "quality_gate_ui.cjs"
+    },
+    {
+      "elapsed": "1.51s",
+      "exit": 0,
+      "suite": "quality_access"
+    },
+    {
+      "elapsed": "3.53s",
+      "exit": 0,
+      "suite": "drift"
+    },
+    {
+      "elapsed": "9.96s",
+      "exit": 0,
+      "suite": "governance"
+    },
+    {
+      "elapsed": "1.59s",
+      "exit": 0,
+      "suite": "deployment"
+    },
+    {
+      "elapsed": "28.16s",
+      "exit": 0,
+      "suite": "intelligence_check.py:--quick"
+    },
+    {
+      "elapsed": "20.66s",
+      "exit": 0,
+      "suite": "learning_check.py:--rounds:3"
+    },
+    {
+      "elapsed": "7.79s",
+      "exit": 0,
+      "suite": "inquiry_check.py:--ui"
+    },
+    {
+      "elapsed": "8.75s",
+      "exit": 0,
+      "suite": "capability"
+    },
+    {
+      "elapsed": "3.89s",
+      "exit": 0,
+      "suite": "tool_approval"
+    },
+    {
+      "elapsed": "62.51s",
+      "exit": 0,
+      "suite": "acceptance/guard.py"
+    },
+    {
+      "elapsed": "11.44s",
+      "exit": 0,
+      "suite": "admission"
+    },
+    {
+      "elapsed": "0.25s",
+      "exit": 0,
+      "suite": "acceptance/domain_reads.py"
+    }
+  ],
+  "notifications": [
+    {
+      "elapsed": "2.84s",
+      "exit": 0,
+      "suite": "acceptance/notification.py"
+    }
+  ],
+  "online8": [
+    {
+      "elapsed": "3.62s",
+      "exit": 0,
+      "suite": "acceptance/online.py"
+    },
+    {
+      "elapsed": "7.54s",
+      "exit": 0,
+      "suite": "acceptance/reservation.py"
+    }
+  ]
+}

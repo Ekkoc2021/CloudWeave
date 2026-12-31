@@ -1,0 +1,38 @@
+{
+  "dispatch": [
+    "PASS ticket DROP COMPENSATED {'write': 1, 'undo': 1, 'read': 2}",
+    "PASS ticket REJECT BLOCKED {'write': 1, 'undo': 0, 'read': 0}",
+    "PASS ticket UNKNOWN MANUAL {'write': 1, 'undo': 0, 'read': 6}"
+  ],
+  "learning": [
+    "108 outcomes and charged calls [(['FAQ_ROUTE', 'OK'], 1), (['FAQ_ROUTE', 'FAQ_HIT'], 0), (['OK'], 1)]",
+    "PASS 109 baseline=current=0.5, failed fiber, one auto draft, verified, independent CLOSED"
+  ],
+  "ledger": {
+    "active": 0,
+    "activeAfterTerminal": 0,
+    "batches": 334,
+    "mismatch": 0,
+    "missingModel": 0,
+    "missingRun": 0,
+    "missingRuntime": 0,
+    "pairedCancelled": 3,
+    "pairedReleased": 331,
+    "pending": 0,
+    "runs": 334,
+    "runtimeOnlyReject": 0
+  },
+  "notification": [
+    "PASS 503, DEAD, viewer and stale retries denied, owner redrive with same event id"
+  ],
+  "online": [
+    "PASS snapshot=1 pointers=2 bodies=2 pending=0",
+    "PASS snapshot=1 pointers=0 bodies=0 pending=0",
+    "PASS archived SSE ordering and owner isolation"
+  ],
+  "tickets": [
+    "WO-2026-001",
+    "WO-2026-002",
+    "WO-2026-003"
+  ]
+}

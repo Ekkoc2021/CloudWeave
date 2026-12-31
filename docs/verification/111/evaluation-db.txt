@@ -1,0 +1,22 @@
+read_only on
+tables evaluation cw_eval_job
+tables evaluation cw_eval_probe
+tables runtime cw_run
+suites 41
+jobs LIVE CANCELLED 1 0 3
+jobs LIVE COMPLETED 36 69 69
+jobs REPLAY COMPLETED 39 93 93
+samples 162 69 93 69 16
+done_mismatch 0
+plans ALERT 2
+plans DONE 4
+plans STOPPED 1
+studies 19 13 14
+blind CANCELLED 2
+blind CLOSED 5
+alerts CLOSED 1
+alerts OPEN 2
+alerts VERIFIED 2
+probes ATTRIBUTION 2 2
+probes SEMANTIC 5 5
+probe_runs completed 7

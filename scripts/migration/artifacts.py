@@ -1,5 +1,6 @@
 """Inspect deployable jars. A package rename or runtime bean filter cannot hide leaks."""
 from pathlib import Path
+from io import BytesIO
 from zipfile import ZipFile
 import re
 
@@ -38,6 +39,13 @@ def verify():
     for name in SERVICES:
         with ZipFile(ROOT / "services" / name / "target" / f"{name}-1.0.0-SNAPSHOT.jar") as jar:
             leaks = [entry for entry in jar.namelist() if entry in seen and seen[entry] != name]
+            for path in jar.namelist():
+                if not path.startswith("BOOT-INF/lib/") or not path.endswith(".jar"):
+                    continue
+                with ZipFile(BytesIO(jar.read(path))) as dependency:
+                    for entry in dependency.namelist():
+                        if entry.startswith("io/cloudweave/") and PREFIX + entry in seen:
+                            leaks.append(f"{path}!{entry}")
             if leaks:
                 raise ValueError(f"{name} includes foreign classes {leaks}")
     for java in (ROOT / "cloudweave-common").glob("*/src/main/java/**/*.java"):

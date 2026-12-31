@@ -1,0 +1,234 @@
+{
+  "checks": {
+    "admit": true,
+    "alerts": true,
+    "aui": true,
+    "blind": true,
+    "bui": true,
+    "check": true,
+    "contract": false,
+    "extended": true,
+    "external": true,
+    "extra": true,
+    "gate": true,
+    "live": true,
+    "liveui": true,
+    "memory": true,
+    "opt": true,
+    "otlp": true,
+    "plans": true,
+    "probe": false,
+    "pui": false,
+    "quality": true,
+    "rubric": true,
+    "select": true,
+    "ui": true
+  },
+  "missing": [
+    "GET /admin/evaluations/probes"
+  ],
+  "passed": false,
+  "routes": {
+    "GET /admin/agents/{key}/regression": {
+      "200": 9,
+      "403": 1,
+      "404": 1
+    },
+    "GET /admin/evaluations/alerts": {
+      "200": 6,
+      "403": 1
+    },
+    "GET /admin/evaluations/alerts/{id}": {
+      "200": 12,
+      "403": 1,
+      "404": 1
+    },
+    "GET /admin/evaluations/blind": {
+      "200": 1,
+      "403": 1
+    },
+    "GET /admin/evaluations/blind/{id}": {
+      "200": 25,
+      "404": 6
+    },
+    "GET /admin/evaluations/jobs": {
+      "200": 5,
+      "403": 1
+    },
+    "GET /admin/evaluations/jobs/{id}": {
+      "200": 482,
+      "403": 2,
+      "404": 7
+    },
+    "GET /admin/evaluations/jobs/{id}/compare": {
+      "200": 4,
+      "400": 1,
+      "403": 1,
+      "404": 1,
+      "409": 2
+    },
+    "GET /admin/evaluations/plans": {
+      "200": 83,
+      "403": 1
+    },
+    "GET /admin/evaluations/probes": {},
+    "GET /admin/evaluations/probes/modules": {
+      "200": 1,
+      "403": 1
+    },
+    "GET /admin/evaluations/probes/{id}": {
+      "200": 2
+    },
+    "GET /admin/evaluations/studies": {
+      "200": 2
+    },
+    "GET /admin/evaluations/studies/archive": {
+      "200": 1,
+      "403": 1
+    },
+    "GET /admin/evaluations/studies/modules": {
+      "200": 4,
+      "403": 1
+    },
+    "GET /admin/evaluations/suites": {
+      "200": 5,
+      "403": 1
+    },
+    "POST /admin/agents/{key}/regression/run": {
+      "200": 5,
+      "409": 2
+    },
+    "POST /admin/evaluations/admission": {
+      "200": 14,
+      "400": 1,
+      "403": 1,
+      "404": 2,
+      "409": 1
+    },
+    "POST /admin/evaluations/alerts/rules": {
+      "200": 4,
+      "400": 9,
+      "403": 1,
+      "404": 2,
+      "409": 1
+    },
+    "POST /admin/evaluations/alerts/rules/{id}/scan": {
+      "200": 7,
+      "404": 1,
+      "409": 2
+    },
+    "POST /admin/evaluations/alerts/rules/{id}/stop": {
+      "204": 4
+    },
+    "POST /admin/evaluations/alerts/{id}/read": {
+      "200": 2,
+      "403": 1
+    },
+    "POST /admin/evaluations/alerts/{id}/regression": {
+      "200": 3,
+      "403": 1,
+      "409": 1
+    },
+    "POST /admin/evaluations/alerts/{id}/review": {
+      "200": 2,
+      "400": 1,
+      "403": 2,
+      "404": 1,
+      "409": 5
+    },
+    "POST /admin/evaluations/alerts/{id}/verify": {
+      "200": 7,
+      "409": 2
+    },
+    "POST /admin/evaluations/blind": {
+      "200": 5,
+      "400": 3,
+      "404": 1,
+      "409": 1
+    },
+    "POST /admin/evaluations/blind/{id}/cancel": {
+      "204": 1,
+      "404": 1
+    },
+    "POST /admin/evaluations/blind/{id}/vote": {
+      "204": 11,
+      "400": 3,
+      "404": 1,
+      "409": 4
+    },
+    "POST /admin/evaluations/insights": {
+      "200": 2,
+      "400": 3,
+      "403": 1,
+      "404": 1,
+      "409": 1
+    },
+    "POST /admin/evaluations/jobs": {
+      "200": 58,
+      "400": 21,
+      "403": 1,
+      "404": 1,
+      "409": 2
+    },
+    "POST /admin/evaluations/jobs/{id}/cancel": {
+      "200": 2,
+      "403": 1,
+      "404": 1
+    },
+    "POST /admin/evaluations/jobs/{id}/review": {
+      "200": 4,
+      "400": 2,
+      "403": 1,
+      "404": 1,
+      "409": 2
+    },
+    "POST /admin/evaluations/plans": {
+      "200": 7,
+      "400": 5,
+      "404": 1,
+      "409": 1
+    },
+    "POST /admin/evaluations/plans/{id}/approve": {
+      "200": 6,
+      "403": 1,
+      "404": 1,
+      "409": 4
+    },
+    "POST /admin/evaluations/plans/{id}/stop": {
+      "200": 1
+    },
+    "POST /admin/evaluations/probes": {
+      "200": 2,
+      "400": 4,
+      "409": 1
+    },
+    "POST /admin/evaluations/studies": {
+      "200": 19,
+      "400": 6,
+      "403": 3,
+      "404": 3
+    },
+    "POST /admin/evaluations/suites": {
+      "200": 31,
+      "400": 8,
+      "403": 1,
+      "409": 1,
+      "413": 1
+    },
+    "PUT /admin/agents/{key}/regression": {
+      "200": 4,
+      "400": 2,
+      "404": 1,
+      "409": 1
+    }
+  },
+  "statuses": {
+    "200": 827,
+    "204": 16,
+    "400": 69,
+    "403": 28,
+    "404": 35,
+    "409": 34,
+    "413": 1
+  }
+}

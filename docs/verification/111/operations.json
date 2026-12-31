@@ -1,0 +1,1800 @@
+{
+  "DELETE /admin/knowledge-bases/{kb}/documents/{key}": {
+    "http": {
+      "204": 8,
+      "403": 2,
+      "409": 2
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "DELETE /admin/workflow-schedules/{key}": {
+    "http": {
+      "200": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "DELETE /v1/conversations/{conversationId}/memory": {
+    "http": {
+      "200": 37,
+      "404": 6
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "DELETE /v1/memories/{id}": {
+    "http": {
+      "204": 4,
+      "404": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "DELETE /v1/workflow-runs/{id}": {
+    "http": {
+      "204": 4
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /admin/access/audit": {
+    "http": {
+      "200": 6,
+      "403": 3
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "GET /admin/access/members": {
+    "http": {
+      "200": 7,
+      "403": 6
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "GET /admin/agents": {
+    "http": {
+      "200": 53
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /admin/agents/{agentKey}/experience": {
+    "http": {
+      "200": 57,
+      "403": 2,
+      "404": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /admin/agents/{agentKey}/experience/tests/{exam}": {
+    "http": {
+      "200": 2,
+      "403": 2,
+      "404": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /admin/agents/{agentKey}/feedback": {
+    "http": {
+      "200": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /admin/agents/{agentKey}/tool-policy": {
+    "http": {
+      "200": 20
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/agents/{key}": {
+    "http": {
+      "200": 93,
+      "403": 6,
+      "404": 8
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /admin/agents/{key}/regression": {
+    "http": {
+      "200": 28,
+      "403": 2,
+      "404": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/agents/{key}/releases": {
+    "http": {
+      "200": 11,
+      "400": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /admin/dispatches": {
+    "http": {
+      "200": 52,
+      "403": 1
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/dispatches/page": {
+    "http": {
+      "200": 2
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/dispatches/{id}/decisions": {
+    "http": {
+      "200": 1
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/alerts": {
+    "http": {
+      "200": 43,
+      "403": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/alerts/{id}": {
+    "http": {
+      "200": 31,
+      "403": 2,
+      "404": 3
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/blind": {
+    "http": {
+      "200": 22,
+      "403": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/blind/{id}": {
+    "http": {
+      "200": 60,
+      "404": 12
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/jobs": {
+    "http": {
+      "200": 34,
+      "403": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/jobs/{id}": {
+    "http": {
+      "200": 1022,
+      "403": 4,
+      "404": 16
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/jobs/{id}/compare": {
+    "http": {
+      "200": 14,
+      "400": 2,
+      "403": 2,
+      "404": 2,
+      "409": 4
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/plans": {
+    "http": {
+      "200": 199,
+      "403": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/probes": {
+    "http": {
+      "200": 9
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/probes/modules": {
+    "http": {
+      "200": 6,
+      "403": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/probes/{id}": {
+    "http": {
+      "200": 25,
+      "403": 1,
+      "404": 1
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/studies": {
+    "http": {
+      "200": 4
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/studies/archive": {
+    "http": {
+      "200": 5,
+      "403": 3
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/studies/modules": {
+    "http": {
+      "200": 8,
+      "403": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/evaluations/suites": {
+    "http": {
+      "200": 36,
+      "403": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "GET /admin/governance": {
+    "http": {
+      "200": 46,
+      "403": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /admin/governance/metrics": {
+    "http": {
+      "200": 2,
+      "403": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /admin/governance/overview": {
+    "http": {
+      "200": 5,
+      "400": 2,
+      "403": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /admin/governance/statement": {
+    "http": {
+      "200": 6
+    },
+    "owner": "model",
+    "source": "local-services"
+  },
+  "GET /admin/governance/tails": {
+    "http": {
+      "200": 2,
+      "403": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /admin/governance/versions": {
+    "http": {
+      "200": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /admin/governance/windows": {
+    "http": {
+      "200": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /admin/guard": {
+    "http": {
+      "200": 20,
+      "403": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /admin/heat": {
+    "http": {
+      "200": 2
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "GET /admin/heat/{kb}": {
+    "http": {
+      "200": 27,
+      "403": 2
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "GET /admin/http-tools": {
+    "http": {
+      "200": 2
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/inbox/history": {
+    "http": {
+      "200": 1
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "GET /admin/inbox/policy": {
+    "http": {
+      "200": 5
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "GET /admin/instance": {
+    "http": {
+      "200": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /admin/instance/runtime": {
+    "http": {
+      "200": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /admin/knowledge-bases": {
+    "http": {
+      "200": 11
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "GET /admin/knowledge-bases/documents": {
+    "http": {
+      "200": 8
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "GET /admin/knowledge-bases/jobs": {
+    "http": {
+      "200": 41
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "GET /admin/launch": {
+    "http": {
+      "200": 30,
+      "403": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /admin/mcp/registrations": {
+    "http": {
+      "200": 14
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/mcp/reviews": {
+    "http": {
+      "200": 4
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/mcp/servers": {
+    "http": {
+      "200": 4,
+      "403": 4
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/mcp/servers/{alias}/tools": {
+    "http": {
+      "200": 16,
+      "400": 4,
+      "404": 4,
+      "502": 4
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/memory": {
+    "http": {
+      "200": 7
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /admin/models": {
+    "http": {
+      "200": 27
+    },
+    "owner": "model",
+    "source": "local-services"
+  },
+  "GET /admin/models/providers": {
+    "http": {
+      "200": 16
+    },
+    "owner": "model",
+    "source": "local-services"
+  },
+  "GET /admin/policies": {
+    "http": {
+      "200": 7,
+      "403": 2
+    },
+    "owner": "model",
+    "source": "local-services"
+  },
+  "GET /admin/policies/attempts": {
+    "http": {
+      "200": 47
+    },
+    "owner": "model",
+    "source": "local-services"
+  },
+  "GET /admin/policies/circuits": {
+    "http": {
+      "200": 2
+    },
+    "owner": "model",
+    "source": "local-services"
+  },
+  "GET /admin/quality/subjects": {
+    "http": {
+      "200": 16,
+      "403": 4
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "GET /admin/retrieval": {
+    "http": {
+      "200": 7
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "GET /admin/rollouts/{key}": {
+    "http": {
+      "200": 4
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /admin/skills": {
+    "http": {
+      "200": 7
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /admin/skills/{ref}/export": {
+    "http": {
+      "200": 4,
+      "404": 2,
+      "409": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /admin/templates": {
+    "http": {
+      "200": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /admin/ticket-inquiries": {
+    "http": {
+      "200": 6,
+      "403": 2
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/ticket-inquiries/{ticket}": {
+    "http": {
+      "200": 20,
+      "403": 2,
+      "404": 6,
+      "429": 2,
+      "502": 14,
+      "503": 2
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/tool-approvals": {
+    "http": {
+      "200": 42,
+      "403": 1
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/tools": {
+    "http": {
+      "200": 26
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/tools/parameters": {
+    "http": {
+      "200": 9
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /admin/workflow-reviews": {
+    "http": {
+      "200": 10,
+      "403": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /admin/workflow-schedules": {
+    "http": {
+      "200": 4
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /admin/workflows": {
+    "http": {
+      "200": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /identity/overview": {
+    "http": {
+      "200": 33
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "GET /identity/scim/v2/Users": {
+    "http": {
+      "200": 2,
+      "401": 1
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "GET /identity/scim/v2/Users/{id}": {
+    "http": {
+      "200": 3
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "GET /identity/status": {
+    "http": {
+      "200": 51
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "GET /learn/status": {
+    "http": {
+      "200": 68
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /learn/{file}": {
+    "http": {
+      "200": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /v1/access": {
+    "http": {
+      "200": 5
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "GET /v1/agents": {
+    "http": {
+      "200": 84
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /v1/agents/{agentKey}/contract": {
+    "http": {
+      "200": 46,
+      "404": 6
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "GET /v1/agents/{agentKey}/memories": {
+    "http": {
+      "200": 30,
+      "403": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /v1/delegations": {
+    "http": {
+      "200": 2
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "GET /v1/inbox": {
+    "http": {
+      "200": 6
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "GET /v1/inbox/messages": {
+    "http": {
+      "200": 119
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "GET /v1/inbox/messages/deliveries": {
+    "http": {
+      "200": 14
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "GET /v1/me": {
+    "http": {
+      "200": 430
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "GET /v1/runs/{runId}": {
+    "http": {
+      "200": 399,
+      "404": 79,
+      "409": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /v1/runs/{runId}/context": {
+    "http": {
+      "200": 80,
+      "404": 36
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /v1/runs/{runId}/events": {
+    "http": {
+      "200": 582,
+      "404": 37
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /v1/runs/{runId}/outputs": {
+    "http": {
+      "200": 102,
+      "403": 3,
+      "404": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /v1/runs/{runId}/outputs/{output}": {
+    "http": {
+      "200": 2,
+      "403": 2,
+      "404": 6
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /v1/runs/{runId}/result": {
+    "http": {
+      "200": 13,
+      "404": 5
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /v1/runs/{runId}/trace": {
+    "http": {
+      "200": 81,
+      "403": 3,
+      "404": 4
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /v1/sources/{sourceId}": {
+    "http": {
+      "200": 25,
+      "404": 19
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "GET /v1/tool-approvals/{id}": {
+    "http": {
+      "200": 17,
+      "404": 8
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "GET /v1/workflow-runs": {
+    "http": {
+      "200": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /v1/workflow-runs/{id}": {
+    "http": {
+      "200": 278,
+      "404": 8
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /v1/workflow-runs/{id}/reports/{node}": {
+    "http": {
+      "200": 2,
+      "404": 8
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "GET /v1/workflows": {
+    "http": {
+      "200": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "PATCH /identity/scim/v2/Users/{id}": {
+    "http": {
+      "200": 3,
+      "400": 1
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /admin/access/members/{key}/revoke": {
+    "http": {
+      "200": 5,
+      "409": 3
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /admin/access/members/{key}/rotate": {
+    "http": {
+      "200": 132,
+      "409": 3
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /admin/agents/{agentKey}/experience": {
+    "http": {
+      "200": 20,
+      "403": 10,
+      "409": 20
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "POST /admin/agents/{agentKey}/experience/tests": {
+    "http": {
+      "200": 12,
+      "400": 8,
+      "403": 4
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "POST /admin/agents/{agentKey}/feedback/{runId}/resolve": {
+    "http": {
+      "204": 4,
+      "409": 4
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "POST /admin/agents/{agentKey}/preflight": {
+    "http": {
+      "200": 1
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "POST /admin/agents/{agentKey}/warm": {
+    "http": {
+      "200": 10,
+      "403": 2,
+      "409": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "POST /admin/agents/{key}/access-preview": {
+    "http": {
+      "200": 18,
+      "403": 4,
+      "404": 2,
+      "409": 6
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "POST /admin/agents/{key}/publish": {
+    "http": {
+      "200": 277,
+      "400": 9,
+      "403": 5,
+      "404": 2,
+      "409": 24
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "POST /admin/agents/{key}/regression/run": {
+    "http": {
+      "200": 10,
+      "409": 4
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/agents/{key}/rollback": {
+    "http": {
+      "200": 2,
+      "400": 2,
+      "409": 14
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "POST /admin/dispatches/{id}/compensate": {
+    "http": {
+      "204": 1,
+      "403": 3,
+      "409": 5
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "POST /admin/dispatches/{id}/verify": {
+    "http": {
+      "204": 1
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/admission": {
+    "http": {
+      "200": 39,
+      "400": 2,
+      "403": 2,
+      "404": 4,
+      "409": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/alerts/rules": {
+    "http": {
+      "200": 10,
+      "400": 18,
+      "403": 2,
+      "404": 4,
+      "409": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/alerts/rules/{id}/scan": {
+    "http": {
+      "200": 15,
+      "404": 2,
+      "409": 4
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/alerts/rules/{id}/stop": {
+    "http": {
+      "204": 9
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/alerts/{id}/read": {
+    "http": {
+      "200": 4,
+      "403": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/alerts/{id}/regression": {
+    "http": {
+      "200": 6,
+      "403": 2,
+      "409": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/alerts/{id}/review": {
+    "http": {
+      "200": 5,
+      "400": 2,
+      "403": 5,
+      "404": 2,
+      "409": 10
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/alerts/{id}/verify": {
+    "http": {
+      "200": 15,
+      "409": 4
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/blind": {
+    "http": {
+      "200": 14,
+      "400": 6,
+      "404": 2,
+      "409": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/blind/{id}/cancel": {
+    "http": {
+      "204": 4,
+      "404": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/blind/{id}/vote": {
+    "http": {
+      "204": 28,
+      "400": 6,
+      "404": 2,
+      "409": 8
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/insights": {
+    "http": {
+      "200": 4,
+      "400": 6,
+      "403": 2,
+      "404": 2,
+      "409": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/jobs": {
+    "http": {
+      "200": 138,
+      "400": 42,
+      "403": 2,
+      "404": 2,
+      "409": 4
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/jobs/{id}/cancel": {
+    "http": {
+      "200": 4,
+      "403": 2,
+      "404": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/jobs/{id}/review": {
+    "http": {
+      "200": 10,
+      "400": 4,
+      "403": 2,
+      "404": 2,
+      "409": 4
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/plans": {
+    "http": {
+      "200": 14,
+      "400": 10,
+      "404": 2,
+      "409": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/plans/{id}/approve": {
+    "http": {
+      "200": 12,
+      "403": 2,
+      "404": 2,
+      "409": 8
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/plans/{id}/stop": {
+    "http": {
+      "200": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/probes": {
+    "http": {
+      "200": 15,
+      "400": 11,
+      "409": 6
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/studies": {
+    "http": {
+      "200": 38,
+      "400": 12,
+      "403": 6,
+      "404": 6
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/evaluations/suites": {
+    "http": {
+      "200": 80,
+      "400": 16,
+      "403": 2,
+      "409": 2,
+      "413": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "POST /admin/heat/{kb}/refresh": {
+    "http": {
+      "204": 8
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "POST /admin/http-tools/preview": {
+    "http": {
+      "200": 2
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "POST /admin/http-tools/registrations": {
+    "http": {
+      "200": 2,
+      "400": 2
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "POST /admin/knowledge-bases/preview": {
+    "http": {
+      "200": 2,
+      "400": 4,
+      "403": 2
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "POST /admin/knowledge-bases/{kb}/documents/{key}/jobs": {
+    "http": {
+      "202": 8,
+      "409": 2
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "POST /admin/mcp/registrations": {
+    "http": {
+      "200": 9,
+      "400": 8,
+      "404": 4,
+      "409": 6
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "POST /admin/mcp/registrations/{alias}/decision": {
+    "http": {
+      "200": 13,
+      "403": 9,
+      "404": 4,
+      "409": 8
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "POST /admin/models/{ref}/probe": {
+    "http": {
+      "200": 2,
+      "429": 2
+    },
+    "owner": "model",
+    "source": "local-services"
+  },
+  "POST /admin/skills/compact": {
+    "http": {
+      "200": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "POST /admin/skills/import": {
+    "http": {
+      "200": 2,
+      "400": 4
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "POST /admin/skills/{key}/retire": {
+    "http": {
+      "200": 2,
+      "409": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "POST /admin/templates/apply": {
+    "http": {
+      "200": 8,
+      "404": 2,
+      "409": 4
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "POST /admin/tool-approvals/{id}/decisions": {
+    "http": {
+      "200": 25,
+      "403": 3,
+      "404": 2,
+      "409": 3
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "POST /identity/admin/account": {
+    "http": {
+      "200": 6
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /identity/admin/department": {
+    "http": {
+      "200": 4
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /identity/admin/grant": {
+    "http": {
+      "200": 11
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /identity/admin/offboarding/execute": {
+    "http": {
+      "200": 1,
+      "400": 1,
+      "409": 1
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /identity/admin/offboarding/preview": {
+    "http": {
+      "200": 1
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /identity/admin/project": {
+    "http": {
+      "200": 2,
+      "409": 1
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /identity/admin/reset": {
+    "http": {
+      "200": 1
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /identity/admin/role": {
+    "http": {
+      "200": 2,
+      "400": 1
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /identity/admin/sync": {
+    "http": {
+      "200": 3,
+      "400": 1,
+      "403": 1,
+      "503": 2
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /identity/admin/tenant": {
+    "http": {
+      "200": 2,
+      "409": 1
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /identity/enter": {
+    "http": {
+      "200": 31,
+      "403": 5
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /identity/ldap": {
+    "http": {
+      "200": 2,
+      "401": 3
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /identity/link-personal-key": {
+    "http": {
+      "200": 1,
+      "403": 1,
+      "409": 1
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /identity/link-reviewer": {
+    "http": {
+      "200": 1,
+      "409": 2
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /identity/login": {
+    "http": {
+      "200": 48,
+      "401": 1
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /identity/logout": {
+    "http": {
+      "200": 39
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /identity/mfa/confirm": {
+    "http": {
+      "200": 1
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /identity/mfa/disable": {
+    "http": {
+      "200": 1
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /identity/mfa/start": {
+    "http": {
+      "200": 1
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /identity/oidc/callback": {
+    "http": {
+      "200": 3,
+      "401": 5
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /identity/oidc/start": {
+    "http": {
+      "200": 5
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /identity/password": {
+    "http": {
+      "200": 6
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /identity/revoke": {
+    "http": {
+      "200": 1
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /identity/scim/v2/Users": {
+    "http": {
+      "201": 2
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /identity/setup": {
+    "http": {
+      "200": 1,
+      "400": 1,
+      "403": 1,
+      "409": 1
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /v1/agents/{agentKey}/invoke": {
+    "http": {
+      "200": 35,
+      "404": 4,
+      "406": 8
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "POST /v1/agents/{agentKey}/memories/{slot}/quarantine": {
+    "http": {
+      "204": 2,
+      "404": 4
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "POST /v1/agents/{agentKey}/memories/{slot}/review": {
+    "http": {
+      "200": 4,
+      "400": 2,
+      "403": 2,
+      "404": 6,
+      "409": 6
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "POST /v1/agents/{agentKey}/runs": {
+    "http": {
+      "202": 589,
+      "400": 14,
+      "403": 33,
+      "404": 24,
+      "409": 45,
+      "422": 16,
+      "429": 21
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "POST /v1/agents/{agentKey}/tool-approvals": {
+    "http": {
+      "200": 22,
+      "403": 1,
+      "409": 3
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "POST /v1/console/logout": {
+    "http": {
+      "200": 1
+    },
+    "owner": "iam",
+    "source": "direct-iam"
+  },
+  "POST /v1/delegations": {
+    "http": {
+      "200": 19,
+      "400": 3,
+      "403": 12
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /v1/delegations/{id}/revoke": {
+    "http": {
+      "204": 3,
+      "404": 3
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /v1/gateway/runs": {
+    "http": {
+      "202": 10,
+      "400": 2,
+      "404": 6,
+      "409": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "POST /v1/inbox/handover": {
+    "http": {
+      "200": 6,
+      "403": 1,
+      "409": 1
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /v1/inbox/messages/deliveries/{id}/retry": {
+    "http": {
+      "200": 1,
+      "403": 1,
+      "409": 2
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /v1/inbox/messages/read-all": {
+    "http": {
+      "200": 2,
+      "400": 1
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /v1/inbox/messages/{id}/read": {
+    "http": {
+      "200": 1
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /v1/inbox/remind": {
+    "http": {
+      "200": 2,
+      "409": 1,
+      "429": 1
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "POST /v1/knowledge-bases/{kbKey}/search": {
+    "http": {
+      "200": 59,
+      "400": 2,
+      "403": 3,
+      "404": 4,
+      "429": 20,
+      "502": 4,
+      "503": 4
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "POST /v1/runs/{runId}/cancel": {
+    "http": {
+      "200": 4
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "POST /v1/runs/{runId}/feedback": {
+    "http": {
+      "204": 4,
+      "404": 4,
+      "409": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "POST /v1/workflow-runs/{id}/decisions": {
+    "http": {
+      "200": 29,
+      "400": 7,
+      "403": 11,
+      "404": 2,
+      "409": 40
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "POST /v1/workflows/{key}/runs": {
+    "http": {
+      "202": 52,
+      "403": 4,
+      "404": 4,
+      "409": 6,
+      "422": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "PUT /admin/access/members/{key}": {
+    "http": {
+      "200": 126,
+      "400": 29,
+      "409": 6
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "PUT /admin/agents/{agentKey}/configured-draft": {
+    "http": {
+      "200": 9,
+      "409": 8
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "PUT /admin/agents/{agentKey}/tool-policy": {
+    "http": {
+      "200": 11
+    },
+    "owner": "tool",
+    "source": "local-services"
+  },
+  "PUT /admin/agents/{key}": {
+    "http": {
+      "200": 295,
+      "400": 14
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "PUT /admin/agents/{key}/regression": {
+    "http": {
+      "200": 10,
+      "400": 4,
+      "404": 2,
+      "409": 2
+    },
+    "owner": "evaluation",
+    "source": "local-services"
+  },
+  "PUT /admin/governance": {
+    "http": {
+      "200": 36,
+      "400": 2,
+      "403": 5,
+      "409": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "PUT /admin/guard": {
+    "http": {
+      "200": 14,
+      "409": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "PUT /admin/heat/{kb}": {
+    "http": {
+      "204": 6,
+      "400": 2,
+      "403": 2,
+      "409": 2
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "PUT /admin/inbox/policy": {
+    "http": {
+      "200": 2,
+      "400": 1,
+      "409": 2
+    },
+    "owner": "iam",
+    "source": "local-services"
+  },
+  "PUT /admin/instance": {
+    "http": {
+      "200": 4
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "PUT /admin/knowledge-bases/{kb}/documents/{key}": {
+    "http": {
+      "200": 66,
+      "429": 4
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "PUT /admin/launch": {
+    "http": {
+      "200": 24,
+      "400": 8,
+      "409": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "PUT /admin/memory/{key}": {
+    "http": {
+      "200": 28,
+      "400": 36,
+      "403": 2,
+      "409": 2,
+      "503": 2
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "PUT /admin/models/{key}": {
+    "http": {
+      "200": 169
+    },
+    "owner": "model",
+    "source": "local-services"
+  },
+  "PUT /admin/policies/{key}": {
+    "http": {
+      "200": 24
+    },
+    "owner": "model",
+    "source": "local-services"
+  },
+  "PUT /admin/retrieval/{key}": {
+    "http": {
+      "200": 28,
+      "400": 10,
+      "403": 2,
+      "409": 2
+    },
+    "owner": "knowledge",
+    "source": "local-services"
+  },
+  "PUT /admin/rollouts/{key}": {
+    "http": {
+      "200": 16,
+      "400": 2,
+      "409": 8
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "PUT /admin/skills/{key}": {
+    "http": {
+      "200": 96,
+      "400": 2,
+      "403": 2,
+      "409": 4
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "PUT /admin/templates/{key}": {
+    "http": {
+      "200": 4,
+      "403": 2,
+      "409": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "PUT /admin/workflow-schedules/{key}": {
+    "http": {
+      "200": 4
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  },
+  "PUT /admin/workflows/{key}": {
+    "http": {
+      "200": 39,
+      "400": 4,
+      "403": 2,
+      "409": 2
+    },
+    "owner": "studio",
+    "source": "local-services"
+  },
+  "PUT /v1/agents/{agentKey}/memories/{slot}": {
+    "http": {
+      "200": 20,
+      "400": 8,
+      "404": 8,
+      "409": 14
+    },
+    "owner": "runtime",
+    "source": "local-services"
+  }
+}
