@@ -112,11 +112,20 @@ def mapped_path(raw, constants):
 
 def load_java(root, inventory):
     base = root / JAVA
-    security = read(base / "identity/ScimSecurity.java")
+    sources = [base, root / "cloudweave-common/core/src/main/java/io/cloudweave",
+               root / "contracts/business-types/src/main/java/io/cloudweave"]
+    sources += sorted(root.glob("services/*/src/business/java/io/cloudweave"))
+    files = {}
+    for folder in sources:
+        for path in folder.rglob("*.java"):
+            source = path.relative_to(folder).as_posix()
+            if source in files:
+                raise ValueError(f"Duplicate business source {source}")
+            files[source] = path
+    security = read(files["identity/ScimSecurity.java"])
     constants = {"ScimSecurity.ROOT": re.search(r'\bROOT\s*=\s*"([^"]+)"', security)[1]}
     routes = {}
-    for path in sorted(base.rglob("*.java")):
-        source = path.relative_to(base).as_posix()
+    for source, path in sorted(files.items()):
         text = read(path)
         prefix = ""
         for method, raw in MAPPING.findall(text):

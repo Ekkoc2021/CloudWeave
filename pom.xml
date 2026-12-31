@@ -21,6 +21,8 @@
         <module>services/compat-parser</module>
         <module>services/compat-tcc</module>
         <module>contracts/domain-api</module>
+        <module>cloudweave-common/core</module>
+        <module>contracts/business-types</module>
         <module>services/business-kernel</module>
         <module>services/domain-boot</module>
         <module>services/reservation</module>
