@@ -523,6 +523,14 @@ for(const btn of $('scope').querySelectorAll('button')){
   btn.addEventListener('click',()=>{scope=btn.dataset.scope;library();});
 }
 if(/^https?:$/.test(location.protocol))$('consoleLink').hidden=false;
+if(location.protocol==='file:'){
+  const design=document.createElement('a');
+  design.href='design.html';
+  design.textContent='系统设计中心 ↗';
+  design.target='_blank';
+  design.rel='noopener';
+  $('consoleLink').before(design);
+}
 addEventListener('hashchange',()=>{
   if(fromLocation()){selectRoute(state.route,current().at,true);}
 });

@@ -107,6 +107,53 @@ const {resolve}=require('node:path');
     assert.match(await page.locator('#extra .proof').innerText(),/2518 ms/);
     await page.locator('#extra input').press('Home');
     assert.match(await page.locator('#extra .proof').innerText(),/第 1 分钟/);
+    const keywordTargets={
+      '供应商二开':'extend-provider','并行评测':'flow-audit','回执错放':'flow-resume','交付评审':'carrier','专线交付':'carrier','二开':'extend-provider',
+      '接口契约':'api','分钟图':'load-incident','65 分钟':'load-incident','300':'load-incident',
+      '模型供应商':'extend-provider','stream=true':'protocol','cw_invocation_vote':'database',
+      '双签':'tool-review','校准':'crosswalk'
+    };
+    for(const [keyword,target] of Object.entries(keywordTargets)){
+      await page.fill('#filter',keyword);
+      assert.equal(await page.locator('#list a[href="#'+target+'"]').count(),1,keyword);
+    }
+    await page.fill('#filter','双签');
+    await page.locator('#list a[href="#tool-review"]').click();
+    await step('重新推演');
+    await step('甲同意');
+    assert.equal(await page.inputValue('#filter'),'双签');
+    for(const label of ['乙同意','切换发布版','回滚到原版'])await step(label);
+    assert.match(await page.locator('#extra .proof').innerText(),/deployment_version/);
+    await step('上一步');
+    assert.ok(await page.getByRole('button',{name:'回滚到原版'}).isVisible());
+    await page.locator('#extra a[href="#database/cw_invocation_use"]').click();
+    await page.waitForFunction(()=>document.querySelector('#detail h3')?.innerText.includes('cw_invocation_use'));
+    await page.goBack();
+    await page.getByRole('button',{name:'回滚到原版'}).waitFor();
+    assert.equal(await page.inputValue('#filter'),'双签');
+    await page.locator('#clearQuery').click();
+    await page.evaluate(()=>{location.hash='flow-audit'});
+    await page.locator('.jumpLinks a[href="#flow-resume/lab"]').click();
+    await step('回执错放');
+    assert.match(await page.locator('#extra .proof').innerText(),/不能验收/);
+    await page.evaluate(()=>{location.hash='api/lab'});
+    await page.waitForFunction(()=>document.querySelector('#detail')?.innerText.includes('OUTPUT_MODE_NOT_ALLOWED'));
+    await page.setViewportSize({width:390,height:844});
+    await page.evaluate(()=>{location.hash='load-incident/lab'});
+    for(const [label,n] of [['前一分钟',938],['定位峰值',2518],['后一分钟',962]]){
+      await step(label);
+      assert.ok((await page.locator('#extra .proof').innerText()).includes('P99 '+n+' ms'));
+    }
+    await page.evaluate(()=>{location.hash='crosswalk/lab'});
+    await page.locator('#results button').first().waitFor();
+    assert.equal(await page.locator('#results button').count(),51);
+    await page.locator('#extra input').fill('校准');
+    await page.locator('#detail a').click();
+    await page.waitForFunction(()=>location.hash==='#blind-calibration');
+    const lesson=pathToFileURL(resolve(__dirname,'../docs/learn.html')).href;
+    await page.goto(lesson);
+    await page.locator('a[href="design.html"]').first().waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     // EXTRA UI
     assert.deepEqual(faults,[]);
     console.log('PASS',keys.length,'chapters × four widths, route, navigation, search, offline');

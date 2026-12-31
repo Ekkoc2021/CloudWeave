@@ -189,6 +189,36 @@ def gate():
     assert data(html,"minutes") == windows and len(windows) == 65
     assert len(all_ms) == 93275 and sorted(all_ms)[(len(all_ms)*99-1)//100] == 1012
     assert windows[51][2] == 2518
+    readings = data(html, "readings")
+    ids = {item["id"] for stage in sections(html) for item in stage["items"]}
+    references = {(folder, file) for folder, file, _, _ in readings}
+    assert len(references) == len(readings) == 51
+    assert all(target in ids and why for _, _, target, why in readings)
+    sources = {n for _, n in references}
+    for stage in sections(html):
+        for item in stage["items"]:
+            for ref in item["refs"]:
+                assert ref.split("/")[-1] in sources, ref
+            for _, url in item.get("links", []):
+                assert "://" not in url and not url.startswith(("/", "\\")), url
+    if "--references" in sys.argv:
+        folder = Path(sys.argv[sys.argv.index("--references")+1])
+        local = {(group, path.name) for group in ("knowledge", "knowledge2")
+                 for path in (folder/group).rglob("*.md")}
+        assert local == references, local.symmetric_difference(references)
+    print("Reference map", len(readings), "documents")
+    if "--negative" in sys.argv:
+        def must_fail(check, broken):
+            assert broken != html
+            try:
+                check(broken)
+            except AssertionError:
+                return
+            raise AssertionError("Invalid document passed "+check.__name__)
+        must_fail(index, html.replace("RunApi.java#submit", "RunApi.java#noSuchMethodInThisClass"))
+        must_fail(verify_routes, html.replace('"/v1/runs/{id}/events"', '"/v1/runs/{id}/wrong"'))
+        must_fail(verify_database, html.replace(schema_fingerprint(), "out-of-date-schema"))
+        print("PASS missing method, stale operation and migration changes detected")
     # EXTRA CHECKS
     print("PASS", len(sections(html)), "stages", sum(len(x["items"]) for x in sections(html)),
           "chapters", len(refs), "source targets")

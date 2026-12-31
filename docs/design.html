@@ -11,7 +11,7 @@ aside{background:#102b40;color:#d7e6ef;height:100dvh;position:sticky;top:0;overf
 body{display:grid;grid-template-columns:var(--nav) minmax(0,1fr)}
 aside a{text-decoration:none;color:inherit}aside b{font-size:17px;color:white;display:block;margin-bottom:8px}
 aside header{padding:0 9px 14px;border-bottom:1px solid #436070}aside header a{font-size:13px}
-small,.muted{font-size:14px;color:#466379}aside input{width:100%;margin:15px 0 6px;color:#173147;font-size:14px}aside details{margin:6px 0}
+small,.muted{font-size:14px;color:#466379}aside input{position:sticky;top:0;z-index:1;width:100%;margin:15px 0 6px;color:#173147;font-size:14px}aside details{margin:6px 0}
 aside summary{padding:7px;color:white;font-weight:600;list-style:none}aside summary::before{content:'＋';margin-right:6px;color:#83dcca}aside details[open] summary::before{content:'−'}
 aside details a{display:block;padding:7px 9px 7px 20px;font-size:14px;border-radius:7px;line-height:1.5}aside details a:hover{background:#234963}
 aside [aria-current=page]{background:#b1eee2;color:#103349;font-weight:700}#num{color:#abccdc;font-size:12px;margin:0 8px}
@@ -55,9 +55,12 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
 .erd span{display:block;font-size:12px;color:#466379}.erd b{text-align:center;color:var(--jade);font-size:24px}.entity{background:#13374d;color:white}.entity small{color:#98e4d4}
 #results button[aria-pressed=true]{background:#13485c;color:white}#detail{scroll-margin-top:14px}
 @media(max-width:820px){.erd{display:flex;flex-direction:column;gap:0}.erd div{width:100%}.erd b{transform:rotate(90deg);line-height:1.1}}
+.drill{display:block;font-size:12px;color:#98e3d5}aside [aria-current] .drill{color:#14534e}
+.jumpLinks{margin:14px 0}.jumpLinks:empty{display:none}.jumpLinks button{background:#006b61;color:white}.jumpLinks a:hover,.jumpLinks button:hover{background:#134159;color:white}
+#extra{scroll-margin-top:12px}#clearQuery{padding:1px 10px;color:#b9f4e6;background:#16405a;font-size:13px;margin:6px 8px}
 </style></head><body>
 <aside id="nav"><header><b>◈　CloudWeave</b>系统设计中心<br><a href="learn.html">学习门户 ↗</a>　<a href="guide.html">学习手册 ↗</a></header>
-<input type="search" id="filter" aria-label="搜索设计章节" placeholder="搜场景、表、类名、术语"><div id="num"></div><nav id="list"></nav></aside>
+<input type="search" id="filter" aria-label="搜索设计章节" placeholder="搜场景、表、类名、术语"><div id="num"></div><button id="clearQuery" hidden>清除搜索</button><nav id="list"></nav></aside>
 <main><div class="top"><button id="menu" aria-controls="nav" aria-expanded="false">章节目录</button><span id="place"></span><a href="#start">回到第一课</a></div>
 <div id="content"></div><footer id="foot"></footer><small>本地设计手册 · 图中箭头表示本节阅读或执行顺序。仅在本地跳转源码，不读取项目凭据。请在隔离项目练习。</small></main>
 <noscript>本地交互目录需要浏览器启用 JavaScript。</noscript>
@@ -162,6 +165,7 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "FlowPump.java": "server/src/main/java/io/cloudweave/workflow/FlowPump.java",
  "FlowStore.java": "server/src/main/java/io/cloudweave/workflow/FlowStore.java",
  "FlowTraceAudit.java": "server/src/main/java/io/cloudweave/evaluation/FlowTraceAudit.java",
+ "Gateway.java": "server/src/main/java/io/cloudweave/runtime/Gateway.java",
  "GovernanceApi.java": "server/src/main/java/io/cloudweave/governance/GovernanceApi.java",
  "GradeMath.java": "server/src/main/java/io/cloudweave/evaluation/GradeMath.java",
  "GradeMathTest.java": "server/src/test/java/io/cloudweave/evaluation/GradeMathTest.java",
@@ -189,6 +193,7 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "Knowledge.java": "server/src/main/java/io/cloudweave/knowledge/Knowledge.java",
  "KnowledgeApi.java": "server/src/main/java/io/cloudweave/knowledge/KnowledgeApi.java",
  "KnowledgeTest.java": "server/src/test/java/io/cloudweave/knowledge/KnowledgeTest.java",
+ "LaunchPolicy.java": "server/src/main/java/io/cloudweave/production/LaunchPolicy.java",
  "LearningPages.java": "server/src/main/java/io/cloudweave/common/LearningPages.java",
  "LearningTest.java": "server/src/test/java/io/cloudweave/skill/LearningTest.java",
  "Ledger.java": "server/src/main/java/io/cloudweave/governance/Ledger.java",
@@ -360,6 +365,7 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  "cw_flow": "server/src/main/resources/db/migration/V12__workflows.sql",
  "cw_flow_effect": "server/src/main/resources/db/migration/V13__production.sql",
  "cw_flow_point": "server/src/main/resources/db/migration/V12__workflows.sql",
+ "cw_gateway_choice": "server/src/main/resources/db/migration/V14__admission.sql",
  "cw_identity_log": "server/src/main/resources/db/migration/V35__console_login.sql",
  "cw_inbox_task": "server/src/main/resources/db/migration/V40__operations_inbox.sql",
  "cw_ingest": "server/src/main/resources/db/migration/V8__retrieval.sql",
@@ -19671,6 +19677,513 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
 }
 </script>
 <script type="application/json" id="minutes">[[1389, 853, 996], [1414, 801, 883], [1550, 781, 958], [1590, 717, 987], [1461, 788, 952], [1521, 802, 1000], [1197, 903, 979], [1535, 741, 823], [1570, 702, 901], [1517, 731, 847], [1479, 846, 963], [1515, 793, 923], [1168, 943, 1035], [1517, 759, 1091], [1548, 739, 932], [1547, 706, 924], [1477, 787, 975], [1541, 767, 981], [1447, 863, 1011], [1285, 896, 1068], [1357, 856, 985], [1517, 803, 964], [1579, 711, 1042], [1462, 837, 1054], [1572, 739, 924], [1340, 858, 976], [1283, 976, 1159], [1557, 740, 935], [1457, 832, 974], [1572, 727, 985], [1412, 868, 1051], [1232, 919, 1006], [1414, 852, 1012], [1509, 724, 966], [1487, 771, 962], [1339, 898, 1042], [1232, 1002, 1344], [1358, 880, 990], [1545, 753, 987], [1476, 847, 1001], [1468, 823, 1531], [1165, 978, 1133], [1486, 793, 971], [1561, 800, 980], [1453, 843, 1036], [1552, 753, 932], [1356, 886, 994], [1251, 966, 1032], [1525, 778, 943], [1440, 839, 991], [1512, 778, 938], [1160, 1026, 2518], [1352, 882, 962], [1390, 882, 1036], [1497, 811, 1013], [1439, 851, 951], [1280, 953, 1074], [1369, 841, 922], [1505, 767, 1037], [1478, 821, 1009], [1449, 838, 1069], [1160, 926, 1053], [1499, 813, 946], [1514, 776, 932], [1446, 857, 1000]]</script>
+<script type="application/json" data-stage>
+{
+ "no": 84,
+ "title": "独立验收与资料索引",
+ "items": [
+  {
+   "id": "gateway",
+   "title": "项目网关选了应用，是否就有权调用？",
+   "lead": "一条热线希望值班长进分析助手、普通坐席进问答助手。先固定身份与入口，再确认选中应用是否获准。",
+   "flow": [
+    [
+     "接入",
+     "POST /v1/gateway/runs"
+    ],
+    [
+     "判重",
+     "项目锁下找是否已有路由"
+    ],
+    [
+     "择路",
+     "渠道、个人、团队和默认规则"
+    ],
+    [
+     "常规受理",
+     "执行权限与配额检查"
+    ],
+    [
+     "记录",
+     "在事务内关联路由与运行"
+    ]
+   ],
+   "blocks": [
+    [
+     "规则怎么读",
+     "LaunchPolicy.destination 在当前渠道内匹配。个人优先于团队，团队优先于通用。个人与团队不能在同一条规则混填。渠道来自调用者身份，不能用问题中的“我是值班长”切换路线。"
+    ],
+    [
+     "先找旧路线",
+     "Gateway.create 锁定项目，按项目、客户端、用户及幂等键找既有运行。发现记录就取原应用标识交回 RunStore.create 做同一请求及读取权限校验。当前路由变化不应使重传改投新助手。"
+    ],
+    [
+     "新选择也要验证",
+     "没有旧选择时才调用 destination，未命中时抛出不可见错误。目标应用对当前成员不可用仍会被拦下。网关写入 cw_gateway_choice 与运行受理在同一事务，不能只留孤立路线。"
+    ],
+    [
+     "接入与退出",
+     "已明确目标的生产线可直接走应用路径。关闭路由不等于回收成员对已发布应用的访问权。变更策略后分别测新键、旧键与直接调用。"
+    ]
+   ],
+   "table": [
+    [
+     "条件",
+     "期望",
+     "不能据此推出"
+    ],
+    [
+     "同渠道个人与团队都命中",
+     "个人规则优先",
+     "个人有所有应用权限"
+    ],
+    [
+     "旧键同输入但路由已调整",
+     "沿原目标复核读取权",
+     "可绕过刚发生的撤权"
+    ],
+    [
+     "同键改问题",
+     "产生冲突",
+     "可用作新一轮追问"
+    ]
+   ],
+   "source": [
+    "Gateway.java#create",
+    "LaunchPolicy.java#destination",
+    "RunStore.java#create"
+   ],
+   "tables": [
+    "cw_gateway_choice",
+    "cw_run"
+   ],
+   "refs": [
+    "第-9-章-·-Gateway-架构.md",
+    "ch06-Stage3设计详解.md"
+   ],
+   "lab": [
+    "把个人路由改投 B，用原键重传，再以新键提交同一问题。哪条记录能解释差异？",
+    "比较网关选择、运行号、应用与发布版。旧键先找原应用，新键才重新匹配。更改授权后仍需另测。"
+   ],
+   "ask": [
+    "为什么不能让客户端传 team 做路由？",
+    "自报团队破坏身份边界，服务端应把凭据解析出的主体与已配置的成员映射关联。"
+   ],
+   "links": [
+    [
+     "身份与项目",
+     "#project-actor"
+    ],
+    [
+     "查接口",
+     "#api"
+    ]
+   ]
+  },
+  {
+   "id": "crosswalk",
+   "title": "从参考资料找到本项目的实现",
+   "lead": "两套材料共 51 篇，适合查设计动机。下方索引将问题对应到具体章节，避免照搬参考系统的字段、架构和简历数字。",
+   "flow": [
+    [
+     "参考问题",
+     "先理解动机和取舍"
+    ],
+    [
+     "定位实现",
+     "查本节源码与表"
+    ],
+    [
+     "找反例",
+     "挑会失败的测试"
+    ],
+    [
+     "限定结论",
+     "写明实测、假设和未验"
+    ]
+   ],
+   "blocks": [
+    [
+     "两条阅读路径",
+     "knowledge 从单应用决策到多角色协作，knowledge2 从一题的证据到发布前评审。每篇只指定一个首读入口，可继续用左侧搜索找其他章节。"
+    ],
+    [
+     "版本基线",
+     "本册按 40544a8 的业务代码与 V40 数据库结构核验。参考原文由使用者本地提供，不随设计页复制。仅拿到本页时可以离线阅读内容，源码和原始实验链接需要完整仓库。"
+    ],
+    [
+     "定位资料",
+     "左侧是设计中心的章节全文检索，表、接口和参考文件各有页内搜索。无匹配时清除关键词，再检查领域筛选。接口名如 /invoke 应在接口页内搜。"
+    ],
+    [
+     "变更后如何维护",
+     "在根目录重跑 design_check.py 与 design_ui.cjs。发现引用变化先确认含义，再更新页面。结构对得上不等于逻辑正确，关键分支仍应对照实际测试和样本。"
+    ]
+   ],
+   "table": [
+    [
+     "想学的内容",
+     "带着什么问题阅读",
+     "验收依据"
+    ],
+    [
+     "平台架构",
+     "谁决定下一步",
+     "标出受理、执行和回执"
+    ],
+    [
+     "上线质量",
+     "失败样本去哪了",
+     "核对样本分母和缺失值"
+    ],
+    [
+     "简历面试",
+     "自己完成了哪些",
+     "说出可以复核的版本和指标"
+    ]
+   ],
+   "source": [
+    "AgentSpec.java",
+    "GraphRunner.java",
+    "EvaluationApi.java"
+   ],
+   "tables": [
+    "cw_release",
+    "cw_run",
+    "cw_eval_job"
+   ],
+   "refs": [],
+   "lab": [
+    "在下方查“盲标”或“校准”，跳到实训把两人的分差调到正好等于允许上限。",
+    "同侧且未超过分差时取均值，跨线则仍需第三人。参考材料帮助提问，具体判定以 BlindScoring 为准。"
+   ],
+   "ask": [
+    "资料索引覆盖 51 篇是否代表功能全部落地？",
+    "这只是阅读映射。功能覆盖仍要查具体场景的代码、配置、负例和验收记录。"
+   ],
+   "extra": "reference",
+   "links": [
+    [
+     "审查和复现记录",
+     "design-review.md"
+    ],
+    [
+     "实训入口",
+     "interview.html#defense"
+    ]
+   ]
+  }
+ ]
+}
+</script>
+<script type="application/json" id="readings">[
+ [
+  "knowledge",
+  "Stage4-设计详解-——-从单-Agent-到工作流编排.md",
+  "flow-definition",
+  "从有向边、条件与汇聚读编排，核对真实编译约束。"
+ ],
+ [
+  "knowledge",
+  "Stage4：Java实战.md",
+  "flow-resume",
+  "沿 Java 事务推演恢复，按槽位核对完成证据。"
+ ],
+ [
+  "knowledge",
+  "Stage4：扩展简历模板.md",
+  "carrier",
+  "责任只写自己做过的操作，不冒用历史实验。"
+ ],
+ [
+  "knowledge",
+  "Stage4：扩展面试题库.md",
+  "flow-audit",
+  "面试追问换成“调换回执后是否仍能通过”。"
+ ],
+ [
+  "knowledge",
+  "ch01-项目概述.md",
+  "start",
+  "从专线状态、合同条款和可承诺结果入门。"
+ ],
+ [
+  "knowledge",
+  "ch02-前置知识.md",
+  "vocabulary",
+  "从普通接口过渡到模型请求与服务端工具。"
+ ],
+ [
+  "knowledge",
+  "ch03-整体架构设计.md",
+  "architecture",
+  "职责分层用于读代码，不推导出独立进程数。"
+ ],
+ [
+  "knowledge",
+  "ch04-Stage1设计详解.md",
+  "agent-graph",
+  "跟随准备、生成、验证和回边，另查聊天快路径。"
+ ],
+ [
+  "knowledge",
+  "ch05-Stage2设计详解.md",
+  "agent-release",
+  "配置驱动落实为数据库修订与发布快照，不照搬动态注册中心。"
+ ],
+ [
+  "knowledge",
+  "ch06-Stage3设计详解.md",
+  "gateway",
+  "核对渠道和目标，再让运行入口做授权与准入。"
+ ],
+ [
+  "knowledge",
+  "ch07-Java实战.md",
+  "carrier",
+  "实验改用隔离项目自建工单助手。"
+ ],
+ [
+  "knowledge",
+  "ch09a-项目介绍模板.md",
+  "journey",
+  "用实际请求顺序解释动机，明确哪些只是假设。"
+ ],
+ [
+  "knowledge",
+  "ch09b-简历模板.md",
+  "map",
+  "区分参与、复现、阅读和待验四类经历。"
+ ],
+ [
+  "knowledge",
+  "ch09c-面试题库.md",
+  "choices",
+  "对比固定接口、工具循环与工作流各自增加的成本。"
+ ],
+ [
+  "knowledge",
+  "学习指引.md",
+  "start",
+  "分别给出离线路线和有权限的实操条件。"
+ ],
+ [
+  "knowledge",
+  "第-1-章-·-记忆系统.md",
+  "personal-memory",
+  "按来源、作用域和修订追踪跨会话事实。"
+ ],
+ [
+  "knowledge",
+  "第-10-章-·-错误处理与容错.md",
+  "failure-recovery",
+  "判断最后安全重试点，按副作用区分失败。"
+ ],
+ [
+  "knowledge",
+  "第-11-章-·-MCP-集成与工具协议.md",
+  "mcp-registration",
+  "从远程发现到登记审核，工具描述不能自授权限。"
+ ],
+ [
+  "knowledge",
+  "第-2-章-·-多租户隔离.md",
+  "project-actor",
+  "从 Actor 和项目限定识别同名业务对象。"
+ ],
+ [
+  "knowledge",
+  "第-3-章-·-权限体系.md",
+  "member-delegation",
+  "追问授权委托收窄范围及何时失效。"
+ ],
+ [
+  "knowledge",
+  "第-4-章-·-资源控制.md",
+  "admission-windows",
+  "拆开流量、并发和消费额度三个分母。"
+ ],
+ [
+  "knowledge",
+  "第-5-章-·-Skill-按需加载与释放.md",
+  "skill-routing",
+  "按需选择受控步骤，验证预算与工具边界。"
+ ],
+ [
+  "knowledge",
+  "第-6-章-·-工具沙盒.md",
+  "sandbox",
+  "固定变换和网络边界，不能推出任意脚本安全。"
+ ],
+ [
+  "knowledge",
+  "第-7-章-·-RAG-在-agent-平台的集成.md",
+  "rag-ranking",
+  "对比候选召回、重排和无证据拒答。"
+ ],
+ [
+  "knowledge",
+  "第-8-章-·-多-Agent-编排.md",
+  "dispatch-child",
+  "区分固定目标委派与跨节点汇聚。"
+ ],
+ [
+  "knowledge",
+  "第-9-章-·-Gateway-架构.md",
+  "gateway",
+  "核对路由命中和幂等重试，禁止客户端自报身份。"
+ ],
+ [
+  "knowledge",
+  "附录-A-·-目标漂移与上下文工程.md",
+  "context-window",
+  "用目标变更和旧信息冲突检验历史选择。"
+ ],
+ [
+  "knowledge",
+  "附录-B-·-工具描述规范.md",
+  "http-binding",
+  "核对工具参数的业务含义、允许范围和实际绑定。"
+ ],
+ [
+  "knowledge",
+  "项目核心内容图示（选看了解即可）.md",
+  "architecture",
+  "把平台全景落到具体进程、调用方向和数据责任。"
+ ],
+ [
+  "knowledge2",
+  "ch00-学习指引.md",
+  "evaluation-evidence",
+  "先学会构造一题，再比较批次。"
+ ],
+ [
+  "knowledge2",
+  "ch01-项目概述.md",
+  "evaluation-policy",
+  "分清在线执行完成和任务达成。"
+ ],
+ [
+  "knowledge2",
+  "ch02-前置知识-评测方法论.md",
+  "blind-calibration",
+  "裁判输出要借独立标签校准，先复算仲裁规则。"
+ ],
+ [
+  "knowledge2",
+  "ch03-整体架构设计.md",
+  "extend-evaluator",
+  "沿评测器实现约定查新指标如何进入汇总。"
+ ],
+ [
+  "knowledge2",
+  "ch04-Stage1设计详解.md",
+  "evaluation-evidence",
+  "用实际或脱敏轨迹划清线上证据边界。"
+ ],
+ [
+  "knowledge2",
+  "ch05-Java实战-Stage1.md",
+  "evaluation-scoring",
+  "从一条样本手算，再回 Java 方法。"
+ ],
+ [
+  "knowledge2",
+  "ch07-Stage2设计详解.md",
+  "evaluation-policy",
+  "从总分继续检查分项和缺失覆盖。"
+ ],
+ [
+  "knowledge2",
+  "ch08-Java实战-Stage2.md",
+  "extend-evaluator",
+  "用负例检查新增维度如何接入规则层。"
+ ],
+ [
+  "knowledge2",
+  "ch10-Stage3设计详解.md",
+  "repeated-admission",
+  "把一次离线评分延伸到候选与影子验证。"
+ ],
+ [
+  "knowledge2",
+  "ch11-Java实战-Stage3.md",
+  "release-regression",
+  "跟踪候选回归排队和发布重试。"
+ ],
+ [
+  "knowledge2",
+  "ch13-项目介绍与简历模板.md",
+  "carrier",
+  "把指标、采样口径和证据保管范围写进项目说明。"
+ ],
+ [
+  "knowledge2",
+  "ch14-面试题库.md",
+  "blind-calibration",
+  "追问两票接近但跨过判定线时如何处理。"
+ ],
+ [
+  "knowledge2",
+  "ext01-评测方法论深度对比.md",
+  "evaluation-scoring",
+  "匹配规则、语义核验和人工判断各有适用范围。"
+ ],
+ [
+  "knowledge2",
+  "ext02-LLM-as-Judge校准与一致性.md",
+  "blind-calibration",
+  "比较一致性、分差和通过线冲突。"
+ ],
+ [
+  "knowledge2",
+  "ext03-Memory评测器实现.md",
+  "memory-assessment",
+  "把召回、采用、纠错与遗忘拆开考。"
+ ],
+ [
+  "knowledge2",
+  "ext04-MCP评测器实现.md",
+  "evaluation-evidence",
+  "检查目标、调用参数和证据，不能只看答案。"
+ ],
+ [
+  "knowledge2",
+  "ext05-合成数据生成Evol-Instruct.md",
+  "diagnosis-experiment",
+  "合成难例用于补盲，保留独立留出集，不能推出已部署某个生成算法。"
+ ],
+ [
+  "knowledge2",
+  "ext06-AI应用可观测性与效果劣化告警.md",
+  "alert-resolution",
+  "从趋势变化走到复核、回归和独立结案。"
+ ],
+ [
+  "knowledge2",
+  "ext07-自动化Prompt优化.md",
+  "diagnosis-experiment",
+  "候选改写需重新验证，不自动覆盖线上指令。"
+ ],
+ [
+  "knowledge2",
+  "ext08-评测系统生产化部署.md",
+  "deploy-baseline",
+  "按版本、成本和回退条件核对上线准备。"
+ ],
+ [
+  "knowledge2",
+  "ext09-更多评测维度.md",
+  "extend-evaluator",
+  "新增维度要有缺失语义和独立负例。"
+ ],
+ [
+  "knowledge2",
+  "ext10-DAG评测决策引擎.md",
+  "flow-audit",
+  "把 DAG 依赖变成可核查的证据，区别于运行期调度。"
+ ]
+]</script>
 <!-- CHAPTERS -->
 <script>
 'use strict';
@@ -19696,12 +20209,61 @@ const articles=stages.flatMap(s=>s.items.map(c=>({...c,no:s.no,stage:s.title})))
 const paths=JSON.parse($('paths').textContent);
 const pages=new Map(articles.map(c=>[c.id,c]));
 let current;
+const workshops={
+ sequence:['时序推演','时序图 谁在等谁 受理 认领 MVC 调用链 断线'],
+ ticket:['双签状态推演','甲同意 甲拒绝 乙同意 乙拒绝 重新推演 申请号 到期 切换发布版 策略修改 本人确认并通过准入 未选中该工具 发送前核验并消费 双人审批'],
+ parallel:['并行回执演练','告警先回 范围先回 回执错放 恢复时缺一份 分支错放 错槽 并行汇聚演练'],
+ blind:['盲标仲裁试算','左侧票 右侧票 容忍分差 仲裁票 通过分 仲裁练习 动手调一调 盲标仲裁'],
+ caseTest:['专线交付评审','专线交付 交付评审 工单验收 交付判断 仍需要业务状态回执 按拒绝负例核对零调用 隔离批次分别验收 重新练习'],
+ db:['数据字典与 ER 图','表查询 表结构 ER图 外键 SQL 约束 索引 审批表'],
+ api:['接口索引','REST API 接口契约 源码契约 请求路径 响应码'],
+ trend:['分钟图','分钟图 时延 长时间压测 容量 P99 2秒 第52分钟 65分钟 第 52 分钟'],
+ reference:['参考文档索引','knowledge knowledge2 学习指引 51 篇 对照']
+};
+const related={
+ 'flow-audit':['flow-resume'],'flow-definition':['flow-resume'],'evaluation-policy':['blind-calibration'],
+ 'evaluation-evidence':['carrier'],'agent-graph':['journey'],'tool-send':['tool-review','database'],
+ 'tool-approval':['tool-review'],'capacity-admission':['load-incident'],'canary-runbook':['load-incident'],
+ 'signal-optimization':['load-incident'],'billing-tail-diagnosis':['load-incident'],
+ 'race':['api','journey'],'protocol':['api'],'inbox-duty':['tool-review'],'db-investigation':['database']
+};
+const indexes={
+ database:Object.entries(JSON.parse($('schema').textContent).tables).map(([k,t])=>[k,t.label,...t.cols.map(c=>c[0])].join(' ')).join(' '),
+ api:JSON.parse($('routes').textContent).map(r=>[r.method,r.path,r.file.split('/').pop(),r.symbol].join(' ')).join(' '),
+ crosswalk:JSON.parse($('readings').textContent).map(r=>r[1]).join(' ')
+};
+const synonyms={
+ 'extend-provider':'供应商二开 供应商接入 供应商扩展 更换模型供应商 模型供应商 模型供应方 模型厂商 更换供应商 切模型 厂商接入',
+ 'protocol':'stream=true stream=false 406 OUTPUT_MODE_NOT_ALLOWED 续传 非流式',
+ 'load-incident':'300 QPS 300次 300 单每秒 65 分钟 transport-saturation 65分钟 每分钟 超线 2518',
+ 'tool-review':'审批状态 回滚后 切回原版 票据 回退',
+ 'flow-audit':'并行评测 并行审计 流程评测',
+ 'flow-resume':'调换分支 并行分支 并行错放 并行分支错放 并行汇聚',
+ 'carrier':'运营商场景 业务链路 快速配置 专线工单 专线交付判断 专线验收',
+ 'deploy-baseline':'从零部署 生产上线 安装',
+ 'gateway':'网关路由 路由选择'
+};
+const findText=new Map(articles.map(c=>[c.id,[synonyms[c.id]||'',c.id.startsWith('extend-')?'二开 扩展 开发':'',c.stage,c.no,c.title,c.lead,...c.flow.flat(),...c.blocks.flat(),...c.table.flat(),
+ ...(c.branches||[]).flat(),...c.source,...c.tables,...c.lab,...c.ask,...c.refs,c.code||'',...(workshops[c.extra]||[]),indexes[c.id]||''].join(' ').toLowerCase()]));
+function jumpLinks(c){
+ const tags=elem('div',null,'tags jumpLinks');
+ const destinations=c.id==='start'?['journey','carrier','tool-review','database','api','flow-resume','blind-calibration','load-incident','crosswalk']:related[c.id]||[];
+ if(c.extra){
+  const b=elem('button','直达 · '+workshops[c.extra][0]+' ↓');
+  b.onclick=()=>$('extra').scrollIntoView({block:'start'});tags.append(b);
+ }
+ for(const id of destinations){
+  const a=pages.get(id);
+  tags.append(link(workshops[a.extra][0]+' ↗','#'+id+'/lab'));
+ }
+ return tags;
+}
 function navigation(){
  const q=$('filter').value.trim().toLowerCase();
- const list=$('list');list.replaceChildren();
+ const list=$('list');list.replaceChildren();$('clearQuery').hidden=!q;
  let count=0;
  for(const stage of stages){
-  const links=stage.items.filter(c=>!q||JSON.stringify([stage.title,c]).toLowerCase().includes(q));
+  const links=stage.items.filter(c=>!q||q.split(/\s+/).every(word=>findText.get(c.id).includes(word)));
   if(!links.length)continue;
   count+=links.length;
   const group=elem('details');
@@ -19709,6 +20271,7 @@ function navigation(){
   group.append(elem('summary',stage.no+'　'+stage.title));
   for(const c of links){
    const a=link(c.title,'#'+c.id);
+   if(c.extra)a.append(elem('span',' ▶ '+workshops[c.extra][0],'drill'));
    if(c.id===current.id)a.setAttribute('aria-current','page');
    group.append(a);
   }
@@ -19739,13 +20302,13 @@ function render(){
  const hero=elem('div',null,'hero');
  hero.innerHTML='<svg viewBox="0 0 300 190" aria-hidden="true"><g stroke="#72e4cd" fill="none" stroke-width="1.4"><path d="M0 35H65L100 70H168L212 26H300M30 156L90 96H177L245 164H300M60 190L125 125H160L224 61H290"/><circle cx="100" cy="70" r="7"/><circle cx="177" cy="96" r="9"/><circle cx="245" cy="164" r="6"/><circle cx="125" cy="125" r="6"/></g></svg>';
  hero.append(elem('small','CLOUDWEAVE　 /　 '+c.no+' · '+String(articles.indexOf(c)+1).padStart(2,'0')),elem('h1',c.title),elem('p',c.lead));
- page.append(hero,draw(c));
+ page.append(hero,jumpLinks(c),draw(c));
  const cards=elem('div',null,'grid');
  for(const [k,v] of c.blocks){const card=elem('article',null,'card');card.append(elem('h3',k),elem('p',v));cards.append(card)}
  page.append(cards);
  const table=elem('section');table.append(elem('h2',c.compare||'对照条件与结果'),grid(c.table));page.append(table);
  if(c.code)table.append(elem('pre',c.code));
- if(c.extra){const box=elem('section');box.id='extra';page.append(box);widgets[c.extra](box,parts[1])}
+ if(c.extra){const box=elem('section');box.id='extra';page.append(box);widgets[c.extra](box,parts[1]==='lab'?undefined:parts[1])}
  const work=elem('section',null,'work');
  work.append(elem('h2','换你动手'),elem('p',c.lab[0]),reveal('做完再核对 · 怎样才算通过',c.lab[1]),reveal('面试追问 · '+c.ask[0],c.ask[1]));page.append(work);
  const src=elem('section'),tags=elem('div',null,'tags');
@@ -19762,6 +20325,9 @@ function render(){
  if(idx+1<articles.length)$('foot').append(link(articles[idx+1].title+' →','#'+articles[idx+1].id));
  $('nav').classList.remove('open');$('menu').setAttribute('aria-expanded','false');
  navigation();window.scrollTo(0,0);
+ const selected=$('list').querySelector('[aria-current=page]');
+ if(selected&&$('nav').offsetWidth)$('nav').scrollTop=Math.max(0,selected.offsetTop-$('nav').clientHeight*.65);
+ if(parts[1]==='lab'&&c.extra)$('extra').scrollIntoView({block:'start'});
 }
 const widgets={};
 // The same timeline can also be read as an ordered list on a narrow screen.
@@ -19795,31 +20361,45 @@ widgets.sequence=(box)=>{
  events.forEach((e,i)=>{const b=elem('button',(i+1)+' '+e[2]);b.onclick=()=>show(i);buttons.append(b)});
  panel.append(buttons,info);wrap.append(svg,panel);box.append(wrap);show(0);
 };
+let ticketPath=['start'];
 widgets.ticket=box=>{
- box.append(elem('h2','双签状态推演 · 申请号 T-002'),elem('p','仅推演规则。前提为申请合法、两位复核人资格独立且签字有效。试试在签字后切换版本。'));
+ box.append(elem('h2','双签状态推演 · 申请号 T-002'),elem('p','仅推演规则。切到其他章节会保留推演进度，刷新后重置。前提为申请合法、两位复核人资格独立且签字有效。试试在签字后切换版本。'));
  const output=elem('div'),bar=elem('div',null,'tags'),trail=elem('ol',null,'flow'),note=elem('div',null,'proof');
  box.append(trail,output,bar,note);
  const steps={
   start:['PENDING','等待两人签字','提交申请后未发出工具调用。',[['甲同意','one'],['甲拒绝','no'],['到期','expired']]],
   one:['PENDING','已有一票','票数不足，换一个独立复核人。',[['乙同意','approved'],['乙拒绝','no'],['策略修改','invalid']]],
   no:['REJECTED','拒绝','结束当前票，不能发起执行。'],
-  approved:['APPROVED','两票齐全','签字没有运行工具。同一组参数执行时还要复查签字、版本、权限和时限。',[['本人确认并通过准入','used'],['切换发布版','invalid'],['到期','expired']]],
+  approved:['APPROVED','两票齐全','签字没有运行工具。同一组参数执行时还要复查签字、版本、权限和时限。',[['本人确认并通过准入','used'],['切换发布版','switched'],['到期','expired']]],
+  switched:['INVALIDATED','部署代次变化','原票不能迁到新版本。此处推演批准后尚未绑定的票据。',[['回滚到原版','rolled']]],
+  rolled:['INVALIDATED','回滚也不复活','即使 release_id 回到旧值，deployment_version 已不同。保留旧申请记录，重新申请并独立复核。'],
   invalid:['INVALIDATED','失效','策略变更可把未到期的待审或已批票写为失效。部署版本不同也会在查询时算出失效。需要重新申请。'],
   expired:['EXPIRED','过期','这是查询时根据时钟计算的有效状态。原数据库行可能仍为 PENDING 或 APPROVED。'],
   used:['USED','已绑定运行','已分配 run_id。模型没有选工具也可能处在此状态。',[['未选中该工具','unused'],['发送前核验并消费','consumed']]],
   unused:['USED','没有使用明细','不能推断工具已经调用，也不能把原票拿去绑定其他运行。'],
   consumed:['USED','产生使用明细','cw_invocation_use 按票据和工具名防重。即使有这行仍需下游回执才能确认查询结果。']
  };
+ const historySteps=[];
+ const shortcuts=elem('div',null,'tags');
+ shortcuts.append(link('执行前再核验','#tool-send'),link('查工具许可消费','#database/cw_invocation_use'),link('查断线续读','#protocol'));
+ box.append(shortcuts);
  function move(key){
+  if(key==='start'){historySteps.length=0;trail.replaceChildren()}
+  historySteps.push(key);ticketPath=historySteps.slice();
   const [state,label,why,next=[]]=steps[key];
   const point=elem('li');point.append(elem('em',trail.children.length+1),elem('b',state),elem('span',label));trail.append(point);
   output.textContent='当前 · '+label;bar.replaceChildren();note.textContent=why;
+  if(historySteps.length>1){
+   const prev=elem('button','上一步');
+   prev.onclick=()=>{historySteps.pop();const back=historySteps.pop();trail.lastChild.remove();trail.lastChild.remove();move(back)};
+   bar.append(prev);
+  }
   for(const [text,k] of [...next,['重新推演','start']]){
    const b=elem('button',text);
    b.onclick=()=>{if(k==='start')trail.replaceChildren();move(k)};bar.append(b);
   }
  }
- move('start');
+ ticketPath.forEach(move);
 };
 function explorer(box,rows,key,start,title,placeholder,show){
  box.append(elem('h2',title));
@@ -19931,6 +20511,10 @@ widgets.api=(box,key)=>{
    tags.append(link('查 '+r.spec[0],r.spec[0]));
    el.append(elem('p',(r.spec[1]||'已登记')+' · 文档中声明的响应 '+r.spec[2].join(' / ')));
   }else el.append(elem('p','源码契约 · 四份现有 OpenAPI 未收录。内部管理操作不自动承诺对外兼容，集成前先确认用途和版本。'));
+  if(r.path.endsWith('/invoke')){
+   el.append(elem('p','固定 JSON 与 stream=true 冲突时返回 406 OUTPUT_MODE_NOT_ALLOWED。省略 stream 或传 false 可按 JSON 接收。'));
+   tags.append(link('图解输出与续读','#protocol'),link('ApiOutput.java#negotiate','../'+paths['ApiOutput.java']));
+  }
   el.append(tags,elem('small','@Caller 从凭据解析。@PathVariable 在路径里，@RequestParam 看查询或表单，@RequestHeader 看请求头，@RequestBody 看正文。签名中的 Java 类型不是示例请求体。'));
  });
 };
@@ -19996,7 +20580,7 @@ widgets.caseTest=box=>{
 widgets.trend=box=>{
  const samples=JSON.parse($('minutes').textContent);
  box.append(elem('h2','65 分钟复验 · 全程 P99 能代替最慢一分钟吗？'),
-  elem('p','合成查单，12 个并发客户端。蓝线为每分钟 P95，绿线为每分钟 P99，虚线为全程 P99 1,012 ms。拖动下方滑块查看某一分钟，数值来自历史直方图。'));
+  elem('p','独立批次 transport-saturation · 65 分钟，12 个并发客户端，成功 93,275 次，平均约 23.92 次/秒。与最初的 60 分钟、后来的计费实验分开看。蓝线为分钟 P95，绿线为分钟 P99，灰虚线为全程 P99 1,012 ms，红虚线为假设的 2 秒验收线。'));
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),input=elem('input'),out=elem('div',null,'proof');
  input.type='range';input.min=1;input.max=samples.length;input.value=52;input.style.width='100%';input.setAttribute('aria-label','查看第几分钟');
  svg.setAttribute('viewBox','0 0 740 260');svg.style.width='100%';svg.setAttribute('role','img');svg.setAttribute('aria-label','第 52 分钟尾延迟突出');
@@ -20006,16 +20590,29 @@ widgets.trend=box=>{
  function show(){
   const i=Number(input.value)-1,[n,p95,p99]=samples[i];
   svg.innerHTML=bg+line(1,'#367cba')+line(2,'#00765e')+
-    `<path d="M50 ${y(1012)}H725" stroke="#4b425a" stroke-dasharray="5 5"/>
+    `<path d="M50 ${y(2000)}H725" stroke="#b93839" stroke-width="2" stroke-dasharray="7 4"/><path d="M50 ${y(1012)}H725" stroke="#4b425a" stroke-dasharray="5 5"/>
     <path d="M${x(i)} 12V220" stroke="#c5781b"/><circle cx="${x(i)}" cy="${y(p99)}" r="6" fill="#b95216"/>
     <g fill="#1b465a"><text x="50" y="250">1</text><text x="346" y="250">30</text><text x="675" y="250">65 min</text></g>`;
   out.replaceChildren(elem('h3','第 '+(i+1)+' 分钟 · '+n+' 次成功'),elem('p','P95 '+p95+' ms　P99 '+p99+' ms　约 '+(n/60).toFixed(2)+' 次/秒。'+(p99>2000?'若按每分钟 P99 ≤ 2 秒验收，该窗口不达标。':'低于假设的 2 秒线不能单独证明全场通过。')));
  }
- input.oninput=show;box.append(svg,input,out,link('查看分桶与原始直方图 ↗','verification/transport-saturation.json'));show();
+ const controls=elem('div',null,'line');
+ for(const [label,by] of [['前一分钟',-1],['后一分钟',1],['定位峰值',0]]){
+  const b=elem('button',label);b.onclick=()=>{input.value=String(by?Number(input.value)+by:52);show()};controls.append(b);
+ }
+ input.oninput=show;box.append(svg,input,controls,out,link('查看分桶与原始直方图 ↗','verification/transport-saturation.json'));show();
+};
+widgets.reference=(box,key)=>{
+ const rows=JSON.parse($('readings').textContent).map(([domain,label,target,why],n)=>({
+  key:'ref'+n,domain,label,target,why,find:[domain,label,why,pages.get(target).title].join(' ')
+ }));
+ explorer(box,rows,key,'ref5','51 篇参考资料 · 按题查入口','主题、章节或资料名',(el,r)=>{
+  el.append(elem('h3',r.domain+' / '+r.label),elem('p',r.why),link('开始阅读 → '+pages.get(r.target).title,'#'+r.target));
+ });
 };
 // WIDGETS
 $('filter').oninput=navigation;
-$('list').onclick=e=>{if(e.target.closest('a')){$('filter').value='';if(e.target.hash===location.hash)render()}};
+$('clearQuery').onclick=()=>{$('filter').value='';navigation();$('filter').focus()};
+$('list').onclick=e=>{if(e.target.closest('a')?.hash===location.hash)render()};
 $('menu').onclick=()=>{const open=$('nav').classList.toggle('open');$('menu').setAttribute('aria-expanded',String(open));if(open){window.scrollTo(0,0);$('filter').focus()}};
 addEventListener('hashchange',render);render();
 </script></body></html>
