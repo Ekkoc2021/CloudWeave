@@ -48,6 +48,8 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
 @media(max-width:960px){body{display:block}aside{display:none;position:static;height:auto;max-height:66dvh}aside.open{display:block}#menu{display:block}.top{justify-content:flex-start}}
 @media(max-width:700px){.grid,.picker{grid-template-columns:minmax(0,1fr)}.hero p{font-size:15px}table,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid var(--edge);margin:9px 0;border-radius:9px;overflow:hidden}td::before{content:attr(data-label);display:block;font-size:12px;color:#456982;font-weight:400}td{padding:7px 9px}td:last-child{border:none}.top{font-size:13px}}
 @media print{aside,.top,footer,#results{display:none}body{display:block}section,.card{break-inside:avoid}.hero,.hero p,.hero small{color:black;background:white}}
+.seqLayout svg{width:100%;display:block;background:#f7fafc;margin-top:12px;border-radius:12px}.seqLayout button[aria-pressed=true]{color:white;background:#006b5a}.hero p{text-wrap:pretty}
+@media(max-width:700px){.seqLayout svg{display:none}}
 </style></head><body>
 <aside id="nav"><header><b>◈　CloudWeave</b>系统设计中心<br><a href="learn.html">学习门户 ↗</a>　<a href="guide.html">学习手册 ↗</a></header>
 <input type="search" id="filter" aria-label="搜索设计章节" placeholder="搜场景、表、类名、术语"><div id="num"></div><nav id="list"></nav></aside>
@@ -55,16 +57,26 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
 <div id="content"></div><footer id="foot"></footer><small>本地设计手册 · 图中箭头表示本节阅读或执行顺序。仅在本地跳转源码，不读取项目凭据。请在隔离项目练习。</small></main>
 <noscript>本地交互目录需要浏览器启用 JavaScript。</noscript>
 <script type="application/json" id="paths">{
+ "AgentMode.java": "server/src/main/java/io/cloudweave/tool/AgentMode.java",
  "AgentSpec.java": "server/src/main/java/io/cloudweave/catalog/AgentSpec.java",
  "Catalog.java": "server/src/main/java/io/cloudweave/catalog/Catalog.java",
  "CatalogApi.java": "server/src/main/java/io/cloudweave/catalog/CatalogApi.java",
+ "CloudWeave.java": "server/src/main/java/io/cloudweave/CloudWeave.java",
+ "ExecutionMode.java": "server/src/main/java/io/cloudweave/runtime/ExecutionMode.java",
  "GraphRunner.java": "server/src/main/java/io/cloudweave/runtime/GraphRunner.java",
+ "ModelPort.java": "server/src/main/java/io/cloudweave/model/ModelPort.java",
+ "Reranker.java": "server/src/main/java/io/cloudweave/knowledge/Reranker.java",
  "Run.java": "server/src/main/java/io/cloudweave/runtime/Run.java",
  "RunApi.java": "server/src/main/java/io/cloudweave/runtime/RunApi.java",
  "RunStore.java": "server/src/main/java/io/cloudweave/runtime/RunStore.java",
  "StudioSpec.java": "server/src/main/java/io/cloudweave/catalog/StudioSpec.java",
+ "Worker.java": "server/src/main/java/io/cloudweave/runtime/Worker.java",
+ "cw_admission": "server/src/main/resources/db/migration/V10__governance.sql",
  "cw_agent": "server/src/main/resources/db/migration/V1__catalog.sql",
+ "cw_attempt": "server/src/main/resources/db/migration/V5__resilience.sql",
  "cw_event": "server/src/main/resources/db/migration/V2__runs.sql",
+ "cw_flow": "server/src/main/resources/db/migration/V12__workflows.sql",
+ "cw_flow_point": "server/src/main/resources/db/migration/V12__workflows.sql",
  "cw_release": "server/src/main/resources/db/migration/V1__catalog.sql",
  "cw_run": "server/src/main/resources/db/migration/V2__runs.sql"
 }</script>
@@ -384,6 +396,329 @@ footer{margin:20px 0}.picker{display:grid;grid-template-columns:1fr 1.6fr;gap:9p
  ]
 }
 </script>
+<script type="application/json" data-stage>
+{
+ "no": 76,
+ "title": "系统架构与取舍",
+ "items": [
+  {
+   "id": "architecture",
+   "title": "部署一份服务，怎样承载多条生产线？",
+   "lead": "多条线共用平台代码，各自配置模型、授权和应用。把“发布一个 Agent”理解为让某份快照可供调用。",
+   "flow": [
+    [
+     "配置端",
+     "web 管理页面和管理 API"
+    ],
+    [
+     "控制面",
+     "项目内建资源并发布版本"
+    ],
+    [
+     "运行面",
+     "RunApi 与 Worker 处理请求"
+    ],
+    [
+     "证据面",
+     "事件、计量和评测回看结果"
+    ]
+   ],
+   "blocks": [
+    [
+     "先画进程边界",
+     "server 是 Java 21、Spring Boot 3.5.7 应用。Web 页面和 /v1、/admin 接口由同一服务交付。控制面、运行面和评测是职责划分，可在同一 JVM 内。另一条线通过 HTTPS 调用时无需引入平台 JAR。"
+    ],
+    [
+     "再画信任边界",
+     "身份提供商确认账号，项目与角色决定资源范围。业务前端经本线后端访问平台。模型、第三方工具、可选解析服务都在进程之外。下游还需校验记录归属。应用的提示词没有授权能力。"
+    ],
+    [
+     "把持久性放对位置",
+     "PostgreSQL 同时保存配置、任务和事件。数据库的事务使版本、准入与运行能一起核对。代价是热点项目的锁和高频查询共享数据库连接。引入消息队列前先量出排队与锁等待各占多少。"
+    ],
+    [
+     "沿包读依赖",
+     "catalog 维护发布，registry 处理资源版本。runtime 组织服务，model、knowledge、context、tool、skill 分别负责推理、证据、历史、动作和步骤。identity、governance、resilience、production 跨越上述边界。workflow 组合应用，evaluation 用独立样本检查效果。"
+    ]
+   ],
+   "table": [
+    [
+     "业务域",
+     "输入与输出",
+     "不能替谁做决定"
+    ],
+    [
+     "控制面",
+     "草稿修订 → 发布版本",
+     "不能替业务用户批准受控调用"
+    ],
+    [
+     "运行面",
+     "用户请求 → 运行与事件",
+     "不能以请求自报身份提升权限"
+    ],
+    [
+     "评测面",
+     "样本与轨迹 → 指标和证据",
+     "不能直接代表生产线人工验收"
+    ],
+    [
+     "运营面",
+     "待办、消息和处置结果",
+     "接班或已读不能算作批准"
+    ]
+   ],
+   "source": [
+    "CloudWeave.java",
+    "CatalogApi.java",
+    "Catalog.java#publish",
+    "RunApi.java",
+    "Worker.java"
+   ],
+   "tables": [
+    "cw_agent",
+    "cw_release",
+    "cw_run",
+    "cw_event"
+   ],
+   "refs": [
+    "knowledge/ch03-整体架构设计.md",
+    "knowledge2/ch03-整体架构设计.md"
+   ],
+   "lab": [
+    "拿纸画出两个业务系统和一个平台，标明哪条连接携带服务凭据，哪个组件实际查工单。",
+    "业务后端持有受控调用凭据，工具服务实际查单。浏览器不能持有长期服务密钥。平台检查作用域，工单系统还检查对象归属。"
+   ],
+   "ask": [
+    "为什么暂时保留单一服务？",
+    "跨模块事务和部署成本更低。代价是共享资源和故障域。只有定位到新负载或隔离要求并验证收益，才考虑按部署池或服务拆分。"
+   ],
+   "links": [
+    [
+     "依赖版本",
+     "../server/pom.xml"
+    ],
+    [
+     "配置入口",
+     "../server/src/main/resources/application.yml"
+    ]
+   ],
+   "branches": [
+    [
+     "同步依赖",
+     "入库和准入需要数据库可写"
+    ],
+    [
+     "异步边界",
+     "Worker 领任务，HTTP 连接可以先结束"
+    ],
+    [
+     "可替代依赖",
+     "下游失败按策略降级，缺少事实就保留未知"
+    ]
+   ]
+  },
+  {
+   "id": "journey",
+   "title": "一次异步调用跨过几次事务？",
+   "lead": "用户点击查单后网络断了。服务端可能尚未提交，也可能已经执行。先找原运行号和原请求，再决定续读还是重传。",
+   "flow": [
+    [
+     "受理",
+     "RunApi.submit 调用 RunStore"
+    ],
+    [
+     "判重",
+     "按项目、客户端、用户、应用和幂等键"
+    ],
+    [
+     "认领",
+     "Worker 领取未过期任务"
+    ],
+    [
+     "执行",
+     "GraphRunner 推进生成与核验"
+    ],
+    [
+     "交付",
+     "汇总结果或续读事件"
+    ]
+   ],
+   "blocks": [
+    [
+     "第一个提交点",
+     "RunStore.admit 取准入锁后刷新身份。已存在的键比较请求 JSON，改变内容或对话已清除会冲突。相同输入仍要有当前读取权限。新任务解析生效版本、检查输入并做资源准入。"
+    ],
+    [
+     "第二个提交点",
+     "claim 用 UPDATE 配合 FOR UPDATE SKIP LOCKED 返回一条可领任务，同时追加开始事件。其他线程跳过被锁行。这只保证本地认领过程。队列顺序并不等于并发完成顺序。"
+    ],
+    [
+     "外部调用与终态",
+     "Worker 在执行阶段调用模型与工具，结束时调 complete 或 fail。等待外部模型时不宜一直持有受理锁。若发出请求后失联，要向下游查证，单看本地终态无法确定对方动作。"
+    ],
+    [
+     "调用方视角",
+     "异步 POST /runs 返回 Location 与运行号。客户端以 GET 查看当前记录或订阅 events。独立的 /invoke 可按策略选择合并响应或流式返回。不要把一次网络响应当完整的持久化状态。"
+    ]
+   ],
+   "table": [
+    [
+     "看见的现象",
+     "先找什么",
+     "下一步"
+    ],
+    [
+     "发送后断线",
+     "原请求体、身份、幂等键",
+     "保持不变重传，避免多次创建"
+    ],
+    [
+     "已受理但没答案",
+     "运行状态、队列与留给执行的时间",
+     "分开记录排队和执行耗时"
+    ],
+    [
+     "外部无回执",
+     "原业务键与下游流水",
+     "锁住未知动作，查明后处理"
+    ]
+   ],
+   "source": [
+    "RunApi.java#submit",
+    "RunStore.java#admit",
+    "RunStore.java#claim",
+    "Worker.java#execute",
+    "GraphRunner.java#run"
+   ],
+   "tables": [
+    "cw_run",
+    "cw_event",
+    "cw_admission"
+   ],
+   "refs": [],
+   "lab": [
+    "点下方时序的第 2、4、8 步。把同一键的 message 改一个字，再推演重传。",
+    "同键改内容触发冲突，不进入新的认领；同键同内容也要通过查询权限。最后一步只读取，不重新执行。"
+   ],
+   "ask": [
+    "为什么不用一个大事务包住整个请求？",
+    "持锁等待外部网络会放大尾延迟，数据库回滚也撤不掉外部动作。将受理、认领、完成分开，业务效果用独立证据核验。"
+   ],
+   "extra": "sequence",
+   "links": [
+    [
+     "断线推演",
+     "guide.html#packet"
+    ],
+    [
+     "三种内容与输出策略",
+     "agent-api-delivery.html"
+    ]
+   ]
+  },
+  {
+   "id": "choices",
+   "title": "框架替我们解决了哪些问题？",
+   "lead": "业务要求“先核准身份，再读工单，证据不足就停”。把步骤顺序写在服务端，将语言任务留给模型。",
+   "flow": [
+    [
+     "应用配置",
+     "限制可用资源、模式与预算"
+    ],
+    [
+     "准备",
+     "prepare 形成受控输入"
+    ],
+    [
+     "生成",
+     "generate 选择工具或回答"
+    ],
+    [
+     "核验",
+     "verify 确认证据与约束"
+    ]
+   ],
+   "blocks": [
+    [
+     "Spring AI 1.1.5",
+     "模型请求、消息、工具回调有统一抽象。供应商能力仍有差异，例如是否支持工具、结构化输出或独立思考增量。平台还需维护版本、健康状态、限额和密钥。"
+    ],
+    [
+     "Graph Core 1.1.2.2",
+     "单应用在 Java 中定义 prepare → generate → verify。generate 可根据 again 回到自身。执行器要控制次数和剩余时间。工作流画布处理跨应用编排，不会重写单应用的每个内部节点。"
+    ],
+    [
+     "策略和适配器",
+     "ExecutionMode 提供模式行为。GraphRunner 按枚举选实现，改变问答策略通常不需要修改整个图。模型和重排器通过接口隔开外部协议。新类型仍需更新校验、页面和契约，别把可配置解释为免开发。"
+    ],
+    [
+     "选择代价",
+     "简单查状态用明确接口，固定问答可用短链，工具参数需动态决定才用循环。跨班等待涉及人和多个任务才引入工作流检查点。抽象层越多，排错越需要运行号、版本和每次尝试的记录。"
+    ]
+   ],
+   "table": [
+    [
+     "选择",
+     "收益",
+     "必须验证的代价"
+    ],
+    [
+     "硬编码调用",
+     "路径直观",
+     "变更需发版"
+    ],
+    [
+     "配置快照",
+     "业务复用、可回滚",
+     "版本组合与撤权检查"
+    ],
+    [
+     "单应用 Graph",
+     "循环和终止显式化",
+     "重复调用及预算耗尽"
+    ],
+    [
+     "跨应用工作流",
+     "并行和人工等待可恢复",
+     "分支身份、快照、重试和对账"
+    ]
+   ],
+   "source": [
+    "GraphRunner.java#generate",
+    "ExecutionMode.java",
+    "AgentMode.java",
+    "ModelPort.java",
+    "Reranker.java"
+   ],
+   "tables": [
+    "cw_flow",
+    "cw_flow_point",
+    "cw_attempt"
+   ],
+   "refs": [],
+   "lab": [
+    "从 GraphRunner 的条件边找出 loop 和 done 的去向，解释为什么不能再让框架自动执行同一批工具。",
+    "loop 回 generate，done 到 verify。重复执行器会破坏工具预算和次数证据，副作用也可能重复。"
+   ],
+   "ask": [
+    "换一个模型供应商一定只需改配置吗？",
+    "合同与能力兼容时可以新增版本后回归。协议或增量字段不兼容时要适配并做故障测试。"
+   ],
+   "links": [
+    [
+     "Graph 源码评审",
+     "spring-ai-graph-review.md"
+    ],
+    [
+     "设计模式",
+     "guide.html#patterns"
+    ]
+   ]
+  }
+ ]
+}
+</script>
 <!-- CHAPTERS -->
 <script>
 'use strict';
@@ -477,6 +812,37 @@ function render(){
  navigation();window.scrollTo(0,0);
 }
 const widgets={};
+// The same timeline can also be read as an ordered list on a narrow screen.
+widgets.sequence=(box)=>{
+ const lanes=['业务后端','RunApi','PostgreSQL','Worker','工具服务'];
+ const events=[
+  [0,1,'提交问题与幂等键','应用标识放入路径，身份由凭据决定，输入不能覆盖身份。'],
+  [1,2,'锁、核权、准入','RunStore 先判断是否同一请求。新建时把运行与预算写进事务。'],
+  [1,0,'202 + runId','提交成功后可唤醒 Worker。图示是一种交错次序，工作线程也可能先开始。'],
+  [3,2,'认领 queued','锁一条当前可领的任务，跳过其他事务已锁定的行。已过截止时间的任务不选。'],
+  [3,4,'校验后查 002','这里假定受控工具已经完成独立批准，执行时核验权限、工具和参数。没有可用票据时不能发送。'],
+  [4,3,'返回业务状态','已派修仅代表系统记录中的状态。回执与模型生成的描述要分开看。'],
+  [3,2,'校验并写终态','正常分支完成答案与引用。异常走失败路径，不能用本地失败推断对方没有执行。'],
+  [0,1,'读取终态或续读','按原运行号查状态，服务仍要核验身份。实际可以从拿到运行号就订阅。']
+ ];
+ box.append(elem('h2','时序推演 · 点步骤看谁在等谁'),elem('small','省略模型内部交互和已完成的审批。竖轴表示先后，不代表耗时。'));
+ const wrap=elem('div',null,'seqLayout'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 720 460');svg.setAttribute('aria-label','已获批准的查单时序');svg.setAttribute('role','img');
+ const x=i=>73+i*143;
+ const lines=lanes.map((l,i)=>`<rect x="${x(i)-64}" y="6" width="128" height="32" rx="9" fill="#12344d"/><text x="${x(i)}" y="28" fill="#fff">${l}</text><path d="M${x(i)} 40V450" stroke="#8ba2b1" stroke-dasharray="4 6"/>`).join('');
+ const panel=elem('div'),info=elem('div',null,'proof'),buttons=elem('div',null,'tags');
+ const show=i=>{
+  svg.innerHTML='<g text-anchor="middle" font-size="15">'+lines+events.map(([a,b,name],n)=>{
+   const y=83+n*51,color=n===i?'#00685c':'#58778d',m=(x(a)+x(b))/2;
+   return `<g fill="${color}">${n===i?'<rect x="2" width="716" y="'+(y-32)+'" height="46" rx="9" fill="#d6f3ec"/>':''}<path stroke="${color}" stroke-width="2" d="M${x(a)} ${y}H${x(b)}"/><path d="M${x(b)} ${y}l${b>a?-10:10} -5v10Z"/><text x="${m}" y="${y-9}">${n+1} · ${name}</text></g>`
+  }).join('')+'</g>';
+  const [a,b,k,v]=events[i];
+  info.replaceChildren(elem('h3',lanes[a]+' → '+lanes[b]+' · '+k),elem('p',v));
+  [...buttons.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+ };
+ events.forEach((e,i)=>{const b=elem('button',(i+1)+' '+e[2]);b.onclick=()=>show(i);buttons.append(b)});
+ panel.append(buttons,info);wrap.append(svg,panel);box.append(wrap);show(0);
+};
 // WIDGETS
 $('filter').oninput=navigation;
 $('list').onclick=e=>{if(e.target.closest('a')){$('filter').value='';if(e.target.hash===location.hash)render()}};

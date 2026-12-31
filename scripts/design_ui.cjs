@@ -42,6 +42,9 @@ const {resolve}=require('node:path');
     await page.waitForFunction(()=>document.querySelector('#list a[aria-current]')?.hash==='#start');
     await page.locator('footer a').last().click();
     await page.waitForFunction(()=>location.hash!=='#start');
+    await page.evaluate(()=>{location.hash='journey'});
+    await page.locator('.seqLayout button').last().click();
+    assert.match(await page.locator('.seqLayout .proof').innerText(),/续读/);
     // EXTRA UI
     assert.deepEqual(faults,[]);
     console.log('PASS',keys.length,'chapters × four widths, route, navigation, search, offline');
