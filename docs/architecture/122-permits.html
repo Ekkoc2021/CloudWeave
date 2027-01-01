@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudWeave · 共享模型额度与分布式租约</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif;background:#f0f5f8;color:#153246;margin:auto;width:min(1080px,95vw)}
+header,section,aside,footer{padding:clamp(15px,3vw,36px);margin:18px 0;border-radius:20px}header{background:radial-gradient(ellipse at 80% 0,#13736a,transparent 62%),#102e46;color:white}
+header a,header small{color:#b7f3e3;font-weight:650}a,b,h2{color:#086765}a{text-underline-offset:3px}h1{font-size:clamp(24px,4vw,40px)}h1,h2{line-height:1.35;margin:.42em 0}h2{font-size:23px}
+section,footer{background:white;border:1px solid #d6e4eb}aside{background:#fff6dc;border-left:5px solid #d78916}p{margin:.6em 0}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:23px;margin:18px 0}
+.flow div{background:#e6f6ef;border:1px solid #c3e5dc;padding:12px;border-radius:12px;position:relative}.flow div:nth-child(even){background:#edf4fd;border-color:#cadcee}.flow b{display:block}
+.flow div:not(:last-child):after{content:"→";position:absolute;top:40%;right:-21px;font-weight:800;color:#226383}
+code{background:#eaf2f8;color:#114361;padding:2px 4px;overflow-wrap:anywhere}code,pre{font:14px/1.65 Consolas,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-radius:11px;background:#173750;color:#c3f5ea}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;min-width:560px}td,th{padding:10px;vertical-align:top;text-align:left;border-bottom:1px solid #d6e3eb}th{background:#eef5f9}
+details{padding:12px 16px;border-radius:12px;margin:10px auto;background:#eef5fa}summary{cursor:pointer;font-weight:650;color:#124766}footer{font-size:14px;color:#446176}
+@media(max-width:720px){.flow{grid-template-columns:1fr}.flow div:not(:last-child):after{content:"↓";top:auto;bottom:-26px;right:50%}}
+@media print{header,header a,header small,pre{background:white;color:black}details{break-inside:avoid}details:not([open])>*{display:block}}
+</style></head><body>
+<header><small><a href="120-131.html#s122">返回应用层学习路线</a>　/　122　·　MODEL</small>
+<h1>两个应用副本，怎样守住最后一个推理名额？</h1>
+<p>坐席正在问专线故障原因，另一个坐席同时查谁负责派单。两个 Model 副本读到同一份余量，都想调用模型。跟着这一个名额，读懂并发限制、滚动窗口和宕机恢复。</p></header>
+<section><h2>01　先学会区分三份账</h2>
+<div class="flow"><div><b>① 应用准入</b>Runtime 控制排队、运行中的 Agent 请求。</div><div><b>② 每次推理</b>Model 为每个上游尝试申请独立租约。</div><div><b>③ 上游输出</b>长流续租。响应完成后归还并发位。</div><div><b>④ 项目账本</b>保留原计量、预算和结算逻辑。账本独立于租约。</div></div>
+<p>一单可能经历选工具、生成回答两轮推理。每轮都要申请资源。供应商切换或重试也要计入新的尝试。若两个 Key 共用账号额度，必须归入同一配额组并使用一致的上限。扩容 JVM 不会增加供应商合同额度。</p>
+<div class="scroll"><table><tr><th>限制</th><th>何时占用</th><th>何时释放或修正</th></tr>
+<tr><td>并发</td><td>成功申请后占一席，按 UUID 区分持有人</td><td>关闭租约，或 Redis 服务端时间超过到期时间</td></tr>
+<tr><td>RPM</td><td>批准一次物理请求，计一笔</td><td>自申请起满 60 秒移出窗口，关闭并发位时不减</td></tr>
+<tr><td>TPM</td><td>按调用方提交的正整数预估值预占</td><td>关闭时用实耗替换预估。无回执保留预估。过期记录不再回写</td></tr>
+</table></div>
+<p>例子中 TPM 为 100。甲先预占 90，乙申请 11 被拒。甲报告实耗 25，关闭后乙可以占 75。若乙调用超时、没有回执，则仍按 75 计算。此时并发可能为 0，下一次申请 1 仍然返回 429。</p></section>
+<section><h2>02　同时看见空位，谁能坐下？</h2>
+<p>应用先读 <code>active(group)</code> 用于排序。真正的准入由 Redis 上的一次 Lua 原子检查并写入决定。脚本把同一组的键放入同一个哈希槽，使用服务端 TIME 计算窗口。没有在大模型网络请求期间持有分布式锁。</p>
+<pre>Model A   ── active = 0 ── ACQUIRE → 写入 UUID A ── 流式返回 ── RELEASE
+Model B   ── active = 0 ───── ACQUIRE → 已满，返回 429
+Redis     ──────────────── [共享上限 1，两个请求按脚本顺序生效] ───────</pre>
+<p>从 <a href="../../services/model/src/business/java/io/cloudweave/model/ProviderPermits.java">ProviderPermits</a> 进入，再读 <a href="../../services/model/src/business/java/io/cloudweave/model/ProviderPermitScripts.java">Lua 脚本</a>。<code>live</code> 为租约到期时间有序集合，<code>starts</code> 为请求发起时间有序集合。<code>usage</code> 保存每笔 Token 和总和。脚本只接受命名空间和服务端配额组，键内不存 API Key 和用户提问。</p>
+<p>每次脚本最多清理 256 条过期请求。一次申请最多调用 8 批，持续积压则返回 503，调用方稍后再试。过期数据保留期间不低估用量。空闲组的窗口键有 61 秒存活期。脚本缓存丢失时只在明确收到 NOSCRIPT 后重新执行，不盲目重试未知结果的写入。</p></section>
+<section><h2>03　运行中突然断电会怎样？</h2>
+<div class="flow"><div><b>签发</b>示例租期 3 秒。记录随机 UUID，客户端保留本地单调时钟截止时间。</div><div><b>续租</b>每隔约 1 秒，脚本只延长仍有效的本次 UUID。</div><div><b>故障</b>节点停机后续租中断，旧名额到期即不再计入活跃数。</div><div><b>重领</b>新节点用另一个 UUID 申请。迟到的旧释放不会删除新租约。</div></div>
+<p>调用方在发出请求和每段交付前调用 <code>check()</code>，失租返回 503。每轮在 <code>try-with-resources</code> 内执行并通过 <code>used(total)</code> 提交最后一份总用量。<code>close()</code> 可重复调用。释放时失联记录 <code>release_deferred</code>，让名额自然过期，避免回滚已计费的推理结果后重复请求。</p>
+<p>配置沿用 <code>cw.redis</code> 的 host、port、username、password、tls、namespace，独立连接池与可选向量缓存分开。配额申请必须能联系 Redis。<code>available()</code> 仅说明配置齐备且未关闭。租期支持 3–3600 秒，选择时应覆盖 Redis 往返、线程调度和 JVM 停顿，不能把 3 秒测试值直接当作生产建议。</p></section>
+<aside><b>审查边界</b>　租约失效只收回应用内名额，无法证明供应商已停止正在处理的请求。调用方需要超时、取消和流式输出保护。TPM 按申请时间归属，超过一分钟的流不会在新窗口重复预占。若预估偏小，实耗回填可能短时超出上限并阻止后续请求。应按供应商计费口径保守预估并留余量。Redis 数据丢失、驱逐和容灾不在本次验证范围，配额键需避免被淘汰。热更上限需保障各实例读取同一配置。</aside>
+<section><h2>04　如何复验与排障</h2>
+<p>JDK 21.0.8、Jedis 5.2.0、本机临时 Redis 5.0.14.1。初次验收运行 <a href="../../services/model/src/test/java/io/cloudweave/model/ProviderPermitsTest.java">ProviderPermitsTest</a> 的 8 项，失败、错误、跳过均为 0。两个独立连接池在同一 JVM 中争抢一席，未模拟不同物理机器。只做功能验证。</p>
+<div class="scroll"><table><tr><th>验证</th><th>证据</th><th>故障诊断</th></tr>
+<tr><td>输入、断联 2 项</td><td>无配置、坏组名、非法额度、连不上 Redis 均拒绝</td><td>503 查配置和连接池，先确认未泄露凭证</td></tr>
+<tr><td>并发与窗口 4 项</td><td>两方仅一方成功，其他组能独立调用。实耗回填、重复关闭、无回执、RPM、过期 Token 均有断言</td><td>429 分辨 CONCURRENT、RPM、TPM。不要把同组另一把 Key 当作新容量</td></tr>
+<tr><td>续租与失租 2 项</td><td>3 秒租期后健康流仍在，停止续租的实例名额归零。人工推进旧 UUID 到期，旧释放未影响新持有者</td><td>查 <code>cw.provider.permits</code> 的 lost、release_deferred、unavailable 和 prune_pending</td></tr></table></div>
+<p>仅在独立本机测试 Redis 上，通过环境变量提供 <code>CW_PROBE_REDIS_PORT</code> 和 <code>CW_REDIS_PASSWORD</code>。测试使用每例随机命名空间。未给端口时真实 Redis 样例会跳过。</p>
+<pre>mvn -B -pl services/model -am "-Dtest=ProviderPermitsTest*" "-Dsurefire.failIfNoSpecifiedTests=false" test</pre></section>
+<section><h2>05　面试追问</h2>
+<details><summary>我已经有了 Semaphore，为什么还要 Lua？</summary><p>Semaphore 限制一个 JVM 能同时处理多少工作。两个进程各放一席就会对同一上游发出两次请求。独立读后再写也有竞态。共享维度按供应商额度定义，原子脚本在一个步骤检查并发、RPM、TPM 并登记唯一持有者。</p></details>
+<details><summary>为什么不能让 Redis 不可用时直接放行？</summary><p>每个节点都不知道其他节点的在途量，直接放行会叠加。这里选择拒绝新申请。若另有合法独立配额组，路由层可依据已有容错策略决策。已产生输出的请求不应无条件重放。</p></details>
+<details><summary>测出了多少 QPS？</summary><p>只能确认两方竞争不超发、计数随正确生命周期变化。要得到容量，需要并发分布、真实推理时长、窗口大小、尾延迟、失败率与持续时长。一次抢占测试无法给出 QPS 承诺。</p></details></section>
+<footer>练习　把一个请求的估算用量设为 40，实耗改成 110，TPM 上限为 100。预测下一次 1 Token 的申请结果，再看上述过期窗口测试。</footer>
+</body></html>
