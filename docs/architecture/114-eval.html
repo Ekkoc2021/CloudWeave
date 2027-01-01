@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>114 · 谁能让专线助手上线？评测门禁与学习证据</title>
+<style>
+:root{--ink:#173047;--muted:#476078;--line:#d6e2ec;--teal:#08756c;--ice:#e6f6f3;--blue:#205e97;--bad:#923a24}
+*{box-sizing:border-box}
+body{margin:0;background:#eff4f8;color:var(--ink);font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1060px;margin:auto;padding:clamp(10px,3vw,32px)}
+header,section,footer{margin-bottom:16px;padding:clamp(15px,3.6vw,34px);background:white;border:1px solid var(--line);border-radius:20px}
+header{background:linear-gradient(117deg,#102b45,#10595d);color:white;border:0}
+header small{color:#9be9da;letter-spacing:.12em;font-weight:bold}
+h1,h2,h3,p{margin:0 0 .65em}h1{font-size:clamp(25px,4vw,36px);line-height:1.35;margin-top:.35em}
+h2{font-size:clamp(21px,3vw,25px);line-height:1.45}h3{font-size:17px;color:var(--teal)}
+header p,section p:last-child{margin-bottom:0}nav{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:18px}
+a{color:var(--blue);text-underline-offset:4px}nav a{color:white}code{font: .89em/1.6 Consolas,monospace;background:#edf3f8;border-radius:5px;padding:2px 4px;overflow-wrap:anywhere}
+p,td,li,a{overflow-wrap:anywhere}.flow{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:25px;padding:0}
+.flow li{padding:14px 12px;border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:13px;position:relative;font-size:14px;background:#f7fafc}
+.flow li:nth-child(odd){border-top-color:var(--blue)}
+.flow li:not(:last-child):after{content:"→";position:absolute;right:-23px;top:38%;font:bold 20px system-ui;color:var(--teal)}
+.flow strong{display:block;font-size:16px;margin-bottom:6px}.flow em{font-style:normal;font-size:12px;display:block;color:var(--muted);font-weight:bold;letter-spacing:.04em}
+aside{background:var(--ice);border-left:4px solid var(--teal);padding:12px 16px;border-radius:4px 12px 12px 4px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px 9px;vertical-align:top;text-align:left;border-bottom:1px solid var(--line)}
+th{background:#edf5fa}td:first-child{width:23%;font-weight:600}td:nth-child(2){width:34%}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.cards article{background:#f6fafc;border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:flex;align-items:center;gap:8px;cursor:pointer;line-height:1.6}input{accent-color:var(--teal);width:18px;height:18px}
+output{display:block;padding:15px 18px;border-radius:14px;background:var(--ice);font-weight:bold;color:var(--teal)}
+output.stop{color:var(--bad);background:#fff1e9}summary{font-weight:650;color:var(--blue);cursor:pointer;padding:10px 0}
+details{border-top:1px solid var(--line)}details p{color:var(--muted);padding:0 0 14px}
+ol:not(.flow),ul{padding-left:1.2em}li{margin:6px 0}footer{font-size:14px;color:var(--muted)}
+@media(max-width:700px){.cards,.flow{grid-template-columns:1fr}.flow{gap:16px}.flow li:not(:last-child):after{content:"↓";top:auto;bottom:-25px;right:49%}th,td{padding:8px 4px}table{font-size:13px}}
+@media print{body{background:white}section{break-inside:avoid}header{background:white;color:var(--ink)}nav{display:none}details:not([open])>*{display:block}}
+</style></head>
+<body><main>
+<header>
+<small>CLOUDWEAVE　·　114　/　独立性改造</small>
+<h1>谁能让专线工单助手上线？</h1>
+<p>网络支持组准备发布第 12 版。评测过了，生产负责人却把线上从第 11 版回滚到第 10 版。还能点发布吗？顺着这条业务线，读懂版本绑定、影子验证和跨服务证据。</p>
+<nav><a href="#gate">走一遍发布</a><a href="#demo">切换故障</a><a href="#learning">检查学习样本</a><a href="#tests">复核测试</a><a href="#interview">练习追问</a></nav>
+</header>
+<section id="gate">
+<h2>01　两边各回答一个问题</h2>
+<p><b>Studio</b> 管草稿、候选、线上指针和发布历史，确认要切换到哪个版本。<b>Evaluation</b> 管题集、任务、门槛、复核和时间窗口，判断证据能否支持本次切换。两个服务使用控制库的独立权限。Runtime 的运行数据在 Online 库。</p>
+<ol class="flow" aria-label="发布回归流程">
+<li><em>STUDIO　01</em><strong>提交草稿修订号</strong>记录当前线上部署代次，调用 prepare。发布请求本身没有通过标志。</li>
+<li><em>EVALUATION　02</em><strong>固定试卷和版本</strong>命中回归规则后由 Studio 暂存候选。缺少证据时排队执行 LIVE 评测，线上不动。</li>
+<li><em>STUDIO　03</em><strong>重新申请发布</strong>锁定应用，核对部署代次，尝试取得项目回归锁，调用 verify。</li>
+<li><em>EVALUATION　04</em><strong>复算并返回</strong>校验题集、候选、裁判、基线、完整度与有效期。通过后 Studio 再做影子验证及切流。</li>
+</ol>
+<aside><b>回到开头。</b> 候选的基线还是第 11 版，当前线上却是第 10 版。旧的部署代次和对比证据都不能复用，需要刷新后重新评测。若只是重放同一次已经成功的发布，当前线上已等于该候选，不再重复计费。</aside>
+<div class="cards">
+<article><h3>首发时，谁能看见候选？</h3>普通用户仍走线上入口。内部按 ID 读取未上线候选时，Studio 先核对管理员，再调用 <code>evaluation.pinned</code>。Evaluation 必须找到同项目、应用、版本、客户端和用户的 LIVE 任务，才能取配置。</article>
+<article><h3>绑定影子应用时，再查什么？</h3>影子是同配置的独立测试应用。Studio 在发布事务中核对影子线上版本和候选的配置相等，并提取实际线上版本。Evaluation 核实基线、配对结果、独立复核、全量试验和预算。首发允许线上版本为空。</article>
+</div>
+<p>看源码可依次打开 <a href="../../services/studio/src/business/java/io/cloudweave/catalog/Catalog.java">Catalog</a>、<a href="../../services/studio/src/main/java/io/cloudweave/catalog/RemoteGate.java">RemoteGate</a>、<a href="../../services/evaluation/src/business/java/io/cloudweave/evaluation/RegressionGate.java">RegressionGate</a>、<a href="../../services/studio/src/business/java/io/cloudweave/catalog/ShadowEvidence.java">ShadowEvidence</a> 和 <a href="../../services/evaluation/src/business/java/io/cloudweave/evaluation/ReleaseAdmission.java">ReleaseAdmission</a>。</p>
+</section>
+<section id="demo">
+<h2>02　切换故障，预测发布结果</h2>
+<p>离线练习假定已绑定回归和影子应用，其他条件都合格。勾选表示发生故障，可同时选择多项。这里只演示决策，不连接业务系统。</p>
+<div id="cases" class="cards">
+<label><input type="checkbox" checked value="基线已变化。刷新线上版本，重新跑候选回归。">线上从第 11 版回滚至第 10 版</label>
+<label><input type="checkbox" value="题集已经升级，重新绑定最新题集后评测。">管理员发布新版题集</label>
+<label><input type="checkbox" value="候选与影子配置不同，先对齐两份配置。">候选修改了系统提示词</label>
+<label><input type="checkbox" value="有效期已到。截止时刻不再有效，重新跑回归。">离完成恰好达到有效期</label>
+<label><input type="checkbox" value="回归锁冲突。等待另一个事务结束，刷新后再试。">另一位管理员正在修改规则</label>
+<label><input type="checkbox" value="核验不可用，停止切换并检查签名、路由和下游健康。">Evaluation 暂时不可用</label>
+</div>
+<output id="verdict" aria-live="polite">阻断切换。基线已变化。</output>
+<h3 style="margin-top:20px">两个事务为什么不会互等？</h3>
+<p>若 Evaluation 写规则时持锁并请求 Studio 暂存，而 Studio 发布又持有应用行锁并等待 Evaluation，就可能形成环。这里两边使用同一个控制库的 <code>pg_try_advisory_xact_lock</code>，按项目计算锁键。竞争失败马上返回冲突，成功则随事务提交或回滚释放。收到签名复核请求的 <code>verifyLocked</code> 不重复申请锁。原单体仍走 <code>verify</code> 加锁。</p>
+<p>这是控制库范围的协调。它不会锁住 Online 库，也没有为 RPC 提供跨库回滚。若后续把 Studio 和 Evaluation 再分到两台数据库，必须先重新设计版本协同。候选暂存成功而后续评测失败时，允许留下未上线的快照，下一次按同一修订号复用。发布指针由 Studio 独立提交。</p>
+</section>
+<section id="learning">
+<h2>03　从一次查单到一条可复核的技能</h2>
+<p>例子中，客服常按“查专线状态 → 查未完工单”处理报障。系统可以学习工具调用顺序，不能把客户原话交给操作台当训练记录浏览。</p>
+<ol class="flow" aria-label="学习样本筛选流程">
+<li><em>RUNTIME</em><strong>筛合法样本</strong>最近 30 天、执行完成、未遗忘、来源有效。工作流须已完成且未清除。每页最多 512 条。</li>
+<li><em>STUDIO</em><strong>删确认的差评</strong>先排除确认的负反馈，再留最近 2,000 份样本。按路径计数并取满足门槛的前 100 组。</li>
+<li><em>RUNTIME</em><strong>独立试题</strong>检查题目是否重复，执行保留前缀为 qa 的考核。仅在单次详情查询返回管理方出题内容。</li>
+<li><em>STUDIO</em><strong>打分与复核</strong>用本地标准答案评分。未处理反馈暂停候选，失效的证据要求重测，发布前复核票数和授权。</li>
+</ol>
+<p>排序使用完成时间倒序、同一时间按运行号升序。测试构造 2,500 条同时间记录，前 100 条差评确认。正确结果应取下标 100 至 2,099 的 2,000 条记录，共读 5 页。若先取 2,000 再过滤，只剩 1,900 条，可能误判技能样本不足。</p>
+<p>定位入口为 <a href="../../services/runtime/src/business/java/io/cloudweave/runtime/LearningRunQuery.java">LearningRunQuery</a>、<a href="../../services/studio/src/business/java/io/cloudweave/skill/CandidateQuery.java">CandidateQuery</a>、<a href="../../services/studio/src/business/java/io/cloudweave/skill/Experience.java">Experience</a> 和 <a href="../../services/studio/src/business/java/io/cloudweave/skill/SkillFeedback.java">SkillFeedback</a>。跨页查询读取实时数据，多个页面无法共享数据库快照，因此投票、发布要重新核对。</p>
+</section>
+<section><h2>04　逐项核对访问边界</h2>
+<table>
+<thead><tr><th>消费方</th><th>所有者与操作</th><th>权限、数据范围和失败处理</th></tr></thead>
+<tbody>
+<tr><td>Studio</td><td>Evaluation<br>prepare / verify / admission / pinned</td><td>复算判定，不接收页面传入的通过标记。外部失败阻止切换，不能用默认通过兜底。</td></tr>
+<tr><td>Evaluation</td><td>Studio<br>candidate 和版本端口</td><td>仅核对指定项目、应用、修订和部署代次。执行侧无权更新线上指针。</td></tr>
+<tr><td>Evaluation</td><td>Runtime<br>probeCount / evaluate / require / cancel / workflow / capture</td><td>只计在途研判，超限返回 429。先查幂等记录，重试沿用同一运行标识。评分证据不传完整事件。</td></tr>
+<tr><td>Evaluation</td><td>Model<br>charges</td><td>按项目与已授权运行号分批，每批最多 256 个。校验返回编号，拒绝混入其他任务账单。</td></tr>
+<tr><td>Studio</td><td>Runtime<br>learning / examResults / overlaps / learned / assess</td><td>普通样本只含路径、作者标识、运行号、完成时间。题目仅面向指定管理考试。反馈人必须有权读取该次运行。</td></tr>
+<tr><td>Tool</td><td>Runtime<br>executing / submitted / active</td><td>只允许签名工具服务。核验运行中、未逾期、工作流有效。执行核验仅传授权标识、应用版本和绑定参数，不传用户原话与回答。</td></tr>
+</tbody></table>
+<aside>客户端提交的令牌和服务内部签名解决不同问题。<a href="../../services/domain-boot/src/main/java/io/cloudweave/transport/Channel.java">Channel</a> 核实调用服务、动作、时间和报文签名，在当前节点拦截重复请求。带主体的操作还要重新解析实时授权。每个服务只持有自己的私钥。</aside>
+</section>
+<section id="tests">
+<h2>05　自测记录与审查结论</h2>
+<p>本阶段迁出原 release-gate 的 16 个类文件和 transaction-bridge 的 8 个文件。评测实现仅归 Evaluation。运行服务使用共享的裁判输出格式 <code>JudgeReply</code>，评分与配对逻辑留在评测侧。原单体仍能通过本地接口调用同一实现。</p>
+<ul>
+<li><b>编译。</b> JDK 21 在独立目录生成 Triple 契约，并单独编译 Evaluation、Studio、Runtime、Tool 业务和适配层，四个服务均未发现编译错误。</li>
+<li><b>单元测试。</b> 独立 JUnit 执行评测包及 SkillQualityTest、CandidateProjectionTest、ShadowEvidenceTest。发现 397 项，执行 394 项，全部通过。未提供媒体夹具，未启用归档数据库，因此跳过 3 项。最初的测试目录缺少合成 JSON 样本，补入仓库测试资源后重跑通过。</li>
+<li><b>重点核验。</b> <a href="../../server/src/test/java/io/cloudweave/evaluation/AssessmentBoundaryTest.java">AssessmentBoundaryTest</a> 拦截更换基线、越权查看、锁竞争、异常账单。<a href="../../server/src/test/java/io/cloudweave/catalog/ShadowEvidenceTest.java">ShadowEvidenceTest</a> 检验首发、升级和错配。<a href="../../server/src/test/java/io/cloudweave/skill/CandidateProjectionTest.java">CandidateProjectionTest</a> 检查分页、负反馈和游标停滞。</li>
+<li><b>接口契约。</b> 另行执行 <a href="../../services/domain-boot/src/test/java/io/cloudweave/transport/AssessmentWireTest.java">AssessmentWireTest</a> 的 3 项测试，全部通过。使用独立测试密钥和真实的 Protobuf 报文，检查调用方、篡改与重放、考试编号映射、账单长整数精度和工具参数投影。没有启动网络监听。</li>
+<li><b>最终复查。</b> 收窄工具核验字段后，将两组测试合并复跑。400 项中 397 项通过，3 项条件跳过，0 失败。<code>python scripts/migration/isolation.py --strict</code> 报告共享业务实现、跨域表名引用和跨域授权均为 0。静态扫描不能代替运行时鉴权与数据库登录验证。</li>
+<li><b>联调需另验。</b> 以上是单元级证据。完整七服务还要验证首发前暂存版本、修改题集后重发、切断评测服务后线上指针不变、管理员跨项目读不到题单。真实数据库权限、进程通信和启动验收以整体验收记录为准。</li>
+</ul>
+<h3>进入原单体测试目录后复现</h3>
+<p><code>mvn -Dtest="io.cloudweave.evaluation.*Test,SkillQualityTest,CandidateProjectionTest,ShadowEvidenceTest" test</code></p>
+<p>执行目录为 <code>server</code>。这条命令会同时编译完整单体和全部测试源码。使用开发测试库前要确认连接配置。当前阶段没有做压测或 P2 拓展。</p>
+</section>
+<section id="interview"><h2>06　面试追问</h2>
+<details><summary>能否把“评测通过”直接存进发布申请？</summary><p>只保存一个布尔值，无法识别切换前的基线变化。把候选、题集、裁判、审批和窗口作为可追溯的依据，发布时再由评测服务复核。比如主管回滚了线上版本，旧报告仍存在，但不能再证明这一次升级安全。</p></details>
+<details><summary>直接跨表查询更简单，为什么拆成这些接口？</summary><p>跨表查询要求把线上运行记录和评测数据的读取权分给多个域。现在计费只回分组后的证据，学习只交付符合条件的路径。代价是多一次网络调用，还要面对超时和跨页数据变化。可用批量请求、稳定游标、最终复核控制风险。</p></details>
+<details><summary>哪些参数要给管理员配置？哪些必须由平台控制？</summary><p>管理员可以按应用选择题集、裁判、回归有效期和学习样本门槛。部署方管理准入试验轮数、有效小时和研判并发上限。签名、项目隔离、主体归属、结论复算和缺证据时拒绝发布属于强制约束。</p></details>
+<details><summary>发布失败如何判断是质量问题还是基础设施问题？</summary><p>沿同一个请求的链路记录检查 Studio 到 Evaluation 的动作。409 先看版本、规则、锁、题集或证据，429 看项目研判额度。RPC 超时先查目标服务就绪、地址、数据库连接和签名配置。重试前查当前线上版本、已排队的评测与幂等记录，避免重复消耗模型额度。</p></details>
+</section>
+<footer><a href="112-separation.html">返回独立性验收顺序</a>　·　<a href="96-evaluation.html">回顾评测基础</a>　·　本页状态演示为合成案例，仅在浏览器中计算。</footer>
+</main>
+<script>
+const box=document.querySelector('#cases'), result=document.querySelector('#verdict');
+function decide(){
+ const issues=Array.from(box.querySelectorAll('input:checked'),e=>e.value);
+ result.classList.toggle('stop',issues.length>0);
+ result.textContent=issues.length?'阻断切换。'+issues.join(' '):'演示中的门禁通过。下一步仍须由 Studio 核对实际路由、灰度和部署条件。';
+}
+box.addEventListener('change',decide);decide();
+</script></body></html>
