@@ -24,8 +24,8 @@ class PrepareReservation {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 5 || !List.of("local", "acceptance", "domains111", "test").contains(args[0])) {
-            throw new IllegalArgumentException("Expected local|acceptance|domains111|test port admin adminPasswordFile secretDirectory");
+        if (args.length != 5 || !List.of("local", "acceptance", "domains111", "domains118", "test").contains(args[0])) {
+            throw new IllegalArgumentException("Expected local|acceptance|domains111|domains118|test port admin adminPasswordFile secretDirectory");
         }
         var setup = new PrepareReservation(Integer.parseInt(args[1]), Path.of(args[4]));
         Files.createDirectories(setup.secrets);
@@ -33,6 +33,7 @@ class PrepareReservation {
             case "local" -> List.of("cw_msr", "cw_msm");
             case "acceptance" -> List.of("cw_accept87_r", "cw_accept87_m");
             case "domains111" -> List.of("cw_schema_105final_r", "cw_schema_105final_m");
+            case "domains118" -> List.of("cw_schema_118a_r", "cw_schema_118a_m");
             case "test" -> List.of("cw_tcc_test_r", "cw_tcc_test_m");
             default -> throw new IllegalArgumentException("Unknown local database pair");
         };

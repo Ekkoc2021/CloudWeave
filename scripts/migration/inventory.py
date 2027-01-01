@@ -114,7 +114,8 @@ def load_java(root, inventory):
     base = root / JAVA
     sources = [base, *sorted(root.glob("cloudweave-common/*/src/main/java/io/cloudweave")),
                root / "contracts/business-types/src/main/java/io/cloudweave"]
-    sources += sorted(root.glob("services/*/src/business/java/io/cloudweave"))
+    for source_set in ("business", "main", "http"):
+        sources += sorted(root.glob(f"services/*/src/{source_set}/java/io/cloudweave"))
     files = {}
     for folder in sources:
         for path in folder.rglob("*.java"):

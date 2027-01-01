@@ -4,7 +4,7 @@ import io.cloudweave.common.Fault;
 import io.cloudweave.common.Json;
 import io.cloudweave.identity.Actor;
 import io.cloudweave.workflow.FlowDefinition.Kind;
-import io.cloudweave.workflow.Workflows;
+import io.cloudweave.workflow.WorkflowsPort;
 
 import org.springframework.stereotype.Component;
 
@@ -62,9 +62,9 @@ final class FlowModule implements EvaluationModule<FlowModule.Input> {
     record Input(Plan plan, Replay trace, UUID flowId) {}
 
     private static final Pattern REF = Pattern.compile("[a-z][a-z0-9._-]{0,63}@[1-9][0-9]{0,17}");
-    private final Workflows workflows;
+    private final WorkflowsPort workflows;
 
-    FlowModule(Workflows workflows) {
+    FlowModule(WorkflowsPort workflows) {
         this.workflows = workflows;
     }
 
@@ -208,7 +208,7 @@ final class FlowModule implements EvaluationModule<FlowModule.Input> {
     /**
      * Keep only structural observations. No prompt, result text, reviewer identity or failure body.
      */
-    private static Replay project(Workflows.View view, Actor actor) {
+    private static Replay project(WorkflowsPort.View view, Actor actor) {
         var points =
                 view.points().stream()
                         .map(

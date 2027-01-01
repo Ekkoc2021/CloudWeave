@@ -1,8 +1,8 @@
 package io.cloudweave.runtime;
 
-import io.cloudweave.governance.ProjectRules;
+import io.cloudweave.governance.ProjectRulesPort;
 import io.cloudweave.identity.Actor;
-import io.cloudweave.production.LaunchRules;
+import io.cloudweave.production.LaunchRulesPort;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -11,12 +11,12 @@ import org.springframework.transaction.annotation.Transactional;
 /** Resolve a route once, then reuse ordinary admission, input comparison, ACL and quota checks. */
 @Service
 public class Gateway {
-    private final ProjectRules locks;
-    private final LaunchRules rules;
+    private final ProjectRulesPort locks;
+    private final LaunchRulesPort rules;
     private final JdbcTemplate db;
     private final RunStore runs;
 
-    Gateway(ProjectRules locks, LaunchRules rules, JdbcTemplate db, RunStore runs) {
+    Gateway(ProjectRulesPort locks, LaunchRulesPort rules, JdbcTemplate db, RunStore runs) {
         this.locks = locks;
         this.rules = rules;
         this.db = db;

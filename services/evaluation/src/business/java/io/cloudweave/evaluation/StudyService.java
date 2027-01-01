@@ -37,7 +37,7 @@ class StudyService {
     private final JdbcTemplate db;
     private final Audit audit;
     private final Json json;
-    private final Catalog catalog;
+    private final CatalogPort catalog;
 
     StudyService(
             List<EvaluationModule<?>> registry,
@@ -46,7 +46,7 @@ class StudyService {
             JdbcTemplate db,
             Audit audit,
             Json json,
-            Catalog catalog) {
+            CatalogPort catalog) {
         this.evaluation = evaluation;
         this.store = store;
         this.db = db;

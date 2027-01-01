@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 import java.util.UUID;
 
 @Component
-public class RemoteTools implements ToolCatalog.InvocationPort {
+public class RemoteTools implements ToolInvocation {
     @org.apache.dubbo.config.annotation.DubboReference(protocol = "tri", scope = "remote",
             cluster = "failfast", check = false, retries = 0, timeout = 60000, url = "${cw.rpc.tool:}")
     private io.cloudweave.domain.v1.Tools toolsStub;

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.cloudweave.common.Fault;
-import io.cloudweave.knowledge.Knowledge.Source;
+import io.cloudweave.knowledge.KnowledgePort.Source;
 import io.cloudweave.knowledge.Ranking.Hit;
 
 import org.apache.pdfbox.pdmodel.*;

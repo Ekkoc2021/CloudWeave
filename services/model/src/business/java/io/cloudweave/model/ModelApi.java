@@ -2,7 +2,7 @@ package io.cloudweave.model;
 
 import io.cloudweave.common.*;
 import io.cloudweave.identity.*;
-import io.cloudweave.registry.Registry;
+import io.cloudweave.registry.RegistryPort;
 
 import jakarta.validation.Valid;
 
@@ -16,16 +16,16 @@ import java.util.concurrent.TimeUnit;
 @RequestMapping("/admin/models")
 class ModelApi {
     private final ModelDirectory directory;
-    private final Registry registry;
+    private final RegistryPort registry;
     private final Audit audit;
-    private final io.cloudweave.governance.InferenceMeter meter;
+    private final MeasuredCall meter;
 
     ModelApi(
             ModelDirectory directory,
-            Registry registry,
+            RegistryPort registry,
             Audit audit,
-            io.cloudweave.governance.InferenceMeter meter) {
-        this.meter = meter;
+            io.cloudweave.governance.BillingPort ledger) {
+        this.meter = new MeasuredCall(ledger);
         this.directory = directory;
         this.registry = registry;
         this.audit = audit;
@@ -37,19 +37,19 @@ class ModelApi {
     }
 
     @GetMapping
-    List<Registry.Item<ModelProfile>> list(@Caller Actor actor) {
-        return registry.list(actor, Registry.Kind.MODEL, ModelProfile.class);
+    List<RegistryPort.Item<ModelProfile>> list(@Caller Actor actor) {
+        return registry.list(actor, RegistryPort.Kind.MODEL, ModelProfile.class);
     }
 
     @PutMapping("/{key}")
-    Registry.Item<ModelProfile> save(
+    RegistryPort.Item<ModelProfile> save(
             @Caller Actor actor,
             @PathVariable String key,
-            @RequestBody @Valid Registry.Change<ModelProfile> change) {
+            @RequestBody @Valid RegistryPort.Change<ModelProfile> change) {
         actor.manage();
         if (change.enabled()) directory.validate(actor, change.config());
         else change.config().check();
-        return registry.save(actor, Registry.Kind.MODEL, key, change, ModelProfile.class);
+        return registry.save(actor, RegistryPort.Kind.MODEL, key, change, ModelProfile.class);
     }
 
     record Probe(String status, long elapsedMs, String capability) {}
@@ -57,7 +57,7 @@ class ModelApi {
     @PostMapping("/{ref}/probe")
     Probe probe(@Caller Actor actor, @PathVariable String ref) {
         actor.manage();
-        var profile = registry.resolve(actor, Registry.Kind.MODEL, ref, ModelProfile.class);
+        var profile = registry.resolve(actor, RegistryPort.Kind.MODEL, ref, ModelProfile.class);
         var client = directory.target(actor, ref, profile.kind()).client();
         audit.record(actor, "model.probe", ref);
         long start = System.nanoTime();
@@ -75,7 +75,7 @@ class ModelApi {
                                 null,
                                 "PROBE",
                                 profile,
-                                io.cloudweave.governance.InferenceMeter.estimate(prompt, List.of()),
+                                TokenCount.estimate(prompt, List.of()),
                                 null),
                         client,
                         c -> c.stream(prompt, ignored -> {}));

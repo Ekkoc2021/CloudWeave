@@ -10,7 +10,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.cloudweave.common.Fault;
 import io.cloudweave.evaluation.FlowModule.*;
 import io.cloudweave.identity.Actor;
-import io.cloudweave.workflow.Workflows;
+import io.cloudweave.workflow.WorkflowsPort;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -266,21 +266,21 @@ class FlowModuleTest {
         assertFalse(ex.getMessage().contains("private value"));
     }
 
-    private static Workflows.View localView(String reviewer, String cursor) {
+    private static WorkflowsPort.View localView(String reviewer, String cursor) {
         var stages =
                 List.of(
-                        new Workflows.Stage("inspect", "PARALLEL", "review", null, null, false),
-                        new Workflows.Stage(
+                        new WorkflowsPort.Stage("inspect", "PARALLEL", "review", null, null, false),
+                        new WorkflowsPort.Stage(
                                 "review", "APPROVAL", "save", reviewer, "private-note", false),
-                        new Workflows.Stage("save", "CHECKPOINT", "report", "user", null, false),
-                        new Workflows.Stage("report", "AGENT", "END", null, null, false));
+                        new WorkflowsPort.Stage("save", "CHECKPOINT", "report", "user", null, false),
+                        new WorkflowsPort.Stage("report", "AGENT", "END", null, null, false));
         var tasks =
                 List.of(
-                        new Workflows.Task(
+                        new WorkflowsPort.Task(
                                 UUID.randomUUID(), "inspect", 1, "alarm", "completed", null, 3, 1),
-                        new Workflows.Task(
+                        new WorkflowsPort.Task(
                                 UUID.randomUUID(), "inspect", 0, "line", "completed", null, 3, 1),
-                        new Workflows.Task(
+                        new WorkflowsPort.Task(
                                 UUID.randomUUID(),
                                 "report",
                                 0,
@@ -289,8 +289,8 @@ class FlowModuleTest {
                                 null,
                                 3,
                                 1));
-        return new Workflows.View(
-                new Workflows.Brief(ID, "repair@3", "COMPLETED", cursor, 8, null, null, null, null),
+        return new WorkflowsPort.View(
+                new WorkflowsPort.Brief(ID, "repair@3", "COMPLETED", cursor, 8, null, null, null, null),
                 stages,
                 tasks,
                 "private-value",
@@ -299,7 +299,7 @@ class FlowModuleTest {
 
     @Test
     void onlyAuthorizedReadIsInvokedAndMissingDetailCannotPass() throws Exception {
-        var service = mock(Workflows.class);
+        var service = mock(WorkflowsPort.class);
         when(service.read(ACTOR, ID)).thenReturn(localView("other", "END"));
         var m = new FlowModule(service);
         var f = new Fixture();
@@ -320,7 +320,7 @@ class FlowModuleTest {
 
     @Test
     void selfApprovalAndWrongCursorFail() {
-        var service = mock(Workflows.class);
+        var service = mock(WorkflowsPort.class);
         when(service.read(ACTOR, ID))
                 .thenReturn(localView("user", "END"))
                 .thenReturn(localView("other", "report"));
@@ -333,7 +333,7 @@ class FlowModuleTest {
 
     @Test
     void absentUsersAndUnavailableRunsStayUnavailable() {
-        var service = mock(Workflows.class);
+        var service = mock(WorkflowsPort.class);
         when(service.read(ACTOR, ID)).thenThrow(Fault.missing());
         var m = new FlowModule(service);
         var f = new Fixture();

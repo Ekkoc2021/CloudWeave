@@ -27,7 +27,8 @@ class RuntimeEvidenceTest {
     private final RunStore store = mock(RunStore.class);
     private final Json json = new Json(new ObjectMapper());
     private final JdbcTemplate db = mock(JdbcTemplate.class);
-    private final RuntimeEvidence evidence = new RuntimeEvidence(store, db, json);
+    private final io.cloudweave.governance.UsageData usage = mock(io.cloudweave.governance.UsageData.class);
+    private final RuntimeEvidence evidence = new RuntimeEvidence(store, db, json, usage);
 
     private Run state(String status) {
         return new Run(run, null, "agent", UUID.randomUUID(), status, Instant.EPOCH,
@@ -48,7 +49,7 @@ class RuntimeEvidenceTest {
                 .isInstanceOfSatisfying(Fault.class, f -> assertThat(f.status).isEqualTo(409));
         assertThatThrownBy(() -> evidence.capture(actor, job, 1, run, false))
                 .isInstanceOfSatisfying(Fault.class, f -> assertThat(f.status).isEqualTo(404));
-        verifyNoInteractions(db);
+        verifyNoInteractions(db, usage);
     }
 
     @Test
@@ -67,15 +68,16 @@ class RuntimeEvidenceTest {
         when(row.getString("tools")).thenReturn("[\"lookup\",\"lookup\"]");
         when(row.getString("skills")).thenReturn("[[\"faq\"],[\"order\",\"lookup\"]]");
         when(row.getString("sources")).thenReturn("[[\"" + source + "\"],[]]");
-        when(row.getLong("cost")).thenReturn(32L);
-        when(row.getLong("tokens")).thenReturn(6L);
+        var request = new io.cloudweave.governance.UsageData.Batch(actor.project(), java.util.Set.of(run));
+        when(usage.totals(request)).thenReturn(new io.cloudweave.governance.UsageData.Totals(java.util.Map.of(
+                run, new io.cloudweave.governance.UsageData.Bill(6L, 1L, 32L, null, null, null))));
         when(row.getLong("latency")).thenReturn(227L);
         var fixture = new JdbcTemplate() {
             @Override
             public <T> List<T> query(String sql, RowMapper<T> mapper, Object... args) {
                 assertThat(args).containsExactly(false, run, "p", "client", "member", "ev:" + job + ":3");
                 assertThat(sql).contains("r.assessment", "r.forgotten_at is null", "r.project=?",
-                        "r.client=?", "r.actor=?", "r.idem_key=?", "order by seq", "project=r.project")
+                        "r.client=?", "r.actor=?", "r.idem_key=?", "order by seq").doesNotContain("cw_usage")
                         .doesNotContain("select *", "select kind,data", "r.request", "r.answer");
                 try {
                     return List.of(mapper.mapRow(row, 0));
@@ -84,7 +86,8 @@ class RuntimeEvidenceTest {
                 }
             }
         };
-        var projection = new RuntimeEvidence(store, fixture, json).capture(actor, job, 3, run, false);
+        var projection = new RuntimeEvidence(store, fixture, json, usage).capture(actor, job, 3, run, false);
+        verify(usage).totals(request);
         assertThat(projection).isEqualTo(new AssessmentEvidence.Summary(List.of("lookup", "lookup"),
                 List.of("faq", "order", "lookup"), List.of(source), 227L, 6L, 32L));
         assertThat(json.write(projection)).doesNotContain("private-answer");

@@ -2,4 +2,4 @@ package io.cloudweave.knowledge;
 
 import java.util.List;
 
-record SearchResult(RetrievalEngine.Page page, List<String> notices) {}
+record SearchResult(List<KnowledgePort.Source> page, List<String> notices) {}

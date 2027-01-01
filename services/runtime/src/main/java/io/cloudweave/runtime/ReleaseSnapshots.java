@@ -1,7 +1,7 @@
 package io.cloudweave.runtime;
 
 import io.cloudweave.catalog.AgentSpec;
-import io.cloudweave.catalog.Catalog;
+import io.cloudweave.catalog.CatalogPort;
 import io.cloudweave.cluster.OnlineStore;
 import io.cloudweave.common.Json;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -13,15 +13,15 @@ import java.util.UUID;
 @Component
 @ConditionalOnProperty(name = "cw.online.enabled", havingValue = "true")
 record ReleaseSnapshots(OnlineStore online, Json json) {
-    Catalog.Published find(String project, String key, UUID id) {
+    CatalogPort.Published find(String project, String key, UUID id) {
         return online.jdbc().query("""
                 select spec from online.cw_release_snapshot
                 where project=? and agent_key=? and release_id=?
-                """, (row, n) -> new Catalog.Published(id, json.read(row.getString(1), AgentSpec.class)),
+                """, (row, n) -> new CatalogPort.Published(id, json.read(row.getString(1), AgentSpec.class)),
                 project, key, id).stream().findFirst().orElse(null);
     }
 
-    void remember(String project, String key, Catalog.Published version) {
+    void remember(String project, String key, CatalogPort.Published version) {
         String spec = json.write(version.spec());
         int inserted = online.jdbc().update("""
                 insert into online.cw_release_snapshot(project,agent_key,release_id,spec)

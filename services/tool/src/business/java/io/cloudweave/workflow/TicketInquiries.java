@@ -3,7 +3,7 @@ package io.cloudweave.workflow;
 import io.cloudweave.common.Audit;
 import io.cloudweave.common.Fault;
 import io.cloudweave.identity.*;
-import io.cloudweave.resilience.CircuitBreaker;
+import io.cloudweave.resilience.CircuitPort;
 
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ final class TicketInquiries {
     private final TicketInquirySettings settings;
     private final TicketInquiryPort port;
     private final Identities identities;
-    private final CircuitBreaker breaker;
+    private final CircuitPort breaker;
     private final Audit audit;
     private final Map<String, Semaphore> capacity = new HashMap<>();
 
@@ -27,7 +27,7 @@ final class TicketInquiries {
             TicketGateway.Settings writes,
             TicketInquiryPort port,
             Identities identities,
-            CircuitBreaker breaker,
+            CircuitPort breaker,
             Audit audit) {
         this.settings = settings;
         this.port = port;
@@ -72,7 +72,7 @@ final class TicketInquiries {
         if (!slots.tryAcquire()) throw new Fault(429, "INQUIRY_BUSY", "查证并发已满");
         try {
             var key =
-                    new CircuitBreaker.Key(
+                    new CircuitPort.Key(
                             d.project(), "ticket-inquiry", "readonly", d.protocol().name());
             var permit =
                     breaker.acquire(key)

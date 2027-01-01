@@ -29,7 +29,7 @@ class EvalPump {
     private final EvalEngine engine = new EvalEngine();
     private final EvalStore store;
     private final EvalCapture capture;
-    private final RunStore runs;
+    private final RunStorePort runs;
     private final Identities identities;
     private final TransactionTemplate tx;
     private final Drain drain;
@@ -40,7 +40,7 @@ class EvalPump {
     EvalPump(
             EvalStore store,
             EvalCapture capture,
-            RunStore runs,
+            RunStorePort runs,
             Identities identities,
             org.springframework.transaction.PlatformTransactionManager manager,
             Drain drain,
@@ -96,7 +96,7 @@ class EvalPump {
                                 return true;
                             }));
         } catch (RuntimeException ex) {
-            // RunStore may mark the transaction rollback-only. Fail the same generation in a
+            // RunStorePort may mark the transaction rollback-only. Fail the same generation in a
             // separate transaction. Never overwrite another worker's progress or cancellation.
             var c = cursor.get();
             if (c == null) throw ex;

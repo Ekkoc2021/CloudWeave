@@ -32,12 +32,14 @@ class Delegations {
     private final Json json;
     private final Audit audit;
     private final Identities identities;
+    private final GrantCatalog catalog;
 
-    Delegations(JdbcTemplate db, Json json, Audit audit, Identities identities) {
+    Delegations(JdbcTemplate db, Json json, Audit audit, Identities identities, GrantCatalog catalog) {
         this.db = db;
         this.json = json;
         this.audit = audit;
         this.identities = identities;
+        this.catalog = catalog;
     }
 
     @Transactional
@@ -57,17 +59,10 @@ class Delegations {
         identities.fresh(a);
         UUID release = null;
         if (singleRun) {
-            release =
-                    db
-                            .queryForList(
-                                    "select active_id from cw_agent where project=? and agent_key=?"
-                                            + " and active_id is not null for share",
-                                    UUID.class,
-                                    a.project(),
-                                    rights.agents().iterator().next())
-                            .stream()
-                            .findFirst()
-                            .orElseThrow(Fault::missing);
+            // Pin the snapshot returned by Studio. Admission compares the exact release again.
+            release = catalog.published(new GrantCatalog.Request(a.project(), rights.agents()))
+                    .active(rights.agents().iterator().next())
+                    .orElseThrow(Fault::missing);
         }
         var until = Instant.now().plusSeconds(seconds);
         if (until.isAfter(a.validUntil())) until = a.validUntil();

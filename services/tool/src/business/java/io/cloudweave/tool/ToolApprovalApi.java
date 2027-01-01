@@ -1,5 +1,7 @@
 package io.cloudweave.tool;
 
+import io.cloudweave.tool.ApprovalPolicy.*;
+
 import static io.cloudweave.tool.Invocation.*;
 
 import io.cloudweave.identity.*;

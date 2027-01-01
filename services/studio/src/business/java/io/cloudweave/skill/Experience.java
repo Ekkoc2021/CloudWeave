@@ -4,8 +4,8 @@ import io.cloudweave.common.*;
 import io.cloudweave.governance.ProjectRules;
 import io.cloudweave.identity.*;
 import io.cloudweave.registry.Registry;
-import io.cloudweave.runtime.RunStore;
-import io.cloudweave.tool.ToolCatalog;
+import io.cloudweave.runtime.RunStorePort;
+import io.cloudweave.catalog.ToolInputContract;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -37,22 +37,22 @@ public class Experience {
 
     private final JdbcTemplate db;
     private final CandidateQuery query;
-    private final RunStore runs;
+    private final RunStorePort runs;
     private final ProjectRules rules;
     private final Identities identities;
     private final Registry registry;
-    private final ToolCatalog tools;
+    private final ToolInputContract tools;
     private final Json json;
     private final Audit audit;
 
     public Experience(
             JdbcTemplate db,
             CandidateQuery query,
-            RunStore runs,
+            RunStorePort runs,
             ProjectRules rules,
             Identities identities,
             Registry registry,
-            ToolCatalog tools,
+            ToolInputContract tools,
             Audit audit,
             Json json) {
         this.json = json;
@@ -103,18 +103,8 @@ public class Experience {
         if (evidence.contributors().contains(a.user())) throw Fault.forbidden();
         SkillQuality.validate(cases, evidence.plan());
         var questions = cases.stream().map(SkillQuality.Example::question).toList();
-        if (Boolean.TRUE.equals(
-                db.queryForObject(
-                        """
-select exists(select from cw_run where project=? and release_id=? and learning_path is not null
-and finished_at>now()-interval '30 days' and forgotten_at is null and
-regexp_replace(lower(normalize(request->>'message',NFKC)),'[[:space:]]','','g')
-in(select jsonb_array_elements_text(?::jsonb)))
-""",
-                        Boolean.class,
-                        a.project(),
-                        release,
-                        json.write(questions.stream().map(SkillQuality::canonical).toList()))))
+        if (query.learning().overlaps(a, key, release,
+                questions.stream().map(SkillQuality::canonical).toList()))
             throw Fault.invalid("评测题与近期学习样本重复");
         if (previous != null)
             db.update("update cw_skill_exam set current_exam=false where id=?", previous);

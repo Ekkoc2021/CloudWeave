@@ -40,7 +40,7 @@ class QuotaWindowsTest {
     void detectOffsettingBucketErrorsAndRefuseCutover() {
         var now = db.queryForObject("select clock_timestamp()", Timestamp.class);
         seed(now);
-        var audit = new WindowAudit(db);
+        var audit = new WindowAudit(new LegacyRequests(db), new UsageReports(db));
         assertTrue(audit.inspect(project).consistent());
         db.update(
                 """
@@ -67,8 +67,8 @@ select gen_random_uuid(),?,'owner','SEARCH','ALLOW',1,0,statement_timestamp()-i*
        statement_timestamp()+interval '1 minute' from generate_series(1,4) i
 """,
                 project);
-        var windows = new QuotaWindows(db, QuotaWindows.Mode.DIRECT);
-        for (var mode : QuotaWindows.Mode.values()) {
+        var windows = new QuotaWindows(db, WindowMode.DIRECT);
+        for (var mode : WindowMode.values()) {
             var summary = windows.traffic(project, "owner", mode, true);
             assertEquals(summary, windows.traffic(project, "owner", mode, false));
             assertEquals(4, summary.counts().rpm());
@@ -78,7 +78,7 @@ select gen_random_uuid(),?,'owner','SEARCH','ALLOW',1,0,statement_timestamp()-i*
             assertEquals(0, windows.traffic(project, "peer", mode, true).load().member());
             assertEquals(
                     0, windows.traffic(project + "-other", "owner", mode, true).load().project());
-            assertEquals(0, windows.tokens(project, null, mode).used());
+            assertEquals(0, new TokenWindows(db, mode).tokens(project, null, mode).used());
         }
     }
 
@@ -89,7 +89,7 @@ select gen_random_uuid(),?,'owner','SEARCH','ALLOW',1,0,statement_timestamp()-i*
     @Autowired io.cloudweave.common.Json json;
 
     private Ledger ledger(AtomicBilling.Mode mode) {
-        var windows = new QuotaWindows(db, QuotaWindows.Mode.VERIFY);
+        var windows = new TokenWindows(db, WindowMode.VERIFY);
         return new Ledger(
                 db,
                 rules,
@@ -122,7 +122,7 @@ select gen_random_uuid(),?,'owner','SEARCH','ALLOW',1,0,statement_timestamp()-i*
                             80,
                             10000,
                             java.util.Map.of("a/b", new Quota.Rate(1000000, 1000000)),
-                            QuotaWindows.Mode.VERIFY);
+                            WindowMode.VERIFY);
             rules.update(a, new io.cloudweave.registry.Registry.Change<>(0L, true, quota));
             var l = ledger(mode);
             assertEquals(
@@ -190,7 +190,7 @@ select gen_random_uuid(),?,'owner','SEARCH','ALLOW',1,0,statement_timestamp()-i*
                 else assertEquals("TPM_LIMIT", denial);
             }
             assertEquals(1, accepted);
-            assertTrue(new WindowAudit(db).inspect(project).consistent());
+            assertTrue(new WindowAudit(new LegacyRequests(db), new UsageReports(db)).inspect(project).consistent());
         } finally {
             db.update("delete from cw_usage where project=?", project);
             db.update("delete from cw_quota_second where project=?", project);
@@ -208,7 +208,7 @@ select gen_random_uuid(),?,'owner','SEARCH','ALLOW',1,0,statement_timestamp()-i*
                 11L,
                 db.queryForObject(
                         "select used from cw_meter_snapshot(?,'VERIFY')", Long.class, project));
-        assertTrue(new WindowAudit(db).inspect(project).consistent());
+        assertTrue(new WindowAudit(new LegacyRequests(db), new UsageReports(db)).inspect(project).consistent());
     }
 
     @Test
@@ -270,7 +270,7 @@ select gen_random_uuid(),?,'owner','SEARCH','ALLOW',1,0,statement_timestamp()-i*
         for (boolean compact : new boolean[] {false, true}) {
             var gate =
                     new Admission(
-                            new QuotaWindows(db, QuotaWindows.Mode.SECOND),
+                            new QuotaWindows(db, WindowMode.SECOND),
                             rules,
                             db,
                             12,
@@ -343,7 +343,8 @@ from unnest(array[-60000001,-60000000,-59999999,-59500001,-59500000,-59499999,-1
                         "select date_trunc('second',clock_timestamp())+interval '500 milliseconds'",
                         Timestamp.class);
         seed(now);
-        var windows = new QuotaWindows(db, QuotaWindows.Mode.VERIFY);
+        var windows = new TokenWindows(db, WindowMode.VERIFY);
+        var requests = new QuotaWindows(db, WindowMode.VERIFY);
         assertEquals(35, windows.tokens(project, now));
         for (int millis = -1300; millis < 1400; millis += 17) {
             var at = new Timestamp(now.getTime() + millis);
@@ -370,9 +371,9 @@ select cw_quota_window(?,'requests',?::timestamptz-interval '60 seconds')=
         db.update("delete from cw_usage where project=?", project + "-next");
         assertEquals(0, windows.tokens(project + "-next", now));
         db.update("update cw_admission set decision='DENIED' where project=?", project);
-        assertEquals(0, windows.admissions(project).rpm());
+        assertEquals(0, requests.admissions(project).rpm());
         db.update("delete from cw_admission where project=?", project);
-        assertEquals(0, windows.admissions(project).rpm());
+        assertEquals(0, requests.admissions(project).rpm());
     }
 
     @Test
@@ -380,10 +381,10 @@ select cw_quota_window(?,'requests',?::timestamptz-interval '60 seconds')=
         var now = db.queryForObject("select clock_timestamp()", Timestamp.class);
         seed(now);
         db.update("update cw_quota_second set amount=0 where project=?", project);
-        var safe = new QuotaWindows(db, QuotaWindows.Mode.VERIFY);
+        var safe = new QuotaWindows(db, WindowMode.VERIFY);
         assertEquals(
                 "WINDOW_MISMATCH", assertThrows(Fault.class, () -> safe.admissions(project)).code);
-        assertThrows(Fault.class, () -> safe.tokens(project, now));
-        assertEquals(35, new QuotaWindows(db, QuotaWindows.Mode.DIRECT).tokens(project, now));
+        assertThrows(Fault.class, () -> new TokenWindows(db, WindowMode.VERIFY).tokens(project, now));
+        assertEquals(35, new TokenWindows(db, WindowMode.DIRECT).tokens(project, now));
     }
 }

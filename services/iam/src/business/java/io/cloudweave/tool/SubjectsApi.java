@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/admin")
-record SubjectsApi(PreviewMembers members) {
+record SubjectsApi(io.cloudweave.identity.LocalPreviewMembers members) {
     @GetMapping("/quality/subjects")
     public List<PreviewMembers.Subject> subjects(@Caller Actor owner) {
         return members.list(owner);

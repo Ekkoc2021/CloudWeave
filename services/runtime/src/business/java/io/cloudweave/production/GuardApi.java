@@ -2,7 +2,7 @@ package io.cloudweave.production;
 
 import io.cloudweave.common.*;
 import io.cloudweave.identity.*;
-import io.cloudweave.registry.Registry;
+import io.cloudweave.registry.RegistryPort;
 import io.cloudweave.runtime.RunStore;
 
 import jakarta.validation.Valid;
@@ -21,7 +21,7 @@ record GuardApi(Guard guard, RunStore runs, JdbcTemplate db, Audit audit) {
     }
 
     @PutMapping("/admin/guard")
-    Guard.Version save(@Caller Actor a, @Valid @RequestBody Registry.Change<GuardPolicy> c) {
+    Guard.Version save(@Caller Actor a, @Valid @RequestBody RegistryPort.Change<GuardPolicy> c) {
         return guard.save(a, c);
     }
 
@@ -49,7 +49,7 @@ record GuardApi(Guard guard, RunStore runs, JdbcTemplate db, Audit audit) {
                         .findFirst()
                         .orElseThrow(Fault::missing);
         guard.current(a.project()).config().allow(result.get("name"));
-        if (BoxGateway.NAMES.contains(result.get("name"))
+        if (GuardPolicy.BOX_NAMES.contains(result.get("name"))
                 && !a.canCall(result.get("name"), run.agentKey())) throw Fault.forbidden();
         audit.record(a, "tool.output_read", output.toString());
         return result;

@@ -19,15 +19,15 @@ class ConfiguredDraftApi {
     record Change(
             @PositiveOrZero long expectedRevision,
             @Valid @NotNull AgentSpec spec,
-            @Valid @NotNull Invocation.Change policy) {}
+            @Valid @NotNull ApprovalPolicy.Change policy) {}
 
-    record Saved(Catalog.Draft draft, Invocation.Settings policy) {}
+    record Saved(Catalog.Draft draft, ApprovalPolicy.Settings policy) {}
 
     private final Catalog catalog;
     private final ProjectRules project;
-    private final ToolApprovals approvals;
+    private final ToolApprovalsPort approvals;
 
-    ConfiguredDraftApi(Catalog catalog, ProjectRules project, ToolApprovals approvals) {
+    ConfiguredDraftApi(Catalog catalog, ProjectRules project, ToolApprovalsPort approvals) {
         this.catalog = catalog;
         this.project = project;
         this.approvals = approvals;
@@ -37,9 +37,9 @@ class ConfiguredDraftApi {
     @PutMapping("/admin/agents/{key}/configured-draft")
     public Saved save(@Caller Actor actor, @PathVariable String key, @Valid @RequestBody Change change) {
         actor.own();
-        // Keep the same lock order as admission, approval and deployment.
+        // Keep the Studio project lock. Tool serializes policy updates in a separate lock namespace.
         project.lock(actor.project());
         var draft = catalog.save(actor, key, change.expectedRevision(), change.spec());
-        return new Saved(draft, approvals.save(actor, key, change.policy()));
+        return new Saved(draft, approvals.configure(actor, key, change.policy()));
     }
 }

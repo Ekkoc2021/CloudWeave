@@ -10,8 +10,21 @@ import java.util.Set;
 @Configuration(proxyBeanMethods = false)
 public class ReleasesEndpoint {
     @Bean
-    ServiceBean<Releases> studioRpc(ApplicationContext context, Channel channel, Catalog catalog, io.cloudweave.identity.Identities identities) {
+    ServiceBean<Releases> studioRpc(ApplicationContext context, Channel channel, Catalog catalog, io.cloudweave.identity.Identities identities,
+            PublishedDirectory publishedDirectory, io.cloudweave.assessment.CandidateDirectory candidates) {
         return DomainApplication.expose(context, Releases.class, new DubboReleasesTriple.ReleasesImplBase() {
+            @Override
+            public Reply published(Call request) {
+                return publishedDirectory.published(request);
+            }
+
+            @Override
+            public Reply candidate(Call request) {
+                return channel.serve(request, "studio.candidate", Set.of("evaluation"),
+                        AssessmentCalls.Candidate.class,
+                        query -> candidates.state(query.subject().resolve(identities), query.key()));
+            }
+
             @Override
             public Reply version(Call request) {
                 return channel.serve(request, "studio.version", Set.of("runtime"), Messages.Version.class,

@@ -7,7 +7,8 @@ import io.cloudweave.operations.DutyStore.Policy;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
-import org.springframework.transaction.annotation.*;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
@@ -33,7 +34,7 @@ class InboxApi {
     record Inbox(
             List<Item> items,
             DutyService.View duty,
-            List<DutyDirectory.Candidate> candidates,
+            List<LocalDutyDirectory.Candidate> candidates,
             boolean canConfigure,
             Instant now,
             boolean truncated) {}
@@ -47,6 +48,9 @@ class InboxApi {
     private final DutyService duty;
     private final InboxStore tasks;
     private final Audit audit;
+    private final InboxProjection projection;
+    private final TransactionTemplate snapshot;
+    private final TransactionTemplate commands;
 
     InboxApi(
             Identities identities,
@@ -54,7 +58,14 @@ class InboxApi {
             DutyStore policies,
             DutyService duty,
             InboxStore tasks,
-            Audit audit) {
+            Audit audit,
+            InboxProjection projection,
+            PlatformTransactionManager manager) {
+        this.projection = projection;
+        this.snapshot = new TransactionTemplate(manager);
+        snapshot.setReadOnly(true);
+        snapshot.setIsolationLevel(TransactionTemplate.ISOLATION_REPEATABLE_READ);
+        this.commands = new TransactionTemplate(manager);
         this.identities = identities;
         this.notices = notices;
         this.policies = policies;
@@ -69,8 +80,12 @@ class InboxApi {
     }
 
     @GetMapping("/v1/inbox")
-    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Inbox list(@Caller Actor a) {
+        projection.refresh();
+        return snapshot.execute(status -> visible(a));
+    }
+
+    private Inbox visible(Actor a) {
         check(a);
         var roster = policies.load(a.project(), false);
         var p = roster.policy();
@@ -116,8 +131,12 @@ class InboxApi {
     }
 
     @PostMapping("/v1/inbox/remind")
-    @Transactional
     public Object remind(@Caller Actor a, @RequestBody @Valid Reminder input) {
+        projection.refresh();
+        return commands.execute(status -> remindOwner(a, input));
+    }
+
+    private Object remindOwner(Actor a, Reminder input) {
         var p = policies.load(a.project(), true).policy();
         check(a);
         var task = tasks.lock(a.project(), input.ref(), p.mcpSlaMinutes());

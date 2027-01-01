@@ -21,6 +21,7 @@ class InboxWorker {
     private final DutyLifecycle lifecycle;
     private final InboxStore store;
     private final TaskNotices notices;
+    private final InboxProjection projection;
     private final Drain drain;
     private String afterProject = "";
 
@@ -31,7 +32,9 @@ class InboxWorker {
             DutyLifecycle lifecycle,
             InboxStore store,
             TaskNotices notices,
+            InboxProjection projection,
             Drain drain) {
+        this.projection = projection;
         this.db = db;
         this.tx = new TransactionTemplate(manager);
         tx.setTimeout(12);
@@ -46,6 +49,7 @@ class InboxWorker {
     void tick() {
         if (!drain.acquire()) return;
         try {
+            projection.refresh();
             var projects =
                     db.queryForList(
                             """

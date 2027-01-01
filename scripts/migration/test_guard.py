@@ -54,10 +54,10 @@ class LegacyInventoryTest(unittest.TestCase):
         self.assertEqual(guard.read(guard.REPORT), report)
         parser = TableParser()
         parser.feed(report)
-        self.assertEqual(parser.counts, {"API": 218, "PAGE": 1, "TABLE": 82, "JOB": 23})
-        self.assertEqual(sum(map(len, links.values())), 16)
+        self.assertEqual(parser.counts, {"API": 218, "PAGE": 1, "TABLE": 82, "JOB": 26})
+        self.assertEqual(sum(map(len, links.values())), 14)
         self.assertEqual(links["TABLE cw_invocation"], ["cw_release", "cw_run"])
-        self.assertEqual(sum(row["data-risk"] == "待定" for row in parser.rows), 25)
+        self.assertEqual(sum(row["data-risk"] == "待定" for row in parser.rows), 0)
 
     def test_verb_prefix_scim_and_forward(self):
         owners = self.ledger
@@ -69,7 +69,7 @@ class LegacyInventoryTest(unittest.TestCase):
         self.assertIn("PATCH /identity/scim/v2/Users/{id}", owners)
         self.assertIn("POST /v1/console/logout", owners)
         self.assertIn("PAGE GET /apps/{key}", owners)
-        self.assertEqual(owners["PUT /admin/agents/{agentKey}/configured-draft"].risk, "待定")
+        self.assertEqual(owners["PUT /admin/agents/{agentKey}/configured-draft"].risk, "跨域")
         self.assertEqual(owners["POST /v1/agents/{agentKey}/tool-approvals"].owners, ("tool",))
         self.assertEqual(owners["GET /v1/runs/{runId}/events"].owners, ("runtime",))
 

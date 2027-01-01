@@ -3,6 +3,7 @@ package io.cloudweave.transport;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import io.cloudweave.cluster.OnlineStore;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -14,16 +15,33 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.util.Set;
 import java.util.function.Supplier;
 
-/** Keep Boot's primary transaction manager and MyBatis binding exclusive to the management pool. */
+/** Runtime owns its primary on Online. Two narrowly scoped auxiliary logins own the hot stores. */
 @Configuration(proxyBeanMethods = false)
 final class OnlineData {
     private static final Set<String> CLIENTS = Set.of("runtime", "model", "knowledge", "tool");
     private final String domain;
     private final String source;
+    private final boolean isolated;
 
+    OnlineData(JdbcTemplate primary, String domain, boolean enabled) {
+        this(primary, domain, enabled, false);
+    }
+
+    @Autowired
     OnlineData(JdbcTemplate primary, @Value("${cw.domain}") String domain,
-               @Value("${cw.online.enabled:false}") boolean enabled) {
+               @Value("${cw.online.enabled:false}") boolean enabled,
+               @Value("${cw.isolated.enabled:false}") boolean isolated) {
         this.domain = domain;
+        this.isolated = isolated;
+        if (isolated) {
+            boolean assigned = Set.of("model", "runtime", "knowledge").contains(domain);
+            if (assigned != enabled) throw new IllegalStateException("Check isolated Online assignment for " + domain);
+            String db = primary.queryForObject("select current_database()", String.class);
+            if (db == null || db.endsWith("_online") != domain.equals("runtime"))
+                throw new IllegalStateException("Primary database belongs to the wrong plane");
+            source = domain.equals("runtime") ? db.substring(0, db.length() - "_online".length()) : db;
+            return;
+        }
         if (!CLIENTS.contains(domain)) {
             if (enabled) throw new IllegalStateException("Online access is not assigned to " + domain);
             source = null;
@@ -65,7 +83,7 @@ final class OnlineData {
         config.addDataSourceProperty("socketTimeout", "15");
         var pool = new Pool(new HikariDataSource(config));
         try {
-            Boolean valid = pool.jdbc().queryForObject("""
+            Boolean valid = isolated ? isolatedLogin(pool.jdbc(), target, username) : pool.jdbc().queryForObject("""
                     select current_database()=? and session_user=current_user and current_user=?
                        and not (rolsuper or rolcreatedb or rolcreaterole or rolbypassrls or rolreplication)
                        and (current_schemas(false))[1:2]=array['pg_catalog','online']::name[]
@@ -81,6 +99,25 @@ final class OnlineData {
             pool.close();
             throw failure;
         }
+    }
+
+    private Boolean isolatedLogin(JdbcTemplate online, String target, String username) {
+        return online.queryForObject("""
+                select current_database()=? and session_user=current_user and current_user=?
+                    and not (rolsuper or rolcreatedb or rolcreaterole or rolbypassrls or rolreplication)
+                    and not exists(select from pg_auth_members where member=pg_roles.oid)
+                    and (current_schemas(false))[1:2]=array['pg_catalog',?]::name[]
+                    and not has_schema_privilege('online','CREATE')
+                    and not has_table_privilege('online.cw_online_owner','UPDATE,INSERT,DELETE,TRUNCATE')
+                    and has_table_privilege('online.cw_breaker','UPDATE')=?
+                    and has_table_privilege('online.cw_library_charge','INSERT')=?
+                    and has_table_privilege('online.cw_event_body','INSERT')=?
+                    and has_table_privilege('online.cw_release_snapshot','INSERT')=?
+                    and (select active and source_db=? from online.cw_online_owner)
+                  from pg_roles where rolname=current_user
+                """, Boolean.class, target, username, domain.equals("runtime") ? "runtime" : "online",
+                domain.equals("model"), domain.equals("knowledge"), domain.equals("runtime"),
+                domain.equals("runtime"), source);
     }
 
     static final class Pool implements OnlineStore, AutoCloseable {

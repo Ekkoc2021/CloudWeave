@@ -3,6 +3,7 @@ package io.cloudweave.evaluation;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.*;
 
+import io.cloudweave.assessment.ActiveProbes;
 import io.cloudweave.catalog.*;
 import io.cloudweave.common.*;
 import io.cloudweave.identity.Actor;
@@ -39,20 +40,22 @@ class ProbeService {
     private static final String OWNED = " project=? and client=? and actor=? ";
     private final EvaluationService evaluation;
     private final StudyService studies;
-    private final RunStore runs;
-    private final Catalog catalog;
+    private final RunStorePort runs;
+    private final CatalogPort catalog;
     private final JdbcTemplate db;
     private final ProbeRegistry registry;
     private final Json json;
     private final Audit audit;
     private final boolean enabled;
     private final int limit;
+    private final ActiveProbes probes;
 
     ProbeService(
             EvaluationService evaluation,
+            ActiveProbes probes,
             StudyService studies,
-            RunStore runs,
-            Catalog catalog,
+            RunStorePort runs,
+            CatalogPort catalog,
             JdbcTemplate db,
             ProbeRegistry registry,
             Json json,
@@ -61,6 +64,7 @@ class ProbeService {
             @Value("${cw.evaluation.probes-enabled:false}") boolean enabled,
             @Value("${cw.evaluation.probes-max-active:2}") int limit) {
         this.evaluation = evaluation;
+        this.probes = probes;
         this.studies = studies;
         this.runs = runs;
         this.catalog = catalog;
@@ -148,18 +152,11 @@ class ProbeService {
                 || !spec.skill().isBlank()
                 || spec.skillRef() != null
                 || spec.knowledgeBase() != null) throw Fault.invalid("请选择无扩展的已发布 CHAT 独立裁判");
-        int active =
-                db.queryForObject(
-                        """
-                        select count(*) from cw_eval_probe p join cw_run r on r.id=p.run_id
-                        where p.project=? and r.status in ('queued','running')
-                        """,
-                        Integer.class,
-                        a.project());
-        if (active >= limit) throw new Fault(429, "PROBE_LIMIT", "项目研判并行数已达上限");
         // A lost admission reply must address the same run even if our local transaction rolls back.
         var id = UUID.nameUUIDFromBytes(json.write(List.of("probe", a.project(), a.client(), a.user(), key))
                 .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        int active = probes.inFlight(a, id);
+        if (active >= limit) throw new Fault(429, "PROBE_LIMIT", "项目研判并行数已达上限");
         var run =
                 runs.evaluate(
                         a,

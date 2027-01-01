@@ -1,6 +1,6 @@
 package io.cloudweave.runtime;
 
-import io.cloudweave.catalog.Catalog;
+import io.cloudweave.catalog.CatalogPort;
 import io.cloudweave.cluster.NodeRoles;
 import io.cloudweave.common.Fault;
 import io.cloudweave.identity.Identities;
@@ -29,12 +29,12 @@ public class Worker {
     private final QualityJudge judge;
     private final Identities access;
     private final RunStore store;
-    private final Catalog catalog;
+    private final CatalogPort catalog;
     private final boolean enabled;
     private final boolean metrics;
     private final boolean immediate;
     private final io.cloudweave.production.Drain drain;
-    private final io.cloudweave.governance.ProjectRules rules;
+    private final io.cloudweave.governance.ProjectRulesPort rules;
 
     Worker(
             NodeRoles nodes,
@@ -43,8 +43,8 @@ public class Worker {
             Identities access,
             RunStore store,
             io.cloudweave.production.Drain drain,
-            Catalog catalog,
-            io.cloudweave.governance.ProjectRules rules,
+            CatalogPort catalog,
+            io.cloudweave.governance.ProjectRulesPort rules,
             @Value("${cw.workers:6}") int workers,
             @Value("${cw.assessment-workers:0}") int assessmentWorkers,
             @Value("${cw.worker-wake:true}") boolean immediate,
@@ -124,7 +124,7 @@ public class Worker {
 
     public interface Boundary {
         io.cloudweave.identity.Actor resolve(Run.Task task);
-        Catalog.Published release(io.cloudweave.identity.Actor actor, Run run);
+        CatalogPort.Published release(io.cloudweave.identity.Actor actor, Run run);
         void acquire(Execution execution);
         void release(Run.Task task);
     }

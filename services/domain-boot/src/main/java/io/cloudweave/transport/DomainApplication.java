@@ -23,11 +23,11 @@ public class DomainApplication {
     public static void start(String domain, String... args) {
         String name = "cw-" + domain;
         String roles = switch (domain) {
-            case "runtime" -> "API,CONSOLE,RUN,WORKFLOW";
-            case "knowledge" -> "API,CONSOLE,INGEST";
-            case "evaluation" -> "API,CONSOLE,EVAL";
-            case "iam" -> "API,CONSOLE,OPERATIONS";
-            case "studio", "tool", "model" -> "API,CONSOLE";
+            case "runtime" -> "API,CONSOLE,RUN,WORKFLOW,OPERATIONS";
+            case "knowledge" -> "API,CONSOLE,INGEST,OPERATIONS";
+            case "evaluation" -> "API,CONSOLE,EVAL,OPERATIONS";
+            case "iam", "tool", "model" -> "API,CONSOLE,OPERATIONS";
+            case "studio" -> "API,CONSOLE";
             default -> throw new IllegalArgumentException("Unknown service");
         };
         var settings = Map.<String, Object>of(

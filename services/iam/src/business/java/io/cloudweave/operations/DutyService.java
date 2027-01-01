@@ -4,7 +4,7 @@ import static io.cloudweave.operations.DutyStore.*;
 
 import io.cloudweave.common.*;
 import io.cloudweave.identity.*;
-import io.cloudweave.identity.DutyDirectory.Candidate;
+import io.cloudweave.identity.LocalDutyDirectory.Candidate;
 
 import jakarta.validation.constraints.*;
 
@@ -47,14 +47,14 @@ class DutyService {
     private final Identities gate;
     private final DutyStore store;
     private final DutyLifecycle events;
-    private final DutyDirectory directory;
+    private final LocalDutyDirectory directory;
     private final Audit audit;
 
     DutyService(
             Identities gate,
             DutyStore store,
             DutyLifecycle events,
-            DutyDirectory directory,
+            LocalDutyDirectory directory,
             Audit audit) {
         this.gate = gate;
         this.store = store;

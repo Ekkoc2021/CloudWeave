@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 谁能查这张专线工单？</title>
+<style>
+:root{--ink:#122a3d;--teal:#007869;--line:#d6e3eb;--sub:#456175}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f4f7fa;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1080px,94%);margin:30px auto}header,section,aside{border-radius:18px;padding:clamp(16px,3vw,34px);margin:16px 0}
+header{background:radial-gradient(ellipse at 85% 10%,#176575,transparent 50%),#10283d;color:white}
+section{background:white;border:1px solid var(--line)}aside{background:#fff6dd;border-left:5px solid #c47e0f}header small{font-weight:650;letter-spacing:.15em;color:#87efe3}
+h1,h2,h3{line-height:1.3}h1{font-size:clamp(24px,3vw,37px);margin:12px 0}h2{font-size:23px;margin:0 0 .7em}p{margin:.5em 0}
+a{color:#075b83}b{color:var(--teal)}code{background:#edf4f8;font:14px/1.65 Consolas,monospace;padding:2px 5px;overflow-wrap:anywhere}
+pre{background:#142d42;color:#bdf5eb;border-radius:12px;padding:14px;overflow:auto;font:14px/1.6 Consolas,monospace}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:14px 0}
+.flow div{position:relative;border-radius:12px;padding:15px;background:#edf7f6;border:1px solid #b6e0dc}
+.flow div:nth-child(even){background:#edf4fc;border-color:#bfd6ee}.flow div:not(:last-child):after{position:absolute;top:42%;right:-22px;content:'→';font-weight:800;color:#438295}
+.flow b{display:block;font-size:17px}small,footer{color:var(--sub)}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#eff4f7}td:first-child{width:21%;font-weight:650}
+details{background:#f0f5f8;padding:12px 16px;margin:10px 0;border-radius:10px}summary{font-weight:650;cursor:pointer}footer{text-align:center;padding:20px}
+@media(max-width:760px){.flow{grid-template-columns:1fr}.flow div:not(:last-child):after{content:'↓';top:auto;bottom:-27px;right:50%}}
+@media print{header{background:white;color:var(--ink)}section{break-inside:avoid}details:not([open])>*{display:block}}
+</style>
+<main><nav><a href="112-separation.html">112 · 拆分路线</a>　/　<a href="113-iam.html">113 · 身份</a>　/　<a href="117-tool.html">117 · 工具</a></nav>
+<header><small>CLOUDWEAVE　/　113　·　JAVA + DUBBO</small><h1>谁能查这张专线工单？</h1><p>从一次值班交接理解身份、授权、委派和审计。先看谁能作决定，再看请求如何穿过七个进程。</p></header>
+
+<section><h2>01　先认识三个角色</h2>
+<p>专线项目 <code>line</code> 的管理员给小林授权使用助手 <code>desk</code>，查看知识库 <code>kb/doc</code>，并允许查证 <code>lookup/WO-21</code>。复核员小陈有独立的审批账号。下列单号均为合成样例。</p>
+<div class="flow"><div><b>① 客户端</b>密码登录取得票据，或沿用原 API Token。</div><div><b>② 入口服务</b>Spring Security 解析 Bearer 凭据，请 IAM 鉴别身份。</div><div><b>③ IAM</b>检查租户、项目、账号状态和授权版本，返回当前主体。</div><div><b>④ 业务域</b>依据对象权限和本域规则作最终决定，写入本域流水。</div></div>
+<p><b>记住三个词。</b>身份回答“你是谁”，权限回答“你现在能做什么”，审批回答“对这次特定输入是否有人独立同意”。审批人员离职后，旧批准也可能失效。</p>
+</section>
+<section><h2>02　从 Java 入口追到数据归属</h2><div class="scroll"><table>
+<tr><th>动作</th><th>入口与协作</th><th>拒绝条件或返回内容</th></tr>
+<tr><td>认证与复核</td><td><code>Security</code> → <code>IdentityClient</code> → <code>IdentityEndpoint</code> → <code>LocalIdentities</code></td><td>IAM 独有账号、成员、企业身份和会话实现。其他域调用 <code>Identities</code>。服务不可达时不能改用本地角色猜测。</td></tr>
+<tr><td>授权保存</td><td><code>Memberships.validateTargets</code> 批量查 Studio、Knowledge、Tool</td><td>已发布应用、有效文档、登记的工具名都要存在。文档验证只回真假，工具目录只提供名称与字段，服务地址和密钥留在 Tool。</td></tr>
+<tr><td>所有者预演</td><td><code>LocalPreviewMembers.resolve</code> 校验所有者与预期成员版本</td><td>预演主体的 client 是 preview，时间为纪元零点。只有专用只读检查可接收，执行路径的 <code>Subject.resolve</code> 拒绝该主体。</td></tr>
+<tr><td>独立审批</td><td><code>InboxReviews</code> 查 Tool 与 Runtime 的审批资格</td><td>申请人不可自批。待办列表、提醒消息和排班均不能增加审批权限。UI 的可操作标记仍要在决定时重新验证。</td></tr>
+<tr><td>单次委派</td><td><code>Delegations.issue</code> 固定发布号，<code>DelegationBindings.bind</code> 锁成员并检查父授权</td><td>到期、撤销、父授权变化、发布号不匹配或另一运行已绑定均拒绝。相同运行重复绑定可重入。</td></tr>
+</table></div>
+<p>在 IDEA 从 <code>contracts/business-types</code> 的接口跳到实现时，先看模块路径。<code>src/business/java</code> 放领域规则，<code>src/main/java</code> 放该服务的适配器。单体的装配桥只在 <code>server</code> 编译。</p></section>
+<section><h2>03　为什么待办可以稍晚到，撤权不能等</h2>
+<div class="flow"><div><b>Runtime / Tool</b>状态变更与本地待办事件一起提交。</div><div><b>WorkFeed.pull</b>按来源拉取，每批最多 150 条。空内容代表删除。</div><div><b>IAM 本地提交</b>游标和待办同事务更新。相同周期保留提醒历史。</div><div><b>WorkFeed.ack</b>提交成功后确认 ID。确认丢失可安全重送。</div></div>
+<p>游标键由来源、项目、待办编号组成。若编号 9 已删除某条待办，晚到的编号 7 无法重建它。FLOW 由 Runtime 产生，TOOL、MCP 由 Tool 产生。来源或内容键不匹配会使该批回滚。</p>
+<p>列表和催办入口在读取事务前尝试刷新，后台值班任务也会刷新。来源不可达时投影会延迟。Tool 会重新判断权限和票据状态，不能用 IAM 列表替代。应用部署版本变化时，<code>InboxStore</code> 通过 Studio 批量核对版本，先判失效，再判断过期。</p>
+</section>
+<section><h2>04　一次提交与跨域重放</h2>
+<p>隔离部署打开 <code>cw.isolated.enabled=true</code>。IAM 自己的动作直接写本域审计表。其余域在本地写 <code>cw_audit_outbox</code>，提交后唤醒发送线程。每批最多 64 条，另有两秒定时补发。IAM 用同一事务写唯一回执与审计记录，响应成功后来源才删除事件。</p>
+<p>网络故障时，优先核对本域最早积压时间、IAM 的事件回执和来源服务名，再按操作目标查审计行。严禁把 Token、登录密码、用户原文写进诊断日志。对发送故障要保留原事件 ID，重新造 ID 会失去幂等保护。</p>
+<aside><b>边界审查</b>　这里的保证是本地持久化、重复接收去重。系统崩溃可能留下已绑定但未入队的单次授权。只有明确收到本地事务回滚，才按原授权、主体、发布号和运行号撤销匹配的绑定。结果未知时保留占用，核对 Runtime 记录、IAM 审计后人工处理。</aside></section>
+<section><h2>05　动手验证和自测记录</h2>
+<pre>mvn -pl services/domain-boot -am "-Dtest=IdentityBoundaryTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
+mvn -f server/pom.xml "-Dtest=AccessTest,GrantCatalogTest,PreviewMembersTest,ReviewerRoleTest,DutyRulesTest,InboxProjectionTest" test</pre>
+<p>独立目录、离线 Maven、JDK 21。身份与预演相关 8 项、值班和投影 7 项、服务端身份边界 3 项通过。包含 JSON 投影往返、撤权重查、审计发送失败后用同一 ID 重试、来源错配、重复事件、提交后确认和失败回滚。投影事务及审计重试使用模拟数据库对象，不能由此推断真实 PostgreSQL、Dubbo 或多节点已经联调通过。</p>
+<p><b>实操验收</b>　先为小林配置单号权限，再用管理员预演。小林提交申请，小陈在独立窗口核对编号。撤销小林的授权后用旧凭据重试，应拒绝访问。恢复权限应换用新凭据。真实联调需另记录请求时间、发布号、审批号与运行号，避免把模拟结果当作线上数据。</p></section>
+<section><h2>06　面试追问</h2>
+<details><summary>一个管理员能不能替成员完成一次真实操作来验证权限？</summary>预演只计算授权投影，不能充当访问凭据。实际执行要重新认证真实调用者，并检查对象、策略和审批票。这样保留了责任归属，也避免预演触发工具副作用。</details>
+<details><summary>为什么用异步投影加同步鉴权？</summary>列表是便于查找的副本，可短暂延迟。权威权限只由 IAM 和实际业务域检查。读写分离带来了游标、重放、告警和人工恢复成本，适用于跨域待办与审计。</details>
+<details><summary>如何识别伪拆分？</summary>追踪一个撤权动作，找出授权表的写入方、执行时的重新检查、进程拿到的数据库权限。仅有七个端口不能证明独立。还应检查 JAR 中不含其他域实现，再用业务账号验证越权查询确实被拒绝。</details></section>
+
+<footer>CloudWeave　·　合成专线工单实验　·　离线阅读，不连接任何业务系统</footer></main></html>

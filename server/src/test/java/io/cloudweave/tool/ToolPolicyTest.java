@@ -24,10 +24,7 @@ class ToolPolicyTest {
                 new ToolCatalog(
                         new McpSettings(List.of(b), List.of()),
                         null,
-                        null,
                         org.mockito.Mockito.mock(McpDirectory.class),
-                        null,
-                        null,
                         null,
                         null);
         assertThat(catalog.allowed(new Actor("line-a", "demo", "admin", true, Set.of(), Set.of())))

@@ -1,8 +1,8 @@
 package io.cloudweave.context;
 
-import io.cloudweave.catalog.Catalog;
+import io.cloudweave.catalog.CatalogPort;
 import io.cloudweave.common.*;
-import io.cloudweave.governance.ProjectRules;
+import io.cloudweave.governance.ProjectRulesPort;
 import io.cloudweave.identity.*;
 import io.cloudweave.production.Guard;
 

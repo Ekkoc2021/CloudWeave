@@ -74,7 +74,7 @@ class RuntimeEvidenceDatabaseTest {
                 var store = mock(RunStore.class);
                 when(store.require(any(), any())).thenReturn(new Run(run, null, "agent", UUID.randomUUID(),
                         "completed", Instant.EPOCH, "private", List.of(), null));
-                var evidence = new RuntimeEvidence(store, db, new Json(new ObjectMapper()));
+                var evidence = new RuntimeEvidence(store, db, new Json(new ObjectMapper()), new io.cloudweave.governance.UsageReports(db));
                 var sample = evidence.capture(owner, job, 3, run, false);
                 assertThat(sample).isEqualTo(new AssessmentEvidence.Summary(List.of("lookup", "resolve"),
                         List.of("s1", "s2"), List.of(source), 227, 36, 95));

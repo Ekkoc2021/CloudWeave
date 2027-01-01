@@ -1,5 +1,6 @@
 package io.cloudweave.governance;
 
+import io.cloudweave.model.TokenCount;
 import static org.assertj.core.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
@@ -45,7 +46,7 @@ class LedgerTest {
 
     @Test
     void unicodeAndIntegerUnits() {
-        assertThat(InferenceMeter.estimate(List.of(new UserMessage("中文😀")), List.of()))
+        assertThat(TokenCount.estimate(List.of(new UserMessage("中文😀")), List.of()))
                 .isGreaterThan(7);
         assertThat(new Quota.Rate(10000000, 1).cost(16000, 4096)).isEqualTo(160000004096L);
     }

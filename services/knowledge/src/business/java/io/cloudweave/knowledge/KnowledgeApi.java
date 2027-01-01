@@ -12,16 +12,16 @@ import java.util.UUID;
 @RestController
 class KnowledgeApi {
     private final Knowledge kb;
-    private final io.cloudweave.production.Guard guard;
+    private final io.cloudweave.production.GuardPort guard;
     private final RetrievalEngine engine;
 
-    private final io.cloudweave.governance.Admission admission;
+    private final io.cloudweave.governance.SearchAdmission admission;
 
     KnowledgeApi(
             Knowledge kb,
             RetrievalEngine engine,
-            io.cloudweave.governance.Admission admission,
-            io.cloudweave.production.Guard guard) {
+            io.cloudweave.governance.SearchAdmission admission,
+            io.cloudweave.production.GuardPort guard) {
         this.guard = guard;
         this.admission = admission;
         this.engine = engine;
@@ -69,13 +69,7 @@ class KnowledgeApi {
             throw io.cloudweave.common.Fault.forbidden();
         if (!actor.canRead(name)) throw io.cloudweave.common.Fault.missing();
         guard.check(actor, body.query(), null);
-        UUID lease;
-        try {
-            lease = admission.search(actor);
-        } catch (io.cloudweave.common.Fault f) {
-            admission.denied(actor, "SEARCH", f);
-            throw f;
-        }
+        UUID lease = admission.acquire(actor);
         try {
             return engine.search(
                     actor,
@@ -87,7 +81,7 @@ class KnowledgeApi {
                     ignored -> {},
                     null);
         } finally {
-            admission.release(lease);
+            admission.release(actor, lease);
         }
     }
 

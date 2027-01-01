@@ -3,7 +3,7 @@ package io.cloudweave.skill;
 import io.cloudweave.catalog.*;
 import io.cloudweave.common.*;
 import io.cloudweave.identity.*;
-import io.cloudweave.registry.Registry;
+import io.cloudweave.registry.RegistryPort;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 @RestController
-record SkillWarmApi(Catalog catalog, SkillLibrary skills, Identities identities,
+record SkillWarmApi(CatalogPort catalog, SkillLibrary skills, Identities identities,
         io.cloudweave.governance.Admission admission, Audit audit) {
     record Warm(@NotNull UUID release) {}
 
@@ -33,7 +33,7 @@ record SkillWarmApi(Catalog catalog, SkillLibrary skills, Identities identities,
             if (route.any().isEmpty()) continue;
             var profile =
                     skills.registry()
-                            .resolve(a, Registry.Kind.SKILL, route.ref(), SkillProfile.class);
+                            .resolve(a, RegistryPort.Kind.SKILL, route.ref(), SkillProfile.class);
             if (!profile.agents().isEmpty() && !profile.agents().contains(key))
                 throw Fault.forbidden();
             texts.add(SkillLibrary.description(profile, route));

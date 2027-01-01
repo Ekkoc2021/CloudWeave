@@ -23,19 +23,40 @@ message Reply {
   bytes body = 4;
 }
 service Identity {
+  rpc Fresh(Call) returns (Reply);
+  rpc Audit(Call) returns (Reply);
+  rpc Duty(Call) returns (Reply);
+  rpc Preview(Call) returns (Reply);
+  rpc Bind(Call) returns (Reply);
+  rpc Unbind(Call) returns (Reply);
   rpc Authenticate(Call) returns (Reply);
   rpc Resolve(Call) returns (Reply);
 }
 service Releases {
+  rpc Published(Call) returns (Reply);
+  rpc Candidate(Call) returns (Reply);
   rpc Version(Call) returns (Reply);
 }
 service Runs {
+  rpc Learning(Call) returns (Reply);
+  rpc ExamResults(Call) returns (Reply);
+  rpc Overlaps(Call) returns (Reply);
+  rpc Learned(Call) returns (Reply);
+  rpc Submitted(Call) returns (Reply);
+  rpc Active(Call) returns (Reply);
+  rpc Require(Call) returns (Reply);
+  rpc Cancel(Call) returns (Reply);
+  rpc Assess(Call) returns (Reply);
+  rpc Executing(Call) returns (Reply);
+  rpc Workflow(Call) returns (Reply);
+  rpc ProbeCount(Call) returns (Reply);
   rpc Pending(Call) returns (Reply);
   rpc Eligible(Call) returns (Reply);
   rpc Evaluate(Call) returns (Reply);
   rpc Capture(Call) returns (Reply);
 }
 service Models {
+  rpc Charges(Call) returns (Reply);
   rpc Resolve(Call) returns (Reply);
   rpc Embed(Call) returns (Reply);
   rpc Decide(Call) returns (Reply);
@@ -47,6 +68,7 @@ service Reservations {
   rpc Release(Call) returns (Reply);
 }
 service Library {
+  rpc Documents(Call) returns (Reply);
   rpc Source(Call) returns (Reply);
   rpc Search(Call) returns (Reply);
 }
@@ -57,5 +79,99 @@ service Tools {
   rpc Invoke(Call) returns (Reply);
 }
 service Evaluations {
+  rpc Pinned(Call) returns (Reply);
+  rpc Verify(Call) returns (Reply);
+  rpc Admission(Call) returns (Reply);
   rpc Prepare(Call) returns (Reply);
+}
+service RuntimeQueue {
+  rpc Pull(Call) returns (Reply);
+  rpc Ack(Call) returns (Reply);
+}
+service ToolQueue {
+  rpc Pull(Call) returns (Reply);
+  rpc Ack(Call) returns (Reply);
+}
+
+service ToolPolicies {
+  rpc Configure(Call) returns (Reply);
+  rpc Unattended(Call) returns (Reply);
+  rpc ApprovalCheck(Call) returns (Reply);
+  rpc ApprovalBind(Call) returns (Reply);
+  rpc ApprovalRollback(Call) returns (Reply);
+  rpc Inspect(Call) returns (Reply);
+  rpc Validate(Call) returns (Reply);
+  rpc Verify(Call) returns (Reply);
+  rpc Offers(Call) returns (Reply);
+  rpc TicketDestination(Call) returns (Reply);
+  rpc TicketRequest(Call) returns (Reply);
+}
+service SkillChecks {
+  rpc Check(Call) returns (Reply);
+}
+
+service Charges {
+  rpc Reserve(Call) returns (Reply);
+  rpc Settle(Call) returns (Reply);
+  rpc Rate(Call) returns (Reply);
+  rpc Totals(Call) returns (Reply);
+  rpc Report(Call) returns (Reply);
+  rpc Trace(Call) returns (Reply);
+  rpc Statement(Call) returns (Reply);
+  rpc Differences(Call) returns (Reply);
+}
+service Circuits {
+  rpc Acquire(Call) returns (Reply);
+  rpc Finish(Call) returns (Reply);
+  rpc Abandon(Call) returns (Reply);
+  rpc States(Call) returns (Reply);
+}
+service AdmissionControl {
+  rpc Acquire(Call) returns (Reply);
+  rpc Release(Call) returns (Reply);
+  rpc Attempts(Call) returns (Reply);
+  rpc Check(Call) returns (Reply);
+}
+
+service StudioCapabilities {
+  rpc Draft(Call) returns (Reply);
+  rpc Stage(Call) returns (Reply);
+  rpc AvailableVersion(Call) returns (Reply);
+  rpc ReleaseVersion(Call) returns (Reply);
+  rpc ValidateDelegate(Call) returns (Reply);
+  rpc Launch(Call) returns (Reply);
+  rpc Choose(Call) returns (Reply);
+  rpc Rules(Call) returns (Reply);
+  rpc Quota(Call) returns (Reply);
+  rpc Flow(Call) returns (Reply);
+  rpc ReviewObjects(Call) returns (Reply);
+}
+service RuntimeCapabilities {
+  rpc TrialStats(Call) returns (Reply);
+  rpc Memory(Call) returns (Reply);
+  rpc ValidateRelease(Call) returns (Reply);
+  rpc ValidateFlow(Call) returns (Reply);
+  rpc Scheduled(Call) returns (Reply);
+  rpc Cited(Call) returns (Reply);
+  rpc Guard(Call) returns (Reply);
+  rpc CheckText(Call) returns (Reply);
+  rpc Compact(Call) returns (Reply);
+}
+service KnowledgeCapabilities {
+  rpc Retrieval(Call) returns (Reply);
+  rpc VerifyRetrieval(Call) returns (Reply);
+  rpc ValidateSearch(Call) returns (Reply);
+}
+
+service Resources {
+  rpc Save(Call) returns (Reply);
+  rpc ListItems(Call) returns (Reply);
+  rpc Find(Call) returns (Reply);
+  rpc Batch(Call) returns (Reply);
+  rpc GuardHead(Call) returns (Reply);
+  rpc Epoch(Call) returns (Reply);
+}
+service AccessProjection {
+  rpc Flow(Call) returns (Reply);
+  rpc Sources(Call) returns (Reply);
 }

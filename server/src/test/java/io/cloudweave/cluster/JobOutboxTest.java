@@ -22,7 +22,7 @@ class JobOutboxTest {
     @Autowired ScheduledAnnotationBeanPostProcessor scheduler;
 
     private JobOutbox box() {
-        return new JobOutbox(db, new RocketSettings(true, "offline", "cw-test", false, 2, 1));
+        return new LegacyJobStore(db, new RocketSettings(true, "offline", "cw-test", false, 2, 1));
     }
 
     @Test void apiNodeRegistersOnlyLocalExpiration() {

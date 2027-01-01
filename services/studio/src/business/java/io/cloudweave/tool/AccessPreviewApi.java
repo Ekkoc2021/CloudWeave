@@ -5,10 +5,10 @@ import io.cloudweave.catalog.ApiOutput;
 import io.cloudweave.catalog.Catalog;
 import io.cloudweave.common.Fault;
 import io.cloudweave.common.Json;
-import io.cloudweave.context.MemoryPlans;
+import io.cloudweave.context.MemoryPlansPort;
 import io.cloudweave.identity.*;
-import io.cloudweave.knowledge.RetrievalPlans;
-import io.cloudweave.production.Guard;
+import io.cloudweave.knowledge.RetrievalPlansPort;
+import io.cloudweave.production.GuardPort;
 import io.cloudweave.production.GuardPolicy;
 import io.cloudweave.runtime.Run;
 
@@ -57,18 +57,18 @@ class AccessPreviewApi {
 
     private final PreviewMembers members;
     private final Catalog catalog;
-    private final RetrievalPlans retrieval;
-    private final MemoryPlans memory;
-    private final Guard guard;
-    private final ToolInspection inspection;
+    private final RetrievalPlansPort retrieval;
+    private final MemoryPlansPort memory;
+    private final GuardPort guard;
+    private final ToolInspectionPort inspection;
 
     AccessPreviewApi(
             PreviewMembers members,
             Catalog catalog,
-            RetrievalPlans retrieval,
-            MemoryPlans memory,
-            Guard guard,
-            ToolInspection inspection) {
+            RetrievalPlansPort retrieval,
+            MemoryPlansPort memory,
+            GuardPort guard,
+            ToolInspectionPort inspection) {
         this.members = members;
         this.catalog = catalog;
         this.retrieval = retrieval;
@@ -108,7 +108,8 @@ class AccessPreviewApi {
             checks.test("DELEGATE", spec.delegate().agent(), "核对子应用权限、锁定版本和参数",
                     () -> validateChild(actor, key, spec, input, global.config()));
         }
-        var review = inspection.evaluate(actor, key, spec, input, global.config(), checks);
+        var review = inspection.evaluate(actor, key, spec, input, global.config());
+        checks.addAll(review.checks());
         String verdict = checks.denied() ? "DENY" : review.count() > 0 ? "REVIEW" : "ALLOW";
         return new Result(verdict, draft.revision(), member.subject(), global.revision(),
                 review.revision(), review.count(), review.ownerRequired(), review.seconds(),

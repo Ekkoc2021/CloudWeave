@@ -18,7 +18,7 @@ public final class DomainTelemetry {
     private static final Logger LOG = LoggerFactory.getLogger(DomainTelemetry.class);
     private static final Set<String> DOMAINS =
             Set.of("runtime", "studio", "iam", "model", "knowledge", "tool", "evaluation");
-    private static final Pattern ACTION = Pattern.compile("[a-z]{2,16}[.][a-z]{2,32}");
+    private static final Pattern ACTION = Pattern.compile("[a-z]{2,16}[.][a-z][a-zA-Z]{1,31}");
     private final String domain;
     private final MeterRegistry meters;
     private final double logSampleRate;

@@ -137,7 +137,7 @@ class FaqRoutingTest {
         });
         var gateway = new ChatGateway(models, registry, identities, mock(RetrievalPlans.class),
                 mock(MemoryPlans.class), mock(ToolInputContract.class), attempts,
-                mock(CircuitBreaker.class), new InferenceMeter(ledger), faq);
+                mock(CircuitBreaker.class), new ExecutionMeter(ledger), faq);
         var first = first();
         var second = task("专线怎么办理", release, "telecom", "grant", false);
         List<String> stream = new ArrayList<>();

@@ -1,83 +1,83 @@
 table	home	iam	studio	model	runtime	knowledge	tool	evaluation	purpose
-cw_agent_regression	evaluation	-	S	-	-	-	-	SIU	评测域独占。Studio 在切流事务内复核回归规则
+cw_agent_regression	evaluation	-	-	-	-	-	-	SIU	评测域独占。Studio 在切流事务内复核回归规则
 cw_eval_alert	evaluation	-	-	-	-	-	-	SIU	评测域独占
 cw_eval_alert_action	evaluation	-	-	-	-	-	-	SI	评测只增记录
 cw_eval_alert_rule	evaluation	-	-	-	-	-	-	SIU	评测域独占
 cw_eval_alert_seen	evaluation	-	-	-	-	-	-	SI	评测只增记录
 cw_eval_ballot	evaluation	-	-	-	-	-	-	SIU	评测域独占
 cw_eval_blind	evaluation	-	-	-	-	-	-	SIU	评测域独占
-cw_eval_job	evaluation	-	S	-	S(project,agent_key,release_id,mode,client,actor)	-	S(project,agent_key,release_id,mode,client,actor)	SIU	Catalog 发布证据。执行前核对未上线候选的评测归属
+cw_eval_job	evaluation	-	-	-	-	-	-	SIU	Catalog 发布证据。执行前核对未上线候选的评测归属
 cw_eval_month	evaluation	-	-	-	-	-	-	SIU(total,passed)D	评测归档；冲突更新限列
 cw_eval_plan	evaluation	-	-	-	-	-	-	SIU	评测域独占
 cw_eval_probe	evaluation	-	-	-	-	-	-	SI	评测只增记录
-cw_eval_review	evaluation	-	S	-	-	-	-	SI	评测只增记录；Studio 复核人工评审
-cw_eval_sample	evaluation	-	S(job_id,position,payload)	-	-	-	-	SI	评测只增记录；Studio 复核样本
+cw_eval_review	evaluation	-	-	-	-	-	-	SI	评测只增记录；Studio 复核人工评审
+cw_eval_sample	evaluation	-	-	-	-	-	-	SI	评测只增记录；Studio 复核样本
 cw_eval_study	evaluation	-	-	-	-	-	-	SIU(id)D	评测归档；归档行锁
-cw_eval_suite	evaluation	-	SU(id)	-	-	-	-	SIU(id)	RegressionRules 行锁；Studio 复核最新题集，仅持锁，拒绝实际修改
+cw_eval_suite	evaluation	-	-	-	-	-	-	SIU(id)	RegressionRules 行锁；Studio 复核最新题集，仅持锁，拒绝实际修改
 cw_account	iam	SIU	-	-	-	-	-	-	其余 6 域仅读取域内脱敏视图，凭据校验由 IAM 完成
-cw_audit	iam	SI	I	I	I	I	I	I	Audit.record 只追加；IAM 查
-cw_console_ticket	iam	SIU(token_hash)D	S(id,project,session_id)	S(id,project,session_id)	S(id,project,session_id)	S(id,project,session_id)	S(id,project,session_id)	S(id,project,session_id)	按 id 复核，token 摘要仅 IAM 可读；冲突更新限列
-cw_delegation	iam	SIU	S(project,id,parent_scope,member,revoked_at,expires_at,rights)	S(project,id,parent_scope,member,revoked_at,expires_at,rights)	S(project,id,parent_scope,member,revoked_at,expires_at,rights,bound_run,task_release)U(bound_run)	S(project,id,parent_scope,member,revoked_at,expires_at,rights)	S(project,id,parent_scope,member,revoked_at,expires_at,rights)	S(project,id,parent_scope,member,revoked_at,expires_at,rights)	RunStore.admit 绑定任务，MemberDirectory.delegated 查令牌
+cw_audit	iam	SI	-	-	-	-	-	-	Audit.record 只追加；IAM 查
+cw_console_ticket	iam	SIU(token_hash)D	-	-	-	-	-	-	按 id 复核，token 摘要仅 IAM 可读；冲突更新限列
+cw_delegation	iam	SIU	-	-	-	-	-	-	RunStore.admit 绑定任务，MemberDirectory.delegated 查令牌
 cw_department	iam	SIU	-	-	-	-	-	-	WorkspaceDepartments
 cw_duty_log	iam	SI	-	-	-	-	-	-	IAM 只增日志
 cw_duty_policy	iam	SIU	-	-	-	-	-	-	DutyLifecycle
 cw_identity_log	iam	SI	-	-	-	-	-	-	IAM 只增日志
-cw_inbox_task	iam	SU	S(project,ref,notified)U(state,next_at,notified)	-	SIUD	-	SIUD	-	V40 工具、流程触发器写；其他直接 DML 被 RLS 拒绝；V40 派生待办仅触发器更新
+cw_inbox_task	iam	SIUD	-	-	-	-	-	-	IAM 消费各任务所有者的待办增量
 cw_install	iam	SIU(singleton)	-	-	-	-	-	-	LoginSessions.guardLeadership 行锁
 cw_login_limit	iam	SIU(attempts,window_end)D	-	-	-	-	-	-	登录控制与 OIDC；冲突更新限列
-cw_login_session	iam	SIUD	S(id,username,expires_at)	S(id,username,expires_at)	S(id,username,expires_at)	S(id,username,expires_at)	S(id,username,expires_at)	S(id,username,expires_at)	票据有效期
+cw_login_session	iam	SIUD	-	-	-	-	-	-	票据有效期
 cw_member	iam	SIU	-	-	-	-	-	-	其余 6 域仅读取域内脱敏视图，凭据校验由 IAM 完成
 cw_notification	iam	SIUD	-	-	-	-	-	-	NotificationOutbox
 cw_offboarding	iam	I	-	-	-	-	-	-	Offboarding
 cw_oidc_flow	iam	SID	-	-	-	-	-	-	登录控制与 OIDC
 cw_personal_key	iam	SI	-	-	-	-	-	-	IAM 只增日志
-cw_space_grant	iam	SIU	S	S	S	S	S	S	Identities.resolve 重新校验权限
-cw_space_project	iam	SIU	S	S	S	S	S	S	Identities.resolve 重新校验权限
-cw_space_role	iam	SIU	S	S	S	S	S	S	Identities.resolve 重新校验权限
-cw_space_tenant	iam	SIU	S	S	S	S	S	S	Identities.resolve 重新校验权限
-cw_chunk	knowledge	S	S	S(project,active,id)	S(project,active,id)	SIUD	S(project,active,id)	S	Knowledge.source，cw_live_sources
+cw_space_grant	iam	SIU	-	-	-	-	-	-	Identities.resolve 重新校验权限
+cw_space_project	iam	SIU	-	-	-	-	-	-	Identities.resolve 重新校验权限
+cw_space_role	iam	SIU	-	-	-	-	-	-	Identities.resolve 重新校验权限
+cw_space_tenant	iam	SIU	-	-	-	-	-	-	Identities.resolve 重新校验权限
+cw_chunk	knowledge	-	-	-	-	SIUD	-	-	Knowledge.source，cw_live_sources
 cw_heat	knowledge	-	-	-	-	SIU	-	-	DocumentHeat
 cw_heat_hour	knowledge	-	-	-	-	SIU(hits)D	-	-	热度与配额；冲突更新限列
 cw_hot	knowledge	-	-	-	-	SIUD	-	-	热区
-cw_ingest	knowledge	-	S	-	S	SIU	-	-	Knowledge.indexes 和目录校验
-cw_kb	knowledge	-	S	-	S	SIU	-	-	Knowledge.indexes 和目录校验
+cw_ingest	knowledge	-	-	-	-	SIU	-	-	Knowledge.indexes 和目录校验
+cw_kb	knowledge	-	-	-	-	SIU	-	-	Knowledge.indexes 和目录校验
 cw_library_charge	knowledge	-	-	-	-	SIU(id)D	-	-	热度与配额；清理按 id 行锁
-cw_attempt	model	-	S	SI	SI	SI	-	S	CircuitBreaker 记录
-cw_breaker	model	-	-	SIU	SIU	SIU	SIU	-	CircuitBreaker。Tool 独立维护 MCP 与 HTTP 调用熔断状态
-cw_daily_cost	model	-	S	SIU	SIU	SIU	-	S	InferenceMeter 与读账
-cw_meter_span	model	-	-	I	I	I	-	-	仅诊断采样
-cw_quota_second	model	-	SIU	SIUD	SIUD	SIU	-	S	V18 计量触发器
-cw_usage	model	-	S	SIU	SIU	SIU	-	S	InferenceMeter 与读账
-cw_admission	runtime	-	SIU(lease_until)	S	SIU	SIU(lease_until)	-	S	Admission.search/release；QuotaWindows
-cw_conversation	runtime	-	SI	-	SI	-	-	-	RunStore.assess
-cw_event	runtime	-	SI	S	SID	-	-	I	评测取消仍需事务内追加事件。回采仅经 Runtime 的任务证据接口
-cw_flow	runtime	-	S	S	SIU	S	S	S	流程可见性和工具回查
+cw_attempt	runtime	-	-	-	SI	-	-	-	任务尝试由执行端记录并随任务清理
+cw_breaker	model	-	-	SIU	-	-	-	-	CircuitBreaker。Tool 独立维护 MCP 与 HTTP 调用熔断状态
+cw_daily_cost	model	-	-	SIU	-	-	-	-	InferenceMeter 与读账
+cw_meter_span	model	-	-	I	-	-	-	-	仅诊断采样
+cw_quota_second	model	-	-	SIUD	-	-	-	-	V18 计量触发器
+cw_usage	model	-	-	SIU	-	-	-	-	InferenceMeter 与读账
+cw_admission	runtime	-	-	-	SIU	-	-	-	Admission.search/release；QuotaWindows
+cw_conversation	runtime	-	-	-	SI	-	-	-	RunStore.assess
+cw_event	runtime	-	-	-	SID	-	-	-	评测取消仍需事务内追加事件。回采仅经 Runtime 的任务证据接口
+cw_flow	runtime	-	-	-	SIU	-	-	-	流程可见性和工具回查
 cw_flow_effect	runtime	-	-	-	SIU	-	-	-	FlowStore
 cw_flow_point	runtime	-	-	-	SIU	-	-	-	FlowStore
-cw_flow_schedule	runtime	-	S	-	SIU	-	-	-	FlowCatalog.publish 读调度引用
+cw_flow_schedule	runtime	-	-	-	SIU	-	-	-	FlowCatalog.publish 读调度引用
 cw_gateway_choice	runtime	-	-	-	SI	-	-	-	Gateway
-cw_job_outbox	runtime	SUD	SUD	SUD	SUD	SIUD	SUD	SIUD	RocketBridge.relay/cleanup；仅 IngestQueue、EvalStore 追加
-cw_personal_memory	runtime	-	S(project,id,source_run,revision,review_at,removed_at,expires_at)	S(project,id,source_run,revision,review_at,removed_at,expires_at)	SIU	S(project,id,source_run,revision,review_at,removed_at,expires_at)	S(project,id,source_run,revision,review_at,removed_at,expires_at)	S(project,id,source_run,revision,review_at,removed_at,expires_at)	cw_live_sources 校验引用有效性
-cw_run	runtime	-	SIU(assessment,memory_eligible,seq)	S	SIU	S	SU(id)	SU(status,finished_at,seq)	RunStore.assess/cancel，Guard 行锁，评测取证
-cw_tool_result	runtime	-	-	-	SIU(id)D	-	SI	-	Guard 写回结果；清理按 id 行锁
+cw_job_outbox	runtime	-	-	-	SUD	-	-	-	单体历史投递记录，集群消费方各自持有本域投递表
+cw_personal_memory	runtime	-	-	-	SIU	-	-	-	cw_live_sources 校验引用有效性
+cw_run	runtime	-	-	-	SIU	-	-	-	RunStore.assess/cancel，Guard 行锁，评测取证
+cw_tool_result	runtime	-	-	-	SIU(id)D	-	-	-	Guard 写回结果；清理按 id 行锁
 cw_viking_cleanup	runtime	-	-	-	SIUD	-	-	-	ShadowCleanup
-cw_agent	studio	SU(project)	SIU	S	SU(project,deployment_version,linear_release)	S	SU(project)	SU(project)	Delegations、RunStore、InvocationStore、RegressionGate 行锁；仅允许 Runtime 熔断后在原事务递增路由版本
-cw_cache_revision	studio	-	SIU	SIU	SIU	SIU	S	S	Catalog + SemanticRouter，V42 触发器写
-cw_deployment	studio	-	SI	-	S	-	S	S	DeploymentGuard
-cw_release	studio	S	SI	S	S	S	S	SI(id,project,agent_key,revision,spec,created_by)	Catalog.stage 仅追加受回归规则、草稿和 LIVE 任务约束的候选版本
-cw_resource	studio	S	SIU(revision,enabled)	SIU(revision,enabled)	SIU(revision,enabled)	SIU(revision,enabled)	S	S	Registry.save，RLS 按 kind 写入
-cw_resource_version	studio	S	SI	SI	SI	SI	S	S	仅追加，RLS 按 kind 写入
-cw_rollout	studio	-	SIU	-	SU(status,version,changed_at)	-	S	S	Rollouts.choose 仅可自动熔断
+cw_agent	studio	-	SIU	-	-	-	-	-	Delegations、RunStore、InvocationStore、RegressionGate 行锁；仅允许 Runtime 熔断后在原事务递增路由版本
+cw_cache_revision	studio	-	SIU	-	-	-	-	-	Catalog + SemanticRouter，V42 触发器写
+cw_deployment	studio	-	SI	-	-	-	-	-	DeploymentGuard
+cw_release	studio	-	SI	-	-	-	-	-	Catalog.stage 仅追加受回归规则、草稿和 LIVE 任务约束的候选版本
+cw_resource	studio	-	SIU(revision,enabled)	-	-	-	-	-	Registry.save，RLS 按 kind 写入
+cw_resource_version	studio	-	SI	-	-	-	-	-	仅追加，RLS 按 kind 写入
+cw_rollout	studio	-	SIU	-	-	-	-	-	Rollouts.choose 仅可自动熔断
 cw_skill_exam	studio	-	SIU	-	-	-	-	-	经验沉淀
 cw_skill_feedback	studio	-	SIU	-	-	-	-	-	经验沉淀
 cw_skill_review	studio	-	SIU(state,reviewer,samples,reviewed_skill,published_ref,exam,reviewed_at)	-	-	-	-	-	独立复核；冲突更新限列
 cw_skill_vote	studio	-	SI	-	-	-	-	-	独立复核
-cw_dispatch	tool	-	-	-	I	-	SIU	-	FlowEffects 发单，TicketOutbox 核验
-cw_dispatch_decision	tool	-	-	-	-	-	SI	-	TicketOutbox
-cw_invocation	tool	-	S(project,agent_key,state,version,expires_at)U(state,version)	-	SU(state,version,run_id)	-	SIUD	-	ToolApprovals.bind；Studio 限失效旧票，状态及版本由触发器检查
-cw_invocation_policy	tool	-	SIU(revision,rules,ttl_seconds)	-	S	-	SIU(revision,rules,ttl_seconds)	-	ToolInspection 与 InvocationFence；冲突更新限列。快速配置在同一事务保存草稿和审批规则
-cw_invocation_policy_history	tool	-	I	-	-	-	I	-	策略流水。快速配置只追加审批版本历史
-cw_invocation_use	tool	-	-	-	I	-	I	-	InvocationFence 消费
-cw_invocation_vote	tool	-	S	-	S	-	SI	-	ToolInspection 与 InvocationFence
+cw_dispatch	runtime	-	-	-	SIU	-	-	-	FlowEffects 发单，TicketOutbox 核验
+cw_dispatch_decision	runtime	-	-	-	SI	-	-	-	TicketOutbox
+cw_invocation	tool	-	-	-	-	-	SIUD	-	ToolApprovals.bind；Studio 限失效旧票，状态及版本由触发器检查
+cw_invocation_policy	tool	-	-	-	-	-	SIU(revision,rules,ttl_seconds)	-	ToolInspection 与 InvocationFence；冲突更新限列。快速配置在同一事务保存草稿和审批规则
+cw_invocation_policy_history	tool	-	-	-	-	-	I	-	策略流水。快速配置只追加审批版本历史
+cw_invocation_use	tool	-	-	-	-	-	I	-	InvocationFence 消费
+cw_invocation_vote	tool	-	-	-	-	-	SI	-	ToolInspection 与 InvocationFence
 cw_mcp_decision	tool	-	-	-	-	-	SI	-	McpDirectory
-cw_mcp_registration	tool	-	S	-	S	-	SIU	S	McpDirectory.active
+cw_mcp_registration	tool	-	-	-	-	-	SIU	-	McpDirectory.active

@@ -19,7 +19,7 @@ class PreviewMembersTest {
         var profile = new MemberProfile(Role.VIEWER, channel, enabled, false, 1,
                 "hidden-client", "hidden-subject", rights);
         var member = new MemberDirectory.Member("line", "person", 9, UUID.randomUUID(), profile, expires);
-        return PreviewMembers.summary(member);
+        return LocalPreviewMembers.summary(member);
     }
 
     @Test
@@ -42,7 +42,7 @@ class PreviewMembersTest {
 
     @Test
     void ownerCheckPrecedesAnyDirectoryLookup() {
-        var service = new PreviewMembers(null, null);
+        var service = new LocalPreviewMembers(null, null);
         var viewer = new Actor("line", "console", "viewer", false, Set.of(), Set.of());
         assertThatThrownBy(() -> service.list(viewer)).isInstanceOf(Fault.class);
         assertThatThrownBy(() -> service.resolve(viewer, "unknown", 1)).isInstanceOf(Fault.class);

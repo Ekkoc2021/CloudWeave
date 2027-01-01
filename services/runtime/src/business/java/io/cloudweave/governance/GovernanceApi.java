@@ -1,7 +1,7 @@
 package io.cloudweave.governance;
 
 import io.cloudweave.identity.*;
-import io.cloudweave.registry.Registry;
+import io.cloudweave.registry.RegistryPort;
 import io.cloudweave.runtime.RunStore;
 
 import jakarta.validation.Valid;
@@ -13,20 +13,20 @@ import java.util.*;
 
 @RestController
 record GovernanceApi(
-        ProjectRules rules,
-        Registry registry,
+        ProjectRulesPort rules,
+        RegistryPort registry,
         Operations ops,
         QuotaWindows windows,
         WindowAudit audit,
         RunStore runs,
         Identities identities) {
     @GetMapping("/admin/governance")
-    ProjectRules.Version current(@Caller Actor a) {
+    ProjectRulesPort.Version current(@Caller Actor a) {
         a.manage();
         return rules.current(a.project());
     }
 
-    record Snapshot(long revision, QuotaWindows.Mode effective, WindowAudit.Result audit) {}
+    record Snapshot(long revision, WindowMode effective, WindowAudit.Result audit) {}
 
     @GetMapping("/admin/governance/windows")
     Snapshot windows(@Caller Actor a) {
@@ -40,12 +40,12 @@ record GovernanceApi(
     }
 
     @GetMapping("/admin/governance/versions")
-    List<Registry.Item<Quota>> versions(@Caller Actor a) {
-        return registry.list(a, Registry.Kind.QUOTA, Quota.class);
+    List<RegistryPort.Item<Quota>> versions(@Caller Actor a) {
+        return registry.list(a, RegistryPort.Kind.QUOTA, Quota.class);
     }
 
     @PutMapping("/admin/governance")
-    ProjectRules.Version save(@Caller Actor a, @RequestBody @Valid Registry.Change<Quota> change) {
+    ProjectRulesPort.Version save(@Caller Actor a, @RequestBody @Valid RegistryPort.Change<Quota> change) {
         return rules.update(a, change);
     }
 

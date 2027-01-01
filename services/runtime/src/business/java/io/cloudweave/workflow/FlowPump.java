@@ -24,7 +24,7 @@ public final class FlowPump {
     private final FlowStore store;
     private final io.cloudweave.production.Drain drain;
     private final Identities identities;
-    private final FlowCatalog catalog;
+    private final FlowCatalogPort catalog;
     private final FlowGraph graph;
     private final RunStore runs;
     private final TransactionTemplate tx;
@@ -33,7 +33,7 @@ public final class FlowPump {
             FlowStore store,
             io.cloudweave.production.Drain drain,
             Identities identities,
-            FlowCatalog catalog,
+            FlowCatalogPort catalog,
             FlowGraph graph,
             RunStore runs,
             TransactionTemplate tx) {

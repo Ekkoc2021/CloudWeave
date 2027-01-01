@@ -2,9 +2,9 @@ package io.cloudweave.evaluation;
 
 import io.cloudweave.knowledge.RetrievalProfile;
 import io.cloudweave.model.ModelProfile;
-import io.cloudweave.registry.Registry;
+import io.cloudweave.registry.RegistryPort;
 
-import org.springframework.jdbc.core.JdbcTemplate;
+import io.cloudweave.assessment.UsageEvidence;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -32,12 +32,12 @@ interface SelectionSnapshots {
 
 @Component
 final class CatalogSelectionSnapshots implements SelectionSnapshots {
-    private final Registry registry;
-    private final JdbcTemplate db;
+    private final RegistryPort registry;
+    private final UsageEvidence evidence;
 
-    CatalogSelectionSnapshots(Registry registry, JdbcTemplate db) {
+    CatalogSelectionSnapshots(RegistryPort registry, UsageEvidence evidence) {
         this.registry = registry;
-        this.db = db;
+        this.evidence = evidence;
     }
 
     @Override
@@ -46,42 +46,28 @@ final class CatalogSelectionSnapshots implements SelectionSnapshots {
         var specs = releases.stream().map(context.releases()::get).toList();
         var refs = specs.stream().map(s -> s.modelRef()).distinct().toList();
         var models =
-                registry.resolveAll(context.actor(), Registry.Kind.MODEL, refs, ModelProfile.class);
+                registry.resolveAll(context.actor(), RegistryPort.Kind.MODEL, refs, ModelProfile.class);
         Map<String, RetrievalProfile> profiles = Map.of();
         if (reranking) {
             var retrieval = specs.stream().map(s -> s.retrievalRef()).distinct().toList();
             profiles =
                     registry.resolveAll(
                             context.actor(),
-                            Registry.Kind.RETRIEVAL,
+                            RegistryPort.Kind.RETRIEVAL,
                             retrieval,
                             RetrievalProfile.class);
         }
-        List<Charge> rows =
-                db.query(
-                        """
-                        select run_id,model,revision,input_rate,output_rate,sum(cost_nano),
-                               bool_and(basis='REPORTED'),bool_or(origin='CHAT'),
-                               bool_and(decision='ALLOW' and outcome='OK')
-                        from cw_usage
-                        where project=? and run_id=any(?::uuid[])
-                        group by run_id,model,revision,input_rate,output_rate
-                        """,
-                        (r, n) ->
-                                new Charge(
-                                        r.getObject(1, UUID.class),
-                                        r.getString(2),
-                                        r.getLong(3),
-                                        r.getLong(4),
-                                        r.getLong(5),
-                                        r.getLong(6),
-                                        r.getBoolean(7),
-                                        r.getBoolean(8),
-                                        r.getBoolean(9)),
-                        context.actor().project(),
-                        runs.toArray(UUID[]::new));
         Map<UUID, List<Charge>> charges = new HashMap<>();
-        for (var row : rows) charges.computeIfAbsent(row.run(), k -> new ArrayList<>()).add(row);
+        var ids = List.copyOf(runs);
+        for (int offset = 0; offset < ids.size(); offset += UsageEvidence.MAX_BATCH) {
+            var group = Set.copyOf(ids.subList(offset, Math.min(offset + UsageEvidence.MAX_BATCH, ids.size())));
+            for (var row : evidence.read(context.actor(), group)) {
+                if (!group.contains(row.run())) throw new IllegalStateException("Unexpected pricing evidence");
+                var price = new Charge(row.run(), row.model(), row.revision(), row.inputRate(), row.outputRate(),
+                        row.cost(), row.reported(), row.chat(), row.clean());
+                charges.computeIfAbsent(row.run(), k -> new ArrayList<>()).add(price);
+            }
+        }
         return new Data(models, profiles, charges);
     }
 }

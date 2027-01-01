@@ -105,7 +105,9 @@ class EnterpriseToolsTest {
         var target = new McpContracts.Target(binding, "detail", 120, false, schema, "orders");
         String expected = "{\"orderId\":\"A01\",\"note\":\"ok\"}";
         var cb =
-                new ToolCallbacks(json).bound(target, ContractSchema.parse(expected), data -> "ok");
+                new ToolCallbacks(json).bound(new io.cloudweave.catalog.ToolInputContract.Offer(
+                        binding.name(), binding.description(), binding.parameter(), target.schema(),
+                        ContractSchema.parse(expected)), ContractSchema.parse(expected), data -> "ok");
         assertThat(cb.call(expected)).isEqualTo("ok");
         assertThatThrownBy(() -> cb.call(expected.replace("ok", "bad")))
                 .isInstanceOfSatisfying(Fault.class, e -> assertThat(e.status).isEqualTo(403));

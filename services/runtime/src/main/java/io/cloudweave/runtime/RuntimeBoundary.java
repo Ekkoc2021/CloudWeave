@@ -1,6 +1,6 @@
 package io.cloudweave.runtime;
 
-import io.cloudweave.catalog.Catalog;
+import io.cloudweave.catalog.CatalogPort;
 import io.cloudweave.common.Fault;
 import io.cloudweave.identity.*;
 import io.cloudweave.model.*;
@@ -20,9 +20,9 @@ public class RuntimeBoundary implements Worker.Boundary, RunStore.ReleaseReader 
     private final Channel channel;
     private final IdentityClient identities;
     private final Admission admission;
-    private final ModelDirectory models;
+    private final ModelDirectoryPort models;
 
-    public RuntimeBoundary(Channel channel, IdentityClient identities, Admission admission, ModelDirectory models) {
+    public RuntimeBoundary(Channel channel, IdentityClient identities, Admission admission, ModelDirectoryPort models) {
         this.channel = channel;
         this.identities = identities;
         this.admission = admission;
@@ -35,16 +35,16 @@ public class RuntimeBoundary implements Worker.Boundary, RunStore.ReleaseReader 
     }
 
     @Override
-    public Catalog.Published release(Actor actor, Run run) {
+    public CatalogPort.Published release(Actor actor, Run run) {
         return fetch(actor, run.agentKey(), run.releaseId(), false);
     }
 
     @Override
-    public Catalog.Published fetch(Actor actor, String key, java.util.UUID id, boolean admission) {
+    public CatalogPort.Published fetch(Actor actor, String key, java.util.UUID id, boolean admission) {
         var pin = snapshots == null || id == null ? null : snapshots.find(actor.project(), key, id);
         String validator = pin == null ? null : ReleaseDigest.of(pin.spec());
         var data = new Messages.Version(Subject.of(actor), key, id, admission, validator);
-        var approved = channel.read(releasesStub.version(channel.request("studio.version", data)), Catalog.Published.class);
+        var approved = channel.read(releasesStub.version(channel.request("studio.version", data)), CatalogPort.Published.class);
         if (id != null && !id.equals(approved.id())) throw Fault.missing();
         if (approved.spec() == null) {
             if (pin == null) throw Fault.missing();

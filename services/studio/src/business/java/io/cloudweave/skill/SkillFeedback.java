@@ -4,7 +4,7 @@ import io.cloudweave.common.*;
 import io.cloudweave.governance.ProjectRules;
 import io.cloudweave.identity.*;
 import io.cloudweave.registry.Registry;
-import io.cloudweave.runtime.RunStore;
+import io.cloudweave.runtime.LearningRuns;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -29,7 +29,7 @@ public class SkillFeedback {
 
     private final ProjectRules rules;
     private final JdbcTemplate db;
-    private final RunStore runs;
+    private final LearningRuns runs;
     private final Audit audit;
     private final Identities identities;
     private final Registry registry;
@@ -37,7 +37,7 @@ public class SkillFeedback {
     SkillFeedback(
             ProjectRules rules,
             JdbcTemplate db,
-            RunStore runs,
+            LearningRuns runs,
             Audit audit,
             Identities identities,
             Registry registry) {
@@ -54,11 +54,8 @@ public class SkillFeedback {
         if (a.channel() == MemberProfile.Channel.DELEGATED) throw Fault.forbidden();
         rules.lock(a.project());
         identities.fresh(a);
-        var run = runs.require(a, id);
-        String path =
-                db.queryForObject(
-                        "select learning_path from cw_run where id=? for update", String.class, id);
-        if (path == null || !"completed".equals(run.status())) throw Fault.conflict("该任务没有学习路径");
+        var run = runs.learned(a, id);
+        String path = run.path();
         if (db.update(
                         """
 insert into cw_skill_feedback(run_id,project,agent_key,release_id,path,reporter,reason)
@@ -66,8 +63,8 @@ values(?,?,?,?,?,?,?) on conflict do nothing
 """,
                         id,
                         a.project(),
-                        run.agentKey(),
-                        run.releaseId(),
+                        run.agent(),
+                        run.release(),
                         path,
                         a.user(),
                         reason.name())
@@ -80,7 +77,7 @@ and not exists(select from cw_skill_vote where exam=t.id and not approve)
 and not exists(select from cw_skill_review where exam=t.id and state='PUBLISHED')
 """,
                 a.project(),
-                run.releaseId(),
+                run.release(),
                 path);
         audit.record(a, "skill.feedback", id.toString());
     }

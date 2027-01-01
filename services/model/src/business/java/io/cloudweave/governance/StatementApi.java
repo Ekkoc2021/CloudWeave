@@ -7,11 +7,11 @@ import java.time.LocalDate;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-record StatementApi(Operations ops, Identities identities) {
+record StatementApi(UsageData usage, Identities identities) {
     @GetMapping("/admin/governance/statement")
     Map<String, Object> bill(@Caller Actor a, @RequestParam LocalDate day) {
         a.manage();
         identities.fresh(a);
-        return ops.statement(a.project(), day);
+        return usage.statement(new UsageData.DateRange(a.project(), day)).values();
     }
 }

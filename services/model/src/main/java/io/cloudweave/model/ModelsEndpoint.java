@@ -15,8 +15,16 @@ import org.apache.seata.core.context.RootContext;
 public class ModelsEndpoint {
     @Bean
     ServiceBean<Models> modelRpc(ApplicationContext context, Channel channel, ModelServing serving,
-            ModelDirectory directory, io.cloudweave.identity.Identities identities) {
+            ModelDirectory directory, io.cloudweave.identity.Identities identities,
+            io.cloudweave.assessment.UsageEvidence charges) {
         return DomainApplication.expose(context, Models.class, new DubboModelsTriple.ModelsImplBase() {
+            @Override
+            public Reply charges(Call request) {
+                return channel.serve(request, "model.charges", Set.of("evaluation"),
+                        AssessmentCalls.Charges.class,
+                        query -> charges.read(query.subject().resolve(identities), query.runs()));
+            }
+
             @Override
             public Reply resolve(Call request) {
                 return channel.serve(request, "model.resolve",

@@ -1,7 +1,7 @@
 package io.cloudweave.workflow;
 
 import io.cloudweave.identity.*;
-import io.cloudweave.registry.Registry;
+import io.cloudweave.registry.RegistryPort;
 import io.cloudweave.runtime.Run;
 
 import jakarta.validation.Valid;

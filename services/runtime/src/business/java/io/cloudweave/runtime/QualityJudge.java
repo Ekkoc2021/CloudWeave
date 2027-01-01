@@ -68,7 +68,7 @@ CW_QUALITY_V1
                 || reply.getText() == null
                 || reply.getText().length() > 4096) throw invalid();
         try {
-            io.cloudweave.evaluation.GradeMath.scores(reply.getText(), split);
+            io.cloudweave.evaluation.JudgeReply.parse(reply.getText(), split);
         } catch (IllegalArgumentException bad) {
             throw new Fault(502, "INVALID_ASSESSMENT", "独立裁判结果无效");
         }

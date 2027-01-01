@@ -15,6 +15,7 @@ import java.util.*;
 
 @RestController
 record ExperienceApi(
+        Compaction compaction,
         Experience experience,
         SkillFeedback feedback,
         CandidateQuery query,
@@ -91,9 +92,9 @@ record ExperienceApi(
     }
 
     @PostMapping("/admin/skills/compact")
-    SkillCompactor.Result preview(@Caller Actor a, @Valid @RequestBody Preview preview) {
+    Compaction.Result preview(@Caller Actor a, @Valid @RequestBody Preview preview) {
         a.manage();
         identities.fresh(a);
-        return SkillCompactor.apply(preview.instructions());
+        return compaction.preview(preview.instructions());
     }
 }

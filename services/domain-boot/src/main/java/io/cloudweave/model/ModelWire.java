@@ -40,7 +40,7 @@ final class ModelWire {
                         assistant.getText(),
                         assistant.getToolCalls(),
                         List.of(),
-                        ThinkingChat.continuation(assistant));
+                        ContinuationCodec.continuation(assistant));
             if (message instanceof ToolResponseMessage tool)
                 return new Turn(MessageType.TOOL, null, List.of(), tool.getResponses(), "");
             return new Turn(message.getMessageType(), message.getText(), List.of(), List.of(), "");
@@ -58,7 +58,7 @@ final class ModelWire {
         AssistantMessage assistant() {
             var builder = AssistantMessage.builder().content(text).toolCalls(calls);
             if (!continuation.isEmpty() && !calls.isEmpty())
-                builder.properties(ThinkingChat.continuationState(continuation));
+                builder.properties(ContinuationCodec.continuationState(continuation));
             return builder.build();
         }
 

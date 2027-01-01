@@ -1,7 +1,7 @@
 package io.cloudweave.catalog;
 
 import io.cloudweave.identity.*;
-import io.cloudweave.production.Guard;
+import io.cloudweave.production.GuardPort;
 import io.cloudweave.runtime.Run;
 
 import jakarta.validation.Valid;
@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 @RestController
-record StudioApi(Catalog catalog, Guard guard, Identities identities) {
+record StudioApi(Catalog catalog, GuardPort guard, Identities identities) {
     record Preview(@NotNull @Valid AgentSpec spec, @NotNull @Valid Run.Input sample) {}
 
     record Contract(

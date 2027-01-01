@@ -3,8 +3,8 @@ package io.cloudweave.evaluation;
 import io.cloudweave.common.*;
 import io.cloudweave.evaluation.EvalModel.*;
 import io.cloudweave.identity.Actor;
-import io.cloudweave.knowledge.Knowledge;
-import io.cloudweave.knowledge.RagMode;
+import io.cloudweave.knowledge.KnowledgePort;
+import io.cloudweave.knowledge.RagAnswer;
 import io.cloudweave.runtime.AssessmentEvidence;
 import io.cloudweave.runtime.Run;
 
@@ -14,7 +14,7 @@ import java.util.*;
 
 /** Only accepts run IDs obtained from the checked internal job, never from a replay. */
 @Component
-record EvalCapture(AssessmentEvidence evidence, Knowledge knowledge, Json json) {
+record EvalCapture(AssessmentEvidence evidence, KnowledgePort knowledge, Json json) {
 
     String prompt(Question q, Run target, Rubric rubric) {
         // Never include the trace, tool payloads, credentials or personal memory in judge input.
@@ -61,7 +61,7 @@ record EvalCapture(AssessmentEvidence evidence, Knowledge knowledge, Json json) 
                 targetEvidence.tools(),
                 targetEvidence.skills(),
                 null,
-                RagMode.refused(target.answer()),
+                RagAnswer.refused(target.answer()),
                 targetEvidence.latencyMs(),
                 Math.addExact(targetEvidence.tokens(), judgeEvidence == null ? 0 : judgeEvidence.tokens()),
                 Math.addExact(targetEvidence.costNano(), judgeEvidence == null ? 0 : judgeEvidence.costNano()),

@@ -1,6 +1,6 @@
 package io.cloudweave.operations;
 
-import io.cloudweave.identity.DutyDirectory;
+import io.cloudweave.identity.LocalDutyDirectory;
 import io.cloudweave.notification.Notifications;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,13 +14,13 @@ import java.util.List;
 public class DutyLifecycle {
     private final JdbcTemplate db;
     private final DutyStore store;
-    private final DutyDirectory directory;
+    private final LocalDutyDirectory directory;
     private final Notifications notifications;
 
     public DutyLifecycle(
             JdbcTemplate db,
             DutyStore store,
-            DutyDirectory directory,
+            LocalDutyDirectory directory,
             Notifications notifications) {
         this.db = db;
         this.store = store;

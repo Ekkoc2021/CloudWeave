@@ -2,6 +2,7 @@ package io.cloudweave.operations;
 
 import io.cloudweave.common.Fault;
 import io.cloudweave.identity.Actor;
+import io.cloudweave.identity.GrantCatalog;
 import io.cloudweave.identity.MemberProfile;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -29,6 +30,11 @@ class InboxStore {
             boolean expired,
             int reminders,
             Instant lastReminder) {
+        Task invalidated() {
+            return new Task(project, ref, cycle, requester, client, title, opened, deadline,
+                    "INVALIDATED", notified, warned, escalated, expired, reminders, lastReminder);
+        }
+
         String type() {
             return ref.substring(0, ref.indexOf(':'));
         }
@@ -64,7 +70,10 @@ class InboxStore {
 
     private final JdbcTemplate db;
 
-    InboxStore(JdbcTemplate db) {
+    private final GrantCatalog catalog;
+
+    InboxStore(JdbcTemplate db, GrantCatalog catalog) {
+        this.catalog = catalog;
         this.db = db;
     }
 
@@ -72,19 +81,24 @@ class InboxStore {
     private static final String SELECT =
             """
             select t.*,coalesce(t.due_at,t.opened_at+? * interval '1 minute') deadline,
-            case when t.deployment is not null and t.state in ('PENDING','APPROVED')
-                     and t.deployment is distinct from a.deployment_version then 'INVALIDATED'
-                 when (t.state='PENDING' or (t.state='APPROVED' and t.deployment is not null))
+            case when (t.state='PENDING' or (t.state='APPROVED' and t.deployment is not null))
                      and t.due_at<=statement_timestamp() then 'EXPIRED'
                  else t.state end effective
-            from cw_inbox_task t left join cw_agent a
-                on t.deployment is not null and a.project=t.project and a.agent_key=t.title
+            from cw_inbox_task t
             where t.project=?
             """;
 
-    private Task read(ResultSet r, int n) throws SQLException {
+    private record Row(Task task, Long deployment) {
+        Task checked(GrantCatalog.Batch versions) {
+            if (deployment == null) return task;
+            var current = versions.values().get(task.title());
+            return current != null && current.deployment() == deployment ? task : task.invalidated();
+        }
+    }
+
+    private Row read(ResultSet r, int n) throws SQLException {
         var last = r.getTimestamp("last_reminder");
-        return new Task(
+        var task = new Task(
                 r.getString("project"),
                 r.getString("ref"),
                 r.getObject("cycle", UUID.class),
@@ -100,10 +114,29 @@ class InboxStore {
                 r.getBoolean("expired"),
                 r.getInt("reminders"),
                 last == null ? null : last.toInstant());
+        // A changed deployment takes precedence over wall-clock expiry.
+        var deployment = switch (r.getString("state")) {
+            case "PENDING", "APPROVED" -> r.getObject("deployment", Long.class);
+            default -> null;
+        };
+        return new Row(task, deployment);
+    }
+
+    private List<Task> query(String sql, int sla, String project, Object... more) {
+        var args = new Object[more.length + 2];
+        args[0] = sla;
+        args[1] = project;
+        System.arraycopy(more, 0, args, 2, more.length);
+        var rows = db.query(sql, this::read, args);
+        var keys = new HashSet<String>();
+        for (var row : rows)
+            if (row.deployment() != null) keys.add(row.task().title());
+        var versions = catalog.published(new GrantCatalog.Request(project, keys));
+        return rows.stream().map(row -> row.checked(versions)).toList();
     }
 
     List<Task> visible(Actor actor, int sla, Set<String> reviews) {
-        return db.query(
+        return query(
                 SELECT
                         + """
  and (t.ref=any(?) or (? and t.ref like 'MCP:%' and t.state='PENDING' and t.requester<>?)
@@ -112,7 +145,6 @@ class InboxStore {
         (case when t.state='PENDING' then t.due_at end) asc nulls last,t.opened_at desc,t.ref
  limit 501
 """,
-                this::read,
                 sla,
                 actor.project(),
                 reviews.toArray(String[]::new),
@@ -125,13 +157,12 @@ class InboxStore {
     }
 
     Optional<Task> find(String project, String ref, int sla) {
-        return db.query(SELECT + " and t.ref=?", this::read, sla, project, ref).stream()
+        return query(SELECT + " and t.ref=?", sla, project, ref).stream()
                 .findFirst();
     }
 
     Task lock(String project, String ref, int sla) {
-        return db
-                .query(SELECT + " and t.ref=? for update of t", this::read, sla, project, ref)
+        return query(SELECT + " and t.ref=? for update of t", sla, project, ref)
                 .stream()
                 .findFirst()
                 .orElseThrow(Fault::missing);
@@ -148,13 +179,12 @@ class InboxStore {
     }
 
     List<Task> due(String project, int sla) {
-        return db.query(
+        return query(
                 SELECT
                         + """
                           and t.next_at<=statement_timestamp() order by t.next_at,t.ref
                           limit 24 for update of t skip locked
                         """,
-                this::read,
                 sla,
                 project);
     }

@@ -1,7 +1,7 @@
 package io.cloudweave.knowledge;
 
 import io.cloudweave.identity.*;
-import io.cloudweave.registry.Registry;
+import io.cloudweave.registry.RegistryPort;
 
 import jakarta.validation.Valid;
 
@@ -12,17 +12,17 @@ import java.util.List;
 @RestController
 @RequestMapping("/admin/retrieval")
 record RetrievalApi(
-        Registry registry, Reranker ranker, Knowledge knowledge, Identities identities) {
+        RegistryPort registry, Reranker ranker, Knowledge knowledge, Identities identities) {
     @GetMapping
-    List<Registry.Item<RetrievalProfile>> list(@Caller Actor a) {
-        return registry.list(a, Registry.Kind.RETRIEVAL, RetrievalProfile.class);
+    List<RegistryPort.Item<RetrievalProfile>> list(@Caller Actor a) {
+        return registry.list(a, RegistryPort.Kind.RETRIEVAL, RetrievalProfile.class);
     }
 
     @PutMapping("/{key}")
-    Registry.Item<RetrievalProfile> save(
+    RegistryPort.Item<RetrievalProfile> save(
             @Caller Actor a,
             @PathVariable String key,
-            @Valid @RequestBody Registry.Change<RetrievalProfile> change) {
+            @Valid @RequestBody RegistryPort.Change<RetrievalProfile> change) {
         a.manage();
         var profile = change.config();
         profile.check();
@@ -32,6 +32,6 @@ record RetrievalApi(
                 knowledge.indexes(a, profile.additionalBases());
         }
         identities.fresh(a);
-        return registry.save(a, Registry.Kind.RETRIEVAL, key, change, RetrievalProfile.class);
+        return registry.save(a, RegistryPort.Kind.RETRIEVAL, key, change, RetrievalProfile.class);
     }
 }

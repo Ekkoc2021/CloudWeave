@@ -15,16 +15,6 @@
             <artifactId>domain-boot</artifactId>
             <version>${project.version}</version>
         </dependency>
-        <dependency>
-            <groupId>io.cloudweave</groupId>
-            <artifactId>release-gate</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>io.cloudweave</groupId>
-            <artifactId>execution-plans</artifactId>
-            <version>${project.version}</version>
-        </dependency>
     </dependencies>
     <build>
         <resources>

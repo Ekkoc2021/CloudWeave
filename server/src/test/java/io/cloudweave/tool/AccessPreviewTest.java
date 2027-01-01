@@ -7,7 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.cloudweave.common.*;
 import io.cloudweave.identity.*;
 import io.cloudweave.production.GuardPolicy;
-import io.cloudweave.tool.Invocation.Mode;
+import io.cloudweave.tool.ApprovalPolicy.Mode;
 import io.cloudweave.tool.McpContracts.Target;
 
 import org.junit.jupiter.api.Test;
@@ -29,8 +29,8 @@ class AccessPreviewTest {
                     """), Map.of("zone", "/zones/*"), new Json(new ObjectMapper())),
             "desk");
 
-    private PreviewChecks inspect(boolean required, Mode mode, String zones) {
-        var checks = new PreviewChecks();
+    private ToolChecks inspect(boolean required, Mode mode, String zones) {
+        var checks = new ToolChecks();
         ToolInspection.explain(member, target, required,
                 Map.of("id", "WO-1", "zones", zones), mode, GuardPolicy.defaults(), checks);
         return checks;

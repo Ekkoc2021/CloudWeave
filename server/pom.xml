@@ -175,9 +175,7 @@
                                 <source>${project.basedir}/../services/tool/src/business/java</source>
                                 <source>${project.basedir}/../services/evaluation/src/business/java</source>
                                 <source>${project.basedir}/../services/knowledge/src/business/java</source>
-                                <source>${project.basedir}/../cloudweave-common/transaction-bridge/src/main/java</source>
-                                <source>${project.basedir}/../cloudweave-common/release-gate/src/main/java</source>
-                                <source>${project.basedir}/../cloudweave-common/execution-plans/src/main/java</source>
+                                <source>${project.basedir}/../services/domain-boot/src/http/java</source>
                             </sources>
                         </configuration>
                     </execution>

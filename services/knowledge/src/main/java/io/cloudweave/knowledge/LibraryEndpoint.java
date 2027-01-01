@@ -10,8 +10,15 @@ import java.util.Set;
 @Configuration(proxyBeanMethods = false)
 public class LibraryEndpoint {
     @Bean
-    ServiceBean<Library> knowledgeRpc(ApplicationContext context, Channel channel, Knowledge knowledge, RetrievalEngine engine, io.cloudweave.identity.Identities identities) {
+    ServiceBean<Library> knowledgeRpc(ApplicationContext context, Channel channel, Knowledge knowledge, RetrievalEngine engine, io.cloudweave.identity.Identities identities,
+            io.cloudweave.identity.GrantDocuments documents) {
         return DomainApplication.expose(context, Library.class, new DubboLibraryTriple.LibraryImplBase() {
+            @Override
+            public Reply documents(Call request) {
+                return channel.serve(request, "knowledge.documents", Set.of("iam"),
+                        io.cloudweave.identity.GrantCatalog.Request.class, documents::available);
+            }
+
             @Override
             public Reply source(Call request) {
                 return channel.serve(request, "knowledge.source", Set.of("runtime", "evaluation"),
@@ -22,8 +29,8 @@ public class LibraryEndpoint {
             public Reply search(Call request) {
                 return channel.serve(request, "knowledge.search", Set.of("runtime"), Messages.Search.class, q -> {
                     var notices = new java.util.ArrayList<String>();
-                    var page = engine.search(q.subject().resolve(identities), q.base(), q.ref(), q.query(),
-                            q.topK(), q.fallback(), notices::add, q.run());
+                    var page = engine.prepare(q.subject().resolve(identities), q.base(), q.ref(), q.query(),
+                            q.topK(), q.fallback(), notices::add, q.run(), q.limits());
                     return new SearchResult(page, notices);
                 });
             }

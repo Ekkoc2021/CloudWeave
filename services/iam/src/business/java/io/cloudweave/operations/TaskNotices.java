@@ -7,8 +7,6 @@ import io.cloudweave.common.Fault;
 import io.cloudweave.identity.*;
 import io.cloudweave.notification.DeliveryPolicy;
 import io.cloudweave.notification.Notifications;
-import io.cloudweave.tool.ToolApprovals;
-import io.cloudweave.workflow.Workflows;
 
 import org.springframework.stereotype.Service;
 
@@ -19,23 +17,20 @@ import java.util.function.Function;
 @Service
 class TaskNotices implements DeliveryPolicy {
     private final DutyStore duty;
-    private final DutyDirectory users;
-    private final ToolApprovals tools;
-    private final Workflows flows;
+    private final LocalDutyDirectory users;
+    private final Reviews reviews;
     private final Notifications messages;
     private final InboxStore store;
 
     TaskNotices(
-            DutyDirectory users,
-            ToolApprovals tools,
-            Workflows flows,
+            LocalDutyDirectory users,
+            Reviews reviews,
             Notifications messages,
             InboxStore store,
             DutyStore duty) {
         this.duty = duty;
         this.users = users;
-        this.tools = tools;
-        this.flows = flows;
+        this.reviews = reviews;
         this.messages = messages;
         this.store = store;
     }
@@ -45,17 +40,8 @@ class TaskNotices implements DeliveryPolicy {
         boolean eligible(String type, String project, String username, UUID task, boolean expired);
     }
 
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    private Reviews remote;
-
     Set<String> reviews(Actor actor) {
-        if (remote != null) return remote.pending(actor);
-        Set<String> refs = new HashSet<>();
-        if (actor.admin() || actor.role() == MemberProfile.Role.REVIEWER)
-            tools.pendingIds(actor).forEach(id -> refs.add("TOOL:" + id));
-        if (actor.admin())
-            flows.reviews(actor).forEach(r -> refs.add("FLOW:" + r.execution().id()));
-        return refs;
+        return reviews.pending(actor);
     }
 
     // Lookup is keyed by login username. The projected actor may instead identify a linked
@@ -63,18 +49,10 @@ class TaskNotices implements DeliveryPolicy {
     private boolean eligible(Task t, String username, Actor subject) {
         if (subject.user().equals(t.requester())) return false;
         try {
-            if (remote != null && ("TOOL".equals(t.type()) || ("FLOW".equals(t.type()) && t.pending())))
-                return remote.eligible(t.type(), subject.project(), username, t.id(), "EXPIRED".equals(t.state()));
-            return switch (t.type()) {
-                case "TOOL" ->
-                        tools.eligibleForNotice(subject, t.id(), "EXPIRED".equals(t.state()));
-                case "FLOW" ->
-                        t.pending()
-                                ? flows.eligibleForNotice(subject, t.id())
-                                : subject.role() == MemberProfile.Role.OWNER;
-                case "MCP" -> subject.role() == MemberProfile.Role.OWNER;
-                default -> false;
-            };
+            if ("TOOL".equals(t.type()) || ("FLOW".equals(t.type()) && t.pending()))
+                return reviews.eligible(t.type(), subject.project(), username, t.id(), "EXPIRED".equals(t.state()));
+            return ("MCP".equals(t.type()) || "FLOW".equals(t.type()))
+                    && subject.role() == MemberProfile.Role.OWNER;
         } catch (Fault rejected) {
             if (rejected.status >= 500) throw rejected;
             return false;

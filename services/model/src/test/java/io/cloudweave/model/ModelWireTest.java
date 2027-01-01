@@ -133,7 +133,7 @@ class ModelWireTest {
     void toolDeclarationsCannotExecuteAndContinuationSurvivesBothDirections() {
         var requested = new AssistantMessage.ToolCall("id", "function", "lookup", "{}");
         var synthetic = AssistantMessage.builder().content("").toolCalls(List.of(requested))
-                .properties(ThinkingChat.continuationState("state")).build();
+                .properties(ContinuationCodec.continuationState("state")).build();
         var schema = new ModelWire.Schema("lookup", "查工单", "{\"type\":\"object\"}");
         var events = new ArrayList<String>();
         when(backend.decide(any(), any())).thenAnswer(call -> {

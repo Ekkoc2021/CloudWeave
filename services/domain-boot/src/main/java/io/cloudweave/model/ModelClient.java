@@ -7,12 +7,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @ConditionalOnExpression("'${cw.domain}' != 'model'")
-public class ModelClient implements ModelDirectory.Remote, ModelClientFactory {
-    @Override
-    public ModelPort create(ModelProfile profile, ProviderSettings.Backend backend) {
-        throw new IllegalStateException("Provider clients must be created by Model");
-    }
-
+public class ModelClient implements ModelDirectoryPort {
     @org.apache.dubbo.config.annotation.DubboReference(protocol = "tri", scope = "remote",
             cluster = "failfast", check = false, retries = 0, timeout = 110000, url = "${cw.rpc.model:}")
     private io.cloudweave.domain.v1.Models modelsStub;
@@ -22,9 +17,9 @@ public class ModelClient implements ModelDirectory.Remote, ModelClientFactory {
     public ModelClient(Channel channel) { this.channel = channel; }
 
     @Override
-    public ModelDirectory.Target connect(Actor actor, String ref, ModelProfile.Kind kind) {
+    public ModelDirectoryPort.Target target(Actor actor, String ref, ModelProfile.Kind kind) {
         var lookup = new Messages.Model(Subject.of(actor), ref, kind);
         var profile = channel.read(modelsStub.resolve(channel.request("model.resolve", lookup)), ModelProfile.class);
-        return new ModelDirectory.Target(profile, RemoteModel.create(modelsStub, channel, actor, ref, profile));
+        return new ModelDirectoryPort.Target(profile, RemoteModel.create(modelsStub, channel, actor, ref, profile));
     }
 }

@@ -3,7 +3,7 @@ package io.cloudweave.skill;
 import io.cloudweave.common.*;
 import io.cloudweave.identity.*;
 import io.cloudweave.registry.Registry;
-import io.cloudweave.tool.ToolCatalog;
+import io.cloudweave.catalog.ToolInputContract;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
@@ -14,7 +14,7 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/admin/skills")
-record SkillApi(Registry registry, ToolCatalog tools, Identities identities) {
+record SkillApi(Registry registry, ToolInputContract tools, Identities identities) {
     record Retire(@Positive long expectedRevision) {}
 
     record Package(@NotBlank String format, @NotNull @Valid SkillProfile config) {}

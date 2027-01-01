@@ -48,7 +48,7 @@ public class FlowSchedules {
             Instant slot,
             boolean active) {}
 
-    private final FlowCatalog catalog;
+    private final FlowCatalogPort catalog;
     private final Workflows flows;
     private final Identities identities;
     private final JdbcTemplate db;
@@ -59,7 +59,7 @@ public class FlowSchedules {
     private final io.cloudweave.production.Drain drain;
 
     public FlowSchedules(
-            FlowCatalog catalog,
+            FlowCatalogPort catalog,
             Workflows flows,
             Identities identities,
             JdbcTemplate db,
@@ -112,8 +112,8 @@ public class FlowSchedules {
         if (!Boolean.TRUE.equals(
                 db.queryForObject(
                         """
-select exists(select from cw_resource where project=? and kind='WORKFLOW' and enabled
-and resource_key||'@'||revision=?)
+select exists(select from cw_flow_access where project=? and enabled
+and flow_key||'@'||revision=?)
 """,
                         Boolean.class,
                         a.project(),

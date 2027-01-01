@@ -20,6 +20,8 @@ import java.util.*;
 
 @Component
 @ConditionalOnProperty(name = "cw.rocket.enabled", havingValue = "true")
+@org.springframework.boot.autoconfigure.condition.ConditionalOnExpression(
+        "'${cw.domain:server}' == 'server' or '${cw.domain:server}' == 'knowledge' or '${cw.domain:server}' == 'evaluation'")
 @RunsOn(NodeRoles.Role.OPERATIONS)
 final class RocketBridge {
     private final JobOutbox outbox;

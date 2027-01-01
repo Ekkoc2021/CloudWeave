@@ -2,7 +2,7 @@ package io.cloudweave.resilience;
 
 import io.cloudweave.identity.*;
 import io.cloudweave.model.*;
-import io.cloudweave.registry.Registry;
+import io.cloudweave.registry.RegistryPort;
 
 import jakarta.validation.Valid;
 
@@ -13,13 +13,13 @@ import java.util.*;
 @RestController
 @RequestMapping("/admin/policies")
 class PolicyApi {
-    private final Registry registry;
+    private final RegistryPort registry;
     private final ModelDirectory models;
-    private final Attempts attempts;
+    private final AttemptLog attempts;
     private final CircuitBreaker breakers;
 
     PolicyApi(
-            Registry registry, ModelDirectory models, Attempts attempts, CircuitBreaker breakers) {
+            RegistryPort registry, ModelDirectory models, AttemptLog attempts, CircuitBreaker breakers) {
         this.registry = registry;
         this.models = models;
         this.attempts = attempts;
@@ -27,25 +27,25 @@ class PolicyApi {
     }
 
     @GetMapping
-    List<Registry.Item<ResiliencePolicy>> list(@Caller Actor a) {
-        return registry.list(a, Registry.Kind.POLICY, ResiliencePolicy.class);
+    List<RegistryPort.Item<ResiliencePolicy>> list(@Caller Actor a) {
+        return registry.list(a, RegistryPort.Kind.POLICY, ResiliencePolicy.class);
     }
 
     @PutMapping("/{key}")
-    Registry.Item<ResiliencePolicy> save(
+    RegistryPort.Item<ResiliencePolicy> save(
             @Caller Actor a,
             @PathVariable String key,
-            @Valid @RequestBody Registry.Change<ResiliencePolicy> change) {
+            @Valid @RequestBody RegistryPort.Change<ResiliencePolicy> change) {
         a.manage();
         var p = change.config();
         p.check();
         if (change.enabled())
             for (String ref : p.fallbacks()) models.target(a, ref, ModelProfile.Kind.CHAT);
-        return registry.save(a, Registry.Kind.POLICY, key, change, ResiliencePolicy.class);
+        return registry.save(a, RegistryPort.Kind.POLICY, key, change, ResiliencePolicy.class);
     }
 
     @GetMapping("/attempts")
-    List<Attempts.Entry> recent(@Caller Actor a, @RequestParam(required = false) UUID runId) {
+    List<AttemptLog.Entry> recent(@Caller Actor a, @RequestParam(required = false) UUID runId) {
         return attempts.recent(a, runId);
     }
 

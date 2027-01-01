@@ -36,6 +36,26 @@ def snapshot():
                 refs[source.relative_to(ROOT).as_posix()] = foreign
     shared = sorted(p.relative_to(ROOT).as_posix() for module in ("transaction-bridge", "execution-plans", "release-gate")
                     for p in (ROOT / "cloudweave-common" / module).glob("src/main/java/**/*.java"))
+    # Inspect new locations too. Shared infrastructure may inspect a login's privileges,
+    # but it may not read or mutate an owner's rows or expose a business controller.
+    with (BUDGET.parent / "ownership.tsv").open(encoding="utf-8-sig") as stream:
+        ledger = {r["resource"][6:]: r["owner"] for r in csv.DictReader(stream, delimiter="\t")
+                  if r["resource"].startswith("TABLE ")}
+    if ledger != {name: item["home"] for name, item in rows.items()}:
+        raise ValueError("Table owner must be unique and agree with the reviewed ledger")
+    for folder in ("contracts", "cloudweave-common", "services/domain-boot"):
+        for source in sorted((ROOT / folder).glob("**/src/*/java/**/*.java")):
+            if source.relative_to(ROOT).parts[source.relative_to(ROOT).parts.index("src") + 1] not in {"main", "http", "business"}:
+                continue
+            text = source.read_text(encoding="utf8")
+            relative = source.relative_to(ROOT).as_posix()
+            if re.search(r"(?m)^@(?:RestController|Controller|Service|Repository)\b", text):
+                if relative not in shared:
+                    shared.append(relative)
+            names = set(re.findall(r"\b(?:from|join|update|into|truncate|using)\s+(?:\w+\.)?(cw_\w+)\b",
+                                   text.lower()))
+            if names & rows.keys():
+                refs[relative] = sorted(names & rows.keys())
     return {"grants": grants, "references": refs, "shared": shared}
 
 

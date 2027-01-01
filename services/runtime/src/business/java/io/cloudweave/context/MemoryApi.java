@@ -1,7 +1,7 @@
 package io.cloudweave.context;
 
 import io.cloudweave.identity.*;
-import io.cloudweave.registry.Registry;
+import io.cloudweave.registry.RegistryPort;
 import io.cloudweave.runtime.RunStore;
 
 import jakarta.validation.Valid;
@@ -12,27 +12,27 @@ import java.util.*;
 
 @RestController
 record MemoryApi(
-        Registry registry,
+        RegistryPort registry,
         VikingClient viking,
         Identities identities,
         RunStore runs,
         SessionMemory memory) {
     @GetMapping("/admin/memory")
-    List<Registry.Item<MemoryProfile>> list(@Caller Actor a) {
-        return registry.list(a, Registry.Kind.MEMORY, MemoryProfile.class);
+    List<RegistryPort.Item<MemoryProfile>> list(@Caller Actor a) {
+        return registry.list(a, RegistryPort.Kind.MEMORY, MemoryProfile.class);
     }
 
     @PutMapping("/admin/memory/{key}")
-    Registry.Item<MemoryProfile> save(
+    RegistryPort.Item<MemoryProfile> save(
             @Caller Actor a,
             @PathVariable String key,
-            @Valid @RequestBody Registry.Change<MemoryProfile> change) {
+            @Valid @RequestBody RegistryPort.Change<MemoryProfile> change) {
         a.manage();
         change.config().check();
         if (change.enabled() && change.config().mode() == MemoryProfile.Mode.SHADOW)
             viking.check(a.project());
         identities.fresh(a);
-        return registry.save(a, Registry.Kind.MEMORY, key, change, MemoryProfile.class);
+        return registry.save(a, RegistryPort.Kind.MEMORY, key, change, MemoryProfile.class);
     }
 
     @GetMapping("/v1/runs/{id}/context")

@@ -30,11 +30,9 @@ def verify():
             contents = set(jar.namelist())
         if expected - contents:
             raise ValueError(f"{name} missing {expected - contents}")
-        for module, allowed in {"business-kernel": (), "execution-plans": ("runtime", "studio"),
-                                "release-gate": ("evaluation", "studio")}.items():
-            present = any(entry.startswith(f"BOOT-INF/lib/{module}-") for entry in contents)
-            if present != (name in allowed):
-                raise ValueError(f"{name} has incorrect ownership of {module}")
+        for module in ("business-kernel", "execution-plans", "release-gate", "transaction-bridge"):
+            if any(entry.startswith(f"BOOT-INF/lib/{module}-") for entry in contents):
+                raise ValueError(f"{name} includes shared implementation {module}")
         print(f"{name}: {len(files)} sources, {len(expected)} compiled top-level types")
     for name in SERVICES:
         with ZipFile(ROOT / "services" / name / "target" / f"{name}-1.0.0-SNAPSHOT.jar") as jar:

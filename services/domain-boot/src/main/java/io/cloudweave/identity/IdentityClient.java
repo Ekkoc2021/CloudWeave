@@ -9,11 +9,15 @@ import org.springframework.security.oauth2.core.*;
 import org.springframework.security.oauth2.server.resource.introspection.*;
 import org.springframework.stereotype.Component;
 
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import java.time.Instant;
 import java.util.*;
 
 @Component
 @ConditionalOnExpression("'${cw.domain}' != 'iam'")
-public class IdentityClient implements OpaqueTokenIntrospector {
+public class IdentityClient implements OpaqueTokenIntrospector, Identities, DutyDirectory {
     @org.apache.dubbo.config.annotation.DubboReference(protocol = "tri", scope = "remote",
             cluster = "failfast", check = false, retries = 0, timeout = 9000, url = "${cw.rpc.iam:}")
     private io.cloudweave.domain.v1.Identity identityStub;
@@ -39,6 +43,63 @@ public class IdentityClient implements OpaqueTokenIntrospector {
 
     public Actor resolve(Subject subject) {
         return channel.read(identityStub.resolve(channel.request("iam.resolve", subject)), Granted.class).restore();
+    }
+
+    @Override
+    public Actor resolve(String project, String client, String user, Instant until) {
+        return resolve(new Subject(project, client, user, until));
+    }
+
+    @Override
+    public void fresh(Actor actor) {
+        if (actor.channel() == MemberProfile.Channel.BOOTSTRAP) {
+            // Only internal system jobs may have a synthetic bootstrap client.
+            channel.read(identityStub.fresh(channel.request("iam.fresh", actor.project())), Boolean.class);
+        } else {
+            resolve(Subject.of(actor));
+        }
+    }
+
+    @Override
+    public Optional<Actor> lookup(String project, String username) {
+        var query = new IdentityMessages.Duty(project, username);
+        var response = identityStub.duty(channel.request("iam.duty", query));
+        return Optional.ofNullable(channel.read(response, IdentityMessages.Candidate.class).grant())
+                .map(Granted::restore);
+    }
+
+    PreviewMembers.Projection preview(Actor owner, String member, long version) {
+        var query = new IdentityMessages.Preview(Subject.of(owner), member, version);
+        var response = identityStub.preview(channel.request("iam.preview", query));
+        var value = channel.read(response, IdentityMessages.Projection.class);
+        return new PreviewMembers.Projection(value.subject(), value.grant().restore());
+    }
+
+    @Override
+    public void bind(Actor actor, UUID run, UUID release) {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()
+                || !TransactionSynchronizationManager.isSynchronizationActive())
+            throw new IllegalStateException("Delegation requires an admission transaction");
+        var command = new IdentityMessages.Binding(Subject.of(actor), run, release);
+        // Register before RPC. A lost response may have committed on the IAM side.
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override public void afterCompletion(int status) {
+                if (status != STATUS_ROLLED_BACK) return;
+                try {
+                    channel.read(identityStub.unbind(channel.request("iam.unbind", command)), Boolean.class);
+                } catch (RuntimeException failure) {
+                    // Keep the grant bound when the outcome is uncertain, rather than risking two runs.
+                    org.slf4j.LoggerFactory.getLogger(IdentityClient.class)
+                            .error("Delegation rollback unresolved run={} cause={}", run,
+                                    failure.getClass().getSimpleName());
+                }
+            }
+        });
+        channel.read(identityStub.bind(channel.request("iam.bind", command)), Boolean.class);
+    }
+
+    void append(IdentityMessages.Entry entry) {
+        channel.read(identityStub.audit(channel.request("iam.audit", entry)), Boolean.class);
     }
 
     @Override

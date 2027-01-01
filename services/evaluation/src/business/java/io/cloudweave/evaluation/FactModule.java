@@ -1,7 +1,7 @@
 package io.cloudweave.evaluation;
 
 import io.cloudweave.common.Fault;
-import io.cloudweave.runtime.RunStore;
+import io.cloudweave.runtime.RunStorePort;
 
 import org.springframework.stereotype.Component;
 
@@ -37,9 +37,9 @@ final class FactModule implements EvaluationModule<FactModule.Input> {
             boolean fresh,
             boolean abstained) {}
 
-    private final RunStore runs;
+    private final RunStorePort runs;
 
-    FactModule(RunStore runs) {
+    FactModule(RunStorePort runs) {
         this.runs = runs;
     }
 
