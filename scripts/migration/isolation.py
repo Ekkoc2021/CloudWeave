@@ -15,6 +15,33 @@ DOMAINS = ("iam", "studio", "runtime", "model", "knowledge", "tool", "evaluation
 MANIFEST = ROOT / "deploy/domains/database/access.tsv"
 BUDGET = Path(__file__).with_name("isolation.json")
 
+# The original checks detect services, annotations and SQL. The following
+# decisions were implemented by ordinary Java methods with no framework markers.
+DECISIONS = {
+    "GuardPolicy.java": {"allow", "inspect", "signal", "disabled"},
+    "FlowDefinition.java": {"authorize", "routes"},
+    "Actor.java": {"canReview", "requireToolReviewer"},
+    "ReservationStore.java": {"recoveryBatch", "requestRelease", "markReady"},
+}
+
+
+def misplaced_decision(name, text):
+    methods = DECISIONS.get(name, set())
+    return any(re.search(r"\b" + method + r"\s*\(", text) for method in methods)
+
+
+def shared_implementation(text, contract=False):
+    """Ports and value objects cannot start components, own a transaction or open a data source."""
+    if re.search(r"@(?:[\w.]+\.)?(?:RestController|Controller|Service|Repository)\b", text):
+        return True
+    if not contract:
+        return False
+    return bool(re.search(
+        r"@(?:[\w.]+\.)?(?:Component|Configuration|Bean|Transactional|Scheduled|Mapper|DubboService)\b"
+        r"|\b(?:java\.sql|javax\.sql|jakarta\.persistence|org\.springframework\.(?:jdbc|transaction|data)"
+        r"|org\.apache\.ibatis|com\.baomidou\.mybatisplus|org\.jooq|org\.hibernate)\.",
+        text))
+
 
 def snapshot():
     with MANIFEST.open(encoding="utf-8-sig") as stream:
@@ -49,7 +76,8 @@ def snapshot():
                 continue
             text = source.read_text(encoding="utf8")
             relative = source.relative_to(ROOT).as_posix()
-            if re.search(r"(?m)^@(?:RestController|Controller|Service|Repository)\b", text):
+            if (shared_implementation(text, contract=folder == "contracts")
+                    or misplaced_decision(source.name, text)):
                 if relative not in shared:
                     shared.append(relative)
             names = set(re.findall(r"\b(?:from|join|update|into|truncate|using)\s+(?:\w+\.)?(cw_\w+)\b",

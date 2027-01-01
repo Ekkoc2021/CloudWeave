@@ -1,6 +1,7 @@
 """Verify that local telemetry never forwards arbitrary application text."""
 import io
 import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -8,7 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import run
-from trace_sink import TraceWriter, safe, templates
+from trace_sink import ACTIONS, DOMAINS, TraceWriter, safe, templates
 
 
 class TraceTests(unittest.TestCase):
@@ -24,6 +25,7 @@ class TraceTests(unittest.TestCase):
     def test_only_approved_fields_templates_and_identifiers_are_accepted(self):
         allowed = templates(run.ROOT)
         self.assertTrue(safe(self.event, allowed))
+        self.assertTrue(safe(dict(self.event, operation="runtime.previewText", peer="studio"), allowed))
         self.assertTrue(safe(dict(self.event, kind="http", operation="GET /v1/agents", peer="edge"), allowed))
         self.assertTrue(safe(dict(self.event, kind="worker", operation="run.execute", peer="queue"), allowed))
         for changes in [{"operation": "secret"}, {"durationUs": True}, {"status": 777},
@@ -31,6 +33,17 @@ class TraceTests(unittest.TestCase):
                         {"kind": "http", "operation": "GET /v1/agents/customer", "peer": "edge"},
                         {"response": "confidential"}, {"peer": ["iam"]}, {"runId": "user-1"}]:
             self.assertFalse(safe(dict(self.event, **changes), allowed), changes)
+
+    def test_every_named_provider_action_has_an_explicit_trace_policy(self):
+        # Do not derive the production allowlist at runtime. Review both missing
+        # and stale names when a Dubbo provider changes its signed action.
+        literal = re.compile(r'(?:\bchannel\.serve\(\s*\w+,|\bString\s+ACTION\s*=)\s*"([a-z]+\.\w+)"')
+        actions = set()
+        for domain in DOMAINS | {"domain-boot"}:
+            source = run.ROOT / "services" / domain / "src/main/java"
+            for file in source.rglob("*.java"):
+                actions.update(literal.findall(file.read_text(encoding="utf-8")))
+        self.assertSetEqual(actions, set(ACTIONS))
 
     def test_log_projection_is_size_bounded_and_exclusive(self):
         sink = TraceWriter(self.dest, run.ROOT, maximum=1)
