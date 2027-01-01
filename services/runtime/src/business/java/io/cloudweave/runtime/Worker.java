@@ -4,6 +4,8 @@ import io.cloudweave.catalog.CatalogPort;
 import io.cloudweave.cluster.NodeRoles;
 import io.cloudweave.common.Fault;
 import io.cloudweave.identity.Identities;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Tags;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 
@@ -17,13 +19,15 @@ import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Component
 @io.cloudweave.cluster.RunsOn(io.cloudweave.cluster.NodeRoles.Role.RUN)
 public class Worker {
     private static final Logger log = LoggerFactory.getLogger(Worker.class);
     private final Map<UUID, Thread> threads = new ConcurrentHashMap<>();
-    private final ExecutorService pool = Executors.newVirtualThreadPerTaskExecutor();
+    private final ExecutorService pool = Executors.newThreadPerTaskExecutor(
+            Thread.ofVirtual().name("cw-run-", 0).factory());
     private final List<Slots> slots;
     private final GraphRunner runner;
     private final QualityJudge judge;
@@ -47,6 +51,7 @@ public class Worker {
             io.cloudweave.governance.ProjectRulesPort rules,
             @Value("${cw.workers:6}") int workers,
             @Value("${cw.assessment-workers:0}") int assessmentWorkers,
+            @Value("${cw.worker-claims:2}") int claims,
             @Value("${cw.worker-wake:true}") boolean immediate,
             @Value("${cw.worker-enabled:true}") boolean enabled,
             @Value("${cw.worker-metrics:true}") boolean metrics) {
@@ -60,65 +65,101 @@ public class Worker {
         this.rules = rules;
         this.immediate = immediate;
         this.enabled = enabled && nodes.has(NodeRoles.Role.RUN);
-        this.slots = partition(nodes.lane(), workers, assessmentWorkers);
+        this.slots = partition(nodes.lane(), workers, assessmentWorkers, claims);
     }
 
-    record Slots(NodeRoles.Lane lane, Semaphore capacity) {}
+    // Separate the short JDBC claim budget from the much longer lifetime of a run.
+    // A missed wake-up is a hint, never another in-memory queue of requests.
+    record Slots(NodeRoles.Lane lane, Semaphore capacity, Semaphore claims, AtomicBoolean pending) {
+        Slots(NodeRoles.Lane lane, int limit, int maxClaims) {
+            this(lane, new Semaphore(limit), new Semaphore(Math.min(limit, maxClaims)), new AtomicBoolean());
+        }
+    }
 
     static List<Slots> partition(NodeRoles.Lane lane, int workers, int assessmentWorkers) {
+        return partition(lane, workers, assessmentWorkers, 2);
+    }
+
+    static List<Slots> partition(NodeRoles.Lane lane, int workers, int assessmentWorkers, int claims) {
+        if (claims < 1 || claims > 128)
+            throw new IllegalArgumentException("Require 1 <= cw.worker-claims <= 128");
         if (workers < 1 || assessmentWorkers < 0 || assessmentWorkers >= workers)
             throw new IllegalArgumentException("Require 0 <= cw.assessment-workers < cw.workers");
-        if (assessmentWorkers == 0) return List.of(new Slots(lane, new Semaphore(workers)));
+        if (assessmentWorkers == 0) return List.of(new Slots(lane, workers, claims));
         if (lane != NodeRoles.Lane.ALL)
             throw new IllegalArgumentException("Dedicated nodes must not partition workers again");
         return List.of(
-                new Slots(NodeRoles.Lane.ONLINE, new Semaphore(workers - assessmentWorkers)),
-                new Slots(NodeRoles.Lane.ASSESSMENT, new Semaphore(assessmentWorkers)));
+                new Slots(NodeRoles.Lane.ONLINE, workers - assessmentWorkers, claims),
+                new Slots(NodeRoles.Lane.ASSESSMENT, assessmentWorkers, claims));
     }
 
-    // Reserve before scheduling. One admitted run needs at most one speculative claim;
-    // the scheduled drain covers cross-node submissions and missed wake-ups.
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void bind(MeterRegistry registry) {
+        if (!enabled || !metrics) return;
+        for (var slot : slots) {
+            var tags = Tags.of("lane", slot.lane().name());
+            registry.gauge("cw.worker.available", tags.and("budget", "execution"),
+                    slot.capacity(), Semaphore::availablePermits);
+            registry.gauge("cw.worker.available", tags.and("budget", "claim"),
+                    slot.claims(), Semaphore::availablePermits);
+        }
+    }
+
     void wake() {
         if (!enabled || !immediate) return;
-        // HTTP wake-ups belong to the online queue. Assessments use their own poll permits.
         var slot = slots.getFirst();
-        if (!slot.capacity().tryAcquire()) return;
-        try {
-            pool.execute(() -> claimReserved(slot));
-        } catch (RejectedExecutionException shutdown) {
-            slot.capacity().release();
-        }
+        if (slot.lane() != NodeRoles.Lane.ASSESSMENT) submit(slot, false);
     }
 
     @Scheduled(fixedDelayString = "${cw.queue-poll-ms:200}")
     public void poll() {
         if (!enabled) return;
-        for (var slot : slots) {
-            while (slot.capacity().tryAcquire()) {
-                if (!claimReserved(slot)) break;
-            }
+        for (var slot : slots) submit(slot, true);
+    }
+
+    // Neither Spring's scheduler nor the HTTP request waits for JDBC. The accepted
+    // virtual thread owns both the claim and the execution, including during shutdown.
+    private void submit(Slots slot, boolean fill) {
+        if (stopping() || !drain.accepting()) return;
+        if (!slot.capacity().tryAcquire()) {
+            slot.pending().set(true);
+            return;
+        }
+        if (!slot.claims().tryAcquire()) {
+            slot.pending().set(true);
+            slot.capacity().release();
+            return;
+        }
+        try {
+            pool.execute(() -> consume(slot, fill));
+        } catch (RejectedExecutionException shutdown) {
+            slot.claims().release();
+            slot.capacity().release();
         }
     }
 
-    // Transfer both permits to execute only after the pool accepts the task.
-    private boolean claimReserved(Slots slot) {
-        var lane = slot.lane();
-        if (!drain.acquire()) {
-            slot.capacity().release();
-            return false;
-        }
-        boolean accepted = false;
+    private void consume(Slots slot, boolean fill) {
+        boolean admitted = false;
         try {
-            var task = lane == NodeRoles.Lane.ALL ? store.claim() : store.claim(lane);
-            if (task.isEmpty()) return false;
-            pool.execute(() -> execute(task.get(), slot));
-            accepted = true;
-            return true;
-        } finally {
-            if (!accepted) {
-                slot.capacity().release();
-                drain.release();
+            Optional<Run.Task> task;
+            try {
+                if (stopping()) return;
+                admitted = drain.acquire();
+                if (!admitted) return;
+                task = store.claim(slot.lane());
+            } finally {
+                slot.claims().release();
             }
+            if (task.isEmpty()) return;
+            // A full poll pipelines claims only while the durable queue has work.
+            if (fill || slot.pending().getAndSet(false)) submit(slot, true);
+            execute(task.get());
+        } catch (RuntimeException failure) {
+            log.warn("Worker lane={} unavailable errorType={}", slot.lane(), failure.getClass().getSimpleName());
+        } finally {
+            if (admitted) drain.release();
+            slot.capacity().release();
+            if (admitted && slot.pending().getAndSet(false)) submit(slot, true);
         }
     }
 
@@ -135,7 +176,7 @@ public class Worker {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private ObservationRegistry observations = ObservationRegistry.NOOP;
 
-    private void execute(Run.Task task, Slots slot) {
+    private void execute(Run.Task task) {
         var run = task.run();
         UUID id = run.runId();
         threads.put(id, Thread.currentThread());
@@ -193,8 +234,6 @@ public class Worker {
                 }
             }
             threads.remove(id);
-            drain.release();
-            slot.capacity().release();
             observation.stop();
         }
     }
@@ -217,6 +256,10 @@ public class Worker {
     void interrupt(UUID id) {
         Thread active = threads.get(id);
         if (active != null) active.interrupt();
+    }
+
+    boolean stopping() {
+        return pool.isShutdown();
     }
 
     @PreDestroy

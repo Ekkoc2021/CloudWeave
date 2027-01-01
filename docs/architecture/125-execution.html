@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>让在线工单和批量评测各自领取任务 · CloudWeave 125</title>
+<style>
+:root{--ink:#122d45;--muted:#455e72;--sea:#066960;--line:#d3e2e6;--blue:#1557a0}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f1f5f7;font:16px/1.78 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1080px,96%);margin:24px auto}header,section{padding:clamp(16px,3.5vw,36px);border-radius:18px;margin:15px 0;border:1px solid var(--line);background:white}
+header{background:linear-gradient(115deg,#0c2945,#116367);color:white}header p{color:#e0f4fc}header small{letter-spacing:2px;font-weight:bold;color:#95edd5}
+h1,h2,h3{margin:0 0 .55em;line-height:1.4}h1{font-size:clamp(25px,4.5vw,38px);margin-top:10px}h2{font-size:23px}p{margin:8px 0 14px}a{color:var(--blue)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:24px 0}
+.flow>div{position:relative;padding:15px;background:#ecf9f5;border:1px solid #bfdfd5;border-radius:14px}
+.flow>div:nth-child(even){background:#eff5ff;border-color:#cbdbee}.flow>div:not(:last-child)::after{content:"→";position:absolute;right:-21px;top:33%;color:var(--blue);font-weight:bold}
+b{color:var(--sea)}.flow b,.flow small{display:block}.flow small{color:var(--muted);margin-top:7px}
+aside{border-left:4px solid #079782;padding:14px 18px;background:#eef9f7;border-radius:0 10px 10px 0;margin:14px 0}
+.warn{background:#fff7e3;border-color:#bf7400}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px;min-width:620px}th,td{text-align:left;padding:12px;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#f0f6fa}
+code,pre{font:14px/1.7 Consolas,monospace}code{background:#eaf1f6;padding:2px 4px;border-radius:5px;overflow-wrap:anywhere}pre{overflow:auto;background:#122e45;color:#effaff;padding:15px;border-radius:12px}
+details{padding:14px;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:#104974;font-weight:bold}nav{display:flex;gap:18px;flex-wrap:wrap;padding:14px}
+@media(max-width:780px){.flow{grid-template-columns:1fr}.flow>div:not(:last-child)::after{content:"↓";left:50%;top:100%}main{margin:8px auto}}
+@media print{body{background:white}header{color:var(--ink);background:white}header p,header small{color:var(--ink)}details,table{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header><small>CLOUDWEAVE / RUNTIME / 125</small><h1>让在线工单和批量评测各自领取任务</h1><p>同一台 Runtime 既有客服提交的专线工单，也有上百道回归题。先看一张工单由哪条线程领取，再看数据库变慢时另一条队列能不能继续。</p></header>
+<nav><a href="119-independence.html">七个服务如何协作</a><a href="#lab">动手复验</a><a href="#talk">面试追问</a></nav>
+
+<section>
+<h2>01　先分清三类并发</h2>
+<p>坐席点击提交后，Runtime 在 Online 库保存一条 <code>queued</code> 记录。HTTP 唤醒只是一条提示。实例此时掉线，其他实例仍可以从库里发现这条工单。领取事务很短，真正耗时的通常是模型推理和工具调用。</p>
+<div class="flow" aria-label="领取与执行控制流程">
+<div><b>① 发现待办</b><small>HTTP 唤醒在线队列，定时轮询补漏</small></div>
+<div><b>② 先拿两份许可</b><small>执行槽位 + 领取槽位。满了只记一次提示</small></div>
+<div><b>③ 虚拟线程领取</b><small>短事务取一行，归还领取许可，再安排下一次领取</small></div>
+<div><b>④ 同线程执行</b><small>按现有鉴权、预算和模型规则执行，最后归还执行许可</small></div>
+</div>
+<aside>执行槽位保护整个任务，领取槽位只限制同时查询队列的线程。模型服务还有独立的供应商限额。调整其中一个数字，其他两项不会一起改变。</aside>
+</section>
+<section>
+<h2>02　代码审查发现了什么</h2>
+<div class="scroll"><table><thead><tr><th>切入点</th><th>旧路径的风险</th><th>当前实现与取舍</th></tr></thead><tbody>
+<tr><td>调度线程</td><td>定时任务直接循环查库。在线队列的一次慢查询会拖住后面的评测轮询。</td><td>定时任务仅提交有界探测。两个分区各自拿领取许可。连接池仍共享，不能保证数据库全面阻塞时相互独立。</td></tr>
+<tr><td>任务交接</td><td>领取事务提交后再二次提交线程池。此时若线程池关闭，任务已经离开队列。</td><td>获许可后先提交虚拟线程，成功后在同一线程领取、执行。停机拒绝发生在领取前。</td></tr>
+<tr><td>多次唤醒</td><td>一批请求可同时占用大量 JDBC 连接，抢占写事件和计费资源。</td><td>每分区设独立上限。饱和时用一个布尔值合并补领提示。提示可能丢失，定时轮询仍在。</td></tr>
+</tbody></table></div>
+<p>源码入口为 <a href="../../services/runtime/src/business/java/io/cloudweave/runtime/Worker.java">Worker</a>。从 <code>wake / poll</code> 读到 <code>submit → consume → execute</code>。虚拟线程早已存在，改动集中在持有许可的时间、排队位置和关停时序。</p>
+</section>
+<section>
+<h2>03　怎么给生产线配</h2>
+<pre>cw:
+  workers: 8
+  assessment-workers: 2
+  worker-claims: 2</pre>
+<p>这组示例给在线 6 个执行槽位，评测 2 个。两个分区各允许至多 2 个并行的队列领取操作，总计最多 4 个。执行过程也会再次访问数据库，不能把这 4 个等同于连接池总容量。</p>
+<p>默认总数 6，评测预留 0，表示沿用一个共享队列。<code>worker-claims</code> 默认为 2，合法范围 1 至 128，会按分区槽位数取小。专用 ONLINE 或 ASSESSMENT 节点不能再配置二次分区。配置变更随实例重启生效。</p>
+<aside class="warn"><b>排障顺序</b>　查看 <code>cw.worker.available</code>，先按 <code>lane</code> 区分分区，再看 <code>budget=claim</code> 和 <code>execution</code>。执行有余量但领取长期为零时排查连接池和队列 SQL。反过来应检查任务耗时、超时或上游限额。指标开关沿用 <code>cw.worker-metrics</code>。</aside>
+</section>
+<section id="lab"><h2>04　自测与联调记录</h2>
+<p>使用 JDK 21.0.8、Maven 3.9.11 与独立的本机 PostgreSQL 16.16。阶段快照下 8 项全部通过，覆盖 3 个原有槽位测试、4 个调度测试和 1 个数据库联调。没有做压测。</p>
+<ol>
+<li>用闩锁暂停在线领取，确认评测领取仍可进入。在线领取并发上限设为 1，期间两次唤醒合并为一次补领。</li>
+<li>暂停领取，发起关停，恢复后验证身份解析与领取使用同一个虚拟线程。模拟排空拒绝和数据库异常，两种许可都恢复到初始值。</li>
+<li>两个 Worker 对同一张合成工单轮询。真实 PostgreSQL 事务与事件落库，Graph 和身份、版本读取由测试替身提供。只观测到一次 Graph 调用与一条有序事件链 <code>run.started → step.started → run.completed</code>。</li>
+</ol>
+<p>复验时使用专门的临时 PostgreSQL 实例，在 <code>postgres</code> 库给 <code>cw_test_126</code> 账号建 schema 权限。用当前进程环境变量 <code>CW_WORKER_TEST_PORT</code> 和 <code>CW_WORKER_TEST_PASS</code> 提供回环端口和临时口令。测试自己新建、清理随机 schema。未设置端口时数据库用例会跳过，须单独记录。</p>
+<pre>mvn -B -pl services/runtime -am test "-Dtest=Worker*Test" "-Dsurefire.failIfNoSpecifiedTests=false"</pre>
+<p>复盘中发现，直接对同步方法做 Mockito 超时验证会干扰被测线程取得锁，后改为独立轮询并核对真实剩余槽位。多轮 Maven 同时写共享目录时还遇到 RunProbe 类加载失败，最终改用独立构建目录复验。</p>
+</section>
+<section id="talk"><h2>05　先试着回答，再展开</h2>
+<details><summary>Java 21 已经有虚拟线程，为什么还要信号量？</summary><p>等模型时虚拟线程能让出承载线程，数据库连接、供应商额度和请求内存仍然有限。我们在提交执行器前限制并发，把积压保留在可恢复的持久队列中。</p></details>
+<details><summary>为什么不直接把线程数调大？</summary><p>先看队列耗时与执行耗时。如果领取槽长期耗尽，扩执行线程会制造更多 JDBC 竞争。如果请求已经在模型处排队，应先检查供应商限额、平均模型耗时和每单调用次数。</p></details>
+<details><summary>这就能保证工单一定只写一次吗？</summary><p>只消除了领取后再次提交被拒的窗口。宕机恢复、工具幂等、账本补偿另有边界。第 126 阶段继续处理执行前的失联。</p></details>
+</section>
+</main></body></html>
