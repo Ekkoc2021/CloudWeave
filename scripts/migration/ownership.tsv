@@ -56,6 +56,7 @@ GET /admin/mcp/reviews	tool	跨域	提交和执行分别鉴权，票据只可按
 GET /admin/mcp/servers	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
 GET /admin/mcp/servers/{alias}/tools	tool	跨域	提交和执行分别鉴权，票据只可按审批对象和参数使用
 GET /admin/memory	runtime	跨域	按会话、授权和发布隔离记忆，删除及来源失效后不得重放
+GET /admin/models/capacity/pool	model	单域	所有者维护活动凭证，禁止向浏览器回传密钥和密文
 GET /admin/models	model	单域	保留模型版本和密钥引用，探测结果不得包含密钥
 GET /admin/models/providers	model	单域	保留模型版本和密钥引用，探测结果不得包含密钥
 GET /admin/policies	model	跨域	模型调用重试只由一层执行，关联运行并保留尝试记录
@@ -235,6 +236,7 @@ PUT /admin/instance	runtime	跨域	Runtime 返回执行面摘流状态，其他�
 PUT /admin/knowledge-bases/{kb}/documents/{key}	knowledge	跨域	保持文档范围、修订与引用有效性，切片和向量索引一致
 PUT /admin/launch	studio	跨域	核验评测门禁与目标修订，旧运行继续使用原快照
 PUT /admin/memory/{key}	runtime	跨域	按会话、授权和发布隔离记忆，删除及来源失效后不得重放
+PUT /admin/models/capacity/pool	model	单域	所有者维护活动凭证，禁止向浏览器回传密钥和密文
 PUT /admin/models/{key}	model	单域	保留模型版本和密钥引用，探测结果不得包含密钥
 PUT /admin/policies/{key}	model	跨域	模型调用重试只由一层执行，关联运行并保留尝试记录
 PUT /admin/retrieval/{key}	knowledge	跨域	保持文档范围、修订与引用有效性，切片和向量索引一致

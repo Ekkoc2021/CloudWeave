@@ -16,4 +16,18 @@
 <tr><td>129–131</td><td>观察、故障演练、独立验收</td><td>能解释故障，有恢复证据，未测能力单列</td></tr></table>
 <p>基线 bb2a3c3。guard 与 Nginx 生成器核对 218 条 HTTP 路由。严格隔离扫描三类遗留均为零。本地启动器 20 项通过。Model 及依赖 Maven 报告登记 42、跳过 7、执行 35，失败与错误均为零。曾把临时目录放到仓库内，私有配置检查按设计拒绝了 6 项。改用仓库外的私有临时目录重跑通过。旧版本的吞吐数据不沿用。</p>
 <details><summary>面试追问　为什么不能每个进程建一个 20 的信号量？</summary>两台机器能各拿 20，供应商只给 20。进程内保护本机，跨副本按真实账户共享。供应商并发随流关闭释放，RPM 和 TPM 仍按时间窗口计算。内部项目预算另行结算，三者生命周期不同。</details></article>
+<article id="s121"><h2>121　管理员给专线助手配两把 Key</h2>
+<div class="flow"><span>项目 OWNER</span>→<span>Model 加密</span>→<span>Studio 版本表</span>→<span>模型客户端</span></div>
+<p>先在 Model 的私有配置中定义项目可用的账号组。生产环境由密钥管理工具注入相同的 32 字节随机主密钥的 Base64 值。示意结构如下，尖括号必须替换，地址沿用可信后端。不要把凭证写进 Git。</p>
+<pre>{"cw":{"model-pools":{
+  "vault-key":"&lt;私有随机主密钥的 Base64&gt;",
+  "groups":[{"id":"line-a-quota","provider":"chat","projects":["line-a"],
+    "concurrent":20,"rpm":120,"tpm":300000,"lease-seconds":30,
+    "project-cap":15,"online-reserve":5}]
+}}}</pre>
+<p>登录项目所有者，进入「模型中心 → 模型资源池 → 读取最新版本」。添加 line01 与 line02，均选 line-a-quota，填各自的合成凭证，发布。刷新后输入框为空。更换密钥时只重填一个槽位，保留另一个。停用后发布，观察下一次调用。删除是从当前版本移除，需另在上游撤销泄漏密钥。受管别名的调度接线见 123，部署时整套更新。</p>
+<p>接口 <code>GET /admin/models/capacity/pool</code> 只返回允许的组与槽位。PUT 用 revision 防覆盖，最大 64 条。授权和审计沿用原来的 Actor 与 Registry。密文只在 Model 解密。AES-GCM 绑定项目、服务、组与标识。主密钥本身的迁移需要单独的密文重封装流程。当前没有自动轮换主密钥。仅经 TLS 或本机回环提交。</p>
+<p>复核从 218 条路由增加到 220 条，原映射逐条保留，严格隔离检查通过。凭证与签名消息 10 项通过。迁移脚本 29 项与浏览器脚本语法通过。为避免并行生成 protobuf 类发生文件覆盖，集成编译改为串行。</p>
+<details><summary>面试追问　为什么凭证不做成 Agent 的字段？</summary>Agent 只固定能力与业务版本。配额与密钥归 Model 管理，轮换不需要重发几十个 Agent。通过版本号拒绝两个管理员互相覆盖。历史版本虽保留密文，执行路径只读活动版本。</details>
+</article>
 </html>

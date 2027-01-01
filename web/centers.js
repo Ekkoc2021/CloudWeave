@@ -166,3 +166,85 @@ listen(el('policyForm'),'submit',async()=>{
   await loadPolicies(id);
   notify('策略版本已保存');
 });
+
+// Keep credential fields ephemeral. Never pass existing keys through JSON, storage or markup.
+(() => {
+  const endpoint = '/admin/models/capacity/pool';
+  const editor = el('poolEditor'), rows = el('poolRows');
+  let snapshot, session;
+  function clear() {
+    editor.hidden = true;
+    rows.replaceChildren();
+    el('poolCaps').replaceChildren();
+    text('poolStatus', '');
+    snapshot = session = undefined;
+  }
+  function append(slot) {
+    const row = make('fieldset', '', 'grid');
+    function field(label, name, control) {
+      const wrap = make('label', label);
+      control.name = name;
+      wrap.append(control);
+      row.append(wrap);
+      return control;
+    }
+    const id = field('凭证标识', 'id', make('input'));
+    id.required = true;
+    id.pattern = '[a-z][a-z0-9._\\-]{0,63}';
+    id.value = slot?.id || '';
+    id.readOnly = !!slot;
+    const group = field('配额组', 'group', make('select'));
+    snapshot.groups.forEach(g => group.add(new Option(g.provider + ' / ' + g.id, g.id)));
+    if (slot) group.value = slot.group;
+    group.required = true;
+    const weight = field('权重', 'weight', make('input'));
+    Object.assign(weight, {type:'number', min:1, max:1000, value:slot?.weight || 100, required:true});
+    const secret = field('API Key', 'secret', make('input'));
+    Object.assign(secret, {type:'password', autocomplete:'new-password', maxLength:2048,
+      required:!slot, placeholder:slot ? '留空保留，输入轮换' : '仅本次提交'});
+    const enabled = field('启用', 'enabled', make('input'));
+    enabled.type = 'checkbox';
+    enabled.checked = slot?.enabled ?? true;
+    const remove = make('button', '移除');
+    remove.type = 'button';
+    remove.onclick = () => row.remove();
+    row.append(remove);
+    rows.append(row);
+  }
+  function render(data, original) {
+    clear();
+    if (original !== token || !el('poolPanel').open) return;
+    snapshot = data;
+    session = original;
+    text('poolStatus', data.groups.length ? '当前修订 ' + data.revision : '该项目尚未分配配额组，请先配置 cw.model-pools');
+    if (!data.groups.length) return;
+    editor.hidden = false;
+    el('poolPolicy').value = data.strategy;
+    data.groups.forEach(g => el('poolCaps').append(make('p',
+      g.id + ' · 并发 ' + g.concurrent + ' · RPM ' + g.rpm + ' · TPM ' + g.tpm + ' · 在线预留 ' + g.onlineReserve)));
+    data.entries.forEach(append);
+  }
+  el('poolPanel').addEventListener('toggle', () => { if (!el('poolPanel').open) clear(); });
+  new MutationObserver(() => { if (el('models').hidden) clear(); })
+    .observe(el('models'), {attributes:true, attributeFilter:['hidden']});
+  listen(el('poolRead'), 'click', async () => {
+    clear();
+    const original = token;
+    render(await api(endpoint), original);
+  });
+  listen(el('poolNew'), 'click', () => append());
+  listen(editor, 'submit', async () => {
+    if (!snapshot || session !== token) { clear(); throw Error('身份改变，请重新读取'); }
+    const entries = Array.from(rows.children, row => {
+      const f = row.elements;
+      return {id:f.namedItem('id').value, group:f.namedItem('group').value,
+        weight:Number(f.namedItem('weight').value), enabled:f.namedItem('enabled').checked, secret:f.namedItem('secret').value};
+    });
+    if (!entries.some(x => x.enabled) && !confirm('所有受管通道将停用，确认发布？')) return;
+    const original = session;
+    const body = {revision:snapshot.revision, strategy:value('poolPolicy'), entries};
+    rows.querySelectorAll('input[type=password]').forEach(input => {input.value = '';});
+    render(await api(endpoint, 'PUT', body), original);
+    notify('已更新凭证池');
+  });
+})();

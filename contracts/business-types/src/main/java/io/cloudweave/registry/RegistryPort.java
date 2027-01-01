@@ -9,6 +9,7 @@ import jakarta.validation.constraints.*;
 public interface RegistryPort {
     enum Kind {
         MODEL,
+        MODEL_POOL,
         POLICY,
         SKILL,
         RETRIEVAL,

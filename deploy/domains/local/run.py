@@ -118,7 +118,7 @@ def application(source):
                "CW_CHAT_KEY", "CW_EMBED_KEY", "CW_MODEL", "CW_EMBED_MODEL", "CW_CHAT_URL", "CW_EMBED_URL"}
     groups = {"redis", "rocket", "identity", "clients", "inference", "mcp", "enterprise", "operator-project",
               "tickets", "inquiries", "isolation", "evaluation", "events", "rerank", "notifications",
-              "faq-routing", "workers", "assessment-workers"}
+              "faq-routing", "model-pools", "workers", "assessment-workers"}
     cw = app["cw"]
     workers = cw.get("workers", 6)
     reserved = cw.get("assessment-workers", 0)
@@ -199,6 +199,7 @@ def configure(domain, folder, rpc, inputs):
     app = copy.deepcopy(source)
     cw = app["cw"]
     if domain != "model":
+        cw.pop("model-pools", None)
         cw.setdefault("inference", {})["backends"] = []
         app["CW_CHAT_KEY"] = app["CW_EMBED_KEY"] = ""
     if domain in {"iam", "model", "knowledge"}:

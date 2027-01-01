@@ -19,7 +19,7 @@ public class ResourcesEndpoint {
 
     private static Class<?> allowed(String domain, Kind kind, boolean write) {
         boolean valid = switch (domain) {
-            case "model" -> kind == Kind.MODEL || kind == Kind.POLICY;
+            case "model" -> kind == Kind.MODEL || kind == Kind.POLICY || kind == Kind.MODEL_POOL;
             case "knowledge" -> kind == Kind.RETRIEVAL;
             case "runtime" -> kind == Kind.MEMORY || kind == Kind.GUARD
                     || !write && (kind == Kind.POLICY || kind == Kind.SKILL || kind == Kind.QUOTA);
@@ -33,6 +33,7 @@ public class ResourcesEndpoint {
             case QUOTA -> io.cloudweave.governance.Quota.class;
             case POLICY -> io.cloudweave.resilience.ResiliencePolicy.class;
             case SKILL -> io.cloudweave.skill.SkillProfile.class;
+            case MODEL_POOL -> io.cloudweave.model.PoolRevision.class;
             case MODEL -> io.cloudweave.model.ModelProfile.class;
             case RETRIEVAL -> io.cloudweave.knowledge.RetrievalProfile.class;
             default -> throw Fault.forbidden();
@@ -63,7 +64,9 @@ public class ResourcesEndpoint {
 
             private <T> Registry.Item<T> persist(Mutation q, Class<T> type) {
                 var actor = q.caller().resolve(identities);
-                if (q.kind() == Kind.GUARD) actor.own();
+                if (q.kind() == Kind.GUARD || q.kind() == Kind.MODEL_POOL) actor.own();
+                if (q.kind() == Kind.MODEL_POOL && (!"project".equals(q.key()) || !q.change().enabled()))
+                    throw Fault.forbidden();
                 var change = new Registry.Change<>(q.change().expectedRevision(), q.change().enabled(),
                         mapper.convertValue(q.change().config(), type));
                 return registry.save(actor, q.kind(), q.key(), change, type);

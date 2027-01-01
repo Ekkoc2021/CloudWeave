@@ -545,6 +545,16 @@
 <section id="models" hidden>
 <div class="row"><h1>模型中心</h1><button id="newModel">＋ 新建模型</button></div>
 <p>每次保存都会创建独立版本。停用将阻止对该标识所有版本的新调用。探测会消耗少量模型额度。</p>
+<details class="panel" id="poolPanel"><summary>模型资源池 · 项目所有者</summary>
+<p>按真实账号共享额度。同组增加密钥不会提高厂商上限。仅显示部署方授权的配额组，保存后新请求读取新版本。</p>
+<button id="poolRead" type="button">读取最新版本</button> <output id="poolStatus"></output>
+<form id="poolEditor" hidden autocomplete="off">
+<div class="grid"><label>分配策略<select id="poolPolicy"><option value="LEAST_BUSY">最低使用率</option><option value="WEIGHTED">按权重随机</option><option value="PRIORITY">按权重主备</option></select></label>
+<div id="poolCaps"></div></div>
+<div id="poolRows"></div>
+<div class="row"><button id="poolNew" type="button">＋ 增加凭证</button><button type="submit">发布凭证版本</button></div>
+<p>密钥只写。留空沿用当前密钥，输入新值即可轮换。删除会从活动池移除，旧版密文按审计策略保留。</p>
+</form></details>
 <div class="layout"><aside class="panel"><h3>项目模型</h3><div class="resources" id="modelList"></div></aside>
 <form class="panel" id="modelForm">
 <div class="row"><h2 id="modelTitle">新建模型</h2><label><input type="checkbox" checked id="modelActive">启用</label></div>

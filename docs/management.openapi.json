@@ -12806,6 +12806,381 @@
         "x-handler": "ModelApi.list"
       }
     },
+    "/admin/models/capacity/pool": {
+      "get": {
+        "description": "项目所有者操作。仅返回脱敏快照，配置变更将覆盖当前项目活动版本。",
+        "operationId": "getModelCapacityPool",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "entries": {
+                      "items": {
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "group": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "weight": {
+                            "format": "int32",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "group",
+                          "weight",
+                          "enabled"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "groups": {
+                      "items": {
+                        "properties": {
+                          "concurrent": {
+                            "format": "int32",
+                            "type": "integer"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "leaseSeconds": {
+                            "format": "int32",
+                            "type": "integer"
+                          },
+                          "onlineReserve": {
+                            "format": "int32",
+                            "type": "integer"
+                          },
+                          "projectCap": {
+                            "format": "int32",
+                            "type": "integer"
+                          },
+                          "projects": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "provider": {
+                            "type": "string"
+                          },
+                          "rpm": {
+                            "format": "int32",
+                            "type": "integer"
+                          },
+                          "tpm": {
+                            "format": "int32",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "provider",
+                          "projects",
+                          "concurrent",
+                          "rpm",
+                          "tpm",
+                          "leaseSeconds",
+                          "projectCap",
+                          "onlineReserve"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "revision": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "strategy": {
+                      "enum": [
+                        "LEAST_BUSY",
+                        "WEIGHTED",
+                        "PRIORITY"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "revision",
+                    "strategy",
+                    "entries",
+                    "groups"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "502": {
+            "$ref": "#/components/responses/502"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "default": {
+            "$ref": "#/components/responses/default"
+          }
+        },
+        "security": [
+          {
+            "Project": []
+          }
+        ],
+        "summary": "读取模型凭证池",
+        "tags": [
+          "models"
+        ],
+        "x-handler": "ModelApi.providers"
+      },
+      "put": {
+        "description": "项目所有者操作。仅返回脱敏快照，配置变更将覆盖当前项目活动版本。",
+        "operationId": "putModelCapacityPool",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "entries": {
+                    "items": {
+                      "properties": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "group": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "secret": {
+                          "description": "新增或跨组轮换必填，留空保留原密钥",
+                          "maxLength": 2048,
+                          "type": "string",
+                          "writeOnly": true
+                        },
+                        "weight": {
+                          "format": "int32",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "group",
+                        "weight",
+                        "enabled"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 64,
+                    "type": "array"
+                  },
+                  "revision": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "strategy": {
+                    "enum": [
+                      "LEAST_BUSY",
+                      "WEIGHTED",
+                      "PRIORITY"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "revision",
+                  "strategy",
+                  "entries"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "entries": {
+                      "items": {
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "group": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "weight": {
+                            "format": "int32",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "group",
+                          "weight",
+                          "enabled"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "groups": {
+                      "items": {
+                        "properties": {
+                          "concurrent": {
+                            "format": "int32",
+                            "type": "integer"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "leaseSeconds": {
+                            "format": "int32",
+                            "type": "integer"
+                          },
+                          "onlineReserve": {
+                            "format": "int32",
+                            "type": "integer"
+                          },
+                          "projectCap": {
+                            "format": "int32",
+                            "type": "integer"
+                          },
+                          "projects": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          "provider": {
+                            "type": "string"
+                          },
+                          "rpm": {
+                            "format": "int32",
+                            "type": "integer"
+                          },
+                          "tpm": {
+                            "format": "int32",
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "provider",
+                          "projects",
+                          "concurrent",
+                          "rpm",
+                          "tpm",
+                          "leaseSeconds",
+                          "projectCap",
+                          "onlineReserve"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "revision": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "strategy": {
+                      "enum": [
+                        "LEAST_BUSY",
+                        "WEIGHTED",
+                        "PRIORITY"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "revision",
+                    "strategy",
+                    "entries",
+                    "groups"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "400": {
+            "$ref": "#/components/responses/400"
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "$ref": "#/components/responses/404"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "429": {
+            "$ref": "#/components/responses/429"
+          },
+          "502": {
+            "$ref": "#/components/responses/502"
+          },
+          "503": {
+            "$ref": "#/components/responses/503"
+          },
+          "default": {
+            "$ref": "#/components/responses/default"
+          }
+        },
+        "security": [
+          {
+            "Project": []
+          }
+        ],
+        "summary": "按版本发布模型凭证池",
+        "tags": [
+          "models"
+        ],
+        "x-handler": "ModelApi.providers"
+      }
+    },
     "/admin/models/providers": {
       "get": {
         "description": "查询可选别名、模型白名单与能力，凭据仍由部署方保管。",

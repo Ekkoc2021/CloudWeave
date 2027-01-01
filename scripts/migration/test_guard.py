@@ -54,7 +54,7 @@ class LegacyInventoryTest(unittest.TestCase):
         self.assertEqual(guard.read(guard.REPORT), report)
         parser = TableParser()
         parser.feed(report)
-        self.assertEqual(parser.counts, {"API": 218, "PAGE": 1, "TABLE": 82, "JOB": 26})
+        self.assertEqual(parser.counts, {"API": 220, "PAGE": 1, "TABLE": 82, "JOB": 26})
         self.assertEqual(sum(map(len, links.values())), 14)
         self.assertEqual(links["TABLE cw_invocation"], ["cw_release", "cw_run"])
         self.assertEqual(sum(row["data-risk"] == "待定" for row in parser.rows), 0)

@@ -35,7 +35,7 @@ public class Registry implements RegistryPort {
     }
 
     public <T> Item<T> head(String project, Kind kind, Class<T> type) {
-        if (kind != Kind.GUARD) throw Fault.forbidden();
+        if (kind != Kind.GUARD && kind != Kind.MODEL_POOL) throw Fault.forbidden();
         return db.query("""
                 select revision, enabled, v.config, v.created_at, v.created_by
                 from cw_resource join cw_resource_version v using(project,kind,resource_key,revision)
@@ -112,6 +112,12 @@ values(?,?,?,?,?::jsonb,?)
     }
 
     public <T> List<Item<T>> list(Actor a, Kind kind, Class<T> type) {
+        // The Model service also needs the active sealed pool for an ordinary inference caller.
+        // The RPC endpoint restricts this kind to Model. Never enumerate historical credentials.
+        if (kind == Kind.MODEL_POOL) {
+            var active = head(a.project(), kind, type);
+            return active == null ? List.of() : List.of(active);
+        }
         a.manage();
         return db.query(
                 SELECT + " order by v.resource_key,v.revision desc",

@@ -28,8 +28,8 @@ table,tbody,tr,td{display:block;width:100%}tr{padding:13px 0;border-top:1px soli
 </head><body><main>
 <header><a href="../dubbo-v1.html">← 回到微服务架构</a>
 <h1>CloudWeave 原有功能迁移清单</h1>
-<p>第 86 阶段 · 遗留源码基线 <strong>6825733</strong> · 总计 <strong>327 项</strong></p>
-<p>218 OpenAPI　·　1 页面　·　82 表　·　26 调度</p>
+<p>第 86 阶段 · 遗留源码基线 <strong>6825733</strong> · 总计 <strong>329 项</strong></p>
+<p>220 OpenAPI　·　1 页面　·　82 表　·　26 调度</p>
 <p>这张表回答“哪些行为要保留，由谁负责”。归属均为目标设计，尚未据此判定新服务实现、联调或上线通过。</p></header>
 <section>
 <h2>拆分时最容易漏掉的三条路径</h2>
@@ -38,7 +38,7 @@ table,tbody,tr,td{display:block;width:100%}tr{padding:13px 0;border-top:1px soli
 <article><b>审批与统一待办</b><p>V40 由工具、流程和 MCP 的触发器更新 IAM 待办。切换后要校验重复事件、乱序和撤权。搜索 <code>V40</code>。</p></article>
 <article><b>准入与计费</b><p>V18 同一张表记录请求与 Token。Runtime 与 Model 拆开后要分别核对扣减、过期和补偿。搜索 <code>quota_second</code>。</p></article>
 </div>
-<p>共 0 项待定、215 项需要跨域核对、112 项暂按单域迁移。跨域外键共 14 对，按源表与引用表去重。多服务标签意味着按资源类型拆分或逐服务复制职责，禁止多个服务共同写同一张业务表。</p>
+<p>共 0 项待定、215 项需要跨域核对、114 项暂按单域迁移。跨域外键共 14 对，按源表与引用表去重。多服务标签意味着按资源类型拆分或逐服务复制职责，禁止多个服务共同写同一张业务表。</p>
 </section>
 <details><summary>读法、检查范围与复查命令</summary>
 <p>API 按 HTTP 方法和完整路径核对。展开 OpenAPI 服务器前缀后，对照 Spring 映射。参数名不同的路径按形状匹配，表中同时保留双方原名。页面转发单独统计。</p>
@@ -51,10 +51,10 @@ table,tbody,tr,td{display:block;width:100%}tr{padding:13px 0;border-top:1px soli
 <form class="filters">
 <label>关键词<input type="search" name="q" placeholder="路径、表名、Java 类、检查点"></label>
 <label>负责服务<select name="owner"><option value="">全部服务</option><option value="iam">cw-iam</option><option value="studio">cw-studio</option><option value="runtime">cw-runtime</option><option value="model">cw-model</option><option value="knowledge">cw-knowledge</option><option value="tool">cw-tool</option><option value="evaluation">cw-evaluation</option></select></label>
-<label>类型<select name="kind"><option value="">全部类型</option><option value="API">OpenAPI · 218</option><option value="PAGE">页面 · 1</option><option value="TABLE">表 · 82</option><option value="JOB">调度 · 26</option></select></label>
-<label>评审状态<select name="risk"><option value="">全部状态</option><option value="待定">待定 · 0</option><option value="跨域">跨域 · 215</option><option value="单域">单域 · 112</option></select></label>
+<label>类型<select name="kind"><option value="">全部类型</option><option value="API">OpenAPI · 220</option><option value="PAGE">页面 · 1</option><option value="TABLE">表 · 82</option><option value="JOB">调度 · 26</option></select></label>
+<label>评审状态<select name="risk"><option value="">全部状态</option><option value="待定">待定 · 0</option><option value="跨域">跨域 · 215</option><option value="单域">单域 · 114</option></select></label>
 <button type="reset">清除筛选</button></form>
-<output aria-live="polite">显示 327 项</output>
+<output aria-live="polite">显示 329 项</output>
 <noscript>当前浏览器未启用脚本，全部条目仍可通过浏览器搜索。</noscript>
 <table><thead><tr><th>类型</th><th>原入口 / 表 / 任务及来源</th><th>目标责任方</th><th>迁移检查点</th></tr></thead>
 <tbody><tr data-kind="API" data-owner="knowledge" data-risk="跨域"><td><b>OpenAPI</b></td><td><code>DELETE /admin/knowledge-bases/{kb}/documents/{key}</code>删除指定修订的文档<small>management.openapi.json · knowledge/DocumentApi.java</small></td><td><span>cw-knowledge</span></td><td><em>跨域</em>保持文档范围、修订与引用有效性，切片和向量索引一致</td></tr>
@@ -281,6 +281,7 @@ table,tbody,tr,td{display:block;width:100%}tr{padding:13px 0;border-top:1px soli
 <tr data-kind="API" data-owner="knowledge" data-risk="单域"><td><b>OpenAPI</b></td><td><code>GET /admin/heat</code>本项目文档热区策略<small>agent-runtime.openapi.json · knowledge/HeatApi.java</small></td><td><span>cw-knowledge</span></td><td><em>单域</em>热区查询复核授权，文档删除后清理热片段</td></tr>
 <tr data-kind="API" data-owner="knowledge" data-risk="单域"><td><b>OpenAPI</b></td><td><code>GET /admin/heat/{kb}</code>管理员读取有效热门片段<small>agent-runtime.openapi.json · knowledge/HeatApi.java</small></td><td><span>cw-knowledge</span></td><td><em>单域</em>热区查询复核授权，文档删除后清理热片段</td></tr>
 <tr data-kind="API" data-owner="model" data-risk="单域"><td><b>OpenAPI</b></td><td><code>GET /admin/models</code>列出模型档案<small>management.openapi.json · model/ModelApi.java</small></td><td><span>cw-model</span></td><td><em>单域</em>保留模型版本和密钥引用，探测结果不得包含密钥</td></tr>
+<tr data-kind="API" data-owner="model" data-risk="单域"><td><b>OpenAPI</b></td><td><code>GET /admin/models/capacity/pool</code>读取模型凭证池<small>management.openapi.json · model/PoolApi.java</small></td><td><span>cw-model</span></td><td><em>单域</em>所有者维护活动凭证，禁止向浏览器回传密钥和密文</td></tr>
 <tr data-kind="API" data-owner="model" data-risk="单域"><td><b>OpenAPI</b></td><td><code>GET /admin/models/providers</code>列出项目模型供应方<small>management.openapi.json · model/ModelApi.java</small></td><td><span>cw-model</span></td><td><em>单域</em>保留模型版本和密钥引用，探测结果不得包含密钥</td></tr>
 <tr data-kind="API" data-owner="iam" data-risk="单域"><td><b>OpenAPI</b></td><td><code>GET /identity/overview</code>读取控制台身份总览<small>management.openapi.json · identity/LoginApi.java</small></td><td><span>cw-iam</span></td><td><em>单域</em>保留现有登录凭据、项目范围和撤销语义</td></tr>
 <tr data-kind="API" data-owner="iam" data-risk="单域"><td><b>OpenAPI</b></td><td><code>GET /identity/scim/v2/Users</code>列出托管目录用户<small>management.openapi.json · identity/ScimApi.java</small></td><td><span>cw-iam</span></td><td><em>单域</em>保留现有登录凭据、项目范围和撤销语义</td></tr>
@@ -332,6 +333,7 @@ table,tbody,tr,td{display:block;width:100%}tr{padding:13px 0;border-top:1px soli
 <tr data-kind="API" data-owner="iam" data-risk="单域"><td><b>OpenAPI</b></td><td><code>POST /v1/console/logout</code>退出当前项目会话<small>management.openapi.json · identity/LoginApi.java</small></td><td><span>cw-iam</span></td><td><em>单域</em>保留现有登录凭据、项目范围和撤销语义</td></tr>
 <tr data-kind="API" data-owner="studio" data-risk="单域"><td><b>OpenAPI</b></td><td><code>PUT /admin/agents/{key}</code>保存应用草稿<small>management.openapi.json · catalog/CatalogApi.java</small></td><td><span>cw-studio</span></td><td><em>单域</em>草稿版本冲突和成员可见范围保持原行为</td></tr>
 <tr data-kind="API" data-owner="knowledge" data-risk="单域"><td><b>OpenAPI</b></td><td><code>PUT /admin/heat/{kb}</code>修改热区策略，停用即清除统计和节选<small>agent-runtime.openapi.json · knowledge/HeatApi.java</small></td><td><span>cw-knowledge</span></td><td><em>单域</em>热区查询复核授权，文档删除后清理热片段</td></tr>
+<tr data-kind="API" data-owner="model" data-risk="单域"><td><b>OpenAPI</b></td><td><code>PUT /admin/models/capacity/pool</code>按版本发布模型凭证池<small>management.openapi.json · model/PoolApi.java</small></td><td><span>cw-model</span></td><td><em>单域</em>所有者维护活动凭证，禁止向浏览器回传密钥和密文</td></tr>
 <tr data-kind="API" data-owner="model" data-risk="单域"><td><b>OpenAPI</b></td><td><code>PUT /admin/models/{key}</code>保存模型档案<small>management.openapi.json · model/ModelApi.java</small></td><td><span>cw-model</span></td><td><em>单域</em>保留模型版本和密钥引用，探测结果不得包含密钥</td></tr>
 <tr data-kind="TABLE" data-owner="iam" data-risk="单域"><td><b>表</b></td><td><code>TABLE cw_account</code><small>V35__console_login.sql</small></td><td><span>cw-iam</span></td><td><em>单域</em>校验旧记录、主键与约束，按权威写入方迁移</td></tr>
 <tr data-kind="TABLE" data-owner="model" data-risk="单域"><td><b>表</b></td><td><code>TABLE cw_breaker</code><small>V5__resilience.sql</small></td><td><span>cw-model</span></td><td><em>单域</em>校验旧记录、主键与约束，按权威写入方迁移</td></tr>
