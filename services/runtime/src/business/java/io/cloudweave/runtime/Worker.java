@@ -14,6 +14,11 @@ import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.event.ContextClosedEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -37,6 +42,8 @@ public class Worker {
     private final boolean enabled;
     private final boolean metrics;
     private final boolean immediate;
+    private final int prepareSeconds;
+    private final int drainSeconds;
     private final io.cloudweave.production.Drain drain;
     private final io.cloudweave.governance.ProjectRulesPort rules;
 
@@ -52,9 +59,17 @@ public class Worker {
             @Value("${cw.workers:6}") int workers,
             @Value("${cw.assessment-workers:0}") int assessmentWorkers,
             @Value("${cw.worker-claims:2}") int claims,
+            @Value("${cw.worker-prepare-seconds:15}") int prepareSeconds,
+            @Value("${cw.worker-drain-seconds:15}") int drainSeconds,
             @Value("${cw.worker-wake:true}") boolean immediate,
             @Value("${cw.worker-enabled:true}") boolean enabled,
             @Value("${cw.worker-metrics:true}") boolean metrics) {
+        if (prepareSeconds < 1 || prepareSeconds > 120)
+            throw new IllegalArgumentException("Require 1 <= cw.worker-prepare-seconds <= 120");
+        if (drainSeconds < 1 || drainSeconds > 300)
+            throw new IllegalArgumentException("Require 1 <= cw.worker-drain-seconds <= 300");
+        this.prepareSeconds = prepareSeconds;
+        this.drainSeconds = drainSeconds;
         this.metrics = metrics;
         this.runner = runner;
         this.judge = judge;
@@ -141,12 +156,12 @@ public class Worker {
     private void consume(Slots slot, boolean fill) {
         boolean admitted = false;
         try {
-            Optional<Run.Task> task;
+            Optional<RunStore.Preparation> task;
             try {
                 if (stopping()) return;
                 admitted = drain.acquire();
                 if (!admitted) return;
-                task = store.claim(slot.lane());
+                task = store.prepare(slot.lane(), prepareSeconds);
             } finally {
                 slot.claims().release();
             }
@@ -176,10 +191,11 @@ public class Worker {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private ObservationRegistry observations = ObservationRegistry.NOOP;
 
-    private void execute(Run.Task task) {
+    private void execute(RunStore.Preparation lease) {
+        var task = lease.task();
         var run = task.run();
         UUID id = run.runId();
-        threads.put(id, Thread.currentThread());
+        boolean started = false;
         boolean reserved = false;
         Observation observation = Observation.createNotStarted("cw.worker.run", observations)
                 .highCardinalityKeyValue("cw.run.id", id.toString());
@@ -191,8 +207,16 @@ public class Worker {
                             : boundary.resolve(task);
             var spec = (boundary == null ? catalog.version(actor, run.agentKey(), run.releaseId())
                     : boundary.release(actor, run)).spec();
+            var quota = rules.current(actor.project()).config();
+            // Before this fence a replacement may repeat only read-only preparation.
+            // TCC, inference, tool calls and event writes all follow the winning commit.
+            if (Thread.currentThread().isInterrupted() || !store.start(lease)) return;
+            started = true;
+            threads.put(id, Thread.currentThread());
+            task = lease.running();
             var e = new Execution(task, actor, spec, (k, p) -> store.emit(id, k, p));
-            e.configure(rules.current(actor.project()).config());
+            e.configure(quota);
+            e.checkActive();
             if (boundary != null) {
                 boundary.acquire(e);
                 reserved = true;
@@ -205,10 +229,11 @@ public class Worker {
             }
             access.fresh(actor);
             if (boundary == null) catalog.version(actor, run.agentKey(), run.releaseId());
-            else boundary.release(actor, run);
+            else boundary.release(actor, task.run());
             store.complete(id, e.answer, e.citations, task.assessment() ? null : e.learningPath());
         } catch (Exception ex) {
-            Thread.interrupted();
+            boolean interrupted = Thread.interrupted();
+            if (!started && stopping() && (interrupted || ex instanceof InterruptedException)) return;
             Fault fault = new Fault(502, "EXECUTION_FAILED", "模型或工具调用失败，请查看运行记录");
             for (Throwable cause = ex; cause != null; cause = cause.getCause()) {
                 if (cause instanceof Fault known) {
@@ -224,7 +249,8 @@ public class Worker {
                     error.traceId(),
                     error.code(),
                     ex.getClass().getSimpleName());
-            store.fail(id, error);
+            if (started) store.fail(id, error);
+            else store.failPreparation(lease, error);
         } finally {
             if (reserved) {
                 try {
@@ -233,7 +259,7 @@ public class Worker {
                     log.warn("run={} reservation release deferred to reconciliation", id);
                 }
             }
-            threads.remove(id);
+            if (started) threads.remove(id, Thread.currentThread());
             observation.stop();
         }
     }
@@ -262,9 +288,31 @@ public class Worker {
         return pool.isShutdown();
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ApplicationContext application;
+
+    // Drain while the RPC clients and connection pool are still available. A child
+    // (for example a management context) closing must not stop this application.
+    @EventListener
+    @Order(Ordered.HIGHEST_PRECEDENCE)
+    void closing(ContextClosedEvent event) {
+        if (event.getApplicationContext() != application) return;
+        try {
+            stop();
+        } catch (InterruptedException interrupted) {
+            pool.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
+    }
+
     @PreDestroy
     void stop() throws InterruptedException {
+        if (stopping()) return;
         pool.shutdown();
-        if (!pool.awaitTermination(15, TimeUnit.SECONDS)) pool.shutdownNow();
+        if (!pool.awaitTermination(drainSeconds, TimeUnit.SECONDS)) {
+            pool.shutdownNow();
+            if (!pool.awaitTermination(1, TimeUnit.SECONDS))
+                log.warn("Worker drain deadline reached activeRuns={}", threads.size());
+        }
     }
 }

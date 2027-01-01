@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.*;
+import java.time.Instant;
 import java.util.*;
 
 @Service
@@ -502,36 +503,76 @@ and case when flow_id is null then true else cw_flow_visible(flow_id) end
 
     @Transactional
     public Optional<Run.Task> claim(io.cloudweave.cluster.NodeRoles.Lane lane) {
+        // Compatibility path for direct consumers. One outer transaction owns both steps.
+        return prepare(lane, 15).filter(this::start).map(Preparation::running);
+    }
+
+    /**
+     * While queued, progress_at is the database-clock expiry of a read-only preparation.
+     * Successive leases have strictly increasing timestamps. Starting a run resets the
+     * column to its ordinary last-progress meaning. Never reclaim a running job here.
+     */
+    public record Preparation(Run.Task task, Instant until) {
+        Run.Task running() {
+            var run = task.run();
+            var live = new Run(run.runId(), run.conversationId(), run.agentKey(), run.releaseId(),
+                    "running", run.createdAt(), run.answer(), run.citations(), run.error());
+            return new Run.Task(live, task.project(), task.client(), task.user(), task.input(),
+                    task.due(), task.authUntil(), task.purpose());
+        }
+    }
+
+    @Transactional
+    public Optional<Preparation> prepare(io.cloudweave.cluster.NodeRoles.Lane lane, int seconds) {
+        if (seconds < 1 || seconds > 120)
+            throw new IllegalArgumentException("Require 1 <= cw.worker-prepare-seconds <= 120");
         String predicate = switch (lane) {
             case ALL -> "";
             case ONLINE -> "and not assessment";
             case ASSESSMENT -> "and assessment";
         };
-        var next =
-                db
-                        .query(
-                                """
-update cw_run set status='running',assessment_claimed=assessment,progress_at=clock_timestamp(),started_at=clock_timestamp() where id=(
-   select id from cw_run where status='queued' and due_at>clock_timestamp() and (flow_id is null or cw_flow_active(flow_id))
-   %s order by created_at for update skip locked limit 1
-) returning *
-""".formatted(predicate),
-                                (rs, n) ->
-                                        new Run.Task(
-                                                map(rs, n),
-                                                rs.getString("project"),
-                                                rs.getString("client"),
-                                                rs.getString("actor"),
-                                                json.read(rs.getString("request"), Run.Input.class),
-                                                rs.getTimestamp("due_at").toInstant(),
-                                                rs.getTimestamp("auth_until") == null
-                                                        ? null
-                                                        : rs.getTimestamp("auth_until").toInstant(),
-                                                Run.Purpose.resolve(rs.getString("idem_key"))))
-                        .stream()
-                        .findFirst();
-        next.ifPresent(task -> append(task.run().runId(), "run.started", Map.of()));
-        return next;
+        return db.query("""
+                update cw_run set progress_at=clock_timestamp()+? * interval '1 second' where id=(
+                   select id from cw_run where status='queued' and due_at>clock_timestamp()
+                     and (progress_at is null or progress_at<=clock_timestamp())
+                     and (flow_id is null or cw_flow_active(flow_id))
+                     %s order by created_at for update skip locked limit 1
+                ) returning *
+                """.formatted(predicate), (rs, n) -> {
+                    var auth = rs.getTimestamp("auth_until");
+                    var task = new Run.Task(map(rs, n), rs.getString("project"), rs.getString("client"),
+                            rs.getString("actor"), json.read(rs.getString("request"), Run.Input.class),
+                            rs.getTimestamp("due_at").toInstant(), auth == null ? null : auth.toInstant(),
+                            Run.Purpose.resolve(rs.getString("idem_key")));
+                    return new Preparation(task, rs.getTimestamp("progress_at").toInstant());
+                }, seconds).stream().findFirst();
+    }
+
+    private static final String PREPARED = """
+            where id=? and status='queued' and progress_at=? and progress_at>clock_timestamp()
+              and due_at>clock_timestamp() and (flow_id is null or cw_flow_active(flow_id))
+            """;
+
+    /** The unique queued-to-running transition and its first event share a transaction. */
+    @Transactional
+    public boolean start(Preparation lease) {
+        var id = lease.task().run().runId();
+        int count = db.update("""
+                update cw_run set status='running',assessment_claimed=assessment,
+                    progress_at=clock_timestamp(),started_at=clock_timestamp()
+                """ + PREPARED, id, Timestamp.from(lease.until()));
+        if (count == 0) return false;
+        append(id, "run.started", Map.of());
+        return true;
+    }
+
+    /** A delayed identity or configuration failure must not terminate a replacement worker. */
+    @Transactional
+    public void failPreparation(Preparation lease, Fault.Problem problem) {
+        var id = lease.task().run().runId();
+        var locked = db.queryForList("select id from cw_run " + PREPARED + " for update",
+                UUID.class, id, Timestamp.from(lease.until()));
+        if (!locked.isEmpty()) fail(id, problem);
     }
 
     /** Tool resolves the committed request instead of trusting caller-supplied arguments or URLs. */
@@ -643,7 +684,7 @@ where id=? and status='running' and (flow_id is null or cw_flow_active(flow_id))
         var late =
                 db.query(
                         """
-select due_at<=clock_timestamp(), idle_seconds>0 and progress_at+idle_seconds*interval '1 second'<=clock_timestamp() from cw_run
+select due_at<=clock_timestamp(), status='running' and idle_seconds>0 and progress_at+idle_seconds*interval '1 second'<=clock_timestamp() from cw_run
  where id=? and status in ('running','queued') for update
 """,
                         (r, i) -> new boolean[] {r.getBoolean(1), r.getBoolean(2)},

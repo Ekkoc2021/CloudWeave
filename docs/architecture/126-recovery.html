@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同一张工单，谁有资格继续执行 · CloudWeave 126</title>
+<style>
+:root{--ink:#122d45;--muted:#455e72;--sea:#066960;--line:#d3e2e6;--blue:#1557a0}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f1f5f7;font:16px/1.78 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1080px,96%);margin:24px auto}header,section{padding:clamp(16px,3.5vw,36px);border-radius:18px;margin:15px 0;border:1px solid var(--line);background:white}
+header{background:linear-gradient(115deg,#0c2945,#116367);color:white}header p{color:#e0f4fc}header small{letter-spacing:2px;font-weight:bold;color:#95edd5}
+h1,h2,h3{margin:0 0 .55em;line-height:1.4}h1{font-size:clamp(25px,4.5vw,38px);margin-top:10px}h2{font-size:23px}p{margin:8px 0 14px}a{color:var(--blue)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:24px 0}
+.flow>div{position:relative;padding:15px;background:#ecf9f5;border:1px solid #bfdfd5;border-radius:14px}
+.flow>div:nth-child(even){background:#eff5ff;border-color:#cbdbee}.flow>div:not(:last-child)::after{content:"→";position:absolute;right:-21px;top:33%;color:var(--blue);font-weight:bold}
+b{color:var(--sea)}.flow b,.flow small{display:block}.flow small{color:var(--muted);margin-top:7px}
+aside{border-left:4px solid #079782;padding:14px 18px;background:#eef9f7;border-radius:0 10px 10px 0;margin:14px 0}
+.warn{background:#fff7e3;border-color:#bf7400}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px;min-width:620px}th,td{text-align:left;padding:12px;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#f0f6fa}
+code,pre{font:14px/1.7 Consolas,monospace}code{background:#eaf1f6;padding:2px 4px;border-radius:5px;overflow-wrap:anywhere}pre{overflow:auto;background:#122e45;color:#effaff;padding:15px;border-radius:12px}
+details{padding:14px;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:#104974;font-weight:bold}nav{display:flex;gap:18px;flex-wrap:wrap;padding:14px}
+@media(max-width:780px){.flow{grid-template-columns:1fr}.flow>div:not(:last-child)::after{content:"↓";left:50%;top:100%}main{margin:8px auto}}
+@media print{body{background:white}header{color:var(--ink);background:white}header p,header small{color:var(--ink)}details,table{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header><small>CLOUDWEAVE / RUNTIME / 126</small><h1>同一张工单，谁有资格继续执行</h1><p>假设 A 刚领到专线报障任务，读取身份时失联。B 可以接手吗？如果 A 又恢复了，谁能向工单系统提交变更？本课用两次短事务确定这一条界线。</p></header>
+<nav><a href="119-independence.html">七个服务如何协作</a><a href="#lab">动手复验</a><a href="#talk">面试追问</a></nav>
+
+<section>
+<h2>01　先看业务后果</h2>
+<p>旧实现将任务取出后立即写入 <code>running</code>。若进程在校验身份、读取发布版本时失联，其他节点无法判断是否已经调用过外部工具，只能等任务超时。现在把这几项可重做的读取放到准备期，确认唯一执行者后才允许模型计费、TCC 资源预留和业务工具执行。</p>
+<div class="flow" aria-label="从排队、准备、授权执行到终态">
+<div><b>排队</b><small>queued，尚无领取租约。HTTP 已提交，后续可由任意合规节点领取</small></div>
+<div><b>准备</b><small>仍为 queued。记录数据库时钟的到期点，读取身份、版本与项目规则</small></div>
+<div><b>取得执行权</b><small>只有当前有效持有者可改为 running，同一事务追加 run.started</small></div>
+<div><b>执行与收尾</b><small>模型、工具、计费及终态。已有输出时禁止整轮自动重播</small></div>
+</div>
+<aside>租约是有期限的临时资格。准备阶段丢失资格可重新领取。进入执行后，谁都不能凭准备租约重做。哪怕还没看到回答，也可能已经提交了外部工单。</aside>
+</section>
+<section>
+<h2>02　两台实例同时运行会发生什么</h2>
+<div class="scroll"><table><thead><tr><th>示例时刻</th><th>实例 A</th><th>实例 B</th><th>Online 中的状态</th></tr></thead><tbody>
+<tr><td>0 秒</td><td>取得 15 秒准备租约，读取身份时卡住</td><td>看到租约有效，跳过</td><td>queued，到期点为第 15 秒</td></tr>
+<tr><td>16 秒</td><td>仍在等待</td><td>领取过期任务，重新校验</td><td>queued，到期点为第 31 秒</td></tr>
+<tr><td>17 秒</td><td>回来了，带旧到期点写入，影响行数为 0</td><td>带新到期点修改成功，获得执行权</td><td>running，只有一条开始事件</td></tr>
+<tr><td>18 秒</td><td>即使返回拒绝结果，也不能覆盖 B</td><td>申请资源，再进入图执行</td><td>running，超时才按既有规则终止</td></tr>
+</tbody></table></div>
+<p>这是用于说明顺序的时间线。看 <a href="../../services/runtime/src/business/java/io/cloudweave/runtime/RunStore.java">RunStore</a> 的 <code>prepare</code>、<code>start</code> 和 <code>failPreparation</code>。第一步用行锁与 <code>SKIP LOCKED</code> 跳过其他节点正在修改的记录。远程读取期间不持有行锁。第二步提交时同时核对任务号、状态、到期点、有效期限和父工作流。</p>
+<pre>准备期（可重做）   身份 → 固定的发布版本 → 项目规则
+                     ↓
+提交条件             queued 且到期点匹配，租约与任务未过期，父流程有效
+                     ↓
+执行期（禁止重领）  预留 → 模型或工具 → 事件与终态 → 释放资源</pre>
+<aside class="warn"><b>数据库字段约定</b>　排队时 <code>progress_at</code> 原本为空，现在可写入准备租约到期时间。只有旧时间已过才允许覆盖，新值取数据库当前时间加正租期。进入 running 后立即重置为实际进展时间。空闲超时只计算运行中的任务。旧的统计如按创建至开始计算排队时间，现在会包含预检耗时。无需增加表、列或跨域授权。</aside>
+</section>
+<section>
+<h2>03　发布与故障排查</h2>
+<ol>
+<li>将 <code>cw.worker-prepare-seconds</code> 设为能覆盖身份、版本和项目规则读取的正常耗时。默认 15 秒，可选 1 至 120。应同时给业务总超时预留执行、故障发现和接管时间。总超时比租期短时，准备期宕机可能直接超时。</li>
+<li>滚动更新前先确认其他 Runtime 的队列分区可接手。按实例标识通过现有运维接口排空，观察活动任务数。收到该应用上下文的关闭事件后 <a href="../../services/runtime/src/business/java/io/cloudweave/runtime/Worker.java">Worker</a> 停止补领，最多等待 <code>cw.worker-drain-seconds</code>，默认 15 秒，可配 1 至 300。然后请求中断，再等 1 秒。不能保证远程工具响应中断。</li>
+<li>如准备期超时频繁，先定位上游身份和发布版本读取耗时。若已经出现 <code>run.started</code>，先查该 runId 的外部工具回执和计费账本。超时任务由现有回收任务收尾，已确认的预留资源继续沿用原有对账机制。</li>
+<li>回滚时先排空再替换旧程序。旧节点不认识准备租约，混合版本可能重复读取权限。新程序的启动条件仍会拦住已被旧程序标为运行中的任务。建议同批升级所有 Runtime。</li>
+</ol>
+<p>下面的查询只读本域状态，不读取工单内容。使用有权限的 Online 只读账户并将会话搜索路径设为 Runtime 所在 schema。</p>
+<pre>select status, count(*) as tasks,
+       count(*) filter (where status='queued' and progress_at &gt; clock_timestamp()) as preparing,
+       count(*) filter (where status='queued' and progress_at &lt;= clock_timestamp()) as expired_prepares
+from cw_run
+where status in ('queued','running') and due_at &gt; clock_timestamp()
+group by status</pre>
+</section>
+<section id="lab">
+<h2>04　复验与审查依据</h2>
+<p>按<a href="125-execution.html#lab">第 125 阶段的临时库说明</a>提供本机测试端口与口令。测试夹具只触及随机 schema 的两张表和一项流程状态替身。真实 Spring 事务代理、JDBC 和 PostgreSQL，身份、图执行和版本读取使用测试替身。</p>
+<pre>mvn -B -pl services/runtime -am test "-Dtest=Worker*Test" "-Dsurefire.failIfNoSpecifiedTests=false"</pre>
+<div class="scroll"><table><thead><tr><th>场景</th><th>应观察到什么</th></tr></thead><tbody>
+<tr><td>两条领取路径抢一行</td><td>Graph 只被调用一次且事件顺序完整。原 <code>claim</code> 保留分区与运行状态契约。</td></tr>
+<tr><td>数据库时钟自然过期</td><td>旧租约不能启动。新租约能启动一次，晚到的失败也不能覆盖。</td></tr>
+<tr><td>暂停身份读取，手动模拟到期，恢复旧 Worker</td><td>替代执行者已完成，旧线程不再运行图。数据库只有一次开始和一次完成。</td></tr>
+<tr><td>破坏开始事件插入</td><td>故意施加检查约束，启动事务回滚，状态仍为 queued，序列号保持 0。解除约束后同一有效租约可启动。</td></tr>
+<tr><td>取消、截止、父流程失效、权限拒绝</td><td>前三项均拒绝旧请求启动。有效持有者遇到拒绝时直接追加一次失败，不生成开始事件。</td></tr>
+<tr><td>关闭子上下文、关闭主上下文</td><td>前者继续运行，后者停止领取。错误租期或排空配置拒绝初始化。</td></tr>
+</tbody></table></div>
+<p>本机 JDK 21.0.8 与 PostgreSQL 16.16 阶段快照共 18 项，全部通过，0 跳过。含 9 个真实数据库用例、6 个调度与关停用例、3 个槽位用例。两份 Worker 对象共享数据库，未借此声称完成网络分区、多机容灾或容量验收。</p>
+</section>
+<section id="talk"><h2>05　面试容易说过头的三个地方</h2>
+<details><summary>为什么不把锁一直拿到工单提交完成？</summary><p>外部调用慢时会耗尽连接池，锁也无法回滚已发生的外部写操作。分成短事务后，只有持有有效准备凭据的线程可提交启动。</p></details>
+<details><summary>为什么取数据库时间？</summary><p>让所有实例在同一权威时钟下判断是否过期，减少 JVM 时钟偏差。系统依赖数据库时间正常推进，必须监控时钟异常。</p></details>
+<details><summary>这可以称为端到端恰好一次吗？</summary><p>证据支持同一行从 queued 进入 running 的事务只成功一次。若在外部工单提交后、本地回执落库前断电，仍须按业务幂等键核对第三方、补偿或人工确认。自动重放可能重复派单。</p></details>
+</section>
+</main></body></html>

@@ -9,7 +9,10 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.mock.env.MockEnvironment;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Instant;
 import java.util.List;
@@ -40,7 +43,7 @@ class WorkerDispatchTest {
         when(drain.accepting()).thenReturn(true);
         when(drain.acquire()).thenReturn(true);
         worker = new Worker(nodes, null, null, identities, store, drain, null, null,
-                workers, reserved, 1, true, true, true);
+                workers, reserved, 1, 15, 15, true, true, true);
         worker.bind(meters);
     }
 
@@ -58,20 +61,43 @@ class WorkerDispatchTest {
         assertThrows(IllegalArgumentException.class, () -> Worker.partition(Lane.ALL, 8, 0, 129));
     }
 
+    @Test void onlyOwningContextCloseStopsDispatch() {
+        start(Lane.ALL, 1, 0);
+        var own = mock(ApplicationContext.class);
+        ReflectionTestUtils.setField(worker, "application", own);
+        worker.closing(new ContextClosedEvent(mock(ApplicationContext.class)));
+        assertFalse(worker.stopping());
+        worker.closing(new ContextClosedEvent(own));
+        assertTrue(worker.stopping());
+        worker.poll();
+        worker.wake();
+        verifyNoInteractions(store);
+    }
+
+    @Test void invalidLeaseAndDrainSettingsFailAtConstruction() {
+        var nodes = new NodeRoles(new MockEnvironment().withProperty("cw.node.roles", "run"));
+        assertThrows(IllegalArgumentException.class, () ->
+                new Worker(nodes, null, null, identities, store, drain, null, null,
+                        1, 0, 1, 0, 15, true, true, true));
+        assertThrows(IllegalArgumentException.class, () ->
+                new Worker(nodes, null, null, identities, store, drain, null, null,
+                        1, 0, 1, 15, 301, true, true, true));
+    }
+
     @Test void blockedOnlineClaimDoesNotHoldTheSchedulerOrAssessmentLane() throws Exception {
         start(Lane.ALL, 4, 1);
         var online = new CountDownLatch(1);
         var assessment = new CountDownLatch(1);
         var ref = new AtomicReference<Thread>();
         var attempts = new AtomicInteger();
-        when(store.claim(Lane.ONLINE)).thenAnswer(call -> {
+        when(store.prepare(Lane.ONLINE, 15)).thenAnswer(call -> {
             attempts.incrementAndGet();
             ref.set(Thread.currentThread());
             online.countDown();
             unblock.await();
             return Optional.empty();
         });
-        when(store.claim(Lane.ASSESSMENT)).thenAnswer(call -> {
+        when(store.prepare(Lane.ASSESSMENT, 15)).thenAnswer(call -> {
             assessment.countDown();
             return Optional.empty();
         });
@@ -83,7 +109,7 @@ class WorkerDispatchTest {
         worker.wake();
         assertEquals(1, attempts.get());
         unblock.countDown();
-        verify(store, timeout(3000).times(2)).claim(Lane.ONLINE);
+        verify(store, timeout(3000).times(2)).prepare(Lane.ONLINE, 15);
         worker.stop();
         verify(drain, times(3)).release();
     }
@@ -95,13 +121,13 @@ class WorkerDispatchTest {
         var claimant = new AtomicReference<Thread>();
         var resolver = new AtomicReference<Thread>();
         var run = new Run(UUID.randomUUID(), UUID.randomUUID(), "assistant", UUID.randomUUID(),
-                "running", Instant.now(), null, List.of(), null);
+                "queued", Instant.now(), null, List.of(), null);
         var task = new Run.Task(run, "project", "client", "user", null, Instant.now().plusSeconds(30), null);
-        when(store.claim(Lane.ALL)).thenAnswer(call -> {
+        when(store.prepare(Lane.ALL, 15)).thenAnswer(call -> {
             claimant.set(Thread.currentThread());
             entered.countDown();
             unblock.await();
-            return Optional.of(task);
+            return Optional.of(new RunStore.Preparation(task, Instant.now().plusSeconds(15)));
         });
         when(identities.resolve("project", "client", "user", null)).thenAnswer(call -> {
             resolver.set(Thread.currentThread());
@@ -127,15 +153,17 @@ class WorkerDispatchTest {
         assertSame(claimant.get(), resolver.get());
         worker.poll();
         worker.wake();
-        verify(store).claim(Lane.ALL);
-        verify(store).fail(eq(run.runId()), argThat(problem -> "ACCESS_DENIED".equals(problem.code())));
+        verify(store).prepare(Lane.ALL, 15);
+        verify(store).failPreparation(argThat(lease -> lease.task().run().runId().equals(run.runId())),
+                argThat(problem -> "ACCESS_DENIED".equals(problem.code())));
+        verify(store, never()).start(any());
         verify(drain).release();
     }
 
     @Test void failureAndRejectedDrainReturnBothPermits() {
         start(Lane.ASSESSMENT, 1, 0);
         when(drain.acquire()).thenReturn(false, true);
-        when(store.claim(Lane.ASSESSMENT)).thenThrow(new IllegalStateException()).thenReturn(Optional.empty());
+        when(store.prepare(Lane.ASSESSMENT, 15)).thenThrow(new IllegalStateException()).thenReturn(Optional.empty());
         worker.wake();
         verifyNoInteractions(store);
         worker.poll();
@@ -147,7 +175,7 @@ class WorkerDispatchTest {
         worker.poll();
         await().untilAsserted(() -> verify(drain, times(2)).release());
         awaitFree();
-        verify(store, times(2)).claim(Lane.ASSESSMENT);
+        verify(store, times(2)).prepare(Lane.ASSESSMENT, 15);
     }
 
     private void awaitFree() {
