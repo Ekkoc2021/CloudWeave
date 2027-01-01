@@ -67,7 +67,7 @@ try {
 <pre>New-Item -ItemType File -Path "$turn.stop"
 # 主终端退出并生成报告后再读取
 (Get-Content "$turn.rpc.json" -Raw | ConvertFrom-Json).instanceRpc</pre>
-<p>整轮退出后查看 <code>completedRpc</code> 的原七域计数和 <code>instanceRpc</code> 的实例计数。后者按接收者区分 model 与 model-2，仅成功动作计数，不能从一次总数推断切换时间。结合操作时间和运行号追踪核验。下次启动换一个新前缀，旧文件和已退役进程不会自动恢复。</p></section>
+<p>整轮退出后查看 <code>completedRpc</code> 的原七域计数和 <code>instanceRpc</code> 的实例计数。后者按接收者区分 model 与 model-2，按 RPC 完成记录计数，其中也有返回业务错误的调用。不能从一次总数推断切换时间或业务成功率。结合操作时间和运行号追踪核验。下次启动换一个新前缀，旧文件和已退役进程不会自动恢复。</p></section>
 <aside><b>审查边界</b>　这里验证本机多进程故障隔离，故障域仍共享一台电脑。仅 Runtime、Model 支持该开关。一个副本退出后不会自动拉起，其他单点域退出或整组持续不可用会让本地监督器停止此轮。初次就绪核对 Nacos 注册，运行中 HTTP 侧按就绪信号摘流，Dubbo 后续收敛取决于注册中心与客户端。网关保留 <code>proxy_next_upstream off</code>，故障切换窗口内单次请求可能失败，尤其不可承诺正在输出的 SSE 无缝迁移。</aside>
 <section><h2>05　可以单独复现的验证</h2>
 <pre>python -B -m unittest discover -s deploy/domains/local

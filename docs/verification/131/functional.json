@@ -1,0 +1,236 @@
+{
+  "scope": "Same-host Windows loopback, JDK 21, seven domains, nine JVMs. Synthetic identities, tools and inference. No load test.",
+  "source": "f4399c4",
+  "build": {
+    "sevenServices": {
+      "registered": 123,
+      "executed": 106,
+      "skipped": 17,
+      "failures": 0,
+      "errors": 0
+    },
+    "legacyServer": {
+      "registered": 682,
+      "executed": 620,
+      "skipped": 62,
+      "failures": 0,
+      "errors": 0
+    }
+  },
+  "python": {
+    "localtests": 31,
+    "migration": 29,
+    "acceptance": 8
+  },
+  "ownership": {
+    "httpRoutes": 220,
+    "tables": 82,
+    "jars": 7,
+    "sharedImplementations": 0,
+    "foreignTableSourceFiles": 0,
+    "foreignTableGrants": 0
+  },
+  "checks": {
+    "bothRounds": {
+      "poolBeforeAndAfterRetirements": [
+        "owner access, member read/write denied, foreign project isolation",
+        "masked snapshot and stale version rejected",
+        "bad key isolated, next run completed, SSE replay, idempotency 4",
+        "rotated credential, disabled pool rejected, zero unissued usage",
+        "re-enabled credential without resending key",
+        "upstream 503, shared cooldown skipped without charge, policy fallback OK",
+        "original empty active pool restored"
+      ],
+      "browser": [
+        "browser login, ownership, create, masked refresh, weighted policy, retirement and restore"
+      ],
+      "runtime": [
+        "direct operator ACL, instance fence, readiness, runs + invoke, result, peer and replay"
+      ],
+      "archive": [
+        "snapshot=1 pointers=2 bodies=2 pending=0",
+        "snapshot=1 pointers=0 bodies=0 pending=0",
+        "archived SSE ordering and owner isolation"
+      ],
+      "tccPairedTerminal": [
+        "RELEASED",
+        "CANCELLED",
+        "RELEASED"
+      ],
+      "standbyActiveWorkersAtDrain": 0
+    },
+    "additionalFirstRound": {
+      "approval": [
+        "atomic rollback, DENY, DUAL, independent reviewers, changed object rejected, 5 retries -> 1 MCP",
+        "AUTO, SINGLE and DUAL dispatched once each"
+      ],
+      "existingControlMigration": [
+        "RLS existing control, repeat migration, positive and negative Studio write probes"
+      ]
+    }
+  },
+  "diagnosticRound": {
+    "timeline": [
+      {
+        "healthyTriple": {
+          "runtime": [
+            58913,
+            58933
+          ],
+          "model": [
+            58914,
+            58934
+          ]
+        },
+        "closedLocalPorts": []
+      },
+      {
+        "healthyTriple": {
+          "runtime": [
+            58913
+          ],
+          "model": [
+            58914,
+            58934
+          ]
+        },
+        "closedLocalPorts": [
+          58923,
+          58933
+        ],
+        "evaluationCases": 3,
+        "chatFrames": 4
+      },
+      {
+        "healthyTriple": {
+          "runtime": [
+            58913
+          ],
+          "model": [
+            58914
+          ]
+        },
+        "closedLocalPorts": [
+          58923,
+          58933,
+          58924,
+          58934
+        ],
+        "evaluationCases": 3,
+        "chatFrames": 4
+      }
+    ],
+    "spans": 8478,
+    "dropped": 0,
+    "rpcCompletedIncludingBackground": 7891,
+    "generateReplies": {
+      "runtime -> model / model.generate": 25,
+      "runtime -> model-2 / model.generate": 14
+    },
+    "statuses": {
+      "model.generate": {
+        "200": 24,
+        "502": 4,
+        "503": 11
+      },
+      "model.settle": {
+        "200": 47
+      },
+      "GET /admin/models/capacity/pool": {
+        "200": 40,
+        "403": 7
+      },
+      "PUT /admin/models/capacity/pool": {
+        "200": 31,
+        "400": 4,
+        "403": 9,
+        "409": 7,
+        "503": 1
+      }
+    }
+  },
+  "finalRebuild": {
+    "timeline": [
+      {
+        "healthyTriple": {
+          "runtime": [
+            58913,
+            58933
+          ],
+          "model": [
+            58914,
+            58934
+          ]
+        },
+        "closedLocalPorts": []
+      },
+      {
+        "healthyTriple": {
+          "runtime": [
+            58913
+          ],
+          "model": [
+            58914,
+            58934
+          ]
+        },
+        "closedLocalPorts": [
+          58923,
+          58933
+        ],
+        "evaluationCases": 3,
+        "chatFrames": 4
+      },
+      {
+        "healthyTriple": {
+          "runtime": [
+            58913
+          ],
+          "model": [
+            58914
+          ]
+        },
+        "closedLocalPorts": [
+          58923,
+          58933,
+          58924,
+          58934
+        ],
+        "evaluationCases": 3,
+        "chatFrames": 4
+      }
+    ],
+    "spans": 3795,
+    "dropped": 0,
+    "rpcCompletedIncludingBackground": 3527,
+    "generateReplies": {
+      "runtime -> model / model.generate": 17,
+      "runtime -> model-2 / model.generate": 6
+    },
+    "statuses": {
+      "model.generate": {
+        "200": 15,
+        "502": 2,
+        "503": 6
+      },
+      "model.settle": {
+        "200": 23
+      },
+      "GET /admin/models/capacity/pool": {
+        "200": 8,
+        "403": 2
+      },
+      "PUT /admin/models/capacity/pool": {
+        "200": 12,
+        "403": 2,
+        "409": 2
+      }
+    }
+  },
+  "limits": [
+    "RPC replies include business failures. First round includes diagnosis and repairs. Final round includes synthetic invalid key, empty pool, 503 and cooldown probes.",
+    "Supervisor used terminate fallback on Windows. New requests tested after membership convergence. No continuity guarantee for an open stream.",
+    "Other five domains single-instance. No middleware failover, vendor quota or capacity measurement.",
+    "Maven registrations include skipped environment-specific cases. Focused runs in section guides overlap, do not add counts."
+  ]
+}

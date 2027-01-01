@@ -1,5 +1,37 @@
 # 在独立环境复验 CloudWeave
 
+## 第 131 阶段的本机资源池和双副本
+
+先读下方第 119 阶段的依赖与环境变量。沿用该阶段隔离库和合成账号，额外设置 line-a 普通成员的 `CW_USER_TOKEN`，要求与两个项目所有者的令牌不同。line-a 需为运维项目。只在可丢弃的本机环境运行，会创建模型、策略、Agent、运行和修订历史。不要连接真实厂商或业务库。
+
+启动 `python -B scripts/model_fixture.py` 占用本机 18194，已经启动该夹具时勿重复。合并以下字段到私有 application.json，保留已有的 lab 和 local64 等必要条目，避免重复别名。lab 需允许 ok 并指向相同的本地夹具，使用夹具专用字面量 `fixture-only`。pool-lab 只用池中的合成值。回环明文仅供本次合成服务。替换 vault-key，两个副本需一致，历史池仍使用该值。重复执行请沿用原值。
+
+~~~json
+{"cw":{
+  "inference":{"allow-loopback":true,"backends":[
+    {"project":"line-a","alias":"pool-lab","kind":"CHAT","url":"http://127.0.0.1:18194",
+     "allowed-models":["ok","always-down"]}]},
+  "model-pools":{"vault-key":"<32 字节随机值的 Base64>",
+    "groups":[{"id":"lab131","projects":["line-a"],"provider":"pool-lab","concurrent":3,
+    "project-cap":3,"online-reserve":1,"rpm":120,"tpm":200000,"lease-seconds":15}]}
+}}
+~~~
+
+按 [副本手册](../../docs/architecture/130-replicas.html) 启动，另开终端加载上述令牌、第 119 阶段环境变量和私有目录路径。Node 需可解析 playwright，CW_CHROME 指向本机 Chrome。先手动确认 line-a 资源池为空，整个过程串行，测试期间不要手工编辑。每条都要检查退出码，遇错停止。
+
+~~~powershell
+python -B scripts/acceptance/replica_status.py --config "$home119/local.json"
+python -B scripts/acceptance/model_capacity.py
+node scripts/acceptance/model_capacity_ui.cjs
+python -B scripts/acceptance/reservation.py
+python -B scripts/acceptance/online.py
+python -B scripts/acceptance/drain.py 58903 58923
+~~~
+
+资源池脚本预期有一次认证失败和一次模拟上游 503，核对终态、账单和备用模型。结束时活动池应恢复为空，修订号增加。浏览器脚本单独验证发布、重新加载、隐藏密钥与删除。若脚本异常中止，先由项目所有者检查活动池。勿在其他任务运行时重复清空配置。排空脚本先测试第一台并恢复，随后才做可选的第二台退役。
+
+按手册逐个摘除第二台，Runtime 先排空到 activeWorkers 为 0。每次变化后验证注册和旧端口关闭，并各运行一次 `python -B scripts/cluster_check.py`。退役 Runtime 后在 replica_status 命令追加 `--retired runtime`，退役 Model 后追加 `--retired runtime --retired model`。最后重跑资源池脚本，距离上次故障模拟至少 3 秒。详见 [功能证据](../../docs/verification/131/functional.json)。HTTP 路由清单有 220 项。evidence99 和 evidence111 按原 218 项核对历史文件，显式还原 5 条派发路由的历史归属，验证新增两条归 Model。历史回放不会产生新业务请求。使用 `python -B scripts/acceptance/evidence131.py` 离线核对两轮统计、成员变化与接口归属。
+
 ## 第 119 阶段的双库和双账本验收
 
 只在本机七服务与合成网关就绪后运行，要求 Java 21、Nginx 58900、PostgreSQL 58487、Seata TC 和两个本地模型夹具。控制库为 `cw_schema_118a`，运行库为 `cw_schema_118a_online`。将两个 line-a、line-b 合成令牌分别注入 `CW_ADMIN_TOKEN` 和 `CW_SECOND_TOKEN`，不要向脚本传真实业务密钥。
@@ -32,7 +64,7 @@ if ($LASTEXITCODE) { throw 'Reservation acceptance failed' }
 
 [实操和验收地图](../../docs/architecture/111-verification.html) · [技术边界](../../docs/architecture/100-boundaries.html) · [脱敏证据](../../docs/verification/111/)
 
-在仓库根目录运行以下命令。第一条核对已记录的结果。第二条对比当前代码和授权与已审查清单，第三条需要先完成七服务打包。第四条按完全独立的目标检查，目前预期返回非零。
+在仓库根目录运行以下命令。第一条核对已记录的结果。第二条对比当前代码和授权与已审查清单，第三条需要先完成七服务打包。第四条执行严格隔离检查。第 111 阶段尚有遗留项，第 119 阶段后应通过。
 
 ~~~powershell
 python -B scripts/acceptance/evidence111.py

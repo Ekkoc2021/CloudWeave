@@ -68,7 +68,23 @@ RPC 端口就绪后，再做一次发布和权限预演。第 119 阶段新增 S
 
 出现 READY 后访问 [本机首页](http://127.0.0.1:58900/)。首次部署用 application.json 中的 CW_SETUP_TOKEN 创建超级管理员。创建项目，给普通成员和审批人分别授权，随后创建 Agent。Ctrl+C 停止本次启动的服务。就绪只说明监听与健康检查通过，业务验收见 [复验说明](scripts/acceptance/README.md)。
 
-业务源码在各服务的 src/business/java，远程适配器在 src/main/java。Runtime 和 Model 独立打包各自的 src/tcc/java。原 server 复用业务源码运行兼容测试。共享契约仍包含参数校验和权限值对象。详见 [327 项归属表](docs/architecture/migration/index.html)、[双库权限与约束](docs/architecture/118-store.html) 和 [改造路线](docs/architecture/microservice-roadmap.html)。本轮未压测，未做现网数据切换或高可用验收。
+业务源码在各服务的 src/business/java，远程适配器在 src/main/java。Runtime 和 Model 独立打包各自的 src/tcc/java。原 server 复用业务源码运行兼容测试。共享契约仍包含参数校验和权限值对象。详见 [329 项归属表](docs/architecture/migration/index.html)、[双库权限与约束](docs/architecture/118-store.html) 和 [改造路线](docs/architecture/microservice-roadmap.html)。本轮未压测，未做现网数据切换或高可用验收。
+
+### 可选的双副本与多 API Key
+
+默认仍启动七个 Java 进程。需要对话执行和模型调度各有两个实例时，**用下面的命令替换第 4 步的启动命令**，先确认 58923、58924、58933、58934 也空闲。网关入口沿用 58900。按 [副本操作手册](docs/architecture/130-replicas.html) 可额外开启受控退役与追踪。
+
+```powershell
+python -B deploy/domains/local/run.py --config "$lab/local.json" --nginx "$lab/nginx/nginx.exe" --replica runtime --replica model
+# 等到 READY 后，在另一个终端用相同的 $lab 路径核验 Nacos 与 HTTP
+python -B scripts/acceptance/replica_status.py --config "$lab/local.json"
+```
+
+1. 使用原单 Key 可跳过资源池。新建双库已包含资源池权限。给已有第 118 阶段隔离库升级时，先备份，安装账号只在**控制库**执行 [model-pool.sql](deploy/domains/isolated/model-pool.sql)。同步升级七个包和网关映射。
+2. 在私有 application.json 的 `cw.inference.backends` 增加一个尚未绑定生产 Agent 的别名。按 [第 121 节](docs/architecture/120-131.html#s121) 配置 `cw.model-pools`，组的 provider 与该别名一致。两个 Model 使用相同的 32 字节随机主密钥、授权组、Redis 与 Studio。属于同一供应商配额的多把 Key 应归入同一组。组、项目范围与上限由部署者控制。
+3. 项目 OWNER 进入「模型中心 → 模型资源池」，读取版本，新增凭证，设置权重和调度策略，保存后用测试 Agent 调用，再迁移业务。受管别名没有可用凭证时拒绝调用。回退时先把业务切回已验证的模型版本，再停用凭证。严禁把真实 Key 放入仓库或测试脚本。
+
+[120–131 技术与面试路线](docs/architecture/120-131.html) · [本机复验指南](scripts/acceptance/README.md) · [独立验收](docs/verification/131/independent.md)。本轮只验证同机多进程功能，未测可承载流量或中间件容灾。
 
 ## 原角色集群与历史演练
 

@@ -1,6 +1,7 @@
 """Reconcile saved local observations. Does not call APIs or rerun any scenario."""
 import json
 from pathlib import Path
+from inventory_history import owners_before_domain_split
 from route_coverage import inventory
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "docs/verification/99"
@@ -15,7 +16,7 @@ def check():
         raise SystemExit("Enable assertions")
     gateway = load("gateway")
     identity = load("identity")
-    owners = dict(inventory())
+    owners = owners_before_domain_split(dict(inventory()))
     assert not gateway["routingErrors"]
     rows = {item["route"]: item for item in gateway["routes"]}
     assert len(rows) == gateway["total"] == len(owners) == 218

@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 import csv
 import json
+from inventory_history import owners_before_domain_split
 
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "docs/verification/111"
@@ -21,6 +22,7 @@ def main():
     with (ROOT / "scripts/migration/ownership.tsv").open(encoding="utf-8-sig") as source:
         expected = {item["resource"]: item["owner"] for item in csv.DictReader(source, delimiter="\t")
                     if item["resource"].split()[0] in {"GET", "PUT", "POST", "DELETE", "PATCH"}}
+    expected = owners_before_domain_split(expected)
     ops = load("operations")
     require(ops.keys() == expected.keys() and len(ops) == 218, "Operation inventory changed")
     iam = load("iam")
