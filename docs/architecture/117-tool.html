@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudWeave · 一次独立审批，怎样安全执行？</title>
+<style>
+:root{--ink:#122a3d;--teal:#007869;--line:#d6e3eb;--sub:#456175}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f4f7fa;font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1080px,94%);margin:30px auto}header,section,aside{border-radius:18px;padding:clamp(16px,3vw,34px);margin:16px 0}
+header{background:radial-gradient(ellipse at 85% 10%,#176575,transparent 50%),#10283d;color:white}
+section{background:white;border:1px solid var(--line)}aside{background:#fff6dd;border-left:5px solid #c47e0f}header small{font-weight:650;letter-spacing:.15em;color:#87efe3}
+h1,h2,h3{line-height:1.3}h1{font-size:clamp(24px,3vw,37px);margin:12px 0}h2{font-size:23px;margin:0 0 .7em}p{margin:.5em 0}
+a{color:#075b83}b{color:var(--teal)}code{background:#edf4f8;font:14px/1.65 Consolas,monospace;padding:2px 5px;overflow-wrap:anywhere}
+pre{background:#142d42;color:#bdf5eb;border-radius:12px;padding:14px;overflow:auto;font:14px/1.6 Consolas,monospace}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:14px 0}
+.flow div{position:relative;border-radius:12px;padding:15px;background:#edf7f6;border:1px solid #b6e0dc}
+.flow div:nth-child(even){background:#edf4fc;border-color:#bfd6ee}.flow div:not(:last-child):after{position:absolute;top:42%;right:-22px;content:'→';font-weight:800;color:#438295}
+.flow b{display:block;font-size:17px}small,footer{color:var(--sub)}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#eff4f7}td:first-child{width:21%;font-weight:650}
+details{background:#f0f5f8;padding:12px 16px;margin:10px 0;border-radius:10px}summary{font-weight:650;cursor:pointer}footer{text-align:center;padding:20px}
+@media(max-width:760px){.flow{grid-template-columns:1fr}.flow div:not(:last-child):after{content:'↓';top:auto;bottom:-27px;right:50%}}
+@media print{header{background:white;color:var(--ink)}section{break-inside:avoid}details:not([open])>*{display:block}}
+</style>
+<main><nav><a href="112-separation.html">112 · 拆分路线</a>　/　<a href="113-iam.html">113 · 身份</a>　/　<a href="117-tool.html">117 · 工具</a></nav>
+<header><small>CLOUDWEAVE　/　117　·　JAVA + DUBBO</small><h1>一次独立审批，怎样安全执行？</h1><p>把工单查证、派单写入和后台消息分开讲。每一步都要回答谁拥有数据、谁能作决定、失败后能否重试。</p></header>
+
+<section><h2>01　从页面看到的事开始</h2>
+<p>小林用专线助手查询 <code>WO-21</code>。管理员对 <code>lookup</code> 启用了复核。第一次运行提示需要申请，小陈复核后，小林使用相同幂等键和输入重新发起。此处查证是只读动作，派单写入另走有审批节点的工作流。</p>
+<div class="flow"><div><b>① Studio</b>保存应用草稿，调用 Tool 配置审批规则，支持成员预演。</div><div><b>② Tool</b>检查输入与对象权限，生成不可替换的申请，记录独立投票。</div><div><b>③ Runtime</b>校验发布号，预检审批，分配运行号并申请绑定。</div><div><b>④ Tool</b>回查运行状态和实际输入，消耗单次批准后发起远程调用。</div></div>
+<p>入口依次为 <code>PUT /admin/agents/{key}/configured-draft</code>、<code>POST /v1/agents/{key}/tool-approvals</code>、<code>POST /admin/tool-approvals/{id}/decisions</code>。申请时的 <code>Idempotency-Key</code> 应和后续运行一致。复核员使用独立账号。</p>
+</section>
+<section><h2>02　哪些字段适合让管理员配置？</h2><div class="scroll"><table>
+<tr><th>字段或规则</th><th>配置范围</th><th>需要保留的限制</th></tr>
+<tr><td>审批模式</td><td>AUTO 自动、DENY 禁用、SINGLE 单人、DUAL 双人</td><td>双人复核至少一名项目所有者，申请人不得自批。对象联合授权要求所有者复核。没有显式配置的远程工具默认 AUTO。</td></tr>
+<tr><td>票据生存时间</td><td>60 ～ 86,400 秒</td><td>同时受项目安全策略限制，取两者较短者。工具在发送前仍需确认没有过期。</td></tr>
+<tr><td>策略版本</td><td>保存时提交 expectedRevision</td><td>乐观并发控制。策略替换使未过期的待审与已批准票据失效，旧版本不可覆盖新版本。</td></tr>
+<tr><td>工具可见性</td><td>应用声明、Skill、输入契约、成员对象授权与项目禁用策略共同决定</td><td>模型只能接触可见的说明和参数契约。工具地址与凭据由部署配置管理。模型更改系统已绑定的参数会被拒绝。</td></tr>
+<tr><td>队列与清理</td><td>当前每项目 128 条、每申请人 8 条待审上限，清理每轮至多 256 条候选</td><td>这些值在 <code>InvocationStore</code> 固定。先确认实际组织规模和积压，再决定是否开放配置。清理会回查 Runtime 的活动任务。</td></tr>
+</table></div></section>
+<section><h2>03　四个最容易漏掉的校验点</h2>
+<ol><li><b>申请时</b>　<code>Invocation.fingerprint</code> 绑定申请号、消息、会话和排序后的业务字段。JSON 字段顺序可变，单号、地区或会话被替换就要拒绝。</li>
+<li><b>投票时</b>　<code>ToolApprovals.decide</code> 重新加载申请人与复核员权限，检查版本、独立性和票数。已投票成员如果离职，旧票不能继续满足门槛。</li>
+<li><b>准入时</b>　<code>RemotePolicies.authorize</code> 先预检再绑定。Runtime 本地事务明确回滚时才撤销与本次运行精确匹配、尚未消耗的绑定。响应丢失时不放开给第二次调用。</li>
+<li><b>发送前</b>　<code>ToolExecution</code> 根据正在执行的运行反查真实请求，重新计算参数。<code>InvocationFence</code> 校验任务、策略、部署版本、投票及当前授权，<code>cw_invocation_use</code> 用申请号与工具名联合唯一。网络等待期间不占用审批写事务。</li></ol>
+<p>Runtime 持有 Spring AI 回调和执行上下文，仅通过受限接口请求 Tool 验证和执行。Tool 持有 MCP、HTTP、参数契约和审批记录。Studio 批量返回同项目应用的发布号与部署版本，避免跨库连接。调用双方都要具备对应签名授权。</p>
+</section>
+<section><h2>04　为什么工单台账跟着工作流走？</h2>
+<p>如果审批先提交，再调用另一台服务写入派单队列，第二步网络中断会留下“已批准、没派单”的记录。这里将工作流状态、受控动作和待发工单放在 Runtime 的同一事务。企业接口适配器与凭据在 Tool。外部写操作长期占用流程事务的风险由后台任务隔离。</p>
+<div class="flow"><div><b>FlowEffects</b>审批通过，在同一事务写入动作与 READY 台账。</div><div><b>TicketOutbox</b>以短事务领取租约，复查有效工作流、权限和固定目的地。</div><div><b>TicketGateway</b>经签名调用 Tool，按原动作号请求 APPLY、STATUS 或 UNDO。</div><div><b>结果核对</b>确认写入后记 APPLIED。未知转 VERIFY，只读查证，必要时人工接管。</div></div>
+<p>流程台账与补偿接口仍是 <code>/admin/dispatches</code>，网关归属改为 Runtime。企业只读查证 <code>/admin/ticket-inquiries</code> 和外部服务连接留在 Tool。补偿申请需所有者权限、原因、精确版本，且不能由原申请人发起。</p>
+<aside><b>部署与故障边界</b>　Studio 草稿与 Tool 策略各用本地事务。正常的策略校验失败会使草稿事务回滚。若 Tool 已成功提交但响应丢失，先核对草稿与策略的版本及审计记录，禁止盲目覆盖。服务间检查无法持有另一库的行锁，版本复核和发送前校验降低竞态风险，仍需对不确定结果作人工核对。此链路未宣称全局原子提交。</aside>
+</section>
+<section><h2>05　换成 RocketMQ 能消除所有不确定性吗？</h2>
+<p>RocketMQ 在此承担评测和知识入库任务的唤醒。知识服务写 <code>cw_ingest_delivery</code>，评测服务写 <code>cw_assessment_delivery</code>。各自和业务任务同事务入库。单体兼容实现 <code>LegacyJobStore</code> 仍使用原表。独立服务需先完成本域投递表初始化，不能直接启用旧版共享库。</p>
+<p>投递前领取带 UUID 的租约，成功发送后仍等待消费回执。旧租约的延迟回复不能覆盖新租约。消费端先比对任务种类与 ID，只有首次有效回执才唤醒任务。消息发送成功和企业工单确认是两件事，不能混用这两个结果。</p></section>
+<section><h2>06　自测和面试复盘</h2>
+<pre>mvn -f server/pom.xml "-Dtest=AccessPreviewTest,BindingTest,EnterpriseToolsTest,InvocationTest,JointAccessTest,ToolPolicyTest" test
+mvn -pl services/domain-boot -am "-Dtest=BoundaryTest,IdentityBoundaryTest" "-Dsurefire.failIfNoSpecifiedTests=false" test</pre>
+<p>JDK 21，独立目录离线 Maven。工具单元测试 20 项通过，其中预演 3、绑定与锁 4、企业工具 5、申请 3、联合对象 3、工具策略 2。另有 Dubbo 边界和身份校验共 6 项通过，含 113 页已统计的 3 项身份测试。七个服务均通过编译。没有以编译或模拟测试代替实际联调，本页未进行压测、企业工单写操作或 Broker 演练。</p>
+<h3>两次联调失败如何定位</h3>
+<div class="scroll"><table><tr><th>现场线索</th><th>根因与修复</th><th>验收时看什么</th></tr>
+<tr><td>专线工单查证进入 run.failed，提示字段类型、范围或枚举不合规</td><td>固定 MCP 工具没有动态 schema。Jackson 将树节点字段中的 JSON null 读作 NullNode，导致 Runtime 错选动态校验。<code>ToolInputContract.Offer</code> 构造时把它还原为 Java null，保留真实动态契约。</td><td>单测将固定和动态工具一起做 JSON 往返。联调还要验证允许的 WO-21 成功、替换对象被拒绝。</td></tr>
+<tr><td>配置草稿应返回策略版本冲突 409，实际为 503</td><td>Studio 与 Tool 位于同一 PostgreSQL 数据库的不同 schema。事务咨询锁跨 schema 生效，Studio 持锁同步等待 Tool，后者在另一连接上请求同一个锁。改为 Studio 使用原项目锁，Tool 以 <code>cw.tool.approval.</code> 为前缀单独串行化配置、申请、投票与绑定。</td><td>单测核对锁键。联调需先用错误策略版本检查 409 和草稿回滚，再用正确版本确认两边均保存成功。</td></tr></table></div>
+<details><summary>为什么模型看到的工具更少，执行前还要重查？</summary>模型生成答案需要时间。生成过程中，权限可能撤销、审批可能过期、版本可能切换。第一层减少暴露范围，第二层依据最新授权和实际参数决定是否允许操作。</details>
+<details><summary>如何解释幂等、互斥和补偿？</summary>幂等键关联同一申请。版本条件、事务锁和联合唯一约束限制并发竞争。补偿针对已经确认的外部结果，必须走独立授权，并保留决定人和原因。</details>
+<details><summary>怎样验证远端确实没有重复写入？</summary>记录运行号、审批号、外部动作号、请求方法和外部回执。使用合成服务模拟写入后断开响应，核对后续只有状态查询。外部系统必须能按原动作号返回结果，否则要转人工核对。该场景需独立联调留证。</details>
+</section>
+
+<footer>CloudWeave　·　合成专线工单实验　·　离线阅读，不连接任何业务系统</footer></main></html>
