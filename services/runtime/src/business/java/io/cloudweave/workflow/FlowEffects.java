@@ -21,9 +21,12 @@ public class FlowEffects {
     private final Guard guard;
     private final Identities access;
     private final TicketOutbox tickets;
+    private final FlowCatalogPort catalog;
 
     public FlowEffects(
-            JdbcTemplate db, Audit audit, Guard guard, Identities access, TicketOutbox tickets) {
+            JdbcTemplate db, Audit audit, Guard guard, Identities access, TicketOutbox tickets,
+            FlowCatalogPort catalog) {
+        this.catalog = catalog;
         this.tickets = tickets;
         this.db = db;
         this.audit = audit;
@@ -54,9 +57,10 @@ public class FlowEffects {
         if (e == null) return;
         if (note.isBlank()) throw Fault.invalid("执行受控动作必须填写审批意见");
         var requester = access.resolve(row.project(), row.client(), row.user(), row.until());
-        FlowDefinition.authorize(requester, row.key(), e);
-        var policy = guard.current(row.project()).config();
-        policy.allow(e.kind().name().toLowerCase(Locale.ROOT));
+        // Re-resolve the pinned version under the fresh requester, never the reviewer.
+        var authorized = catalog.resolve(requester, row.ref()).graph().index().get(row.cursor());
+        if (!node.equals(authorized)) throw Fault.conflict("审批节点与授权版本不一致");
+        var policy = guard.allow(row.project(), e.kind().name().toLowerCase(Locale.ROOT));
         switch (e.kind()) {
             case DISPATCH_TICKET -> reviewer.own();
             case EXPORT_REPORT -> guard.check(requester, content, null);

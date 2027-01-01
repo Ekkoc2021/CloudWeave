@@ -32,5 +32,7 @@ public final class RuntimeCapabilitiesWire {
 
     public record CheckTextRequest(Subject actor, String text, Map<String,String> fields) {}
 
+    public record PreviewTextRequest(Subject owner, long revision, String text, Map<String,String> fields) {}
+
     public record CompactRequest(String text) {}
 }

@@ -4,13 +4,17 @@ import com.zaxxer.hikari.HikariDataSource;
 import org.flywaydb.core.Flyway;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.List;
+import java.time.OffsetDateTime;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalLong;
+import java.util.Set;
 import java.util.UUID;
 
 import static io.cloudweave.reservation.ReservationStore.State.*;
@@ -30,29 +34,50 @@ final class ReservationStore implements AutoCloseable {
 
     record Entry(Key key, long tokens, State state, boolean releasing) {}
 
-    private static final RowMapper<Entry> ENTRY = (rs, row) -> new Entry(
+    static final RowMapper<Entry> ENTRY = (rs, row) -> new Entry(
             new Key(rs.getString("project"), rs.getObject("run_id", UUID.class), rs.getString("xid")),
             rs.getLong("tokens"), State.valueOf(rs.getString("state")), rs.getBoolean("release_requested"));
 
+    /** The participant supplies admission rules. Callbacks must not perform I/O under the project lock. */
+    interface Policy {
+        String domain();
+        long units(long tokens);
+        Set<State> countedStates();
+        boolean permits(Pool pool, long used, long units);
+    }
+
+    record Pool(Long limit, OffsetDateTime until, OffsetDateTime databaseTime) {
+        OptionalLong currentLimit() {
+            return limit != null && (until == null || until.isAfter(databaseTime))
+                    ? OptionalLong.of(limit) : OptionalLong.empty();
+        }
+    }
+
     private final HikariDataSource pool;
     private final JdbcTemplate db;
+    private final NamedParameterJdbcTemplate totals;
     private final TransactionTemplate local;
-    private final long capacity;
+    private final Policy policy;
 
-    ReservationStore(HikariDataSource pool, String domain, long capacity) {
+    ReservationStore(HikariDataSource pool, Policy policy) {
         this.pool = pool;
-        this.capacity = capacity;
+        this.policy = policy;
         this.db = new JdbcTemplate(pool);
+        this.totals = new NamedParameterJdbcTemplate(db);
         this.local = new TransactionTemplate(new DataSourceTransactionManager(pool));
         local.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         local.setTimeout(5);
         db.setQueryTimeout(5);
         Flyway.configure().dataSource(pool).locations("classpath:reservation/ddl")
                 .table("cw_reservation_history").load().migrate();
-        db.update("insert into cw_reservation_owner(domain) values (?) on conflict do nothing", domain);
-        if (!domain.equals(db.queryForObject("select domain from cw_reservation_owner", String.class))) {
-            throw new IllegalStateException("Runtime and Model require separate reservation databases");
+        db.update("insert into cw_reservation_owner(domain) values (?) on conflict do nothing", policy.domain());
+        if (!policy.domain().equals(db.queryForObject("select domain from cw_reservation_owner", String.class))) {
+            throw new IllegalStateException("Participants require separate reservation databases");
         }
+    }
+
+    JdbcTemplate ledger() {
+        return db;
     }
 
     static void validate(String project, UUID run) {
@@ -74,29 +99,35 @@ final class ReservationStore implements AutoCloseable {
                 """, ENTRY, key.project(), key.run(), key.xid()).stream().findFirst();
     }
 
-    private long lockProject(String project) {
+    private Pool lockProject(String project) {
         db.update("insert into cw_reservation_pool(project) values (?) on conflict do nothing", project);
         return Objects.requireNonNull(db.queryForObject("""
-                select case when capacity_limit is not null and (limit_until is null or limit_until > clock_timestamp())
-                    then least(capacity_limit, ?) else ? end
+                select capacity_limit, limit_until, clock_timestamp() as database_time
                 from cw_reservation_pool where project=? for update
-                """, Long.class, capacity, capacity, project));
+                """, (rs, row) -> new Pool(rs.getObject("capacity_limit", Long.class),
+                rs.getObject("limit_until", OffsetDateTime.class),
+                rs.getObject("database_time", OffsetDateTime.class)), project));
     }
 
-    boolean hold(Key key, long branchId, long tokens, long units) {
-        if (units <= 0 || tokens <= 0 || units > capacity) return false;
+    private long sum(String project, Set<State> states) {
+        return Objects.requireNonNull(totals.queryForObject("""
+                select coalesce(sum(units), 0) from cw_reservation
+                where project=:project and state in (:states)
+                """, Map.of("project", project, "states", states.stream().map(State::name).toList()), Long.class));
+    }
+
+    boolean hold(Key key, long branchId, long tokens) {
+        long units = policy.units(tokens);
+        if (units <= 0) return false;
         return Boolean.TRUE.equals(local.execute(status -> {
-            long limit = lockProject(key.project());
+            Pool locked = lockProject(key.project());
             Entry previous = lookup(key).orElse(null);
             if (previous != null) {
                 return previous.tokens() == tokens && previous.state() == HELD;
             }
             if (winner(key.project(), key.run()).isPresent()) return false;
-            long used = Objects.requireNonNull(db.queryForObject("""
-                    select coalesce(sum(units), 0) from cw_reservation
-                    where project=? and state in ('HELD','CONFIRMED','READY')
-                    """, Long.class, key.project()));
-            if (used > limit - units) return false;
+            long used = sum(key.project(), policy.countedStates());
+            if (!policy.permits(locked, used, units)) return false;
             insert(key, branchId, tokens, units, HELD);
             return true;
         }));
@@ -128,26 +159,11 @@ final class ReservationStore implements AutoCloseable {
         }));
     }
 
-    boolean markReady(Key key) {
-        db.update("""
-                update cw_reservation set state='READY',changed_at=clock_timestamp()
-                where project=? and run_id=? and xid=? and state='CONFIRMED' and not release_requested
-                """, key.project(), key.run(), key.xid());
-        return lookup(key).map(e -> e.state() == READY && !e.releasing()).orElse(false);
-    }
-
     private boolean advance(Key key, State from, State to) {
         return db.update("""
                 update cw_reservation set state=?,changed_at=clock_timestamp()
                 where project=? and run_id=? and xid=? and state=?
                 """, to.name(), key.project(), key.run(), key.xid(), from.name()) == 1;
-    }
-
-    boolean requestRelease(Key key) {
-        return db.update("""
-                update cw_reservation set release_requested=true,changed_at=clock_timestamp()
-                where project=? and run_id=? and xid=? and state in ('CONFIRMED','READY')
-                """, key.project(), key.run(), key.xid()) == 1;
     }
 
     boolean release(Key key) {
@@ -156,20 +172,6 @@ final class ReservationStore implements AutoCloseable {
                 where project=? and run_id=? and xid=? and state in ('CONFIRMED','READY')
                 """, key.project(), key.run(), key.xid()) == 1) return true;
         return lookup(key).map(e -> e.state() == RELEASED).orElse(false);
-    }
-
-    List<Entry> recoveryBatch() {
-        // Rotate active runs even when the oldest ones are still healthy. A crash never loses a record.
-        return db.query("""
-                with batch as (
-                  select project,run_id,xid from cw_reservation
-                  where state in ('CONFIRMED','READY')
-                  order by checked_at limit 32 for update skip locked
-                )
-                update cw_reservation r set checked_at=clock_timestamp()
-                from batch where r.project=batch.project and r.run_id=batch.run_id and r.xid=batch.xid
-                returning r.*
-                """, ENTRY);
     }
 
     @Override

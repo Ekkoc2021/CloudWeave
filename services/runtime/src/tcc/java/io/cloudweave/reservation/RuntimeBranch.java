@@ -16,6 +16,6 @@ public class RuntimeBranch extends ReservationBranch implements RuntimeSlot {
                         @BusinessActionContextParameter("project") String project,
                         @BusinessActionContextParameter("run") String run,
                         long tokens) {
-        return reserve(context, project, run, tokens, 1);
+        return reserve(context, project, run, tokens);
     }
 }

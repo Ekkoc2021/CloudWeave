@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.cloudweave.common.*;
 import io.cloudweave.identity.*;
-import io.cloudweave.production.GuardPolicy;
+import io.cloudweave.production.GuardPort;
 import io.cloudweave.tool.ApprovalPolicy.Mode;
 import io.cloudweave.tool.McpContracts.Target;
 
@@ -32,8 +32,17 @@ class AccessPreviewTest {
     private ToolChecks inspect(boolean required, Mode mode, String zones) {
         var checks = new ToolChecks();
         ToolInspection.explain(member, target, required,
-                Map.of("id", "WO-1", "zones", zones), mode, GuardPolicy.defaults(), checks);
+                Map.of("id", "WO-1", "zones", zones), mode, new GuardPort.ToolLimits(0, Set.of(), 3600, 30), checks);
         return checks;
+    }
+
+    @Test
+    void changedGuardRevisionStopsToolPreview() {
+        var guard = org.mockito.Mockito.mock(GuardPort.class);
+        org.mockito.Mockito.when(guard.tools("line")).thenReturn(new GuardPort.ToolLimits(2, Set.of(), 3600, 30));
+        var inspection = new ToolInspection(null, null, null, guard);
+        assertThatThrownBy(() -> inspection.evaluate(member, "help", null, null, 1))
+                .isInstanceOfSatisfying(Fault.class, f -> assertThat(f.status).isEqualTo(409));
     }
 
     @Test

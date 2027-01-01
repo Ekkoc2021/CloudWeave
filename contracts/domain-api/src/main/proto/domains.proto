@@ -155,6 +155,7 @@ service RuntimeCapabilities {
   rpc Cited(Call) returns (Reply);
   rpc Guard(Call) returns (Reply);
   rpc CheckText(Call) returns (Reply);
+  rpc PreviewText(Call) returns (Reply);
   rpc Compact(Call) returns (Reply);
 }
 service KnowledgeCapabilities {

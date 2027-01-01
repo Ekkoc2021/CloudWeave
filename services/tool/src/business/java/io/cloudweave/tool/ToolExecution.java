@@ -35,7 +35,7 @@ record ToolExecution(ToolCatalog tools, ToolDispatch dispatch, Identities identi
             if (target.contract() != null && !JointAccess.allows(actor, name, target.contract(), expected))
                 throw Fault.forbidden();
             identities.fresh(actor);
-            guard.current(actor.project()).config().allow(name);
+            if (guard.tools(actor.project()).disabled().contains(name)) throw Fault.forbidden();
         });
     }
 }

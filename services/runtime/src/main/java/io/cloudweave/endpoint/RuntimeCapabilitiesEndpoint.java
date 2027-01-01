@@ -75,15 +75,24 @@ public class RuntimeCapabilitiesEndpoint {
 
             @Override
             public Reply guard(Call request) {
-                return channel.serve(request, "runtime.guard", Set.of("studio", "tool", "knowledge"),
-                        RuntimeCapabilitiesWire.GuardRequest.class, q -> guardPort.current(q.project()));
+                return channel.serve(request, "runtime.guard", Set.of("studio", "tool"),
+                        RuntimeCapabilitiesWire.GuardRequest.class, q -> guardPort.tools(q.project()));
+            }
+
+            @Override
+            public Reply previewText(Call request) {
+                return channel.serve(request, "runtime.previewText", Set.of("studio"),
+                        RuntimeCapabilitiesWire.PreviewTextRequest.class, q -> {
+                            guardPort.preview(q.owner().resolve(identities), q.revision(), q.text(), q.fields());
+                            return true;
+                        });
             }
 
             @Override
             public Reply checkText(Call request) {
                 return channel.serve(request, "runtime.checkText", Set.of("studio", "tool", "knowledge"),
                         RuntimeCapabilitiesWire.CheckTextRequest.class, q -> {
-                                guardPort.check(q.actor().readOnly(identities), q.text(), q.fields());
+                                guardPort.check(q.actor().resolve(identities), q.text(), q.fields());
                                 return true;
                             });
             }

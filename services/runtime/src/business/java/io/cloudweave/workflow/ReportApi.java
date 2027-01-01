@@ -30,7 +30,7 @@ class ReportApi {
     public Map<String, Object> read(
             @Caller Actor a, @PathVariable UUID id, @PathVariable String node) {
         flows.read(a, id);
-        guard.current(a.project()).config().allow("export_report");
+        guard.allow(a.project(), "export_report");
         var item =
                 db
                         .queryForList(

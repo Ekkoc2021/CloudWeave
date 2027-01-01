@@ -23,6 +23,14 @@ import java.util.concurrent.CompletableFuture;
  */
 @Component
 public class FlowGraph {
+    private static boolean routes(FlowDefinition.Node node, String value) {
+        return switch (node.test()) {
+            case CONTAINS -> value.contains(node.operand());
+            case EQUALS -> value.equals(node.operand());
+            case PREFIX -> value.startsWith(node.operand());
+        };
+    }
+
     private static final String FRAME = "cw.flow.frame";
     private final ConcurrentLruCache<FlowDefinition, CompiledGraph> cache =
             new ConcurrentLruCache<>(64, this::compile);
@@ -161,7 +169,7 @@ public class FlowGraph {
                     return "stop";
                 }
                 case FORMAT -> value = bounded(node.text().replace("{value}", value));
-                case ROUTE -> match = node.routes(value);
+                case ROUTE -> match = routes(node, value);
             }
             cursor = match ? node.match() : node.next();
             points.add(new Point(node.id(), node.kind().name(), cursor, value, null, null));

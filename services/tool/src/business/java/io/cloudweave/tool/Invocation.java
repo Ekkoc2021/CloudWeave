@@ -112,11 +112,11 @@ final class Invocation {
         }
 
         void requireReviewer(Actor a) {
-            a.requireToolReviewer();
+            ToolReviewer.require(a);
             if (!project.equals(a.project()) || requester.equals(a.user())) throw Fault.forbidden();
             for (var c : claims) {
                 if (c.joint) a.own();
-                if (!a.canReview(agent, c.tool, c.object)) throw Fault.forbidden();
+                if (!ToolReviewer.canReview(a, agent, c.tool, c.object)) throw Fault.forbidden();
             }
         }
 

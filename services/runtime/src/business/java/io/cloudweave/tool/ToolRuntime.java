@@ -56,11 +56,10 @@ record ToolRuntime(
                             ignore -> skill.instructions()));
         var visible = skill == null ? e.spec.tools() : skill.tools();
         var choices = new ArrayList<ToolCallback>();
-        var policy = guard.current(e.actor.project()).config();
-        visible = visible.stream().filter(n -> !policy.deniedTools().contains(n)).toList();
+        var disabled = guard.tools(e.actor.project()).disabled();
+        visible = visible.stream().filter(n -> !disabled.contains(n)).toList();
         for (var name : visible)
             if (GuardPolicy.BOX_NAMES.contains(name)
-                    && policy.isolatedTools()
                     && e.actor.canCall(name, e.task.run().agentKey()))
                 choices.add(
                         callbacks.create(

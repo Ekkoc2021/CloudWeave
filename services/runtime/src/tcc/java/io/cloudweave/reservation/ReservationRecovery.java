@@ -5,6 +5,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 
+import java.util.List;
+
 /** A worker crash can occur before release() or between the two releases. Recover both windows. */
 final class ReservationRecovery {
     private static final Logger log = LoggerFactory.getLogger(ReservationRecovery.class);
@@ -21,7 +23,7 @@ final class ReservationRecovery {
     @Scheduled(fixedDelayString = "${cw.reservation.recovery-ms:15000}",
             initialDelayString = "${cw.reservation.recovery-ms:15000}")
     void recover() {
-        for (var entry : store.recoveryBatch()) {
+        for (var entry : recoveryBatch()) {
             var key = entry.key();
             try {
                 if (entry.releasing() || terminal(key)) admission.release(key);
@@ -29,6 +31,20 @@ final class ReservationRecovery {
                 log.warn("Reservation recovery will retry, run={}", key.run(), failure);
             }
         }
+    }
+
+    private List<ReservationStore.Entry> recoveryBatch() {
+        // Rotate active runs even when the oldest ones are still healthy. A crash never loses a record.
+        return store.ledger().query("""
+                with batch as (
+                  select project,run_id,xid from cw_reservation
+                  where state in ('CONFIRMED','READY')
+                  order by checked_at limit 32 for update skip locked
+                )
+                update cw_reservation r set checked_at=clock_timestamp()
+                from batch where r.project=batch.project and r.run_id=batch.run_id and r.xid=batch.xid
+                returning r.*
+                """, ReservationStore.ENTRY);
     }
 
     private boolean terminal(ReservationStore.Key key) {

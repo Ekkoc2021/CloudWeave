@@ -77,13 +77,16 @@ public class ToolCatalog implements ToolInputContract {
 
     @Override
     public void verify(Actor a, String key, AgentSpec spec) {
+        verify(a, key, spec, spec.usesTools() ? guard.tools(a.project()) : null);
+    }
+
+    void verify(Actor a, String key, AgentSpec spec, GuardPort.ToolLimits limits) {
         if (spec.discovery() != null || spec.routed() || spec.skillRef() != null || !spec.skill().isBlank())
             skills.verify(a, key, spec);
         if (spec.usesTools()) {
             validate(a, spec);
-            var policy = guard.current(a.project()).config();
             for (String name : spec.requiredTools()) {
-                policy.allow(name);
+                if (limits.disabled().contains(name)) throw Fault.forbidden();
                 if (GuardPolicy.BOX_NAMES.contains(name) && !a.canCall(name, key))
                     throw Fault.forbidden();
             }

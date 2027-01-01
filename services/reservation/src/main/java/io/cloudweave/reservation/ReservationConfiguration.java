@@ -7,18 +7,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
-import java.util.Set;
-
 /** Opt-in per JVM. Seata must see the concrete class of exactly one TCC action at startup. */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "cw.reservation.role")
 public class ReservationConfiguration {
     @Bean(destroyMethod = "close")
-    ReservationStore reservationStore(Environment env) {
+    ReservationStore reservationStore(Environment env, ReservationStore.Policy policy) {
         String role = env.getRequiredProperty("cw.reservation.role");
-        long limit = env.getRequiredProperty("cw.reservation.capacity", Long.class);
-        if (!Set.of("runtime", "model").contains(role) || limit < 1) {
-            throw new IllegalArgumentException("Expected runtime or model role and positive reservation capacity");
+        if (!policy.domain().equals(role)) {
+            throw new IllegalArgumentException("Reservation role does not match the registered participant");
         }
         if (!env.getProperty("seata.enabled", Boolean.class, false)
                 || env.getProperty("seata.enable-auto-data-source-proxy", Boolean.class, true)) {
@@ -37,7 +34,7 @@ public class ReservationConfiguration {
         config.addDataSourceProperty("socketTimeout", 10);
         HikariDataSource pool = new HikariDataSource(config);
         try {
-            return new ReservationStore(pool, role, limit);
+            return new ReservationStore(pool, policy);
         } catch (RuntimeException failure) {
             pool.close();
             throw failure;

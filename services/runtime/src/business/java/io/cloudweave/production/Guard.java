@@ -45,13 +45,27 @@ public class Guard implements GuardPort {
     public Version current(String project) {
         var head = registry.head(project, RegistryPort.Kind.GUARD, GuardPolicy.class);
         return new Version(head == null ? 0 : head.revision(),
-                head == null ? GuardPolicy.defaults() : head.config(), box.registered(project));
+                head == null ? GuardRules.DEFAULTS : head.config(), box.registered(project));
+    }
+
+    @Override
+    public ToolLimits tools(String project) {
+        var version = current(project);
+        var policy = version.config();
+        return new ToolLimits(version.revision(), new GuardRules(policy).disabled(),
+                policy.approvalSeconds(), policy.retentionMinutes());
+    }
+
+    public GuardPolicy allow(String project, String name) {
+        var policy = current(project).config();
+        new GuardRules(policy).allow(name);
+        return policy;
     }
 
     @Transactional
     public Version save(Actor a, RegistryPort.Change<GuardPolicy> c) {
         a.own();
-        c.config().check();
+        new GuardRules(c.config()).validate();
         if (!c.enabled() || c.config().isolatedTools() && !box.registered(a.project()))
             throw Fault.invalid("策略须启用，隔离工具须先由部署方登记");
         rules.lock(a.project());
@@ -60,11 +74,18 @@ public class Guard implements GuardPort {
         return current(a.project());
     }
 
+    @Override
+    public void preview(Actor owner, long revision, String text, Map<String, String> fields) {
+        owner.own();
+        var version = current(owner.project());
+        if (version.revision() != revision) throw Fault.conflict("项目安全策略已变化，请重新预演");
+        new GuardRules(version.config()).input(text, fields);
+    }
+
+    @Override
     public void check(Actor a, String text, Map<String, String> fields) {
-        var p = current(a.project()).config();
-        boolean auditRisk = p.signal(text) != null;
-        if (fields != null) for (var field : fields.values()) auditRisk |= p.signal(field) != null;
-        if (auditRisk) audit.record(a, "guard.signal", "INSTRUCTION");
+        if (new GuardRules(current(a.project()).config()).input(text, fields))
+            audit.record(a, "guard.signal", "INSTRUCTION");
     }
 
     public GuardPolicy before(Execution e, String name) {
@@ -76,9 +97,7 @@ public class Guard implements GuardPort {
                                 + " due_at>clock_timestamp() and cw_flow_active(flow_id))",
                         Boolean.class,
                         e.task.run().runId()))) throw Fault.conflict("任务已停止");
-        var p = current(e.actor.project()).config();
-        p.allow(name);
-        return p;
+        return allow(e.actor.project(), name);
     }
 
     public String execute(Execution e, String name) {
@@ -94,7 +113,7 @@ public class Guard implements GuardPort {
         var policy = before(e, name);
         if (Set.of("load_skill", "search_tools").contains(name))
             return text; // Keep control messages intact.
-        if (policy.inspect(text) != null) audit.record(e.actor, "guard.tool_signal", name);
+        if (new GuardRules(policy).inspect(text) != null) audit.record(e.actor, "guard.tool_signal", name);
         if (text.length() <= policy.overflowChars()) return text;
         var id = UUID.randomUUID();
         int inserted =

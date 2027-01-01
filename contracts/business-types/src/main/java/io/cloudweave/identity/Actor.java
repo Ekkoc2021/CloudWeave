@@ -64,20 +64,6 @@ public record Actor(
         return canRead(kb) && (fullLibrary() || rights.documents().contains(kb + "/" + doc));
     }
 
-    public void requireToolReviewer() {
-        if (!admin && !(role == Role.REVIEWER && channel == Channel.CONSOLE))
-            throw Fault.forbidden();
-    }
-
-    public boolean canReview(String agent, String tool, String object) {
-        if (role == Role.REVIEWER)
-            return channel == Channel.CONSOLE
-                    && rights.agents().contains(agent)
-                    && Rights.validValue(object)
-                    && rights.objects().contains(tool + "/" + object);
-        return admin && canCall(tool, object);
-    }
-
     public boolean canCall(String tool, String value) {
         if (role == Role.REVIEWER) return false;
         if (role == Role.OWNER) return true;

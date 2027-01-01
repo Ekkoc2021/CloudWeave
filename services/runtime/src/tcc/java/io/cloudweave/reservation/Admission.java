@@ -87,7 +87,7 @@ public final class Admission {
             }
             if (current.state() == State.READY) return true;
             if (current.state() == State.CONFIRMED && remote.ready(key.project(), key.run(), key.xid())) {
-                return store.markReady(key);
+                return markReady(key);
             }
             try {
                 Thread.sleep(50);
@@ -97,6 +97,14 @@ public final class Admission {
             }
         } while (System.nanoTime() < deadline);
         throw new IllegalStateException("Reservation confirmations pending, run=" + key.run());
+    }
+
+    private boolean markReady(Key key) {
+        store.ledger().update("""
+                update cw_reservation set state='READY',changed_at=clock_timestamp()
+                where project=? and run_id=? and xid=? and state='CONFIRMED' and not release_requested
+                """, key.project(), key.run(), key.xid());
+        return store.lookup(key).map(e -> e.state() == State.READY && !e.releasing()).orElse(false);
     }
 
     /** Idempotent. A failed remote reply is retried from the durable intent and the worker's terminal status. */
@@ -109,7 +117,10 @@ public final class Admission {
     }
 
     void release(Key key) {
-        if (!store.requestRelease(key)) return;
+        if (store.ledger().update("""
+                update cw_reservation set release_requested=true,changed_at=clock_timestamp()
+                where project=? and run_id=? and xid=? and state in ('CONFIRMED','READY')
+                """, key.project(), key.run(), key.xid()) != 1) return;
         if (remote.release(key.project(), key.run(), key.xid())) {
             store.release(key);
         } else {

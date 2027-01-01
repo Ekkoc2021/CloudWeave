@@ -16,6 +16,6 @@ public class ModelBranch extends ReservationBranch implements ModelBudget {
                         @BusinessActionContextParameter("project") String project,
                         @BusinessActionContextParameter("run") String run,
                         long tokens) {
-        return reserve(context, project, run, tokens, tokens);
+        return reserve(context, project, run, tokens);
     }
 }

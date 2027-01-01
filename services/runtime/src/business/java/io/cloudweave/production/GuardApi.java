@@ -48,7 +48,7 @@ record GuardApi(Guard guard, RunStore runs, JdbcTemplate db, Audit audit) {
                         .stream()
                         .findFirst()
                         .orElseThrow(Fault::missing);
-        guard.current(a.project()).config().allow(result.get("name"));
+        guard.allow(a.project(), result.get("name"));
         if (GuardPolicy.BOX_NAMES.contains(result.get("name"))
                 && !a.canCall(result.get("name"), run.agentKey())) throw Fault.forbidden();
         audit.record(a, "tool.output_read", output.toString());

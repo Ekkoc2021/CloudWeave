@@ -121,10 +121,10 @@ public class ToolApprovals implements ToolApprovalsPort {
         }
         tools.validateInputs(a, spec, input.inputs());
         var policy = store.policy(a.project(), key);
-        var claims = claims(a, spec, policy, input);
+        var global = guard.tools(a.project());
+        var claims = claims(a, spec, policy, input, global);
         if (claims.isEmpty()) throw Fault.conflict("本次输入无需工具审批");
         int required = claims.stream().anyMatch(c -> policy.mode(c.tool()) == Mode.DUAL) ? 2 : 1;
-        var global = guard.current(a.project()).config();
         return store.insert(
                         a,
                         key,
@@ -147,7 +147,7 @@ public class ToolApprovals implements ToolApprovalsPort {
     }
 
     List<Receipt> queue(Actor a, boolean history) {
-        a.requireToolReviewer();
+        ToolReviewer.require(a);
         identities.fresh(a);
         return store.list(a, history);
     }
@@ -172,7 +172,7 @@ public class ToolApprovals implements ToolApprovalsPort {
 
     @Transactional
     public Receipt decide(Actor a, UUID id, Decision decision) {
-        a.requireToolReviewer();
+        ToolReviewer.require(a);
         store.lockProject(a.project());
         identities.fresh(a);
         var row = store.get(a.project(), id);
@@ -188,9 +188,9 @@ public class ToolApprovals implements ToolApprovalsPort {
                     identities.resolve(row.project(), row.client(), row.requester(), row.until());
             var release = select(requester, row.agent());
             if (!release.id().equals(row.release())) throw Fault.conflict("应用版本已变化，请重新申请");
-            var global = guard.current(a.project()).config();
+            var global = guard.tools(a.project());
             for (var claim : row.claims()) {
-                global.allow(claim.tool());
+                if (global.disabled().contains(claim.tool())) throw Fault.forbidden();
                 if (!requester.canCall(claim.tool(), claim.object())) throw Fault.forbidden();
             }
             boolean hasOwner = fence.revalidateVotes(row) || a.role() == MemberProfile.Role.OWNER;
@@ -260,7 +260,7 @@ public class ToolApprovals implements ToolApprovalsPort {
         if (spec.tools().stream().allMatch(McpDirectory::reserved)) return;
         var policy = store.policy(actor.project(), key);
         if (spec.tools().stream().allMatch(name -> policy.mode(name) == Mode.AUTO)) return;
-        var global = guard.current(actor.project()).config();
+        var global = guard.tools(actor.project());
         var targets = tools.validate(actor, spec);
         for (int i = 0; i < samples.size(); i++) {
             if (!claims(actor, spec, policy, samples.get(i), global, targets).isEmpty())
@@ -273,16 +273,21 @@ public class ToolApprovals implements ToolApprovalsPort {
 
     // Pure computation shared with the owner's read-only preview. Neither issues nor consumes a
     // ticket.
-    List<Claim> claims(Actor a, AgentSpec spec, Policy policy, Run.Input input) {
+    private List<Claim> claims(Actor a, AgentSpec spec, Policy policy, Run.Input input) {
         if (spec.tools().stream().allMatch(name -> policy.mode(name) == Mode.AUTO))
             return List.of();
-        return claims(a, spec, policy, input.inputs(), guard.current(a.project()).config(),
-                tools.validate(a, spec));
+        return claims(a, spec, policy, input, guard.tools(a.project()));
+    }
+
+    List<Claim> claims(Actor a, AgentSpec spec, Policy policy, Run.Input input, GuardPort.ToolLimits global) {
+        if (spec.tools().stream().allMatch(name -> policy.mode(name) == Mode.AUTO))
+            return List.of();
+        return claims(a, spec, policy, input.inputs(), global, tools.validate(a, spec));
     }
 
     private List<Claim> claims(
             Actor a, AgentSpec spec, Policy policy, Map<String, String> inputs,
-            GuardPolicy global, List<McpContracts.Target> targets) {
+            GuardPort.ToolLimits global, List<McpContracts.Target> targets) {
         var result = new ArrayList<Claim>();
         for (var target : targets) {
             var b = target.binding();
@@ -294,7 +299,7 @@ public class ToolApprovals implements ToolApprovalsPort {
                 if (spec.requiredTools().contains(b.name())) throw Fault.forbidden();
                 continue;
             }
-            global.allow(b.name());
+            if (global.disabled().contains(b.name())) throw Fault.forbidden();
             var args =
                     target.schema() == null
                             ? json.mapper().createObjectNode().put(b.parameter(), value)

@@ -9,7 +9,6 @@ import io.cloudweave.context.MemoryPlansPort;
 import io.cloudweave.identity.*;
 import io.cloudweave.knowledge.RetrievalPlansPort;
 import io.cloudweave.production.GuardPort;
-import io.cloudweave.production.GuardPolicy;
 import io.cloudweave.runtime.Run;
 
 import jakarta.validation.Valid;
@@ -86,14 +85,14 @@ class AccessPreviewApi {
             throw Fault.conflict("应用草稿已变更，请刷新后重新预演");
         var actor = member.actor();
         var spec = draft.spec();
-        var global = guard.current(owner.project());
+        long revision = guard.tools(owner.project()).revision();
         var input = new Run.Input(request.message(), null,
                 request.inputs() == null ? Map.of() : request.inputs());
         var checks = new PreviewChecks();
         checks.credential(member.subject().credential());
         checks.require("AGENT", key, actor.canUse(key), "缺少应用使用权限");
         checks.test("INPUT", key, "核对参数、消息模板和项目输入限制",
-                () -> validateInput(spec, input, global.config()));
+                () -> validateInput(owner, spec, input, revision));
         if (spec.grounded()) {
             checks.require("KNOWLEDGE", spec.knowledgeBase(), actor.canRead(spec.knowledgeBase()),
                     "请授权主知识库中的业务文档");
@@ -106,36 +105,35 @@ class AccessPreviewApi {
         }
         if (spec.delegate() != null) {
             checks.test("DELEGATE", spec.delegate().agent(), "核对子应用权限、锁定版本和参数",
-                    () -> validateChild(actor, key, spec, input, global.config()));
+                    () -> validateChild(owner, actor, key, spec, input, revision));
         }
-        var review = inspection.evaluate(actor, key, spec, input, global.config());
+        var review = inspection.evaluate(actor, key, spec, input, revision);
         checks.addAll(review.checks());
         String verdict = checks.denied() ? "DENY" : review.count() > 0 ? "REVIEW" : "ALLOW";
-        return new Result(verdict, draft.revision(), member.subject(), global.revision(),
+        return new Result(verdict, draft.revision(), member.subject(), revision,
                 review.revision(), review.count(), review.ownerRequired(), review.seconds(),
                 spec.outputPolicy().forCaller(actor), checks.snapshot());
     }
 
     private void validateChild(
-            Actor actor, String key, AgentSpec spec, Run.Input input, GuardPolicy policy) {
+            Actor owner, Actor actor, String key, AgentSpec spec, Run.Input input, long revision) {
         catalog.validateDelegate(actor, key, spec);
         var delegate = spec.delegate();
         var child = catalog.availableVersion(actor, delegate.agent(), delegate.release()).spec();
         var projected = new Run.Input(
                 input.message(), null, delegate.project(input.inputs()));
-        validateInput(child, projected, policy);
-        inspection.validateChild(actor, delegate.agent(), child, projected);
+        validateInput(owner, child, projected, revision);
+        inspection.validateChild(actor, delegate.agent(), child, projected, revision);
     }
 
-    static void validateInput(AgentSpec spec, Run.Input sample, GuardPolicy policy) {
-        policy.signal(sample.message());
-        sample.inputs().values().forEach(policy::signal);
+    private void validateInput(Actor owner, AgentSpec spec, Run.Input sample, long revision) {
+        guard.preview(owner, revision, sample.message(), sample.inputs());
         if (!spec.inputNames().containsAll(sample.inputs().keySet()))
             throw Fault.invalid("包含未声明的参数");
         if (spec.studio() != null) {
             spec.studio().validate(sample.message(), sample.inputs());
             if (!spec.studio().template().isEmpty())
-                policy.signal(spec.studio().render(sample.message(), sample.inputs()));
+                guard.preview(owner, revision, spec.studio().render(sample.message(), sample.inputs()), null);
         }
     }
 }

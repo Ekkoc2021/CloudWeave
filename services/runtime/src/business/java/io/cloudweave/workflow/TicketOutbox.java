@@ -65,7 +65,7 @@ public class TicketOutbox {
     private final TransactionTemplate tx;
     private final TicketPort gateway;
     private final Identities access;
-    private final GuardPort guard;
+    private final Guard guard;
     private final FlowCatalogPort catalog;
     private final Drain drain;
     private final Audit audit;
@@ -76,7 +76,7 @@ public class TicketOutbox {
             TransactionTemplate tx,
             TicketPort gateway,
             Identities access,
-            GuardPort guard,
+            Guard guard,
             FlowCatalogPort catalog,
             Drain drain,
             Audit audit,
@@ -152,7 +152,7 @@ from next where d.id=next.id returning d.*
     private boolean authorized(Attempt a) {
         try {
             if (!gateway.endpoint(a.project).equals(a.destination)) return false;
-            guard.current(a.project).config().allow("dispatch_ticket");
+            guard.allow(a.project, "dispatch_ticket");
             if (a.method() == Method.STATUS) return true;
             return Boolean.TRUE.equals(
                     db.query(
@@ -276,7 +276,7 @@ join cw_dispatch d on d.id=e.dispatch_id where d.project=? and d.id=? order by e
     public void decide(Actor a, UUID id, Decision d, boolean undo) {
         a.own();
         access.fresh(a);
-        guard.current(a.project()).config().allow("dispatch_ticket");
+        guard.allow(a.project(), "dispatch_ticket");
         guard.check(a, d.reason, null);
         int count =
                 undo

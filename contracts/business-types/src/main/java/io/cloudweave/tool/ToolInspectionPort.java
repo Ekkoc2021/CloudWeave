@@ -2,7 +2,6 @@ package io.cloudweave.tool;
 
 import io.cloudweave.catalog.AgentSpec;
 import io.cloudweave.identity.Actor;
-import io.cloudweave.production.GuardPolicy;
 import io.cloudweave.runtime.Run;
 import java.util.List;
 
@@ -14,6 +13,6 @@ public interface ToolInspectionPort {
     }
     record Review(long revision, int count, boolean ownerRequired, int seconds, List<Report.Check> checks) {}
 
-    Review evaluate(Actor actor, String key, AgentSpec spec, Run.Input input, GuardPolicy policy);
-    void validateChild(Actor actor, String key, AgentSpec child, Run.Input projected);
+    Review evaluate(Actor actor, String key, AgentSpec spec, Run.Input input, long guardRevision);
+    void validateChild(Actor actor, String key, AgentSpec child, Run.Input projected, long guardRevision);
 }

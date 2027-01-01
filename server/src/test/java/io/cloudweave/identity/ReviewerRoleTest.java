@@ -1,5 +1,7 @@
 package io.cloudweave.identity;
 
+import io.cloudweave.tool.ToolReviewer;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.cloudweave.common.Fault;
@@ -33,11 +35,11 @@ class ReviewerRoleTest {
     @Test
     void reviewDoesNotImplyRunReadOrManage() {
         var actor = subject(Channel.CONSOLE);
-        actor.requireToolReviewer();
-        assertTrue(actor.canReview("desk", "lookup_ticket", "WO-21"));
-        assertFalse(actor.canReview("other", "lookup_ticket", "WO-21"));
-        assertFalse(actor.canReview("desk", "lookup_ticket", "WO-22"));
-        assertFalse(actor.canReview("desk", "other", "WO-21"));
+        ToolReviewer.require(actor);
+        assertTrue(ToolReviewer.canReview(actor, "desk", "lookup_ticket", "WO-21"));
+        assertFalse(ToolReviewer.canReview(actor, "other", "lookup_ticket", "WO-21"));
+        assertFalse(ToolReviewer.canReview(actor, "desk", "lookup_ticket", "WO-22"));
+        assertFalse(ToolReviewer.canReview(actor, "desk", "other", "WO-21"));
         assertFalse(actor.canCall("lookup_ticket", "WO-21"));
         assertFalse(actor.canUse("desk"));
         assertFalse(actor.canRead("kb"));
@@ -47,8 +49,8 @@ class ReviewerRoleTest {
     @Test
     void cannotIssueAsServiceKey() {
         var actor = subject(Channel.KEY);
-        assertThrows(Fault.class, actor::requireToolReviewer);
-        assertFalse(actor.canReview("desk", "lookup_ticket", "WO-21"));
+        assertThrows(Fault.class, () -> ToolReviewer.require(actor));
+        assertFalse(ToolReviewer.canReview(actor, "desk", "lookup_ticket", "WO-21"));
         assertFalse(new ReviewerLinkApi.Proof("line-a", 1, "secret").toString().contains("secret"));
     }
 }

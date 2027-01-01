@@ -54,13 +54,6 @@ public record FlowDefinition(
 
     public record Effect(@NotNull Operation kind, String target, @Positive Long version) {}
 
-    public static void authorize(io.cloudweave.identity.Actor actor, String key, Effect e) {
-        if (e.kind() == Operation.DISPATCH_TICKET) {
-            if (!actor.canCall("dispatch_ticket", e.target())) throw Fault.forbidden();
-        } else if (e.kind() == Operation.PAUSE_SCHEDULE) actor.manage();
-        else if (!actor.canCall("export_report", key)) throw Fault.forbidden();
-    }
-
     public record Node(
             @NotBlank String id,
             @NotNull Kind kind,
@@ -79,14 +72,6 @@ public record FlowDefinition(
             @Valid Effect effect) {
         public Node {
             if (jobs == null) jobs = List.of();
-        }
-
-        public boolean routes(String value) {
-            return switch (test) {
-                case CONTAINS -> value.contains(operand);
-                case EQUALS -> value.equals(operand);
-                case PREFIX -> value.startsWith(operand);
-            };
         }
 
         List<String> successors() {

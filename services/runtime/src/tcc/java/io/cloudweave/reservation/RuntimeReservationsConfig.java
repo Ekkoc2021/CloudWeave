@@ -12,6 +12,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @Import({ReservationConfiguration.class, RuntimeBranch.class})
 public class RuntimeReservationsConfig {
     @Bean
+    RuntimeSlotPolicy runtimeSlotPolicy(Environment env) {
+        return new RuntimeSlotPolicy(env.getRequiredProperty("cw.reservation.capacity", Long.class));
+    }
+
+    @Bean
     Admission reservationAdmission(RuntimeSlot slots, ModelReservations remote, ReservationStore store,
                                    Environment env) {
         return new Admission(slots, remote, store,

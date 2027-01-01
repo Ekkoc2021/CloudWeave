@@ -102,12 +102,19 @@ public class FlowCatalog implements FlowCatalogPort {
         return saved;
     }
 
+    static void authorize(Actor actor, String key, FlowDefinition.Effect e) {
+        if (e.kind() == FlowDefinition.Operation.DISPATCH_TICKET) {
+            if (!actor.canCall("dispatch_ticket", e.target())) throw Fault.forbidden();
+        } else if (e.kind() == FlowDefinition.Operation.PAUSE_SCHEDULE) actor.manage();
+        else if (!actor.canCall("export_report", key)) throw Fault.forbidden();
+    }
+
     public Plan resolve(Actor a, String ref) {
         if (a.channel() == MemberProfile.Channel.DELEGATED) throw Fault.forbidden();
         identities.fresh(a);
         var plan = registry.resolve(a, Registry.Kind.WORKFLOW, ref, Plan.class);
         for (var n : plan.graph().nodes())
-            if (n.effect() != null) FlowDefinition.authorize(a, ref.split("@")[0], n.effect());
+            if (n.effect() != null) authorize(a, ref.split("@")[0], n.effect());
         for (var pin : plan.releases().entrySet()) apps.version(a, pin.getKey(), pin.getValue());
         return plan;
     }

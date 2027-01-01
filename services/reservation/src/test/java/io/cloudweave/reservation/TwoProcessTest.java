@@ -87,10 +87,10 @@ class TwoProcessTest {
         var other = new ReservationStore.Key(project, run, "replay");
         assertThat(store.cancel(other, 1)).isTrue();
         assertThat(store.cancel(other, 1)).isTrue();
-        assertThat(store.hold(other, 1, 1, 1)).isFalse();
-        assertThat(store.hold(key, 2, 5, 1)).isTrue();
-        assertThat(store.hold(key, 2, 5, 1)).isTrue();
-        assertThat(store.hold(key, 2, 6, 1)).isFalse();
+        assertThat(store.hold(other, 1, 1)).isFalse();
+        assertThat(store.hold(key, 2, 5)).isTrue();
+        assertThat(store.hold(key, 2, 5)).isTrue();
+        assertThat(store.hold(key, 2, 6)).isFalse();
         assertThat(store.confirm(key)).isTrue();
         assertThat(store.confirm(key)).isTrue();
         assertThat(store.cancel(key, 2)).isFalse();

@@ -63,10 +63,10 @@ class PoliciesEndpoint {
                 return channel.serve(request, "tool.inspect", Set.of("studio"), ToolMessages.Inspection.class, q -> {
                     var member = q.caller().readOnly(identities);
                     if (q.child()) {
-                        preview.validateChild(member, q.key(), q.spec(), q.input());
+                        preview.validateChild(member, q.key(), q.spec(), q.input(), q.guardRevision());
                         return true;
                     }
-                    return preview.evaluate(member, q.key(), q.spec(), q.input(), q.policy());
+                    return preview.evaluate(member, q.key(), q.spec(), q.input(), q.guardRevision());
                 });
             }
 

@@ -14,13 +14,13 @@ public abstract class ReservationBranch {
         this.store = store;
     }
 
-    boolean reserve(BusinessActionContext context, String project, String run, long tokens, long units) {
+    boolean reserve(BusinessActionContext context, String project, String run, long tokens) {
         if (context == null || context.getBranchId() <= 0 || context.getXid() == null
                 || !context.getXid().equals(RootContext.getXID())) {
             throw new IllegalStateException("Reservation requires a registered Seata branch and matching XID");
         }
         return store.hold(new Key(project, UUID.fromString(run), context.getXid()),
-                context.getBranchId(), tokens, units);
+                context.getBranchId(), tokens);
     }
 
     public boolean confirm(BusinessActionContext context) {

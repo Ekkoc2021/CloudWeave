@@ -82,14 +82,14 @@ final class RemotePolicies implements ToolInputContract, ToolApprovalsPort, Tool
     }
 
     @Override
-    public Review evaluate(Actor actor, String key, AgentSpec spec, Run.Input input, GuardPolicy policy) {
-        var q = new ToolMessages.Inspection(Subject.of(actor), key, spec, input, policy, false);
+    public Review evaluate(Actor actor, String key, AgentSpec spec, Run.Input input, long guardRevision) {
+        var q = new ToolMessages.Inspection(Subject.of(actor), key, spec, input, guardRevision, false);
         return channel.read(policies.inspect(channel.request("tool.inspect", q)), Review.class);
     }
 
     @Override
-    public void validateChild(Actor actor, String key, AgentSpec child, Run.Input projected) {
-        var q = new ToolMessages.Inspection(Subject.of(actor), key, child, projected, null, true);
+    public void validateChild(Actor actor, String key, AgentSpec child, Run.Input projected, long guardRevision) {
+        var q = new ToolMessages.Inspection(Subject.of(actor), key, child, projected, guardRevision, true);
         channel.read(policies.inspect(channel.request("tool.inspect", q)), Boolean.class);
     }
 

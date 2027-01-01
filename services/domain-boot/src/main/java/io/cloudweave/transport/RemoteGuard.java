@@ -24,14 +24,25 @@ public final class RemoteGuard implements GuardPort {
     public RemoteGuard(Channel channel) { this.channel = channel; }
 
     @Override
-    public Version current(String project) {
+    public ToolLimits tools(String project) {
         var command = new RuntimeCapabilitiesWire.GuardRequest(project);
-        return channel.read(stub.guard(channel.request("runtime.guard", command)), Version.class);
+        return channel.read(stub.guard(channel.request("runtime.guard", command)), ToolLimits.class);
+    }
+
+    @Override
+    public void preview(Actor owner, long revision, String text, Map<String, String> fields) {
+        var command = new RuntimeCapabilitiesWire.PreviewTextRequest(Subject.of(owner), revision, text, fields);
+        requireSuccess(channel.read(stub.previewText(channel.request("runtime.previewText", command)), Boolean.class));
     }
 
     @Override
     public void check(Actor actor, String text, Map<String,String> fields) {
         var command = new RuntimeCapabilitiesWire.CheckTextRequest(Subject.of(actor), text, fields);
-        channel.read(stub.checkText(channel.request("runtime.checkText", command)), Boolean.class);
+        requireSuccess(channel.read(stub.checkText(channel.request("runtime.checkText", command)), Boolean.class));
+    }
+
+    private static void requireSuccess(Boolean result) {
+        if (!Boolean.TRUE.equals(result))
+            throw new io.cloudweave.common.Fault(502, "DOMAIN_PROTOCOL", "项目安全检查未返回有效结果");
     }
 }

@@ -3,7 +3,6 @@ package io.cloudweave.tool;
 import io.cloudweave.catalog.AgentSpec;
 import io.cloudweave.catalog.CatalogPort;
 import io.cloudweave.catalog.ToolInputContract;
-import io.cloudweave.production.GuardPolicy;
 import io.cloudweave.runtime.Run;
 import io.cloudweave.transport.Subject;
 import io.cloudweave.workflow.TicketPort;
@@ -18,7 +17,7 @@ final class ToolMessages {
     record Binding(Admission admission, UUID run) {}
     record Rollback(Subject caller, UUID run) {}
     record Examples(Subject caller, String key, AgentSpec spec, List<Map<String, String>> samples) {}
-    record Inspection(Subject caller, String key, AgentSpec spec, Run.Input input, GuardPolicy policy, boolean child) {}
+    record Inspection(Subject caller, String key, AgentSpec spec, Run.Input input, long guardRevision, boolean child) {}
     record Definition(Subject caller, String key, AgentSpec spec) {}
     record Validation(Subject caller, AgentSpec spec, Map<String, String> inputs, boolean checkInputs) {}
     record OfferRequest(Subject caller, AgentSpec spec, Map<String, String> inputs, List<String> visible) {}
