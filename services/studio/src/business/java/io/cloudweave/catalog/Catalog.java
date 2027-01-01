@@ -3,6 +3,7 @@ package io.cloudweave.catalog;
 import io.cloudweave.common.*;
 import io.cloudweave.assessment.PinnedJobs;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import io.cloudweave.identity.Actor;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -62,7 +63,8 @@ public class Catalog implements CatalogPort {
             io.cloudweave.context.MemoryPlansPort memory,
             DeploymentGuard deployments,
             ReleasePolicy releasePolicy,
-            io.cloudweave.cluster.ClusterRedis redis) {
+            io.cloudweave.cluster.ClusterRedis redis,
+            @Value("${cw.release-cache.wait-ms:250}") int waitMs) {
         this.pinnedJobs = pinnedJobs;
         this.redis = redis;
         this.deployments = deployments;
@@ -72,7 +74,7 @@ public class Catalog implements CatalogPort {
         this.toolInputs = toolInputs;
         this.db = db;
         this.json = json;
-        this.publishedSpecs = new PublishedSpecs(json);
+        this.publishedSpecs = new PublishedSpecs(json, waitMs);
         this.audit = audit;
         this.checks = checks;
     }
