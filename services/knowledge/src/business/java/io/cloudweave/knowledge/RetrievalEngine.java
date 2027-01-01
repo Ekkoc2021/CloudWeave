@@ -122,34 +122,29 @@ class RetrievalEngine implements RetrievalEnginePort, SearchCheck {
                         .findFirst()
                         .orElseThrow()
                         .revision();
-        var key =
-                new HotQueries.Key(
-                        actor.project(),
-                        actor.client(),
-                        actor.user(),
-                        scope.indexes(),
-                        ref,
-                        topK,
-                        query);
-        var hot = p.hotSeconds() == 0 ? Optional.<List<Source>>empty() : cache.get(key);
-        if (hot.isPresent()) {
-            ensureCurrent(actor, key, base);
-            heat.record(actor, hot.get());
-            return new Page(
-                    "v" + version,
-                    hot.get(),
-                    new Trace(
-                            p.mode().name(),
-                            0,
-                            0,
-                            0,
-                            0,
-                            0,
-                            true,
-                            List.of(),
-                            elapsed(start),
-                            Map.of()));
+        var key = HotQueries.Key.of(actor, scope.indexes(), base, ref, p, topK, query);
+        try (var lookup = cache.begin(key)) {
+            if (lookup.items() != null) {
+                ensureCurrent(actor, key);
+                for (var source : lookup.items())
+                    if (!actor.canReadDocument(source.kb(), source.documentKey())) throw Fault.missing();
+                heat.record(actor, lookup.items());
+                lookup.success(lookup.items());
+                return new Page("v" + version, lookup.items(),
+                        new Trace(p.mode().name(), 0, 0, 0, 0, 0, true,
+                                List.of(), elapsed(start), Map.of()));
+            }
+            var page = recall(actor, key, bases, scope, keywordFallback, onFallback, runId, version, start);
+            if (page.trace().fallbacks().isEmpty()) lookup.success(page.items());
+            return page;
         }
+    }
+
+    private Page recall(Actor actor, HotQueries.Key key, List<String> bases, Scope scope,
+                        boolean keywordFallback, Consumer<String> onFallback, UUID runId,
+                        long version, long start) {
+        var p = key.plan();
+        var query = key.query();
         var fallback = new ArrayList<String>();
         boolean lexical = p.mode() != Mode.VECTOR;
         String vector = null;
@@ -172,7 +167,7 @@ class RetrievalEngine implements RetrievalEnginePort, SearchCheck {
         var sorted = pool;
         int calls = 0, tokens = 0;
         if (p.mode() == Mode.RERANK && !pool.isEmpty()) {
-            ensureCurrent(actor, key, base);
+            ensureCurrent(actor, key);
             calls++;
             try {
                 var docs = pool.stream().map(s -> s.title() + "\n" + s.excerpt()).toList();
@@ -193,10 +188,9 @@ class RetrievalEngine implements RetrievalEnginePort, SearchCheck {
                 onFallback.accept("RRF_ONLY");
             }
         }
-        ensureCurrent(actor, key, base);
-        var items = sorted.stream().limit(topK).toList();
+        ensureCurrent(actor, key);
+        var items = sorted.stream().limit(key.limit()).toList();
         heat.record(actor, items);
-        if (fallback.isEmpty()) cache.record(key, p.hotSeconds(), items);
         return new Page(
                 "v" + version,
                 items,
@@ -217,9 +211,11 @@ class RetrievalEngine implements RetrievalEnginePort, SearchCheck {
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
     }
 
-    private void ensureCurrent(Actor a, HotQueries.Key key, String base) {
+    private void ensureCurrent(Actor a, HotQueries.Key key) {
         identities.fresh(a);
-        if (key.profile() != null) plans.resolve(a, key.profile(), base, key.limit());
+        if (key.profile() != null
+                && !key.plan().equals(plans.resolve(a, key.profile(), key.base(), key.limit())))
+            throw Fault.conflict("检索期间检索配置发生变化，请重试");
         if (!knowledge
                 .indexes(a, key.indexes().stream().map(Index::kb).toList())
                 .equals(key.indexes())) throw Fault.conflict("检索期间知识库发生变化，请重试");

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 128 阶段 · 同一句工单问题，能少调一次向量模型吗？ | CloudWeave</title>
+<style>
+:root{--ink:#142f46;--muted:#486478;--edge:#d9e4ec;--accent:#285394;--bg:#f0f5f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink)}
+main{max-width:1060px;margin:auto;padding:22px}
+header,section{background:white;border:1px solid var(--edge);border-radius:20px;padding:clamp(16px,3vw,34px);margin-bottom:18px}
+header{color:white;background:linear-gradient(122deg,#0e293f 24%,var(--accent))}
+header small{font-weight:700;letter-spacing:.12em}
+header p{max-width:850px}
+h1,h2,h3,p,figure{margin:0 0 14px}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.28;margin-top:10px}
+h2{font-size:24px}h3{font-size:18px}
+a,summary{color:var(--accent);font-weight:650;text-underline-offset:4px}
+a:focus-visible,summary:focus-visible{outline:3px solid #ec9f42}
+ol.flow{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;gap:26px;padding:0;margin:18px 0 10px}
+.flow li{background:#edf6fa;padding:14px;border-radius:12px;position:relative}
+.flow b,.flow small{display:block}
+.flow small,figcaption{color:var(--muted);font-size:14px}
+.flow b{color:var(--accent);font-size:16px}
+.flow li+li::before{content:"→";position:absolute;top:calc(50% - 18px);left:-23px;color:var(--accent);font-weight:bold;font-size:20px}
+aside{background:#fff6e5;border-left:4px solid #d28624;padding:13px 16px;border-radius:0 12px 12px 0;margin:16px 0}
+code,pre{font:14px/1.65 ui-monospace,Consolas,monospace}
+code{overflow-wrap:anywhere;color:#285180;background:#edf3f8;padding:2px 4px;border-radius:5px}
+pre{background:#132e44;color:#eef9ff;padding:16px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow:auto;margin-bottom:15px}table{border-collapse:collapse;text-align:left;min-width:600px;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--edge);padding:10px;vertical-align:top}th{background:var(--bg)}
+details{padding:14px 0;border-top:1px solid var(--edge)}
+summary{cursor:pointer}details p{margin-top:10px}
+nav{display:flex;flex-wrap:wrap;gap:16px}
+@media(max-width:740px){main{padding:10px}ol.flow{grid-template-columns:1fr}.flow li+li::before{content:"↓";left:18px;top:-32px}}
+@media print{header,pre{background:white;color:var(--ink)}body{background:white}main{padding:0}.scroll{overflow:visible}table{min-width:0}tr,details{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header><small>CLOUDWEAVE　/　128　·　KNOWLEDGE / 检索与推理成本</small>
+<h1>同一句工单问题，能少调一次向量模型吗？</h1><p>坐席在两个标签页几乎同时查询专线告警通报制度。检索引擎可以共用相同权限与版本下的证据片段，但每个请求仍须独立校验访问权、消耗知识库额度并记录文档热度。最终回答和工具执行始终各自处理。</p></header>
+<section><h2>跟一条请求走</h2>
+<figure><ol class="flow">
+<li><b>① 各走一次准入</b><small>刷新身份、解析检索计划、核验知识库和模型，逐库核算本次检索。</small></li>
+<li><b>② 查找相同工作</b><small>按项目、授权、文档范围、语料版本、策略和原始问题精确匹配。</small></li>
+<li><b>③ 合并昂贵调用</b><small>加载者执行向量化、召回、证据门槛和重排。同一进程的等待者可共用成功片段。</small></li>
+<li><b>④ 交付前复核</b><small>再次检查身份、检索计划和索引版本。命中者逐篇核对文档权限并分别计热度。</small></li>
+</ol><figcaption>共享范围只到 Source 证据片段。用户私有答案、模型思考、业务工单状态和工具写结果都不经过此缓存。</figcaption></figure></section>
+<section><h2>为什么相同的向量不一定意味着相同的答案</h2>
+<p>“本市专线首次通报时限”和“跨省专线首次通报时限”只差几个字，适用制度却可能不同。相似度可以帮助召回，不能代替授权和证据校验。本轮只合并原始问题完全相同、执行条件也完全相同的检索。新接触 Agent 的开发人员可以把它想成两个读者查同一份资料，发放前仍要分别检查借阅证。</p>
+<div class="scroll"><table><thead><tr><th>必须相同</th><th>为什么</th></tr></thead><tbody>
+<tr><td>项目、授权代次、用户、身份渠道、全库权限和文档集合</td><td>即使用户标识相同，变更授权后也不能沿用另一组文档。</td></tr>
+<tr><td>主知识库及全部参与库的索引快照</td><td>快照含库名、向量模型、模型引用和版本号，换库、改版或重建索引都会隔离旧值。</td></tr>
+<tr><td>检索引用、完整检索配置、最终条数和原始问题</td><td>融合权重、分数门槛、证据策略、摘要长度变化均需独立计算。</td></tr>
+</tbody></table></div>
+<p>缓存只驻留当前 Knowledge 实例。命中前仍然重新读取索引状态。更新节点会主动驱逐受影响的本地键，其他节点靠版本戳失配避开旧值。进程间不传播问题和原文。身份已变化或检索中途改版时，不能把旧片段交给调用者。</p>
+</section>
+<section><h2>一次命中与两次成功之间的区别</h2>
+<p>旧实现会在每次命中检查时持有同一把锁、扫描最多 256 条记录清理过期项。现在使用 Caffeine 管理 256 条本地记录和每条的写后过期时间。按键更新时只在内存中切换标记，数据库查询和远程调用放在外面。</p>
+<div class="scroll"><table><thead><tr><th>请求顺序</th><th>本次动作</th><th>留存状态</th></tr></thead><tbody>
+<tr><td>第一次成功</td><td>完整检索，按真实推理调用计费。</td><td>只记访问标记，还没有可复用正文。</td></tr>
+<tr><td>第二次串行成功</td><td>再次完整检索，结果非空且没有降级。</td><td>提升为热点，留存不可变证据列表。</td></tr>
+<tr><td>第二次与第一次重叠</td><td>若在等待预算内拿到第一条请求的合格结果，复核权限和版本后计为另一次成功。</td><td>同样可提升为热点，省去重复向量和重排调用。</td></tr>
+<tr><td>后续热点命中</td><td>复核并返回，不重复向量化或重排。</td><td>命中不会延长过期时间。</td></tr>
+</tbody></table></div>
+<aside>降级到关键词、重排失败回退、空证据或异常都不共享。等待者改走自己的检索路径，仍按各自策略处理错误。超时者独立执行，不取消加载者。若线程被中断，恢复中断标志并抛出 503。事务中的请求绕开热点读写和合并。</aside>
+</section>
+<section><h2>如何配置和排查</h2>
+<p>先设置检索配置中的 <code>hotSeconds</code>，有效范围 0 到 300 秒。0 会关闭全部热点复用，适合严格冷路径评测和不应留存的问题。Knowledge 启动参数 <code>cw.retrieval-cache.wait-ms</code> 控制同时到达的请求最多等多久，默认 500 毫秒，有效范围 0 到 5000。设为 0 只关闭并发等待，保留已有热点规则。修改等待参数后重启对应副本。</p>
+<pre>--cw.retrieval-cache.wait-ms=500</pre>
+<p>查看 <code>cw.knowledge.hot</code> 的 <code>outcome</code>。<code>wait</code> 表示尝试等待，<code>joined</code> 表示拿到加载者的证据，<code>retry</code> 表示无可用结果，<code>timeout</code> 表示等待失败，<code>hit</code> 表示命中已留存的证据。指标只带固定枚举。拿到证据后仍可能因权限或版本变化被拒绝，指标不能替代交付审计。</p>
+<details><summary>故障练习　为什么开了热点，模型消耗仍高？</summary><p>先检查检索配置是否开启，确认是否落到同一个 Knowledge 实例、同一个授权代次和相同文档范围。再查 <code>timeout</code> 与 <code>retry</code>。模型响应慢时调大等待时间可能减少重复计算，但会延后独立回退，应先测量调用链预算。最终生成大模型仍可能是主要成本，查账应分开看 SEARCH、RERANK 和对话。</p></details>
+</section>
+<section><h2>两条并发请求的对照实验</h2>
+<p>JDK 21，<code>RetrievalReuseTest</code> 共 8 项通过，0 项失败，0 项跳过。使用闩锁让两条冷请求确定重叠，再查询一次相同问题。固定模型输出和计费端口替身，用调用次数观察重复计算。开启组设置 4000 毫秒等待预算，避免测试机调度差异干扰结果。</p>
+<div class="scroll"><table><thead><tr><th>合成请求共 3 条</th><th>向量调用</th><th>重排调用</th><th>推理结算回调</th><th>知识库预算检查</th><th>热度记录</th></tr></thead><tbody>
+<tr><td>关闭并发等待</td><td>2</td><td>2</td><td>4</td><td>3</td><td>3</td></tr>
+<tr><td>开启并发等待</td><td>1</td><td>1</td><td>2</td><td>3</td><td>3</td></tr>
+</tbody></table></div>
+<p>两组第三条都命中热点。开启组另核对 8 次身份刷新。该场景验证了调用次数的变化，没有测量生产并发、延迟或账单金额。</p>
+<h3>本机 PostgreSQL 与 pgvector 联调</h3>
+<p>在 127.0.0.1 的独立 PostgreSQL 16.15 和 pgvector 0.8.6 中，以两篇同词同向量的合成文档构造权限边界。固定相同项目、用户、授权标识和查询 <code>circuit</code>，只改变文档授权集合。两份授权各查 3 次，均仅返回当前获准的一篇，第三次命中。执行 4 次合成向量调用和 4 次合成重排，数据库合计写入 6 次热度。真实执行了索引查询、pgvector 距离、关键词匹配、排序和热度 SQL。身份、预算和模型端口使用测试替身。</p>
+<h3>审查与复验</h3>
+<p>其余用例覆盖写后过期、主动驱逐、计划变化、交付前索引变更、禁用、事务绕行、重排降级、异常释放、等待超时与线程中断。首次共享目录构建曾在其他编译进行时出现 <code>MeasuredCall$Receipt</code> 缺类。复制相同模块源码到隔离构建目录后复验通过，保留全部断言。</p>
+<p>使用本机临时数据库，用户名 <code>cw_retrieval_test</code>，数据库 <code>postgres</code>，需要创建 vector 扩展和临时表的权限。配置 <code>CW_TEST_VECTOR_PORT</code> 和 <code>CW_TEST_VECTOR_PASSWORD</code>。测试在事务里建临时表并回滚。未设置端口时真实数据库用例跳过。</p>
+<pre>mvn -B -pl services/knowledge -am "-Dtest=RetrievalReuseTest" "-Dsurefire.failIfNoSpecifiedTests=false" test</pre>
+<details><summary>面试追问　两次 API 请求只结算一次模型费用，会让用户绕过配额吗？</summary><p>知识库准入按请求计，两次都要执行。模型账本按实际提供商调用结算。一次向量和一次重排各有一笔结算，等待者没有再使用模型，无须伪造第二份 Token 消耗。业务需要按次计价时，应另行记录业务请求，不能把请求数与模型推理次数混为一谈。</p></details>
+<nav><a href="127-cache.html">上一节 · 发布缓存</a><a href="../../services/knowledge/src/business/java/io/cloudweave/knowledge/HotQueries.java">HotQueries</a><a href="../../services/knowledge/src/business/java/io/cloudweave/knowledge/RetrievalEngine.java">RetrievalEngine</a><a href="../../services/knowledge/src/test/java/io/cloudweave/knowledge/RetrievalReuseTest.java">测试代码</a></nav>
+</section>
+</main></body>
+</html>
