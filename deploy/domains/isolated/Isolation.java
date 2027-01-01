@@ -123,6 +123,8 @@ public final class Isolation {
             var original = new TreeMap<String,String>();
             for (String table : HOME.keySet()) original.put(table, s.fingerprint("public." + table));
             original.put("cw_request_second", s.fingerprint("public.cw_quota_second", "metric='requests'"));
+            original.put("cw_ingest_delivery", s.fingerprint("public.cw_job_outbox", "kind='INGEST'"));
+            original.put("cw_assessment_delivery", s.fingerprint("public.cw_job_outbox", "kind='EVAL'"));
             original.put("cw_quota_second", s.fingerprint("public.cw_quota_second", "metric='tokens'"));
             save("before.tsv", original);
         }
@@ -142,12 +144,16 @@ public final class Isolation {
                         after.put(item.getKey(), s.fingerprint(schema(client) + "." + item.getKey()));
                 }
                 if (online) after.put("cw_request_second", s.fingerprint("runtime.cw_request_second"));
+                else {
+                    after.put("cw_ingest_delivery", s.fingerprint("knowledge.cw_ingest_delivery"));
+                    after.put("cw_assessment_delivery", s.fingerprint("evaluation.cw_assessment_delivery"));
+                }
                 c.commit();
             }
         }
         save("after.tsv", after);
         check(Files.mismatch(home.resolve("before.tsv"), home.resolve("after.tsv")) == -1, "V42 data drift");
-        System.out.println("PASS V42 data fingerprints and owned sequence values, 82 sources including split seconds");
+        System.out.println("PASS V42 data fingerprints and owned sequence values, 82 sources including split seconds and both delivery queues");
         // No password login before both transactions and fingerprints have passed.
         allowLogins(true);
     }

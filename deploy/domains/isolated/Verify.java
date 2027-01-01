@@ -248,8 +248,18 @@ final class Verify {
                     Isolation.execute(c,"insert into cw_library_charge(project,kb,searched,tokens) values ('lab','line',true,9)");
                     reject(c,"update cw_library_charge set id=default","42501");
                 }
-                case "knowledge" -> yes(c,"select count(*)=1 from cw_chunk where project='lab' and active");
-                case "evaluation" -> yes(c,"select count(*)=1 from cw_eval_sample where target_run is not null");
+                case "knowledge" -> {
+                    yes(c,"select count(*)=1 from cw_chunk where project='lab' and active");
+                    yes(c,"select count(*)=2 and bool_and(kind='INGEST') and count(received_at)=1"
+                            + " from cw_ingest_delivery");
+                    yes(c,"select count(*)=1 from cw_ingest_delivery where received_at is null"
+                            + " and dead_at is null and attempts=2 and next_at<=now()");
+                }
+                case "evaluation" -> {
+                    yes(c,"select count(*)=1 from cw_eval_sample where target_run is not null");
+                    yes(c,"select count(*)=2 and bool_and(kind='EVAL') and count(dead_at)=1 and count(lease)=1"
+                            + " from cw_assessment_delivery");
+                }
                 default -> throw new IllegalArgumentException(client);
             }
         } finally {
