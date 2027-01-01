@@ -99,6 +99,11 @@ class PoolRouterTest {
         verify(lease).close();
     }
 
+    @Test void assessmentIsPreservedThroughObservedAndThinkingDecorators() {
+        model.forAssessment().observed((a,b)->{}).withThinking(p->{}).decide(List.of(),List.of());
+        verify(permits).acquire(eq("quota"),any(),eq("lab"),eq(true),anyInt());
+    }
+
     @Test void lostLeaseSuppressesNextFrame() {
         doNothing().doThrow(new Fault(503,"PROVIDER_LEASE_LOST","lost")).when(lease).check();
         when(backend.stream(any(),any())).thenAnswer(x -> {

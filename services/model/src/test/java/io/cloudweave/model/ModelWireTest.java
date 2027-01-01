@@ -91,6 +91,13 @@ class ModelWireTest {
         model = RemoteModel.create(stub, caller, ACTOR, "chat@1", CHAT);
     }
 
+    @Test void assessmentLaneTravelsWithSignedTaskInsteadOfUserPrompt() {
+        when(backend.forAssessment()).thenReturn(backend);
+        when(backend.decide(any(),any())).thenReturn(new AssistantMessage("ok"));
+        assertEquals("ok", model.forAssessment().observed((a,b)->{}).decide(TURNS,List.of()).getText());
+        verify(backend,times(1)).forAssessment();
+    }
+
     private static String encoded(java.security.Key key) {
         return Base64.getEncoder().encodeToString(key.getEncoded());
     }

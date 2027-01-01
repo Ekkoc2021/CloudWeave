@@ -2,6 +2,7 @@ package io.cloudweave.model;
 
 import static io.cloudweave.model.ProviderPermitScripts.*;
 
+import io.cloudweave.cluster.CacheKeys;
 import io.cloudweave.cluster.ClusterRedis;
 import io.cloudweave.common.Fault;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -14,6 +15,7 @@ import redis.clients.jedis.*;
 import redis.clients.jedis.exceptions.JedisException;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.*;
@@ -107,14 +109,16 @@ public final class ProviderPermits implements AutoCloseable {
     public Lease acquire(String group, Limits limits, String project, boolean assessment, int estimatedTokens) {
         if (limits == null || project == null || project.isBlank() || estimatedTokens <= 0)
             throw Fault.invalid("模型调用需要项目、额度规则和正数 Token 预估");
-        if (limits.projectCap() != 0 || limits.onlineReserve() != 0)
-            throw Fault.invalid("当前版本尚未启用模型配额组的项目上限与在线预留");
         String base = prefix(group);
-        var keys = List.of(base + "live", base + "starts", base + "usage");
+        // Membership is established from the authenticated project, never from the caller's prompt.
+        var keys = new ArrayList<>(List.of(base + "live", base + "starts", base + "usage",
+                base + "limits", base + "project:" + CacheKeys.key(project)));
+        if (assessment) keys.add(base + "assessment");
         String id = UUID.randomUUID().toString();
         int ttlMs = limits.leaseSeconds() * 1000;
         var arguments = List.of(id, Integer.toString(ttlMs), Integer.toString(estimatedTokens),
-                Integer.toString(limits.concurrent()), Integer.toString(limits.rpm()), Integer.toString(limits.tpm()));
+                Integer.toString(limits.concurrent()), Integer.toString(limits.rpm()), Integer.toString(limits.tpm()),
+                Integer.toString(limits.projectCap()), Integer.toString(limits.onlineReserve()));
         for (int batch = 0; batch < 8; batch++) {
             long start = System.nanoTime();
             int result = (int) run(ACQUIRE, keys, arguments);
@@ -129,6 +133,12 @@ public final class ProviderPermits implements AutoCloseable {
                 case 1 -> throw denied("PROVIDER_CONCURRENT_LIMIT");
                 case 2 -> throw denied("PROVIDER_RPM_LIMIT");
                 case 3 -> throw denied("PROVIDER_TPM_LIMIT");
+                case 4 -> throw denied("PROVIDER_PROJECT_LIMIT");
+                case 5 -> throw denied("PROVIDER_ONLINE_RESERVED");
+                case 6 -> {
+                    count("limits_mismatch");
+                    throw new Fault(503, "PROVIDER_LIMITS_MISMATCH", "共享模型额度配置不一致，请检查实例配置");
+                }
                 default -> throw unavailable();
             }
         }

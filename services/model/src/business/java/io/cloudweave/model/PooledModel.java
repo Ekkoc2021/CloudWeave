@@ -10,6 +10,10 @@ import java.util.function.*;
 record PooledModel(PoolRouter router, PoolRouter.Request request, boolean assessment,
                    BiConsumer<Integer, Integer> receipt, Consumer<String> reasoning) implements ModelPort {
 
+    @Override public ModelPort forAssessment() {
+        return new PooledModel(router, request, true, receipt, reasoning);
+    }
+
     @Override public ModelPort observed(BiConsumer<Integer, Integer> observer) {
         return new PooledModel(router, request, assessment, observer, reasoning);
     }

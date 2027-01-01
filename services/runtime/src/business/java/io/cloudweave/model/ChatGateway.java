@@ -255,6 +255,7 @@ public class ChatGateway implements ReleaseCheck {
                 T result;
                 try {
                     var client = target.client();
+                    if (e.task.assessment()) client = client.forAssessment();
                     if (target.profile().thinking()
                             && !e.task.assessment()
                             && e.spec.outputPolicy().forCaller(e.actor).reasoningEnabled()) {

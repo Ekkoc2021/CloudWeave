@@ -26,6 +26,13 @@ final class ProviderPermitScripts {
               -- A shorter lease during a rollout must not evict another owner's longer lease.
               if redis.call('PTTL', key) < ttl then redis.call('PEXPIRE', key, ttl + 1000) end
             end
+            local function occupy(id, ttl)
+              hold(KEYS[1], id, ttl)
+              -- Project membership always participates. Only assessments have the sixth key.
+              for i = 5, #KEYS do hold(KEYS[i], id, ttl) end
+              local keep = math.max(ttl + 1000, 61000)
+              if redis.call('PTTL', KEYS[4]) < keep then redis.call('PEXPIRE', KEYS[4], keep) end
+            end
             """;
 
     // Do not shorten an existing cooldown when two replicas observe different Retry-After values.
@@ -50,7 +57,20 @@ final class ProviderPermitScripts {
             local live, starts, usage = KEYS[1], KEYS[2], KEYS[3]
             local id, ttl, estimate = ARGV[1], tonumber(ARGV[2]), tonumber(ARGV[3])
             redis.call('ZREMRANGEBYSCORE', live, '-inf', now)
-            if redis.call('ZCARD', live) >= tonumber(ARGV[4]) then return 1 end
+            local capacity = tonumber(ARGV[4])
+            local active = redis.call('ZCARD', live)
+            -- A stale replica cannot silently multiply the cap. Change limits only when drained.
+            local signature = table.concat(ARGV, ':', 4, 8)
+            if redis.call('GET', KEYS[4]) ~= signature then
+              if active > 0 or redis.call('ZCOUNT', starts, '(' .. (now - 60000), '+inf') > 0 then return 6 end
+              redis.call('SET', KEYS[4], signature, 'PX', 61000)
+            end
+            if active >= capacity then return 1 end
+
+            for i = 5, #KEYS do redis.call('ZREMRANGEBYSCORE', KEYS[i], '-inf', now) end
+            local projectCap = tonumber(ARGV[7])
+            if projectCap > 0 and redis.call('ZCARD', KEYS[5]) >= projectCap then return 4 end
+            if KEYS[6] and redis.call('ZCARD', KEYS[6]) >= capacity - tonumber(ARGV[8]) then return 5 end
 
             local old = redis.call('ZRANGEBYSCORE', starts, '-inf', now - 60000, 'LIMIT', 0, 256)
             if #old > 0 then
@@ -67,7 +87,7 @@ final class ProviderPermitScripts {
             local tokens = tonumber(redis.call('HGET', usage, 'total') or 0)
             if tokens + estimate > tonumber(ARGV[6]) then return 3 end
 
-            hold(live, id, ttl)
+            occupy(id, ttl)
             redis.call('ZADD', starts, now, id)
             redis.call('HSET', usage, id, estimate)
             redis.call('HINCRBY', usage, 'total', estimate)
@@ -79,14 +99,15 @@ final class ProviderPermitScripts {
     static final Script RENEW = new Script(CLOCK + LEASE + """
             local id, ttl = ARGV[1], tonumber(ARGV[2])
             local expiry = tonumber(redis.call('ZSCORE', KEYS[1], id) or 0)
-            if expiry <= now then return 0 end
-            hold(KEYS[1], id, ttl)
+            if expiry <= now or redis.call('EXISTS', KEYS[4]) == 0 then return 0 end
+            occupy(id, ttl)
             return 1
             """);
 
     static final Script RELEASE = new Script(CLOCK + """
             local id, actual = ARGV[1], tonumber(ARGV[2])
             local removed = redis.call('ZREM', KEYS[1], id)
+            for i = 5, #KEYS do redis.call('ZREM', KEYS[i], id) end
             -- No receipt means unknown consumption. Keep the estimate, including on timeout.
             local started = tonumber(redis.call('ZSCORE', KEYS[2], id) or 0)
             if actual >= 0 and started > now - 60000 then

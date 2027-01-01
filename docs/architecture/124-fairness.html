@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudWeave · 项目并发上限与在线预留</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif;background:#f0f5f8;color:#153246;margin:auto;width:min(1080px,95vw)}
+header,section,aside,footer{padding:clamp(15px,3vw,36px);margin:18px 0;border-radius:20px}header{background:radial-gradient(ellipse at 80% 0,#13736a,transparent 62%),#102e46;color:white}
+header a,header small{color:#b7f3e3;font-weight:650}a,b,h2{color:#086765}a{text-underline-offset:3px}h1{font-size:clamp(24px,4vw,40px)}h1,h2{line-height:1.35;margin:.42em 0}h2{font-size:23px}
+section,footer{background:white;border:1px solid #d6e4eb}aside{background:#fff6dc;border-left:5px solid #d78916}p{margin:.6em 0}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:23px;margin:18px 0}
+.flow div{background:#e6f6ef;border:1px solid #c3e5dc;padding:12px;border-radius:12px;position:relative}.flow div:nth-child(even){background:#edf4fd;border-color:#cadcee}.flow b{display:block}
+.flow div:not(:last-child):after{content:"→";position:absolute;top:40%;right:-21px;font-weight:800;color:#226383}
+code{background:#eaf2f8;color:#114361;padding:2px 4px;overflow-wrap:anywhere}code,pre{font:14px/1.65 Consolas,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-radius:11px;background:#173750;color:#c3f5ea}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;min-width:560px}td,th{padding:10px;vertical-align:top;text-align:left;border-bottom:1px solid #d6e3eb}th{background:#eef5f9}
+details{padding:12px 16px;border-radius:12px;margin:10px auto;background:#eef5fa}summary{cursor:pointer;font-weight:650;color:#124766}footer{font-size:14px;color:#446176}
+@media(max-width:720px){.flow{grid-template-columns:1fr}.flow div:not(:last-child):after{content:"↓";top:auto;bottom:-26px;right:50%}}
+@media print{header,header a,header small,pre{background:white;color:black}details{break-inside:avoid}details:not([open])>*{display:block}}
+</style></head><body>
+<header><small><a href="120-131.html#s124">返回应用层学习路线</a>　/　<a href="122-permits.html">先读共享租约</a>　/　124　·　MODEL</small>
+<h1>评测在跑，坐席怎样保住推理名额？</h1>
+<p>营业厅在线咨询和夜间离线评测共用供应商账号。评测中心在早班交接时仍有待执行任务。下面用四个名额练习两个独立判断，谁还能请求，谁必须等。</p></header>
+<section><h2>01　试着排一次班</h2>
+<p>演示参数为每组 4 席、每个项目最多 2 席、保留 2 席给在线业务。先让专线、账务各发一个评测请求，再尝试第三个评测，最后让坐席发起在线请求。</p>
+<div id="seats" class="flow" aria-live="polite"></div>
+<div id="actions"></div><p id="decision" role="status">选择一种请求。此练习只在浏览器中模拟并发，点击已占席位可释放。</p>
+<style>button{background:#104865;color:white;border:0;padding:9px 12px;border-radius:10px;margin:4px;cursor:pointer;font:inherit}button:focus-visible{outline:3px solid #be7505}#seats{gap:10px}#seats button{padding:18px 5px;background:#0a6b60}#seats button.batch{background:#6a4c92}#seats button:disabled{background:#e5f1fa;color:#24516c;cursor:auto}</style>
+<script>
+const seats=Array(4).fill(null), statusLine=document.getElementById('decision');
+function button(label, action) {let x=document.createElement('button'); x.textContent=label; x.onclick=action; return x}
+function draw(message){
+ const board=document.getElementById('seats'); board.replaceChildren();
+ seats.forEach((s,i)=>{let b=button(s?s.project+' · '+(s.batch?'评测':'在线')+' ×':'空席 '+(i+1),()=>{seats[i]=null;draw('已释放一席。')});b.disabled=!s;b.className=s?.batch?'batch':'';board.append(b)});
+ if(message)statusLine.textContent=message;
+}
+function request(project,batch) {
+ const free=seats.indexOf(null);
+ if(free<0)return draw('组并发已满，任何类型都不能继续申请。');
+ if(seats.filter(s=>s?.project===project).length>=2)return draw('项目已占两席，切换 Key 不会改变项目上限。');
+ if(batch&&seats.filter(s=>s?.batch).length>=2)return draw('评测已占两席，继续保留在线容量。');
+ seats[free]={project,batch};draw('已获得一个席位。');
+}
+const actions=document.getElementById('actions');
+for (let p of ['专线','账务','客服'])for(let b of [true,false])actions.append(button(p+(b?'评测':'在线'),()=>request(p,b)));
+actions.append(button('重置',()=>{seats.fill(null);draw('已释放所有席位。')}));draw();
+</script>
+<p>在线请求可以占用任意可用席位，仍要遵守项目上限。评测席位在组内累计，跨项目合并检查。实际服务还要检查 RPM、TPM、应用准入与项目预算。</p></section>
+<section><h2>02　配置放在哪里？</h2>
+<p>应用部署者维护 <a href="../../services/model/src/business/java/io/cloudweave/model/PoolProperties.java">PoolProperties</a> 的 <code>cw.model-pools.groups</code>。下面展示一个配额组条目。项目 ID、后端别名应与本机项目一致。生产值来自供应商合同和业务优先级，密钥单独管理。</p>
+<pre>{
+  "id": "carrier-shared", "provider": "chat",
+  "projects": ["fiber", "billing", "service"],
+  "concurrent": 4, "rpm": 60, "tpm": 100000,
+  "leaseSeconds": 30, "projectCap": 2, "onlineReserve": 2
+}</pre>
+<div class="scroll"><table><tr><th>配置</th><th>生效范围</th><th>推荐决策</th></tr>
+<tr><td>concurrent</td><td>整组所有项目、所有实例</td><td>按实际授权容量和安全余量取值</td></tr>
+<tr><td>projectCap</td><td>每个项目分别计算在线和评测之和</td><td>0 关闭项目子上限。一个项目不能靠换 Key 或切换实例获得额外席位</td></tr>
+<tr><td>onlineReserve</td><td>整组评测上限为 concurrent 减去此值</td><td>0 允许评测使用所有空位。值等于组上限时禁止评测占用该组</td></tr>
+<tr><td>rpm、tpm</td><td>整个配额组的滚动分钟</td><td>并发预留不会预留 Token。若需要独立 TPM 保障，应配置获授权的独立配额或约束离线用量</td></tr></table></div>
+<p>新增保护在 Model 侧靠近模型调用。Runtime 原有工作槽分区继续生效，防止评测占完本地执行资源。接入时项目和评测身份必须来自受信的调用上下文。切勿让终端直接选择更高优先级。</p></section>
+<section><h2>03　一次准入内完成检查</h2>
+<div class="flow"><div><b>① 检查组和版本</b>同一物理账户使用相同命名空间与组 ID。比对存量规则。</div><div><b>② 检查项目</b>把当前项目的评测与在线名额合计。超过上限返回项目限流。</div><div><b>③ 保护在线</b>评测额外检查全组离线席位，最后检查 RPM 与 TPM。</div><div><b>④ 写入同一 UUID</b>并发、项目、评测索引共享到期时间。失败申请不扣请求数。</div></div>
+<p>找 <a href="../../services/model/src/business/java/io/cloudweave/model/ProviderPermitScripts.java">ProviderPermitScripts</a>。第五个键按项目摘要区分，第六个键只在评测请求出现。<code>occupy()</code> 同步签发和续期。失去所有者后，到期名额在下一次相关申请时清除。受理成功后才能发出上游请求。</p>
+<p>组限额规则在仍有活跃租约或有效请求窗口时固定。新旧副本传入不同上限，后到的一方收到 <code>503 PROVIDER_LIMITS_MISMATCH</code>，计数 <code>limits_mismatch</code> 增加。租期不同不改变限额签名。变更上限时先暂停新申请，等待存量租约归零且最后一次申请满 60 秒，统一更新副本后再放行。不要删除 Redis 键强行切换。凭证轮换不改变额度签名。</p></section>
+<aside><b>审查结论</b>　这是静态在线预留和按项目封顶。不会抢占正在输出的请求，也没有在预留区向评测出借空位。严格预留会牺牲空闲时利用率，却能避免未结束的评测长流拖延早高峰。该机制不保证每个在线项目一定有名额，也不提供先来先服务、排队时延承诺或跨配额组的统一令牌预算。</aside>
+<section><h2>04　读真实验证结果</h2>
+<p>两套独立 Jedis 连接池、同一 JVM、临时本机 Redis 5.0.14.1。JDK 21.0.8 隔离编译，JUnit Platform 1.12.2 运行 <a href="../../services/model/src/test/java/io/cloudweave/model/ProviderPermitsTest.java">ProviderPermitsTest</a>。122 阶段 8 项，123 阶段增加跨实例冷却后共 9 项，124 阶段共 14 项，全部通过、零跳过。多任务共享 Maven 构建目录时曾出现生成的 RPC 类缺失，本轮专项改用独立类目录验证，不将其计作七域整体验收。</p>
+<div class="scroll"><table><tr><th>新增用例</th><th>前提</th><th>观测结果</th></tr>
+<tr><td>项目封顶</td><td>4 席，每项目 2 席</td><td>甲各占一席后，甲新评测和在线均拒绝。乙仍能申请。受理共 3 次、Token 计数为 70</td></tr>
+<tr><td>跨项目预留</td><td>3 席，在线保留 2 席</td><td>评测已占一席，第二个项目的评测被拒。两次在线成功，再申请触发组限流</td></tr>
+<tr><td>全部保留</td><td>1 席，在线保留 1 席</td><td>评测拒绝且 RPM 不变，在线仍能占用</td></tr>
+<tr><td>故障回收</td><td>3 秒租期，两份评测租约，关闭其中一方</td><td>等待 3.35 秒，健康项目仍受限，停止方名额可重领。旧关闭不干扰新持有者</td></tr>
+<tr><td>配置漂移</td><td>副本 A 上限 1，B 上限 2</td><td>存量活跃和关闭后窗口内均拒绝 B。将本用例的窗口时间推进至过期后允许新规则</td></tr></table></div>
+<p>复验命令与本机环境变量说明见 <a href="122-permits.html">122 共享配额</a>。本页不提供吞吐或延迟承诺。</p></section>
+<section><h2>05　面试追问</h2>
+<details><summary>线上还剩一席，客服却收到 429，先查什么？</summary><p>先按错误码判断层次。项目满看 <code>PROVIDER_PROJECT_LIMIT</code>，评测触及保留边界看 <code>PROVIDER_ONLINE_RESERVED</code>，组满看 <code>PROVIDER_CONCURRENT_LIMIT</code>。随后核对滚动请求数、Token、Runtime 的项目成员限额和执行槽。预留只影响并发维度。</p></details>
+<details><summary>为什么不用多个本地线程池就结束？</summary><p>线程池能保护本机资源。业务请求在多个 JVM 调用同一个供应商账号，配额按账号共享。跨实例统一核发名额与本地分区配合，分别约束两处瓶颈。</p></details>
+<details><summary>为什么改上限还要等窗口？</summary><p>发放一席可能几秒就结束，请求数与 Token 却仍在滚动窗口内。旧实例与新实例同时用两份上限决策会得到矛盾结果。当前采用存量期间拒绝不一致的申请，代价是额度变更需要协调停发。</p></details></section>
+<footer>练习　把预留改为 0，预测两笔评测已占满项目后，另一个项目的在线请求能否成功。用相同用户名、不同项目 ID 再推演一遍。</footer>
+</body></html>

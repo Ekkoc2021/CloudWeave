@@ -21,6 +21,9 @@ public interface ModelPort {
 
     String embeddingModel();
 
+    /** Only trusted task execution marks a lower-priority call. The default keeps legacy clients unchanged. */
+    default ModelPort forAssessment() { return this; }
+
     /** Per-attempt observer. Never install mutable listeners on cached model clients. */
     default ModelPort withThinking(Consumer<String> observer) {
         return this;

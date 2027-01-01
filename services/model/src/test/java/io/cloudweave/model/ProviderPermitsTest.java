@@ -99,6 +99,77 @@ class ProviderPermitsTest {
             assertThrows(Fault.class, () -> left.cooling("not-a-digest"));
         }
 
+        @Test void projectLimitCombinesOnlineAndAssessmentButLeavesOtherProjectsFree() {
+            var limits = new Limits(4, 10, 100, 3, 2, 0);
+            try (var call = left.acquire("ds", limits, "fiber", false, 10);
+                 var evaluation = right.acquire("ds", limits, "fiber", true, 20)) {
+                denied("PROVIDER_PROJECT_LIMIT", () -> left.acquire("ds", limits, "fiber", true, 1));
+                denied("PROVIDER_PROJECT_LIMIT", () -> right.acquire("ds", limits, "fiber", false, 1));
+                left.acquire("ds", limits, "billing", false, 40).close();
+                assertEquals(2, right.active("ds"));
+                assertEquals(3, redis.zcard(prefix + "starts"));
+                assertEquals("70", redis.hget(prefix + "usage", "total"));
+                call.check();
+                evaluation.check();
+            }
+            left.acquire("ds", limits, "fiber", false, 5).close();
+            assertEquals(0, right.active("ds"));
+        }
+
+        @Test void assessmentCapIsGroupWideAndOnlineCanUseAllFreeSeats() {
+            var limits = new Limits(3, 10, 100, 3, 0, 2);
+            try (var batch = left.acquire("ds", limits, "billing", true, 5);
+                 var online = right.acquire("ds", limits, "fiber", false, 5)) {
+                denied("PROVIDER_ONLINE_RESERVED", () -> right.acquire("ds", limits, "fiber", true, 1));
+                try (var last = right.acquire("ds", limits, "fiber", false, 1)) {
+                    denied("PROVIDER_CONCURRENT_LIMIT", () -> left.acquire("ds", limits, "other", false, 1));
+                    batch.check();
+                    online.check();
+                    last.check();
+                }
+            }
+            right.acquire("ds", limits, "fiber", true, 5).close();
+            assertEquals(0, redis.zcard(prefix + "assessment"));
+        }
+
+        @Test void fullReservationRejectsOnlyAssessment() {
+            var limits = new Limits(1, 10, 100, 3, 0, 1);
+            denied("PROVIDER_ONLINE_RESERVED", () -> left.acquire("ds", limits, "fiber", true, 8));
+            assertEquals(0, redis.zcard(prefix + "starts"));
+            right.acquire("ds", limits, "fiber", false, 5).close();
+        }
+
+        @Test void projectAndAssessmentSeatsRenewAndExpireWithTheirOwner() throws Exception {
+            var limits = new Limits(4, 10, 100, 3, 1, 2);
+            var stopped = left.acquire("ds", limits, "a", true, 5);
+            left.close();
+            try (var healthy = right.acquire("ds", limits, "b", true, 5)) {
+                Thread.sleep(3350);
+                healthy.check();
+                denied("PROVIDER_PROJECT_LIMIT", () -> right.acquire("ds", limits, "b", false, 1));
+                try (var reclaimed = right.acquire("ds", limits, "a", true, 5)) {
+                    reclaimed.check();
+                    stopped.close();
+                    denied("PROVIDER_ONLINE_RESERVED", () -> right.acquire("ds", limits, "c", true, 1));
+                }
+                assertEquals(1, redis.zcard(prefix + "assessment"));
+            }
+        }
+
+        @Test void conflictingReplicaMustDrainLeasesAndWindowBeforeChangingPolicy() {
+            var first = left.acquire("ds", ONE, "fiber", true, 5);
+            var stale = assertThrows(Fault.class, () -> right.acquire("ds", TWO, "billing", false, 1));
+            assertEquals(503, stale.status);
+            assertEquals("PROVIDER_LIMITS_MISMATCH", stale.code);
+            first.close();
+            assertEquals("PROVIDER_LIMITS_MISMATCH",
+                    assertThrows(Fault.class, () -> right.acquire("ds", TWO, "billing", false, 1)).code);
+            String firstId = redis.zrange(prefix + "starts", 0, 0).getFirst();
+            redis.zadd(prefix + "starts", 1, firstId);
+            right.acquire("ds", TWO, "billing", false, 1).close();
+            assertEquals("1", redis.hget(prefix + "usage", "total"));
+        }
+
         @Test void twoModelInstancesRaceForOneSeat() throws Exception {
             var barrier = new CyclicBarrier(2);
             var winner = new ConcurrentLinkedQueue<ProviderPermits.Lease>();

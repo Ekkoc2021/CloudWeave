@@ -16,7 +16,9 @@ import java.util.function.BiConsumer;
 final class ModelWire {
     private ModelWire() {}
 
-    record Target(Subject subject, String ref, ModelProfile expected) {}
+    record Target(Subject subject, String ref, ModelProfile expected, boolean assessment) {
+        Target(Subject subject, String ref, ModelProfile expected) { this(subject, ref, expected, false); }
+    }
 
     record Embedding(Target target, List<String> inputs) {
         @Override

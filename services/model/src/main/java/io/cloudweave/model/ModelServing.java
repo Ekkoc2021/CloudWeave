@@ -31,17 +31,18 @@ public final class ModelServing {
         this.identities = identities;
     }
 
-    private ModelPort local(Target target, ModelProfile.Kind kind) {
+    private ModelPort local(Call call, Target target, ModelProfile.Kind kind) {
         var actor = target.subject().resolve(identities);
         var bound = directory.target(actor, target.ref(), kind);
         if (!bound.profile().equals(target.expected())) throw Fault.conflict("模型配置已变更，请重新发起请求");
-        return bound.client();
+        return target.assessment() || "evaluation".equals(call.getCaller())
+                ? bound.client().forAssessment() : bound.client();
     }
 
     public Reply embed(Call call) {
         return channel.serve(call, "model.embed", CALLERS, Embedding.class, request -> {
             var usage = new Receipt();
-            var model = local(request.target(), ModelProfile.Kind.EMBEDDING).observed(usage);
+            var model = local(call, request.target(), ModelProfile.Kind.EMBEDDING).observed(usage);
             try {
                 var vectors = model.embedBatch(request.inputs());
                 return new Result(vectors, null, usage.latest, null);
@@ -54,22 +55,22 @@ public final class ModelServing {
     public Reply decide(Call call) {
         return channel.serve(call, "model.decide", CALLERS, Chat.class, request -> {
             if (!request.decision() || request.thinking()) throw Fault.invalid("模型决策模式不匹配");
-            return infer(request, null);
+            return infer(call, request, null);
         });
     }
 
     public void generate(Call call, StreamObserver<Reply> observer) {
         var last = channel.serve(call, "model.generate", CALLERS, Chat.class, request -> {
-            var result = infer(request, frame -> observer.onNext(channel.success(frame)));
+            var result = infer(call, request, frame -> observer.onNext(channel.success(frame)));
             return new Frame(null, null, result);
         });
         observer.onNext(last);
         observer.onCompleted();
     }
 
-    private Result infer(Chat request, Consumer<Frame> stream) {
+    private Result infer(Call call, Chat request, Consumer<Frame> stream) {
         var usage = new Receipt();
-        var model = local(request.target(), ModelProfile.Kind.CHAT).observed(usage);
+        var model = local(call, request.target(), ModelProfile.Kind.CHAT).observed(usage);
         var profile = request.target().expected();
         if (!request.tools().isEmpty() && (!request.decision() || !profile.tools()))
             throw Fault.invalid("所选模型未声明工具能力");

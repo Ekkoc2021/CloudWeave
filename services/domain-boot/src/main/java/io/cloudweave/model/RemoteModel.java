@@ -50,6 +50,12 @@ public final class RemoteModel implements ModelPort {
     }
 
     @Override
+    public ModelPort forAssessment() {
+        var marked = new Target(target.subject(), target.ref(), target.expected(), true);
+        return new RemoteModel(stub, channel, marked, thinking, receipt);
+    }
+
+    @Override
     public ModelPort withThinking(Consumer<String> observer) {
         return target.expected().thinking()
                 ? new RemoteModel(stub, channel, target, observer, receipt) : this;
