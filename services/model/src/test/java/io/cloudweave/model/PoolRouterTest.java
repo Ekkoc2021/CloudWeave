@@ -23,7 +23,9 @@ class PoolRouterTest {
     private final ModelProfile profile = new ModelProfile("chat",ModelProfile.Kind.CHAT,"chat","lab",null,100,true,true,true);
     private final ProviderSettings.Backend config = new ProviderSettings.Backend("lab","chat",profile.kind(),
             "https://example.invalid","legacy",Set.of("lab"));
-    private final PoolRouter router = new PoolRouter(catalog,permits,factory);
+    private final io.micrometer.core.instrument.simple.SimpleMeterRegistry meters =
+            new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+    private final PoolRouter router = new PoolRouter(catalog,permits,factory,new PoolTelemetry(meters));
     private final PoolRouter.Request request = new PoolRouter.Request(OWNER,profile,config);
     private final PooledModel model = new PooledModel(router,request,false,(a,b)->{},null);
     private final PoolProperties.Group backup = new PoolProperties.Group("backup","chat",Set.of("lab"),4,10,5000,30,0,0);
@@ -37,12 +39,41 @@ class PoolRouterTest {
 
     @BeforeEach void init() {
         active(PoolRevision.Strategy.PRIORITY,primary,secondary);
+        when(permits.reason(any())).thenReturn(ProviderPermits.Cooldown.READY);
         when(catalog.groups("lab","chat")).thenReturn(List.of(GROUP,backup));
         when(catalog.open(any(),any(),any())).thenAnswer(x -> ((PoolRevision.Entry)x.getArgument(2)).id());
         when(permits.acquire(any(),any(),any(),anyBoolean(),anyInt())).thenReturn(lease);
         when(factory.create(any(),any())).thenReturn(backend);
         when(backend.observed(any())).thenReturn(backend);
         when(backend.withThinking(any())).thenReturn(backend);
+    }
+
+    @Test void metricsAreBoundedAndLocalDenialHasNoProviderTime() {
+        active(PoolRevision.Strategy.PRIORITY);
+        assertThrows(Fault.class, () -> model.stream(List.of(),p->{}));
+        assertEquals(1,meters.get("cw.provider.total").tag("outcome","unavailable").timer().count());
+        assertNull(meters.find("cw.provider.upstream").timer());
+        active(PoolRevision.Strategy.PRIORITY,primary);
+        when(backend.stream(any(),any())).thenAnswer(x -> {
+            var forward = x.<Consumer<String>>getArgument(1);
+            forward.accept("sensitive-output");
+            forward.accept("second");
+            return "done";
+        });
+        model.stream(List.of(),p->{});
+        assertEquals(1,meters.get("cw.provider.first.answer").timer().count());
+        assertEquals(1,meters.get("cw.provider.upstream").timer().count());
+        meters.getMeters().forEach(metric -> metric.getId().getTags().forEach(tag ->
+                assertTrue(Set.of("kind","lane","outcome").contains(tag.getKey()))));
+    }
+
+    @Test void embeddingClassificationSurvivesSanitizedWrapper() {
+        var failure = new Fault(503,"EMBEDDING_FAILED","temporary");
+        failure.initCause(new ProviderErrors.Remote(new ProviderErrors.Problem(Failure.RATE_LIMIT,4500,
+                new Fault(503,"MODEL_RATE_LIMIT","limited"))));
+        when(backend.embedBatch(any())).thenThrow(failure);
+        assertThrows(Fault.class, () -> model.embedBatch(List.of("sample")));
+        verify(permits).cool(anyString(),eq(4500L),eq(ProviderPermits.Cooldown.THROTTLE));
     }
 
     @Test void leastBusyUsesRatioAndNotAbsoluteOccupancy() {
@@ -75,8 +106,16 @@ class PoolRouterTest {
         assertThrows(ProviderErrors.Remote.class, () -> model.stream(List.of(),out::add));
         assertEquals(List.of("one"),out);
         verify(backend,times(1)).stream(any(),any());
-        verify(permits).cool(anyString(),eq(5300L));
+        verify(permits).cool(anyString(),eq(5300L),eq(ProviderPermits.Cooldown.THROTTLE));
         verify(lease).close();
+    }
+
+    @Test void cooldownKeepsTheCauseForAnotherInstancesFallbackPolicy() {
+        when(permits.reason(any())).thenReturn(ProviderPermits.Cooldown.SERVER);
+        var failure = assertThrows(ProviderErrors.Remote.class, () -> model.stream(List.of(),p->{}));
+        assertEquals(Failure.SERVER,ProviderErrors.classify(failure).reason());
+        assertEquals("MODEL_POOL_COOLING",failure.problem.fault().code);
+        verifyNoInteractions(factory);
     }
 
     @Test void emptyAndCoolingPoolsCannotFallBackToLegacyKey() {

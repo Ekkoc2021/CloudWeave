@@ -66,6 +66,8 @@ record ArchiveRecall(
         String mode = plan.mode().name();
         if (plan.mode() == MemoryProfile.Search.HYBRID) {
             var target = models.target(e.actor, plan.embeddingRef(), ModelProfile.Kind.EMBEDDING);
+            if (e.task.assessment())
+                target = new ModelDirectoryPort.Target(target.profile(), target.client().forAssessment());
             var similarities = new HashMap<Frame, Double>();
             try {
                 float[] vector = embed(e, target, query);

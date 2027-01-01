@@ -28,7 +28,7 @@ record PooledModel(PoolRouter router, PoolRouter.Request request, boolean assess
 
     @Override public List<float[]> embedBatch(List<String> inputs) {
         int estimate = Math.max(1, inputs.stream().mapToInt(TokenCount::count).reduce(0, Math::addExact));
-        return router.invoke(request, estimate, assessment, receipt, (client, lease) -> client.embedBatch(inputs));
+        return router.invoke(request, estimate, assessment, receipt, (client, lease, attempt) -> client.embedBatch(inputs));
     }
 
     private ModelPort bind(ModelPort client, ProviderPermits.Lease lease) {
@@ -45,15 +45,16 @@ record PooledModel(PoolRouter router, PoolRouter.Request request, boolean assess
 
     @Override public String stream(List<Message> messages, Consumer<String> delta) {
         return router.invoke(request, estimate(messages, List.of()), assessment, receipt,
-                (client, lease) -> bind(client, lease).stream(messages, part -> {
+                (client, lease, attempt) -> bind(client, lease).stream(messages, part -> {
                     lease.check();
+                    attempt.firstAnswer();
                     delta.accept(part);
                 }));
     }
 
     @Override public AssistantMessage decide(List<Message> messages, List<ToolCallback> allowed) {
         return router.invoke(request, estimate(messages, allowed), assessment, receipt,
-                (client, lease) -> bind(client, lease).decide(messages, allowed));
+                (client, lease, attempt) -> bind(client, lease).decide(messages, allowed));
     }
 
     @Override public String toString() { return "PooledModel[redacted]"; }

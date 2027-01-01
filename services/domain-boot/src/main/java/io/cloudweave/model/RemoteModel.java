@@ -51,7 +51,7 @@ public final class RemoteModel implements ModelPort {
 
     @Override
     public ModelPort forAssessment() {
-        var marked = new Target(target.subject(), target.ref(), target.expected(), true);
+        var marked = new Target(target.subject(), target.ref(), target.expected(), true, target.ticket());
         return new RemoteModel(stub, channel, marked, thinking, receipt);
     }
 
@@ -63,7 +63,10 @@ public final class RemoteModel implements ModelPort {
 
     @Override
     public ModelPort observed(BiConsumer<Integer, Integer> usage) {
-        return new RemoteModel(stub, channel, target, thinking, usage);
+        var id = usage instanceof MeasuredCall.Receipt observer && observer.ticket() != null
+                ? observer.ticket().id() : null;
+        var observed = new Target(target.subject(), target.ref(), target.expected(), target.assessment(), id);
+        return new RemoteModel(stub, channel, observed, thinking, usage);
     }
 
     @Override
@@ -115,7 +118,7 @@ public final class RemoteModel implements ModelPort {
             throw transport(failure);
         }
         var result = channel.read(reply, Result.class);
-        result.settle(receipt);
+        result.settle(receipt, channel, false);
         return result;
     }
 
@@ -124,15 +127,18 @@ public final class RemoteModel implements ModelPort {
         try {
             stub.generate(channel.request("model.generate", request), stream);
             Result terminal = null;
+            boolean emitted = false;
             for (Reply reply; (reply = stream.next()) != null; ) {
                 if (terminal != null) throw protocol();
                 var frame = channel.read(reply, Frame.class);
                 if (frame.terminal() != null) {
                     terminal = frame.terminal();
-                    terminal.settle(receipt);
+                    terminal.settle(receipt, channel, emitted || frame.answer() != null || frame.thinking() != null);
                 } else if (frame.answer() != null) {
+                    emitted = true;
                     answer.accept(frame.answer());
                 } else if (frame.thinking() != null && thinking != null) {
+                    emitted = true;
                     thinking.accept(frame.thinking());
                 } else throw protocol();
             }

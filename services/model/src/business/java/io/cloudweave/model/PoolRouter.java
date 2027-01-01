@@ -5,6 +5,7 @@ import io.cloudweave.common.Fault;
 import io.cloudweave.identity.Actor;
 import io.cloudweave.model.PoolProperties.Group;
 import io.cloudweave.model.PoolRevision.Entry;
+import io.cloudweave.model.ProviderPermits.Cooldown;
 import io.cloudweave.model.PoolRevision.Strategy;
 import io.cloudweave.resilience.ResiliencePolicy.Failure;
 import org.springframework.stereotype.Service;
@@ -18,10 +19,12 @@ import java.util.function.BiConsumer;
 @Service
 final class PoolRouter {
     private final PoolCatalog catalog;
+    private final PoolTelemetry telemetry;
     private final ProviderPermits permits;
     private final ConcurrentLruCache<Binding, ModelPort> clients;
 
-    PoolRouter(PoolCatalog catalog, ProviderPermits permits, ModelClientFactory factory) {
+    PoolRouter(PoolCatalog catalog, ProviderPermits permits, ModelClientFactory factory, PoolTelemetry telemetry) {
+        this.telemetry = telemetry;
         this.catalog = catalog;
         this.permits = permits;
         clients = new ConcurrentLruCache<>(128, binding -> {
@@ -72,19 +75,42 @@ final class PoolRouter {
     }
 
     interface Invocation<T> {
-        T run(ModelPort client, ProviderPermits.Lease lease);
+        T run(ModelPort client, ProviderPermits.Lease lease, PoolTelemetry.Attempt attempt);
     }
 
     <T> T invoke(Request request, int estimate, boolean assessment, BiConsumer<Integer,Integer> usage,
                  Invocation<T> operation) {
+        var attempt = telemetry.begin(request.profile().kind(), assessment);
+        try {
+            return send(request, estimate, assessment, usage, operation, attempt);
+        } catch (RuntimeException failure) {
+            if (!attempt.dispatched()) MeasuredCall.notSent(usage);
+            attempt.failed(failure);
+            throw failure;
+        } finally {
+            attempt.finish();
+        }
+    }
+
+    private <T> T send(Request request, int estimate, boolean assessment, BiConsumer<Integer,Integer> usage,
+                       Invocation<T> operation, PoolTelemetry.Attempt attempt) {
         String project = request.actor().project();
         var full = new HashSet<String>();
-        Fault exhausted = new Fault(503, "MODEL_POOL_COOLING", "所有模型凭证处于冷却期");
+        Fault exhausted = null;
+        Failure cooling = null;
         for (var rank : ranked(request)) {
             var candidate = rank.candidate();
             var g = candidate.group();
             if (full.contains(g.id())) continue;
-            if (permits.cooling(candidate.account())) {
+            var reason = permits.reason(candidate.account());
+            if (reason != Cooldown.READY) {
+                if (cooling == null) cooling = switch (reason) {
+                    case THROTTLE -> Failure.RATE_LIMIT;
+                    case SERVER -> Failure.SERVER;
+                    case CONNECTION -> Failure.CONNECTION;
+                    case TIMEOUT -> Failure.TIMEOUT;
+                    default -> null;
+                };
                 full.add(g.id());
                 continue;
             }
@@ -108,7 +134,8 @@ final class PoolRouter {
                             usage.accept(in, out);
                         });
                 lease.check();
-                T result = operation.run(client, lease);
+                attempt.dispatch();
+                T result = operation.run(client, lease, attempt);
                 lease.check();
                 return result;
             } catch (RuntimeException failure) {
@@ -118,19 +145,24 @@ final class PoolRouter {
                 throw failure;
             }
         }
-        throw exhausted;
+        if (exhausted != null) throw exhausted;
+        var fault = new Fault(503, "MODEL_POOL_COOLING", "所有模型凭证处于冷却期");
+        if (cooling == null) throw fault;
+        throw new ProviderErrors.Remote(new ProviderErrors.Problem(cooling, 0, fault));
     }
 
     private void markFailure(Candidate candidate, RuntimeException failure) {
-        var error = ProviderErrors.classify(failure);
+        var error = failure.getCause() instanceof ProviderErrors.Remote sanitized
+                ? sanitized.problem : ProviderErrors.classify(failure);
         try {
             if ("MODEL_AUTH".equals(error.fault().code)) {
                 permits.cool(candidate.credential(), 300_000);
             } else if (error.reason() == Failure.RATE_LIMIT) {
-                permits.cool(candidate.account(), Math.clamp(error.delayMs(), 1000L, 2_147_483_647L));
+                permits.cool(candidate.account(), Math.clamp(error.delayMs(), 1000L, 2_147_483_647L), Cooldown.THROTTLE);
             } else if (error.reason() == Failure.SERVER || error.reason() == Failure.CONNECTION ||
                     error.reason() == Failure.TIMEOUT) {
-                permits.cool(candidate.account(), Math.clamp(error.delayMs(), 2000L, 2_147_483_647L));
+                permits.cool(candidate.account(), Math.clamp(error.delayMs(), 2000L, 2_147_483_647L),
+                        Cooldown.valueOf(error.reason().name()));
             }
         } catch (Fault unavailable) {
             failure.addSuppressed(unavailable);

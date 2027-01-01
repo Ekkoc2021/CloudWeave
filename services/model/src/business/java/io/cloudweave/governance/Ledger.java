@@ -196,19 +196,29 @@ on conflict(project,day) do update set cost_nano=cw_daily_cost.cost_nano+exclude
 
     public void settle(
             Reservation r, int input, int output, boolean reported, boolean ok, long ms) {
+        finish(r, input, output, reported ? "REPORTED" : "ESTIMATED", ok ? "OK" : "ERROR", ms);
+    }
+
+    @Override
+    public void cancel(Reservation ticket, long elapsedMs, String proof) {
+        // Model-local probes never cross RPC. Remote evidence is checked by InferenceMeter.
+        finish(ticket, 0, 0, "NONE", "REJECTED", elapsedMs);
+    }
+
+    private void finish(Reservation r, int input, int output, String basis, String outcome, long ms) {
         if (!atomic.compatible()) {
-            atomic.settle(r, input, output, reported, ok, ms);
+            atomic.settle(r, input, output, basis, outcome, ms);
             return;
         }
         atomic.transactional(
                 () -> {
-                    settleCompatible(r, input, output, reported, ok, ms);
+                    settleCompatible(r, input, output, basis, outcome, ms);
                     return null;
                 });
     }
 
     private void settleCompatible(
-            Reservation r, int input, int output, boolean reported, boolean ok, long ms) {
+            Reservation r, int input, int output, String basis, String outcome, long ms) {
         long start = System.nanoTime();
         if (!fused) rules.billingLock(r.request().project());
         long cost = r.rate().cost(input, output);
@@ -222,8 +232,8 @@ on conflict(project,day) do update set cost_nano=cw_daily_cost.cost_nano+exclude
                                 input,
                                 output,
                                 cost,
-                                reported ? "REPORTED" : "ESTIMATED",
-                                ok ? "OK" : "ERROR",
+                                basis,
+                                outcome,
                                 ms)
                         : db.update(
                                 """
@@ -233,8 +243,8 @@ where id=? and project=? and basis='RESERVED'
                                 input,
                                 output,
                                 cost,
-                                reported ? "REPORTED" : "ESTIMATED",
-                                ok ? "OK" : "ERROR",
+                                basis,
+                                outcome,
                                 ms,
                                 r.id(),
                                 r.request().project());

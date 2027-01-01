@@ -271,6 +271,8 @@ public class ChatGateway implements ReleaseCheck {
                     interrupted(e, ref, i, permit, start);
                     var problem = ProviderErrors.classify(failure);
                     last = problem.fault();
+                    // A shared cooldown retains the actual cause. Never retry a cooling group here.
+                    boolean cooling = "MODEL_POOL_COOLING".equals(last.code);
                     boolean recoverable =
                             problem.reason() != null && policy.retryOn().contains(problem.reason());
                     if (permit != null) breaker.finish(permit, recoverable, policy);
@@ -278,6 +280,7 @@ public class ChatGateway implements ReleaseCheck {
                     // Never replay a partly emitted answer or a tool-bearing exchange on another
                     // provider.
                     if (!recoverable || emitted.get() || e.hasToolResult()) throw last;
+                    if (cooling) break;
                     e.failedAttempt();
                     if (i == policy.attempts() || !backoff(e, policy, i, problem.delayMs())) break;
                     continue;

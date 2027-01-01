@@ -19,7 +19,13 @@ public final class Messages {
     public record Source(Subject subject, UUID id) {}
     public record Model(Subject subject, String ref, io.cloudweave.model.ModelProfile.Kind kind) {}
     public record Search(Subject subject, String base, String ref, String query,
-                         int topK, boolean fallback, UUID run, io.cloudweave.production.LaunchPolicy.Evidence limits) {}
+                         int topK, boolean fallback, UUID run, io.cloudweave.production.LaunchPolicy.Evidence limits,
+                         boolean assessment) {
+        public Search(Subject subject, String base, String ref, String query, int topK, boolean fallback,
+                      UUID run, io.cloudweave.production.LaunchPolicy.Evidence limits) {
+            this(subject, base, ref, query, topK, fallback, run, limits, false);
+        }
+    }
     public record Notice(String project, String user, UUID task, boolean expired) {}
     public record Pending(java.util.List<UUID> ids) {}
     public record Parameters(java.util.Map<String, String> values) {}

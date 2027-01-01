@@ -188,9 +188,13 @@ class SpringModels implements ModelPort {
             }
             return List.of(result);
         } catch (RuntimeException ex) {
-            if (ProviderErrors.classify(ex).reason() == null)
-                throw new Fault(502, "EMBEDDING_REJECTED", "向量请求被拒绝或响应无效");
-            throw new Fault(503, "EMBEDDING_FAILED", "向量服务暂不可用");
+            var status = ProviderErrors.classify(ex);
+            var failure = status.reason() == null
+                    ? new Fault(502, "EMBEDDING_REJECTED", "向量请求被拒绝或响应无效")
+                    : new Fault(503, "EMBEDDING_FAILED", "向量服务暂不可用");
+            // Preserve only sanitized metadata for pool cooling. The public vector contract is unchanged.
+            failure.initCause(new ProviderErrors.Remote(status));
+            throw failure;
         }
     }
 

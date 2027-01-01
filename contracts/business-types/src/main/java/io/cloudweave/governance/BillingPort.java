@@ -18,8 +18,20 @@ public interface BillingPort {
 
     Reservation reserve(Request request, Reservation previous);
     void settle(Reservation ticket, int input, int output, boolean reported, boolean ok, long elapsedMs);
+    void cancel(Reservation ticket, long elapsedMs, String proof);
 
     record Book(Request request, Reservation previous) {}
-    record Settlement(Reservation ticket, int input, int output, boolean reported, boolean ok, long elapsedMs) {}
+    record Refusal(UUID ticket, String project, String model) {
+        public static Refusal of(Reservation ticket) {
+            return new Refusal(ticket.id(), ticket.request().project(), ticket.request().model());
+        }
+    }
+    record Settlement(Reservation ticket, int input, int output, boolean reported, boolean ok, long elapsedMs,
+                      @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                      String refusal) {
+        public Settlement(Reservation ticket, int input, int output, boolean reported, boolean ok, long elapsedMs) {
+            this(ticket, input, output, reported, ok, elapsedMs, null);
+        }
+    }
     record Rate(String project, long revision, Quota quota) {}
 }

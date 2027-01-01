@@ -233,6 +233,12 @@ final class Verify {
                 }
                 case "studio" -> {
                     yes(c,"select count(*)=10 from cw_resource where project='lab'");
+                    reject(c,"insert into cw_resource(project,kind,resource_key,revision,enabled) "
+                            + "values('lab','MODEL_POOL','unexpected',1,true)","42501");
+                    Isolation.execute(c,"insert into cw_resource(project,kind,resource_key,revision,enabled) "
+                            + "values('lab','MODEL_POOL','project',1,true)");
+                    Isolation.execute(c,"insert into cw_resource_version(project,kind,resource_key,revision,config,created_by) "
+                            + "values('lab','MODEL_POOL','project',1,'{}','probe')");
                     Isolation.execute(c,"update cw_resource set enabled=false where kind='POLICY' and project='lab'");
                     yes(c,"select count(*)=1 from cw_cache_revision where project='lab'");
                     reject(c,"insert into cw_cache_revision(project) values('direct')","42501");

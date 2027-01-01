@@ -30,7 +30,7 @@ public class LibraryEndpoint {
                 return channel.serve(request, "knowledge.search", Set.of("runtime"), Messages.Search.class, q -> {
                     var notices = new java.util.ArrayList<String>();
                     var page = engine.prepare(q.subject().resolve(identities), q.base(), q.ref(), q.query(),
-                            q.topK(), q.fallback(), notices::add, q.run(), q.limits());
+                            q.topK(), q.fallback(), notices::add, q.run(), q.limits(), q.assessment());
                     return new SearchResult(page, notices);
                 });
             }

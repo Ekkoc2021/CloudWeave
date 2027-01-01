@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>供应商没收到请求，项目该扣钱吗？ · CloudWeave 129 · 账务补充</title>
+<style>
+:root{--ink:#122d45;--muted:#455e72;--sea:#066960;--line:#d3e2e6;--blue:#1557a0}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f1f5f7;font:16px/1.78 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1080px,96%);margin:24px auto}header,section{padding:clamp(16px,3.5vw,36px);border-radius:18px;margin:15px 0;border:1px solid var(--line);background:white}
+header{background:linear-gradient(115deg,#0c2945,#116367);color:white}header p{color:#e0f4fc}header small{letter-spacing:2px;font-weight:bold;color:#95edd5}
+h1,h2,h3{margin:0 0 .55em;line-height:1.4}h1{font-size:clamp(25px,4.5vw,38px);margin-top:10px}h2{font-size:23px}p{margin:8px 0 14px}a{color:var(--blue)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:24px 0}
+.flow>div{position:relative;padding:15px;background:#ecf9f5;border:1px solid #bfdfd5;border-radius:14px}
+.flow>div:nth-child(even){background:#eff5ff;border-color:#cbdbee}.flow>div:not(:last-child)::after{content:"→";position:absolute;right:-21px;top:33%;color:var(--blue);font-weight:bold}
+b{color:var(--sea)}.flow b,.flow small{display:block}.flow small{color:var(--muted);margin-top:7px}
+aside{border-left:4px solid #079782;padding:14px 18px;background:#eef9f7;border-radius:0 10px 10px 0;margin:14px 0}
+.warn{background:#fff7e3;border-color:#bf7400}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px;min-width:620px}th,td{text-align:left;padding:12px;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#f0f6fa}
+code,pre{font:14px/1.7 Consolas,monospace}code{background:#eaf1f6;padding:2px 4px;border-radius:5px;overflow-wrap:anywhere}pre{overflow:auto;background:#122e45;color:#effaff;padding:15px;border-radius:12px}
+details{padding:14px;border-bottom:1px solid var(--line)}summary{cursor:pointer;color:#104974;font-weight:bold}nav{display:flex;gap:18px;flex-wrap:wrap;padding:14px}
+@media(max-width:780px){.flow{grid-template-columns:1fr}.flow>div:not(:last-child)::after{content:"↓";left:50%;top:100%}main{margin:8px auto}}
+@media print{body{background:white}header{color:var(--ink);background:white}header p,header small{color:var(--ink)}details,table{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header><small>CLOUDWEAVE / RUNTIME / 129 · 账务补充</small><h1>供应商没收到请求，项目该扣钱吗？</h1><p>专线工单助手先向项目申请预算，再选模型凭证。假设本次申请了 3 个输入和 7 个输出 Token，模型配额组又拒绝了调用。我们应该释放什么，保留什么？</p></header>
+<nav><a href="119-independence.html">七个服务如何协作</a><a href="#lab">动手复验</a><a href="#talk">面试追问</a></nav>
+
+<section>
+<h2>01　从一笔预留开始</h2>
+<p>原先，只要没有收到供应商的用量回执，系统就按输入估算和输出上限结算。这对“请求已发出、回执丢失”保持谨慎，却会把排在本地调度器门外的工单也当作已调用。现在由 Model 标记调用是否进入实际客户端，并且把每次拒绝限定在一张票据上。</p>
+<div class="flow" aria-label="申请预算、判断派发、回传依据、结算">
+<div><b>① 先预留</b><small>Runtime 或 Knowledge 向 Model 取得唯一票号，项目预算暂扣</small></div>
+<div><b>② 再调度</b><small>凭证池判断健康状态和共享额度。尚未进入实际调用便失败，标记未发出</small></div>
+<div><b>③ 传依据</b><small>Model 签署票号、项目与模型，调用方验签后随签名结算命令提交</small></div>
+<div><b>④ 原子撤销</b><small>Model 再次验签、核对持久票据，只将 RESERVED 调整一次</small></div>
+</div>
+<aside>面试时容易漏掉一个细节。<b>相同的 HTTP 429 有两种来源。</b>平台的配额组阻止发送，具备未发出证据。供应商返回 429 时，请求已经到过对方。不能根据状态码就把这两笔都改成零。</aside>
+</section>
+<section>
+<h2>02　把结算分成三种情况</h2>
+<div class="scroll"><table><thead><tr><th>依据</th><th>结算路径</th><th>复核时看什么</th></tr></thead><tbody>
+<tr><td>空池、全部冷却、Redis 不可用或配额组在发出前拒绝</td><td>本地可信观察器，或跨域有效签名。无用量且无已输出内容时撤销本次预留。</td><td>保留原票据、费率与预留数量。实际用量和费用归零，basis 为 NONE，outcome 为 REJECTED。</td></tr>
+<tr><td>供应商已有有效用量回执</td><td>按回执计量，即使最后失败也不丢弃真实用量。</td><td>basis 为 REPORTED。失败保留 ERROR。</td></tr>
+<tr><td>网络结果未知、没有有效证明、已输出正文或独立思考片段却没有用量</td><td>沿用保守估算。不能因流中断、无回执或错误文案就退费。</td><td>basis 为 ESTIMATED。输出上限保留，后续按供应商账单核对。</td></tr>
+</tbody></table></div>
+<p>这项修正作用于项目每次推理的费用和滚动 Token 计数。API 入口频率、临时的 TCC 并发预留、供应商配额组各自保留原有生命周期。一次工单可能多次调用模型，拒绝这一轮不会冲销已经完成的前一轮。</p>
+</section>
+<section>
+<h2>03　跟着 Java 代码走</h2>
+<ol>
+<li><a href="../../services/model/src/business/java/io/cloudweave/model/PoolRouter.java">PoolRouter</a> 在进入客户端前设置派发标记。仅在派发前抛异常时通知 <a href="../../services/domain-boot/src/http/java/io/cloudweave/model/MeasuredCall.java">MeasuredCall</a> 的本次观察器。控制台本机探测直接走同一套结算规则。</li>
+<li><a href="../../services/model/src/main/java/io/cloudweave/model/ModelServing.java">ModelServing</a> 使用已有域签名身份签署 <code>model.notSent</code>。<a href="../../services/domain-boot/src/main/java/io/cloudweave/model/RemoteModel.java">RemoteModel</a> 在逐帧读取时记住是否已有输出。<a href="../../services/domain-boot/src/main/java/io/cloudweave/model/ModelWire.java">ModelWire</a> 只在失败终帧或一元错误响应中接纳与当前票据匹配的证明。</li>
+<li><a href="../../services/domain-boot/src/main/java/io/cloudweave/governance/RemoteBilling.java">RemoteBilling</a> 用现有 <code>model.settle</code> 发送命令，复用已有的失败投递队列。重送时使用新的签名命令，保留原始拒绝证明和票号。</li>
+<li><a href="../../services/model/src/main/java/io/cloudweave/governance/ChargeEndpoint.java">ChargeEndpoint</a> 只允许经过校验的 Runtime 和 Knowledge 请求。<a href="../../services/model/src/business/java/io/cloudweave/governance/InferenceMeter.java">InferenceMeter</a> 复核证明和账本上的票号、项目、任务、模型、费率、预留数量与原 UTC 日期。<a href="../../services/model/src/business/java/io/cloudweave/governance/Ledger.java">Ledger</a> 使用原事务路径结算，条件更新确保重复命令不会二次扣减。</li>
+</ol>
+<aside class="warn">证明若在网络中丢失，调用方不能凭猜测取消费用。若轮换了 Model 的签名密钥，需在轮换前处理完延迟结算，或对旧签名人工核账。未携带新证明的旧调用保留历史结算逻辑。上线时同批更新七个服务，保留原 API 和旧投递格式。</aside>
+</section>
+<section id="lab">
+<h2>04　联调与回归记录</h2>
+<p>测试采用合成请求、现有签名报文和真实 PostgreSQL 16.16 事务。双域通信通过本机 Java 测试中的服务引用，未调用外部大模型。仅验证功能和账务守恒，没有压测。</p>
+<p>在临时实例的 <code>postgres</code> 库准备可以新建 schema 的测试用户。用当前进程环境变量提供 <code>CW_BILLING_TEST_PORT</code>、<code>CW_BILLING_TEST_USER</code> 与 <code>CW_BILLING_TEST_PASS</code>。数据库测试只允许回环地址，每次创建并清理随机 schema。缺少端口将跳过四项数据库联调。</p>
+<pre>mvn -B -pl services/model -am test "-Dtest=UnsentBillingTest,ModelWireTest,PoolRouterTest,PoolChargeTest" "-Dsurefire.failIfNoSpecifiedTests=false"</pre>
+<p>数据库案例使用 V10、V18、V19、V21 的原始函数和触发器。在同一张合成票据上预留输入 3、输出 7，单价分别为 2 和 3 纳元，合计 27 纳元。先发送无效证明，再两次发送有效证明，最后补送一次估算结算。</p>
+<div class="scroll"><table><thead><tr><th>检查点</th><th>期望并实际核对的结果</th></tr></thead><tbody>
+<tr><td>无效证明</td><td>拒绝，日累计维持 27 纳元</td></tr>
+<tr><td>有效撤销、重复撤销、迟到的估算结算</td><td>最终日累计 0 纳元，原秒桶从 10 降至 0，明细与秒桶差异为 0</td></tr>
+<tr><td>签名用途与范围</td><td>错误签发方、跨票、跨项目、跨模型及无效证明均不被接纳</td></tr>
+<tr><td>流式正文、思考片段、真实用量与异常</td><td>任一已有输出都阻止凭拒绝证明退款。已有用量时优先按真实用量结算</td></tr>
+</tbody></table></div>
+<p>本轮独立源码副本累计通过 35 项，0 失败、0 错误、0 跳过。包括 9 项本地调度计费、11 项模型通信、10 项路由回归、5 项结算校验。后者含 4 种数据库配置，覆盖普通事务、合并 SQL 的兼容事务、显式事务与自动提交的原子 SQL。</p>
+</section>
+<section id="talk"><h2>05　面试追问</h2>
+<details><summary>为什么不开一个“出现 429 就免计费”的配置？</summary><p>费用取决于请求是否真正进入调用边界。错误码会复用，也可能由外部服务返回。未派发证明属于账务规则，不能交给普通 Agent 配置覆盖。</p></details>
+<details><summary>消息可能重复，如何做到只退一次？</summary><p>每次先核验同一张票据，数据库只允许一条从 RESERVED 离开的更新。只有更新成功才变更日累计，原始秒桶由同一事务的触发器更新。重复命令没有资金影响。</p></details>
+<details><summary>为什么丢了证明仍然先估算？</summary><p>没有可靠证据时无法区分“服务尚未派发”与“供应商已执行、回复途中丢失”。先保守结算并保留对账依据，可以避免把未知结果错当成零消耗。</p></details>
+</section>
+</main></body></html>

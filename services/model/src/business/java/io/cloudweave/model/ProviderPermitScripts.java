@@ -39,13 +39,13 @@ final class ProviderPermitScripts {
     static final Script COOL = new Script("""
             local current = redis.call('PTTL', KEYS[1])
             if current < tonumber(ARGV[1]) then
-              redis.call('SET', KEYS[1], '1', 'PX', ARGV[1])
+              redis.call('SET', KEYS[1], ARGV[2], 'PX', ARGV[1])
               return 1
             end
             return 0
             """);
 
-    static final Script COOLING = new Script("return redis.call('EXISTS', KEYS[1])");
+    static final Script COOLING = new Script("return tonumber(redis.call('GET', KEYS[1]) or '0') or -1");
 
     static final Script ACTIVE = new Script(CLOCK + """
             return redis.call('ZCOUNT', KEYS[1], '(' .. now, '+inf')

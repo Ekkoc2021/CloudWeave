@@ -54,6 +54,7 @@ final class Partition {
                 s.exec("create policy registry on studio." + t + " to " + s.login("studio")
                         + " using (kind in ('MODEL','POLICY','SKILL','WORKFLOW','LAUNCH','TEMPLATE',"
                         + "'MEMORY','GUARD','QUOTA','RETRIEVAL'))");
+            s.exec(Isolation.file("model-pool.sql"));
             s.exec("alter table studio.cw_cache_revision enable row level security");
             s.exec("create policy read_epoch on studio.cw_cache_revision for select to " + s.login("studio") + " using (true)");
             s.exec("create policy derived on studio.cw_cache_revision to " + s.login("studio") + " using(pg_trigger_depth()>0)");

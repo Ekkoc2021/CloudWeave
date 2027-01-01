@@ -135,6 +135,19 @@ public final class Channel {
         return Reply.newBuilder().setStatus(200).setBody(encode(value)).build();
     }
 
+    /** Verify a durable receipt, never a command. Redelivery is allowed only because the
+     * business transaction uses a single-use ticket and verifies the exact expected payload. */
+    public boolean attests(String evidence, String issuer, String action, Object expected) {
+        if (evidence == null || evidence.length() > 8192) return false;
+        try {
+            var signed = Call.parseFrom(Base64.getDecoder().decode(evidence));
+            return issuer.equals(signed.getCaller()) && action.equals(signed.getAction())
+                    && signed.getXid().isEmpty() && signed.getBody().equals(encode(expected)) && valid(signed);
+        } catch (IOException | IllegalArgumentException invalid) {
+            return false;
+        }
+    }
+
     public <T> T read(Reply reply, Class<T> type) {
         if (reply.getStatus() != 200)
             throw new Fault(reply.getStatus(), reply.getCode(), reply.getMessage());

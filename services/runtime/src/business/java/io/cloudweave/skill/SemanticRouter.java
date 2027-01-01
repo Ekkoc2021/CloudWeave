@@ -61,6 +61,8 @@ public final class SemanticRouter {
         var origin = skills ? "SKILL_ROUTE" : "TOOL_SEARCH";
         e.step(skills ? "skill.match" : "tool.search");
         var target = models.target(e.actor, plan.embeddingRef(), ModelProfile.Kind.EMBEDDING);
+        if (e.task.assessment())
+            target = new ModelDirectoryPort.Target(target.profile(), target.client().forAssessment());
         var profile = target.profile();
         var project = e.actor.project();
         var policy = rules.current(project).config().mcp();

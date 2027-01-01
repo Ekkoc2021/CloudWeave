@@ -18,6 +18,7 @@ public record InferenceMeter(BillingPort ledger, JdbcTemplate db) {
             throw Fault.invalid("模型预留参数无效");
         var previous = command.previous();
         if (previous != null && (previous.denial() == null || previous.request() == null
+                || !java.util.Set.of("TPM_LIMIT", "COST_LIMIT", "PRICE_MISSING").contains(previous.denial())
                 || !request.project().equals(previous.request().project())
                 || !Objects.equals(request.runId(), previous.request().runId())
                 || !matches(previous, true))) throw Fault.forbidden();
@@ -25,12 +26,25 @@ public record InferenceMeter(BillingPort ledger, JdbcTemplate db) {
     }
 
     public void settle(BillingPort.Settlement command) {
+        settle(command, (proof, expected) -> false);
+    }
+
+    void settle(BillingPort.Settlement command,
+                java.util.function.BiPredicate<String, BillingPort.Refusal> verifies) {
         var ticket = command == null ? null : command.ticket();
-        if (ticket == null || ticket.request() == null || ticket.denial() != null
-                || command.input() < 0 || command.output() < 0
+        if (ticket == null || ticket.request() == null || ticket.denial() != null || command.elapsedMs() < 0)
+            throw Fault.forbidden();
+        if (command.refusal() != null) {
+            if (command.ok() || command.reported() || command.input() != 0 || command.output() != 0
+                    || !verifies.test(command.refusal(), BillingPort.Refusal.of(ticket)) || !matches(ticket, false))
+                throw Fault.forbidden();
+            ledger.cancel(ticket, command.elapsedMs(), command.refusal());
+            return;
+        }
+        if (command.input() < 0 || command.output() < 0 || command.reported() && command.input() == 0
                 || (!command.reported() && (command.input() != ticket.request().input()
                         || command.output() != ticket.request().output()))
-                || (long) command.input() + command.output() >= 100_000_000L || command.elapsedMs() < 0
+                || (long) command.input() + command.output() >= 100_000_000L
                 || !matches(ticket, false)) throw Fault.forbidden();
         ledger.settle(ticket, command.input(), command.output(), command.reported(), command.ok(), command.elapsedMs());
     }

@@ -8,6 +8,8 @@ import io.cloudweave.common.Fault;
 import io.cloudweave.domain.v1.Call;
 import io.cloudweave.domain.v1.DubboModelsTriple.ModelsImplBase;
 import io.cloudweave.domain.v1.Reply;
+import io.cloudweave.governance.BillingPort;
+import io.cloudweave.governance.Quota;
 import io.cloudweave.identity.Actor;
 import io.cloudweave.identity.Identities;
 import io.cloudweave.resilience.ResiliencePolicy.Failure;
@@ -100,6 +102,85 @@ class ModelWireTest {
 
     private static String encoded(java.security.Key key) {
         return Base64.getEncoder().encodeToString(key.getEncoded());
+    }
+
+    private static BillingPort.Reservation ticket(ModelProfile profile) {
+        var request = new BillingPort.Request(ACTOR.project(), UUID.randomUUID(), "TEST",
+                profile.provider() + "/" + profile.model(), 7, 33);
+        return new BillingPort.Reservation(UUID.randomUUID(), request, new Quota.Rate(1, 1),
+                java.time.LocalDate.now(), 40L, null, true);
+    }
+
+    @Test void verifiedPreDispatchRefusalRefundsTheSameTicketOnly() {
+        var ledger = mock(BillingPort.class);
+        var ticket = ticket(CHAT);
+        when(backend.stream(any(), any())).thenAnswer(call -> {
+            MeasuredCall.notSent(usage);
+            throw new Fault(429, "PROVIDER_PROJECT_LIMIT", "capacity");
+        });
+        assertThrows(RuntimeException.class, () -> new MeasuredCall(ledger)
+                .call(ticket, model, port -> port.stream(TURNS, text -> fail())));
+        var captured = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(ledger).cancel(eq(ticket), anyLong(), captured.capture());
+        verifyNoMoreInteractions(ledger);
+        var proof = captured.getValue();
+        var expected = BillingPort.Refusal.of(ticket);
+        assertTrue(caller.attests(proof, "model", "model.notSent", expected));
+        assertFalse(caller.attests(proof, "model", "model.notSent", BillingPort.Refusal.of(ticket(CHAT))));
+        assertFalse(caller.attests(proof, "model", "model.notSent",
+                new BillingPort.Refusal(ticket.id(), "other", expected.model())));
+        assertFalse(caller.attests(proof, "model", "model.notSent",
+                new BillingPort.Refusal(ticket.id(), expected.project(), "other")));
+        assertFalse(caller.attests("invalid", "model", "model.notSent", expected));
+        var wrongIssuer = Base64.getEncoder().encodeToString(caller.request("model.notSent", expected).toByteArray());
+        assertFalse(caller.attests(wrongIssuer, "model", "model.notSent", expected));
+    }
+
+    @Test void unaryRefusalCoversDecisionAndEmbedding() {
+        var ledger = mock(BillingPort.class);
+        var chatTicket = ticket(CHAT);
+        var embeddingTicket = ticket(EMBED);
+        org.mockito.stubbing.Answer<Object> reject = call -> {
+            MeasuredCall.notSent(usage);
+            throw new Fault(503, "MODEL_POOL_EMPTY", "capacity");
+        };
+        when(backend.decide(any(), any())).thenAnswer(reject);
+        when(backend.embedBatch(any())).thenAnswer(reject);
+        var embedding = RemoteModel.create(stub, caller, ACTOR, null, EMBED);
+        var meter = new MeasuredCall(ledger);
+        assertThrows(RuntimeException.class, () -> meter.call(chatTicket, model, port -> port.decide(TURNS, List.of())));
+        assertThrows(RuntimeException.class, () -> meter.call(embeddingTicket, embedding, port -> port.embed("hello")));
+        verify(ledger).cancel(eq(chatTicket), anyLong(), anyString());
+        verify(ledger).cancel(eq(embeddingTicket), anyLong(), anyString());
+        verifyNoMoreInteractions(ledger);
+    }
+
+    @Test void statusCodeWithoutProofAndPartialOutputRemainChargeable() {
+        var ledger = mock(BillingPort.class);
+        var ticket = ticket(CHAT);
+        when(backend.stream(any(), any())).thenAnswer(call -> {
+            throw new Fault(429, "PROVIDER_PROJECT_LIMIT", "capacity");
+        }).thenAnswer(call -> {
+            call.<Consumer<String>>getArgument(1).accept("part");
+            MeasuredCall.notSent(usage);
+            throw limited();
+        }).thenAnswer(call -> {
+            thoughts.accept("part");
+            MeasuredCall.notSent(usage);
+            throw limited();
+        }).thenAnswer(call -> {
+            usage.accept(11, 1);
+            MeasuredCall.notSent(usage);
+            throw limited();
+        });
+        var meter = new MeasuredCall(ledger);
+        for (int i = 0; i < 4; i++) {
+            assertThrows(RuntimeException.class, () -> meter.call(ticket, model.withThinking(text -> {}),
+                    port -> port.stream(TURNS, text -> {})));
+        }
+        verify(ledger, times(3)).settle(eq(ticket), eq(7), eq(33), eq(false), eq(false), anyLong());
+        verify(ledger).settle(eq(ticket), eq(11), eq(1), eq(true), eq(false), anyLong());
+        verifyNoMoreInteractions(ledger);
     }
 
     private static Channel channel(String name, KeyPair pair, String peers) throws Exception {

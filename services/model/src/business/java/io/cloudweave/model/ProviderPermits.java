@@ -93,12 +93,26 @@ public final class ProviderPermits implements AutoCloseable {
 
     /** The caller hashes a typed group or credential identity. No plaintext credentials reach Redis. */
     public void cool(String scope, long millis) {
+        cool(scope, millis, Cooldown.AUTH);
+    }
+
+    // Stable wire values. 1 was the undifferentiated marker in the previous script.
+    enum Cooldown { READY, AUTH, THROTTLE, SERVER, TIMEOUT, CONNECTION }
+
+    void cool(String scope, long millis, Cooldown reason) {
         if (millis <= 0 || millis > Integer.MAX_VALUE) throw Fault.invalid("模型冷却时间不合法");
-        run(COOL, cooldownKey(scope), List.of(Long.toString(millis)));
+        if (reason == Cooldown.READY) throw Fault.invalid("无效的冷却类型");
+        run(COOL, cooldownKey(scope), List.of(Long.toString(millis), Integer.toString(reason.ordinal())));
     }
 
     public boolean cooling(String scope) {
-        return run(COOLING, cooldownKey(scope), List.of()) == 1;
+        return reason(scope) != Cooldown.READY;
+    }
+
+    Cooldown reason(String scope) {
+        long code = run(COOLING, cooldownKey(scope), List.of());
+        if (code < 0 || code >= Cooldown.values().length) throw unavailable();
+        return Cooldown.values()[(int) code];
     }
 
     /** Snapshot for ranking only. Two callers seeing the same value still have to acquire. */

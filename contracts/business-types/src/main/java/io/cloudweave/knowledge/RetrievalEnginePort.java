@@ -10,4 +10,10 @@ public interface RetrievalEnginePort {
     void validate(Actor actor, AgentSpec spec);
     List<KnowledgePort.Source> prepare(Actor actor, String base, String ref, String query, int topK,
             boolean fallback, Consumer<String> notify, UUID run, LaunchPolicy.Evidence limits);
+
+    /** Only the trusted execution task sets the lane. Keep existing adapters source-compatible. */
+    default List<KnowledgePort.Source> prepare(Actor actor, String base, String ref, String query, int topK,
+            boolean fallback, Consumer<String> notify, UUID run, LaunchPolicy.Evidence limits, boolean assessment) {
+        return prepare(actor, base, ref, query, topK, fallback, notify, run, limits);
+    }
 }

@@ -126,7 +126,7 @@ final class AtomicBilling {
                                 capture));
     }
 
-    void settle(Reservation r, int input, int output, boolean reported, boolean ok, long ms) {
+    void settle(Reservation r, int input, int output, String basis, String outcome, long ms) {
         long cost = r.rate().cost(input, output);
         execute(
                 false,
@@ -139,8 +139,8 @@ final class AtomicBilling {
                                 input,
                                 output,
                                 cost,
-                                reported ? "REPORTED" : "ESTIMATED",
-                                ok ? "OK" : "ERROR",
+                                basis,
+                                outcome,
                                 ms,
                                 r.day(),
                                 r.reserved(),

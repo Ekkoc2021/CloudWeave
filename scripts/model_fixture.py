@@ -43,8 +43,8 @@ class Handler(BaseHTTPRequestHandler):
         return False
 
     def do_POST(self):
-        if self.headers.get("Authorization") != "Bearer fixture-only":
-            return self.reply({}, 403)
+        # Drain the bounded request first. Closing a socket with unread chunks can turn the
+        # synthetic HTTP 403 into a TCP reset on Windows, which tests the wrong fault branch.
         if self.headers.get("Transfer-Encoding","").lower()=="chunked":
             buf=bytearray()
             while True:
@@ -56,9 +56,14 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply({},413)
                 buf.extend(self.rfile.read(size))
                 self.rfile.read(2)
-            body=json.loads(buf)
         else:
-            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            length = int(self.headers.get("Content-Length", "0"))
+            if length < 0 or length > 262144:
+                return self.reply({}, 413)
+            buf = self.rfile.read(length)
+        if self.headers.get("Authorization") != "Bearer fixture-only":
+            return self.reply({}, 403)
+        body = json.loads(buf)
         if self.drop_for_test(body):
             self.close_connection = True
             return

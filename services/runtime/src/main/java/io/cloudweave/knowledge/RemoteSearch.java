@@ -18,7 +18,14 @@ public class RemoteSearch implements RetrievalEnginePort {
     @Override
     public List<KnowledgePort.Source> prepare(Actor actor, String base, String ref, String query, int topK,
             boolean fallback, Consumer<String> notify, UUID run, io.cloudweave.production.LaunchPolicy.Evidence limits) {
-        var request = new Messages.Search(Subject.of(actor), base, ref, query, topK, fallback, run, limits);
+        return prepare(actor, base, ref, query, topK, fallback, notify, run, limits, false);
+    }
+
+    @Override
+    public List<KnowledgePort.Source> prepare(Actor actor, String base, String ref, String query, int topK,
+            boolean fallback, Consumer<String> notify, UUID run, io.cloudweave.production.LaunchPolicy.Evidence limits,
+            boolean assessment) {
+        var request = new Messages.Search(Subject.of(actor), base, ref, query, topK, fallback, run, limits, assessment);
         var result = channel.read(libraryStub.search(channel.request("knowledge.search", request)), SearchResult.class);
         result.notices().forEach(notify);
         return result.page();

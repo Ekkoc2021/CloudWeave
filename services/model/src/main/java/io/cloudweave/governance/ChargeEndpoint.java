@@ -32,7 +32,8 @@ class ChargeEndpoint {
             public Reply settle(Call call) {
                 return channel.serve(call, "model.settle", CALLERS, BillingPort.Settlement.class, cmd -> {
                     try (var probe = RunProbe.begin()) {
-                        meter.settle(cmd);
+                        meter.settle(cmd, (proof, expected) ->
+                                channel.attests(proof, "model", "model.notSent", expected));
                         return new Receipt(null, RunProbe.snapshot());
                     }
                 });

@@ -87,7 +87,14 @@ class RetrievalEngine implements RetrievalEnginePort, SearchCheck {
     @Override
     public List<Source> prepare(Actor actor, String base, String ref, String question, int topK,
             boolean fallback, Consumer<String> notify, UUID run, io.cloudweave.production.LaunchPolicy.Evidence limits) {
-        var page = search(actor, base, ref, question, topK, fallback, notify, run);
+        return prepare(actor, base, ref, question, topK, fallback, notify, run, limits, false);
+    }
+
+    @Override
+    public List<Source> prepare(Actor actor, String base, String ref, String question, int topK,
+            boolean fallback, Consumer<String> notify, UUID run, io.cloudweave.production.LaunchPolicy.Evidence limits,
+            boolean assessment) {
+        var page = search(actor, base, ref, question, topK, fallback, notify, run, assessment);
         var plan = plans.resolve(actor, ref, base, topK);
         var gate = new EvidenceGate(plan.evidence(), question);
         List<Source> selected = new ArrayList<>();
@@ -110,11 +117,21 @@ class RetrievalEngine implements RetrievalEnginePort, SearchCheck {
             boolean keywordFallback,
             Consumer<String> onFallback,
             UUID runId) {
+        return search(actor, base, ref, query, topK, keywordFallback, onFallback, runId, false);
+    }
+
+    private Page search(Actor actor, String base, String ref, String query, int topK,
+                        boolean keywordFallback, Consumer<String> onFallback, UUID runId, boolean assessment) {
         long start = System.nanoTime();
         identities.fresh(actor);
         var p = plans.resolve(actor, ref, base, topK);
         var bases = p.bases(base, topK);
         var scope = prepare(actor, bases, p);
+        if (assessment && scope.client() != null) {
+            var target = scope.client();
+            scope = new Scope(scope.indexes(),
+                    new ModelDirectoryPort.Target(target.profile(), target.client().forAssessment()));
+        }
         budget.search(actor.project(), bases, query);
         var version =
                 scope.indexes().stream()

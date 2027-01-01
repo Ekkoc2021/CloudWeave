@@ -6,13 +6,14 @@ import io.cloudweave.common.Fault;
 import io.cloudweave.domain.v1.Call;
 import io.cloudweave.domain.v1.Reply;
 import io.cloudweave.identity.Identities;
+import io.cloudweave.governance.BillingPort;
 import io.cloudweave.transport.Channel;
 
 import org.apache.dubbo.common.stream.StreamObserver;
 import org.springframework.stereotype.Component;
 
 import java.util.Set;
-import java.util.function.BiConsumer;
+import java.util.Base64;
 import java.util.function.Consumer;
 
 /** The model service owns provider credentials and validates the grant and model on every call. */
@@ -41,7 +42,7 @@ public final class ModelServing {
 
     public Reply embed(Call call) {
         return channel.serve(call, "model.embed", CALLERS, Embedding.class, request -> {
-            var usage = new Receipt();
+            var usage = new Receipt(request.target());
             var model = local(call, request.target(), ModelProfile.Kind.EMBEDDING).observed(usage);
             try {
                 var vectors = model.embedBatch(request.inputs());
@@ -69,7 +70,7 @@ public final class ModelServing {
     }
 
     private Result infer(Call call, Chat request, Consumer<Frame> stream) {
-        var usage = new Receipt();
+        var usage = new Receipt(request.target());
         var model = local(call, request.target(), ModelProfile.Kind.CHAT).observed(usage);
         var profile = request.target().expected();
         if (!request.tools().isEmpty() && (!request.decision() || !profile.tools()))
@@ -93,8 +94,14 @@ public final class ModelServing {
     }
 
     // The caller's InferenceMeter remains the single settlement point, including partial failures.
-    private static final class Receipt implements BiConsumer<Integer, Integer> {
+    private final class Receipt implements MeasuredCall.AttemptReceipt {
+        private final Target target;
         private volatile Usage latest;
+        private volatile boolean refused;
+
+        Receipt(Target target) { this.target = target; }
+
+        @Override public void notSent() { refused = true; }
 
         @Override
         public void accept(Integer input, Integer output) {
@@ -103,7 +110,14 @@ public final class ModelServing {
         }
 
         Result failed(RuntimeException ex) {
-            return new Result(null, null, latest, Problem.from(ex));
+            String proof = null;
+            if (refused && latest == null && target.ticket() != null) {
+                var profile = target.expected();
+                var claim = new BillingPort.Refusal(target.ticket(), target.subject().project(),
+                        profile.provider() + "/" + profile.model());
+                proof = Base64.getEncoder().encodeToString(channel.request("model.notSent", claim).toByteArray());
+            }
+            return new Result(null, null, latest, Problem.from(ex), proof);
         }
     }
 }

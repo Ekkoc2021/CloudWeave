@@ -40,7 +40,16 @@ final class RemoteBilling implements BillingPort, Delivery.Handler<BillingPort.S
 
     @Override
     public void settle(Reservation ticket, int input, int output, boolean reported, boolean ok, long elapsedMs) {
-        var command = new Settlement(ticket, input, output, reported, ok, elapsedMs);
+        deliver(new Settlement(ticket, input, output, reported, ok, elapsedMs));
+    }
+
+    @Override
+    public void cancel(Reservation ticket, long elapsedMs, String proof) {
+        if (proof == null) throw io.cloudweave.common.Fault.forbidden();
+        deliver(new Settlement(ticket, 0, 0, false, false, elapsedMs, proof));
+    }
+
+    private void deliver(Settlement command) {
         try {
             send(command);
         } catch (RuntimeException failure) {

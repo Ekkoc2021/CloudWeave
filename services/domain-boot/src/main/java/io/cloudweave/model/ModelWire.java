@@ -1,6 +1,9 @@
 package io.cloudweave.model;
 
 import io.cloudweave.common.Fault;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import io.cloudweave.governance.BillingPort;
+import io.cloudweave.transport.Channel;
 import io.cloudweave.resilience.ResiliencePolicy.Failure;
 import io.cloudweave.transport.Subject;
 import io.cloudweave.telemetry.DomainTelemetry.BusinessStatus;
@@ -16,7 +19,11 @@ import java.util.function.BiConsumer;
 final class ModelWire {
     private ModelWire() {}
 
-    record Target(Subject subject, String ref, ModelProfile expected, boolean assessment) {
+    record Target(Subject subject, String ref, ModelProfile expected, boolean assessment,
+                  @JsonInclude(JsonInclude.Include.NON_NULL) java.util.UUID ticket) {
+        Target(Subject subject, String ref, ModelProfile expected, boolean assessment) {
+            this(subject, ref, expected, assessment, null);
+        }
         Target(Subject subject, String ref, ModelProfile expected) { this(subject, ref, expected, false); }
     }
 
@@ -115,12 +122,21 @@ final class ModelWire {
         }
     }
 
-    record Result(List<float[]> vectors, Turn decision, Usage usage, Problem failure) implements BusinessStatus {
+    record Result(List<float[]> vectors, Turn decision, Usage usage, Problem failure,
+                  @JsonInclude(JsonInclude.Include.NON_NULL) String refusal) implements BusinessStatus {
+        Result(List<float[]> vectors, Turn decision, Usage usage, Problem failure) {
+            this(vectors, decision, usage, failure, null);
+        }
         @Override
         public int telemetryStatus() { return failure == null ? 200 : failure.status(); }
 
-        void settle(BiConsumer<Integer, Integer> receipt) {
+        void settle(BiConsumer<Integer, Integer> receipt, Channel channel, boolean emitted) {
             if (usage != null) receipt.accept(usage.input(), usage.output());
+            if (!emitted && refusal != null && failure != null && usage == null && vectors == null && decision == null
+                    && receipt instanceof MeasuredCall.Receipt observer && observer.ticket() != null
+                    && channel.attests(refusal, "model", "model.notSent", BillingPort.Refusal.of(observer.ticket()))) {
+                observer.verified(refusal);
+            }
             if (failure != null) throw failure.error();
         }
     }
