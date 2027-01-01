@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>从一张工单看模型容量 · CloudWeave 120–131</title>
+<style>body{margin:auto;max-width:1050px;font:16px/1.8 system-ui;color:#152f44;background:#f4f8fc;padding:4vw}header,article,section{padding:clamp(18px,4vw,42px);border-radius:18px;margin:20px 0;background:white;border:1px solid #dbe6f0}header{background:#102b42;color:white}h1{line-height:1.26;font-size:clamp(26px,4vw,42px)}h2{color:#145775}b,a{color:#087765}a{font-weight:650}header b,header a{color:#72e2cf}nav{display:flex;gap:10px;flex-wrap:wrap}nav a{padding:4px 12px;border-radius:20px;background:#164560}code,pre{background:#eaf1f5;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}pre{white-space:pre-wrap;padding:14px}summary{cursor:pointer;font-weight:bold}td,th{text-align:left;border-bottom:1px solid #e5eef4;padding:9px}table{border-collapse:collapse;width:100%}.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.flow span{padding:12px;background:#e2f5f0;border-radius:10px;font-weight:600}.note{border-left:4px solid #df8829;padding:12px;background:#fff6e6}input{width:70px;padding:6px}output{font-weight:bold;color:#087765}</style>
+<header><b>CLOUDWEAVE　/　应用层工程　120 — 131</b><h1>十台应用，为什么只能同时问模型二十次？</h1><p>一张专线工单，坐席先让模型选工具，再用结果组织回答。沿途有三份不同的额度。读懂谁申请、谁释放、发生故障时谁兜底。</p><nav><a href="#s120">120</a><a href="#s121">121</a><a href="#s122">122</a><a href="#s123">123</a><a href="#s124">124</a><a href="#s125">125</a><a href="#s126">126</a><a href="#s127">127</a><a href="#s128">128</a><a href="#s129">129</a><a href="#s130">130</a><a href="#s131">131</a></nav></header>
+<article id="s120"><h2>120　先画出真实的资源边界</h2>
+<div class="flow"><span>Nginx → Runtime<br>请求准入</span>→<span>Worker<br>任务槽位</span>→<span>Dubbo → Model<br>每一轮推理</span>→<span>供应商<br>账户配额</span></div>
+<p><b>第一站</b>　RunStore 创建任务时走 Admission。成员、项目、集群均有硬约束，数据库在同一个事务的最后阶段串行分配集群槽位。默认项目 12、集群 256，排队中的任务也占额度。扩 Java 实例不会更改这两个数。集群锁可影响尾延迟，缺少新样本前保持原子检查。</p>
+<p><b>第二站</b>　Worker 原本就使用虚拟线程，默认每进程 6 个执行位。领取任务时同步等待存储会影响调度线程。JDBC 池和 Dubbo 线程池各有上限，本机启动器默认 12、16。虚拟线程可以降低阻塞的线程成本，无法增加数据库连接或厂商额度。</p>
+<p><b>第三站</b>　ChatGateway 处理重试和备用模型。原 ModelDirectory 按项目和模型缓存客户端，每个后端固定一个 Key。同账户多把 Key 可能共享并发、每分钟请求数 RPM 和每分钟 Token 数 TPM。推理费归原账本，每个上游尝试独立消耗容量。工具写入及已经输出的流不得自动重放。</p>
+<h3>先估一个上界</h3><p>上游并发 <input id="cap" type="number" min="1" value="20">　平均每轮秒数 <input id="sec" type="number" min=".1" step=".1" value="5">　每单轮次 <input id="turn" type="number" min="1" value="2">　<output id="estimate"></output></p>
+<script>function calc(){let v=['cap','sec','turn'].map(k=>document.getElementById(k).valueAsNumber);document.getElementById('estimate').textContent=v.every(n=>n>0)?(60*v[0]/v[1]/v[2]).toFixed(1)+' 单/分钟（理论上界）':'请输入正数'}document.addEventListener('input',calc);calc()</script>
+<p>把 60 × 并发 ÷ 平均秒数、RPM、TPM ÷ 每轮平均 Token 三者取小，再除以每单轮数。这里还要扣除重试、工具和其他项目的资源占用。切勿把估算写成线上成绩。</p>
+<h3>实施与验收顺序</h3>
+<table><tr><th>阶段</th><th>变化</th><th>可复核的结果</th></tr>
+<tr><td>121–124</td><td>凭证、租约、选路、资源隔离</td><td>越权拒绝、旋转生效、跨实例不超额、过载时在线优先</td></tr>
+<tr><td>125–128</td><td>执行、恢复、缓存和检索</td><td>停机不重复执行，缓存不越权，冷读去重</td></tr>
+<tr><td>129–131</td><td>观察、故障演练、独立验收</td><td>能解释故障，有恢复证据，未测能力单列</td></tr></table>
+<p>基线 bb2a3c3。guard 与 Nginx 生成器核对 218 条 HTTP 路由。严格隔离扫描三类遗留均为零。本地启动器 20 项通过。Model 及依赖 Maven 报告登记 42、跳过 7、执行 35，失败与错误均为零。曾把临时目录放到仓库内，私有配置检查按设计拒绝了 6 项。改用仓库外的私有临时目录重跑通过。旧版本的吞吐数据不沿用。</p>
+<details><summary>面试追问　为什么不能每个进程建一个 20 的信号量？</summary>两台机器能各拿 20，供应商只给 20。进程内保护本机，跨副本按真实账户共享。供应商并发随流关闭释放，RPM 和 TPM 仍按时间窗口计算。内部项目预算另行结算，三者生命周期不同。</details></article>
+</html>
