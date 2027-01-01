@@ -27,7 +27,7 @@ def snapshot():
     for domain in DOMAINS:
         folder = ROOT / "services" / domain / "src"
         for source in sorted(folder.glob("*/java/**/*.java")):
-            if source.relative_to(folder).parts[0] not in {"business", "main"}:
+            if source.relative_to(folder).parts[0] not in {"business", "main", "tcc"}:
                 continue
             sql = source.read_text(encoding="utf8")
             names = set(re.findall(r"\bcw_[a-z0-9_]+\b", sql))
@@ -43,9 +43,9 @@ def snapshot():
                   if r["resource"].startswith("TABLE ")}
     if ledger != {name: item["home"] for name, item in rows.items()}:
         raise ValueError("Table owner must be unique and agree with the reviewed ledger")
-    for folder in ("contracts", "cloudweave-common", "services/domain-boot"):
+    for folder in ("contracts", "cloudweave-common", "services/domain-boot", "services/reservation"):
         for source in sorted((ROOT / folder).glob("**/src/*/java/**/*.java")):
-            if source.relative_to(ROOT).parts[source.relative_to(ROOT).parts.index("src") + 1] not in {"main", "http", "business"}:
+            if source.relative_to(ROOT).parts[source.relative_to(ROOT).parts.index("src") + 1] not in {"main", "http", "business", "tcc"}:
                 continue
             text = source.read_text(encoding="utf8")
             relative = source.relative_to(ROOT).as_posix()

@@ -49,4 +49,28 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+    <!-- The integration fixture compiles both participants for its two separate JVMs.
+         The deployable reservation jar contains neither participant. -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.1</version>
+                <executions>
+                    <execution>
+                        <id>reservation-test-participants</id>
+                        <phase>generate-test-sources</phase>
+                        <goals><goal>add-test-source</goal></goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.basedir}/../model/src/tcc/java</source>
+                                <source>${project.basedir}/../runtime/src/tcc/java</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>

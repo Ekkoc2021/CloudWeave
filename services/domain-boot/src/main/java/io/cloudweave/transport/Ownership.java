@@ -45,8 +45,6 @@ public class Ownership {
         public boolean schedules(Method method) {
             var name = method.getDeclaringClass().getName();
             if (!name.startsWith("io.cloudweave.")) return true;
-            if (name.equals("io.cloudweave.reservation.ReservationRecovery") && method.getName().equals("recover"))
-                return "runtime".equals(domain);
             return owns("JOB " + name.substring("io.cloudweave.".length()) + "#" + method.getName());
         }
     }

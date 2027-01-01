@@ -4,6 +4,7 @@ from statistics import median
 from time import perf_counter, sleep
 import urllib.request
 import json
+import os
 import uuid
 from smoke import ADMIN, BASE, OTHER, TAG, VIEWER, request
 from resilience_check import app, model, policy
@@ -183,7 +184,8 @@ def main():
     request(old_path, token=child, status=404)
     request(old_path+"/events", token=developer, status=404)
     start(child, agent, conversationId=old["conversationId"], status=404)
-    bench(dict(bootstrap=VIEWER, member=token, delegated=child))
+    if os.getenv("CW_FUNCTIONAL_ONLY") != "1":
+        bench(dict(bootstrap=VIEWER, member=token, delegated=child))
     run = start(token, slow)
     start(child, agent, status=429)
     req = urllib.request.Request(BASE+"/v1/runs/"+run["runId"]+"/events",

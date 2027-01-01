@@ -113,7 +113,7 @@ JOB evaluation.PlanDispatcher#tick	evaluation	跨域	到期计划按唯一标识
 JOB evaluation.StudyArchive#compact	evaluation	单域	按保留策略归档，保留月汇总对账
 JOB governance.TokenWindows#prune	model	单域	仅清理本域 Token 分桶历史
 JOB governance.RequestBuckets#prune	runtime	单域	仅清理执行请求过期分桶
-JOB reservation.ReservationRecovery#recover	runtime+model	跨域	各节点恢复本地 TCC 账本，禁止访问另一方账本
+JOB reservation.ReservationRecovery#recover	runtime	跨域	仅 Runtime 查询终态；通过 ModelReservations 释放 Model 账本
 JOB transport.Delivery#retry	studio+model+knowledge+runtime	跨域	各自补投已提交的本地消息，不读对方发件箱
 JOB knowledge.DocumentHeat#tick	knowledge	单域	文档热度聚合与过期，撤权后不得暴露旧片段
 JOB knowledge.IngestQueue#poll	knowledge	跨域	入库任务与文档修订核对，模型及解析超时保留旧版

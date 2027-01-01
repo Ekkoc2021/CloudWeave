@@ -18,12 +18,12 @@ final class Fixture {
 
     @Configuration(proxyBeanMethods = false)
     @EnableAutoConfiguration(exclude = FlywayAutoConfiguration.class)
-    @Import(ReservationConfiguration.class)
+    @Import(ModelReservationsConfig.class)
     static class Model {}
 
     @Configuration(proxyBeanMethods = false)
     @EnableAutoConfiguration(exclude = FlywayAutoConfiguration.class)
-    @Import(ReservationConfiguration.class)
+    @Import(RuntimeReservationsConfig.class)
     @EnableScheduling
     static class Runtime {
         @Bean(destroyMethod = "destroy")

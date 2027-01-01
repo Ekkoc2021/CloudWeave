@@ -11,7 +11,7 @@ import org.apache.dubbo.common.stream.StreamObserver;
 import org.apache.seata.core.context.RootContext;
 
 @Configuration(proxyBeanMethods = false)
-@Import(ReservationConfiguration.class)
+@Import(ModelReservationsConfig.class)
 public class ModelsEndpoint {
     @Bean
     ServiceBean<Models> modelRpc(ApplicationContext context, Channel channel, ModelServing serving,

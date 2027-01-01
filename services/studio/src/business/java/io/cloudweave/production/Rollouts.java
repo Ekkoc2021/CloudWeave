@@ -129,7 +129,9 @@ public class Rollouts implements RolloutsPort {
                 && Objects.equals(a.memoryRef(), b.memoryRef());
     }
 
-    // Called inside the admission transaction. Never assign an in-flight workflow a new release.
+    // Runtime's admission transaction does not cross Dubbo. The trip, deployment revision
+    // and local audit outbox must commit together on Studio's connection.
+    @Transactional
     public Route choose(Actor a, String key, UUID active) {
         var t = find(a.project(), key);
         if (t == null || !t.status.equals("ACTIVE")) return null;
@@ -137,6 +139,12 @@ public class Rollouts implements RolloutsPort {
         // A stricter deployment policy can also invalidate a trial started by an older replica.
         if (!policy.permitsCanary(a, key, t.minimum, t.maxError, t.percent)
                 || stats(t.trial, t.candidate).trips(t.minimum, t.maxError)) {
+            // Follow manual deployment lock order: agent first, then rollout CAS.
+            if (db.queryForList("""
+                    select active_id from cw_agent
+                    where project=? and agent_key=? and active_id=? for update
+                    """, UUID.class, a.project(), key, t.stable).isEmpty())
+                throw Fault.conflict("灰度对应的线上版本已变更");
             close(a, t, "TRIPPED");
             deployments.routeChanged(a, key, t.stable);
             return null;

@@ -1,7 +1,7 @@
 package io.cloudweave.runtime;
 
 import io.cloudweave.reservation.ModelReservations;
-import io.cloudweave.reservation.ReservationConfiguration;
+import io.cloudweave.reservation.RuntimeReservationsConfig;
 import io.cloudweave.transport.*;
 import org.apache.seata.core.context.RootContext;
 import org.springframework.context.annotation.Import;
@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 
 @Component
-@Import(ReservationConfiguration.class)
+@Import(RuntimeReservationsConfig.class)
 public class ModelBudgetClient implements ModelReservations {
     @org.apache.dubbo.config.annotation.DubboReference(protocol = "tri", scope = "remote",
             cluster = "failfast", check = false, retries = 0, timeout = 3500, url = "${cw.rpc.model:}")

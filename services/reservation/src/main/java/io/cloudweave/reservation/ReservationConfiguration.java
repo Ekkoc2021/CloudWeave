@@ -5,16 +5,13 @@ import com.zaxxer.hikari.HikariDataSource;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.Set;
 
 /** Opt-in per JVM. Seata must see the concrete class of exactly one TCC action at startup. */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "cw.reservation.role")
-@Import({RuntimeBranch.class, ModelBranch.class, ReservationConfiguration.RuntimeResources.class})
 public class ReservationConfiguration {
     @Bean(destroyMethod = "close")
     ReservationStore reservationStore(Environment env) {
@@ -44,28 +41,6 @@ public class ReservationConfiguration {
         } catch (RuntimeException failure) {
             pool.close();
             throw failure;
-        }
-    }
-
-    @Bean
-    @ConditionalOnProperty(name = "cw.reservation.role", havingValue = "model")
-    ModelReservations modelReservationService(ModelBudget budget, ReservationStore store) {
-        return new ModelReservationService(budget, store);
-    }
-
-    @Configuration(proxyBeanMethods = false)
-    @ConditionalOnProperty(name = "cw.reservation.role", havingValue = "runtime")
-    static class RuntimeResources {
-        @Bean
-        Admission reservationAdmission(RuntimeSlot slots, ModelReservations remote, ReservationStore store,
-                                       Environment env) {
-            return new Admission(slots, remote, store,
-                    env.getProperty("cw.reservation.ready-timeout-ms", Integer.class, 2000));
-        }
-
-        @Bean
-        ReservationRecovery reservationRecovery(Admission admission, ReservationStore store, JdbcTemplate primary) {
-            return new ReservationRecovery(admission, store, primary);
         }
     }
 }
