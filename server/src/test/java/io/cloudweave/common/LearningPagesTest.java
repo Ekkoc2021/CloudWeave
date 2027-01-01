@@ -13,7 +13,7 @@ class LearningPagesTest {
     void eachBundledPageGetsAnIsolatedReaderAndScriptDigest() {
         for (String name : List.of(
                 "identity-lab", "identity-workspaces", "identity-federation",
-                "learn", "outcomes", "interview", "trace-lab", "guide", "telecom-preview", "telecom-identity", "operations-lab", "quality-center",
+                "learn", "architecture-lab", "outcomes", "interview", "trace-lab", "guide", "telecom-preview", "telecom-identity", "operations-lab", "quality-center",
                 "telecom-cases", "evaluation-start", "agent-api-delivery", "billing-tail",
                 "evaluation-scenarios")) {
             var result = pages.read(name + ".html");

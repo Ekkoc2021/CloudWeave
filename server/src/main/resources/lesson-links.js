@@ -3,6 +3,9 @@
   'use strict';
   const hosted = new Set([
     "/learn/learn.html",
+    "/learn/architecture-lab.html",
+    "/learn/cluster.html",
+    "/learn/cluster-topology.html",
     "/learn/outcomes.html",
     "/learn/interview.html",
     "/learn/trace-lab.html",
@@ -34,7 +37,7 @@
   function update(link){
     const raw=link.getAttribute('href');
     if(!raw || raw.startsWith('#'))return;
-    if(raw==='http://127.0.0.1:8186/'){link.href='/';return;}
+    if(raw==='http://127.0.0.1:8186/' || raw==='http://127.0.0.1:58900/'){link.href='/';return;}
     const url=new URL(raw,location.href);
     if(url.origin!==location.origin || url.pathname==='/' || hosted.has(url.pathname))return;
     if(!/^https?:$/.test(url.protocol))return;

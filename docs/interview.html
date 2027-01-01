@@ -128,7 +128,7 @@ nav a[href="#defense"]:is(:hover,[aria-current]){background:#006b61;color:white}
 </nav><p class="hint">适合学过 Java、刚接触 Agent 的开发者。前六站分项练习。四轮盲答单独评分，先留原答再看复盘。</p>
 </aside>
 <main>
-<section id="mock">
+<p class="hint">先读<a href="architecture-lab.html#defend">七服务架构答辩</a>，再回到这里做业务追问。历史流量实验只适用于当时的版本，七服务同机演练没有测吞吐。</p><section id="mock">
 <div class="kicker">01　/　MOCK INTERVIEW</div><h2>面试官会沿着你的回答追问</h2>
 <p>选一条业务线索，口述或写下自己的方案。每轮三问，每问建议 60 秒。选项决定后续提问，不录音。</p>
 <div class="stack spaced">
@@ -1138,7 +1138,7 @@ const oralExam=(()=>{
     link.href='telecom-cases.html#'+active.page;
     link.target='_blank';link.rel='noopener noreferrer';
     $('proofLinks').replaceChildren(node('strong','回仓库核对'),
-      node('p','在 server/src/main/java/io/cloudweave 下搜索类与方法。','hint'),
+      node('p','在 IDEA 双击 Shift 搜索类名，再按方法名定位。业务实现位于 services 下各域，公共参数类型位于 contracts/business-types。','hint'),
       ...active.java.map(path=>node('p',path,'num')),
       node('p','docs/verification 下的记录','hint'),
       node('p',active.sources.map(name=>name+'.json').join('、'),'num'),link);

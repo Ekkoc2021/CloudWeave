@@ -109,7 +109,7 @@ details p{font-size:15px}
 <tr><td>0.40</td><td>检索层</td><td>固定问题与模型，只改变无关片段或重排开关，观察关键证据名次和误答变化。</td></tr>
 <tr><td>0.95</td><td>提示词层</td><td>冻结证据，只加一项有据作答约束，并检查不该拒答的问题。</td></tr>
 <tr><td>缺测</td><td>人工核对</td><td>补一组噪声配对样本，避免在没有对照时把原因直接归给检索或模型。</td></tr></tbody></table></div>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/EvalDiagnosis.java">先读原有规则</a><a href="../server/src/main/java/io/cloudweave/evaluation/AttributionEvidence.java">再读筛选与脱敏</a><a href="evaluation-32.html">回顾单题与配对评分</a></div>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalDiagnosis.java">先读原有规则</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/AttributionEvidence.java">再读筛选与脱敏</a><a href="evaluation-32.html">回顾单题与配对评分</a></div>
 </section>
 <section id="lab"><div class="label">03　/　TRY IT</div><h2>模型很有把握，也要转人工吗？</h2>
 <p>以下是本地教学模拟。先选择一个场景，再调高或调低模型自评。默认置信门槛为 0.80。留意“只有低置信”和“证据本身有歧义”有何区别。</p>
@@ -154,7 +154,7 @@ Content-Type: application/json
 <tr><td>INVALID_OUTPUT / FAILED</td><td>输出不符合约定或执行失败时，继续使用原规则报告，复核模型配置与执行记录。不要把异常当成零风险。</td></tr>
 </tbody></table></div>
 <p class="minor">虽然不发送原文，指标组合仍可能揭示业务行为。仅选择允许研判的数据。没有授权的数据继续使用本地规则。</p>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/AttributionProbe.java">准备、校验与任务生成</a><a href="../server/src/main/java/io/cloudweave/evaluation/ProbeDefinition.java">统一研判接口</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalReports.java">原报告与门禁</a></div></section>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/AttributionProbe.java">准备、校验与任务生成</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/ProbeDefinition.java">统一研判接口</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalReports.java">原报告与门禁</a></div></section>
 <section id="bench"><div class="label">05　/　LOCAL LAB</div><h2>筛选和复核增加了多少计算？</h2>
 <p><b>真实模型验证</b>　第一节的合成错答经规则评分后，服务只发送匿名分项证据。入选 1 题、人工复核 1 题，可直接提出的假设 0 个。HTTP 联调耗时 740 ms，账本模型耗时 373 ms。输入 392、输出 25 tokens。原报告逐字段未变。单例检查的是分流，不足以估计归因准确率。</p>
 <p>每批 64 道合成题，混合、临界、规则未明、明确单层各 16 题。前 3 类共 48 题符合条件。上限为 8，只选 8 ÷ 48 ≈ 16.7%，另 40 题留在原报告。这里的覆盖率只表示难题的抽取比例。</p>

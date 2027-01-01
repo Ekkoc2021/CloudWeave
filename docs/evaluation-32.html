@@ -125,7 +125,7 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-s
 <h3>在平台里走一遍</h3>
 <p>用有管理权限的账号进入「评测中心」，在「题集与版本」载入合成示例并保存。到「发起评测」选择导入轨迹，先跑「合成基线 A」，再沿用同一题集版本跑「合成改进 B」。在「报告与复测」打开 B，选择 A 为基线，逐题核对变化。</p>
 <p class="minor">工作台示例与本课 64 题是两组独立数据。导入轨迹会提交到当前平台并留存。下面的网页练习只在浏览器内计算，适合尚未启动服务的读者。</p>
-<div class="jump"><a href="evaluation-31.html">回看题集与执行</a><a href="../web/evaluation.js">工作台逻辑</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalModel.java">题目、轨迹与策略</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalEngine.java">评分注册与执行</a></div>
+<div class="jump"><a href="evaluation-31.html">回看题集与执行</a><a href="../web/evaluation.js">工作台逻辑</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalModel.java">题目、轨迹与策略</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalEngine.java">评分注册与执行</a></div>
 </section>
 <section id="rank">
 <div class="label">02　/　检索实验</div>
@@ -152,7 +152,7 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-s
 <tr><td>wcp 与 ap</td><td>对首次命中的位置累加查准率。项目 WCP 除以返回数，AP 除以标注数。有标注且空榜时两者均为 0。</td><td>只返回 A 时 WCP 为 1，AP 为 0.5。只追 WCP 可能让系统过早截断候选。</td></tr>
 </tbody></table></div>
 <p class="note">没有标注标准来源时，这六项都缺测。题目若要求拒答，应核对拒答判断和实际输出。没有检索标注的题不能当成检索满分题。</p>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/RagEvaluator.java">RagEvaluator.rank</a><a href="guide.html#retrievalLab">回看四种检索实测</a></div>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/RagEvaluator.java">RagEvaluator.rank</a><a href="guide.html#retrievalLab">回看四种检索实测</a></div>
 </section>
 <section id="evidence">
 <div class="label">03　/　诊断与改进</div>
@@ -174,7 +174,7 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-s
 <h3>诊断任务是怎样生成的</h3>
 <p>先找逐题低分，再按指标和推断层分组。片段支持或无矛盾率偏低时，同题抗噪代理低于 0.70 优先排查检索，达到 0.70 优先排查提示词，缺测则交给人工。禁词触发同时产生独立安全任务。这条 0.70 分流规则写在归因代码里，与题集的最低分分开。</p>
 <div class="note"><b>看任务单时先找题号。</b> 记录来源 <code>RULE</code>、受影响题号、差距、建议与复测条件。先按紧急程度排序，同级按平均缺口 × 影响题数 ÷ 估计难度排序。一次只改变一项设置，重新跑原题，再用未参与调优的留出题集复核。</div>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/RagEvaluator.java">词面证据</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalDiagnosis.java">归因与任务优先级</a><a href="../server/src/main/java/io/cloudweave/evaluation/OutcomeEvaluator.java">禁用短语与达成条件</a></div>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/RagEvaluator.java">词面证据</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalDiagnosis.java">归因与任务优先级</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/OutcomeEvaluator.java">禁用短语与达成条件</a></div>
 </section>
 <section id="behavior">
 <div class="label">04　/　执行轨迹</div>
@@ -188,7 +188,7 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-s
 <tr><td>reference / judge</td><td>reference 用连续两个字符组成的词组计算 Dice 重合度。judge 是独立裁判评分。</td><td>“今天能开通”与“今天不能开通”字面相近，含义相反。裁判要用人工盲标题单校准。</td></tr>
 </tbody></table></div>
 <p class="note">工具或技能标注留空，表示没有要求，相关选择分缺测。只填一个 <code>-</code>，表示必须完全不触发。没有采集到轨迹的情况也要单列。仅凭名称和次数无法证明 MCP 参数、实参授权和实际副作用正确。</p>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/BehaviorEvaluator.java">工具顺序与记忆</a><a href="../server/src/main/java/io/cloudweave/evaluation/GradeMath.java">裁判输出解析</a><a href="guide.html#launch28">业务侧越权反例</a></div>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/BehaviorEvaluator.java">工具顺序与记忆</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/GradeMath.java">裁判输出解析</a><a href="guide.html#launch28">业务侧越权反例</a></div>
 </section>
 <section id="gate">
 <div class="label">05　/　门禁实验</div>
@@ -216,7 +216,7 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-s
 <tr><td>强制反例</td><td>把此前有分的无矛盾率设成必测。即便其余题让覆盖率达到最低要求，丢失原配对题仍然拦截。</td><td>回看 <code>notApplicable</code> 和 <code>alerts</code>。记忆轨迹未采集、裁判证据丢失都不属于这两种例外。</td></tr>
 </tbody></table></div>
 <p>按示例的默认门槛，本地回归中三题任务达成从 1/3 到 3/3，候选通过配对门禁。接受评测结果仍需遵守平台的人工评审流程，应用发布是独立操作。</p>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/EvalReports.java">汇总、配对与不适用条件</a><a href="../server/src/test/java/io/cloudweave/evaluation/EvalInputsTest.java">三题原始标注与回放</a><a href="../server/src/test/java/io/cloudweave/evaluation/EvalReportsTest.java">边界回归用例</a></div>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalReports.java">汇总、配对与不适用条件</a><a href="../server/src/test/java/io/cloudweave/evaluation/EvalInputsTest.java">三题原始标注与回放</a><a href="../server/src/test/java/io/cloudweave/evaluation/EvalReportsTest.java">边界回归用例</a></div>
 </section>
 <section id="bench">
 <div class="label">06　/　可复算的本机实验</div>

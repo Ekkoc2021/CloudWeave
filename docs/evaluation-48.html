@@ -50,8 +50,8 @@ POST /admin/evaluations/blind/{id}/cancel</pre><p>每个请求都使用调用方
 <p>三组都拦住了 24 道跨线题。允许差 1 分比零容忍减少 30% 仲裁，适合作为试点起点。继续放宽只再省 4 次，且模拟通过题数也从 22 变为 20。微秒数只含本地解码与汇总，不能折算成人工响应时间。<a href="verification/48-bench.txt">查看 36 轮计时与样本分布</a></p></section>
 <section><h2>面试追问 · 沿代码回答</h2>
 <details open><summary>为什么还需要人工，模型不能自动判吗？</summary><p>模型能扩大覆盖，但可能和被测应用犯同样的错。先用独立标注建立留出集，再看哪些错误模型漏判、哪些正确题被误杀。这里实测使用模拟票；还需要真实独立专家与预先冻结的业务标准才能形成业务金标。</p></details>
-<details><summary>如何防止越权和串票？</summary><p><a href="../server/src/main/java/io/cloudweave/evaluation/BlindReview.java">BlindReview</a> 先按项目、用户与授权版本确认身份。SQL 只投影票号、问答。每个评审独立随机票号，投票只接受自己的完整集合。事务锁住同一个任务，先到者完成提交，重复者收到冲突；不同任务可并行。</p></details>
-<details><summary>一致率高能否直接发布？</summary><p>不能。偏斜题集上，即使人人都给通过也能得到 100% 一致。要拆分高风险切片、统计各类错误并看误放。<a href="../server/src/main/java/io/cloudweave/evaluation/BlindScoring.java">BlindScoring</a> 只做分歧分流和统计，发布仍走已有审批。</p></details><p><a href="evaluation-roadmap.html">接下来如何校准裁判与归因</a></p></section>
+<details><summary>如何防止越权和串票？</summary><p><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/BlindReview.java">BlindReview</a> 先按项目、用户与授权版本确认身份。SQL 只投影票号、问答。每个评审独立随机票号，投票只接受自己的完整集合。事务锁住同一个任务，先到者完成提交，重复者收到冲突；不同任务可并行。</p></details>
+<details><summary>一致率高能否直接发布？</summary><p>不能。偏斜题集上，即使人人都给通过也能得到 100% 一致。要拆分高风险切片、统计各类错误并看误放。<a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/BlindScoring.java">BlindScoring</a> 只做分歧分流和统计，发布仍走已有审批。</p></details><p><a href="evaluation-roadmap.html">接下来如何校准裁判与归因</a></p></section>
 <script>
 function render(){
  const [a,b,t,g,c]=Array.from(document.querySelectorAll('select'),s=>Number(s.value));

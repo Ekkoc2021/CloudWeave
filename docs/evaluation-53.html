@@ -95,7 +95,7 @@ details p{font-size:15px}
 <p>两个业务方向的目标可以不同。普通受理优先节约费用，紧急追问优先响应速度。每组都要包含至少一条禁词标注，任何候选出现禁用承诺都不能靠延迟或费用抵消。</p></div>
 <ol class="track"><li><i>01 · FREEZE</i><b>固定试验条件</b><small>先登记分组、权重、门槛与预算</small></li><li><i>02 · COMPARE</i><b>核对实际差异</b><small>读取发布版本与模型用量</small></li><li><i>03 · LOCK</i><b>按业务锁定</b><small>开发集独立挑选，再重组核验</small></li><li><i>04 · CONFIRM</i><b>验证整套路由</b><small>只验证已锁赢家，失败不换人</small></li></ol>
 <p>第 45 阶段选一个整体候选。本课借鉴 <code>knowledge2</code> 第 7、8 章的同题多模型对比，允许不同业务分组选择不同版本。结果只描述哪一组值得试哪个版本。线上如何识别问题类型、是否能切流，还需独立验证。</p>
-<div class="jump"><a href="evaluation-45.html">回顾开发与留出</a><a href="evaluation-32.html">回顾配对门禁</a><a href="../server/src/main/java/io/cloudweave/evaluation/SelectionExperiment.java">题族与分组检查</a></div></section>
+<div class="jump"><a href="evaluation-45.html">回顾开发与留出</a><a href="evaluation-32.html">回顾配对门禁</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/SelectionExperiment.java">题族与分组检查</a></div></section>
 
 <section id="trial"><div class="label">02　/　SINGLE FACTOR</div><h2>每次只回答一个问题</h2>
 <p><b>消融试验</b>指关掉一个能力或只换一个变量，用相同题目和指标观察差异。若同时换模型、提高采样温度、扩大召回窗口，之后即使正确率提升，也很难解释哪个变更起作用。</p>
@@ -160,7 +160,7 @@ details p{font-size:15px}
   }
 }</pre></details>
 <div class="note">每个业务组至少要有该专项的可评分标注。对于技能，触发和提示质量是不同问题。内联技能缺乏专属触发标识，优先使用版本化技能与正反触发题。指令遵循分评价整体答复，不能归功于某一个技能。</div>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/SelectionFactor.java">变化字段白名单</a><a href="../server/src/main/java/io/cloudweave/evaluation/SelectionSnapshots.java">已授权发布与计量快照</a><a href="../server/src/main/java/io/cloudweave/evaluation/SelectionSlice.java">分组证据计算</a></div></section>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/SelectionFactor.java">变化字段白名单</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/SelectionSnapshots.java">已授权发布与计量快照</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/SelectionSlice.java">分组证据计算</a></div></section>
 
 <section id="lab"><div class="label">03　/　ROUTING LAB</div><h2>算一次按业务选型</h2>
 <p>每组原版 A、候选 B、C 的任务分都为 1。下面是测试里人为控制的费用和耗时。先检查预算、错误承诺、原有门禁和逐题退化，再为合格版本计算收益。</p>
@@ -387,7 +387,7 @@ details p{font-size:15px}
     }
   }
 }</pre></details>
-<div class="jump"><a href="evaluation-51.html">先学跨会话验证</a><a href="../server/src/main/java/io/cloudweave/evaluation/SelectionMemory.java">核对开关成对观测</a><a href="../server/src/main/java/io/cloudweave/runtime/GraphRunner.java">查看 LIVE 隔离条件</a></div>
+<div class="jump"><a href="evaluation-51.html">先学跨会话验证</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/SelectionMemory.java">核对开关成对观测</a><a href="../services/runtime/src/business/java/io/cloudweave/runtime/GraphRunner.java">查看 LIVE 隔离条件</a></div>
 </section>
 
 <section id="bench"><div class="label">05　/　LOCAL LAB</div><h2>业务分组越细，需要付出什么代价？</h2>
@@ -395,7 +395,7 @@ details p{font-size:15px}
 <div class="scroll"><table><thead><tr><th>方案</th><th>每组每套题数</th><th>P50 · μs</th><th>P95 · μs</th></tr></thead><tbody><tr><td>A · 1 组</td><td>32</td><td>779.808</td><td>1348.958</td></tr><tr><td>B · 4 组</td><td>8</td><td>915.104</td><td>3019.067</td></tr><tr><td>C · 8 组</td><td>4</td><td>1054.112</td><td>1860.408</td></tr></tbody></table></div>
 <p>12 轮预热后，按六种顺序交错测 18 轮，每轮取 12 次均值。P95 取轮均值的最近秩，此处是第 18 个值。分组增多时会重复执行局部门禁与聚合，同时每组样本减少。只剩 4 题时，最近秩 P95 就是最慢的一次。是否需要更细的路由，应先看每组样本能否支撑决策。</p>
 <p>表格采用补齐保留路由检查后的重测结果。4 组的最慢轮均值超过 8 组，单轮尾值不足以证明规模越大就越慢。本表没有计入数据库、模型、网络和真正的线上路由开销。另一次模拟模型对照中 A、B 均答对开发集 3/3，费用未知，P95 分别 241、245 ms，综合收益约 −0.245%，同样保留 A。模拟结果只能验证代码路径。</p>
-<div class="jump"><a href="verification/53-lab.txt">逐轮原始数据和审查</a><a href="../server/src/test/java/io/cloudweave/evaluation/SelectionBench.java">计时源码</a><a href="../server/src/test/java/io/cloudweave/evaluation/SelectionModuleTest.java">11 组选型自测</a><a href="../server/src/test/java/io/cloudweave/evaluation/SelectionRetainedRouteTest.java">5 组保留路由自测</a><a href="../server/src/main/java/io/cloudweave/evaluation/SelectionModule.java">路由与停止条件</a></div></section>
+<div class="jump"><a href="verification/53-lab.txt">逐轮原始数据和审查</a><a href="../server/src/test/java/io/cloudweave/evaluation/SelectionBench.java">计时源码</a><a href="../server/src/test/java/io/cloudweave/evaluation/SelectionModuleTest.java">11 组选型自测</a><a href="../server/src/test/java/io/cloudweave/evaluation/SelectionRetainedRouteTest.java">5 组保留路由自测</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/SelectionModule.java">路由与停止条件</a></div></section>
 
 <section id="oral"><div class="label">06　/　INTERVIEW</div><h2>把这个案例讲给面试官</h2>
 <details open><summary>为什么一次真实模型实验最后没有换版本？</summary><p>三题都答对，质量没有提升。P95 少了 127 ms，但权重只有 0.15，折算综合收益约 1.28%，没有达到 3% 的试验目标。费用也没有可信价格。保留原版符合事先约定，还发现了一个否定句误判。</p></details>

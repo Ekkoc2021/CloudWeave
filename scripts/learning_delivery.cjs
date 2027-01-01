@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {CW_TEST_URL:base,CW_CHROME:chrome,CW_SOAK}=process.env;
-const docs=['learn','outcomes','trace-lab','interview','guide','quality-center','agent-api-delivery',
+const docs=['learn','architecture-lab','outcomes','trace-lab','interview','guide','quality-center','agent-api-delivery',
   'billing-tail','telecom-preview','telecom-cases','evaluation-start','evaluation-scenarios',
   'identity-lab','identity-workspaces','identity-federation','telecom-identity','operations-lab'];
 
@@ -90,6 +90,13 @@ async function verify(browser){
     assert.equal(res.headers()['referrer-policy'],'no-referrer');
     assert.deepEqual(issues,[],name+' '+issues.join(' / '));
     if(name==='learn')await page.waitForSelector('#topic:not(:empty)');
+    if(name==='architecture-lab'){
+      await page.waitForSelector('#exam fieldset');
+      await page.locator('#presets button').nth(2).click();
+      assert.match(await page.innerText('#result'),/50 单/);
+      await page.locator('a[href="#offline-source"]').first().click();
+      await page.waitForSelector('dialog[open] code');
+    }
     if(name==='interview')await page.waitForSelector('#nodes [data-step]',{state:'attached'});
     if(name==='operations-lab'){
       for(const [index,expected] of [5,2,1,2,4,3].entries()){
@@ -134,7 +141,7 @@ async function verify(browser){
     if(name==='trace-lab')await trace(page);
   }
   assert.deepEqual(issues,[]);
-  console.log('PASS 17 hosted lessons, isolated page policies, no credentials or external requests, repository references');
+  console.log('PASS '+docs.length+' hosted lessons, isolated page policies, no credentials or external requests, repository references');
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:chrome,headless:true});

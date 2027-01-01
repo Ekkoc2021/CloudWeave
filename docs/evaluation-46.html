@@ -89,7 +89,7 @@ mvn -o -f server/pom.xml "-Dtest=MediaModuleTest,MediaBench" "-Dmedia.fixture=$f
 <details><summary>纠错后说“从南区改到北区”为什么会被拦？</summary><p>本规则适用于只输出最终办理字段的场景，旧值仍出现就需复核。若业务允许复述变更历史，应独立评估结构化最终字段。含否定、上下文歧义、未经标注的额外说法仍需人工确认。</p></details>
 <details><summary>为什么不用错误率均值和 P95 决定是否放行？</summary><p>20 条样本中，19 次首音 381 毫秒、1 次 1001 毫秒，P95 仍为 381 毫秒。均值和分位数描述整体趋势，单条硬门槛保护关键业务。本模块只提供测评结论，发布仍走既有审批。</p></details>
 <details><summary>本机证据如何接进企业流程？</summary><p>将原始媒体留在有权限控制的采集端，只提交获准的脱敏金标、观察值和时间。报告仅保留序号、计数、时差和固定告警。按案例追溯采集端原始记录，复核失败原因，再以同题同标注复测。每阶段分别记录识别引擎、合成条件、标注人员及版本。</p></details>
-<p><a href="../scripts/media46_fixture.ps1">合成与抽取脚本</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/MediaModule.java">评测实现</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/MediaModuleTest.java">单元测试</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/MediaBench.java">性能对照</a> · <a href="verification/46-lab.txt">自测、计时与审查</a></p>
+<p><a href="../scripts/media46_fixture.ps1">合成与抽取脚本</a> · <a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/MediaModule.java">评测实现</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/MediaModuleTest.java">单元测试</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/MediaBench.java">性能对照</a> · <a href="verification/46-lab.txt">自测、计时与审查</a></p>
 </section><section><h2>同一份识别结果，两套真实提示词</h2><p>将本地识别的合成文字固定下来，给 deepseek-v4-flash 两种角色。通用工单助手先要工单号，更正采用率为 0。地名纠错助手输出合并地名，实体取证和更正采用均为 1。各测一次，端到端耗时 1488 和 916 毫秒，只说明这两个请求的行为。图像和音轨留在本机，模型只收到合成文字。这里没有测端到端语音模型的首音或打断。</p></section></main>
 <script>
 const value=id=>document.getElementById(id).value;

@@ -4,7 +4,7 @@ CloudWeave 面向多个业务项目提供 Agent 配置、知识检索、工具�
 
 ## 从七服务开始
 
-首次了解项目，先读 [七域实操、验收与面试地图](docs/architecture/119-independence.html)，再跟一张 [专线工单](docs/architecture/111-independent.html) 走配置、申请、独立复核、执行和评测。旧版页面截图和端口仅供理解业务。使用当前分库版本请按下面步骤启动。
+第一次接触 Agent，请先打开 **[架构第一课 · 一张专线工单走过七个服务](docs/architecture-lab.html)**。无需启动项目就能看业务、画架构图、比较选型和练习排障。准备实操再读 [七域实操、验收与面试地图](docs/architecture/119-independence.html)。旧版页面截图和端口仅供理解业务。使用当前分库版本请按下面步骤启动。
 
 | 位置 | 责任 |
 | --- | --- |
@@ -168,7 +168,7 @@ docker compose up -d --wait
 docker compose ps
 ```
 
-浏览器打开 [平台首页](http://127.0.0.1:8186/) 或 [学习门户](http://127.0.0.1:8186/learn/learn.html)。端口由 .env 中的 CW_GATEWAY_PORT 决定。镜像、配置、扩容、故障恢复和安全边界见[部署手册](deploy/cluster/README.md)。同机多容器不能抵抗整台主机故障。
+浏览器打开 [平台首页](http://127.0.0.1:8186/) 或 [学习门户](http://127.0.0.1:58900/learn/learn.html)。端口由 .env 中的 CW_GATEWAY_PORT 决定。镜像、配置、扩容、故障恢复和安全边界见[部署手册](deploy/cluster/README.md)。同机多容器不能抵抗整台主机故障。
 
 <a id="setup"></a>
 
@@ -295,9 +295,15 @@ flowchart LR
 
 ## 业务熟悉后怎样学代码
 
-HTML 教材可以在项目目录中用浏览器直接打开。代码托管网站有时只显示 HTML 源码，应用运行时也可从[本机学习门户](http://127.0.0.1:8186/learn/learn.html)进入。
+HTML 教材可以在项目目录中用浏览器直接打开。代码托管网站有时只显示 HTML 源码，应用运行时也可从[本机学习门户](http://127.0.0.1:58900/learn/learn.html)进入。
 
-先用自己的话解释清楚「谁在什么条件下能查哪张单，查完怎么判断答案可信」。再带着刚才的运行号打开代码。项目使用 Java 21、Spring Boot 3.5.7、Spring AI 1.1.5 和 Spring AI Alibaba Graph。版本与资源清单以 [pom.xml](server/pom.xml) 为准。
+先用自己的话解释清楚「谁在什么条件下能查哪张单，查完怎么判断答案可信」。再带着刚才的运行号打开代码。项目使用 Java 21、Spring Boot 3.5.16、Spring AI 1.1.5 和 Spring AI Alibaba Graph 1.1.2.2。七域版本以 [根 POM](pom.xml) 为准。旧实验保留当时的版本和端口。
+
+**三条路线怎么用**
+
+- 7 天先看 [业务证据](docs/architecture-lab.html#case)，第 4 天照着 [请求链路](docs/architecture-lab.html#request) 找到 Controller 和 Worker，最后解释为什么批准不等于已经查到。
+- 30 天补 [选型与代价](docs/architecture-lab.html#choices) 和 [分库与事务](docs/architecture-lab.html#storage)，照 [五步实验](docs/architecture-lab.html#config) 留下成功、失败和评测记录。
+- 45 天增加 [并发推算](docs/architecture-lab.html#pool)、[排障练习](docs/architecture-lab.html#diagnose) 和 [两分钟架构答辩](docs/architecture-lab.html#defend)，再读 [120–131 深入篇](docs/architecture/120-131.html)。
 
 | 学习顺序 | 先回答一个问题 | 推荐材料 |
 |---|---|---|
@@ -314,11 +320,11 @@ HTML 教材可以在项目目录中用浏览器直接打开。代码托管网站
 
 | 页面动作 | 从哪里开始读 | 观察点 |
 |---|---|---|
-| 登录并进入项目 | [LoginApi](server/src/main/java/io/cloudweave/identity/LoginApi.java) → [WorkspaceDirectory](server/src/main/java/io/cloudweave/identity/WorkspaceDirectory.java) | 平台会话和项目票据各自何时生效 |
-| 配置并发布 | [guided.js](web/guided.js) → [AgentSpec](server/src/main/java/io/cloudweave/catalog/AgentSpec.java) → [CatalogApi](server/src/main/java/io/cloudweave/catalog/CatalogApi.java) | 草稿修订、引用的模型版本、发布版本 |
-| 发送消息 | [RunApi](server/src/main/java/io/cloudweave/runtime/RunApi.java) → [Worker](server/src/main/java/io/cloudweave/runtime/Worker.java) → [GraphRunner](server/src/main/java/io/cloudweave/runtime/GraphRunner.java) | 任务排队、领取、执行与返回。对话直通和图执行有不同分支 |
-| 引用制度、查实时工单 | [RetrievalEngine](server/src/main/java/io/cloudweave/knowledge/RetrievalEngine.java) · [ToolApprovals](server/src/main/java/io/cloudweave/tool/ToolApprovals.java) · [InvocationFence](server/src/main/java/io/cloudweave/tool/InvocationFence.java) | 引用来源、审批范围和执行前复核 |
-| 查看评测报告 | [evaluation.js](web/evaluation.js) → [EvalEngine](server/src/main/java/io/cloudweave/evaluation/EvalEngine.java) → [EvalReports](server/src/main/java/io/cloudweave/evaluation/EvalReports.java) | 单题得分、缺测、强制规则与批次结论 |
+| 登录并进入项目 | [LoginApi](services/iam/src/business/java/io/cloudweave/identity/LoginApi.java) → [WorkspaceDirectory](services/iam/src/business/java/io/cloudweave/identity/WorkspaceDirectory.java) | 平台会话和项目票据各自何时生效 |
+| 配置并发布 | [guided.js](web/guided.js) → [AgentSpec](contracts/business-types/src/main/java/io/cloudweave/catalog/AgentSpec.java) → [CatalogApi](services/studio/src/business/java/io/cloudweave/catalog/CatalogApi.java) | 草稿修订、引用的模型版本、发布版本 |
+| 发送消息 | [RunApi](services/runtime/src/business/java/io/cloudweave/runtime/RunApi.java) → [Worker](services/runtime/src/business/java/io/cloudweave/runtime/Worker.java) → [GraphRunner](services/runtime/src/business/java/io/cloudweave/runtime/GraphRunner.java) | 任务排队、领取、执行与返回。对话直通和图执行有不同分支 |
+| 引用制度、查实时工单 | [RetrievalEngine](services/knowledge/src/business/java/io/cloudweave/knowledge/RetrievalEngine.java) · [ToolApprovals](services/tool/src/business/java/io/cloudweave/tool/ToolApprovals.java) · [InvocationFence](services/tool/src/business/java/io/cloudweave/tool/InvocationFence.java) | 引用来源、审批范围和执行前复核 |
+| 查看评测报告 | [evaluation.js](web/evaluation.js) → [EvalEngine](services/evaluation/src/business/java/io/cloudweave/evaluation/EvalEngine.java) → [EvalReports](services/evaluation/src/business/java/io/cloudweave/evaluation/EvalReports.java) | 单题得分、缺测、强制规则与批次结论 |
 
 生产线自行开发前端时，由业务后端携带授权凭据调用平台。先读[运行 API](docs/agent-runtime.openapi.json)和[接口索引](docs/design.html#api/lab)，再看[管理、身份与待办 API](docs/management.openapi.json)。管理密钥不要放到浏览器脚本中。
 

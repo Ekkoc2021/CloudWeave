@@ -107,7 +107,7 @@ footer{text-align:center;padding:22px 0}
 </section>
 <section>
 <h2>04　读源码，练面试追问</h2>
-<p>从 <code>server/src/main/java/io/cloudweave/</code> 开始，在 IDE 搜索以下类和方法。</p>
+<p>从 <code>services/iam/src/business/java/io/cloudweave/identity/</code> 开始，在 IDE 搜索以下类和方法。</p>
 <details><summary>为什么每个项目都要有全局唯一的标识？</summary>
 <p>已有 <code>cw_agent</code> 用 <code>(project, agent_key)</code> 标识一份应用。如果允许两个租户复用同一个 project，旧查询会把两个业务域看成一个。<code>V36__workspaces.sql</code> 为项目设独立主键，<code>identity/WorkspaceDirectory.save(Project)</code> 更新时还要匹配租户和修订号。</p></details>
 <details><summary>为什么分配新权限后旧会话不能直接继承？</summary>

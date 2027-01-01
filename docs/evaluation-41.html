@@ -85,7 +85,7 @@ details{border-top:1px solid #d9e7df;padding:14px 0}summary{font-weight:600;curs
 <details><summary>用户模拟为什么选状态机？</summary><p>我需要固定重放同一个更正和转人工案例。状态机的转移可追踪，能核对每轮扣分原因。它覆盖不了自由表达，开放问题仍要人工标注或经校准的语义裁判。</p></details>
 <details><summary>怎样证明助手真的记住用户更正？</summary><p>设置旧值、新值和干扰轮次。只有新值完整命中、旧值未出现且间隔足够，才计作长间隔命中。它证明回答行为符合预期，仍要看召回日志才能判断是哪一路记忆产生作用。</p></details>
 <details><summary>为什么不能用最后一句话评估服务效果？</summary><p>中间可能误导、重复追问或错误转接。用户已明确要人工时，正确回答可能根本没有业务代号。按各轮标注和最终意图拆开验证，才能分别统计误转和漏转。</p></details>
-<p><a href="../server/src/main/java/io/cloudweave/evaluation/DialogueModule.java">状态机实现</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/DialogueModuleTest.java">单元测试</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/DialogueBench.java">对照用例</a> · <a href="verification/41-lab.txt">自测、计时与审查</a></p>
+<p><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/DialogueModule.java">状态机实现</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/DialogueModuleTest.java">单元测试</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/DialogueBench.java">对照用例</a> · <a href="verification/41-lab.txt">自测、计时与审查</a></p>
 </section></main>
 <script>
 const answer=document.getElementById('answer'),asked=document.getElementById('asked');

@@ -10,6 +10,24 @@ SRC = ROOT / "server/src"
 DB = SRC / "main/resources/db/migration"
 
 
+def production_sources():
+    """Current business, HTTP, shared types and remote adapters. Exclude demos and build trees."""
+    folders = [ROOT / p for p in ("contracts/business-types", "cloudweave-common/core")]
+    folders += [ROOT / "services" / domain for domain in (
+        "domain-boot", "iam", "studio", "runtime", "model", "knowledge", "tool", "evaluation")]
+    return sorted(p for module in folders for tree in ("business", "http", "main")
+                  for p in (module / "src" / tree / "java").rglob("*.java"))
+
+
+def observed_readers(names):
+    """A lexical index of source mentions, not a database permission list."""
+    readers = {key: [] for key in names}
+    for file in production_sources():
+        for table in set(re.findall(r"\bcw_[a-z_0-9]+\b", read(file))) & readers.keys():
+            readers[table].append(file.relative_to(ROOT).as_posix())
+    return readers
+
+
 def read(p):
     return p.read_text(encoding="utf-8-sig")
 
@@ -24,7 +42,7 @@ def sections(html):
 
 def index(html):
     paths = {}
-    for p in SRC.rglob("*.java"):
+    for p in production_sources() + list(SRC.rglob("*.java")):
         assert p.name not in paths, p
         paths[p.name] = p
     for p in DB.glob("*.sql"):
@@ -79,8 +97,10 @@ def verify_database(html):
     ddl = {t: p.relative_to(ROOT).as_posix() for p in DB.glob("V*.sql")
            for t in re.findall(r"\bcreate\s+table\s+(?:if not exists )?(\w+)", read(p), re.I)}
     assert set(tables) == set(ddl)
+    readers = observed_readers(tables)
     for name, table in tables.items():
         assert table["ddl"] == ddl[name] and table["note"] and table["domain"], name
+        assert table["readers"] == readers[name], ("Stale source references", name)
         for ref in table["readers"]:
             assert name in read(ROOT/ref), (name, ref)
         for col, _, _, _ in table["cols"]:
@@ -112,9 +132,9 @@ def routes():
                 specs[key] = [path.name, op.get("summary", op.get("operationId","")),
                               list(op.get("responses",{}))]
     result = {}
-    scim = re.search(r'String ROOT = "(.*?)"', read(next(SRC.rglob("ScimSecurity.java"))))[1]
+    scim = re.search(r'String ROOT = "(.*?)"', read(next(p for p in production_sources() if p.name == "ScimSecurity.java")))[1]
     pattern = r"@(Request|Get|Post|Put|Patch|Delete)Mapping\b(?:\(([^)]*)\))?"
-    for path in sorted((SRC/"main/java").rglob("*.java")):
+    for path in production_sources():
         raw = read(path)
         if not re.search(r"@RestController\b",raw):
             continue
@@ -169,6 +189,11 @@ def gate():
     if "--write" in sys.argv:
         text = json.dumps(refs, ensure_ascii=False, indent=1)
         html = re.sub(r'(?<=id="paths">)[\s\S]*?(?=</script>)', lambda m: text, html)
+        schema = data(html, "schema")
+        for name, files in observed_readers(schema["tables"]).items():
+            schema["tables"][name]["readers"] = files
+        database = json.dumps(schema, ensure_ascii=False, indent=1).replace("<", "\\u003c")
+        html = re.sub(r'(?<=id="schema">)[\s\S]*?(?=</script>)', lambda m: database, html)
         api = json.dumps(routes(), ensure_ascii=False, indent=1).replace("<", "\\u003c")
         html = re.sub(r'(?<=id="routes">)[\s\S]*?(?=</script>)', lambda m: api, html)
         inline = json.dumps(management(), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
@@ -178,7 +203,7 @@ def gate():
     assert refs == data(html, "paths"), "Run --write after checking source moves"
     guide = read(DOC.with_name("guide.html"))
     assert "应用 19 字段" not in guide and "不会自动在多个技能中语义匹配" not in guide
-    spec = read(SRC/"main/java/io/cloudweave/catalog/AgentSpec.java")
+    spec = read(ROOT/"contracts/business-types/src/main/java/io/cloudweave/catalog/AgentSpec.java")
     members = re.search(r"record AgentSpec\(([\s\S]*?)\) \{", spec)[1]
     fields = re.findall(r"(\w+)\s*(?:,|$)", re.sub(r"@\w+\([^)]*\)", "", members))
     assert len(fields) == 20 and all(x in guide for x in fields), fields

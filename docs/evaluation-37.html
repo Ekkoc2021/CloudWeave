@@ -108,8 +108,8 @@ details{border-top:1px solid #d9e7df;padding:14px 0}summary{font-weight:600;curs
 <details><summary>怎样避免合成题虚高？</summary><p>按业务事件先划分种子，再在各组内扩写。保留来源，检测同源题号和归一化题面，人工复核语义是否重复、原答案是否仍成立。合成覆盖率和独立业务题的通过率分开报告。</p></details>
 <details><summary>为什么不自动把优胜提示词推到线上？</summary><p>本地任务达成只算一个指标。一个高分方案仍可能触发安全拒绝、延迟超限或错误工具调用。实验室只导出摘要。进入平台对比和人工审查后，才有足够的信息讨论发布与回退。</p></details>
 <h3>读源码时，找这三处</h3>
-<p><a href="../web/evaluation-lab.js">generate、calibrate、validateHoldout</a> 分别负责生成和去重、同答配对、留出验证。真实批次由<a href="../server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java">评测 API</a>提供。在线原回答以相同身份重新读取并核对运行号与发布版本。导出校准数据含题号、人工分和裁判分，不带原回答。</p>
-<p><a href="../server/src/main/java/io/cloudweave/evaluation/GradeMath.java">分值归一化</a> · <a href="../scripts/evaluation_lab.cjs">浏览器验证</a> · <a href="verification/37-lab.txt">自测与审查记录</a></p>
+<p><a href="../web/evaluation-lab.js">generate、calibrate、validateHoldout</a> 分别负责生成和去重、同答配对、留出验证。真实批次由<a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvaluationApi.java">评测 API</a>提供。在线原回答以相同身份重新读取并核对运行号与发布版本。导出校准数据含题号、人工分和裁判分，不带原回答。</p>
+<p><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/GradeMath.java">分值归一化</a> · <a href="../scripts/evaluation_lab.cjs">浏览器验证</a> · <a href="verification/37-lab.txt">自测与审查记录</a></p>
 </section>
 <footer><a href="evaluation-36.html">← 决策图</a>　<a href="guide.html">返回 Agent 学习手册</a>　<a href="evaluation-38.html">真实模型对照 →</a></footer>
 </main>

@@ -24,11 +24,11 @@ footer{padding-top:25px;font-size:14px}.stats{display:flex;gap:24px;flex-wrap:wr
 <header><small>FIELD LAB　/　70　·　政企专线保障中心</small>
 <h1>工单跨班了，谁来接手？</h1>
 <p>17:48，坐席提交一张专线查单申请。陈远临近下班，秦岚还未确认接班。客户来电催进度，系统应通知谁？如果人已离职，旧令牌还能查单吗？</p>
-<ol class="flow"><li><small>17:48</small><b>坐席提交</b><span>仅本轮输入有效</span></li><li><small>17:53</small><b>发起交接</b><span>原主值继续负责</span></li><li><small>17:56</small><b>秦岚接班</b><span>重新核验角色</span></li><li><small>17:58</small><b>剩余五分钟</b><span>提醒当前主值</span></li><li><small>18:01</small><b>剩余两分钟</b><span>升级通知备值</span></li></ol></header>
+<ol class="flow"><li><small>17:48</small><b>坐席提交</b><span>仅本轮输入有效</span></li><li><small>17:53</small><b>发起交接</b><span>原主值继续负责</span></li><li><small>17:56</small><b>秦岚接班</b><span>重新核验角色</span></li><li><small>17:58</small><b>剩余五分钟</b><span>提醒当前主值</span></li><li><small>18:01</small><b>剩余两分钟</b><span>升级通知备值</span></li></ol></header><p style="max-width:970px;margin:16px auto;padding:12px 18px;background:#fff5de;color:#5a3917;border-radius:10px">这份演练使用预设的合成账号、工单和工具。新装七服务没有这些业务数据。先按<a href="architecture-lab.html#config">五步实操</a>核对前提。没有演练环境时可做<a href="trace-lab.html">离线查单</a>。</p>
 <aside>上面是按本机 15 分钟有效期设计的示例。18:03 到期仍未审批，系统拒绝原请求并发送超时通知。若已获批，坐席仍须在有效期内确认执行。所有演练仅使用合成工单。</aside>
 <section><small>01　/　先动手</small><h2>从待办跳回原审批卡片</h2>
 <div class="sheet"><ol>
-<li><b>准备窗口。</b>在已配置的 Windows 本机进入 <code>%LOCALAPPDATA%\CloudWeave\preview</code>。双击 <code>Open-Line.cmd</code>，打开管理员、林晓和陈远的独立窗口。手动登录可用<a href="http://127.0.0.1:8186/">平台首页</a>。详见<a href="telecom-identity.html">三岗账号实训</a>。</li>
+<li><b>准备窗口。</b>在已配置的 Windows 本机进入 <code>%LOCALAPPDATA%\CloudWeave\preview</code>。双击 <code>Open-Line.cmd</code>，打开管理员、林晓和陈远的独立窗口。手动登录可用<a href="http://127.0.0.1:58900/">平台首页</a>。详见<a href="telecom-identity.html">三岗账号实训</a>。</li>
 <li><b>看策略。</b>管理员 <code>platform-admin</code> 先进入「政企专线保障中心」，点顶栏「待办与消息 → 通知策略」。主值是陈远 <code>line-reviewer</code>，升级备值是演练项目所有者。真实试点应安排专职备班人员。</li>
 <li><b>坐席查单。</b><code>line-seat</code> 用 <code>WO-2026-002</code> 查询进度。发送后保持聊天页，打开「待办与消息 → 我发起的」核对申请号并催办。连续催办会被限制，催办不会延长审批时间。</li>
 <li><b>复核人接收。</b>陈远打开「消息」查看新待办和催办，标为已读。进入「待我审批」，定位原调用卡片，核对工单、工具和申请人。若要练交班，先不要审批。</li>

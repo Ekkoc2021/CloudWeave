@@ -133,6 +133,7 @@
                 <targetPath>lessons</targetPath>
                 <includes>
                     <include>learn.html</include>
+                    <include>architecture-lab.html</include>
                     <include>cluster.html</include>
                     <include>cluster-topology.html</include>
                     <include>outcomes.html</include>

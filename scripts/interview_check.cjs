@@ -33,7 +33,7 @@ async function check(browser) {
   });
   for (const href of links){
     const [file,id]=href.split('#');
-    assert.ok(['','guide.html','learn.html','quality-center.html','telecom-identity.html','operations-lab.html'].includes(file));
+    assert.ok(['','architecture-lab.html','guide.html','learn.html','quality-center.html','telecom-identity.html','operations-lab.html'].includes(file));
     if(file==='learn.html'&&!fs.existsSync(doc(file)) && process.env.CW_DRILL_STANDALONE==='1')continue;
     const source=fs.readFileSync(doc(file||'interview.html'),'utf8');
     if(id&&file!=='learn.html')assert.ok(source.includes('id="'+id+'"'),href);

@@ -110,7 +110,7 @@ details p{font-size:15px}
 <p>每套题集都在相同的版本顺序下收集完成的 LIVE 任务。两版本只选 <b>A 开发 → B 开发 → A 留出 → B 留出</b>。三版本按下表从左到右、从上到下选择。</p>
 <div class="scroll"><table><thead><tr><th>固定顺序</th><th>原版 A</th><th>候选 B</th><th>候选 C</th></tr></thead><tbody><tr><td>开发题集</td><td>① A 开发</td><td>② B 开发</td><td>③ C 开发</td></tr><tr><td>留出题集</td><td>④ A 留出</td><td>⑤ B 留出</td><td>⑥ C 留出</td></tr></tbody></table></div>
 <p>每列的应用标识和发布版本必须一致。所有任务的裁判选择和版本也需一致。不能混用外部回放或直接提交自报分数。两题仅够跑通教学流程，实际应按业务分布与风险估算所需样本量。</p>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/AgentVariants.java">候选生成与白名单验证</a><a href="../server/src/main/java/io/cloudweave/evaluation/StudyService.java">授权任务和发布快照来源</a><a href="evaluation-37.html">回顾第 37 阶段</a></div>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/AgentVariants.java">候选生成与白名单验证</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/StudyService.java">授权任务和发布快照来源</a><a href="evaluation-37.html">回顾第 37 阶段</a></div>
 </section>
 <section id="evaluate"><div class="label">03　/　TRY THE OBJECTIVE</div><h2>便宜与快，谁能进入复核？</h2>
 <p>先看硬条件。原版和候选都应通过题集门槛，必测项逐题有分，运行号可追溯，有 token 和耗时。原配对门禁、单题任务退化与已记录的返工意见都会拦截。即使任务平均分没变，“修好一题又答错另一题”仍会被拦下。</p>
@@ -138,7 +138,7 @@ details p{font-size:15px}
 <p>只有唯一赢家进入留出验证。验证通过才生成 <code>REVIEW_ONLY</code> 和 <code>review</code> 建议，标明实际发布快照的单项差异。留出超支、低于收益线或出现单题退化，一律 <code>RETAIN_BASELINE</code>。按顺序再试第二名，会让留出题参与选优。</p>
 <div class="note warning"><b>留出隔离的边界</b>　服务端会读取所有已选批次以核验结构。候选排序只用开发分，留出打分仅对已锁定版本执行。本功能没有跨实验封存题集，也阻止不了人在其他页面看结果。正式验证应由独立人员保管留出集、记录试验方案，并安排新的盲测。</div>
 <p>建议进入复核后，先对照基线和锁定版本检查实际配置差异，再查看原批次的退化题、裁判记录和失败原因，安排重复实验。平台采集的费用与 token 包括裁判，耗时来自目标运行。若模型或路由变了，即使配置只改一行，也要排查隐藏变量。</p>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/OptimizationModule.java">收益与单赢家验证</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalReports.java">复用原配对门禁</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalCapture.java">费用和时延口径</a></div></section>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/OptimizationModule.java">收益与单赢家验证</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalReports.java">复用原配对门禁</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalCapture.java">费用和时延口径</a></div></section>
 <section id="bench"><div class="label">05　/　LOCAL LAB</div><h2>比较 12 个版本要多长时间？</h2>
 <p>在同一台本机上，每套 32 道合成题，预先构造任务明细与报告。计时从读取内存里的上下文开始，包含快照对照、结构检查、配对评分、排序与赢家验证。</p>
 <div class="scroll"><table><thead><tr><th>版本数，含 A</th><th>共选任务</th><th>P50 · μs</th><th>P95 · μs</th></tr></thead><tbody><tr><td>2</td><td>4</td><td>139.528</td><td>222.313</td></tr><tr><td>6</td><td>12</td><td>309.481</td><td>478.387</td></tr><tr><td>12</td><td>24</td><td>605.541</td><td>764.256</td></tr></tbody></table></div>

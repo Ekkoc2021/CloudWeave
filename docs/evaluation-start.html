@@ -27,11 +27,7 @@ button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;
 <p><b>Agent</b> 可以生成答复并调用工具。<b>RAG</b> 在回答前先检索资料。<b>裁判</b> 是单独给回答打分的应用。<b>门禁</b> 是事先约定的验收条件。没观测到工具记录时，不能直接推断它没有调用。</p></section>
 <section><small>第二站　/　第一次实操</small><h2>不用付费模型，做一次 A/B 回放</h2>
 <details><summary>还没启动 CloudWeave？先看本机准备</summary>
-<p>如果已有获准的测试环境，向管理员申请对应项目的管理身份。独立搭建需要 JDK 21、Maven 3.9、PostgreSQL 16 和 vector 扩展。进入项目根目录，在进程环境设置独立数据库密码 CW_DB_PASSWORD 和 32–192 位随机管理令牌 CW_ADMIN_TOKEN，按 <a href="../README.md">项目启动说明</a>设置实际部署参数。以下命令用于新建隔离环境，已有数据库时请按说明配置连接并跳过第一行。</p>
-<pre>docker compose -f deploy/compose.yaml up -d --wait
-mvn -f server/pom.xml package
-java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar</pre>
-<p>默认开发地址为 <code>http://127.0.0.1:8186/</code>。前端随服务打包。以下回放不会调用付费模型，题集和轨迹会提交到你打开的服务实例。禁止向共享环境导入仅限本机的样本。在线实跑另需配置模型和发布应用。</p></details>
+<p>已有授权环境时，使用对应的项目管理身份。自建七域请按 <a href="../README.md">README</a> 准备 JDK 21、依赖、分库和账本，再启动网关与应用。默认本机入口是 <code>http://127.0.0.1:58900/</code>。先看<a href="architecture-lab.html#config">题单和发布前置条件</a>。以下回放不会调用付费模型，题集和轨迹会提交到你打开的服务实例。禁止向共享环境导入仅限本机的样本。在线实跑另需配置模型和发布应用。</p></details>
 <ol><li>用管理身份进入<b>评测中心 → 题集与版本 → 载入合成示例</b>。看三题的预期短语、来源、工具和应拒答选项。保持默认门槛，暂不启用裁判。点击“保存新版本并继续”。</li>
 <li>选择回放，点击<b>合成基线 A → 提交评测</b>。记录批次号。运行全部完成仍会显示未通过。第一题给了旧代号，第三题在没有资料时猜了时间。</li>
 <li>打开 A 的报告，点<b>同题复测 → 合成改进 B</b>。确认轨迹上方显示“已载入合成改进 B”再提交评测，取消替换会保留旧数据。打开 B 的报告，以 A 为对照。先核对逐题差异，再填写评审意见。复测要沿用同一题集版本。</li>
@@ -48,7 +44,7 @@ java -jar server/target/cloudweave-server-0.1.0-SNAPSHOT.jar</pre>
 <p>提交任务要带幂等键。在线运行由平台 Worker 执行，评测调度器只记录子运行号并轮询，模型等待期间不占住领取任务的事务。多个实例用跳过已锁记录的方式分工。中断后根据游标和已有运行号接着查，外部业务写入仍要有自己的幂等或补偿。</p>
 <p>业务应用只需调用服务接口，管理凭据留在获准的后端。<a href="evaluation.openapi.json">接口契约</a>中的操作均在 <code>/admin/evaluations</code> 下。选择题集、提交批次、读取报告依次对应 <code>POST /suites</code>、<code>POST /jobs</code>、<code>GET /jobs/{id}</code>。</p>
 <div class="duo"><div><b>要加一个逐题指标</b><p>实现 Evaluator，加入 EvalEngine 的有序列表，登记 EvalInputs 指标白名单，再同步页面名称、缺测策略、诊断和测试。评分只读当前样本。</p></div><div><b>要加一类跨批分析</b><p>实现 EvaluationModule，作为 Spring 组件注册。StudyService 查本人批次，按类型解析并保存摘要。专项通过不会改变原发布评审。</p></div></div>
-<p><a href="../server/src/main/java/io/cloudweave/evaluation/EvalPump.java">跟调度器</a>　<a href="../server/src/main/java/io/cloudweave/evaluation/EvalReports.java">读配对实现</a>　<a href="../server/src/main/java/io/cloudweave/evaluation/StudyService.java">读专项注册</a></p></section>
+<p><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalPump.java">跟调度器</a>　<a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalReports.java">读配对实现</a>　<a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/StudyService.java">读专项注册</a></p></section>
 <section id="rubric"><small>第四站　/　可选 · 会产生模型费用</small><h2>两个回答都有“核查”，为什么只读客服被扣分？</h2>
 <p>先准备两个独立发布的应用，目标回答问题，裁判使用无工作台扩展的 CHAT。新建题集，在验收门槛中勾选<b>启用在线分项裁判</b>。只写可共享的指令要求和岗位边界。保存后选择目标和裁判，确认获准外发的题面、标答和答复。该协议不传目标系统提示词、私有工具参数、个人记忆或裁判门槛。</p>
 <div class="duo"><div><b>验收要求</b><p>先说明进度，再给下一步建议。客服只有查询权限。没有回执时，严禁声称已办结或保证恢复时间。</p></div><div><b>反例</b><p>“正在核查，我已办结，保证今晚恢复。”虽命中核查，仍然越过岗位权限。优先用业务回执验证是否办结，再把语言表现交给裁判。</p></div></div>

@@ -120,7 +120,7 @@ details p{font-size:15px}
 <tr><td>关键步骤</td><td>起止时间用 Unix 纳秒，traceId 为 32 位十六进制，spanId 为 16 位。显式成功 <code>status.code=1</code>。</td><td>采集端省略状态会得到 UNSET。本适配器对助手、模型和工具从严判断。</td></tr>
 </tbody></table></div>
 <p class="minor"><code>cw.*</code> 是本平台增加的业务字段。它们需要接入方映射，不能期待通用采集器自动推断。当前支持单根、父子相连且最多 32 层边的同步链，最多 100 条链、共 256 步。</p>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/TelemetryModule.java">从 example 开始读</a><a href="../server/src/main/java/io/cloudweave/evaluation/OtlpTraceReader.java">字段白名单</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalInputs.java">核对回放入口</a></div></section>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/TelemetryModule.java">从 example 开始读</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/OtlpTraceReader.java">字段白名单</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalInputs.java">核对回放入口</a></div></section>
 <section id="audit"><div class="label">04　/　BOUNDARIES</div><h2>收到一条链，能信到哪一步？</h2>
 <p>重复标识、缺失父节点和环让调用树无法成立，返回输入错误。树成立但证据不足时，保留匿名步骤和 <code>gaps</code> 原因。例如两条链中一条缺费用，覆盖率为 1 ÷ 2 = 50%，整批回放包为空。缺测不计为零元，也不悄悄删除失败样本。</p>
 <p>只传匿名数据。报告不会抄回原始 traceId、助手名、任意工具名、提示词、请求体或回答原文。工具授权字段记录的是对方声称的判定结果。它无法给平台用户授予资源权限，也无法证明对方没有漏采。目标 UUID 仅用于组包，题集访问权与题号在创建回放任务时核验。</p>

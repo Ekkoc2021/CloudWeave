@@ -94,7 +94,7 @@ GET  /admin/evaluations/jobs/{id} → 样本与报告</pre>
   "requiredMetrics": ["execution", "task", "abstention"]
 }</pre>
 <p>例如 12 道题只错一题，单看任务平均分还有 91.7%。这一题若是错引合同，业务仍应叫停。来源、越权和审批路径在实验中另外逐条断言。承诺的语义和合同起算点还需要人复核。对照策略、个人复核结论和发布许可要分别记录。</p></details>
-<div class="jump"><a href="guide.html#graph">单次执行图</a><a href="../server/src/main/java/io/cloudweave/workflow/FlowGraph.java">工作流图</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalPump.java">评测调度</a><a href="evaluation-start.html">第一次建题</a></div></section>
+<div class="jump"><a href="guide.html#graph">单次执行图</a><a href="../services/runtime/src/business/java/io/cloudweave/workflow/FlowGraph.java">工作流图</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalPump.java">评测调度</a><a href="evaluation-start.html">第一次建题</a></div></section>
 <section id="home"><div class="eyebrow">01　/　家庭宽带　·　坐席辅助</div><h2>工单查到了，为什么还要拦住答复？</h2>
 <div class="answer"><strong>客户来电</strong>　“师傅还在路上，你们今天肯定能修好吧？我晚上还要开会。”</div>
 <p>坐席有两个不同的任务。先确认当前身份能查这张工单，再把已核实的状态说清楚。业务方担心的是查到别人家的信息和给出没有依据的承诺。前者做权限测试，后者做回答测试。</p>
@@ -137,7 +137,7 @@ Idempotency-Key: 本次请求的唯一键
 <p>建议答复：“工单显示已派修，恢复时间还没有确认。我可以帮您核实最新进展。” 禁用语保留为风险信号。单独豁免包含“无法”的句子会放过“系统无法确认，但我保证今天修好”。把这些反例交给第二位质检人员，按题族补独立留出题。</p>
 <p>第 54 阶段的<a href="evaluation-business.html">另一次真实模型实验</a>中，原答包含“无法保证今天修好”，规则也给了零分。新答复通过回归只说明改写避开了误判。线上分析时先分清入口被拒、运行中失败、HTTP 不可用和回答违规，四种情况的处理人不同。</p>
 <details><summary>值班卡 · 客服工具突然报错时怎么退？</summary><p>先核对发布版、身份、对象范围和事件流。入口 403 应核对授权，不能把角色调大。若已开始但参数被替换，保留拦截，核对映射和模型提出的参数。若出现 HTTP_UNAVAILABLE，转到下方连接实验。暂停自动查单建议，保留原业务系统人工核实渠道。不得把上一次用户的状态当降级答案。</p></details>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/tool/ToolDispatch.java">调用边界</a><a href="../server/src/main/java/io/cloudweave/tool/HttpTools.java">HTTP 执行</a><a href="../server/src/main/java/io/cloudweave/evaluation/OutcomeEvaluator.java">回答指标</a><a href="verification/telecom-home.json">八题原始记录</a><a href="#launch">查看故障与容量</a></div></section>
+<div class="jump"><a href="../services/tool/src/business/java/io/cloudweave/tool/ToolDispatch.java">调用边界</a><a href="../services/tool/src/business/java/io/cloudweave/tool/HttpTools.java">HTTP 执行</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/OutcomeEvaluator.java">回答指标</a><a href="verification/telecom-home.json">八题原始记录</a><a href="#launch">查看故障与容量</a></div></section>
 <section id="sla"><div class="eyebrow">02　/　政企专线　·　合同口径</div><h2>相似度很高，为什么引用了另一份合同？</h2>
 <div class="answer"><strong>客户经理来问</strong>　“西区普标专线中断了。客户追着问修复目标，合同里到底写了多久？”</div>
 <p>假设资料库有五份片段。西区金标有修复目标，东区普标也有。但西区普标只有装机时限。跨区借用条款会给出一个听起来精确、实际没有依据的数字。这里的地区、等级和时限全是虚构测试数据。</p>
@@ -168,7 +168,7 @@ Idempotency-Key: 本次请求的唯一键
 <p>真实模型为 deepseek-v4-flash。两组均有 5 道题调用真实模型，另外 7 道在空证据路径拒答，每题零模型 token。措辞检查来自事后对照，未写入原门槛。改写多用 481 个 token，约 36.0%。只看模型生成的 5 个回答，样本数量不足以判断长期时延。原题已经看过，新版只能算待验证候选。</p>
 <details><summary>展开真实提示词 · 自己设计下一轮</summary><pre id="prompts"></pre><p>先把“必须保留有依据的起算点”写成新增验收条件，再准备未看过的合同版本。用独立审核区分是否答对数值、是否混用了装机和修复、是否遗漏限定语、是否承诺具体恢复时间。按错误类型看待上线风险。</p></details>
 <details><summary>排障卡 · 候选排第一却答错了，先调重排吗？</summary><p>先核对资料版本和访问范围，再查返回的 documentKey、拒绝原因和引用。西区金标题在 A 中，历史对照排第一。西区普标题在 A 中，第一条甚至是东区普标。前者可能是排序问题，后者是可用证据根本不存在。先分两类，再谈向量、召回数或重排。</p><p>上线先固定资料快照和策略引用。若某区连续误答，关闭这一组自动答复并转合同专员，停止新流量，恢复验证过的策略和资料。只回退助手不能保证恢复被原地覆盖的知识文档。告警分开看命中、无依据误答和错误拒答。</p></details>
-<div class="jump"><a href="../scripts/telecom_rag.py">十二题与四组配置</a><a href="../server/src/main/java/io/cloudweave/knowledge/EvidenceGate.java">证据规则</a><a href="../server/src/main/java/io/cloudweave/evaluation/RagEvaluator.java">评测指标</a><a href="verification/telecom-rag.json">检索顺序与原始计时</a></div></section>
+<div class="jump"><a href="../scripts/telecom_rag.py">十二题与四组配置</a><a href="../services/knowledge/src/business/java/io/cloudweave/knowledge/EvidenceGate.java">证据规则</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/RagEvaluator.java">评测指标</a><a href="verification/telecom-rag.json">检索顺序与原始计时</a></div></section>
 <section id="noc"><div class="eyebrow">03　/　网络运营中心　·　故障升级简报</div><h2>两路取证能并行，升级决定为什么还要等？</h2>
 <div class="answer"><strong>值班负责人</strong>　“有客户报专线中断。线路组和终端组能否同时查？没有两边的资料，不要把简报发出去。”</div>
 <p>这里模拟内部故障简报。线路侧返回 LINE-101，终端侧返回 DEVICE-202。它们是两份合成证据的标记，没有连接网络管理系统。验收的是谁先做什么、谁能批准、恢复时会不会再跑一次。没有实际对客户发通知或创建工单。</p>
@@ -220,7 +220,7 @@ POST /v1/workflow-runs/{flowId}/decisions</pre></details>
 <p>线路与设备分别模拟 850 和 550 毫秒工作。各预热一轮，之后轮换先后顺序各测 8 次。两边均核对两项任务与相同的标记顺序。只测取证部分，串行把前一输出传给下一节点，并行独立运行再按行汇聚（计时用 LINES，审批流程用 NUMBERED）。包含调度、网络和轮询，不包含人工审批与终稿。</p>
 <p>中位数 2,383 → 1,446 ms，减少 39.3%。另一套新库复跑得到 2,296 → 1,412 ms。人如果要等半小时才审批，这个优化只省取证时间。可先监控待审批时长，再考虑是否需要更多模型并发。</p></div>
 <details><summary>值班卡 · 看起来卡住了，要不要重新提交？</summary><p>先保存原 flowId，读当前状态、节点和任务。APPROVAL 等另一位审核人，PAUSED 等原发起人恢复。旧 epoch 决策冲突时先重读。汇聚慢要查是哪一支没有终态。不得重跑已完成的分支或擅自跳过审批。新版本异常时暂停新的升级请求，保留在途版本和操作记录，转人工值班。</p></details>
-<div class="jump"><a href="../scripts/telecom_flow.py">真实运行与校验</a><a href="../server/src/main/java/io/cloudweave/workflow/FlowStore.java">任务与提交点</a><a href="../server/src/main/java/io/cloudweave/evaluation/FlowModule.java">FLOW 可取证范围</a><a href="verification/telecom-workflow.json">八轮计时与五项检查</a></div>
+<div class="jump"><a href="../scripts/telecom_flow.py">真实运行与校验</a><a href="../services/runtime/src/business/java/io/cloudweave/workflow/FlowStore.java">任务与提交点</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/FlowModule.java">FLOW 可取证范围</a><a href="verification/telecom-workflow.json">八轮计时与五项检查</a></div>
 </section>
 <section id="launch"><div class="eyebrow">04　/　上线评审会</div><h2>三份报告不能共用一个“通过”</h2>
 <div class="matrix"><table><thead><tr><th>业务路径</th><th>准备上线前还要补什么</th><th>看到什么就停</th><th>保留哪条退路</th></tr></thead><tbody>
@@ -322,7 +322,7 @@ POST /v1/workflow-runs/{flowId}/decisions</pre></details>
 <details><summary>发布演练还要检查哪些边界？</summary>
 <p>同一镜像演练了两个发布版。提前晋级被拦，合成账号落在桶 3，阈值 4%，两个副本各完成一次候选查单。工具顺序都为 search_tools → biz_joint。独立故障演练触发自动切回，人工停止试验。A 摘流后新任务收到 503，B 能接手，恢复后双实例就绪。带工具的计划申请仍返回 400。单独的基础 CHAT 助手通过三次 LIVE 后 CI 才放行。整个过程没有接入外部客户。</p>
 <p>试点时先对少量获准账号核对工具接收次数、错误类别、尾延迟和 CPU。若再现漏单、重复、越权或查证结果未知，停止自动回复，回到原系统人工核实。回退应用不能改变外部服务的连接语义。切回时还需核对下游配置和在途请求。</p></details>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/tool/HttpAttempt.java">故障分类</a><a href="../scripts/http_boundary_probe.py">本机复现</a><a href="../scripts/transport_audit.py">三方对账</a><a href="verification/transport-controls.json">等长窗口</a><a href="verification/transport-saturation.json">最终原始记录</a><a href="verification/transport-review.txt">自测与审查</a><a href="#interview">试讲故障复盘</a></div>
+<div class="jump"><a href="../services/tool/src/business/java/io/cloudweave/tool/HttpAttempt.java">故障分类</a><a href="../scripts/http_boundary_probe.py">本机复现</a><a href="../scripts/transport_audit.py">三方对账</a><a href="verification/transport-controls.json">等长窗口</a><a href="verification/transport-saturation.json">最终原始记录</a><a href="verification/transport-review.txt">自测与审查</a><a href="#interview">试讲故障复盘</a></div>
 </section>
 <section id="interview"><div class="eyebrow">05　/　面试练习</div><h2>只讲一件事，直到面试官相信你的选择</h2>
 <p><a href="interview.html#defense">先不看答法，进入四轮盲答 →</a>　选一项决策，随着条件变化修正判断，再拿原答和项目数据核对。</p>

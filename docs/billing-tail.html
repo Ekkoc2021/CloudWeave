@@ -136,7 +136,7 @@ code,output,a,p{overflow-wrap:anywhere}output{display:block}ul,ol{padding-left:2
 <p id="speech">固定 4 核上限后，我给出两种调优思路。吞吐优先时 B 每秒 23.981 笔，尾延迟优先时 C 的整体 P99 为 960 ms。两轮排序发生变化，所以我把 C 带入长测。反序 C 组还采到过持锁会话等待日志段初始化，数据库没有新增受限周期。说明只靠重新分 CPU 还不够。</p>
 <p>如果继续优化，我会先固定到达率，在独立环境改变存储条件，配合持锁事务和 WAL 等待验证假设。任何缩短临界区的改动都要跑余额并发、重复结算、跨日和故障恢复回归。只有长测、质量门禁与业务时延目标都通过才考虑扩大流量。</p></details>
 <h3>从数据回到代码</h3>
-<p><a href="../server/src/main/java/io/cloudweave/governance/RunProbe.java">计费计时</a>　<a href="../server/src/main/java/io/cloudweave/governance/TailApi.java">慢单查询</a>　<a href="../scripts/billing_watch.sql">锁采样</a>　<a href="../scripts/billing_lab.py">复现实验</a>　<a href="../scripts/billing_evidence.py">离线验算</a></p>
+<p><a href="../services/domain-boot/src/http/java/io/cloudweave/governance/RunProbe.java">计费计时</a>　<a href="../services/runtime/src/business/java/io/cloudweave/governance/TailApi.java">慢单查询</a>　<a href="../scripts/billing_watch.sql">锁采样</a>　<a href="../scripts/billing_lab.py">复现实验</a>　<a href="../scripts/billing_evidence.py">离线验算</a></p>
 <p><a href="verification/billing-tail-review.txt">自测与审查</a>　<a href="verification/billing-tail.json">汇总数据</a>　<a href="verification/billing-tail-raw.json.gz">原始样本与分钟直方图</a>　<a href="verification/billing-tail-release.json">发布演练</a>　<a href="evaluation-business.html#transport">回到面试主线</a></p>
 </section>
 </main>

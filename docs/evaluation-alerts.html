@@ -100,7 +100,7 @@ POST /rules/{ruleId}/stop</code></pre>
 <details open><summary>为什么还需要原来的批次门禁？</summary><p>告警关注一个指定指标相对历史的变化。批次门禁还包含覆盖率、安全、调用失败、成本和延迟。某一项变好不能替代其他校验，也不能自动获得发布资格。</p></details>
 <details><summary>静默、去重和停用分别处理什么？</summary><p>去重解决同一批次被重复检查。静默保留新异常但限制提醒频率。停用会阻止该规则继续检查新批次。重新创建的是新规则，会重新检查相同基线之后的候选。</p></details>
 <details><summary>最先修的可能是哪一层？</summary><p>先看失败题的真实来源、工具选择、参数和知识版本。光猫红灯错派可能是检索错了处置手册，也可能是工具选择或工单路由出了错。把候选原因逐项复现后再修复。最后还应跑完整原题集，防止只针对失败题优化。</p></details>
-<p><a href="../server/src/main/java/io/cloudweave/evaluation/AlertScoring.java">判定逻辑</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/AlertMonitoring.java">监控事务</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/AlertCases.java">处置权限</a> · <a href="../scripts/evaluation_alerts.py">隔离联调</a> · <a href="verification/54-alerts.txt">自测与审查</a></p></section></main>
+<p><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/AlertScoring.java">判定逻辑</a> · <a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/AlertMonitoring.java">监控事务</a> · <a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/AlertCases.java">处置权限</a> · <a href="../scripts/evaluation_alerts.py">隔离联调</a> · <a href="verification/54-alerts.txt">自测与审查</a></p></section></main>
 <script>
 const by=id=>document.getElementById(id);
 function update(){

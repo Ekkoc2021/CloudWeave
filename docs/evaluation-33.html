@@ -37,9 +37,9 @@ section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px s
 <details><summary>模型说“我不知道”会得拒答分吗？</summary><p>在线对齐 RAG 的标准拒答信号。普通聊天自由措辞没有统一拒答标志，须另做标注与抽检。不能把超时、工具失败和正确拒答混为一谈。</p></details>
 </section>
 <section><small>03　/　后台如何推进</small><h2>关掉浏览器后，这批题交给谁？</h2>
-<p><a href="../server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java">EvaluationApi</a> 在事务前限制输入大小与类型。<a href="../server/src/main/java/io/cloudweave/evaluation/EvaluationService.java">服务层</a>复核身份、锁定题集、目标和裁判版本。客户端以 Idempotency-Key 提交一次意图，同键同体取得已有任务，改体返回 409。</p>
+<p><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvaluationApi.java">EvaluationApi</a> 在事务前限制输入大小与类型。<a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvaluationService.java">服务层</a>复核身份、锁定题集、目标和裁判版本。客户端以 Idempotency-Key 提交一次意图，同键同体取得已有任务，改体返回 409。</p>
 <div class="rail"><div><b>① 领取批次</b>跳过已锁行<br>取得本题序号</div><div><b>② 提交子运行</b>原子记下运行号<br>释放数据库锁</div><div><b>③ 后台执行</b>原有资源准入<br>模型与工具</div><div><b>④ 回收终态</b>写评分与游标<br>下一题</div></div>
-<p><a href="../server/src/main/java/io/cloudweave/evaluation/EvalPump.java">EvalPump</a> 每次只推进一个短步骤。<a href="../server/src/main/java/io/cloudweave/evaluation/EvalStore.java">EvalStore</a> 使用 FOR UPDATE SKIP LOCKED，多个副本可以处理不同批次。在线同一批次逐题执行，目标完成后才可能提交裁判。回放每次最多写 8 题。模型调用不占有这把批次锁。</p>
+<p><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalPump.java">EvalPump</a> 每次只推进一个短步骤。<a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalStore.java">EvalStore</a> 使用 FOR UPDATE SKIP LOCKED，多个副本可以处理不同批次。在线同一批次逐题执行，目标完成后才可能提交裁判。回放每次最多写 8 题。模型调用不占有这把批次锁。</p>
 <p><b>两次崩溃推演。</b> 如果创建子运行和记录运行号之前的事务没有提交，两项一起回滚。提交后重启，下一次直接查原运行号。旧处理者延迟报错时按 generation 判定是否仍有资格写失败。单次模型请求本身若已经在途，进程丢失后仍可能超时失败。批次恢复无法保证外部服务只执行一次。</p>
 <p>状态从 QUEUED 到 RUNNING，再进入 COMPLETED、FAILED 或 CANCELLED。已完成只表示所有题收到评分结果。运行失败的题进入报告，整批调度错误会终止批次。取消对已经发出的请求和已经产生的费用没有追溯效力。</p>
 <div class="note"><b>实测</b>　合成批次提交第 2 题后停掉本机服务，重启后完成 20/20。首条运行号未变，运行号去重后仍有 20 个，计量合计 120 Token。另有一次 100 题逆序回放，最后一批 4 题也正确落库。<a href="verification/33-observations.json">逐题用量与耗时</a></div></section>
@@ -63,7 +63,7 @@ section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px s
 </tbody></table></div>
 <p><a href="evaluation.openapi.json">8 个管理操作及 JSON 契约</a>　·　<a href="../deploy/production/runbook.md">部署与回退</a>　·　<a href="../scripts/evaluation_audit.sql">只读对账</a>　·　<a href="evaluation-32.html">学习配对与诊断</a></p>
 <details><summary>看到 403、404、409、429，分别先查什么？</summary><p>403 核对是否为管理身份、是否允许在线评测。404 核对项目与客户端身份代次。409 先看题集修订、幂等键、裁判版本或已存在的评审。429 区分批次上限与业务运行限额，先查已受理记录，再按返回的等待时间决定是否重试。</p></details>
-<details><summary>报告显示失败，如何回到代码？</summary><p>先查 job.error，再看每题 trace.status 和 runId。如果根本没入队，检查输入与资源准入。运行失败看原运行快照与计量。若生成成功但得分低，核对题集与 <a href="../server/src/main/java/io/cloudweave/evaluation/EvalCapture.java">EvalCapture</a> 的来源、工具、裁判记录。最后对照旧批次，确认改动变量。</p></details></section>
+<details><summary>报告显示失败，如何回到代码？</summary><p>先查 job.error，再看每题 trace.status 和 runId。如果根本没入队，检查输入与资源准入。运行失败看原运行快照与计量。若生成成功但得分低，核对题集与 <a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalCapture.java">EvalCapture</a> 的来源、工具、裁判记录。最后对照旧批次，确认改动变量。</p></details></section>
 <section id="oral"><small>06　/　面试与边界</small><h2>两分钟回答 · 为什么没让模型直接决定上线？</h2>
 <p>以青禾工单开场。把“回答对不对”拆成标注事实、来源、工具、拒答和预算。模型给出一个语义信号，平台用规则核对不能出错的条件。把可观测事实和未测项一起交给审核人。若改进后均分更高，先查看哪几道旧题变差，再决定是否接受。</p>
 <details><summary>如何证明这个系统能复现？</summary><p>能固定的是题集、应用与裁判的发布版本和记录的评分数据。模型输出、实时系统状态、文档更新仍可能变化。要解释一次回退，就要记录检索版本和调用环境，用授权轨迹复放，必要时独立盲评。</p></details>

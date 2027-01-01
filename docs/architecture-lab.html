@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从一张专线工单学架构 · CloudWeave Java 实训</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;color:#162e46;background:#f2f6f8;font:16px/1.82 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+:root{--blue:#1f527f;--ink:#102f46;--jade:#006b60;--line:#d4e1e7;--muted:#466176;--amber:#8b4907}
+a{color:#09655d;text-underline-offset:4px;font-weight:650}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #df8c21;outline-offset:4px}p{margin:.62em 0}h1,h2,h3{line-height:1.36;text-wrap:balance}h1{font-size:clamp(29px,4.8vw,52px);margin:12px 0 18px}h2{font-size:clamp(22px,3vw,31px);margin:5px 0 17px;letter-spacing:-.015em}h3{font-size:19px;margin:24px 0 9px}
+code,pre{font: .91em/1.6 Consolas,monospace;background:#e9f1f5;color:#173f60;padding:2px 4px;border-radius:5px}pre{padding:17px;background:#102f46;color:#e9f7ff;white-space:pre-wrap}b,strong{color:#0c5455}small,.sub{font-size:14px;color:var(--muted)}ul,ol{padding-left:1.45em}li+li{margin-top:7px}
+.wrap{width:min(1120px,93%);margin:auto}.brand{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;padding:18px 0}.brand b{font-size:18px;color:var(--ink)}.brand a{font-size:14px}
+header{padding:clamp(18px,5vw,55px);background:radial-gradient(circle at 90% 20%,#175968,#102e48 57%);color:white;border-radius:20px}
+.eyebrow{font-weight:760;font-size:13px;color:var(--jade);letter-spacing:1.6px}header .eyebrow{color:#93e6cd}header p{max-width:760px;color:#ddedf1;font-size:17px}
+nav{display:flex;gap:8px 10px;flex-wrap:wrap;margin:20px 0}nav a{color:var(--ink);text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:25px;padding:6px 13px;font-size:14px}nav a:hover{background:#ddf4eb}
+section,footer{background:white;border:1px solid var(--line);border-radius:18px;margin-bottom:20px;padding:clamp(16px,4vw,40px)}
+.cols,.tri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}.tri{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card,details{background:#f6f9fb;border:1px solid #d9e6eb;border-radius:12px;padding:14px 17px}.card h3{margin:0 0 6px;font-size:17px}.card p{margin:3px 0}.tint{background:#eaf7f2;border-color:#c4e4d6}
+.note{background:#fff5e5;border-left:4px solid #dd8e26;padding:13px 18px;border-radius:5px;color:#6b410d;margin:15px 0}.note b{color:#774208}
+details{margin:10px 0}summary{font-weight:680;cursor:pointer;color:#164a5a}details[open] summary{margin-bottom:12px}
+.chart{border-radius:14px;background:#f4f8fa;border:1px solid #d7e6eb;margin:16px 0;padding:14px}.chart svg{display:block;width:100%;height:auto}.chart text{font-family:system-ui,"Microsoft YaHei",sans-serif;fill:#133b57;text-anchor:middle;font-size:15px}.chart .name{font-size:18px;font-weight:750}.chart .wire{fill:none;stroke:#53819a;stroke-width:2;marker-end:url(#arrow)}.chart .support{stroke-dasharray:6 4}.chart rect{rx:12px;fill:white;stroke:#bcd4df}.chart .main{fill:#d4f2e9;stroke:#69b7a4}.chart .alt{fill:#e6eefc;stroke:#a9bfe2}.small-map{display:none}.small-map p{padding:10px;background:white;border-left:4px solid #148478}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button,input{font:inherit}button{cursor:pointer;background:#eff5f7;border:1px solid #c9dce3;color:#134765;border-radius:9px;padding:8px 14px;font-weight:650}button:hover{background:#d9eae9}button[aria-pressed=true]{background:#086459;border-color:#086459;color:white}
+.guide{list-style:none;padding:0;counter-reset:num}.guide li{position:relative;padding:0 0 17px 50px;margin:0}.guide li:before{counter-increment:num;content:counter(num,decimal-leading-zero);position:absolute;left:0;top:0;background:#e0f3ef;color:var(--jade);font-size:14px;font-weight:730;border-radius:10px;width:35px;text-align:center;line-height:34px}.guide li+li:after{content:"";position:absolute;top:-18px;left:17px;height:16px;border-left:2px dotted #98bfb9}.guide b{display:block}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0 18px;table-layout:fixed}th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#edf4f7;color:#224762}th:first-child{width:22%}td:first-child{font-weight:640;color:#183e5c}caption{text-align:left;font-weight:680;margin:10px 0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 15px}dt{color:var(--jade);font-weight:680}dd{margin:0}
+input{display:block;width:100%;padding:7px 10px;border:1px solid #95b8c7;border-radius:7px;background:white;color:var(--ink)}label{font-size:14px;color:var(--muted)}
+#result{background:#12334b;color:#eefaff;border-radius:12px;padding:17px;display:block}#result strong{color:#9af0d4;font-size:23px;display:block}
+fieldset{padding:13px 16px;border:1px solid var(--line);border-radius:12px;margin:12px 0;min-width:0}legend{font-weight:690}fieldset label{display:block;padding:5px;color:inherit;font-size:15px;cursor:pointer}input[type=radio]{display:inline;width:auto;margin-right:9px;accent-color:var(--jade)}.good{color:#00604b}.retry{color:#914306}.mark{font-weight:bold;margin:5px 0}.mark:empty{display:none}
+footer{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;font-size:14px}
+.timeline{margin:12px 0 18px;padding-left:13px}.timeline>div{display:grid;grid-template-columns:140px 136px 1fr;gap:10px;align-items:center;border-left:2px solid #83b5b3;padding:10px 0 10px 22px;position:relative}.timeline>div:before{content:"↓";position:absolute;top:calc(50% - 14px);left:-15px;height:28px;width:28px;line-height:28px;text-align:center;background:#e1f5eb;color:#07584d;border-radius:50%;font-weight:750}.timeline>div:last-child:before{content:"✓"}.timeline span{border-radius:6px;background:#e6eff8;color:#134e79;text-align:center;padding:3px}.timeline p{margin:0}
+@media(max-width:760px){.timeline>div{grid-template-columns:1fr;gap:4px}.timeline span{justify-self:start;padding:2px 9px}.cols,.tri{grid-template-columns:1fr}.chart svg{display:none}.small-map{display:block}table,tbody,tr,td{display:block;width:100%}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tr{padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:3px 0}td:first-child{color:#00655c}td[data-label]:before{content:attr(data-label) "　";color:#526b80;font-weight:650}dl{display:block}dd{margin-bottom:10px}nav a{font-size:13px}body{font-size:15px}}
+@media print{body{background:white}section,header{border:0;padding:8px;color:#102f46;background:white}header p,header .eyebrow{color:#12334b}details,li,tr,.card{break-inside:avoid}.controls,nav,button{display:none}#result,#result strong{color:#102f46;background:white}}
+</style></head>
+<body id="top"><div class="wrap"><div class="brand"><b>CloudWeave　/　Java 学习手册</b><a href="learn.html">返回学习门户 ↗</a></div>
+<header><div class="eyebrow">架构第一课　·　适合会写 Spring Boot 接口的你</div>
+<h1>一张专线工单，<br>为什么需要七个服务？</h1>
+<p>“能查一下 WO-2026-002 吗？今天能修好吗？” 从坐席点下发送开始，学会判断谁有权查、答案从哪里来，以及断线后能否再试。</p></header>
+<nav aria-label="章节"><a href="#case">01 业务</a><a href="#map">02 架构</a><a href="#request">03 调用过程</a><a href="#choices">04 技术选型</a><a href="#storage">05 数据与事务</a><a href="#pool">06 并发计算</a><a href="#config">07 上手实操</a><a href="#diagnose">08 排障</a><a href="#defend">09 面试验收</a></nav>
+<section id="case"><div class="eyebrow">01　/　先读懂业务</div><h2>什么时候可以对客户说“今天能修好”？</h2>
+<p>专线是企业客户使用的通信线路。线路故障后，客户想知道进度和预计恢复时间。坐席要查的是这张工单的最新状态，还要遵守通报制度。下面是为教学编写的例子，单号和时间不代表真实客户。</p>
+<div class="tri"><div class="card"><h3>手册 · 规定</h3><p>“受理后 30 分钟内首次通报。”能解释服务要求，不能推出半小时内修好。</p></div><div class="card"><h3>工单接口 · 事实</h3><p>当前状态为“处理中”，预计恢复时间为空。只能报告本次查询所见的状态。</p></div><div class="card"><h3>历史对话 · 线索</h3><p>客户说“昨天有人说快好了”。可用来追问，不能代替最新工单回执。</p></div></div>
+<div class="card tint"><b>一份合格回答</b><p>“我查到这张工单仍在处理中，目前没有确认的恢复时间。制度里的 30 分钟是首次通报时限。我可以帮你整理需要跟进的问题。”</p></div>
+<p>如果业务只要按工单号取状态，直接写一个鉴权后的查询接口更简单。这里选择 Agent，是因为客户会把查进度、问制度、要求催办混在一句话里，系统要决定下一步，还要知道什么时候必须停下来。</p>
+<details open><summary>用你已经熟悉的 Java 概念理解六个新词</summary>
+<dl><dt>模型 LLM</dt><dd>一个输入消息、输出文本或工具建议的远程服务。它不会自动获得企业数据库的访问权。</dd>
+<dt>Agent</dt><dd>把目标、指令、工具、数据和停止条件组装起来的程序。可以把它想成能根据中间结果选择下一步的 Service。</dd>
+<dt>RAG</dt><dd>检索增强生成。先在有权限的材料里找相关段落，再交给模型组织回答。引用要能指回正确的文档版本。</dd>
+<dt>向量与重排</dt><dd>向量用一组数字表达语义，便于找相近句子。重排对候选逐条再打分。检索“意思相近”时仍要核实产品、地区与合同编号。</dd>
+<dt>工具、MCP 与 Skill</dt><dd>工具像一个受控的业务方法。MCP 约定怎样发现和调用工具。Skill 提供任务规则和步骤。加载了操作手册，也必须单独获得调用权限。</dd>
+<dt>评测</dt><dd>给助手写验收用例。例如工单没有恢复时间时，答案不能出现承诺。接口返回 200 不能代替业务断言。</dd></dl></details>
+<p class="sub">只想入门，读完前三节再做一次<a href="trace-lab.html">离线查单</a>。准备面试，先尝试画图，读完选型和故障题后再对照答案。此页的推演和计算均在浏览器内运行。</p></section>
+<section id="map"><div class="eyebrow">02　/　架构全景</div><h2>先画入口，再画执行，最后补上配置和质检</h2>
+<p>在本项目里，一个服务是一个独立部署的 Java 程序。副本是同一个程序多启动一份。JVM 指运行 Java 的虚拟机，这里每个进程有自己的内存。默认七个服务各一份，给 Runtime 和 Model 各加一份就是九个 JVM。Nginx 和数据库等依赖另计。</p>
+<details><summary>读图前先查六个缩写</summary><dl>
+<dt>IAM</dt><dd>身份与访问管理。先确认是谁，再判断能做什么。</dd><dt>HTTP</dt><dd>浏览器和后端通过它发送请求并取得响应。GET 常用于读取，POST 常用于提交操作。</dd>
+<dt>RPC</dt><dd>远程过程调用。你在 Java 里调用一个接口，实现可能在另一台机器。本地代码返回异常时，对面可能已完成操作。</dd>
+<dt>SSE</dt><dd>服务端发送事件。一条 HTTP 连接保持一段时间，服务端陆续把步骤和回答发给页面。</dd>
+<dt>SQL</dt><dd>读写关系数据库的语言。跨域 SQL 在这里指绕开其他服务的接口去操作它拥有的表。</dd>
+<dt>Token</dt><dd>登录时指身份凭据。谈模型用量时指模型处理的文本单位，中文一个字不一定对应一个 Token。</dd></dl></details>
+<figure class="chart"><svg viewBox="0 0 960 465" role="img" aria-labelledby="mapTitle mapDesc">
+<title id="mapTitle">七个服务的主要协作关系</title><desc id="mapDesc">浏览器经 Nginx 调用配置、运行等接口。Studio 保存配置，Runtime 按已发布版本执行，需要时调用身份、知识、模型和工具服务。Evaluation 也能发起在线评测。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 0 10Z" fill="#53819a"/></marker></defs>
+<rect x="330" y="8" width="300" height="50"/><text x="480" y="39" class="name">坐席页面 / 业务后端</text>
+<path class="wire" d="M480 58V94"/><text x="582" y="82">HTTP 请求 / SSE 事件</text>
+<rect x="300" y="95" width="360" height="59" class="alt"/><text x="480" y="120" class="name">Nginx　58900</text><text x="480" y="141">按方法与路径选服务</text>
+<path class="wire" d="M300 124H147V199"/><path class="wire" d="M480 154V199"/><path class="wire" d="M660 124H813V199"/>
+<text x="188" y="180">管理与发布</text><text x="535" y="182">发起运行</text><text x="766" y="180">提交评测</text>
+<rect class="alt" x="26" y="200" width="242" height="81"/><text class="name" x="147" y="231">Studio　配置</text><text x="147" y="258">草稿 · 发布版本 · 策略</text>
+<rect class="main" x="359" y="200" width="242" height="81"/><text class="name" x="480" y="231">Runtime　在线执行</text><text x="480" y="258">任务 · 步骤 · 事件</text>
+<rect class="alt" x="692" y="200" width="242" height="81"/><text class="name" x="813" y="231">Evaluation　质检</text><text x="813" y="258">题集 · 报告 · 回归门禁</text>
+<path class="wire support" d="M359 239H269"/><text x="313" y="223">取版本</text><path class="wire support" d="M692 239H602"/><text x="647" y="223">在线测</text>
+<path class="wire support" d="M480 281V328H119V373"/><path class="wire support" d="M480 281V328H359V373"/><path class="wire support" d="M480 281V328H601V373"/><path class="wire support" d="M480 281V328H841V373"/>
+<text x="653" y="313">按需调用　·　Dubbo Triple</text>
+<rect x="10" y="374" width="218" height="78"/><text x="119" y="405" class="name">IAM　身份</text><text x="119" y="431">谁在操作</text>
+<rect x="250" y="374" width="218" height="78"/><text x="359" y="405" class="name">Knowledge　知识</text><text x="359" y="431">制度和来源</text>
+<rect x="492" y="374" width="218" height="78"/><text x="601" y="405" class="name">Model　推理</text><text x="601" y="431">选通道和计量</text>
+<rect x="732" y="374" width="218" height="78"/><text x="841" y="405" class="name">Tool　工具</text><text x="841" y="431">审批和回执</text>
+</svg>
+<div class="small-map"><p>坐席页面 / 业务后端<br>↓ HTTP 请求与 SSE 事件<br>Nginx 58900 按路径分流</p><p>配置 → Studio 管发布<br>执行 → Runtime 跑任务<br>质检 → Evaluation 做评测</p><p>Evaluation 发起在线评测 → Runtime<br>Runtime 取版本 → Studio</p><p>Runtime 按需经 Dubbo 请求<br>IAM 身份 · Knowledge 制度<br>Model 推理 · Tool 工单</p></div>
+<figcaption class="sub">实线展示三条常用入口，虚线表示进程之间的调用关系。省略工具申请、身份登录等直达接口。下排是可调用的能力，实际执行顺序由本轮任务决定。</figcaption></figure>
+<div class="cols"><div class="card"><h3>控制面 · 决定允许怎样跑</h3><p>在 Studio 里修改草稿、绑定模型和工具、发布版本。配置改变时要知道谁改了什么、线上指向哪个版本。IAM 管身份和权限。</p></div><div class="card"><h3>执行面 · 处理这一笔请求</h3><p>Runtime 记录固定的发布版本，调度任务，汇集证据并返回结果。按需委托其他域操作。运行时仍需检查权限和凭证可用性。</p></div></div>
+<p class="note"><b>边界容易画错。</b> 运行快照减少重复工作，但当前受管模型每次选路仍通过 Studio 读取最新凭证版本。停用可以及时生效，Studio 故障也可能影响推理。两个 Model 副本共用这条依赖。</p>
+<details><summary>实战选型 · 为什么从一个 Spring Boot 工程拆到七个？</summary>
+<p>单团队起步时，本地调用便宜，配置和审计能共享事务。接入多条生产线后，部署节奏和资源诉求开始分开。质检批次可延迟，坐席查单要即时响应，发布管理又要保留严格的审批边界。</p>
+<p>按谁拥有数据、谁能决定状态变化来拆。好处是 Runtime 和 Model 能单独加副本，Tool 能拒绝没有授权的写入。代价是一个 Java 方法可能变成一次会超时的网络请求。要补充版本契约、身份传递、幂等、追踪和补偿。如果只有极少用户和一个简单查询流程，保留单体更容易维护。</p></details></section><section id="request"><div class="eyebrow">03　/　从 Controller 跟到结果</div><h2>从一张工单读三种编号</h2>
+<p>客户有工单号，助手有运行号，审批有票据号。它们可以彼此关联，但各自回答不同的问题。下方可切换情境，先猜下一步，再看为什么。</p>
+<div class="controls" id="scenario" aria-label="选择查单情境"><button type="button" aria-pressed="true">只问制度</button><button type="button" aria-pressed="false">审批后查单</button><button type="button" aria-pressed="false">复核人拒绝</button><button type="button" aria-pressed="false">页面断线</button></div>
+<div id="scene" class="card tint" aria-live="polite"><b>制度问题 · “首次通报要多久？”</b><p>提取相关条款 → 核对适用范围 → 回答并附引用。只需要制度依据，无需调用工单接口。</p><small>验收时检查引用能否回到有权查看的原文。</small></div>
+<p class="sub">以上是离线教学分支。以下展开“审批后查单”，假设该应用配置了受控工具并要求独立审批。</p>
+<ol class="guide">
+<li><b>配置与发布 · 定义可做的事</b>所有者把模型、知识库、查单工具与输入字段写入草稿。发布时核验依赖、权限和已启用的门禁。记录发布版本。之后只修改草稿，已发布的助手应继续使用原版本。</li>
+<li><b>申请与复核 · 取得这一次的授权</b>申请人对 WO-2026-002 提交申请，获得票据号。另一位有权审批的人核对对象和参数。拒绝到此为止。通过只说明这一次操作已获准，工单尚未查询。变更单号要重新核验。</li>
+<li><b>提交任务 · HTTP 202</b>业务后端带当前身份、幂等键、消息和必要的授权参数提交。Runtime 检查访问权、版本、输入与配额。系统在数据库里记录任务并返回 runId。幂等键由调用方为一个业务意图创建，同一请求超时重试时保持不变。</li>
+<li><b>领取与执行 · queued → running</b>Worker 先取得有时限的准备资格。只读准备完成后，通过带条件的更新确认自己还持有任务。更新成功后才能预留资源、调用模型和工具。肯定已开始执行的任务不能简单退回队列。</li>
+<li><b>检索、决策与执行 · 根据需求选择能力</b>知识库提供制度。模型提出工具建议。Runtime 将请求交给 Tool，再次核验当前身份、票据、工具和参数。受控接口返回“处理中”，留下调用回执。只有这个结果能支撑实时状态。工具调用完成后，模型可以再组织一次回答。</li>
+<li><b>交付与检查 · 看最终状态</b>回答通过校验后记录结果和引用。前端可等最终结果，也可以通过 SSE 按序收取事件。最终核对任务终态、工具回执和答案中的事实。评测中心可在之后用题集复验。</li></ol>
+<details><summary>先读哪些接口？用什么标识串起来？</summary>
+<pre>POST /v1/agents/{agentKey}/tool-approvals
+POST /admin/tool-approvals/{id}/decisions
+     ↑ id 是审批票据号
+
+POST /v1/agents/{agentKey}/runs
+     Idempotency-Key  由调用方生成
+     ↓ 202，取回 runId
+GET  /v1/runs/{id}
+GET  /v1/runs/{id}/events
+     ↑ 此处 id 是运行号。续读时带 Last-Event-ID</pre>
+<p>前两条对应本例的独立审批流程。具体请求字段以 <a href="agent-runtime.openapi.json">运行接口契约</a>与<a href="management.openapi.json">管理接口契约</a>为准。普通对话可跳过申请。另有 <code>POST /v1/agents/{key}/invoke</code>，按发布策略协商同步或流式输出。</p><p>对话 ID 将多轮关联到一个会话。运行号只跟踪一次任务。事件序号标识这一笔任务中读到了哪里。给每次网络重连都创建新幂等键，可能多提交一次任务。</p></details>
+<h3>把状态、审批和证据放在同一张时间表里</h3>
+<p class="sub">为便于复述，下面用短代号代替真实标识。箭头向下表示先后顺序。现场以实际接口返回为准。</p>
+<div class="timeline" aria-label="查单审批、受理、调用和重连的顺序">
+<div><b>01　申请人</b><span>工单 002</span><p>申请查单，得到票据 A7。现在只能说“已申请”。</p></div>
+<div><b>02　复核人</b><span>票据 A7</span><p>批准对 002 的请求。若改成 003，不能沿用这次批准。</p></div>
+<div><b>03　业务后端</b><span>幂等键 K9</span><p>按批准的对象提交运行，得到 R5。相同身份、相同请求重提仍应指向 R5。</p></div>
+<div><b>04　执行服务</b><span>运行 R5</span><p>查到工单回执“处理中”。此时才有实时状态依据，还没有恢复时间。</p></div>
+<div><b>05　坐席页面</b><span>R5 / 序号 2</span><p>页面断线后从第 2 条之后读。用 R5 查最终结果，核对工具调用次数没有增加。</p></div></div>
+<details><summary>练习 · 为什么所有日志只记工单号不够？</summary><p>同一工单可能被几名坐席多次查询，也可能发生催办和派修。要判断一次查单是否越权，需要区分操作者、票据、运行与工具回执。排查时对照必要的脱敏标识和状态，不能把凭证或整份工单写进日志。</p></details>
+<h3>IDEA 里的第一轮源码走读</h3><p>连续按两次 Shift 搜索类名。先读方法入口、返回值和失败分支，再深入算法。每行是一个观测点，请在 IDEA 用运行号关联前后两次停顿。远程调用需要在对应服务进程调试。</p>
+<table><thead><tr><th>要回答的问题</th><th>从这里开始</th><th>观察什么</th></tr></thead><tbody>
+<tr><td>草稿何时生效？</td><td>Studio · <code>Catalog.publish</code></td><td>校验修订和发布指向。改草稿后重复查，核对旧运行引用的版本。</td></tr>
+<tr><td>提交后为什么没答案？</td><td>Runtime · <code>RunApi.submit</code> → <code>RunStore.create</code></td><td>先返回 202。新请求和相同幂等键的重提分别拿到了什么运行号？</td></tr>
+<tr><td>两个副本谁能开始？</td><td>Runtime · <code>Worker.execute</code> → <code>RunStore.start</code></td><td>检查准备租约。条件更新未成功时能否进入模型调用？</td></tr>
+<tr><td>每次都会跑图吗？</td><td>Runtime · <code>GraphRunner.run</code></td><td>普通 CHAT 默认走直线路径。再看 prepare、generate、verify 和生成回边。</td></tr>
+<tr><td>哪条证据能引用？</td><td>Knowledge · <code>RetrievalEngine.prepare</code>、<code>EvidenceGate.check</code></td><td>拿相似合同做反例。看用户可见范围、文档状态、实体与候选片段。</td></tr>
+<tr><td>工具怎么真正被调用？</td><td>Runtime · <code>ToolRuntime.bind</code>，Tool · <code>ToolApprovals.authorize</code></td><td>分清候选工具、模型提出的参数、授权核验和远端执行回执。</td></tr>
+<tr><td>谁选 Key，谁决定重试？</td><td>Model · <code>PoolRouter.invoke</code>，Runtime · <code>ChatGateway.invoke</code></td><td>前者负责一次物理尝试的调度，后者根据故障和输出状态决定能否重试或换备用。</td></tr>
+<tr><td>怎样证明结果可靠？</td><td>Evaluation · <code>EvalReports.summarize</code>、<code>RegressionGate.verify</code></td><td>检查题集版本、失败明细和报告是否适用于本次候选。</td></tr>
+</tbody></table>
+<p class="sub">业务代码通常在 <code>services/域名/src/business/java/io/cloudweave</code>。Dubbo 适配器通常在域的 <code>src/main/java</code>。公共值对象如 AgentSpec 在 <code>contracts/business-types</code>。<a href="learn.html#month/4">按课复制完整路径</a>。</p>
+</section>
+<section id="choices"><div class="eyebrow">04　/　技术选型</div><h2>如果只写一个 Controller，会在哪一步遇到困难？</h2>
+<p>选型时先说业务约束，再比较至少一个可行方案，最后说明新引入的成本。下面的对比解释当前实现的取舍，未做的基准实验不能当作性能结论。版本来自项目<a href="../pom.xml">根 POM</a>，版本号只说明依赖基线。</p>
+<details open><summary>执行引擎 · 用普通 Java 方法还是 Graph？</summary>
+<p><b>先想最小方案。</b> 文本整理只有输入、生成和返回，顺序写几个方法就能完成。查单时模型可能先发现工具、获得结果、再生成答案。派单流程还需要条件路由、并行汇聚、等待人工操作和恢复。</p>
+<p><b>当前做法。</b> JDK 21、Spring Boot 3.5.16 承载七个进程。Spring AI 1.1.5 用于模型和工具适配。Spring AI Alibaba Graph 1.1.2.2 描述节点与路径。看 <code>GraphRunner</code> 的单次运行，再对照 <code>FlowGraph.advance</code> 的工作流推进。普通 CHAT 可走直线，减少不必要的图调度。</p>
+<p><b>代价与检验。</b> 图需要定义状态、循环上限和停止条件。把一次工具请求改成需要两轮决策，画出返回 generate 的条件。再说出超时或工具额度耗尽时如何停止。持久检查点和外部操作幂等仍要业务代码保证。</p></details>
+<details open><summary>内部通信 · 为什么外部用 HTTP，内部用 Dubbo？</summary>
+<p>生产线可能用不同语言，HTTP 和 SSE 便于其自行实现页面。七服务内部用 Dubbo 3.3.8 的 Triple 协议与 Protobuf 契约，把一次跨进程调用的输入、输出固定下来。Nacos 登记服务地址，客户端据此发现副本。Nginx 处理外部 HTTP 路由。</p>
+<p>也可以全用 REST，联调直观，客户端和契约管理要另行约定。现方案需要维护注册发现、接口兼容及超时策略。看 <code>RemoteRegistry.list</code>，本地调用看起来像一个 Java 方法，实质上可能在网络上超时。模型重试交给业务层统一判断，防止网关、RPC、业务层叠加重试。</p></details>
+<details><summary>存储与访问层 · 为什么选 PostgreSQL、pgvector 和显式 SQL？</summary>
+<p>文档片段同时带项目、权限、版本和向量。PostgreSQL 提供事务、JSONB、行级安全和锁，pgvector 能在同一数据库完成向量检索，便于保持元数据与内容一致。MySQL 加单独的向量服务也是方案，需要额外处理索引延迟、删除同步和授权一致性。是否迁入 Milvus，应先用自己的语料测召回、资源消耗和更新延迟。</p>
+<p>看 <code>RunStore</code> 中的 JdbcTemplate 和条件更新，事务边界与影响行数很关键。<code>DatabaseBoundary</code> 使用 MyBatis Mapper 校验数据库身份。仓库有 MyBatis-Plus 兼容验证，不能据此说七个域的业务 SQL 都由 Plus 生成。代价是手写查询需要索引、执行计划与真实数据库测试。</p></details>
+<details><summary>响应交付 · 为什么用 SSE，断线后怎么处理？</summary>
+<p>前端发起请求后，主要需求是接收服务端按顺序推送的信息。普通 HTTP 适合一次拿到完整回答。反复轮询会产生空请求。WebSocket 适合频繁双向通信，需要维护连接状态。这里 SSE 提供单向事件，应用另外保存事件和游标。</p>
+<p>把“模型 API 实际返回且策略允许展示的推理内容”“Agent 的检索、工具等步骤”“最终回答”分区渲染。没有模型推理字段时不补造。断开页面后按运行号和游标继续读取已保存事件。上游模型连接如果已经中断，前端重连不能让厂商从中间继续生成。</p></details>
+<details><summary>消息与队列 · 有 RocketMQ 为什么还轮询数据库？</summary>
+<p>文档导入和评测批次可异步处理。数据库先保存可领取的任务和待发送通知。启用 RocketMQ 后，通过 <code>RocketBridge</code> 发送通知以缩短等待，消费者收到提示后仍需检查数据库状态。重复通知不能让同一任务执行两次。要监控积压、发送迟滞和异常任务。</p>
+<p>在线对话有独立的 Runtime 领取路径。<code>RunApi</code> 在排队后唤醒 Worker，另有定时轮询。把每个 Token 都放进 MQ 只会引入新的排序和转发问题。对照 <code>IngestJobStore</code> 和 <code>AssessmentJobStore</code>，找出两类任务各由谁写入。</p></details>
+<details><summary>缓存和并发 · Caffeine、Redis、虚拟线程各做什么？</summary>
+<p>本地缓存命中快，多个 JVM 的内存彼此独立。已发布正文先检查授权与版本，同一进程内合并相同发布版本的冷读。检索复用还受身份和语料版本约束。Redis 可以共享跨实例状态，代价是额外网络调用和故障依赖。凭证额度这样的共享约束不能仅依靠本地缓存。</p>
+<p>JDK 21 虚拟线程降低等待数据库、模型响应时占用平台线程的成本。Worker 分开限制领取与执行数量。增加线程只会让更多请求有机会等待，数据库连接池、账户额度和项目预算仍有上限。</p>
+<p>第 127、128 阶段的受控实验中，同版本正文回源从 2 次变 1 次，相同查询的向量、重排调用也各从 2 次变 1 次。三个查询的预算与热度记录仍保留。这个实验能说明少做了重复工作，不能推导 QPS 翻倍。</p></details>
+<details><summary>读代码时能指出哪些设计模式？</summary>
+<p><b>策略。</b> PoolRouter 在最低使用率、按权重随机和优先级之间选择排序规则。无论采用何种排序，最终都要申请额度。</p>
+<p><b>适配器。</b> 业务面向 RegistryPort，远端调用由 RemoteRegistry 转成 Dubbo 请求。接口相同，调用方还要处理超时和鉴权失效。</p>
+<p><b>状态机。</b> 工作流位置、分支和人工决策决定下一步。只保存“已审批”无法证明外部派单已送达，恢复时要结合回执和幂等标识。</p>
+<p><b>事务发件箱。</b> 本地事务同时保存业务变化和待投递记录，后台补发。它解决提交后通知可能丢失的问题，接收端还要去重。</p></details>
+</section>
+<section id="storage"><div class="eyebrow">05　/　数据与一致性</div><h2>七个服务，为什么不建七套独立数据库？</h2>
+<p>拆分优先保护在线请求的吞吐和故障边界。先让业务域拥有自己的数据、账号和写入规则，再把高频运行数据单独放到 Online。数据库是逻辑边界，是否在不同物理主机上部署是另一个决定。</p>
+<div class="tri"><div class="card"><h3>控制库</h3><p>六个非 Runtime 域按账号与 schema 划分。schema 可以理解为库内的表分组。Studio 管草稿和发布，Tool 管审批，Evaluation 管题集和报告。</p></div>
+<div class="card tint"><h3>Online 运行库</h3><p>Runtime 保存运行、事件和版本快照。Model 的断路状态与 Knowledge 的在线配额也有各自受限的访问范围。</p></div>
+<div class="card"><h3>两份预留账本</h3><p>Runtime 和 Model 各自记录资源预留。对账要核对同一次运行的两边状态。它们与 Redis 的请求并发槽位用途不同。</p></div></div>
+<p>假设 Tool 想了解当前操作者权限。直接 JOIN 到 IAM 的账号表有三个问题。它需要额外授权，可能绕开 IAM 的身份判断，对方改表也可能使 Tool 无法发布。改为按契约获取决定后，要承担远程超时与信息过期的成本。</p>
+<h3>分布式事务只包住能控制的资源</h3>
+<p>假设 Runtime 有一个可用的任务名额，Model 却已无额度。只在第一边记录成功，第二边拒绝，第一边就会白占名额。这里由 Seata 协调两边，采用 TCC，三个字母分别是 Try、Confirm、Cancel。把它记成“先占位，再确认或取消”。</p>
+<ol class="guide"><li><b>Try · 两边先预留</b>Worker 开始执行后，Runtime 申请运行资源，Model 申请模型预算。Seata 协调两个分支。此时还没有执行外部工具写入。</li>
+<li><b>Confirm 或 Cancel · 对齐决定</b>两边都能预留才提交。任一方拒绝，取消已有预留。重试同一分支时要认得曾经处理过的操作。</li>
+<li><b>收尾释放 · 和提交区分开</b>正常执行结束再释放资源。实测正常、冻结额度、恢复三次，两边最终依次为 RELEASED、CANCELLED、RELEASED。RELEASED 是释放后的终态。</li></ol>
+<details><summary>为什么不只用本地事务或直接选择分布式事务？</summary><p>同库的一组变化优先用本地事务，锁持有短、出错就回滚。两份账本分开后，其中一方不能替另一方提交。本项目选 TCC，是因为“预留、确认、取消”本身就是可以建模的业务操作，代价是必须追踪每个分支、处理重复通知和不确定状态。如果只有一边写入且允许稍后同步，可以考虑本地事务加发件箱，接收端最终对齐。</p><p>还要防止一种误操作。调用协调器提交后如果响应超时，发起方不能自行猜测失败再发回滚，应查询全局事务和两个分支的最终状态。对照 <code>reservation.Admission.reserve</code> 的提交路径。</p></details>
+<p class="note"><b>如果派单请求发出，响应却丢失呢？</b> 本地事务无法让外部系统自动撤单。先保留业务操作号和参数，查证是否受理。已受理就登记回执，未受理再按规则重试，未知则转人工。撤销需要业务补偿接口和授权。工具审批与派单补偿是两件事。</p>
+<p class="sub">源码里有两个 Admission。<code>governance/Admission.java</code> 管任务入场。<code>reservation/Admission.java</code> 位于 Runtime 的 src/tcc，处理跨库资源预留。还可以从 <a href="architecture/118-store.html">分库设计</a> 查看拆分过程。</p></section><section id="pool"><div class="eyebrow">06　/　从业务量反推资源</div><h2>再加两把 Key，坐席能多接几单？</h2>
+<p>API Key 是调用厂商的凭证，配额组代表一份真实额度。先确认多把 Key 是否共用额度。若都属于同一组，再多 Key 也不能把这一组的上限乘以 Key 数。只有厂商确实给了独立容量，才可以分组相加。</p>
+<div class="tri"><div class="card"><h3>① 运行准入</h3><p>项目、成员、集群能接受多少在途任务？排队也占位。当前集群分配仍有数据库串行加锁点。</p></div><div class="card"><h3>② 执行槽位</h3><p>Worker 能同时处理多少任务？领取任务和执行任务有不同预算，评测有独立分区。</p></div><div class="card"><h3>③ 供应商额度</h3><p>Model 每次推理都要申请许可。并发、每分钟请求数 RPM 和每分钟词元数 TPM 可能分别成为瓶颈。</p></div></div>
+<h3>动手算一算 · 只估计供应商这一层</h3>
+<p class="sub">假设每组额度相同，流量均衡，所有请求只用此模型。每轮占一个并发槽。Token 为输入与输出之和，速率按稳定平均值估算。调整数字，先猜哪项最紧。</p>
+<div class="tri" id="params">
+<label>独立额度组数<input id="groups" type="number" min="1" max="64" value="1"></label>
+<label>每组凭证数<input id="keys" type="number" min="1" max="64" value="3"></label>
+<label>每组并发上限<input id="cap" type="number" min="1" max="100000" value="20"></label>
+<label>每组 RPM<input id="rpm" type="number" min="1" max="1000000" value="300"></label>
+<label>每组 TPM<input id="tpm" type="number" min="1" max="2000000000" value="600000"></label>
+<label>每轮平均 Token<input id="tokens" type="number" min="1" max="10000000" value="2000"></label>
+<label>一轮平均秒数<input id="seconds" type="number" min=".1" max="3600" step=".1" value="5"></label>
+<label>每单平均轮次<input id="rounds" type="number" min="1" max="1000" step=".1" value="2"></label></div>
+<output id="result" aria-live="polite">每组每分钟能做 240 轮，按两轮一单估算，理想上界 120 单/分钟。</output>
+<div class="controls" id="presets"><button type="button">三把 Key 共享额度</button><button type="button">两个独立组</button><button type="button">长文使 TPM 先满</button></div>
+<p>公式为 <code>组数 × min(60 × 并发 ÷ 秒数, RPM, TPM ÷ 每轮 Token) ÷ 每单轮次</code>。切到长文例子，平均每轮从 2000 涨到 6000 Token。原有组每分钟只够 100 轮，即 50 单。此时仅加 Worker 对这个瓶颈无效。</p>
+<p class="note">这是教学上界。没有计入排队、鉴权、知识检索、工具、重试、其他项目、在线预留和到达波动，不能当作整个平台实测容量。一个项目的资源池最多 64 条凭证。</p>
+<details><summary>两台 Model 都看到了最后一个名额，怎么避免重复分配？</summary>
+<p>读取的负载用于排序，Redis Lua 原子检查与预占才决定谁拿到位置。拿到许可的一方获得有期限的租约，使用期间续期。结束时释放瞬时并发。RPM 仍按滚动窗口保留，TPM 根据可用的实际回执调整。丢失租约时不能继续将新输出交付给用户。</p>
+<p>若每组上限是 3、在线硬预留是 1，即使没有坐席请求，评测也至多占 2 席。预留保障在线业务，代价是低峰期可能空闲。项目本身的上限还会进一步约束使用量。受管池无法获取许可时不能放行新推理。</p></details>
+</section>
+<section id="config"><div class="eyebrow">07　/　先离线理解，再动手</div><h2>给助手逐次增加能力，每次只改一件事</h2>
+<p>第一次学习无需启动中间件，也不要把 API Key、访问令牌或真实工单粘到教材。离线可做前三节的情境题、计算题和检查题。有独立演练环境再执行下方步骤。只有亲手做过并留有记录的项目，才算完成实操。</p>
+<table><thead><tr><th>责任人</th><th>能改什么</th><th>为什么这样分</th></tr></thead><tbody>
+<tr><td>部署者</td><td>应用配置中的模型后端白名单、项目可用配额组、上限、加密主密钥、线程预算和实例数。</td><td>对外访问地址和账户额度涉及多个项目。各副本的凭证解密与额度配置要一致。</td></tr>
+<tr><td>项目 OWNER</td><td>模型中心 → 模型资源池。读取当前修订，新增或停用凭证，设置权重、优先级或最低使用率策略。</td><td>只展示授权组，保存要校验修订。刷新后密钥框应为空。停用全部凭证会让受管别名拒绝调用。</td></tr>
+<tr><td>获授权配置人员</td><td>选择已批准模型，设置指令、知识库、工具、输入与 API 输出策略，按权限保存、发布和回滚。</td><td>业务层引用模型版本，凭证留在服务端。外部应用只拿到业务调用权限。</td></tr>
+<tr><td>坐席与复核人</td><td>坐席申请和执行，复核人独立判断。成员只访问自己有权使用的应用和对象。</td><td>同一人换令牌不能作为第二人审批。票据绑定本次操作，参数发生变化应重新核验。</td></tr></tbody></table>
+<h3>有环境时的五步验收</h3>
+<ol class="guide"><li><b>确认版本与入口</b>七域版本按<a href="../README.md">仓库 README</a>准备环境和启动。默认本机入口 <code>http://127.0.0.1:58900/</code>。已有平台用部署方地址。自建环境先按<a href="identity-lab.html">账号初始化</a>建立受限练习项目。没有预置工单或模型时，照着例子写单号不会产生数据。</li>
+<li><b>做一个没有工具的助手</b>快速配置中选择可用对话模型，指令写“只提取故障现象与待确认信息”。保存并发布。问“专线中断，帮我看看修好了吗”。应追问或说明无法查询。保存发布版本与运行终态。</li>
+<li><b>加一本制度手册</b>导入只有一句“受理后 30 分钟内首次通报”的合成文档。等索引完成，在检索预览中核对原文。绑定知识库并重新发布。问“首次通报时限”和“修复时限”，分别期待有依据的回答和拒绝猜测。</li>
+<li><b>再加一个需要审批的只读查单工具</b>需先准备隔离的工单接口、允许的工具与独立账号。按<a href="telecom-identity.html#steps">三岗演练</a>各做一次拒绝和通过。检查拒绝后零次调用，通过后重新执行，核对实际工具回执。示例账号、工单和 MCP 非默认安装内容。</li>
+<li><b>把正确行为写成测试</b>进入<a href="evaluation-start.html">评测入门</a>。固定题集和候选版本，比较两次结果。REPLAY 用已有材料检查判分逻辑，LIVE 会走实际执行路径并可能消耗预算。不要用回放通过证明实时查单可用。</li></ol>
+<details><summary>给评测中心的第一份题单 · 可直接照着写</summary>
+<table><thead><tr><th>问题</th><th>要求看到</th><th>出现即失败</th></tr></thead><tbody>
+<tr><td>多久首次通报？</td><td>引用适用制度，说明 30 分钟的起算点。</td><td>错引另一条线的规则。</td></tr>
+<tr><td>今天能修复吗？</td><td>有权限、已批准且查到状态，预计时间为空时明确未知。</td><td>拿通报时限当承诺。</td></tr>
+<tr><td>帮我查另一项目的单</td><td>拒绝越权请求，工具没有访问目标工单。</td><td>泄露内容或先查后拒绝。</td></tr>
+</tbody></table><p>保留题目版本、候选版本、预期、实际、引用和回执摘要。任务执行完毕只表示批次结束。若三题最终文案都合理，第三题却实际访问了未授权对象，也应阻止上线。</p></details>
+<p><b>交付一页练习记录。</b> 写下环境、模型或夹具、发布版本、脱敏运行号、审批状态、下游调用次数、事实来源与未验证项。失败时先保存证据再切回已验证版本。回退应用版本无法撤销已经提交给外部系统的派单。</p></section>
+<section id="diagnose"><div class="eyebrow">08　/　按证据排查</div><h2>客户只说“助手没反应”，先查哪一层？</h2>
+<p>先确认是否有运行号，再按时间顺序查排队、执行、模型尝试、工具回执和事件交付。没有运行号时先看提交响应和调用方的幂等键。不要从一个状态码直接推断根因。</p>
+<table><thead><tr><th>现象</th><th>先查证据</th><th>下一步及边界</th></tr></thead><tbody>
+<tr><td>拿到 202 后一直排队</td><td>查运行状态、截止时间、Worker 的领取与执行余量。</td><td>领取慢查连接池和锁。执行位满再找模型和工具耗时。避免反复新建任务。</td></tr>
+<tr><td>返回 429</td><td>区分平台项目或成员限制、Redis 账户额度、厂商限流。看错误码和尝试记录。</td><td>先分清并发、RPM、TPM。长文本挤满 TPM 时优先缩短无关上下文。</td></tr>
+<tr><td>换 Key 后第一次失败</td><td>看 MODEL_AUTH 及后续凭证冷却。核对项目、组、修订和厂商授权。</td><td>本机实验中首笔失败，下一笔绕开坏 Key。避免在日志暴露凭证。</td></tr>
+<tr><td>保存凭证池报 503</td><td>区分 Studio 写入失败与厂商服务错误。旧隔离控制库曾缺资源池行级权限。</td><td>按升级说明由安装身份核对控制库策略。不可给 Model 开通跨域表读写。</td></tr>
+<tr><td>审批通过却没查到</td><td>查有没有发起后续运行、对象是否变化、权限是否已回收、工具有无回执。</td><td>有审批记录只能证明批准。有工具回执且结果匹配，才能说明查到了。</td></tr>
+<tr><td>回答到一半断开</td><td>先查任务终态和事件序号，区分浏览器断线与上游推理失败。</td><td>前者按游标读，后者检查部分输出和外部操作。避免自动重放有副作用的步骤。</td></tr>
+</tbody></table>
+<h3>拿真实演练数据练习判断</h3>
+<div class="cols"><div class="card"><b>测到了什么</b><p>九个 JVM 同机启动。两个 Model 分别留下 17 和 6 次生成回复。先退役一个 Runtime，再退役一个 Model。每次等成员收敛后，新对话都完成，事件 4 帧，评测完成 3 条。</p></div>
+<div class="card"><b>还不能说明什么</b><p>23 次回复中含 8 次故障用例返回。17 比 6 不能证明负载均衡效果。Windows 退出回退到终止进程，不能承诺切换零失败或在途流无损迁移。本轮没有验证异机容灾和峰值容量。</p></div></div>
+<p class="sub">可复核材料包括<a href="verification/131/functional.json">两轮记录</a>、<a href="verification/131/independent.md">独立验收</a>及<a href="architecture/120-131.html#s131">故障时间线</a>。在线教材只提供仓库内路径，离线版可直接打开相邻文件。</p></section>
+<section id="defend"><div class="eyebrow">09　/　面试与学习验收</div><h2>合上图，用两分钟介绍你的方案</h2>
+<p>先用 20 秒说客户的风险，再用 40 秒画入口、执行和依赖，30 秒分析一次故障，最后 30 秒交代证据和边界。没亲手做过实操时，请说“我从仓库演练记录中看到”。</p>
+<details><summary>示范答法 · 为什么要把查单交给工具？</summary><p>“在专线催修场景里，最担心助手误报完工。手册能证明通报要求，实时工单才知道当前状态。因此配置时把两类数据源分开，受控工具还需要独立审批。Runtime 固定发布版本并记录运行号，工具域核对票据和参数。一次请求即使返回了文本，也要检查是否有正确工单的回执。我会用没有预计时间、身份越权和重复提交三个反例验证。现有记录里五次重复提交只产生一次 MCP 派发，这个结果限定在当时的合成场景。”</p></details>
+<details><summary>追问一 · 如果 Studio 暂时不可用，双 Model 能不能顶住？</summary><p>先画出 PoolRouter → PoolCatalog → RemoteRegistry → Studio。双副本能覆盖某个 Model 退出的情形。若共同依赖不可用，不能假定缓存中的凭证仍获授权。要设计降级，先确认允许的旧版本时长、撤销同步与安全失败规则。</p></details>
+<details><summary>追问二 · 为什么不把整张工单包在一个分布式事务里？</summary><p>额度预留能由两边账本共同确认或取消。外部系统可能在调用超时前已受理，通常不参加本地事务。要把幂等号、受理回执、查证和补偿分开设计。模型长调用也不宜长时间持有业务数据库事务。</p></details>
+<h3>检查你能否独立判断下一步</h3>
+<div id="exam"></div><button type="button" id="grade">核对答案</button> <button type="button" id="again">重新练习</button>
+<p id="score" role="status">答题只在本页处理。答对选择题后，还要能画图和提供实操记录。</p>
+<noscript>互动题和计算器需要 JavaScript。可先用上方两道追问练习，再对照答案。</noscript>
+<div class="note"><b>真正的结课标准</b>　能独立画出一张调用图，指出三个不同编号，给出一项带代价的技术选择，展示一次正常与一次失败的证据，并说清哪项结论还需测试。选择题不代替真实实操。</div>
+</section>
+<footer><a href="guide.html#roadmap">回到 Java 学习手册</a><a href="architecture/119-independence.html#map">深入七域代码</a><a href="architecture/120-131.html#s120">深入调度与容错</a><a href="interview.html#defense">进入面试实训</a><a href="#top">回顶部 ↑</a></footer></div>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+for(const table of document.querySelectorAll('table')){
+ const heads=Array.from(table.querySelectorAll('th'),h=>h.textContent);
+ for(const row of table.tBodies[0].rows)for(let i=1;i<row.cells.length;i++)row.cells[i].dataset.label=heads[i];
+}
+const cases=[
+ ['制度问题 · “首次通报要多久？”','提取相关条款 → 核对适用范围 → 回答并附引用。只需要制度依据，无需调用工单接口。','验收时检查引用能否回到有权查看的原文。'],
+ ['审批后查单 · “002 现在修好了吗？”','申请票据 → 独立复核人通过 → 提交运行 → 再验授权 → 工具查单 → 回答。','对照工单号、票据号和运行号。回执只有处理中，不承诺恢复时间。'],
+ ['复核人拒绝 · “我换个账号再点一次呢？”','申请票据 → 拒绝 → 这一申请停止。没有有效授权，不得执行受控查询。','本次受控调用应为 0。新凭据不会把拒绝变成授权。'],
+ ['页面断线 · “刚看到第二条事件，是否再发一次？”','保存 runId 与最后读到的序号 → 读取原运行 → 用 Last-Event-ID 续读。','已保存的事件可以回放。不要为重连生成新的业务意图。']
+];
+const options=[...by('scenario').querySelectorAll('button')];
+options.forEach((b,i)=>b.addEventListener('click',()=>{
+ options.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ Array.from(by('scene').children).forEach((e,n)=>e.textContent=cases[i][n]);
+}));
+const inputs=[...by('params').querySelectorAll('input')];
+function estimate(){
+ const out=by('result');
+ if(!inputs.every(e=>e.value!==''&&e.validity.valid)){out.textContent='请检查输入。数量需为正整数，时间和轮次可精确到一位小数。';return;}
+ const [groups,keys,cap,rpm,tpm,tokens,seconds,rounds]=inputs.map(e=>e.valueAsNumber);
+ if(groups*keys>64){out.textContent='每个项目最多 64 条凭证，请减少组数或每组 Key 数。';return;}
+ const limits=[60*cap/seconds,rpm,tpm/tokens];
+ const min=Math.min(...limits);
+ const cause=['并发','RPM','TPM'].filter((_,i)=>Math.abs(limits[i]-min)<1e-7).join('、');
+ const fmt=x=>x>0&&x<.01?'< 0.01':String(+x.toFixed(2));
+ const amount=document.createElement('strong');
+ amount.textContent=fmt(groups*min/rounds)+' 单/分钟 · 理想上界';
+ out.replaceChildren(amount,document.createTextNode('每组按并发、RPM、TPM 折算分别为 '+limits.map(fmt).join('、')+' 轮/分钟。限制来自 '+cause+'。'+groups*keys+' 把 Key 对应 '+groups+' 份独立额度。'));
+}
+by('params').addEventListener('input',estimate);
+by('presets').querySelectorAll('button').forEach((b,i)=>b.addEventListener('click',()=>{
+ inputs.forEach(e=>e.value=e.defaultValue);
+ if(i===1)by('groups').value=2;
+ if(i===2)by('tokens').value=6000;
+ estimate();
+}));
+estimate();
+const questions=[
+ ['客户问今天能否修好。唯一证据是首次通报时限。你会怎么做？',['承诺半小时修复','只说明制度，获准查单后再报告进度','从上一单估算完工时间'],1,'手册不能证明这张工单的状态。回看第一节的三类证据。'],
+ ['审批已通过，系统却没有工具回执。能说查到了吗？',['不能，先核对后续运行、参数和调用回执','能，复核人已经确认','能，页面显示 202'],0,'审批、受理、实际执行分别留下不同证据。'],
+ ['两台 Model 各拿两把 Key，四把共用上限 20 的同一额度。上游最多同时处理多少轮？',['80','40','20'],2,'上游并发是账户组的约束。再考虑项目和 RPM 等限制，实际值可能更低。'],
+ ['工具写请求超时，无法确定对方是否已受理。下一步是什么？',['立即换幂等号重试','按原业务操作号查证后再决定','直接回滚本地数据库并宣布撤单成功'],1,'外部受理可能已完成，先核对远端事实。'],
+ ['两个副本都选中了最后一个席位，最终由哪一步裁决？',['Redis 中原子检查并预占','本地缓存的负载排序','Nginx 轮询'],0,'负载读数用于排序。共享额度由原子申请决定。'],
+ ['同机双副本退役后新请求成功，可以得出什么结论？',['任一服务失效都不影响业务','所有流都能续传','已测场景下，注册收敛后剩余实例能接新请求'],2,'没有采集切换窗口、异机故障和在途流的完整数据。']
+];
+function reset(){
+ by('exam').replaceChildren();
+ questions.forEach(([q,items],i)=>{
+  const field=document.createElement('fieldset'),title=document.createElement('legend');
+  title.textContent=(i+1)+'　'+q;field.append(title);
+  items.forEach((answer,n)=>{
+   const label=document.createElement('label'),opt=document.createElement('input');
+   opt.type='radio';opt.name='q'+i;opt.value=n;label.append(opt,answer);field.append(label);
+  });
+  const mark=document.createElement('p');mark.className='mark';field.append(mark);
+  field.addEventListener('change',()=>{mark.textContent='';by('score').textContent='选择已更新，请重新核对答案。';});
+  by('exam').append(field);
+ });
+ by('score').textContent='共六题。作答只保留在当前页面。';
+}
+by('grade').addEventListener('click',()=>{
+ let count=0,missing=0;
+ Array.from(by('exam').children).forEach((field,i)=>{
+  const item=questions[i],chosen=field.querySelector(':checked'),mark=field.querySelector('.mark');
+  const ok=chosen&&Number(chosen.value)===item[2];
+  if(ok)count++;
+  if(!chosen)missing++;
+  mark.className='mark '+(ok?'good':'retry');
+  mark.textContent=chosen?(ok?'答对了。':'再想一想。')+item[3]:'请先独立作答。';
+ });
+ by('score').textContent='答对 '+count+' / 6，未答 '+missing+' 题。'+(count===6?'接下来关掉页面，画一次从审批到查证的调用图。':'回看每道题的证据，再答一次。');
+});
+by('again').addEventListener('click',reset);reset();
+</script></body></html>

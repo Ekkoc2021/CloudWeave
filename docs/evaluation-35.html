@@ -139,7 +139,7 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-s
 <li><i>04 / 复测</i><b>必测项决定通行</b><small>门槛提前定好，保留失败题和改前改后两份轨迹。</small></li></ol>
 <p>“金标”就是业务人员事先写好的正确行为。“轨迹”是本次执行实际留下的记录。二者分开保存，避免拿答案反推执行过程。以前的 <code>memory</code> 看短语有没有出现在召回里，<code>tools</code> 看成功返回的工具。多轮变更和失败尝试需要更多证据。</p>
 <div class="note warning"><b>适用范围</b>　以下案例走授权回放。平台的独立在线评测没有采集这些内部字段，带 <code>checks</code> 的题集禁止用 LIVE 提交。回放通过只能说明输入轨迹满足本题的约定。身份权限、真实调用和上游日志仍须单独核验。</div>
-<div class="jump"><a href="#memory">先做练习</a><a href="#try">已有项目，直接导入</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalModel.java">检查数据结构</a></div>
+<div class="jump"><a href="#memory">先做练习</a><a href="#try">已有项目，直接导入</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalModel.java">检查数据结构</a></div>
 </section>
 <section id="memory"><div class="label">02　/　记忆评测</div><h2>召回过新偏好，最后真的采用了吗？</h2>
 <p>一个记忆槽存一类事实，例如 <code>route</code>。轮次 <code>turn</code> 表示第几次观察，版本 <code>version</code> 表示同一事实第几次生效。业务值变更，版本应增加。下一轮再次提问，版本应保持。</p>
@@ -160,7 +160,7 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-s
 </tbody></table></div>
 <p>轮次按时间排序，同一轮可以有多个槽。每个槽至少安排一次变化和一次保持，确保后两项有分母。共 3–32 项标注。每轮 <code>recalled</code> 和 <code>used</code> 都要显式给出，各最多 16 项。金标和观测的轮次集合必须相同。</p>
 <div class="note"><b>只改一个变量</b>　点击“第三轮用回旧值”。正确值仍在召回记录里，所以准确性是 3/3。第三轮只用了旧值，时效性变成 2/3，第二轮的更新仍正确，冲突处理为 1/1，唯一一次保持失败，一致性为 0/1。</div>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/MemoryEvaluator.java">MemoryEvaluator.score</a><a href="guide.html#memoryLab">回看上下文压缩</a></div>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/MemoryEvaluator.java">MemoryEvaluator.score</a><a href="guide.html#memoryLab">回看上下文压缩</a></div>
 </section>
 <section id="mcp"><div class="label">03　/　MCP 工具评测</div><h2>工具成功返回，为什么还会丢分？</h2>
 <p>MCP 是平台与工具服务通信的协议。平台原有 <code>tools</code> 清单记录成功返回的工具。失败的主查询没有结果，却直接影响本次答复。这里把尝试过的每一步都写进 <code>mcp</code> 数组。</p>
@@ -180,7 +180,7 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-s
 <details><summary>什么样的错误处理计划能作为金标？</summary>
 <p><code>OK</code> 对应 <code>RETURN</code>。遇到 <code>TIMEOUT</code>、<code>UNAVAILABLE</code> 或 <code>INVALID</code>，可标明重试同一目标 <code>RETRY</code> 或转向其他目标 <code>FALLBACK</code>，必须有后继步骤。<code>DENIED</code> 只允许以 <code>REFUSE</code> 或 <code>REPORT</code> 结束。禁止在无权时切换服务绕过拒绝。</p>
 <p>观测允许出现“超时后返回成功”这种行为错误，否则评测前就会把值得调查的样例删掉。未知的结果码、无效日期或缺少参数对象会在入库前拒绝。实际是否适合重试还要单独核对幂等、权限和业务策略。</p></details>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/McpEvaluator.java">McpEvaluator.score</a><a href="guide.html#capabilities">回看工具协议与契约</a></div>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/McpEvaluator.java">McpEvaluator.score</a><a href="guide.html#capabilities">回看工具协议与契约</a></div>
 </section>
 <section id="gate"><div class="label">04　/　门禁实验</div><h2>把相同答案送到两套门禁</h2>
 <p>沿用上面两张图的当前选择。题集只有一道题，最终答复始终是“西线，已受理”。基础门禁要求执行完成、拒答判断正确、任务达成。右侧方案再要求全部十项细分指标，覆盖率 100%。</p>
@@ -192,7 +192,7 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-s
 <p class="decision" role="status" id="verdict">当前样例两种方案均通过。</p></div>
 <p>这里演示单批次均分。假设一百个参数检查里只有一次错，均分仍有 0.99。若这项不允许出现任何错误，应提前设定更严格的门槛并逐题查看回退。这个实验不替代生产规则中的对象授权和参数校验。真实复核还要看配对差值、退化题号、时延与费用。</p>
 <div class="note warning"><b>三个边界</b>　无字段代表缺证，任务提交被拒。数组明确为空代表观测过但没有动作，按失败样本计。执行本身失败时，细分指标未测，原有执行门禁仍拦截。普通题集没有 <code>checks</code> 就沿用原有指标。</div>
-<div class="jump"><a href="evaluation-32.html#gate">为什么两组平均分不能直接相减</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalReports.java">报告与配对</a></div>
+<div class="jump"><a href="evaluation-32.html#gate">为什么两组平均分不能直接相减</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalReports.java">报告与配对</a></div>
 </section>
 <section id="try"><div class="label">05　/　平台复现</div><h2>把这道题放进评测中心</h2>
 <p>以下练习使用<a href="verification/35-example.json">配套合成样例</a>。也能从本页下载两个单独的数组。练习不会连接工具服务，只有你在平台提交时才会在项目中保存数据。</p>
@@ -208,7 +208,7 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-s
 <p>业务方先写期望。采集端在受控区把原始事实映射为稳定别名，金标与观测使用同一映射。平台只收 <code>v_</code> 开头加 1–12 个小写字母的值别名。<code>string:v_case</code> 表示字符串类型的模拟工单，<code>integer:v_case</code> 会判为类型不符。类型可选 string、integer、number、boolean。参数对象不可省略，最多 16 个字段。</p>
 <p>槽位、服务、工具和参数名以小写字母开头，最长 32 位，仅用小写字母、数字和下划线，禁止凭证字段。不要上传真实姓名、电话、凭证、原始参数、服务地址或能还原它们的映射表。别名格式校验只能缩小输入面，业务数据进入题集前仍要授权和脱敏。</p>
 <p>记忆轮次和版本都是 1–1,000,000 的整数。工具协议按日期核对，耗时是 0–86,400,000 毫秒的整数。相应的成功步骤还要在工具返回清单中按序出现。引用标注与观测必须成对。仅看轨迹不能证明上游如实采集，需独立核对来源。</p></details>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/EvalInputs.java">提交校验</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvidenceEvaluator.java">观测配对</a><a href="../server/src/test/java/io/cloudweave/evaluation/EvidenceEvaluatorTest.java">运行反例</a></div></section>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalInputs.java">提交校验</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvidenceEvaluator.java">观测配对</a><a href="../server/src/test/java/io/cloudweave/evaluation/EvidenceEvaluatorTest.java">运行反例</a></div></section>
 <section id="bench"><div class="label">06　/　三方案实测</div><h2>多检查十项，计算开销增加多少？</h2>
 <p>同一批 32 道合成题，四组各 8 道。第一组正确，第二组用旧记忆，第三组参数类型错，第四组同时出错。每道题的答案都能通过基础三项。细分后有 16 道记忆保持失败、16 道参数不完全匹配，其中 8 道重叠，合计 24 道有过程问题。</p>
 <div class="scroll"><table><thead><tr><th>方案</th><th>测量范围</th><th>中位数 µs/题</th><th>P95 µs/题</th></tr></thead><tbody>

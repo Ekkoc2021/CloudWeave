@@ -17,7 +17,7 @@ aside{border-left:4px solid #077866;background:#effaf8;border-radius:0 12px 12px
 <header><div class="label">CLOUDWEAVE　/　112 — 119　·　验收与面试实训</div>
 <h1>从一张专线工单，看懂七个服务如何协作</h1>
 <p>值班工程师要发布一个助手。坐席问“故障能否今天修好”，助手先查通报制度，再申请查单，必要时发起派单。沿着这条路径，看清谁能读数据、谁能做决定，以及失败后如何证明没有重复执行。</p>
-<div class="stat"><div><b>156 → 0</b>原共享实现清单的剩余项</div><div><b>167 → 0</b>非归属域的业务表授权</div><div><b>10 → 0</b>直接引用外域表的服务文件</div><div><b>69 / 69</b>越域查表和跨库连接被拒绝</div></div>
+<p><a href="../architecture-lab.html" style="color:inherit">第一次接触？先读业务、服务分工和技术选型 ↗</a></p><div class="stat"><div><b>156 → 0</b>原共享实现清单的剩余项</div><div><b>167 → 0</b>非归属域的业务表授权</div><div><b>10 → 0</b>直接引用外域表的服务文件</div><div><b>69 / 69</b>越域查表和跨库连接被拒绝</div></div>
 <nav><a href="#map">业务路线</a><a href="#learn">阶段手册</a><a href="#ledger">逐项核销</a><a href="#checks">实际证据</a><a href="#bugs">故障排查</a><a href="#interview">面试追问</a></nav>
 </header>
 <section id="map"><h2>01　先分清四个动作</h2>
@@ -143,7 +143,7 @@ mvn -B -f server/pom.xml test</pre>
 <details><summary>追问四　怎样向面试官说明证据的边界？</summary><p>给出合成场景、代码版本、重现命令、成功与失败观察值。出示 69 次数据库拒绝，再说未覆盖的动态拼接、在线迁移、跨机故障恢复和真实流量容量。不要把脚本执行时间解读为吞吐或延迟分位数。</p></details>
 <aside class="notice"><b>交付边界</b>　保留共享 DTO、结构校验、权限值对象和通用 TCC 存储原语。<code>Actor.canCall</code> 仍按已解析的权限判断对象范围，<code>AgentSpec.check</code> 仍校验参数。跨域调用要管理契约兼容性。本次内部风控 RPC 发生变化，应一起升级调用方和提供方。没有验证新旧内部协议混部。合成验证没有覆盖真实业务上线、容灾、容量和 P2。</aside></section>
 <footer>CloudWeave · 技术实训　<a href="microservice-roadmap.html">迁移路线</a>　<a href="111-independent.html">专线工单实操</a>　<a href="#home">回到顶部</a></footer>
-</main>
+<p>学完七域分工，继续读<a href="120-131.html">多 API Key、并发和故障演练</a>。想先自测，试试<a href="../architecture-lab.html#defend">两分钟架构答辩</a>。</p></main>
 <script>
 'use strict';
 const ledgerData = {"shared":[["cloudweave-common/execution-plans/src/main/java/io/cloudweave/context/ArchiveRecall.java","runtime","runtime","services/runtime/src/business/java/io/cloudweave/context/ArchiveRecall.java"],

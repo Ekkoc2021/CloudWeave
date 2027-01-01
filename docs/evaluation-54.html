@@ -37,7 +37,7 @@ button,input,select{border:1px solid #aec6ca;border-radius:9px;background:white;
 <div class="rule"><strong>状态练习</strong><br>OPEN → REGRESSION → FAILED → VERIFIED → REWORK → VERIFIED → CLOSED<br>已读只改变站内未读状态。发起人无权审批自己的处置。<a href="evaluation-alerts.html">动手推演一次</a></div>
 <details><summary>为什么后台只用一笔短事务？</summary><p>AlertScanner 每轮挑一条到期规则，核对授权后取一个可比批次。两个实例使用 FOR UPDATE SKIP LOCKED 跳过对方正在处理的行，唯一约束处理重复。事务内不调用模型。代价是规则多时会积压，不能把 2 秒调度间隔写成 2 秒送达承诺。授权失效或重试耗尽时应处理阻断状态。</p></details>
 <details><summary>怎么控制历史表增长？</summary><p>先决定哪些数据能丢。StudyArchive 默认关闭。启用后，超过 90 天的专项报告默认每轮取 200 条，在一条 SQL 中删除旧详情并把总数与通过数按 UTC 月累计。月汇总默认再保留 24 个月。调用身份分开统计。查询最多返回 240 行。月报无法恢复详情。原始问答、发布证据和审计需要另外的留存政策。</p></details>
-<p><a href="evaluation-alerts.openapi.json">接口契约</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/AlertCases.java">复核实现</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/StudyArchive.java">归档事务</a></p></section>
+<p><a href="evaluation-alerts.openapi.json">接口契约</a> · <a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/AlertCases.java">复核实现</a> · <a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/StudyArchive.java">归档事务</a></p></section>
 <section id="launch"><small>03　/　隔离网内模拟上线</small><h2>候选在两台应用实例上看到的是同一份配置吗？</h2>
 <div class="tape"><h3>部署相同构建</h3><p>一台 4 核小主机，两个 Java 容器各 1 核、656 MiB，PostgreSQL 容器 1.4 核、640 MiB，两个模拟服务各 0.3 核、96 MiB。内网隔离，应用只读文件系统。首实例迁移到 V30，再起第二实例。容器上限合计 4.0 核、2144 MiB。它不包括系统与其他容器，也不是独占预留。</p>
 <h3>让同一个账号命中候选</h3><p>用相同助手、专用工单和已授权的 biz_joint 查询做一次 LIVE 基线。生成新提示词草稿，保持契约不变。合成账号分桶为 77，试验配置 78%，两次候选任务均完成。两版 LIVE 的工具路径都为 search_tools → biz_joint。尝试创建定时计划时平台返回 400，查单助手仍被挡在自动准入之外。 这是确定性分桶验证，不能据此声称测到了真实灰度人群。</p>

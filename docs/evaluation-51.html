@@ -100,7 +100,7 @@ mvn -o -f server/pom.xml "-Dtest=MemoryLifecycleModuleTest,MemoryLifecycleBench"
 <details><summary>怎么证明“忘记”真的生效？</summary><p>检查个人槽位为空、新会话的个人取回数为零、回答为 NONE，并检查依赖已删除条目的旧回答、事件和上下文都不可再读。最后再擦除测试会话。这里只证明了这些业务读取路径上的行为，无法证明备份立即物理删除。</p></details>
 <details><summary>拿着一份通过的回放，就能证明线上没问题吗？</summary><p>回放比对只能发现观察数据和提交记录不一致。录入者能修改原始证据，服务也没有读取原始个人记录独立取证。要提高可信度，需保留受控采集日志和版本信息，使用独立标注、真实授权和更多冲突场景复测。</p></details>
 <details><summary>下一步先做什么？</summary><p>把单槽位扩展到多个相似偏好，按授权范围在采集侧产生脱敏条目标识，专门验证相关性、时间衰减和不该召回的内容。增加多用户访问、版本切换、密钥轮换、保留期到期和并发修改案例，再判断是否适合具体生产线。</p></details>
-<p><a href="../scripts/evaluation_memory_lifecycle.py">采集驱动器</a> · <a href="../scripts/evaluation_memory_lifecycle_test.py">清理与异常测试</a> · <a href="../server/src/main/java/io/cloudweave/evaluation/MemoryLifecycleModule.java">专项实现</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/MemoryLifecycleModuleTest.java">单测</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/MemoryLifecycleBench.java">基准</a> · <a href="verification/51-lab.txt">计时与审查</a></p>
+<p><a href="../scripts/evaluation_memory_lifecycle.py">采集驱动器</a> · <a href="../scripts/evaluation_memory_lifecycle_test.py">清理与异常测试</a> · <a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/MemoryLifecycleModule.java">专项实现</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/MemoryLifecycleModuleTest.java">单测</a> · <a href="../server/src/test/java/io/cloudweave/evaluation/MemoryLifecycleBench.java">基准</a> · <a href="verification/51-lab.txt">计时与审查</a></p>
 </section></main>
 <script>
 const by=id=>document.getElementById(id);

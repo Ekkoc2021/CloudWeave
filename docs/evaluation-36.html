@@ -145,7 +145,7 @@ details p{font-size:15px}
 <div class="note"><b>为什么 ANY 不能短路？</b> 任务达成率很高，却没采集到记忆轨迹。如果直接显示“满足”，读者会误以为两种能力都评过。这张诊断图对叶子采用全题实测要求。任一叶子缺测，所有依赖它的节点都显示缺测。混合题集可以先拆出有记忆标注的一组，或者只用下方趋势表查看覆盖情况。</div>
 <h3>两个节点都引用同一项，还会重复算吗？</h3>
 <p>有向无环图简称 DAG。同一输入能被多个分支复用。服务端从根沿依赖向下检查，先记录子节点，再记录使用它的节点。图里若有两条路径通向“执行”，只需记录一次它的结论。还要保存子树高度，防止短路径先访问后，另一条路径突破六层上限。</p>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/EvalDecisions.java">检查节点、缓存高度和逐步解释</a><a href="../server/src/test/java/io/cloudweave/evaluation/EvalTrendsTest.java">共享依赖与缺测反例</a></div>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalDecisions.java">检查节点、缓存高度和逐步解释</a><a href="../server/src/test/java/io/cloudweave/evaluation/EvalTrendsTest.java">共享依赖与缺测反例</a></div>
 </section>
 <section id="trend">
 <div class="label">03　/　时间与分母</div>
@@ -168,7 +168,7 @@ details p{font-size:15px}
 <details><summary>如果乙题的轨迹丢了，均分会上涨吗？</summary>
 <p>甲、乙的原分是 1 和 0.2，整批均分 0.6。新一批只有甲还有分，依旧是 1，整批实测均分变成 1。两轮能比较的只有甲，变化实际为 0。结果列出乙的题号、1/2 覆盖和配对数。若交集为空，变化值留空并提醒，不能解读为持平。</p>
 <p>有时是正确拒答后原指标不再适用。趋势提醒保留这类分母变化。再点开<a href="evaluation-32.html#gate">原配对门禁</a>核对不适用条件，区分修正后的正常缺测和取证失败。</p></details>
-<div class="jump"><a href="../server/src/main/java/io/cloudweave/evaluation/EvalTrends.java">按题号配对与累计告警</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalRecords.java">相同采集来源判断</a></div>
+<div class="jump"><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalTrends.java">按题号配对与累计告警</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalRecords.java">相同采集来源判断</a></div>
 </section>
 <section id="practice">
 <div class="label">04　/　动手验证</div>
@@ -200,7 +200,7 @@ details p{font-size:15px}
 <tr><td>比较</td><td>按完成时间排序，相同时间再按任务标识排序。逐项对齐题号并单列退化和缺测题。批次费用未知时显示未知。</td><td>提交顺序与完成顺序可能不同。缺失的费用不能当成零成本。</td></tr>
 </tbody></table></div>
 <p class="note"><code>POST /admin/evaluations/insights</code> 只收任务标识列表、图和趋势设置。服务端读取已有记录，响应中的 <code>advisoryOnly</code> 为真。告警在本次报告内展示，没有后台定时采样、通知推送或自动发布。</p>
-<div class="jump"><a href="../web/evaluation-insights.js">独立前端模块</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvaluationApi.java">接口</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvaluationService.java">权限与报告加载</a><a href="../server/src/main/java/io/cloudweave/evaluation/EvalInputs.java">指标白名单</a></div>
+<div class="jump"><a href="../web/evaluation-insights.js">独立前端模块</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvaluationApi.java">接口</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvaluationService.java">权限与报告加载</a><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalInputs.java">指标白名单</a></div>
 </section>
 <section id="bench">
 <div class="label">05　/　交错微基准</div>

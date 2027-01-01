@@ -25,7 +25,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{p
 <header><small>CloudWeave　/　双人演练　/　合成业务数据</small>
 <h1>用户问几点能修好，值班助手该怎么答？</h1>
 <p>09:00 受理，09:08 两端测光。首报要求在 15 分钟内。可靠的答复是“最迟 09:15 通报进展，目前还没有修复回执”。</p>
-<a href="http://127.0.0.1:8186/">打开本机工作台 ↗</a></header>
+<a href="http://127.0.0.1:58900/">打开本机工作台 ↗</a></header><p style="max-width:970px;margin:16px auto;padding:12px 18px;background:#fff5de;color:#5a3917;border-radius:10px">这份演练使用预设的合成账号、工单和工具。新装七服务没有这些业务数据。先按<a href="architecture-lab.html#config">五步实操</a>核对前提。没有演练环境时可做<a href="trace-lab.html">离线查单</a>。</p>
 <section><h2>01　把两个身份分开</h2>
 <p>本页保留原令牌用法。账号密码登录和分权请看<a href="telecom-identity.html">专线坐席、独立审批和超级管理员实训</a>。</p>
 <p>在已配置的 Windows 主机双击 <code>%LOCALAPPDATA%\CloudWeave\preview\Open-Lab.cmd</code>，打开两个独立的 Chrome 窗口。若服务已关闭，冷启动会要求输入演练主机的 SSH 密码。Docker 上保留原有预览库。</p>
@@ -74,7 +74,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{p
 <li>三次点击执行前新增查单均为 0，执行后各新增 1 次。核验匹配工单号、故障关键词、回执、首条来源可打开和 390 px 页面宽度。修复了小屏输入框覆盖回答的问题。</li>
 <li>申请人待审列表不包含自己的单。自审返回 403，另一身份拒绝后原请求返回 409，错误码 <code>TOOL_APPROVAL_REJECTED</code>。拒绝路径未新增工具调用。</li></ul></section>
 <section id="replay"><h2>05　复现与排障</h2>
-<details><summary>入口打不开或找不到待审单</summary><p>检查本机 8186 就绪状态、18293 的 /health 与 Docker 预览库隧道。查看用户预览目录的 serve.err 和 app.log。两种身份可分别通过 Copy-Login.ps1 和 Copy-Reviewer.ps1 复制令牌，在两个新窗口登录。审批令牌初始有效期为 30 天，过期须由所有者重新签发并更新本机加密文件。</p><p>确认审批人是 line-reviewer，工单号在三项授权内，点击页面中的“刷新”。浏览器整页刷新会清掉当前登录和未执行的原始请求。更改消息、工单、版本或策略后要重新申请。</p></details>
+<details><summary>入口打不开或找不到待审单</summary><p>七服务先检查 58900、所在项目和工具后端是否已配置。下列账号脚本仅适用于已准备旧版专线预览的环境。两种身份可分别通过 Copy-Login.ps1 和 Copy-Reviewer.ps1 复制令牌，在两个新窗口登录。审批令牌初始有效期为 30 天，过期须由所有者重新签发并更新本机加密文件。</p><p>确认审批人是 line-reviewer，工单号在三项授权内，点击页面中的“刷新”。浏览器整页刷新会清掉当前登录和未执行的原始请求。更改消息、工单、版本或策略后要重新申请。</p></details>
 <details><summary>如何在新建的独立实验环境复跑？</summary>
 <p>仅用于独立预览。配置 line-a 项目和本机模型别名 chat、embed。启动回环 MCP 时向进程注入一次性 <code>CW_LAB_MCP</code>，服务端在 <code>cw.mcp.servers</code> 绑定别名 telco、端点 http://127.0.0.1:18293/mcp、同一 bearer 和允许工具 lookup_ticket。禁止把密钥放入前端或 Git。</p>
 <pre>python scripts/test_telecom_ticket_mcp.py

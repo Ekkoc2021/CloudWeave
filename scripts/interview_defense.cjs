@@ -62,7 +62,7 @@ function evidence(){
     for(const name of c.sources)load(name);
     for(const path of c.java){
       const [type,method]=path.split('.');
-      const body=fs.readFileSync(resolve(root,'server/src/main/java/io/cloudweave',type+'.java'),'utf8');
+      const body=require('./lesson_source.cjs')(type+'.java');
       assert.match(body,new RegExp('\\b'+method+'\\s*\\('));
     }
     assert.ok(fs.readFileSync(resolve(root,'docs/telecom-cases.html'),'utf8').includes('id="'+c.page+'"'));

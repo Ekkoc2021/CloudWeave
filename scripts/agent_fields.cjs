@@ -6,7 +6,7 @@ const path = require('node:path');
 // Read the record header, not its overloaded constructors. Annotation arguments
 // and generic type arguments can contain commas, including across line breaks.
 module.exports = function agentFields() {
-  const file = path.resolve(__dirname,'../server/src/main/java/io/cloudweave/catalog/AgentSpec.java');
+  const file = path.resolve(__dirname,'../contracts/business-types/src/main/java/io/cloudweave/catalog/AgentSpec.java');
   const source = fs.readFileSync(file,'utf8');
   const start = /public\s+record\s+AgentSpec\s*\(/.exec(source);
   if (!start) throw Error('AgentSpec record not found');

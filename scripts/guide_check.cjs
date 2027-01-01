@@ -117,8 +117,7 @@ async function checkReadingPath(page) {
   await page.click('#qClose');
   await page.click('#oralExam + p + details summary');
 
-  const code = name => require('node:fs').readFileSync(resolve(__dirname,
-    '../server/src/main/java/io/cloudweave/'+name+'.java'),'utf8');
+  const code = name => require('./lesson_source.cjs')(name+'.java');
   assert.ok(code('runtime/GraphRunner').includes('cw.runtime.linear-chat:true'));
   assert.ok(code('runtime/Worker').includes('cw.worker-wake:true'));
   assert.ok(code('runtime/RunApi').includes('cw.events.inline-limit:16'));
@@ -177,7 +176,7 @@ async function inspect(browser) {
   assert.equal(excerpts.length,2);
   const condensed=s=>s.replace(/\s+/g,'');
   for (const [i,path] of ['runtime/RunStore','model/ChatGateway'].entries()) {
-    const source=fs.readFileSync(resolve(__dirname,'../server/src/main/java/io/cloudweave/'+path+'.java'),'utf8');
+    const source=require('./lesson_source.cjs')(path+'.java');
     assert.ok(condensed(source).includes(condensed(excerpts[i])),path+' teaching excerpt needs review');
   }
   console.log('PASS two Java teaching excerpts match delivery sources');

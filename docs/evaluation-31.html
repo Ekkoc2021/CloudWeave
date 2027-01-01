@@ -37,7 +37,7 @@ section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px s
 <p>这是一行题目。expected 中所有短语都应出现。若无短语且要求作答，需提供 reference，此时任务按归一化后的整句相等判断。不同措辞仍可能被误判。工具列表留空表示没标注，单独填 <code>-</code> 表示明确不该调用。在线来源按知识库与文档标识填写。</p>
 <div class="note">轨迹按题号配对，顺序可以调换。离线回放允许使用自己准备的合成答案、来源和工具记录，不能自报平台运行号。记忆和技能的 null 表示未采集，空列表表示观察过但没有命中。</div>
 <h3>从一个字段走进代码</h3>
-<p><a href="../server/src/main/java/io/cloudweave/evaluation/EvalModel.java">EvalModel</a> 定义题目、轨迹、指标和门槛。<a href="../server/src/main/java/io/cloudweave/evaluation/EvalInputs.java">EvalInputs</a> 拦截重复题号与互相矛盾的标签。<a href="../server/src/main/java/io/cloudweave/evaluation/EvalEngine.java">EvalEngine</a> 依次调用评分器，每个指标带键、得分和原因。新增自定义指标时实现 <a href="../server/src/main/java/io/cloudweave/evaluation/Evaluator.java">Evaluator</a>，注册到引擎，补门槛白名单、页面说明与正反测试。题集不能指定要加载的 Java 类。</p>
+<p><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalModel.java">EvalModel</a> 定义题目、轨迹、指标和门槛。<a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalInputs.java">EvalInputs</a> 拦截重复题号与互相矛盾的标签。<a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/EvalEngine.java">EvalEngine</a> 依次调用评分器，每个指标带键、得分和原因。新增自定义指标时实现 <a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/Evaluator.java">Evaluator</a>，注册到引擎，补门槛白名单、页面说明与正反测试。题集不能指定要加载的 Java 类。</p>
 </section>
 <section><small>04　/　裁判与校准</small><h2>“答得不错”如何变成可复查的分数？</h2>
 <p>准确的代号、是否触发工具适合规则检查。两个同义改写能否表达同一承诺需要语义判断。可以请另一个模型按固定尺度评分，给出简短理由，最后由业务人员抽检。</p>
@@ -46,7 +46,7 @@ section{background:white;padding:clamp(18px,4vw,40px);margin:20px 0;border:1px s
 <h3>G-Eval 的概率归一化是什么？</h3>
 <p>换一个只输出数字的实验。供应方返回首个分数位置的候选概率，3 分占 0.2，5 分占 0.6，余下 0.2 不在已知分数候选中。先除以有效质量 0.8，再求加权平均。拖动滑块，把已有的 0.8 在两档之间重新分配。</p>
 <label>5 分的原始概率　<input type="range" min="0" max="80" step="1" value="60" id="prob"></label><output id="weighted"></output>
-<p><a href="../server/src/main/java/io/cloudweave/evaluation/GradeMath.java">GradeMath</a> 接受真实供应方格式的 logprobs，计算时先减掉最大对数概率以避免下溢。缺少候选概率时返回单分并标明原因。这里只是条件期望，候选集截断可能引入偏差。默认在线裁判采用严格 JSON 单分。<a href="evaluation-start.html#rubric">分项裁判</a>一次返回综合和四个维度的离散分，两种协议均不假定模型提供概率。</p>
+<p><a href="../services/evaluation/src/business/java/io/cloudweave/evaluation/GradeMath.java">GradeMath</a> 接受真实供应方格式的 logprobs，计算时先减掉最大对数概率以避免下溢。缺少候选概率时返回单分并标明原因。这里只是条件期望，候选集截断可能引入偏差。默认在线裁判采用严格 JSON 单分。<a href="evaluation-start.html#rubric">分项裁判</a>一次返回综合和四个维度的离散分，两种协议均不假定模型提供概率。</p>
 <details><summary>评分稳定就代表正确吗？</summary><p>同样偏向长答案的裁判可以每次都打出相近的错分。把业务盲标题留作校准集，先在不展示版本名称的条件下独立判分。分开统计误放、误杀与不同问法误差。比较成对答案时交换左右顺序，复核不一致的题。这里没有真实业务盲标结论。</p></details></section>
 <section id="oral"><small>05　/　验收与面试</small><h2>合上页面，讲出这条证据链</h2>
 <pre>mvn -f server/pom.xml "-Dtest=EvalInputsTest,EvalEngineTest,GradeMathTest" test</pre>

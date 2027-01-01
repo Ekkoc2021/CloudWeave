@@ -22,10 +22,10 @@ const checkLink = href => {
   }
 };
 function sources(){
-  const links=Array.from(read('trace-lab.html').matchAll(/([a-z]+\/[A-Za-z0-9]+\.java) → (\w+)/g));
+  const links=Array.from(read('trace-lab.html').matchAll(/([\w/-]+\/java\/io\/cloudweave\/([a-z]+\/[A-Za-z0-9]+\.java)) → (\w+)/g));
   assert.ok(links.length>=14);
-  for(const [,file,method] of links){
-    const source=readFileSync(resolve(root,'server/src/main/java/io/cloudweave',file),'utf8');
+  for(const [,displayed,file,method] of links){
+    const source=require('./lesson_source.cjs')(file,displayed);
     assert.match(source,new RegExp('\\b'+method+'\\s*\\('),file+' '+method);
   }
   assert.equal(lessons.length,45);
@@ -34,7 +34,7 @@ function sources(){
     checkLink(l.href);
     assert.match(l.source,/^[a-z]+\/[A-Za-z0-9]+\.java$/);
     assert.match(l.symbol,/^\w+$/);
-    const source=readFileSync(resolve(root,'server/src/main/java/io/cloudweave',l.source),'utf8');
+    const source=require('./lesson_source.cjs')(l.source,l.module+l.source);
     // Restrict to the declared owner so another class in this file cannot mask a stale link.
     const owner=l.owner||l.source.split('/')[1].slice(0,-5);
     const type=owner.split('.').at(-1), indent=owner.includes('.')?'    ':'';
@@ -109,6 +109,10 @@ async function checkDestinations(browser){
       if(day===21)assert.match(await portal.innerText('#symbol'),/TicketOutbox\.resolve/);
       const href=await portal.locator('#link').getAttribute('href');
       assert.equal(href,l.href);
+      const arch=await portal.locator('#archStep').getAttribute('href');
+      checkLink(arch);
+      assert.match(arch,/^architecture-lab\.html#/);
+      assert.equal(await portal.innerText('#path'),l.module+l.source);
       await open(href);
       if(day>=31 && day<=39){
         const card='case'+scenarios[day-31];
