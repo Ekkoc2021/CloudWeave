@@ -16,8 +16,10 @@ class LocalAudit {
         case "cw_split87" -> "cw_split87";
         case "cw_accept87" -> "cw_accept87";
         case "cw_schema_105final" -> "cw_schema_105final";
+        case "cw_schema_118a" -> "cw_schema_118a";
         default -> throw new IllegalArgumentException("Unknown local rehearsal database");
     };
+    private static final boolean ISOLATED = BUSINESS.equals("cw_schema_118a");
     private static final String HOST = "jdbc:postgresql://127.0.0.1:58487/";
     private static final Set<String> TERMINAL = Set.of("failed", "completed", "cancelled");
     private final Path secrets;
@@ -31,7 +33,18 @@ class LocalAudit {
         var audit = new LocalAudit(Path.of(args[0]));
         String project = args.length < 3 ? null : args[2];
         if (project != null && (project.isBlank() || project.length() > 64)) throw usage();
+        if (ISOLATED && (!"isolated".equals(System.getenv("CW_SOAK"))
+                || !"58487".equals(System.getenv("CW_DB_PORT"))
+                || !"line-a".equals(project)))
+            throw new IllegalArgumentException("Only the synthetic stage 118 project is supported");
         switch (args[1]) {
+            case "check" -> {
+                if (!ISOLATED || args.length != 3) throw usage();
+                try (var runtime = audit.ledger(true, true); var model = audit.ledger(false, true)) {
+                    audit.runs(project);
+                }
+                System.out.println("PASS isolated Online and reservation identities");
+            }
             case "report" -> {
                 if (args.length > 3) throw usage();
                 audit.report(project);
@@ -64,8 +77,11 @@ class LocalAudit {
             connection.setReadOnly(readOnly);
             connection.setAutoCommit(false);
             try (var query = connection.createStatement();
-                 var row = query.executeQuery("select domain from cw_reservation_owner")) {
-                if (!row.next() || !row.getString(1).equals(runtime ? "runtime" : "model")) {
+                 var row = query.executeQuery(
+                         "select domain,current_database(),current_user,session_user from cw_reservation_owner")) {
+                if (!row.next() || !row.getString(1).equals(runtime ? "runtime" : "model")
+                        || !db.equals(row.getString(2)) || !db.equals(row.getString(3))
+                        || !db.equals(row.getString(4))) {
                     throw new IllegalStateException("Wrong reservation owner");
                 }
             }
@@ -116,15 +132,29 @@ class LocalAudit {
     }
 
     private Map<Run, String> runs(String project) throws SQLException {
-        String user = System.getenv("CW_DB_USER");
-        if (!Set.of(BUSINESS + "_runtime", "cw_probe").contains(user == null ? "" : user)) {
-            throw new IllegalArgumentException("Set CW_DB_USER and CW_DB_PASSWORD for the rehearsal runtime");
-        }
+        String name = BUSINESS + (ISOLATED ? "_online" : "");
+        String user = System.getenv().getOrDefault("CW_DB_USER", "");
+        if (!user.equals(name + "_runtime") && (ISOLATED || !user.equals("cw_probe")))
+            throw new IllegalArgumentException("Expected a scoped rehearsal Runtime login");
         var result = new HashMap<Run, String>();
-        try (var db = DriverManager.getConnection(HOST + BUSINESS, user, System.getenv("CW_DB_PASSWORD"))) {
+        try (var db = DriverManager.getConnection(HOST + name, user, System.getenv("CW_DB_PASSWORD"))) {
             db.setReadOnly(true);
             db.setAutoCommit(false);
-            try (var query = db.prepareStatement("select project,id,status from cw_run" + filter(project))) {
+            if (ISOLATED) {
+                try (var query = db.createStatement();
+                     var row = query.executeQuery("""
+                             select current_database(),current_user,session_user,active,source_db
+                             from online.cw_online_owner
+                             """)) {
+                    if (!row.next() || !name.equals(row.getString(1)) || !user.equals(row.getString(2))
+                            || !user.equals(row.getString(3)) || !row.getBoolean(4)
+                            || !BUSINESS.equals(row.getString(5))) {
+                        throw new IllegalStateException("Unexpected Online runtime owner or activation");
+                    }
+                }
+            }
+            String table = ISOLATED ? "runtime.cw_run" : "cw_run";
+            try (var query = db.prepareStatement("select project,id,status from " + table + filter(project))) {
                 if (project != null) query.setString(1, project);
                 try (var rows = query.executeQuery()) {
                     while (rows.next()) {
@@ -176,6 +206,16 @@ class LocalAudit {
         if (key.xid().isBlank() || slot == null || budget == null || slot.branch() == budget.branch()
                 || !slot.state().equals(expected) || !budget.state().equals(expected)) {
             throw new IllegalStateException("Reservation branches do not agree");
+        }
+        if (ISOLATED) {
+            String actual = runs(project).get(run);
+            boolean released = expected.equals("RELEASED");
+            if (!(released ? "completed" : "failed").equals(actual)
+                    || slot.tokens() <= 0 || slot.units() != 1
+                    || (released && (slot.tokens() != budget.tokens() || budget.tokens() != budget.units()))
+                    || (!released && (budget.tokens() != 0 || budget.units() != 0))) {
+                throw new IllegalStateException("Unexpected Online status or TCC slot/token quantities");
+            }
         }
         System.out.println("PASS paired branches " + expected + " for " + number);
     }

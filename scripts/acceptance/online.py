@@ -7,16 +7,21 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import api_delivery_check as api
+from paired_observer import ISOLATED, observer_env
 
 
 def audit(run, phase):
     subprocess.run(["java", "-cp", os.environ["CW_PG_DRIVER"], str(HERE / "ArchiveAudit.java"),
-                    run["runId"], phase], check=True, timeout=115)
+                    run["runId"], phase], check=True, timeout=115, env=observer_env(ledger=False))
 
 
 def main():
-    if not __debug__ or api.BASE != "http://127.0.0.1:58900" or os.getenv("CW_REHEARSAL_DB") != "cw_schema_105final":
-        raise SystemExit("Expected isolated 111 gateway and database")
+    if not __debug__ or api.BASE != "http://127.0.0.1:58900" or os.getenv("CW_REHEARSAL_DB") not in ("cw_schema_105final", ISOLATED):
+        raise SystemExit("Expected isolated 111 or 118 gateway and database")
+    if os.getenv("CW_REHEARSAL_DB") == ISOLATED:
+        subprocess.run(["java", "-cp", os.environ["CW_PG_DRIVER"], str(HERE / "ArchiveAudit.java"),
+                        "check"], check=True, timeout=25, env=observer_env(ledger=False))
+        assert api.call("/v1/me")["project"] == "line-a"
     config = dict(name="合成回放", kind="CHAT", model="fixture64", provider="local64",
                   maxTokens=512, tools=True, streaming=True, thinking=True)
     api.call("/admin/models/stream-" + api.TAG,

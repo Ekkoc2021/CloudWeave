@@ -1,5 +1,33 @@
 # 在独立环境复验 CloudWeave
 
+## 第 119 阶段的双库和双账本验收
+
+只在本机七服务与合成网关就绪后运行，要求 Java 21、Nginx 58900、PostgreSQL 58487、Seata TC 和两个本地模型夹具。控制库为 `cw_schema_118a`，运行库为 `cw_schema_118a_online`。将两个 line-a、line-b 合成令牌分别注入 `CW_ADMIN_TOKEN` 和 `CW_SECOND_TOKEN`，不要向脚本传真实业务密钥。
+
+先将 `$home119` 指向仓库外的私有演练目录。其下 `pair` 存放 isolated/run.py 生成的 roles.json 与 online.json，`ledger` 存放 PrepareReservation.java 使用 domains118 生成的两份口令文件。Runtime 的主连接和热数据连接使用同一受限身份。启动器和审计脚本都检查这个约束。
+
+~~~powershell
+$env:CW_SOAK = 'isolated'
+$env:CW_FUNCTIONAL_ONLY = '1'
+$env:CW_TEST_URL = 'http://127.0.0.1:58900'
+$env:CW_REHEARSAL_DB = 'cw_schema_118a'
+$env:CW_DB_PORT = '58487'
+$env:CW_ROLE_HOME = Join-Path $home119 'pair'
+$env:CW_LEDGER_HOME = Join-Path $home119 'ledger'
+$env:CW_PG_DRIVER = Join-Path $HOME '.m2/repository/org/postgresql/postgresql/42.7.11/postgresql-42.7.11.jar'
+python -B scripts/acceptance/test_paired_observer.py
+if ($LASTEXITCODE) { throw 'Observer configuration tests failed' }
+python -B scripts/acceptance/online.py
+if ($LASTEXITCODE) { throw 'Online acceptance failed' }
+python -B scripts/acceptance/reservation.py
+if ($LASTEXITCODE) { throw 'Reservation acceptance failed' }
+~~~
+
+1. 观察脚本使用临时合成凭据做离线检查，不连接数据库。正式联调时脚本只向各观察进程传入核验所需的凭据，无需设置全局数据库密码。
+2. 归档验收需要 local64 的 fixture64。先发布合成助手，核对控制库版本和 Online 快照的内容指纹。归档后的回答增量至少两段，指针和正文序号逐个相同，原用户可回放，其他用户应收到 404。删除后，事件指针、正文和待清理任务均应归零。
+3. 额度验收需要 lab 的 ok。请串行执行，期间暂停其他 line-a 演练。先正常调用，再把合成模型账本的项目容量临时设为零，验证请求失败且没有回答。脚本按本次变更编号恢复额度，意外中断时上限覆盖最多持续五分钟。最后再次正常调用。
+4. 查看三个运行号，预期两边账本依次为 RELEASED、CANCELLED、RELEASED。每次运行只能对应一个全局事务，两边的分支号必须不同。被拒请求在 Runtime 留下已取消的槽位记录，Model 留下零消耗的取消记录。最终核对 active、pending、缺失、差异和终态残留均为零。仅看到接口返回拒绝，尚不足以证明分布式事务已正确回滚。
+
 ## 第 111 阶段的复核顺序
 
 [实操和验收地图](../../docs/architecture/111-verification.html) · [技术边界](../../docs/architecture/100-boundaries.html) · [脱敏证据](../../docs/verification/111/)

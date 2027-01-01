@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudWeave 118 · 一张专线工单经过哪些库</title>
+<style>
+:root{--ink:#132c44;--muted:#486076;--back:#f0f5f8;--line:#dae5e9;--teal:#007462;--aqua:#64e0c5;--blue:#235dbc}
+*{box-sizing:border-box}body{margin:0;background:var(--back);color:var(--ink);font:16px/1.8 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:20px 18px 64px}
+header,section,footer{border:1px solid var(--line);border-radius:20px;padding:clamp(17px,3vw,36px);margin:0 0 18px;background:white}
+header{color:#fff;background:radial-gradient(ellipse at 90% 0,#1e5a6d,#0d2842 75%);border:0}
+h1,h2,h3,p{margin:0 0 .65em}h1{font-size:clamp(26px,4vw,43px);line-height:1.27;letter-spacing:-.04em}h2{line-height:1.45}h3{font-size:17px}header p{color:#d4ecf5;max-width:820px}
+small,.kicker{font-size:13px;letter-spacing:.07em;font-weight:700;color:var(--teal)}header small{color:var(--aqua)}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+nav,.options{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 16px}nav a,button,select,input{font:inherit;font-size:14px;padding:7px 12px;border:1px solid #bfd1da;border-radius:10px;background:#fff;color:var(--ink)}
+button{cursor:pointer}button[aria-selected=true],button:hover{background:var(--teal);color:white}input{min-width:190px;max-width:100%}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+.card{padding:16px;border-radius:13px;background:#f4f8fa}.card p,.quiet{color:var(--muted);font-size:14px;margin:0}
+.grid strong{color:var(--teal);display:block;font-size:25px;font-weight:750}figure{margin:12px 0 0;overflow:auto}svg{display:block;min-width:810px;width:100%}svg text{font-family:"Microsoft YaHei",sans-serif;fill:#f8ffff;font-size:16px}svg .s{fill:#c3e1eb;font-size:14px}
+code,pre{font:14px/1.65 Consolas,monospace}code{background:#edf3f7;border-radius:5px;padding:2px 5px;overflow-wrap:anywhere}pre{background:#102e45;color:#e3f9ff;border-radius:12px;white-space:pre;overflow:auto;padding:17px}
+.scroll{overflow:auto}table{border-collapse:collapse;font-size:14px;min-width:650px;width:100%}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px}th{background:#edf5f7;position:sticky;top:0;color:#254660}tr:hover td{background:#f5fbf9}td:first-child{font-weight:600}summary{cursor:pointer;color:#105b73;font-weight:700}details{padding:10px 0;border-bottom:1px solid var(--line)}details p{margin:.5em 0}aside{margin-top:14px;padding:13px 17px;border-left:4px solid #d18b2a;background:#fff8ea;border-radius:5px}#matrix{max-height:465px}
+.steps{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}.steps div{border-radius:12px;padding:15px;background:#edf8f5;border-top:3px solid #24a18f}.steps strong{display:block;color:var(--teal);margin-bottom:6px}a:focus-visible,button:focus-visible{outline:3px solid #3388dd}
+@media(max-width:700px){main{padding:9px}section,header,footer{border-radius:13px}.steps{grid-template-columns:1fr}svg{min-width:760px}}@media print{nav,.options{display:none}#matrix{max-height:none}section{break-inside:auto}tr,.card{break-inside:avoid}header{print-color-adjust:exact}}
+</style>
+</head><body><main>
+<header>
+<small>CLOUDWEAVE　/　118　·　存储与计费边界</small>
+<h1>一张专线工单经过哪些库？</h1>
+<p>客服请求排查线路中断，助手检索知识、调用模型，并发起派单审批。遇到计费重试、知识撤回或跨项目读取，哪个服务说了算？先看一次请求，再读 82 张表。</p>
+<figure>
+<svg viewBox="0 0 1030 385" role="img" aria-labelledby="mapTitle mapDesc">
+<title id="mapTitle">六域主库与 Online 独立数据库</title>
+<desc id="mapDesc">控制面服务只写本域表。Runtime 所有主表在 Online。Model 与 Knowledge 分别用专用账号访问熔断和知识计量。服务间用 Dubbo，不在两个库之间连表。</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#75e5cd"/></marker></defs>
+<g stroke-width="1.5" fill="#143753" stroke="#639ab3"><rect x="2" y="5" width="386" height="370" rx="18"/><rect x="642" y="5" width="386" height="370" rx="18"/></g>
+<g fill="#224a65"><rect x="20" y="69" width="350" height="56" rx="10"/><rect x="20" y="137" width="350" height="56" rx="10"/><rect x="20" y="205" width="350" height="68" rx="10"/><rect x="20" y="285" width="350" height="68" rx="10"/></g>
+<text x="22" y="35" style="fill:#75e5cd;font-weight:bold">主库 · 六个本域 schema</text><text x="22" y="56" class="s">64 张原表，另有本域投影和消息表</text>
+<text x="37" y="94">IAM 账号与待办　·　Studio 配置</text><text x="37" y="115" class="s">同一份配置由 Studio 维护版本与缓存纪元</text>
+<text x="37" y="161">Tool 调用与审批　·　Evaluation 评测</text><text x="37" y="182" class="s">只传任务 ID，重新核验访问主体</text>
+<text x="37" y="234">Model 费率副本、用量、日账单</text><text x="37" y="257" class="s">模型服务独立的 Online 连接池</text>
+<text x="37" y="314">Knowledge 知识块、向量、热度</text><text x="37" y="337" class="s">知识服务独立的 Online 连接池</text>
+<g fill="#145159"><rect x="660" y="69" width="350" height="124" rx="10"/><rect x="660" y="205" width="350" height="68" rx="10"/><rect x="660" y="285" width="350" height="68" rx="10"/></g>
+<text x="663" y="35" style="fill:#75e5cd;font-weight:bold">Online · 第二个 PostgreSQL 库</text><text x="663" y="56" class="s">Runtime 主库与两张在线热点表</text>
+<text x="678" y="97">Runtime 持有全部 16 张原表</text><text x="678" y="124" class="s">任务、事件、工作流、尝试与派单</text><text x="678" y="148" class="s">另有发布快照、事件正文和来源投影</text><text x="678" y="172" class="s">主连接池不能连接六域主库</text>
+<text x="678" y="234">online.cw_breaker</text><text x="678" y="257" class="s">仅 Model 的专用角色可读写熔断器</text>
+<text x="678" y="314">online.cw_library_charge</text><text x="678" y="337" class="s">仅 Knowledge 的专用角色可记检索量</text>
+<g stroke="#75e5cd" stroke-width="2" fill="none"><path d="M389 103H641" marker-end="url(#arr)"/><path d="M641 140H389" marker-end="url(#arr)"/><path d="M389 239H641" stroke-dasharray="6 5" marker-end="url(#arr)"/><path d="M389 319H641" stroke-dasharray="6 5" marker-end="url(#arr)"/></g>
+<g text-anchor="middle"><text x="515" y="90">签名 Dubbo 调用</text><text x="515" y="168" class="s">通知或按标识查询</text><text x="515" y="227">Model 专用账号</text><text x="515" y="307">Knowledge 专用账号</text></g>
+</svg>
+</figure>
+</header>
+<nav><a href="116-meter.html">计量实战</a><a href="#path">请求路径</a><a href="#cost">记账实例</a><a href="#store">82 张表</a><a href="#fk">16 条外键</a><a href="#run">本机复现</a><a href="#review">审查与面试</a></nav>
+<section id="path"><small>01　/　先看业务</small><h2>让助手排查一条专线</h2>
+<div class="steps"><div><strong>① 识别来电人</strong>IAM 解析成员，Studio 提供发布版本。Runtime 创建工单会话和运行记录。</div><div><strong>② 检索线路手册</strong>Knowledge 向 Runtime 申请搜索租约。取回结果时带来源 ID，撤回状态同步给 Runtime。</div><div><strong>③ 模型给出建议</strong>Runtime 向 Model 申请计费预留。调用结束再结算。尝试明细留在 Runtime，跟随任务生命周期。</div><div><strong>④ 人工审批派单</strong>Tool 审批和 Runtime 流程先更新各自待办发件箱，IAM 拉取并确认。流程节点和派单入队在同一事务内。</div></div>
+<p class="quiet" style="margin-top:14px">SQL 是对本地表的读写。Dubbo RPC 是调用另一个服务的业务方法。投影是接收方保存的一小份必要状态，保留来源主键和版本，便于重复投递时判断新旧。</p>
+<h3 style="margin-top:18px">哪些表跟着服务走？</h3>
+<div class="grid">
+<div class="card"><strong>13 + 3</strong>Runtime 原有 13 张，加上 <code>cw_attempt</code> 和两张派单表。失败尝试随运行清理，派单决定与流程留在同一侧。</div>
+<div class="card"><strong>64 + 18</strong>六域主库保留 64 张原表。Online 放 16 张 Runtime 原表、熔断表和知识计量表。总计 82 张。</div>
+<div class="card"><strong>7 + 2</strong>七个业务主登录，另有两个受限的 Online 登录。Runtime 的两个池共用同一个 Online 身份。</div>
+<div class="card"><strong>0</strong>跨域表授权、跨域外键、兼容视图及 FDW 依赖。旧表的非属主授权一旦回到清单，初始化会直接拒绝。</div>
+</div>
+<aside>两个数据库都在本机同一个 PostgreSQL 实例内。可以分别控制连接、权限和备份。它们仍共享宿主机、实例与磁盘，单机故障会同时影响两库。本阶段没有验证高可用或吞吐。</aside>
+</section>
+<section id="cost"><small>02　/　面试时能算清楚的例子</small><h2>一次模型请求为什么先预留 27，最终只记 9？</h2>
+<p>测试费率为输入 2 纳元、输出 3 纳元。每分钟最多 12 个 Token。以下为合成账单，使用真实 PostgreSQL 函数及 Java 计量服务验证。</p>
+<div class="scroll"><table><thead><tr><th>时刻</th><th>动作</th><th>分钟窗口</th><th>日账单</th><th>验证依据</th></tr></thead><tbody>
+<tr><td>请求前</td><td>按输入 3、输出上限 7 预留</td><td>10</td><td>27 纳元</td><td>3 × 2 + 7 × 3。库内写入 RESERVED</td></tr>
+<tr><td>请求后</td><td>模型报告实际输出 1</td><td>4</td><td>9 纳元</td><td>日累计回调 −18。修正原预留秒桶</td></tr>
+<tr><td>结算回复丢失</td><td>同一凭证重新提交</td><td>4</td><td>9 纳元</td><td>更新条件只允许从 RESERVED 结算一次</td></tr>
+<tr><td>第二次预留</td><td>再申请 10 个 Token</td><td>4</td><td>9 纳元</td><td>4 + 10 大于 12，返回 TPM_LIMIT</td></tr>
+<tr><td>降低预算再试</td><td>按输入 1、输出 1 申请</td><td>6</td><td>14 纳元</td><td>按相同项目、运行标识复核拒绝凭证。第二笔预留 5 纳元，日累计为 14</td></tr>
+</tbody></table></div>
+<p class="quiet">这里验证了计量、拒绝与降级。没有向真实运营商开票，也没有用计费测试推算服务吞吐。</p>
+<h3 style="margin-top:16px">怎样保证旧消息不会覆盖新费率？</h3>
+<p>Studio 在同一事务保存 QUOTA 和 <code>cw_domain_outbox</code>，提交后调用 Model。Model 按项目加计费锁，仅接受较新的 revision。重复版本需要配置一致。预留前对照 Studio 当前版本，落后就补齐，异常时拒绝按默认费率放行。</p>
+<p><code>cw_project_rate</code> 只包含项目、版本和费率配置。Model 的 SQL 函数只读本地。这个选择保留了预留前的一次权威版本读取，Studio 故障会影响新的预留。结算仍按原凭证自己的价格完成。</p>
+<details><summary>窗口分成两套后，为什么 60 秒边界仍然准确？</summary><p>Runtime 管 requests，Model 管 tokens，各自在同一条 SQL 里对照原始记录和汇总。假定下界是 12:00:00.350，先从原始记录读出大于该时刻且早于 12:00:01 的部分，再加上所有完整秒桶。两个指标不能互相借用，传错返回 SQLSTATE 22023。</p><p>DIRECT 直接查明细，VERIFY 同时读两种口径并拒绝差异，SECOND 使用秒桶。启用 SECOND 前由两个域分别对账。两个本地快照的时间可能略有差异，不承诺全局同一快照。两端清理任务每分钟处理十分钟前的旧桶，每次最多 5,000 条。</p></details>
+<details><summary>预留成功后网络中断怎么办？</summary><p>结算异常时，调用方把同一凭证写入本地重放队列。对端用原始预留中的项目、任务、模型、费率、日期核对，伪造价格不能结算。预留请求本身没有自动重试。若预留回复丢失，必须核对超时 RESERVED 明细，不可无条件发起新预留。</p></details>
+</section>
+<section id="store"><small>03　/　对照表清单</small><h2>82 张 V42 原表分别归谁？</h2>
+<p>每个服务的登录账号只获得本域权限。S 表示查询，I 表示插入，U 表示更新，D 表示删除，括号内是单独授权的列。<code>cw_library_charge</code> 的更新列只供加行锁使用，触发器拒绝修改身份。旧 <code>cw_job_outbox</code> 没有新增写权限。</p>
+<div class="options"><label for="domain">所属服务</label><select id="domain"><option value="">全部服务</option><option value="evaluation">evaluation</option><option value="iam">iam</option><option value="knowledge">knowledge</option><option value="model">model</option><option value="runtime">runtime</option><option value="studio">studio</option><option value="tool">tool</option></select><label for="search">表名</label><input id="search" type="search" placeholder="试试 cw_run 或 usage"><button id="reset">重置</button><output id="count" aria-live="polite">82 / 82</output></div>
+<div id="matrix" class="scroll" tabindex="0"><table><thead><tr><th>归属</th><th>业务表</th><th>所在库</th><th>所在 schema</th><th>所属登录权限</th></tr></thead><tbody id="objects">
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_agent_regression</code></td><td>主库</td><td>evaluation</td><td>SIU</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_alert</code></td><td>主库</td><td>evaluation</td><td>SIU</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_alert_action</code></td><td>主库</td><td>evaluation</td><td>SI</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_alert_rule</code></td><td>主库</td><td>evaluation</td><td>SIU</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_alert_seen</code></td><td>主库</td><td>evaluation</td><td>SI</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_ballot</code></td><td>主库</td><td>evaluation</td><td>SIU</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_blind</code></td><td>主库</td><td>evaluation</td><td>SIU</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_job</code></td><td>主库</td><td>evaluation</td><td>SIU</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_month</code></td><td>主库</td><td>evaluation</td><td>SIU(total,passed)D</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_plan</code></td><td>主库</td><td>evaluation</td><td>SIU</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_probe</code></td><td>主库</td><td>evaluation</td><td>SI</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_review</code></td><td>主库</td><td>evaluation</td><td>SI</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_sample</code></td><td>主库</td><td>evaluation</td><td>SI</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_study</code></td><td>主库</td><td>evaluation</td><td>SIU(id)D</td></tr>
+<tr data-domain="evaluation"><td>evaluation</td><td><code>cw_eval_suite</code></td><td>主库</td><td>evaluation</td><td>SIU(id)</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_account</code></td><td>主库</td><td>iam</td><td>SIU</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_audit</code></td><td>主库</td><td>iam</td><td>SI</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_console_ticket</code></td><td>主库</td><td>iam</td><td>SIU(token_hash)D</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_delegation</code></td><td>主库</td><td>iam</td><td>SIU</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_department</code></td><td>主库</td><td>iam</td><td>SIU</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_duty_log</code></td><td>主库</td><td>iam</td><td>SI</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_duty_policy</code></td><td>主库</td><td>iam</td><td>SIU</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_identity_log</code></td><td>主库</td><td>iam</td><td>SI</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_inbox_task</code></td><td>主库</td><td>iam</td><td>SIUD</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_install</code></td><td>主库</td><td>iam</td><td>SIU(singleton)</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_login_limit</code></td><td>主库</td><td>iam</td><td>SIU(attempts,window_end)D</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_login_session</code></td><td>主库</td><td>iam</td><td>SIUD</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_member</code></td><td>主库</td><td>iam</td><td>SIU</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_notification</code></td><td>主库</td><td>iam</td><td>SIUD</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_offboarding</code></td><td>主库</td><td>iam</td><td>I</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_oidc_flow</code></td><td>主库</td><td>iam</td><td>SID</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_personal_key</code></td><td>主库</td><td>iam</td><td>SI</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_space_grant</code></td><td>主库</td><td>iam</td><td>SIU</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_space_project</code></td><td>主库</td><td>iam</td><td>SIU</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_space_role</code></td><td>主库</td><td>iam</td><td>SIU</td></tr>
+<tr data-domain="iam"><td>iam</td><td><code>cw_space_tenant</code></td><td>主库</td><td>iam</td><td>SIU</td></tr>
+<tr data-domain="knowledge"><td>knowledge</td><td><code>cw_chunk</code></td><td>主库</td><td>knowledge</td><td>SIUD</td></tr>
+<tr data-domain="knowledge"><td>knowledge</td><td><code>cw_heat</code></td><td>主库</td><td>knowledge</td><td>SIU</td></tr>
+<tr data-domain="knowledge"><td>knowledge</td><td><code>cw_heat_hour</code></td><td>主库</td><td>knowledge</td><td>SIU(hits)D</td></tr>
+<tr data-domain="knowledge"><td>knowledge</td><td><code>cw_hot</code></td><td>主库</td><td>knowledge</td><td>SIUD</td></tr>
+<tr data-domain="knowledge"><td>knowledge</td><td><code>cw_ingest</code></td><td>主库</td><td>knowledge</td><td>SIU</td></tr>
+<tr data-domain="knowledge"><td>knowledge</td><td><code>cw_kb</code></td><td>主库</td><td>knowledge</td><td>SIU</td></tr>
+<tr data-domain="knowledge"><td>knowledge</td><td><code>cw_library_charge</code></td><td>Online</td><td>online</td><td>SIU(id)D</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_attempt</code></td><td>Online</td><td>runtime</td><td>SI</td></tr>
+<tr data-domain="model"><td>model</td><td><code>cw_breaker</code></td><td>Online</td><td>online</td><td>SIU</td></tr>
+<tr data-domain="model"><td>model</td><td><code>cw_daily_cost</code></td><td>主库</td><td>model</td><td>SIU</td></tr>
+<tr data-domain="model"><td>model</td><td><code>cw_meter_span</code></td><td>主库</td><td>model</td><td>I</td></tr>
+<tr data-domain="model"><td>model</td><td><code>cw_quota_second</code></td><td>主库</td><td>model</td><td>SIUD</td></tr>
+<tr data-domain="model"><td>model</td><td><code>cw_usage</code></td><td>主库</td><td>model</td><td>SIU</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_admission</code></td><td>Online</td><td>runtime</td><td>SIU</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_conversation</code></td><td>Online</td><td>runtime</td><td>SI</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_event</code></td><td>Online</td><td>runtime</td><td>SID</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_flow</code></td><td>Online</td><td>runtime</td><td>SIU</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_flow_effect</code></td><td>Online</td><td>runtime</td><td>SIU</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_flow_point</code></td><td>Online</td><td>runtime</td><td>SIU</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_flow_schedule</code></td><td>Online</td><td>runtime</td><td>SIU</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_gateway_choice</code></td><td>Online</td><td>runtime</td><td>SI</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_job_outbox</code></td><td>Online</td><td>runtime</td><td>SUD</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_personal_memory</code></td><td>Online</td><td>runtime</td><td>SIU</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_run</code></td><td>Online</td><td>runtime</td><td>SIU</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_tool_result</code></td><td>Online</td><td>runtime</td><td>SIU(id)D</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_viking_cleanup</code></td><td>Online</td><td>runtime</td><td>SIUD</td></tr>
+<tr data-domain="studio"><td>studio</td><td><code>cw_agent</code></td><td>主库</td><td>studio</td><td>SIU</td></tr>
+<tr data-domain="studio"><td>studio</td><td><code>cw_cache_revision</code></td><td>主库</td><td>studio</td><td>SIU</td></tr>
+<tr data-domain="studio"><td>studio</td><td><code>cw_deployment</code></td><td>主库</td><td>studio</td><td>SI</td></tr>
+<tr data-domain="studio"><td>studio</td><td><code>cw_release</code></td><td>主库</td><td>studio</td><td>SI</td></tr>
+<tr data-domain="studio"><td>studio</td><td><code>cw_resource</code></td><td>主库</td><td>studio</td><td>SIU(revision,enabled)</td></tr>
+<tr data-domain="studio"><td>studio</td><td><code>cw_resource_version</code></td><td>主库</td><td>studio</td><td>SI</td></tr>
+<tr data-domain="studio"><td>studio</td><td><code>cw_rollout</code></td><td>主库</td><td>studio</td><td>SIU</td></tr>
+<tr data-domain="studio"><td>studio</td><td><code>cw_skill_exam</code></td><td>主库</td><td>studio</td><td>SIU</td></tr>
+<tr data-domain="studio"><td>studio</td><td><code>cw_skill_feedback</code></td><td>主库</td><td>studio</td><td>SIU</td></tr>
+<tr data-domain="studio"><td>studio</td><td><code>cw_skill_review</code></td><td>主库</td><td>studio</td><td>SIU(state,reviewer,samples,reviewed_skill,published_ref,exam,reviewed_at)</td></tr>
+<tr data-domain="studio"><td>studio</td><td><code>cw_skill_vote</code></td><td>主库</td><td>studio</td><td>SI</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_dispatch</code></td><td>Online</td><td>runtime</td><td>SIU</td></tr>
+<tr data-domain="runtime"><td>runtime</td><td><code>cw_dispatch_decision</code></td><td>Online</td><td>runtime</td><td>SI</td></tr>
+<tr data-domain="tool"><td>tool</td><td><code>cw_invocation</code></td><td>主库</td><td>tool</td><td>SIUD</td></tr>
+<tr data-domain="tool"><td>tool</td><td><code>cw_invocation_policy</code></td><td>主库</td><td>tool</td><td>SIU(revision,rules,ttl_seconds)</td></tr>
+<tr data-domain="tool"><td>tool</td><td><code>cw_invocation_policy_history</code></td><td>主库</td><td>tool</td><td>I</td></tr>
+<tr data-domain="tool"><td>tool</td><td><code>cw_invocation_use</code></td><td>主库</td><td>tool</td><td>I</td></tr>
+<tr data-domain="tool"><td>tool</td><td><code>cw_invocation_vote</code></td><td>主库</td><td>tool</td><td>SI</td></tr>
+<tr data-domain="tool"><td>tool</td><td><code>cw_mcp_decision</code></td><td>主库</td><td>tool</td><td>SI</td></tr>
+<tr data-domain="tool"><td>tool</td><td><code>cw_mcp_registration</code></td><td>主库</td><td>tool</td><td>SIU</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:16px">为什么实际查到的是 82 + 29 张？</h3>
+<p>新库中另有 29 张支撑表，统计不含 Flyway 历史表。主库 18 张，Online 11 张。两边加在一起是 111 张应用表。以下每组给出数量和写入责任。</p>
+<div class="scroll"><table><thead><tr><th>数量</th><th>对象</th><th>职责</th></tr></thead><tbody>
+<tr><td>7 + 6</td><td>cw_domain_outbox、cw_audit_outbox</td><td>每域一张投递表。六个非 IAM 域各留一张审计发件箱</td></tr>
+<tr><td>2</td><td>cw_work_cursor、cw_audit_receipt</td><td>IAM 按来源、项目、待办编号防乱序。按审计事件 ID 去重</td></tr>
+<tr><td>2 × 2</td><td>cw_work_index、cw_work_outbox</td><td>Tool 与 Runtime 在原业务事务内改本地任务索引，再由触发器产出事件。删除事件的 item 为空</td></tr>
+<tr><td>2</td><td>cw_ingest_delivery、cw_assessment_delivery</td><td>Knowledge 只处理 INGEST，Evaluation 只处理 EVAL，分别控制租约与失败重试</td></tr>
+<tr><td>1</td><td>cw_project_rate</td><td>Model 按项目锁及版本号落地费率</td></tr>
+<tr><td>3</td><td>cw_request_second、cw_flow_access、cw_source_access</td><td>Runtime 保存请求秒桶、流程开关和知识来源状态。新来源缺少有效投影时拒绝引用</td></tr>
+<tr><td>4</td><td>cw_online_owner、cw_event_body、cw_release_snapshot、cw_event_erasure</td><td>运维控制库归属标记。Runtime 管事件正文、版本快照和擦除记录</td></tr>
+</tbody></table></div>
+<details><summary>触发器、函数、RLS 和序列怎样留在正确的服务？</summary>
+<p>V42 原有 21 个业务函数。请求、令牌分开后有 3 个同名函数各自落地，两套本域待办队列再增加 2 个触发器函数，Online 增加 3 个保护函数，合计 29 个。所有函数固定搜索路径并撤销 PUBLIC 执行权。两个本域 SECURITY DEFINER 函数只能由 Runtime 的非登录属主执行受限操作，事件归档无需给业务账号通用 UPDATE。</p>
+<p>Studio 独占资源及资源版本，十种配置仍经过行级策略，缓存纪元只允许触发器维护。IAM 的待办表只能由 IAM 账号处理。没有跨域分区或代理视图。七条原业务序列随属主移动，另有两条发件箱序列。业务账号不持有额外序列权限。</p>
+<p>首次登录曾返回 503，PostgreSQL 报错指向 cw_identity_log_id_seq。审计表采用 BIGSERIAL，默认 nextval 需要显式序列权限。在离线建库事务中，identity.sql 先锁表，核验原始属主关系，再迁成 GENERATED BY DEFAULT AS IDENTITY，保留 last_value 和 is_called。这样不必扩大权限。验收同时检查列类型和业务账号拒绝访问序列；复跑管理员初始化、改密、值班授权与通知通过。</p>
+</details>
+</section>
+<section id="fk"><small>04　/　把引用关系逐条讲清楚</small><h2>旧库 86 条外键，保留 70 条，另外 16 条怎么处理？</h2>
+<p>两张评测表各自有目标运行与裁判运行。因此按表对有 14 组，按约束有 16 条。下表逐条列出丢掉数据库约束后必须守住的业务条件。<a href="../../deploy/domains/isolated/v42.cross-fk.txt">原始约束清单</a>是初始化时逐字比对的依据。</p>
+<div class="scroll"><table><thead><tr><th>子表</th><th>原关联列</th><th>原父表</th><th>业务依据</th></tr></thead><tbody>
+<tr><td><code>cw_agent_regression</code></td><td>project, agent_key, baseline</td><td><code>cw_release</code></td><td>核对 Agent 项目归属与基准版本，再判断回归证据</td></tr>
+<tr><td><code>cw_agent_regression</code></td><td>project, agent_key</td><td><code>cw_agent</code></td><td>核对 Agent 项目归属与基准版本，再判断回归证据</td></tr>
+<tr><td><code>cw_conversation</code></td><td>project, agent_key</td><td><code>cw_agent</code></td><td>创建会话前确认当前 Agent 可用且对调用人开放</td></tr>
+<tr><td><code>cw_eval_job</code></td><td>judge_run</td><td><code>cw_run</code></td><td>按任务、位置和目标或裁判身份核实运行归属</td></tr>
+<tr><td><code>cw_eval_job</code></td><td>target_run</td><td><code>cw_run</code></td><td>按任务、位置和目标或裁判身份核实运行归属</td></tr>
+<tr><td><code>cw_eval_probe</code></td><td>run_id</td><td><code>cw_run</code></td><td>按项目及评测主体核对运行证据</td></tr>
+<tr><td><code>cw_eval_sample</code></td><td>judge_run</td><td><code>cw_run</code></td><td>区分目标与裁判运行。校验幂等键、主体、项目和终态</td></tr>
+<tr><td><code>cw_eval_sample</code></td><td>target_run</td><td><code>cw_run</code></td><td>区分目标与裁判运行。校验幂等键、主体、项目和终态</td></tr>
+<tr><td><code>cw_invocation</code></td><td>project, agent_key, release_id</td><td><code>cw_release</code></td><td>审批与执行前重新确认运行、版本和操作主体。物理删除须显式清理</td></tr>
+<tr><td><code>cw_invocation</code></td><td>run_id</td><td><code>cw_run</code></td><td>审批与执行前重新确认运行、版本和操作主体。物理删除须显式清理</td></tr>
+<tr><td><code>cw_invocation_policy</code></td><td>project, agent_key</td><td><code>cw_agent</code></td><td>保存工具策略前验证 Agent 归属</td></tr>
+<tr><td><code>cw_personal_memory</code></td><td>project, agent_key, release_id</td><td><code>cw_release</code></td><td>核对来源运行、版本、用户和遗忘状态</td></tr>
+<tr><td><code>cw_run</code></td><td>project, agent_key, release_id</td><td><code>cw_release</code></td><td>按项目核验发布版本，绑定快照与运行 ID</td></tr>
+<tr><td><code>cw_skill_exam</code></td><td>run_id</td><td><code>cw_run</code></td><td>复核训练候选的独立评测与运行证据</td></tr>
+<tr><td><code>cw_skill_feedback</code></td><td>run_id</td><td><code>cw_run</code></td><td>确认反馈针对可访问的运行与版本</td></tr>
+<tr><td><code>cw_usage</code></td><td>run_id</td><td><code>cw_run</code></td><td>通过项目及运行 ID 关联账单。保留计费审计，独立核对滞留预留</td></tr>
+</tbody></table></div>
+<aside>外键消失后，不能从“能存 UUID”推断“业务关系一定有效”。尤其要关注跨项目代查、写入与撤销并发、物理删除后的清理。原 <code>cw_invocation.run_id</code> 有级联删除。恢复或导入旧数据前仍需对照运行编号检查孤立调用。当前脚本只验全新空库和合成样例。</aside>
+</section>
+<section id="run"><small>05　/　可复现的本机实验</small><h2>先验证新库，再让服务连接</h2>
+<p>需要 JDK 21、Python 3、已打包的 Spring Boot 可执行 JAR，以及本机带 pgvector 的 PostgreSQL。安装账号仅用于创建数据库、安装扩展和角色。下面使用本机专用测试实例，端口换为自己的值。</p>
+<pre># 在仓库根目录的 PowerShell 运行，安装账号通过本机环境注入
+$env:CW_DB_PORT = "58518"
+$env:CW_DB_USER = "your_installer"
+# 通过本机凭据管理工具设置 CW_DB_PASSWORD，不要把密码粘贴进仓库
+$jar = "services/iam/target/iam-1.0.0-SNAPSHOT.jar"
+$homeDir = Join-Path $env:TEMP "cloudweave-storage-demo"
+$db = "cw_schema_demo118"
+python -B deploy/domains/isolated/run.py rehearse $db --home $homeDir --jar $jar
+python -B deploy/domains/isolated/run.py verify $db --home $homeDir --jar $jar</pre>
+<p><b>rehearse</b> 新建并装入合成数据，包含向量、事件、审批和计费。<b>bootstrap</b> 新建不含演示记录的库。两者都要求全新库名与仓库外的新目录。<b>verify</b> 对现有库复查目录与权限，探测事务回滚，不重放合成写入。命令不提供清库和复用旧库开关。</p>
+<ol>
+<li>Flyway 到 V42。未放行业务登录时核对 82 张表和 86 条原始外键。对行 JSON 做有序摘要，并记录所属身份序列值。</li>
+<li>在专用实例创建模板副本。两个库分别在事务里迁入本地对象，移除明确列出的外键，再用 RESTRICT 移除不属于当前库的表。迁移时会读临时快照中的其他域，服务启动后不需要这种访问。</li>
+<li>按请求和 Token 拆开原秒桶。对照 <code>before.tsv</code> 与 <code>after.tsv</code> 的摘要和序列，核对通过后再允许业务角色登录。两份报告按 82 张原表加一份拆分项记录。</li>
+<li>用七个主登录与两个附加登录测试本域、跨域、跨库、角色切换和写权限。首次建库后验收失败会关闭本次新建角色的登录。单独运行 verify 不改变既有账号的登录状态。</li>
+</ol>
+<h3>服务启动参数</h3>
+<div class="scroll"><table><thead><tr><th>服务</th><th>主池</th><th>Online 附加池</th><th>密码来源</th></tr></thead><tbody>
+<tr><td>IAM、Studio、Tool、Evaluation</td><td>DB，账号 DB_域名</td><td>关闭</td><td>roles.json 中对应域</td></tr>
+<tr><td>Model、Knowledge</td><td>DB，账号 DB_域名</td><td>DB_online，账号 DB_online_域名</td><td>主池用 roles.json，附加池用 online.json</td></tr>
+<tr><td>Runtime</td><td>DB_online，账号 DB_online_runtime</td><td>相同登录，独立池</td><td>两份 JSON 的 runtime 值一致</td></tr>
+</tbody></table></div>
+<p>DB 表示输入的库名，域名使用小写。七域均开启 <code>cw.isolated.enabled=true</code>。仅 Runtime、Model、Knowledge 开启 <code>cw.online.enabled=true</code>，并设置 <code>cw.online.url</code>、<code>cw.online.username</code>、<code>cw.online.password</code>。示例只处理 PostgreSQL 存储，其他中间件、业务应用和补偿账本依照完整启动脚本。</p>
+<details><summary>我怎样重新执行 JUnit 验收？</summary>
+<p>先运行上面的 rehearse。测试只读取当前用户的外部目录。以下变量仅用于此 PowerShell 进程。真实库功能用例会在事务中回滚临时项目。</p>
+<pre>$env:CW_STORE118_JDBC = "jdbc:postgresql://127.0.0.1:$($env:CW_DB_PORT)/$db"
+foreach ($name in "roles","online") {
+  $map = Get-Content (Join-Path $homeDir "$name.json") -Raw | ConvertFrom-Json
+  $prefix = if ($name -eq "roles") { "CW_" } else { "CW_ONLINE_" }
+  foreach ($p in $map.PSObject.Properties) {
+    Set-Item "Env:$prefix$($p.Name.ToUpperInvariant())_DB_PASSWORD" $p.Value
+  }
+}
+mvn -pl services/model -am test "-Dtest=IsolatedOnlineTest,IsolatedMeterTest" `
+    "-Dsurefire.failIfNoSpecifiedTests=false"</pre>
+<p>如果 JDBC 地址未设置，真实数据库测试会跳过。注意确认报告中两个类合计 7 条、跳过 0 条。验收后关闭此终端。不要把 roles.json 和 online.json 放进仓库或发布包。</p>
+</details>
+</section>
+<section id="review"><small>06　/　验收和面试实训</small><h2>如何证明不是把旧 SQL 藏进了函数？</h2>
+<p>第一层看代码与对象清单。第二层看数据库的有效授权、函数体、属主和搜索路径。第三层用真实业务账号执行一条应该成功的 SQL，再执行一条必须失败的 SQL。下面是在独立回环端口 58518 的合成演练结果。</p>
+<div class="scroll"><table><thead><tr><th>检查项</th><th>六域库</th><th>Online 库</th><th>判定条件</th></tr></thead><tbody>
+<tr><td>应用表</td><td>82</td><td>29</td><td>原表分布 64 + 18，另有 29 张本地支撑表</td></tr>
+<tr><td>有效外键</td><td>57</td><td>13</td><td>跨 schema 为 0。额外依赖阻止 RESTRICT 清理</td></tr>
+<tr><td>非系统触发器</td><td>8</td><td>9</td><td>均启用，本地入队与删除擦除实测成功</td></tr>
+<tr><td>受控函数</td><td>14</td><td>15</td><td>精确函数集合，拒绝动态 SQL、外域对象和非预期提权</td></tr>
+<tr><td>序列</td><td>6</td><td>3</td><td>7 条旧序列值与调用标记一致，业务无显式序列权限</td></tr>
+<tr><td>登录授权数</td><td>IAM 72，Studio 43，Model 21，Knowledge 32，Tool 32，Evaluation 54</td><td>Runtime 78，Model 4，Knowledge 5</td><td>共 341 个本地表级或列级权限项。单独核验函数执行权、角色成员关系和 CONNECT</td></tr>
+<tr><td>反向验证</td><td>模拟 Studio 多拿到账单 project 列</td><td>模拟熔断账号多拿到知识计量 project 列</td><td>两处均触发列级授权检查，事务回滚后重新检查通过。没有提交泄漏权限</td></tr>
+<tr><td>Java 联调</td><td colspan="2">IsolatedMeterTest 五例，IsolatedOnlineTest 两例，7 通过、0 失败、0 跳过</td><td>实际池登录、投影补齐、重复结算、跨项目查询、篡改拒绝和降级</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:18px">遇到错误，先看哪个位置？</h3>
+<details><summary>登录报 Unexpected database role 或 Wrong plane</summary><p>先查 <code>current_database()</code>、<code>session_user</code>、<code>current_schemas(false)</code>。Runtime 主池必须进 DB_online，第二个 schema 是 runtime。Model、Knowledge 的附加池第二个 schema 是 online。不要给账号追加其他域权限来绕过启动检查。</p></details>
+<details><summary>审批通过了，统一待办还显示待处理</summary><p>先看 Tool 或 Runtime 本地 <code>cw_work_index</code> 和 <code>cw_work_outbox</code>，再查 IAM 的 <code>cw_work_cursor</code>。按同一项目、来源、ref 对比事件号。确认消费事务提交后才允许确认删除。待办显示不能代替业务审批结果。</p></details>
+<details><summary>账单比模型调用多，应该查哪张表？</summary><p>从运行 ID 查 Model 的 <code>cw_usage</code>。先区分拒绝记录和已预留记录，再按 UTC 日期对比 <code>cw_daily_cost</code>。确认是未收到结算、重复回执还是估算。只有核对原预留凭证后才重放结算。</p></details>
+<details><summary>面试官追问，为什么没有拆成七套数据库？</summary><p>可从事务和故障范围回答。任务、尝试、事件、派单同时变更，适合在 Runtime 的本地事务里完成。计量服务独立裁决费用，在线执行只拿结果。其他六域通过 schema、独立角色和只授权本地对象隔离。共享实例的 CPU、磁盘和故障范围仍需单独规划。</p></details>
+<details><summary>面试官追问，删外键后如何保证一致性？</summary><p>先把强一致写入放回同一归属。跨域的实时决定由签名 RPC 到权威方核验。次要展示数据通过本地事务发件箱、幂等接收和版本检查收敛。撤权投影尚未送达仍可能短暂滞后，敏感操作必须重新查权威状态。不能把一次离线核对说成全局强一致。</p></details>
+<details><summary>上线前还需要补哪些证据？</summary><p>本次没有接触旧演练库，也没有从现网迁入数据。历史 Online 的事件正文及快照、运行中的工作流和待投递任务需要停写切换与专项对账。应另做备份恢复、切流、回退、撤权延迟及跨系统故障演练。当前数据不能证明这些流程或容量已经验收。</p></details>
+</section>
+<footer><h3>读代码的顺序</h3>
+<a href="../../deploy/domains/isolated/run.py">外部入口</a> → <a href="../../deploy/domains/isolated/Isolation.java">创建与摘要</a> → <a href="../../deploy/domains/isolated/Partition.java">表和函数搬迁</a> → <a href="../../deploy/domains/isolated/Layout.java">角色与授权</a> → <a href="../../deploy/domains/isolated/Verify.java">反向验证</a>
+<p class="quiet"><a href="../../services/model/src/test/java/io/cloudweave/governance/IsolatedMeterTest.java">复算账单</a>　<a href="../../services/domain-boot/src/test/java/io/cloudweave/transport/IsolatedOnlineTest.java">核对连接池</a>　<a href="112-separation.html">返回七域独立计划</a></p>
+</footer>
+</main>
+<script>
+const rows=[...document.querySelectorAll('#objects tr')],domain=document.getElementById('domain'),query=document.getElementById('search')
+function filter(){
+ const text=query.value.trim().toLowerCase()
+ let n=0
+ for (const row of rows){
+  row.hidden=Boolean(domain.value&&row.dataset.domain!==domain.value)||!row.cells[1].textContent.includes(text)
+  if(!row.hidden)n++
+ }
+ document.getElementById('count').textContent=n+' / '+rows.length
+}
+domain.addEventListener('change',filter)
+query.addEventListener('input',filter)
+document.getElementById('reset').addEventListener('click',()=>{domain.value='';query.value='';filter()})
+</script>
+</body></html>

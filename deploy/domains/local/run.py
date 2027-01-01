@@ -16,6 +16,7 @@ import sys
 import tempfile
 import threading
 import time
+from typing import NamedTuple
 from urllib.parse import urlsplit
 import zipfile
 
@@ -24,6 +25,9 @@ ROOT = HERE.parents[2]
 HOST = "127.0.0.1"
 DOMAINS = ("iam", "studio", "runtime", "model", "knowledge", "tool", "evaluation")
 ONLINE_DOMAINS = ("runtime", "model", "knowledge", "tool")
+ISOLATED_ONLINE = ("runtime", "model", "knowledge")
+# Keep in sync with the explicit database allow-list in PrepareReservation.java.
+LEDGER_PREFIXES = ("cw_accept87", "cw_schema_105final", "cw_schema_118a", "cw_tcc_test")
 PORTS = {d: (58900 + i, 58910 + i) for i, d in enumerate(DOMAINS, 1)}
 LEDGERS = {"runtime": ("cw_msr", 8), "model": ("cw_msm", 65536)}
 STOP = threading.Event()
@@ -44,10 +48,25 @@ def private_file(path):
     return path.read_text(encoding="utf-8-sig").strip()
 
 
-def ledgers(database):
-    if database in ("cw_accept87", "cw_schema_105final"):
-        return {"runtime": (database + "_r", 8), "model": (database + "_m", 65536)}
+def ledgers(database, prefix=None):
+    if prefix is not None:
+        require(prefix in LEDGER_PREFIXES and database not in {prefix + "_r", prefix + "_m"},
+                "Use a dedicated ledger pair provisioned by PrepareReservation")
+    elif database in ("cw_accept87", "cw_schema_105final", "cw_schema_118a"):
+        prefix = database
+    if prefix:
+        return {"runtime": (prefix + "_r", 8), "model": (prefix + "_m", 65536)}
     return LEDGERS
+
+
+class Settings(NamedTuple):
+    source: dict
+    database: str
+    passwords: dict
+    nacos: dict
+    isolated: bool
+    reservations: dict
+    deps: dict
 
 
 def load(path):
@@ -131,25 +150,35 @@ def settings(path):
     require(set(passwords) == set(DOMAINS) and
             all(re.fullmatch("[a-zA-Z0-9_-]{32,128}", value) for value in passwords.values()),
             "Expected seven domain passwords matching database/run.py")
-    for name, _ in ledgers(db).values():
+    isolated, direct = conf.get("isolated", False), conf.get("direct", False)
+    require(type(isolated) is bool and direct is False, "Use isolated=true with Nacos service discovery")
+    if isolated:
+        require(re.fullmatch("cw_schema_[a-z0-9_]{1,26}", db) and "online" in conf,
+                "Isolated mode requires a cw_schema_ database and the Online credential file")
+    pairs = ledgers(db, conf.get("ledgerPrefix"))
+    for name, _ in pairs.values():
         value = private_file(home / conf["reservation"] / (name + ".pw"))
         require(re.fullmatch("[0-9a-f]{64}", value), "Expected PrepareReservation local files")
         passwords[name] = value
     require(len(set(passwords.values())) == 9, "Database credentials must be distinct")
     if "online" in conf:
         online = load(home / conf["online"])
-        require(not db.endswith("_online") and set(online) == set(ONLINE_DOMAINS)
+        expected = ISOLATED_ONLINE if isolated else ONLINE_DOMAINS
+        require(not db.endswith("_online") and set(online) == set(expected)
                 and all(isinstance(value, str) and re.fullmatch("[a-zA-Z0-9_-]{32,128}", value)
-                        for value in online.values()), "Expected four Online credentials from online/run.py")
+                        for value in online.values()), "Unexpected Online database credentials")
+        if isolated:
+            # Runtime's primary and auxiliary pool use the same restricted Online login.
+            require(online["runtime"] == passwords["runtime"], "Runtime must use its Online role")
         passwords.update({"online_" + domain: value for domain, value in online.items()})
-        require(len(set(passwords.values())) == 13, "Online credentials must be distinct")
-    nacos = conf["nacos"]
-    require(nacos["username"] and nacos["password"], "Missing Nacos credentials")
+        require(len(set(passwords.values())) == (11 if isolated else 13), "Online credentials must be distinct")
+    nacos = conf.get("nacos", {})
+    require(nacos.get("username") and nacos.get("password"), "Missing Nacos credentials")
     deps["Nacos"] = port(nacos.get("port", 18848))
     deps["Nacos gRPC"] = port(deps["Nacos"] + 1000)
     deps["PostgreSQL"] = port(conf.get("postgres", 58487))
     deps["Seata TC"] = port(conf.get("tc", 18091))
-    return app, db, passwords, nacos, deps
+    return Settings(app, db, passwords, nacos, isolated, pairs, deps)
 
 
 def keys():
@@ -166,7 +195,7 @@ def keys():
 
 
 def configure(domain, folder, rpc, inputs):
-    source, db, passwords, nacos, deps = inputs
+    source, db, passwords, nacos, isolated, pairs, deps = inputs
     app = copy.deepcopy(source)
     cw = app["cw"]
     if domain != "model":
@@ -177,25 +206,29 @@ def configure(domain, folder, rpc, inputs):
         cw["enterprise"] = {"http": [], "resources": [], "joints": []}
     name = "cw-" + domain
     jdbc = f"jdbc:postgresql://{HOST}:{deps['PostgreSQL']}/"
-    cw["rpc"] = rpc
-    if domain in ONLINE_DOMAINS and "online_" + domain in passwords:
+    cw["rpc"] = dict(rpc)
+    if isolated:
+        cw["isolated"] = {"enabled": True}
+    if "online_" + domain in passwords:
         cw["online"] = {"enabled": True, "url": jdbc + db + "_online",
                         "username": db + "_online_" + domain, "password": passwords["online_" + domain]}
-    app.update(CW_DB_URL=jdbc + db, CW_DB_USER=db + "_" + domain, CW_DB_PASSWORD=passwords[domain])
+    primary = db + "_online" if isolated and domain == "runtime" else db
+    app.update(CW_DB_URL=jdbc + primary, CW_DB_USER=primary + "_" + domain, CW_DB_PASSWORD=passwords[domain])
     app["server"] = {"address": HOST, "port": PORTS[domain][0]}
     app["spring"] = {"application": {"name": name}, "flyway": {"enabled": False},
                      "datasource": {"hikari": {"maximum-pool-size": 12, "minimum-idle": 1}}}
     app["dubbo"] = {
         "application": {"register-mode": "interface", "protocol": "tri"},
-        "registry": {"address": f"nacos://{HOST}:{deps['Nacos']}", "username": nacos["username"],
-                     "password": nacos["password"], "file": str(folder / "registry.cache")},
+        "registry": {
+            "address": f"nacos://{HOST}:{deps['Nacos']}", "username": nacos["username"],
+            "password": nacos["password"], "file": str(folder / "registry.cache")},
         "protocol": {"host": "localhost.", "port": PORTS[domain][1], "threads": 16, "threadpool": "fixed"},
         "consumer": {"check": False},
     }
     app["logging"] = {"level": {"root": "WARN", "com.alibaba.nacos": "ERROR"}}
     app["seata"] = {"enabled": False}
     if domain in LEDGERS:
-        ledger, limit = ledgers(db)[domain]
+        ledger, limit = pairs[domain]
         cw["reservation"] = {"role": domain, "capacity": limit, "url": jdbc + ledger,
                              "username": ledger, "password": passwords[ledger]}
         group = "cw_production_group"
@@ -270,7 +303,7 @@ def ready(domain):
 
 CALLS = Counter()
 CALL_LOCK = threading.Lock()
-SUCCESS = re.compile(rb"domain rpc=([a-z]+[.][a-z]+) from=([a-z]+) id=[0-9a-f-]{36} ok")
+SUCCESS = re.compile(rb"domain rpc=([a-z]+[.][a-zA-Z]+) from=([a-z]+) id=[0-9a-f-]{36} ok")
 
 
 class Children(dict):
@@ -413,7 +446,7 @@ def run(args):
                 and trace_file != marker and trace_file != report, "Pick a new private trace file outside the checkout")
     require(not marker.is_relative_to(ROOT) and marker.parent.is_dir() and not marker.exists(),
             "Stop marker exists or its location is invalid; use a new path outside the checkout")
-    java, jars = preflight(inputs[-1], args.nginx)
+    java, jars = preflight(inputs.deps, args.nginx)
     rpc = keys()
     if args.check:
         print("PASS: settings, packages, port availability and local dependency TCP checks")
@@ -453,7 +486,7 @@ def run(args):
                 command = [java, "-Ddubbo.application.service-discovery.migration=FORCE_INTERFACE",
                            "-Djava.net.preferIPv4Stack=true", "-Xms48m", "-Xmx320m", "-XX:ActiveProcessorCount=2",
                            "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-Duser.home=" + str(folder),
-                           "-Dfile.encoding=UTF-8", "-jar", str(jars[domain])]
+                           "--add-opens=java.base/java.lang=ALL-UNNAMED", "-Dfile.encoding=UTF-8", "-jar", str(jars[domain])]
                 spawn(children, domain, folder, command, env)
                 STOP.wait(0.6)
             supervise(children, args.timeout, gateway if args.nginx else None, marker)

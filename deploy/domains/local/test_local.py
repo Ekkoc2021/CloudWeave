@@ -115,6 +115,83 @@ class LocalTests(unittest.TestCase):
             with self.assertRaises(run.Refused):
                 run.settings(self.args.config)
 
+    def isolated_files(self):
+        online = {"runtime": self.roles["runtime"], "knowledge": "k"*40, "model": "m"*40}
+        self.write("online.json", online)
+        config = {**self.config, "database": "cw_schema_118a", "online": "online.json",
+                  "ledgerPrefix": "cw_schema_118a", "isolated": True}
+        self.write("config.json", config)
+        for name, digit in (("r", "a"), ("m", "b")):
+            (self.home / ("cw_schema_118a_" + name + ".pw")).write_text(digit * 64, encoding="ascii")
+        return online, config
+
+    def test_isolated_runtime_primary_and_role_scoping(self):
+        online, _ = self.isolated_files()
+        inputs = run.settings(self.args.config)
+        self.assertIn("Nacos gRPC", inputs.deps)
+        self.assertEqual(len(inputs.passwords), 12)
+        self.assertEqual(len(set(inputs.passwords.values())), 11)
+        for domain in run.DOMAINS:
+            app = run.configure(domain, self.home / domain, {}, inputs)
+            cw = app["cw"]
+            self.assertTrue(cw["isolated"]["enabled"])
+            self.assertEqual(app["dubbo"]["registry"]["address"], "nacos://127.0.0.1:18848")
+            self.assertEqual(app["CW_DB_PASSWORD"], self.roles[domain])
+            user = "cw_schema_118a" + ("_online" if domain == "runtime" else "") + "_" + domain
+            self.assertEqual(app["CW_DB_USER"], user)
+            found = {name for name, secret in online.items() if secret in json.dumps(app)}
+            self.assertEqual(found, {domain} if domain in online else set())
+            if domain in online:
+                pool = cw["online"]
+                self.assertEqual(pool["username"], "cw_schema_118a_online_" + domain)
+                self.assertEqual(pool["url"], "jdbc:postgresql://127.0.0.1:58487/cw_schema_118a_online")
+                self.assertEqual(pool["url"] == app["CW_DB_URL"], domain == "runtime")
+            else:
+                self.assertNotIn("online", cw)
+            if domain in run.LEDGERS:
+                ledger = cw["reservation"]
+                suffix = "_r" if domain == "runtime" else "_m"
+                self.assertEqual(ledger["username"], "cw_schema_118a" + suffix)
+                self.assertTrue(ledger["url"].endswith("/" + ledger["username"]))
+                self.assertNotIn(("b" if domain == "runtime" else "a") * 64, json.dumps(app))
+            else:
+                self.assertNotIn("reservation", cw)
+
+    def test_discovery_and_signing_cannot_be_bypassed(self):
+        _, config = self.isolated_files()
+        keys = run.keys()
+        inputs = run.settings(self.write("config.json", config))
+        for domain in run.DOMAINS:
+            app = run.configure(domain, self.home, keys[domain], inputs)
+            self.assertTrue(app["dubbo"]["registry"]["address"].startswith("nacos://127.0.0.1:"))
+            self.assertEqual(set(keys[domain]), {"private", "peers"})
+            self.assertEqual(app["cw"]["rpc"], keys[domain])
+        del config["nacos"]
+        with self.assertRaises(run.Refused):
+            run.settings(self.write("config.json", {**config, "direct": True}))
+
+    def test_mode_mismatch_and_reused_logins_are_rejected(self):
+        online, config = self.isolated_files()
+        for replacement in ({"isolated": "true"}, {"direct": "yes"}, {"isolated": False},
+                            {"ledgerPrefix": "../bad"}, {"database": "cw_schema_118a_online"}):
+            with self.subTest(replacement=replacement), self.assertRaises(run.Refused):
+                run.settings(self.write("config.json", {**config, **replacement}))
+        with self.assertRaises(run.Refused):
+            run.settings(self.write("config.json", {k: v for k, v in config.items() if k != "online"}))
+        self.write("config.json", config)
+        for bad in ({**online, "runtime": "r"*40}, {**online, "tool": "t"*40},
+                    {**online, "knowledge": self.roles["iam"]}, {**online, "model": "a"*64}):
+            self.write("online.json", bad)
+            with self.assertRaises(run.Refused):
+                run.settings(self.args.config)
+
+    def test_rpc_summary_preserves_action_case_and_ignores_unknown_callers(self):
+        body = b"domain rpc=runtime.examResults from=studio id=018d0f50-0368-4bdb-9ea4-6b525c103fee ok\n"
+        with patch.object(run, "CALLS", run.Counter()):
+            run.diagnostics("runtime", io.BytesIO(body + body.replace(b"studio", b"external")
+                                                 + body.replace(b" ok", b" failed")))
+            self.assertEqual(run.CALLS, {"studio -> runtime / runtime.examResults": 1})
+
     def test_refuse_busy_port_before_other_checks(self):
         with patch.object(run.socket, "socket") as factory, patch.object(run, "reachable") as probe:
             factory.return_value.__enter__.return_value.bind.side_effect = OSError()
