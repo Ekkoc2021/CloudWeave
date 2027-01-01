@@ -25,6 +25,17 @@ public class ModelDirectory implements ModelDirectoryPort {
     private final RegistryPort registry;
     private final Map<String, ProviderSettings.Backend> providers = new TreeMap<>();
     private final ModelProperties defaults;
+    private PoolRouter router;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void attach(PoolRouter router) {
+        this.router = router;
+    }
+
+    private boolean pooled(String project, String alias) {
+        return router != null && router.manages(project, alias);
+    }
+
     private final ModelClientFactory factory;
     private final ConcurrentLruCache<CacheKey, ModelPort> clients;
 
@@ -90,7 +101,7 @@ public class ModelDirectory implements ModelDirectoryPort {
                                         b.alias(),
                                         b.kind(),
                                         b.allowedModels(),
-                                        b.key() != null && !b.key().isBlank()))
+                                        pooled(a.project(), b.alias()) || (b.key() != null && !b.key().isBlank())))
                 .toList();
     }
 
@@ -101,7 +112,7 @@ public class ModelDirectory implements ModelDirectoryPort {
                         providers.get("*/" + profile.provider()));
         if (b == null || b.kind() != profile.kind() || !b.allowedModels().contains(profile.model()))
             throw Fault.invalid("不允许的供应商、模型或能力类型");
-        if (b.key() == null || b.key().isBlank())
+        if (!pooled(project, b.alias()) && (b.key() == null || b.key().isBlank()))
             throw Fault.invalid("服务 " + profile.provider() + " 尚未配置凭证");
         return b;
     }
@@ -138,6 +149,10 @@ public class ModelDirectory implements ModelDirectoryPort {
                             false,
                             false);
         if (profile.kind() != kind) throw Fault.invalid("模型用途与调用不匹配");
+        if (pooled(actor.project(), profile.provider())) {
+            var request = new PoolRouter.Request(actor, profile, backend(actor.project(), profile));
+            return new Target(profile, new PooledModel(router, request, false, (in, out) -> {}, null));
+        }
         return new Target(profile, clients.get(new CacheKey(actor.project(), profile)));
     }
 }

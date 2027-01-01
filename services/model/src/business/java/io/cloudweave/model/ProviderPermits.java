@@ -43,6 +43,7 @@ public final class ProviderPermits implements AutoCloseable {
         @Override void close();
     }
 
+    private static final Pattern SCOPE = Pattern.compile("[a-z0-9]{64}");
     private static final Pattern GROUP = Pattern.compile("[A-Za-z0-9_.-]{1,128}");
     private final String namespace;
     private final MeterRegistry meters;
@@ -81,6 +82,21 @@ public final class ProviderPermits implements AutoCloseable {
     private String prefix(String group) {
         if (group == null || !GROUP.matcher(group).matches()) throw Fault.invalid("模型配额组标识不合法");
         return namespace + ":provider:{" + group + "}:";
+    }
+
+    private List<String> cooldownKey(String scope) {
+        if (scope == null || !SCOPE.matcher(scope).matches()) throw Fault.invalid("模型冷却标识不合法");
+        return List.of(namespace + ":provider:cooling:" + scope);
+    }
+
+    /** The caller hashes a typed group or credential identity. No plaintext credentials reach Redis. */
+    public void cool(String scope, long millis) {
+        if (millis <= 0 || millis > Integer.MAX_VALUE) throw Fault.invalid("模型冷却时间不合法");
+        run(COOL, cooldownKey(scope), List.of(Long.toString(millis)));
+    }
+
+    public boolean cooling(String scope) {
+        return run(COOLING, cooldownKey(scope), List.of()) == 1;
     }
 
     /** Snapshot for ranking only. Two callers seeing the same value still have to acquire. */

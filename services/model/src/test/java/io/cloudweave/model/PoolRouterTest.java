@@ -1,0 +1,111 @@
+package io.cloudweave.model;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static io.cloudweave.model.PoolCatalogTest.*;
+import io.cloudweave.common.Fault;
+import io.cloudweave.registry.RegistryPort;
+import io.cloudweave.resilience.ResiliencePolicy.Failure;
+import org.junit.jupiter.api.*;
+import org.springframework.ai.chat.messages.UserMessage;
+
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.*;
+
+class PoolRouterTest {
+    private final PoolCatalog catalog = mock(PoolCatalog.class);
+    private final ProviderPermits permits = mock(ProviderPermits.class);
+    private final ProviderPermits.Lease lease = mock(ProviderPermits.Lease.class);
+    private final ModelClientFactory factory = mock(ModelClientFactory.class);
+    private final ModelPort backend = mock(ModelPort.class);
+    private final ModelProfile profile = new ModelProfile("chat",ModelProfile.Kind.CHAT,"chat","lab",null,100,true,true,true);
+    private final ProviderSettings.Backend config = new ProviderSettings.Backend("lab","chat",profile.kind(),
+            "https://example.invalid","legacy",Set.of("lab"));
+    private final PoolRouter router = new PoolRouter(catalog,permits,factory);
+    private final PoolRouter.Request request = new PoolRouter.Request(OWNER,profile,config);
+    private final PooledModel model = new PooledModel(router,request,false,(a,b)->{},null);
+    private final PoolProperties.Group backup = new PoolProperties.Group("backup","chat",Set.of("lab"),4,10,5000,30,0,0);
+    private final PoolRevision.Entry primary = new PoolRevision.Entry("a","quota",90,true,"first");
+    private final PoolRevision.Entry secondary = new PoolRevision.Entry("b","backup",10,true,"second");
+
+    private void active(PoolRevision.Strategy strategy, PoolRevision.Entry... entries) {
+        when(catalog.current(OWNER)).thenReturn(new RegistryPort.Item<>("project",1,1,true,
+                new PoolRevision(List.of(entries),strategy),Instant.now(),"owner"));
+    }
+
+    @BeforeEach void init() {
+        active(PoolRevision.Strategy.PRIORITY,primary,secondary);
+        when(catalog.groups("lab","chat")).thenReturn(List.of(GROUP,backup));
+        when(catalog.open(any(),any(),any())).thenAnswer(x -> ((PoolRevision.Entry)x.getArgument(2)).id());
+        when(permits.acquire(any(),any(),any(),anyBoolean(),anyInt())).thenReturn(lease);
+        when(factory.create(any(),any())).thenReturn(backend);
+        when(backend.observed(any())).thenReturn(backend);
+        when(backend.withThinking(any())).thenReturn(backend);
+    }
+
+    @Test void leastBusyUsesRatioAndNotAbsoluteOccupancy() {
+        active(PoolRevision.Strategy.LEAST_BUSY,primary,secondary);
+        when(permits.active("quota")).thenReturn(1);
+        when(permits.active("backup")).thenReturn(1);
+        model.stream(List.of(new UserMessage("hello")),part->{});
+        verify(catalog).open("lab",backup,secondary);
+        verify(lease).close();
+    }
+
+    @Test void fullAccountSkipsSiblingsBeforeAnyNetworkCall() {
+        active(PoolRevision.Strategy.PRIORITY,primary,new PoolRevision.Entry("sib","quota",60,true,"third"),secondary);
+        when(permits.acquire(eq("quota"),any(),any(),anyBoolean(),anyInt()))
+                .thenThrow(new Fault(429,"PROVIDER_RPM_LIMIT","full"));
+        model.decide(List.of(),List.of());
+        verify(permits,times(1)).acquire(eq("quota"),any(),any(),anyBoolean(),anyInt());
+        verify(catalog).open("lab",backup,secondary);
+        verify(backend).decide(any(),any());
+    }
+
+    @Test void noReplayAfterFirstOutputAndHonorProviderDelay() {
+        var failure = new ProviderErrors.Remote(new ProviderErrors.Problem(Failure.RATE_LIMIT,5300,
+                new Fault(503,"MODEL_RATE_LIMIT","limited")));
+        when(backend.stream(any(),any())).thenAnswer(x -> {
+            x.<Consumer<String>>getArgument(1).accept("one");
+            throw failure;
+        });
+        var out = new ArrayList<String>();
+        assertThrows(ProviderErrors.Remote.class, () -> model.stream(List.of(),out::add));
+        assertEquals(List.of("one"),out);
+        verify(backend,times(1)).stream(any(),any());
+        verify(permits).cool(anyString(),eq(5300L));
+        verify(lease).close();
+    }
+
+    @Test void emptyAndCoolingPoolsCannotFallBackToLegacyKey() {
+        when(permits.cooling(any())).thenReturn(true);
+        assertEquals("MODEL_POOL_COOLING",assertThrows(Fault.class, ()->model.stream(List.of(),p->{})).code);
+        active(PoolRevision.Strategy.WEIGHTED);
+        assertEquals("MODEL_POOL_EMPTY",assertThrows(Fault.class, ()->model.stream(List.of(),p->{})).code);
+        verifyNoInteractions(factory);
+    }
+
+    @Test void receiptIsForwardedAndUsedOnce() {
+        var seen = new AtomicInteger();
+        when(backend.observed(any())).thenAnswer(x -> {
+            x.<BiConsumer<Integer,Integer>>getArgument(0).accept(42,8);
+            return backend;
+        });
+        model.observed((a,b)->seen.addAndGet(a+b)).withThinking(p->{}).decide(List.of(),List.of());
+        assertEquals(50,seen.get());
+        verify(lease).used(50);
+        verify(lease).close();
+    }
+
+    @Test void lostLeaseSuppressesNextFrame() {
+        doNothing().doThrow(new Fault(503,"PROVIDER_LEASE_LOST","lost")).when(lease).check();
+        when(backend.stream(any(),any())).thenAnswer(x -> {
+            x.<Consumer<String>>getArgument(1).accept("late");
+            return "late";
+        });
+        assertThrows(Fault.class, ()->model.stream(List.of(),p->fail()));
+        verify(lease).close();
+    }
+}

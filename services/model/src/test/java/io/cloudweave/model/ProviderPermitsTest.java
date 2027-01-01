@@ -80,6 +80,25 @@ class ProviderPermitsTest {
             meters.close();
         }
 
+        @Test void cooldownExtendsWithoutShorteningAndExpiresAcrossInstances() throws Exception {
+            String scope = "a".repeat(64);
+            assertFalse(left.cooling(scope));
+            left.cool(scope, 3000);
+            right.cool(scope, 5);
+            assertTrue(redis.pttl(namespace + ":provider:cooling:" + scope) > 100);
+            right.cool(scope, 15000);
+            assertTrue(redis.pttl(namespace + ":provider:cooling:" + scope) > 3000);
+            assertTrue(left.cooling(scope));
+            String shortScope = "b".repeat(64);
+            assertFalse(right.cooling(shortScope));
+            right.cool(shortScope, 50);
+            Thread.sleep(120);
+            assertFalse(left.cooling(shortScope));
+            assertThrows(Fault.class, () -> left.cool("not-a-digest", 100));
+            assertThrows(Fault.class, () -> left.cool(scope, 0));
+            assertThrows(Fault.class, () -> left.cooling("not-a-digest"));
+        }
+
         @Test void twoModelInstancesRaceForOneSeat() throws Exception {
             var barrier = new CyclicBarrier(2);
             var winner = new ConcurrentLinkedQueue<ProviderPermits.Lease>();

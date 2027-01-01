@@ -28,6 +28,18 @@ final class ProviderPermitScripts {
             end
             """;
 
+    // Do not shorten an existing cooldown when two replicas observe different Retry-After values.
+    static final Script COOL = new Script("""
+            local current = redis.call('PTTL', KEYS[1])
+            if current < tonumber(ARGV[1]) then
+              redis.call('SET', KEYS[1], '1', 'PX', ARGV[1])
+              return 1
+            end
+            return 0
+            """);
+
+    static final Script COOLING = new Script("return redis.call('EXISTS', KEYS[1])");
+
     static final Script ACTIVE = new Script(CLOCK + """
             return redis.call('ZCOUNT', KEYS[1], '(' .. now, '+inf')
             """);
