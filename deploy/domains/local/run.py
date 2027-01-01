@@ -1,4 +1,4 @@
-"""Run seven disposable CloudWeave JVMs on loopback. See docs/architecture/98-start.html."""
+"""Run seven domains on loopback with optional Runtime and Model replicas. See 130-replicas.html."""
 import argparse
 import base64
 import copy
@@ -20,6 +20,11 @@ from typing import NamedTuple
 from urllib.parse import urlsplit
 import zipfile
 
+if __package__:
+    from . import local_replicas as replicas
+else:
+    import local_replicas as replicas
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 HOST = "127.0.0.1"
@@ -29,6 +34,7 @@ ISOLATED_ONLINE = ("runtime", "model", "knowledge")
 # Keep in sync with the explicit database allow-list in PrepareReservation.java.
 LEDGER_PREFIXES = ("cw_accept87", "cw_schema_105final", "cw_schema_118a", "cw_tcc_test")
 PORTS = {d: (58900 + i, 58910 + i) for i, d in enumerate(DOMAINS, 1)}
+INSTANCE_PORTS = replicas.ports(PORTS, tuple(replicas.INTERFACES))
 LEDGERS = {"runtime": ("cw_msr", 8), "model": ("cw_msm", 65536)}
 STOP = threading.Event()
 
@@ -118,7 +124,8 @@ def application(source):
                "CW_CHAT_KEY", "CW_EMBED_KEY", "CW_MODEL", "CW_EMBED_MODEL", "CW_CHAT_URL", "CW_EMBED_URL"}
     groups = {"redis", "rocket", "identity", "clients", "inference", "mcp", "enterprise", "operator-project",
               "tickets", "inquiries", "isolation", "evaluation", "events", "rerank", "notifications",
-              "faq-routing", "model-pools", "workers", "assessment-workers"}
+              "faq-routing", "model-pools", "workers", "assessment-workers", "worker-claims",
+              "worker-drain-seconds", "worker-prepare-seconds", "release-cache", "retrieval-cache"}
     cw = app["cw"]
     workers = cw.get("workers", 6)
     reserved = cw.get("assessment-workers", 0)
@@ -194,8 +201,9 @@ def keys():
     return {d: {"private": private[d], "peers": ",".join(peers)} for d in DOMAINS}
 
 
-def configure(domain, folder, rpc, inputs):
+def configure(domain, folder, rpc, inputs, listeners=None):
     source, db, passwords, nacos, isolated, pairs, deps = inputs
+    web, tri = listeners or PORTS[domain]
     app = copy.deepcopy(source)
     cw = app["cw"]
     if domain != "model":
@@ -215,7 +223,7 @@ def configure(domain, folder, rpc, inputs):
                         "username": db + "_online_" + domain, "password": passwords["online_" + domain]}
     primary = db + "_online" if isolated and domain == "runtime" else db
     app.update(CW_DB_URL=jdbc + primary, CW_DB_USER=primary + "_" + domain, CW_DB_PASSWORD=passwords[domain])
-    app["server"] = {"address": HOST, "port": PORTS[domain][0]}
+    app["server"] = {"address": HOST, "port": web}
     app["spring"] = {"application": {"name": name}, "flyway": {"enabled": False},
                      "datasource": {"hikari": {"maximum-pool-size": 12, "minimum-idle": 1}}}
     app["dubbo"] = {
@@ -223,7 +231,7 @@ def configure(domain, folder, rpc, inputs):
         "registry": {
             "address": f"nacos://{HOST}:{deps['Nacos']}", "username": nacos["username"],
             "password": nacos["password"], "file": str(folder / "registry.cache")},
-        "protocol": {"host": "localhost.", "port": PORTS[domain][1], "threads": 16, "threadpool": "fixed"},
+        "protocol": {"host": "localhost.", "port": tri, "threads": 16, "threadpool": "fixed"},
         "consumer": {"check": False},
     }
     app["logging"] = {"level": {"root": "WARN", "com.alibaba.nacos": "ERROR"}}
@@ -253,8 +261,8 @@ def reachable(number):
         return False
 
 
-def preflight(deps, nginx):
-    listeners = dict(PORTS)
+def preflight(deps, nginx, instances=None):
+    listeners = dict(instances or PORTS)
     if nginx:
         listeners["nginx"] = (58900,)
         require(nginx.is_file() and os.access(nginx, os.X_OK), "Missing Nginx executable")
@@ -289,7 +297,7 @@ def preflight(deps, nginx):
 
 
 def ready(domain):
-    web, tri = PORTS[domain]
+    web, tri = INSTANCE_PORTS[domain]
     conn = http.client.HTTPConnection(HOST, web, timeout=1)
     try:
         conn.request("GET", "/actuator/health/readiness")
@@ -303,6 +311,7 @@ def ready(domain):
 
 
 CALLS = Counter()
+INSTANCE_CALLS = Counter()
 CALL_LOCK = threading.Lock()
 SUCCESS = re.compile(rb"domain rpc=([a-z]+[.][a-zA-Z]+) from=([a-z]+) id=[0-9a-f-]{36} ok")
 
@@ -320,14 +329,17 @@ def diagnostics(name, stream, trace=None):
              b"nacosexception": "Nacos", b"mqclientexception": "RocketMQ", b"bindexception": "bind",
              b"no provider": "Dubbo provider", b"rpc identity mismatch": "RPC identity",
              b"transactionexception": "Seata", b"outofmemoryerror": "JVM memory"}
+    domain = replicas.owner(name)
     with stream:
         for raw in iter(lambda: stream.readline(8192), b""):
-            if trace and name in DOMAINS:
-                trace.receive(name, raw)
+            if trace and domain in DOMAINS:
+                trace.receive(domain, raw)
             match = SUCCESS.search(raw)
-            if match and match[2].decode("ascii") in DOMAINS:
+            if match and domain in DOMAINS and match[2].decode("ascii") in DOMAINS:
+                caller, action = match[2].decode("ascii"), match[1].decode("ascii")
                 with CALL_LOCK:
-                    CALLS[f"{match[2].decode('ascii')} -> {name} / {match[1].decode('ascii')}"] += 1
+                    CALLS[f"{caller} -> {domain} / {action}"] += 1
+                    INSTANCE_CALLS[f"{caller} -> {name} / {action}"] += 1
             missing = re.search(rb"required a bean of type '(io\.cloudweave\.[\w.$]+)'", raw)
             if missing:
                 print(f"{name} missing {missing[1].decode('ascii')}", file=sys.stderr, flush=True)
@@ -339,7 +351,7 @@ def diagnostics(name, stream, trace=None):
 def spawn(children, name, folder, command, env):
     options = {}
     if os.name == "nt":
-        if name in DOMAINS:
+        if name in INSTANCE_PORTS:
             # An isolated hidden console lets us send Ctrl+C to just this JVM at shutdown.
             startup = subprocess.STARTUPINFO()
             startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
@@ -357,7 +369,7 @@ def spawn(children, name, folder, command, env):
 
 
 def request_shutdown(name, proc):
-    if os.name == "nt" and name in DOMAINS:
+    if os.name == "nt" and name in INSTANCE_PORTS:
         # Detach from neither the supervisor's terminal nor the user's shell. Verify both PIDs
         # before broadcasting in the JVM's private console. TerminateProcess skips shutdown hooks.
         helper = """
@@ -401,20 +413,61 @@ def stop(children):
             proc.wait()
 
 
-def alive(children):
+def alive(children, tolerate_one=False):
     for name, process in children.items():
+        other = children.get(replicas.sibling(name))
+        if tolerate_one and other is not None and other.poll() is None:
+            continue
         require(process.poll() is None, f"{name} exited; stopping this run")
 
 
-def supervise(children, timeout, gateway, marker):
+def retire_markers(marker, instances):
+    return {name: marker.with_name(marker.name + "." + name)
+            for name in instances if replicas.sibling(name) in instances}
+
+
+def retiring(controls, serving, retired):
+    """Only act on an explicit marker after startup, with a healthy sibling taking over."""
+    requested = {name for name, path in controls.items() if name not in retired and path.is_file()}
+    return {name for name in requested if replicas.sibling(name) in serving - requested}
+
+
+def supervise(children, timeout, gateway, marker, instances=None, discovery=None):
+    instances = instances or PORTS
+    controls = retire_markers(marker, instances)
+    retired = set()
+    degraded = set()
     deadline = time.monotonic() + timeout
     announced = False
     failed = 0
     while not STOP.is_set() and not marker.exists():
-        alive(children)
-        missing = [d for d in DOMAINS if not ready(d)]
-        if not missing and gateway and "nginx" not in children:
-            gateway()
+        alive(children, announced)
+        serving = {name for name in instances if name not in retired
+                   and (name not in children or children[name].poll() is None) and ready(name)}
+        outgoing = retiring(controls, serving, retired) if announced else set()
+        serving -= outgoing
+        upstreams = {domain: tuple(pair[0] for name, pair in instances.items()
+                                   if name in serving and replicas.owner(name) == domain)
+                     for domain in DOMAINS}
+        if announced:
+            missing = [d for d in DOMAINS if not upstreams[d]]
+        else:
+            missing = [name for name in instances if name not in serving]
+            if not missing and discovery and not discovery():
+                missing.append("Nacos provider registrations")
+        if not missing:
+            if gateway:
+                gateway(upstreams)
+            for name in sorted(outgoing):
+                retired.add(name)
+                if children[name].poll() is None:
+                    request_shutdown(name, children[name])
+                    print(f"RETIRING: {name}", flush=True)
+            unavailable = set(instances) - serving
+            if degraded != unavailable:
+                degraded = unavailable
+                print("DEGRADED: " + ", ".join(sorted(degraded)) if degraded else "RESTORED: all instances",
+                      flush=True)
         if "nginx" in children and not reachable(58900):
             missing.append("nginx")
         if missing:
@@ -423,17 +476,23 @@ def supervise(children, timeout, gateway, marker):
             require(not expired, "Not ready: " + ", ".join(missing))
         else:
             if not announced:
-                print("READY: seven HTTP readiness checks and seven Triple listeners. Ctrl+C to stop.", flush=True)
+                if controls:
+                    print(f"READY: {len(instances)} HTTP and Triple checks, replicas discovered. Ctrl+C to stop.",
+                          flush=True)
+                else:
+                    print("READY: seven HTTP readiness checks and seven Triple listeners. Ctrl+C to stop.", flush=True)
             announced = True
             failed = 0
-        for _ in range(10 if announced else 2):
+        for _ in range(10 if announced and not controls else 2):
             if STOP.wait(0.5) or marker.exists():
                 return
-            alive(children)
+            alive(children, announced)
 
 
 def run(args):
     inputs = settings(args.config)
+    selected = getattr(args, "replica", ())
+    instances = replicas.ports(PORTS, selected)
     report = getattr(args, "rpc_report", None)
     if report:
         report = report.resolve()
@@ -445,9 +504,12 @@ def run(args):
         trace_file = trace_file.resolve()
         require(not trace_file.is_relative_to(ROOT) and trace_file.parent.is_dir() and not trace_file.exists()
                 and trace_file != marker and trace_file != report, "Pick a new private trace file outside the checkout")
-    require(not marker.is_relative_to(ROOT) and marker.parent.is_dir() and not marker.exists(),
+    require(not marker.is_relative_to(ROOT) and marker.parent.is_dir() and not marker.exists() and marker != report,
             "Stop marker exists or its location is invalid; use a new path outside the checkout")
-    java, jars = preflight(inputs.deps, args.nginx)
+    for signal_file in retire_markers(marker, instances).values():
+        require(not signal_file.exists() and not signal_file.is_symlink() and signal_file not in (trace_file, report),
+                "Replica retirement marker exists or overlaps with a report")
+    java, jars = preflight(inputs.deps, args.nginx, instances)
     rpc = keys()
     if args.check:
         print("PASS: settings, packages, port availability and local dependency TCP checks")
@@ -459,8 +521,15 @@ def run(args):
             from trace_sink import TraceWriter
             trace = TraceWriter(trace_file, ROOT)
         children = Children(trace)
+        edge = replicas.Gateway(root, args.nginx, environment()) if selected and args.nginx else None
 
-        def gateway():
+        def gateway(upstreams):
+            if edge:
+                if edge.configure(upstreams):
+                    spawn(children, "nginx", root, edge.command, edge.env)
+                return
+            if "nginx" in children:
+                return
             for sub in ("logs", "conf", "temp"):
                 (root / sub).mkdir()
             for file in ("nginx.conf", "routes.conf"):
@@ -468,31 +537,42 @@ def run(args):
             spawn(children, "nginx", root, [str(args.nginx.resolve()), "-p", root.as_posix() + "/",
                                             "-c", "conf/nginx.conf"], environment())
 
+        def discovery():
+            members = {domain: [instances[domain][1], instances[domain + "-2"][1]] for domain in selected}
+            return replicas.discovered(inputs.nacos, inputs.deps["Nacos"], members)
+
         try:
-            for domain in DOMAINS:
+            for name, pair in instances.items():
                 if STOP.is_set() or marker.exists():
                     return
                 alive(children)
-                folder = root / domain
+                domain = replicas.owner(name)
+                folder = root / name
                 folder.mkdir()
-                app = configure(domain, folder, rpc[domain], inputs)
+                app = configure(domain, folder, rpc[domain], inputs, pair)
                 if trace:
                     app["logging"]["level"]["io.cloudweave.telemetry"] = "INFO"
                     app["cw"]["observability"] = {"log-sample-rate": 1.0}
                 if report:
                     app["logging"]["level"]["io.cloudweave.transport.Channel"] = "DEBUG"
                 env = environment()
-                env.update(CW_PORT=str(PORTS[domain][0]), CW_WORKERS="3", CW_NODE_LANE="ALL",
+                env.update(CW_PORT=str(pair[0]), CW_WORKERS="3", CW_NODE_LANE="ALL",
                            SPRING_APPLICATION_JSON=json.dumps(app, ensure_ascii=False, separators=(",", ":")))
                 command = [java, "-Ddubbo.application.service-discovery.migration=FORCE_INTERFACE",
                            "-Djava.net.preferIPv4Stack=true", "-Xms48m", "-Xmx320m", "-XX:ActiveProcessorCount=2",
                            "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-Duser.home=" + str(folder),
                            "--add-opens=java.base/java.lang=ALL-UNNAMED", "-Dfile.encoding=UTF-8", "-jar", str(jars[domain])]
-                spawn(children, domain, folder, command, env)
+                spawn(children, name, folder, command, env)
                 STOP.wait(0.6)
-            supervise(children, args.timeout, gateway if args.nginx else None, marker)
+            supervise(children, args.timeout, gateway if args.nginx else None, marker, instances,
+                      discovery if selected else None)
         finally:
             try:
+                if edge and "nginx" in children:
+                    try:
+                        edge.retire(children["nginx"])
+                    except (OSError, RuntimeError, subprocess.TimeoutExpired):
+                        print("Nginx graceful quit failed, stopping the owned process", file=sys.stderr)
                 stop(children)
             finally:
                 for reader in children.readers:
@@ -502,7 +582,10 @@ def run(args):
                     print(f"Trace spans: saved={trace.written} dropped={trace.dropped}", flush=True)
             if report:
                 with CALL_LOCK, report.open("x", encoding="utf-8") as out:
-                    json.dump({"completedRpc": dict(CALLS)}, out, indent=2, sort_keys=True)
+                    summary = {"completedRpc": dict(CALLS)}
+                    if selected:
+                        summary["instanceRpc"] = dict(INSTANCE_CALLS)
+                    json.dump(summary, out, indent=2, sort_keys=True)
                     out.write("\n")
 
 
@@ -514,13 +597,18 @@ def main():
     parser.add_argument("--nginx", type=Path, help="Also manage this Nginx executable on 58900")
     parser.add_argument("--stop-file", type=Path, help="Stop when this file appears (default: domains.stop beside config)")
     parser.add_argument("--timeout", type=int, default=240, help="Seconds to wait for startup readiness")
+    parser.add_argument("--replica", action="append", choices=sorted(replicas.INTERFACES), default=[],
+                        help="Add a second local JVM for this domain, once per domain")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="Preflight only; no service processes")
     mode.add_argument("--dry-run", action="store_true", help="Print plan only; no files, secrets or connections")
     args = parser.parse_args()
+    if len(set(args.replica)) != len(args.replica):
+        parser.error("Specify each --replica domain at most once")
     if args.dry_run:
-        for name, (web, tri) in PORTS.items():
-            print(f"{name}: {HOST} HTTP={web} tri={tri} reservation={LEDGERS.get(name, ('-',))[0]}")
+        for name, (web, tri) in replicas.ports(PORTS, args.replica).items():
+            ledger = LEDGERS.get(replicas.owner(name), ('-',))[0]
+            print(f"{name}: {HOST} HTTP={web} tri={tri} reservation={ledger}")
         print("58900 managed" if args.nginx else "58900 external")
         return 0
     if not args.config or args.timeout <= 0:

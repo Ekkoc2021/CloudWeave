@@ -25,6 +25,7 @@ class LocalTests(unittest.TestCase):
         self.config = {"application": "app.json", "roles": "roles.json", "reservation": ".",
                        "nacos": {"username": "stub", "password": "fake-value"}}
         self.source = {"CW_CLUSTER_NAMESPACE": "rehearsal", "CW_CHAT_KEY": "dummy", "CW_EMBED_KEY": "dummy", "cw": {
+            "model-pools": {"vault-key": "synthetic-only", "groups": []},
             "inference": {"backends": [{"url": "http://127.0.0.1:18081"}]},
             "redis": {"password": "stub"}, "rocket": {"nameserver": "127.0.0.1:9876"},
             "mcp": {"servers": [{"endpoint": "http://127.0.0.1:18080/mcp"}]},
@@ -57,6 +58,7 @@ class LocalTests(unittest.TestCase):
                 self.assertEqual(cw["reservation"]["username"], run.LEDGERS[d][0])
                 self.assertFalse(app["seata"]["enable-auto-data-source-proxy"])
             self.assertEqual(bool(cw["mcp"]["servers"]), d not in ("model", "iam", "knowledge"))
+            self.assertEqual("model-pools" in cw, d == "model")
             self.assertEqual(bool(cw["inference"]["backends"]), d == "model")
             self.assertEqual(bool(app["CW_CHAT_KEY"]), d == "model")
             self.assertEqual(bool(app["CW_EMBED_KEY"]), d == "model")
@@ -279,6 +281,41 @@ class LocalTests(unittest.TestCase):
             with self.assertRaisesRegex(run.Refused, "Stop marker"):
                 run.run(self.args)
             self.assertTrue(self.marker.exists())
+
+    def test_multi_launch_reuses_domain_jar_and_identity_only_inside_this_run(self):
+        launched = {}
+        self.args.replica = ["runtime", "model"]
+        self.args.rpc_report = self.home / "aggregate.json"
+        marker = self.home / "domains.stop.model-2"
+        marker.touch()
+        with self.assertRaisesRegex(run.Refused, "retirement marker"):
+            run.run(self.args)
+        marker.unlink()
+
+        def launch(active, name, folder, command, env):
+            proc = Mock()
+            proc.poll.return_value = None
+            active[name] = proc
+            app = json.loads(env["SPRING_APPLICATION_JSON"])
+            launched[name] = app
+            self.assertEqual(folder.name, name)
+            self.assertEqual(command[-1], run.replicas.owner(name) + ".jar")
+            self.assertEqual(int(env["CW_PORT"]), run.INSTANCE_PORTS[name][0])
+            self.assertNotIn(app["cw"]["rpc"]["private"], " ".join(command))
+            if len(active) == 9:
+                self.marker.touch()
+
+        jars = {name: name + ".jar" for name in run.DOMAINS}
+        with patch.object(run, "preflight", return_value=("java", jars)), \
+                patch.object(run, "spawn", side_effect=launch), patch.object(run.STOP, "wait"), \
+                patch.object(run, "request_shutdown") as close:
+            run.run(self.args)
+        self.assertEqual(close.call_count, 9)
+        self.assertEqual(set(launched), set(run.INSTANCE_PORTS))
+        self.assertEqual(launched["model"]["cw"]["rpc"], launched["model-2"]["cw"]["rpc"])
+        self.assertNotEqual(launched["runtime-2"]["cw"]["rpc"], launched["model-2"]["cw"]["rpc"])
+        self.assertFalse(launched["runtime-2"]["CW_CHAT_KEY"])
+        self.assertEqual(set(json.loads(self.args.rpc_report.read_text())), {"completedRpc", "instanceRpc"})
 
 
 if __name__ == "__main__":

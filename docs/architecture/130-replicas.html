@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudWeave · 两个副本的排空与恢复</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif;background:#f0f5f8;color:#153246;margin:auto;width:min(1080px,95vw)}
+header,section,aside,footer{padding:clamp(15px,3vw,36px);margin:18px 0;border-radius:20px}header{background:radial-gradient(ellipse at 80% 0,#13736a,transparent 62%),#102e46;color:white}
+header a,header small{color:#b7f3e3;font-weight:650}a,b,h2{color:#086765}a{text-underline-offset:3px}h1{font-size:clamp(24px,4vw,40px)}h1,h2{line-height:1.35;margin:.42em 0}h2{font-size:23px}
+section,footer{background:white;border:1px solid #d6e4eb}aside{background:#fff6dc;border-left:5px solid #d78916}p{margin:.6em 0}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:23px;margin:18px 0}
+.flow div{background:#e6f6ef;border:1px solid #c3e5dc;padding:12px;border-radius:12px;position:relative}.flow div:nth-child(even){background:#edf4fd;border-color:#cadcee}.flow b{display:block}
+.flow div:not(:last-child):after{content:"→";position:absolute;top:40%;right:-21px;font-weight:800;color:#226383}
+code{background:#eaf2f8;color:#114361;padding:2px 4px;overflow-wrap:anywhere}code,pre{font:14px/1.65 Consolas,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-radius:11px;background:#173750;color:#c3f5ea}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;min-width:560px}td,th{padding:10px;vertical-align:top;text-align:left;border-bottom:1px solid #d6e3eb}th{background:#eef5f9}
+details{padding:12px 16px;border-radius:12px;margin:10px auto;background:#eef5fa}summary{cursor:pointer;font-weight:650;color:#124766}footer{font-size:14px;color:#446176}
+@media(max-width:720px){.flow{grid-template-columns:1fr}.flow div:not(:last-child):after{content:"↓";top:auto;bottom:-26px;right:50%}}
+@media print{header,header a,header small,pre{background:white;color:black}details{break-inside:avoid}details:not([open])>*{display:block}}
+</style></head><body>
+<header><small><a href="120-131.html#s130">返回应用层学习路线</a>　/　130　·　JAVA 应用故障演练</small>
+<h1>让一台 Runtime 退出，坐席还能继续查工单吗？</h1>
+<p>本机准备七个业务域，给 Runtime 和 Model 各加一台 JVM。先识别请求经过的两套路由，再练习摘流、恢复和单副本退出。只用本地合成数据。</p></header>
+<section><h2>01　先认清九个 JVM</h2>
+<div class="flow"><div><b>① 生产线页面</b>经回环地址 58900 发送 HTTP 和 SSE，保留幂等键。</div><div><b>② Nginx</b>按接口归属选择领域，同一领域可有两个就绪 HTTP 实例。</div><div><b>③ Runtime 两副本</b>共享 Online 任务。调用推理时通过 Nacos 发现 Dubbo 接口。</div><div><b>④ Model 两副本</b>共享供应商额度。4 个进程并不代表有 4 份厂商授权。</div></div>
+<div class="scroll"><table><tr><th>实例</th><th>HTTP</th><th>Dubbo Triple</th><th>何时启动</th></tr>
+<tr><td>runtime / runtime-2</td><td>58903 / 58923</td><td>58913 / 58933</td><td>第二个 JVM 由 <code>--replica runtime</code> 启用</td></tr>
+<tr><td>model / model-2</td><td>58904 / 58924</td><td>58914 / 58934</td><td>第二个 JVM 由 <code>--replica model</code> 启用</td></tr>
+<tr><td>其他五域</td><td>58901、58902、58905–58907</td><td>58911、58912、58915–58917</td><td>IAM、Studio、Knowledge、Tool、Evaluation 各保留原单实例</td></tr></table></div>
+<p>两台 Runtime 使用相同域签名、数据库角色和预留账本。每台有独立 JVM、工作目录、注册缓存、用户目录与端口。Model 同理。每次启动生成新的一组域签名，不能把另一轮演练的 JVM 混进来。真实密钥不传到进程命令行。</p>
+<p><b>两种故障，两个入口。</b> Nginx 负责浏览器和外部 API，不能控制 Dubbo 的内部调用。HTTP 已摘掉一个模型管理端口，不代表 Runtime 的推理流量已切换。需要核验 Nacos 注册变化和逐实例 RPC 成功记录。</p></section>
+<section><h2>02　由一副本扩到两副本</h2>
+<p>先按 <a href="../../README.md">README 的七域部署说明</a> 准备 JDK 21、七个同版本可执行包、隔离数据库、Nacos 3、Seata、Redis 和 RocketMQ。沿用私有目录的 local.json、application.json 与 Nginx 可执行文件。所有业务程序在本机运行，后端和中间件地址使用本机回环。下面的 PowerShell 命令从仓库根目录执行。</p>
+<pre>$lab = Join-Path $HOME '.cw-local'
+$nginx = Join-Path $lab 'nginx/nginx.exe'
+$turn = Join-Path $lab ('ha-' + [guid]::NewGuid().ToString('N'))
+$flags = @('--replica','runtime','--replica','model')
+$local = @('--config',"$lab/local.json",'--nginx',$nginx,'--stop-file',"$turn.stop",
+           '--rpc-report',"$turn.rpc.json",'--trace-report',"$turn.trace.jsonl")
+$turn
+python -B deploy/domains/local/run.py @flags --dry-run
+python -B deploy/domains/local/run.py @flags @local --check
+python -B deploy/domains/local/run.py @flags @local</pre>
+<p>第一条只打印计划。第二条检查配置、包、监听端口可绑定及依赖 TCP 连通性。第三条真正启动。省略两个扩容参数时继续走原七实例启动过程。传入单个参数时启动八个 JVM。若省略 <code>--nginx</code>，需要自行管理外部网关的成员变化。</p>
+<p>初次就绪会检查每一台应用的 HTTP readiness 和 Triple 端口，再经 <a href="https://nacos.io/en/docs/latest/manual/user/open-api/">Nacos 3 客户端查询接口</a> 核对扩容域的代表服务 <code>Runs</code> 或 <code>Models</code>。要求 DEFAULT_GROUP 下健康且启用的实例均在回环上，端口集合与本轮计划相同。登录令牌只走本机请求头。注册名、组或健康标志不符时不会宣布 READY。</p>
+<p>出现 READY 后，先完成一张合成工单的查询和一次评测，记录请求、运行号、所用模型及结果。仅有监听成功无法证明 RPC 已被业务使用。</p></section>
+<section><h2>03　一次可恢复的 Runtime 排空</h2>
+<p>让第二个终端持有测试专用的运营项目所有者凭证。项目须和 <code>cw.operator-project</code> 一致。直接访问目标端口，确保 GET 和 PUT 操作同一 JVM。不要把真实密钥粘贴到终端历史中。</p>
+<pre>$url = 'http://127.0.0.1:58923/admin/instance'
+$headers = @{ Authorization = "Bearer $env:CW_OPERATOR_TOKEN" }
+$inst = Invoke-RestMethod -Uri $url -Headers $headers
+$change = @{ instance = $inst.instance; draining = $true }
+try {
+  Invoke-RestMethod -Method Put -Uri $url -Headers $headers -ContentType 'application/json' -Body ($change | ConvertTo-Json)
+  Invoke-RestMethod -Uri $url -Headers $headers
+  Read-Host '确认主终端显示 DEGRADED 和剩余副本业务验证后按回车'
+} finally {
+  $change.draining = $false
+  Invoke-RestMethod -Method Put -Uri $url -Headers $headers -ContentType 'application/json' -Body ($change | ConvertTo-Json)
+}</pre>
+<div class="scroll"><table><tr><th>检查点</th><th>预期结果</th><th>如果偏离</th></tr>
+<tr><td>身份与防误操作</td><td>无权账号拒绝。跨 JVM 的 instance 标识返回 409</td><td>先核对项目、角色与目标端口，禁止用另一个实例的标识覆盖</td></tr>
+<tr><td>排空期间</td><td>58923 readiness 降为 503，58903 保持 UP。旧结果可查，新提交走健康节点</td><td>查看 activeWorkers 和主管进程的 DEGRADED。健康轮询与重载存在短暂过渡</td></tr>
+<tr><td>恢复后</td><td>原端口恢复 UP，主管进程打印 RESTORED，网关再次纳入两台</td><td>确认 HTTP、Triple 端口都可用。原幂等键重放应返回相同 runId</td></tr></table></div>
+<p>已有合成验收环境也可使用 <a href="../../scripts/acceptance/drain.py">drain.py</a>。确认脚本要求的测试身份、合成数据和本机环境后运行 <code>python -B scripts/acceptance/drain.py 58903 58923</code>。该脚本会创建演练资源并临时排空第一台。</p></section>
+<section><h2>04　退出一个副本，核实另一个仍工作</h2>
+<p>在第二终端将 <code>$turn</code> 设为启动命令打印的同一个绝对前缀。选择本次启动的双实例域。开始前先完成受控请求，确认要退出的实例没有待转移的业务。以下演示下线 model-2。</p>
+<pre>New-Item -ItemType File -Path "$turn.stop.model-2"</pre>
+<p>主管进程确认同域另一台就绪，更新本轮 Nginx 上游，再给所选子进程发送退出信号。相同域两份退出标记同时存在时拒绝同时退出。收到 RETIRING 只表示已发送信号。继续检查 58924、58934 停止监听，Nacos 移除旧地址，然后重新提交一张新工单。确认能正常推理、读到结果、没有重复业务写入。</p>
+<p>Runtime 下线可采用 <code>$turn.stop.runtime-2</code>。建议先按上一节排空，等待 activeWorkers 变为 0，保持排空直到退出。标记文件只适合受控本机维护，不能确认第三方模型已停止生成。不要在执行未幂等工具时直接终止进程。</p>
+<pre>New-Item -ItemType File -Path "$turn.stop"
+# 主终端退出并生成报告后再读取
+(Get-Content "$turn.rpc.json" -Raw | ConvertFrom-Json).instanceRpc</pre>
+<p>整轮退出后查看 <code>completedRpc</code> 的原七域计数和 <code>instanceRpc</code> 的实例计数。后者按接收者区分 model 与 model-2，仅成功动作计数，不能从一次总数推断切换时间。结合操作时间和运行号追踪核验。下次启动换一个新前缀，旧文件和已退役进程不会自动恢复。</p></section>
+<aside><b>审查边界</b>　这里验证本机多进程故障隔离，故障域仍共享一台电脑。仅 Runtime、Model 支持该开关。一个副本退出后不会自动拉起，其他单点域退出或整组持续不可用会让本地监督器停止此轮。初次就绪核对 Nacos 注册，运行中 HTTP 侧按就绪信号摘流，Dubbo 后续收敛取决于注册中心与客户端。网关保留 <code>proxy_next_upstream off</code>，故障切换窗口内单次请求可能失败，尤其不可承诺正在输出的 SSE 无缝迁移。</aside>
+<section><h2>05　可以单独复现的验证</h2>
+<pre>python -B -m unittest discover -s deploy/domains/local
+python -B deploy/domains/edge/generate.py --check
+python -B deploy/domains/local/check_gateway.py --nginx $nginx</pre>
+<p>首轮离线回归 31 项全部通过。覆盖端口冲突、重复启动参数、域身份、私有数据隔离、启动失败回收、Nacos 缺少副本、错误地址、遗留的退出标记、单副本退出、整域失效、路由表重载和聚合报告。路由生成器核验 220 条接口映射。另用本机合成身份和九个 JVM 完成 Nacos 双注册、实例排空、跨副本回放、额度恢复与真实 HTTP 验证。<a href="120-131.html#s131">查看整体验收记录</a>。</p>
+<p>另一项独立探针使用 Windows Nginx 1.28.3 和两个真实的本机合成 HTTP 服务。交替访问得到 <code>1 2 1 2</code>，摘除 1 后得到 <code>2 2 2</code>，恢复后得到 <code>1 2 1 2</code>，关闭后临时网关端口已释放。11 次 GET 只验证网关成员变化，没有测容量。首次调试探针出现局部变量覆盖 HTTP 模块的问题，修正后完成整轮。</p>
+<p>代码阅读顺序为 <a href="../../deploy/domains/local/run.py">进程管理与健康检查</a>、<a href="../../deploy/domains/local/local_replicas.py">注册核验和上游重载</a>、<a href="../../deploy/domains/edge/generate.py">路由生成器</a>、<a href="../../services/domain-boot/src/http/java/io/cloudweave/production/Drain.java">排空开关</a>。</p></section>
+<section><h2>06　面试追问</h2>
+<details><summary>既然 Nacos 能发现实例，为什么还需要 Nginx？</summary><p>业务系统发来 HTTP、SSE，入口按路径和方法分配到具体域。Runtime 调模型使用内部 Dubbo 接口，依靠 Nacos 注册发现。两条路径分别观察才能解释外部访问正常、模型调用却失败的问题。</p></details>
+<details><summary>为什么不让网关收到 503 就再发一次？</summary><p>网关可能无法确认对端是否已提交写入。应先识别错误阶段、业务幂等键和已产生的响应，再按业务协议恢复。工单派发已成功但回执丢失时，应该复核原单，避免直接重复派发。</p></details>
+<details><summary>两份 JVM 就能承诺高可用吗？</summary><p>只能验证部分进程故障下的继续服务。还需要异机部署、所有依赖的故障切换、业务连续性和持续稳定性数据。本轮不验证中间件高可用，也不据此推算可用性百分比。</p></details></section>
+<footer>验收作业　给出一个被排空实例的 UUID、一个跨副本读取成功的运行号、一组 Nacos 注册变化和一份退出后完成的合成工单记录。说明每一项能证明什么。</footer>
+</body></html>

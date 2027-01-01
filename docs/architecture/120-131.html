@@ -61,4 +61,8 @@
 <p>这些是 Micrometer 仪表名。按部署选用采集器。沿 HTTP → worker → Dubbo 追踪查单次请求，使用运行号核对 <code>GET /v1/runs/{id}/trace</code> 中的 usage。不能用 transport 200 推断模型成功。拒绝原因要查业务终态和账单。</p>
 <p><a href="129-billing.html">未出站证明及计费回归</a>。Model 绑定项目、票号和模型签发未发出证明。调用方与结算方各自核验。收到过回答或真实用量，或上游已发送但超时，均不得仅按错误码退款。</p>
 <details><summary>追问　主模型上轮 500，这一轮碰到共享冷却怎么办？</summary>冷却保存故障类型和最长到期时间。若已有策略允许该类故障切备用，未输出且没有工具结果，跳过本地重试，避免反复选择冷却组。认证异常只冻结凭证，轮换后新密文具有独立的冷却身份。</details></article>
+<article id="s130"><h2>130　双 Runtime 与双 Model 实战</h2>
+<p><a href="130-replicas.html">本机多副本启动、排空、单进程下线与复核步骤</a>。Java 代码默认每进程 6 个 Worker，本机脚本缺省环境为 3，本轮私有配置显式设为 4，其中评测 1。网关和 Dubbo 分别检查地址。健康检查和真实请求都不可少。</p>
+<p>本轮本机运行 9 个 JVM。Nginx 入口 58900，两个 Runtime 58903、58923，两个 Model 58904、58924。Nacos 分别发现 Runs 的 58913、58933 及 Models 的 58914、58934。Runtime 排空时 readiness 503、liveness 200，另一实例接单并支持跨实例幂等回放，解除排空后恢复。管理端凭证轮换、原 Token、归档 SSE 及 TCC 三段式演练均通过。故障时间线见第 131 节。</p>
+</article>
 </html>
