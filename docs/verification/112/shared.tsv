@@ -1,0 +1,157 @@
+source	target	lines	tables	remote_calls
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/context/ArchiveRecall.java	runtime	128	-	iam=Identities.fresh model=InferenceMeter.embed,ModelDirectory.target
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/context/ContextAssembly.java	runtime	131	-	iam=Identities.fresh
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/context/ContextProvider.java	api	15	-	-
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/context/ContextWindow.java	runtime	150	-	-
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/context/PersonalEntries.java	runtime	97	cw_personal_memory,cw_run	-
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/context/PersonalMemory.java	runtime	301	cw_personal_memory,cw_run	iam=Audit.record,Identities.fresh studio=Catalog.version,ProjectRules.lock
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/context/PersonalRecall.java	runtime	127	cw_personal_memory,cw_run	-
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/context/SessionMemory.java	runtime	152	cw_event,cw_run,cw_viking_cleanup	iam=Audit.record,Identities.fresh
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/context/ShadowCheck.java	runtime	106	-	iam=Identities.fresh model=CircuitBreaker.abandon,CircuitBreaker.acquire,CircuitBreaker.finish studio=Registry.resolve
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/context/ShadowCleanup.java	runtime	72	cw_viking_cleanup	-
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/context/SqlContext.java	runtime	71	cw_run	-
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/context/TermOverlap.java	runtime	19	-	knowledge=TextIndex.keywords
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/runtime/ChatMode.java	runtime	21	-	-
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/runtime/ComposedMode.java	runtime	37	-	-
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/runtime/GraphRunner.java	runtime	150	-	-
+cloudweave-common/execution-plans/src/main/java/io/cloudweave/tool/AgentMode.java	runtime	90	-	iam=Audit.record,Identities.fresh model=InferenceMeter.decisionTokens tool=ToolCatalog.bind,ToolCatalog.validate,ToolCatalog.verify
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/ContinuousEvaluation.java	evaluation	345	cw_eval_job,cw_eval_plan	iam=Audit.record,Identities.resolve studio=Catalog.version
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/DeploymentEvidence.java	evaluation	65	cw_agent,cw_eval_job,cw_release	-
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/EvalDecisions.java	evaluation	162	-	-
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/EvalInputs.java	evaluation	302	-	-
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/EvalStore.java	evaluation	388	cw_eval_job,cw_eval_review,cw_eval_sample,cw_eval_suite	-
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/EvalTrends.java	evaluation	221	-	-
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/EvaluationService.java	evaluation	219	-	iam=Audit.record,Identities.fresh runtime=RunStore.cancel studio=Catalog.version tool=ToolApprovals.requireUnattended
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/Evaluator.java	evaluation	11	-	-
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/EvidenceEvaluator.java	evaluation	88	-	-
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/McpEvaluator.java	evaluation	136	-	-
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/MemoryEvaluator.java	evaluation	123	-	-
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/RegressionContract.java	evaluation	39	-	-
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/RegressionGate.java	evaluation	236	-	iam=Audit.record studio=Catalog.availableVersion,Catalog.draft,Catalog.stage,DeploymentGuard.lock,ProjectRules.lock
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/RegressionRules.java	evaluation	109	cw_agent,cw_agent_regression,cw_eval_suite,cw_release	-
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/ReleaseAdmission.java	evaluation	124	-	studio=Catalog.version
+cloudweave-common/release-gate/src/main/java/io/cloudweave/evaluation/RuleEvaluator.java	evaluation	66	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/catalog/Catalog.java	studio	453	cw_agent,cw_cache_revision,cw_deployment,cw_eval_job,cw_release,cw_resource,cw_resource_version	iam=Audit.record knowledge=RetrievalPlans.verify runtime=BoxGateway.NAMES,MemoryPlans.resolve
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/catalog/DeploymentGuard.java	studio	177	cw_agent,cw_deployment,cw_release,cw_rollout	iam=Audit.record,Identities.fresh
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/catalog/PublishedSpecs.java	studio	76	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/catalog/ReleaseCheck.java	api	8	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/catalog/ReleasePolicy.java	api	121	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/catalog/ToolInputContract.java	api	14	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/cluster/OnlineStore.java	infra	16	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/common/Audit.java	iam	19	cw_audit	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/context/MemoryGuard.java	runtime	28	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/context/MemoryPlans.java	runtime	32	-	model=ModelDirectory.target studio=Registry.resolve
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/context/MemoryProfile.java	api	94	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/context/VikingClient.java	runtime	163	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/evaluation/Assessment.java	evaluation	15	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/evaluation/EvalDiagnosis.java	evaluation	185	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/evaluation/EvalModel.java	evaluation	151	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/evaluation/EvalRecords.java	evaluation	108	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/evaluation/EvalReports.java	evaluation	291	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/evaluation/EvaluationContext.java	evaluation	24	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/evaluation/ExternalCapture.java	evaluation	39	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/evaluation/GradeMath.java	evaluation	164	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/governance/Admission.java	runtime	125	cw_admission,cw_run	studio=ProjectRules.current,ProjectRules.lock
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/governance/AtomicBilling.java	model	149	-	runtime=QuotaWindows.deployment
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/governance/InferenceMeter.java	model	150	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/governance/Ledger.java	model	243	cw_daily_cost,cw_usage	runtime=QuotaWindows.checked,QuotaWindows.deployment,QuotaWindows.effective,QuotaWindows.tokens studio=ProjectRules.billingLock,ProjectRules.current
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/governance/MeasuredPool.java	infra	37	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/governance/Operations.java	runtime	220	cw_admission,cw_attempt,cw_daily_cost,cw_event,cw_run,cw_usage	model=CircuitBreaker.list studio=ProjectRules.current
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/governance/ProjectRules.java	studio	85	cw_resource,cw_resource_version	iam=Identities.fresh runtime=QuotaWindows.effective,WindowAudit.requireConsistent
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/governance/Quota.java	api	88	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/governance/QuotaWindows.java	runtime	164	cw_admission,cw_quota_second,cw_run,cw_usage	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/governance/RunProbe.java	infra	126	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/governance/WindowAudit.java	runtime	54	cw_admission,cw_quota_second,cw_usage	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/Access.java	iam	95	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/Credential.java	iam	30	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/DutyDirectory.java	iam	74	cw_account,cw_console_ticket,cw_login_session	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/EnterpriseTokens.java	iam	66	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/Identities.java	iam	79	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/IdentityAvailability.java	infra	35	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/LoginOtp.java	iam	103	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/LoginPolicy.java	iam	109	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/LoginSessions.java	iam	240	cw_account,cw_console_ticket,cw_install,cw_login_limit,cw_login_session,cw_space_grant	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/MemberDirectory.java	iam	176	cw_delegation,cw_member	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/Memberships.java	iam	185	cw_agent,cw_audit,cw_chunk,cw_member,cw_personal_key,cw_space_grant	runtime=BoxGateway.NAMES tool=ToolCatalog.allowed
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/PreviewMembers.java	iam	65	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/Security.java	infra	140	-	iam=Identities.REVIEW_ONLY,Identities.authenticate
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/WorkspaceAccess.java	iam	315	cw_account,cw_console_ticket,cw_department,cw_login_session,cw_member,cw_space_grant,cw_space_project,cw_space_role,cw_space_tenant	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/WorkspaceDepartments.java	iam	129	cw_department	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/identity/WorkspaceDirectory.java	iam	347	cw_account,cw_member,cw_space_grant,cw_space_project,cw_space_role,cw_space_tenant	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/CandidateStore.java	knowledge	119	cw_chunk	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/DashScopeReranker.java	knowledge	123	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/DocumentHeat.java	knowledge	255	cw_chunk,cw_heat,cw_heat_hour,cw_hot,cw_kb	iam=Audit.record
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/EntityDimension.java	knowledge	87	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/EvidenceGate.java	knowledge	109	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/EvidenceLayout.java	knowledge	60	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/EvidencePolicy.java	api	68	-	knowledge=EntityDimension.name,EntityDimension.values
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/HotQueries.java	knowledge	52	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/HotSummary.java	knowledge	33	-	runtime=MemoryGuard.eligible
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/Knowledge.java	knowledge	327	cw_chunk,cw_ingest,cw_kb,cw_run	iam=Audit.record,Identities.fresh model=InferenceMeter.embed,ModelDirectory.target
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/LibraryBudget.java	knowledge	129	cw_chunk,cw_library_charge	model=InferenceMeter.count runtime=Admission.reject studio=LaunchRules.current,ProjectRules.lock
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/RagMode.java	runtime	201	-	knowledge=EvidenceGate.check,EvidenceLayout.forPrompt,EvidenceLayout.place,Knowledge.source,RetrievalEngine.search,RetrievalEngine.validate,RetrievalPlans.resolve studio=LaunchRules.current
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/Ranking.java	knowledge	41	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/Reranker.java	api	17	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/RetrievalEngine.java	knowledge	215	-	iam=Identities.fresh model=InferenceMeter.embed,InferenceMeter.rank
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/RetrievalPlans.java	knowledge	36	-	studio=Registry.resolve
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/RetrievalProfile.java	api	59	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/knowledge/TextIndex.java	knowledge	55	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/model/ChatGateway.java	runtime	319	-	iam=Identities.fresh knowledge=RetrievalPlans.verify model=CircuitBreaker.abandon,CircuitBreaker.acquire,CircuitBreaker.finish,InferenceMeter.book,InferenceMeter.call,InferenceMeter.estimate,InferenceMeter.rejection,ModelDirectory.target studio=Registry.resolve
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/model/FaqRouting.java	runtime	111	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/model/FaqRoutingProperties.java	runtime	53	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/model/ModelClientFactory.java	api	6	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/model/ModelDirectory.java	model	150	-	studio=Registry.resolve
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/model/ModelProperties.java	api	17	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/model/ProviderErrors.java	api	130	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/model/ProviderSettings.java	api	25	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/model/ThinkingChat.java	api	273	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/production/BoxGateway.java	runtime	96	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/production/Drain.java	infra	127	-	iam=Audit.record,Identities.fresh runtime=RunSignals.status
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/production/Guard.java	runtime	142	cw_flow_effect,cw_resource,cw_resource_version,cw_run,cw_tool_result	iam=Audit.record,Identities.fresh studio=ProjectRules.lock,Registry.save
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/production/GuardPolicy.java	api	79	-	runtime=BoxGateway.NAMES
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/production/LaunchPolicy.java	api	90	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/production/LaunchRules.java	studio	76	cw_agent,cw_resource,cw_resource_version	iam=Identities.fresh
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/production/Rollouts.java	studio	238	cw_rollout,cw_run	iam=Audit.record,Identities.fresh
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/registry/Registry.java	studio	189	cw_resource,cw_resource_version	iam=Audit.record
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/resilience/Attempts.java	runtime	80	cw_attempt,cw_run	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/resilience/CircuitBreaker.java	model	163	cw_breaker	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/runtime/Execution.java	runtime	175	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/runtime/ExecutionMode.java	runtime	15	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/runtime/ReasoningEnvelope.java	runtime	80	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/runtime/ReasoningRelay.java	runtime	125	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/runtime/ReasoningWindow.java	runtime	103	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/runtime/RunSignals.java	runtime	188	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/runtime/RunStore.java	runtime	717	cw_agent,cw_conversation,cw_delegation,cw_event,cw_flow,cw_run	iam=Identities.fresh studio=Catalog.availableVersion,Catalog.validateDelegate,Catalog.version,Rollouts.choose tool=ToolApprovals.authorize
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/skill/CandidateVectors.java	runtime	105	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/skill/SemanticRouter.java	runtime	210	cw_cache_revision	iam=Identities.fresh model=CircuitBreaker.abandon,CircuitBreaker.acquire,CircuitBreaker.finish,InferenceMeter.embed,InferenceMeter.embedBatch,ModelDirectory.target studio=LaunchRules.current
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/skill/SharedVectors.java	runtime	85	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/skill/SkillCompactor.java	runtime	32	-	model=InferenceMeter.count
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/skill/SkillLibrary.java	runtime	142	-	model=InferenceMeter.count studio=LaunchRules.current,Registry.resolve,Registry.resolveAll
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/skill/SkillProfile.java	api	62	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/EnterpriseSettings.java	tool	132	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/HttpAttempt.java	tool	96	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/HttpTools.java	tool	230	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/Invocation.java	tool	176	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/InvocationFence.java	tool	128	cw_agent,cw_invocation,cw_invocation_policy,cw_run	iam=Identities.resolve
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/InvocationStore.java	tool	323	cw_agent,cw_invocation,cw_invocation_policy,cw_invocation_policy_history,cw_invocation_use,cw_invocation_vote,cw_run	iam=Audit.record
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/JointAccess.java	tool	89	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/McpContracts.java	tool	124	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/McpDirectory.java	tool	417	cw_mcp_decision,cw_mcp_registration	iam=Audit.record,Identities.fresh runtime=BoxGateway.NAMES
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/McpSettings.java	tool	43	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/PreviewChecks.java	tool	68	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/ReadOnlyMcp.java	tool	165	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/ToolApprovals.java	tool	289	-	iam=Identities.fresh,Identities.resolve runtime=Guard.check,Guard.current studio=Catalog.availableVersion,Catalog.draft,ProjectRules.lock,Rollouts.choose
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/ToolCallbacks.java	tool	84	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/ToolCatalog.java	tool	343	-	iam=Identities.fresh runtime=BoxGateway.NAMES,Execution.actor,Execution.completed,Execution.diagnostic,Execution.discovered,Execution.skill,Execution.spec,Execution.task,Execution.visible,Guard.before,Guard.current,Guard.execute,RunStore.dispatch,SemanticRouter.select,SemanticRouter.validate,SkillLibrary.resolve,SkillLibrary.router
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/ToolDispatch.java	tool	73	-	model=CircuitBreaker.abandon,CircuitBreaker.acquire,CircuitBreaker.finish studio=LaunchRules.current
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/tool/ToolInspection.java	tool	105	-	runtime=BoxGateway.NAMES
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/workflow/FlowCatalog.java	studio	172	cw_flow_schedule,cw_resource	iam=Identities.fresh runtime=BoxGateway.NAMES,FlowEffects.authorize,FlowGraph.validate
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/workflow/FlowDefinition.java	api	176	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/workflow/FlowEffects.java	runtime	101	cw_flow_effect,cw_flow_schedule	iam=Audit.record,Identities.resolve tool=TicketOutbox.enqueue
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/workflow/FlowGraph.java	runtime	173	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/workflow/FlowStore.java	runtime	303	cw_event,cw_flow,cw_flow_effect,cw_flow_point,cw_resource,cw_run,cw_usage	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/workflow/TicketGateway.java	tool	103	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/workflow/TicketInquiryPort.java	api	24	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/workflow/TicketOutbox.java	tool	304	cw_audit,cw_dispatch,cw_dispatch_decision,cw_flow,cw_resource	iam=Audit.record,Identities.fresh,Identities.resolve runtime=Guard.check,Guard.current
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/workflow/TicketPort.java	api	28	-	-
+cloudweave-common/transaction-bridge/src/main/java/io/cloudweave/workflow/Workflows.java	runtime	309	cw_flow_effect,cw_resource	iam=Audit.record,Identities.fresh,Identities.resolve studio=FlowCatalog.checkReviewObjects,FlowCatalog.resolve,ProjectRules.lock
