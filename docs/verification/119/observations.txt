@@ -1,0 +1,91 @@
+V42 foreign keys=86 cross=16
+PASS V42 data fingerprints and owned sequence values, 82 sources including split seconds and both delivery queues
+PASS cw_schema_119k_iam 72 exact grants, DB and schema denial
+PASS cw_schema_119k_studio 43 exact grants, DB and schema denial
+PASS cw_schema_119k_model 21 exact grants, DB and schema denial
+PASS cw_schema_119k_knowledge 32 exact grants, DB and schema denial
+PASS cw_schema_119k_tool 32 exact grants, DB and schema denial
+PASS cw_schema_119k_evaluation 54 exact grants, DB and schema denial
+PASS cw_schema_119k_studio 43 exact grants, DB and schema denial
+PASS rejected single-column drift and verified rollback studio
+PASS cw_schema_119k tables=82 localFK=57 triggers=8 routines=14 sequences=6
+PASS cw_schema_119k_online_runtime 78 exact grants, DB and schema denial
+PASS cw_schema_119k_online_model 4 exact grants, DB and schema denial
+PASS cw_schema_119k_online_knowledge 5 exact grants, DB and schema denial
+PASS cw_schema_119k_online_model 4 exact grants, DB and schema denial
+PASS rejected single-column drift and verified rollback online_model
+PASS cw_schema_119k_online tables=29 localFK=13 triggers=9 routines=15 sequences=3
+
+bundle119k2.log
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 2
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 4
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 1
+[INFO] BUILD SUCCESS
+
+legacy119k.log
+[WARNING] Tests run: 682, Failures: 0, Errors: 0, Skipped: 62
+[INFO] BUILD SUCCESS
+
+[f] inquiry_check.py
+PASS owner-only lookup UI and stale display clearance
+PASS denied before outbound, allowlist, ticket binding, redirect, field projection, size, state, timeout
+PASS per-node capacity, circuit via configured endpoint, half-open probe, no dispatch mutation 17 GETs
+
+[k] guard.py
+PASS guard and workflow, NFKC, hidden separators, length, audit, ACL, conflict
+PASS required tool ACL, sandbox adapter ordered de-duplication, summary/handle, project boundary & live deny
+PASS exact report grant, independent approval, reason, 4-way race, scoped download/erasure, rejection & expiry
+PASS stale approval rolled back, fresh target disabled exactly once under contention
+PASS stable cohort, workflow pins, replay, promotion, incompatible spec, auto trip & operator stop
+PASS expired output inaccessible via HTTP test double
+
+[k] online.py
+PASS snapshot=1 pointers=2 bodies=2 pending=0
+PASS snapshot=1 pointers=0 bodies=0 pending=0
+PASS archived SSE ordering and owner isolation
+
+[i] reservation-i
+PASS normal invocation <run>
+PASS denied before inference, stable run id <run>
+PASS restored invocation <run>
+runtime={CANCELLED=3, RELEASED=447}
+model={CANCELLED=3, RELEASED=447}
+runs=450 batches=450 pairedReleased=447 pairedCancelled=3 runtimeOnlyReject=0 active=0 pending=0
+missingRun=0 missingRuntime=0 missingModel=0 mismatch=0 activeAfterTerminal=0
+PASS paired branches RELEASED for <run>
+PASS paired branches CANCELLED for <run>
+PASS paired branches RELEASED for <run>
+
+[k] notification.py
+PASS 503, DEAD, viewer and stale retries denied, owner redrive with same event id
+
+[i] quality_gate_check.py
+PASS project, role, creator scope, independent judge and binding CAS
+PASS first publish deferred, four retries one LIVE job, no early traffic, pinned activation
+PASS failed suite blocks direct and canary paths, no automatic retry or route switch
+PASS manual retry, immutable suite revision, rebinding, activation and disabling
+
+[l] quality_access_check.py
+PASS owner, project fence, credential epoch, exact object, approval quorum and zero calls
+
+[l] business_check.py
+PASS ticket DROP COMPENSATED {'write': 1, 'undo': 1, 'read': 2}
+PASS ticket REJECT BLOCKED {'write': 1, 'undo': 0, 'read': 0}
+PASS ticket UNKNOWN MANUAL {'write': 1, 'undo': 0, 'read': 6}
+
+[l] ticket_history.py
+PASS mark-all validation and replay
+PASS compensation decisions 1
+
+[l] reservation.py
+PASS normal invocation <run>
+PASS denied before inference, stable run id <run>
+PASS restored invocation <run>
+runtime={CANCELLED=5, RELEASED=521}
+model={CANCELLED=5, RELEASED=521}
+runs=526 batches=526 pairedReleased=521 pairedCancelled=5 runtimeOnlyReject=0 active=0 pending=0
+missingRun=0 missingRuntime=0 missingModel=0 mismatch=0 activeAfterTerminal=0
+PASS paired branches RELEASED for <run>
+PASS paired branches CANCELLED for <run>
+PASS paired branches RELEASED for <run>

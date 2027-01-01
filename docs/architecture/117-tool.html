@@ -61,7 +61,7 @@ mvn -pl services/domain-boot -am "-Dtest=BoundaryTest,IdentityBoundaryTest" "-Ds
 <tr><td>配置草稿应返回策略版本冲突 409，实际为 503</td><td>Studio 与 Tool 位于同一 PostgreSQL 数据库的不同 schema。事务咨询锁跨 schema 生效，Studio 持锁同步等待 Tool，后者在另一连接上请求同一个锁。改为 Studio 使用原项目锁，Tool 以 <code>cw.tool.approval.</code> 为前缀单独串行化配置、申请、投票与绑定。</td><td>单测核对锁键。联调需先用错误策略版本检查 409 和草稿回滚，再用正确版本确认两边均保存成功。</td></tr></table></div>
 <details><summary>为什么模型看到的工具更少，执行前还要重查？</summary>模型生成答案需要时间。生成过程中，权限可能撤销、审批可能过期、版本可能切换。第一层减少暴露范围，第二层依据最新授权和实际参数决定是否允许操作。</details>
 <details><summary>如何解释幂等、互斥和补偿？</summary>幂等键关联同一申请。版本条件、事务锁和联合唯一约束限制并发竞争。补偿针对已经确认的外部结果，必须走独立授权，并保留决定人和原因。</details>
-<details><summary>怎样验证远端确实没有重复写入？</summary>记录运行号、审批号、外部动作号、请求方法和外部回执。使用合成服务模拟写入后断开响应，核对后续只有状态查询。外部系统必须能按原动作号返回结果，否则要转人工核对。该场景需独立联调留证。</details>
+<details><summary>怎样验证远端确实没有重复写入？</summary>记录运行号、审批号、外部动作号、请求方法和外部回执。使用合成服务模拟写入后断开响应，核对后续只有状态查询。外部系统必须能按原动作号返回结果，否则要转人工核对。<a href="119-independence.html#bugs">第 119 阶段合成 HTTP 联调</a>核对了丢回执、明确拒绝与结果未知三种分支。</details>
 </section>
 
 <footer>CloudWeave　·　合成专线工单实验　·　离线阅读，不连接任何业务系统</footer></main></html>

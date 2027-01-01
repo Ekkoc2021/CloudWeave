@@ -78,7 +78,7 @@ code,pre{font:14px/1.65 Consolas,monospace}code{background:#edf3f7;border-radius
 <details><summary>预留成功后网络中断怎么办？</summary><p>结算异常时，调用方把同一凭证写入本地重放队列。对端用原始预留中的项目、任务、模型、费率、日期核对，伪造价格不能结算。预留请求本身没有自动重试。若预留回复丢失，必须核对超时 RESERVED 明细，不可无条件发起新预留。</p></details>
 </section>
 <section id="store"><small>03　/　对照表清单</small><h2>82 张 V42 原表分别归谁？</h2>
-<p>每个服务的登录账号只获得本域权限。S 表示查询，I 表示插入，U 表示更新，D 表示删除，括号内是单独授权的列。<code>cw_library_charge</code> 的更新列只供加行锁使用，触发器拒绝修改身份。旧 <code>cw_job_outbox</code> 没有新增写权限。</p>
+<p>每个服务的登录账号只获得本域权限。S 表示查询，I 表示插入，U 表示更新，D 表示删除，括号内是单独授权的列。<code>cw_library_charge</code> 的更新列只供加行锁使用，触发器拒绝修改身份。旧 <code>cw_job_outbox</code> 没有新增写权限。第 119 阶段在封闭的 V42 演练快照中，按 INGEST、EVAL 将既有投递记录复制到各域，连同租约、重试和接收状态逐表核验指纹。<a href="119-independence.html#checks">查看实测范围</a>。</p>
 <div class="options"><label for="domain">所属服务</label><select id="domain"><option value="">全部服务</option><option value="evaluation">evaluation</option><option value="iam">iam</option><option value="knowledge">knowledge</option><option value="model">model</option><option value="runtime">runtime</option><option value="studio">studio</option><option value="tool">tool</option></select><label for="search">表名</label><input id="search" type="search" placeholder="试试 cw_run 或 usage"><button id="reset">重置</button><output id="count" aria-live="polite">82 / 82</output></div>
 <div id="matrix" class="scroll" tabindex="0"><table><thead><tr><th>归属</th><th>业务表</th><th>所在库</th><th>所在 schema</th><th>所属登录权限</th></tr></thead><tbody id="objects">
 <tr data-domain="evaluation"><td>evaluation</td><td><code>cw_agent_regression</code></td><td>主库</td><td>evaluation</td><td>SIU</td></tr>

@@ -2,33 +2,73 @@
 
 CloudWeave 面向多个业务项目提供 Agent 配置、知识检索、工具审批、工作流、在线调用和质量评测。用电信专线工单来理解它，客户问「什么时候修好」，坐席查实时工单，独立审批人复核工具调用，助手结合通报制度组织回答。**首次通报时限不能当作修复承诺。**
 
-## 先看本轮验收
+## 从七服务开始
 
-- [第 100 至 111 阶段学习地图](docs/architecture/111-verification.html) 包含服务图、源码导航、可筛选的 218 个 HTTP 操作、失败复盘和独立性检查。第 110 阶段 P2 暂缓。
-- [专线工单独立实操](docs/architecture/111-independent.html) 记录了首次部署、审批、执行与跨账号拒绝。[联调凭证与复测说明](scripts/acceptance/README.md) 说明如何复核脱敏证据。
-- 七个服务分别从 `services/<域>/src/business/java` 编译业务入口。`src/main/java` 存放启动类与远程适配器。原 server 使用同一份源码做兼容测试。业务内核、事务和表权限尚未全部分离。
-- 选用独立 Online 库时，先按 [双库接管和恢复](docs/architecture/105-online.html) 操作，再将 `"online":"online.json"` 加入私有 local.json。仅接管断路、检索额度、发布快照和历史回答分片。运行主表仍在业务库。可在私有应用配置的 cw 下设置 `workers` 和 `assessment-workers` 预留离线名额。
+首次了解项目，先读 [七域实操、验收与面试地图](docs/architecture/119-independence.html)，再跟一张 [专线工单](docs/architecture/111-independent.html) 走配置、申请、独立复核、执行和评测。旧版页面截图和端口仅供理解业务。使用当前分库版本请按下面步骤启动。
 
-## 七个 Dubbo 服务怎么跑
+| 位置 | 责任 |
+| --- | --- |
+| Nginx 58900 | 统一入口，保留 Token、账号、原 HTTP 接口及 SSE |
+| IAM、Studio、Runtime、Model、Knowledge、Tool、Evaluation | 按此顺序占用 HTTP 58901–58907、Dubbo Triple 58911–58917。每个进程只打包本域实现 |
+| 控制库 | 六个非 Runtime 服务分 schema、分账号 |
+| Online | Runtime 的主库和运行快照。Model 的断路器、Knowledge 的在线检索配额也在此，各用受限账号 |
+| 两个预留库 | Runtime、Model 分别持有自己的 Seata TCC 账本 |
 
-从 [七进程本机启动手册](docs/architecture/98-start.html) 开始。先准备 JDK 21、Maven、Python 3.11+ 与 cryptography、本机 Nginx、PostgreSQL 16 和 pgvector、Redis、RocketMQ、Nacos、Seata TC。默认用一个业务库的七组受限账号，另用两个数据库保存 Runtime 和 Model 的 TCC 预留。七个进程仍依赖共享业务代码和受控的跨域 SQL。**这是一套已做本地功能联调的迁移版本，尚未批准生产切换。**
+先准备本机 JDK 21、Maven、Python 3.11+ 和 cryptography、Nginx、PostgreSQL 与 pgvector、Redis、RocketMQ、Nacos、Seata TC。本轮用 PostgreSQL 16.15 及本机合成服务验证。先用 `java -version`、`javac -version`、`mvn -version` 确认当前终端都使用 JDK 21。IDEA 的项目 SDK 不会自动修改 PowerShell 的 PATH。账本演练会直接用 java 启动 Java 源文件，若解析到 Java 8，应用即使已启动，对账工具也会失败。[旧启动手册](docs/architecture/98-start.html) 中的中间件和 application.json 示例仍可参考。旧版共享库、四个 Online 副账号和角色集群配置不能混用。
 
-1. 在项目根目录执行下面的构建。它会同时生成 Protobuf 契约和七个可执行 JAR。
-2. 依照 [建库与授权](docs/architecture/89-data.html) 和启动手册的第二、三节在仓库外生成角色文件、预留库与连接配置。只对空库执行 bootstrap。勿用旧角色集群的数据库进行试验。
-3. 核对 Nginx 路由，使用启动器检查依赖和端口。最后一行假设 Nginx 由你单独运行。若由启动器托管，按手册为最后两行增加 `--nginx` 参数和可执行文件路径。
+### 构建、分库与启动
+
+1. 使用空的本机演练实例。在仓库外建立私有目录并准备 application.json、Nacos 凭证和数据库安装账号的密码文件。不要把凭证提交到仓库。下面示例假设 PostgreSQL 监听 58487，JDBC 驱动已由 Maven 下载，安装账号能创建库、角色和扩展。
+2. 从仓库根目录执行下面命令。bootstrap 只接受新库。保留原库，禁止把脚本直接当作现有生产数据的在线搬迁工具。旧实例再次启动时跳过两条建库命令，使用 verify 复核。
 
 ```powershell
+$lab = Join-Path $HOME '.cw-local'
+$env:CW_DB_PORT = '58487'
+$env:CW_DB_USER = 'postgres'
+$pw = Join-Path $lab 'postgres.pw'
+$driver = "$HOME/.m2/repository/org/postgresql/postgresql/42.7.11/postgresql-42.7.11.jar"
 mvn -B -pl services/iam,services/studio,services/runtime,services/model,services/knowledge,services/tool,services/evaluation -am package
-python -B deploy/domains/edge/generate.py --check
-python -B deploy/domains/local/run.py --config "$HOME/.cw-local/local.json" --check
-python -B deploy/domains/local/run.py --config "$HOME/.cw-local/local.json"
+$jar = 'services/iam/target/iam-1.0.0-SNAPSHOT.jar'
+$env:CW_DB_PASSWORD = (Get-Content -LiteralPath $pw -Raw).Trim()
+python -B deploy/domains/isolated/run.py bootstrap cw_schema_118a --home "$lab/pair" --jar $jar
+java -cp $driver services/reservation/scripts/PrepareReservation.java domains118 58487 $env:CW_DB_USER $pw "$lab/ledger"
+python -B deploy/domains/isolated/run.py verify cw_schema_118a --home "$lab/pair" --jar $jar
+Remove-Item Env:CW_DB_PASSWORD
 ```
 
-等启动器输出 READY，浏览器打开 [本机网关](http://127.0.0.1:58900/)。HTTP 为 58901–58907，内部 Triple 为 58911–58917，按 IAM、Studio、Runtime、Model、Knowledge、Tool、Evaluation 排列。页面仍由 Java 交付。生产线使用原 HTTP 地址和鉴权方式，无需导入 Dubbo 依赖。
+3. 在私有目录写 local.json。将 Nacos 端口和占位符替换为本机实际值。应用凭证由建库工具写入 pair 和 ledger。application.json 里按部署需要提供首次安装口令、MFA 密钥、模型、Redis、RocketMQ 和工具等参数。读工单与写工单演练分两次启动，不得把同一目标配置成可读又可写。
 
-- [七域架构与真实请求图](docs/architecture/99-acceptance.html) 可筛选 218 个操作的成功来源，展开跨域表授权，查看本轮真实故障。
-- [为什么拆、如何排查、面试怎么讲](docs/learning/99-interview.html) · [各阶段技术文档](docs/architecture/microservice-roadmap.html) · [预留与回滚实训](docs/architecture/97-reservation.html)
-- [合成联调复现](scripts/acceptance/README.md) · [脱敏数据](docs/verification/99/) 。未启动服务时也可执行 `python -B scripts/acceptance/evidence99.py` 交叉核对已记录的数据。
+```json
+{
+  "isolated": true,
+  "database": "cw_schema_118a",
+  "application": "application.json",
+  "roles": "pair/roles.json",
+  "online": "pair/online.json",
+  "ledgerPrefix": "cw_schema_118a",
+  "reservation": "ledger",
+  "postgres": 58487,
+  "tc": 18091,
+  "nacos": {"port": 18848, "username": "替换为本机账号", "password": "替换为本机密码"}
+}
+```
+
+4. 将 Nginx 路径换成本机可执行文件。先检查端口，再让启动器托管七个应用及网关。
+
+```powershell
+python -B scripts/migration/isolation.py --strict
+python -B scripts/migration/reconcile119.py
+python -B scripts/migration/artifacts.py
+python -B deploy/domains/edge/generate.py --check
+python -B deploy/domains/local/run.py --config "$lab/local.json" --nginx "$lab/nginx/nginx.exe" --check
+python -B deploy/domains/local/run.py --config "$lab/local.json" --nginx "$lab/nginx/nginx.exe"
+```
+
+RPC 端口就绪后，再做一次发布和权限预演。第 119 阶段新增 Studio 调 Runtime 的只读风控预演，内部 RPC 契约和参与者有变，部署时请使用同批构建的七个包。请把中间件的数据目录放在仓库的 target 目录外。
+
+出现 READY 后访问 [本机首页](http://127.0.0.1:58900/)。首次部署用 application.json 中的 CW_SETUP_TOKEN 创建超级管理员。创建项目，给普通成员和审批人分别授权，随后创建 Agent。Ctrl+C 停止本次启动的服务。就绪只说明监听与健康检查通过，业务验收见 [复验说明](scripts/acceptance/README.md)。
+
+业务源码在各服务的 src/business/java，远程适配器在 src/main/java。Runtime 和 Model 独立打包各自的 src/tcc/java。原 server 复用业务源码运行兼容测试。共享契约仍包含参数校验和权限值对象。详见 [327 项归属表](docs/architecture/migration/index.html)、[双库权限与约束](docs/architecture/118-store.html) 和 [改造路线](docs/architecture/microservice-roadmap.html)。本轮未压测，未做现网数据切换或高可用验收。
 
 ## 原角色集群与历史演练
 

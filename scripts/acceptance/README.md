@@ -4,7 +4,7 @@
 
 只在本机七服务与合成网关就绪后运行，要求 Java 21、Nginx 58900、PostgreSQL 58487、Seata TC 和两个本地模型夹具。控制库为 `cw_schema_118a`，运行库为 `cw_schema_118a_online`。将两个 line-a、line-b 合成令牌分别注入 `CW_ADMIN_TOKEN` 和 `CW_SECOND_TOKEN`，不要向脚本传真实业务密钥。
 
-先将 `$home119` 指向仓库外的私有演练目录。其下 `pair` 存放 isolated/run.py 生成的 roles.json 与 online.json，`ledger` 存放 PrepareReservation.java 使用 domains118 生成的两份口令文件。Runtime 的主连接和热数据连接使用同一受限身份。启动器和审计脚本都检查这个约束。
+先执行 `java -version`，核实 PowerShell 的 PATH 和 JAVA_HOME 都指向 JDK 21。归档与账本观察器会启动 Java 源文件。再将 `$home119` 指向仓库外的私有演练目录。其下 `pair` 存放 isolated/run.py 生成的 roles.json 与 online.json，`ledger` 存放 PrepareReservation.java 使用 domains118 生成的两份口令文件。Runtime 的主连接和热数据连接使用同一受限身份。启动器和审计脚本都检查这个约束。
 
 ~~~powershell
 $env:CW_SOAK = 'isolated'
