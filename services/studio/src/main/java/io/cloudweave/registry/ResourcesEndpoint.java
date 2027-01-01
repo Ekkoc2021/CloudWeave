@@ -22,7 +22,7 @@ public class ResourcesEndpoint {
             case "model" -> kind == Kind.MODEL || kind == Kind.POLICY;
             case "knowledge" -> kind == Kind.RETRIEVAL;
             case "runtime" -> kind == Kind.MEMORY || kind == Kind.GUARD
-                    || !write && (kind == Kind.POLICY || kind == Kind.SKILL);
+                    || !write && (kind == Kind.POLICY || kind == Kind.SKILL || kind == Kind.QUOTA);
             case "evaluation" -> !write && (kind == Kind.MODEL || kind == Kind.RETRIEVAL);
             default -> false;
         };
@@ -30,6 +30,7 @@ public class ResourcesEndpoint {
         return switch (kind) {
             case MEMORY -> io.cloudweave.context.MemoryProfile.class;
             case GUARD -> GuardPolicy.class;
+            case QUOTA -> io.cloudweave.governance.Quota.class;
             case POLICY -> io.cloudweave.resilience.ResiliencePolicy.class;
             case SKILL -> io.cloudweave.skill.SkillProfile.class;
             case MODEL -> io.cloudweave.model.ModelProfile.class;
